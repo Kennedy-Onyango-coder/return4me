@@ -13,8 +13,11 @@ const stripComments = (source: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const homeCode = stripComments(home);
-const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const heroEnd = homeCode.indexOf('const steps = [');
+const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
+const slideEnd = homeCode.indexOf('const steps = [');
+const slides = homeCode.slice(slideStart, slideEnd);
+const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
+const heroEnd = homeCode.indexOf('Vetted Agents Only');
 const hero = homeCode.slice(heroStart, heroEnd);
 
 describe('Homepage Batch 6 — honest recovery and payment language', () => {
@@ -30,8 +33,8 @@ describe('Homepage Batch 6 — honest recovery and payment language', () => {
       expect(homeCode.toLowerCase()).not.toContain(claim.toLowerCase());
       expect(indexHtml.toLowerCase()).not.toContain(claim.toLowerCase());
     }
-    expect(hero).toContain('Recovery is not guaranteed.');
-    expect(hero).toContain('cannot guarantee that an item will be recovered.');
+    expect(slides).toContain('Recovery is not guaranteed.');
+    expect(slides).toContain('cannot guarantee that an item will be recovered.');
   });
 
   it('describes payment support without claiming funds are held in escrow', () => {
@@ -45,12 +48,12 @@ describe('Homepage Batch 6 — honest recovery and payment language', () => {
 
 describe('Homepage Batch 6 — stable lost and found journeys', () => {
   it('shows both customer journeys on all four hero slides', () => {
-    expect((hero.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
-    expect((hero.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect((slides.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((slides.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
   });
 
   it('keeps agent recruitment on its dedicated public section', () => {
-    expect(hero).not.toContain("view: 'becomeAgent'");
+    expect(slides).not.toContain("view: 'becomeAgent'");
     expect(homeCode).toContain("setView('becomeAgent')");
     expect(homeCode).not.toContain("setView('agent')");
     expect(homeCode).not.toContain("setView('admin')");
