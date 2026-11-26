@@ -530,7 +530,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           />
           <Input
             id="agent-contact-email"
-            label="Email Address (Required / Barua Pepe - Inahitajika)"
+            label="Business email address (required)"
             type="email"
             required
             value={contactEmail}
