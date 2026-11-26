@@ -189,7 +189,7 @@ describe('Batch 13 public Help & FAQ: the answers match the implementation', () 
 
 describe('helpViewBilingualParity', () => {
   it('keeps the public Help page English-only with no translation helper', () => {
-    expect(helpCode).not.toMatch(/\\bt\\s*\\(/);
+    expect(helpCode).not.toMatch(/\bt\s*\(/);
     expect(helpCode).not.toMatch(/Msimbo wako|Nambari yako ya simu|Msaada na Maswali|barua pepe iliyothibitishwa/i);
     expect(helpCode).toContain("title={'Your one-time code arrives by email'}");
     expect(helpCode).toContain("title={'Your phone number identifies the account'}");
