@@ -154,11 +154,11 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('states the current slide with position, size, colour and state', () => {
-    // Position in the accessible name, in both languages.
+    // Position in the accessible name, in English.
     expect(HERO).toContain('`Go to slide ${i + 1} of ${slides.length}`');
-    expect(HERO).toContain('kati ya ${slides.length}');
-    // The tablist itself is named in both languages.
-    expect(HERO).toContain("aria-label={lang === 'en' ? 'Slide indicator' : 'Kiashiria cha slaidi'}");
+    expect(HERO).not.toMatch(/kati ya|Slaidi iliyotangulia|Kiashiria cha slaidi/i);
+    // The tablist itself is named in English.
+    expect(HERO).toContain("aria-label={'Slide indicator'}");
     // The relationship and the selected state remain wired.
     expect(HERO).toContain('id={`r4m-hero-tab-${i}`}');
     expect(HERO).toContain('aria-controls={`r4m-hero-panel-${i}`}');
