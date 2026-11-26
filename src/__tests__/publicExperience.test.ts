@@ -451,7 +451,7 @@ describe('homepage batch 1 CTA and discovery contracts', () => {
   // sibling label is written out in the slide table.
   it('routes the hero primary to the owner/lost view and keeps Finder as secondary', () => {
     expect(homeViewTsx).toContain("{ label: t.ownerBtn, view: 'owner' }");
-    expect(homeViewTsx).toContain("{ label: 'Report a Found Item', view: 'finder' }");
+    expect(homeViewTsx).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
     expect(homeViewTsx).toContain("view: 'owner'");
     expect(homeViewTsx).not.toMatch(/view: 'agent'/);
   });
