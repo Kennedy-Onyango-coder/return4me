@@ -145,10 +145,9 @@ describe('the dispute claimant evidence-photo opener is reachable from the keybo
     expect(CLAIMANT).toContain('role="button"');
     expect(CLAIMANT).toContain('tabIndex={0}');
     expect(CLAIMANT).toContain('onKeyDown={(e) => {');
-    // New chrome follows the console's bilingual convention, so the audit adds
-    // no fresh English-only string to a component whose copy is bilingual.
+    // New chrome follows the approved English-only UI convention.
     expect(CLAIMANT).toContain(
-      "aria-label={en ? 'View evidence photograph full-size' : 'Tazama picha ya ushahidi kwa ukubwa kamili'}",
+      "aria-label={'View evidence photograph full-size'}",
     );
   });
 
@@ -161,10 +160,10 @@ describe('the dispute claimant evidence-photo opener is reachable from the keybo
     expect(CODE).toContain('onViewPhoto={setLightboxImage}');
   });
 
-  it('keeps the image, its bilingual alt and its sizing exactly as they were', () => {
+  it('keeps the image, its English alt text and its sizing exactly as they were', () => {
     expect(CLAIMANT).toContain('src={ev.evidence_photo_url}');
     expect(CLAIMANT).toContain(
-      "alt={en ? 'Evidence photograph submitted with this claim' : 'Picha ya ushahidi iliyowasilishwa'}",
+      "alt={'Evidence photograph submitted with this claim'}",
     );
     expect(CLAIMANT).toContain('referrerPolicy="no-referrer"');
     expect(CLAIMANT).toContain(
