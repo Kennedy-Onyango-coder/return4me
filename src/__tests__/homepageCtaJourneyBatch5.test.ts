@@ -77,11 +77,6 @@ const earnStart = homeCode.indexOf('Found something? Help it find its way home.'
 const earnEnd = homeCode.indexOf('id="platform-heading"');
 const EARN = homeCode.slice(earnStart, earnEnd);
 
-/** The id the hero's "How It Works" secondary scrolls to, read from the real
- *  call site rather than hard-coded, so a rename is reported as a failure
- *  instead of silently passing. */
-const scrollTarget = (homeCode.match(/getElementById\('([^']+)'\)/) || [])[1] || '';
-
 
 describe('BATCH 5 — hero CTA terminology', () => {
   it('no longer offers the three uninformative hero labels', () => {
