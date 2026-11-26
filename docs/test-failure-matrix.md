@@ -1,5 +1,78 @@
 # Full-suite failure matrix (Gate 4)
 
+## GitHub Actions baseline — 2026-11-26 (run 45802095623)
+
+Run: https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/45802095623
+Branch: `fix/test-baseline-english-and-windows`
+Tested head: `dfcd0e3f3e9db082de38b732c505c5e2ab9c45e9` (PR merge checkout
+`a7d814c3fb8480f38333af456b27f4153e179df3`).
+
+- **359 test files:** 324 passed, 35 failed.
+- **6,835 tests:** 6,688 passed, 138 failed, 9 skipped.
+- `npm ci`: passed.
+- `npm run lint` (`tsc --noEmit`): passed.
+- `npm test`: failed.
+- Build and secret-scan steps were skipped because the test step failed.
+
+The 35 failing files reported by Vitest were:
+
+```
+src/__tests__/adminConsoleUx15CDE.test.ts
+src/__tests__/adminConsoleUx15Closure.test.ts
+src/__tests__/adminConsoleUx15F.test.ts
+src/__tests__/adminTwoFactorEnrollmentUx.test.ts
+src/__tests__/agentEmailActivationFrontendN4.test.ts
+src/__tests__/agentHubComprehensionBatch4B1.test.ts
+src/__tests__/agentHubExtractionBatch4.test.ts
+src/__tests__/agentHubModernizationBatch4B3.test.ts
+src/__tests__/agentHubReliabilityBatch3.test.ts
+src/__tests__/agentRegistrationUx12.test.ts
+src/__tests__/agentSignInUx11.test.ts
+src/__tests__/becomeAgentUx10.test.ts
+src/__tests__/categoryPropagationHttp.test.ts
+src/__tests__/claimRouteLimiterCoverage.test.ts
+src/__tests__/countyAwareSearchAndSurfacing.test.ts
+src/__tests__/countySelectorExactPlace.test.ts
+src/__tests__/customerAuthUx07.test.ts
+src/__tests__/customerDashboardUx09.test.ts
+src/__tests__/customerEmailActivationFrontendN3.test.ts
+src/__tests__/emailOtpFinalReview.test.ts
+src/__tests__/homepageCtaJourneyBatch5.test.ts
+src/__tests__/homepageUx03Hierarchy.test.ts
+src/__tests__/ownerDashboardWorkspaces.test.ts
+src/__tests__/ownerPickupDetailsState.test.ts
+src/__tests__/phase16ProductRemediation.test.ts
+src/__tests__/publicClueStyleConfig.test.ts
+src/__tests__/publicHelpBatch13.test.ts
+src/__tests__/publicItemDetailUx06.test.ts
+src/__tests__/publicNavigation.test.ts
+src/__tests__/seoPageIntegrationP2.test.ts
+src/db/__tests__/batch3AssignmentHistorySchema.test.ts
+src/services/__tests__/logMasking.test.ts
+src/services/__tests__/publicRecognition.test.ts
+src/services/__tests__/socialPostContent.test.ts
+src/utils/__tests__/designSystemTokens.test.ts
+```
+
+Initial classification from assertion output:
+- **Localization/API drift:** multiple UI tests still require Swahili strings, bilingual dictionaries, `lang` props, and legacy component/hook shapes. These expectations must be reconciled with the approved English-only interface and current extracted modules; preserve meaningful accessibility, validation, security, and interaction assertions.
+- **Confirmed source defect:** Telegram description sanitization was HTML-escaped twice. The formatter now uses one sanitization/escaping pass.
+- **Privacy policy correction:** public names now expose at most two masked name parts; later parts are omitted to avoid disclosing name length. The `public_clue_style='none'` contract suppresses all identity clues.
+- **Test-boundary corrections:** webhook log and assignment DDL tests used fixed source slices / incorrect delimiters; these are being made structure-aware.
+- **Remaining investigation:** the SEO HTTP test observed 404 for a route expected to be registered; verify the actual mounted route and test environment before changing the route or weakening the integration assertion.
+
+Follow-up changes pushed after this run (not yet verified by a new CI run):
+- `src/services/publicRecognition.ts`: cap published masked name parts at two.
+- `src/services/socialPostContent.ts`: remove Telegram description double escaping.
+- Associated recognition/social tests updated to the approved masking/escaping policy.
+- Webhook log test inspects the allow-listed payload object rather than a fixed 1,500-character slice.
+- Assignment-history schema test now bounds runtime DDL extraction at its template-literal delimiter.
+- Design-system prose assertions normalize whitespace.
+- Public navigation and `public_clue_style='none'` tests aligned with English-only / strict no-identity-clue policies.
+
+**Acceptance state:** implementation follow-up is in progress. No post-fix CI result is recorded here. No merge, independent acceptance, or production release is authorized by this record.
+
+
 ## Current Windows full-suite follow-up — 2026-11-26
 
 The latest user-run Windows full-suite result on `fix/test-baseline-english-and-windows`
