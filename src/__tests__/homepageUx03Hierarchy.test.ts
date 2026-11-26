@@ -57,6 +57,11 @@ const HERO = homeCode.slice(
   homeCode.indexOf('aria-roledescription="carousel"'),
   homeCode.indexOf('Vetted Agents Only'),
 );
+/* Slide definitions precede the returned carousel markup in HomeView. */
+const SLIDES = homeCode.slice(
+  homeCode.indexOf('const slides: HeroSlide[] = ['),
+  homeCode.indexOf('const steps = ['),
+);
 /* The discovery section, sliced between its own anchors. */
 const DISCOVERY = homeCode.slice(
   homeCode.indexOf('id="found-items"'),
@@ -87,12 +92,13 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     expect(HERO).not.toContain('variant="secondary"');
   });
 
-  it('keeps the hero actions on the existing public destinations only', () => {
-    expect(homeCode).toContain("{ label: t.ownerBtn, view: 'owner' }");
-    expect(homeCode).toContain("view: 'becomeAgent'");
-    expect((homeCode.match(/scroll: true/g) || []).length).toBe(3);
-    expect((homeCode.match(/getElementById\('([^']+)'\)/) || [])[1]).toBe('how-it-works');
-    // The Agent Portal and the admin console are not public destinations.
+  it('keeps both customer journeys visible and consistent on every hero slide', () => {
+    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect(SLIDES).not.toContain("view: 'becomeAgent'");
+    // Agent recruitment remains available in its dedicated public section.
+    expect(homeCode).toContain("setView('becomeAgent')");
+    // The Agent Portal and admin console are never public homepage destinations.
     expect(homeCode).not.toMatch(/view: 'agent'/);
     expect(homeCode).not.toMatch(/view: 'admin'/);
     expect(homeCode).not.toMatch(/setView\('admin'\)/);
@@ -127,13 +133,17 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     expect(indexCss).toContain('.r4m-hero-scrim');
     // The first slide is still the high-priority paint; the rest decode off the
     // main thread.
-    expect(HERO).toContain("fetchPriority={i === 0 ? 'high' : 'auto'}");
+    expect(HERO).toContain("fetchPriority={active ? 'high' : 'low'}");
+    expect(HERO).toContain("loading={active ? 'eager' : 'lazy'}");
+    expect(HERO).toContain('srcSet={active ?');
+    expect(HERO).toContain('src={active ?');
     expect(HERO).toContain('decoding="async"');
     expect(HERO).toContain('object-cover');
   });
 
   it('honours reduced motion in the CSS transition AND the animated panel', () => {
     expect(homeCode).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
+    expect(homeCode).toContain("preference.addEventListener('change', syncPreference)");
     expect(homeCode).toContain('motion-reduce:transition-none');
     // The slide panel is animated by JS, which the global CSS policy cannot
     // reach; it now reads the same reduced-motion flag the carousel already had.
@@ -151,6 +161,9 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // ...and the timer honours all three reasons to stand still.
     expect(homeCode).toContain('if (reducedMotion || rotationPaused || rotationStopped) return;');
     expect(homeCode).toContain('[reducedMotion, rotationPaused, rotationStopped]');
+    expect(homeCode).toContain("rotationStopped ? 'Resume slide rotation' : 'Pause slide rotation'");
+    expect(homeCode).toContain('aria-pressed={rotationStopped}');
+    expect(homeCode).toContain('disabled={reducedMotion}');
   });
 
   it('states the current slide with position, size, colour and state', () => {

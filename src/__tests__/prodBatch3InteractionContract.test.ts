@@ -102,7 +102,7 @@ describe('P2-01 / P2-02 — customer-facing terminology', () => {
     // English-only since the English-only decision (commit e073c8e): both
     // replacements ship as plain English literals, and the Kiswahili twins this
     // batch introduced are gone.
-    expect(homeSource).toContain("'Payment held safely'");
+    expect(homeSource).toContain("'In-person handovers'");
     expect(ownerSource).toContain("'Payment receipt'");
     expect(homeSource).not.toContain("'Pesa inashikiliwa kwa usalama'");
     expect(ownerSource).not.toContain("'Kipokezi cha malipo'");
@@ -111,7 +111,7 @@ describe('P2-01 / P2-02 — customer-facing terminology', () => {
     // copy that explicitly promises NO guarantee, which a file-wide keyword
     // scan would wrongly flag.
     const introduced = [
-      'Payment held safely',
+      'In-person handovers',
       'Payment receipt',
       'Return4me platform fee',
     ];
