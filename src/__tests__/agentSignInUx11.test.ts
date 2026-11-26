@@ -416,7 +416,7 @@ describe('UX-11 keeps the sign-in surface English-only', () => {
       'Sign in', 'Verify and continue', 'Verifying…', 'Use a different number',
       'Need to become an Agent?', 'Become an Agent', 'Agent Login', 'Apply to be Agent',
     ]) expect(SIGN_IN_SURFACE).toContain(copy);
-    expect(SIGN_IN_SURFACE).not.toMatch(/\\btr\\s*\\(/);
+    expect(SIGN_IN_SURFACE).not.toMatch(/\btr\s*\(/);
     expect(SIGN_IN_SURFACE).not.toMatch(/Kuingia kwa wakala|Namba ya simu|Msimbo wa uthibitisho/i);
   });
 });
