@@ -53,6 +53,16 @@ export const PAGE_METADATA: Record<string, PageMetadata> = {
     description: "Plain answers about how Return4me works: email verification, phone numbers, retrieval fees, collection and escalation.",
     ogImage: DEFAULT_IMAGE,
   },
+  '/privacy': {
+    title: "Privacy Policy | Return4me",
+    description: "Read how Return4me handles personal information, account data, item reports and privacy requests.",
+    ogImage: DEFAULT_IMAGE,
+  },
+  '/terms': {
+    title: "Terms of Service | Return4me",
+    description: "Read the terms that govern use of the Return4me lost-and-found coordination platform.",
+    ogImage: DEFAULT_IMAGE,
+  },
   '/item': {
     title: "Found Item | Return4me",
     description: "A found item reported on Return4me. Item details are shared only as needed to verify ownership.",

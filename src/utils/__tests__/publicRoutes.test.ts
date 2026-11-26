@@ -182,6 +182,8 @@ describe('planPageRequest: what is indexable, and what never is', () => {
       '/become-an-agent',
       '/sign-in',
       '/help',
+      '/privacy',
+      '/terms',
     ]);
   });
 

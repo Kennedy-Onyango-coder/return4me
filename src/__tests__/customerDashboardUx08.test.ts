@@ -221,9 +221,9 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
     // next-step action. A third would mean a second navigation had grown back.
     expect(count(DASHBOARD, /setTab\(/g)).toBe(2);
     expect(DASHBOARD).toContain(
-      '<Button variant="primary" size="md" onClick={() => setTab(nextSection)}>',
+      '<Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>',
     );
-    expect(count(DASHBOARD, /onClick=\{\(\) => setTab\(nextSection\)\}/g)).toBe(1);
+    expect(count(DASHBOARD, /onClick=\{\(\) => selectTab\(nextSection\)\}/g)).toBe(1);
   });
 
   it('derives that step from claims it already holds, and fetches nothing to decide it', () => {
@@ -304,7 +304,7 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
     expect(count(DASHBOARD, /<button\s/g)).toBe(1);
     expect(DASHBOARD).toContain('{ACCOUNT_SECTION_ORDER.map((key) => {');
     expect(DASHBOARD).toContain('type="button"');
-    expect(DASHBOARD).toContain('onClick={() => setTab(key)}');
+    expect(DASHBOARD).toContain('onClick={() => selectTab(key)}');
   });
 
   it('marks the current section with an accent bar, a tint AND weight', () => {
@@ -386,11 +386,12 @@ describe('UX-08 keeps the customer privacy boundary exactly where it was', () =>
     expect(DASHBOARD).not.toMatch(/\{customer\.phone\}/);
   });
 
-  it('keeps the account identity out of client storage and out of the URL', () => {
+  it('keeps account identity out of storage and restricts URL state to an allowlisted section', () => {
     expect(DASHBOARD).not.toMatch(/localStorage|sessionStorage|document\.cookie|indexedDB/);
-    expect(DASHBOARD).not.toMatch(/window\.location|\.href|pushState|replaceState/);
-    // No query string or hash is built anywhere in this surface.
-    expect(DASHBOARD).not.toMatch(/\?\$\{|#\$\{/);
+    expect(DASHBOARD).toContain("new URLSearchParams(window.location.search).get('section')");
+    expect(DASHBOARD).toContain('ACCOUNT_SECTION_KEYS.has(requested as AccountSectionKey)');
+    expect(DASHBOARD).toContain("if (isSafeReturnPath(returnTo)) params.set('next', returnTo)");
+    expect(DASHBOARD).not.toMatch(/params\.set\(['\"](?:phone|claimId|token|otp|secret)['\"]/i);
   });
 
   it('reads only the fields the customer-safe projection allows', () => {
