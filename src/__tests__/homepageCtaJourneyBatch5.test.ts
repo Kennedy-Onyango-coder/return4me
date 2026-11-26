@@ -63,7 +63,7 @@ const typesTs = read('src/types.ts');
 // be satisfied by a copy of the same string in the four-roles or Final CTA
 // sections (both of which already use t.ownerBtn / t.finderBtn).
 const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const heroEnd = homeCode.indexOf('// ── HOW IT WORKS STEPS');
+const heroEnd = homeCode.indexOf('const steps = [');
 const HERO = homeCode.slice(heroStart, heroEnd);
 
 // The "Earn & Return" section, which holds both the relabelled found CTA (MF-4)
