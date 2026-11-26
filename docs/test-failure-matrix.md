@@ -397,3 +397,40 @@ Tested branch head: `6b1c32d1817149c0e1cea01fdc00ed21d21a90bb`.
 **Verification — GitHub run 45819013561:** dependency installation and TypeScript passed; 357/359 test files passed, with 6,813 tests passed, 2 failed and 10 skipped. The remaining failures were stale expectations in the category propagation test (it expected the public DTO to expose `name_sw`) and the UX-09 guide test (the title and `what` type counts were mismatched). Build and secret scanning were skipped because the test step failed.
 
 **Current follow-up:** only those two test assertions and this report are being updated. The category API/public-copy changes are implemented; the corrected full suite, build, secret scan, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
+
+
+## GitHub Actions guard failure audit — 2026-11-26
+
+Run [45819729135](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/45819729135)
+on PR #12 tested branch head `ce892932c31c1fb9bdb47d8f1896a4d5da793e46`.
+
+- Dependency installation: passed, with a non-fatal npm engine warning for
+  `africastalking@0.8.0` because runner npm is below its declared minimum.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: passed; user-provided local output records **359/359 test
+  files and 6,825/6,825 tests passed**.
+- `npm run build`: passed. Vite reported a non-fatal approximately 682 kB
+  vendor chunk; the Express server bundle completed.
+- Committed-secrets guard: failed. The old regex treated variable identifiers
+  such as `FAKE_INTASEND_KEY`, `CHALLENGE` and `PREVIOUS_CHALLENGE` as
+  literal credential values. It flagged ten test files. Two test fixtures
+  also contained unlabelled literal values.
+
+Corrective changes:
+- Replace the broad grep expression with
+  `scripts/guard-committed-secrets.py`. It scans quoted source assignments
+  and unquoted assignments in real `.env*` files, distinguishing variable
+  references from literal values.
+- Run built-in scanner self-tests for variable references, explicit test-only
+  placeholders, source literals, real dotenv files, and the excluded
+  `.env.example` template.
+- Mark the two non-production fixture values with `MY_TEST_ONLY_`.
+- Report only file, line and variable name in CI output; never print a
+  detected credential value.
+
+The npm engine and Vite chunk-size messages are warnings, not the cause of
+this failed run. No other job or step failed in run 45819729135.
+
+**Verification status:** the correction requires a fresh GitHub Actions run.
+No merge, independent acceptance, or production release is recorded or
+authorized.

@@ -208,7 +208,7 @@ beforeAll(async () => {
   // real provider path runs against the stubbed fetch (no simulation). NOTE: the
   // key must not contain any placeholder substring isPlaceholderKey() matches
   // (e.g. "placeholder") or the simulation branch silently satisfies these tests.
-  process.env.INTASEND_SECRET_KEY = 'r4m-test-sandbox-key-4a1f';
+  process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_R4M_SANDBOX_KEY_4A1F';
 });
 
 afterAll(async () => {
