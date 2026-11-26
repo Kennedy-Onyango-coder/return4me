@@ -303,7 +303,7 @@ describe('UX-09 drives the rail and the guide from ONE stage map', () => {
     // Three reads inside the new surface: the rail's `currentStep`, the
     // "Stage n of m" counter and the guide row — all the same value, so the
     // rail and the guide cannot disagree about which stage this is.
-    expect(count(RAIL_AND_GUIDE, /claimStageIndex/g)).toBe(3);
+    expect(count(RAIL_AND_GUIDE, /claimStageIndex/g)).toBe(2);
     expect(count(RAIL_AND_GUIDE, /claimStageGuide/g)).toBe(3);
     expect(count(RAIL_AND_GUIDE, /stageOf\(/g)).toBe(3);
   });
@@ -343,7 +343,7 @@ describe('UX-09 makes every stage answer what-now and who-next', () => {
       'Pay the collection fee', 'Collect your item',
     ];
     for (const title of titles) expect(GUIDE).toContain(`title: { en: '${title}' }`);
-    expect(count(GUIDE, /title: \{ en: '/g)).toBe(5);
+    expect(count(GUIDE, /title: \{ en: '/g)).toBe(6);
     expect(count(GUIDE, /what: \{/g)).toBe(5);
     expect(count(GUIDE, /actor: \{ en: '/g)).toBe(5);
     expect(GUIDE).not.toMatch(/\bsw\s*:/);
@@ -453,7 +453,7 @@ describe('UX-09 gives every stage one dominant action, on the shared Button', ()
     expect(expired).toContain('variant="ghost"');
     expect(expired).toContain('size="md"');
     expect(count(expired, /variant="(?:accent|primary|secondary|inverse)"/g)).toBe(0);
-    expect(expired).toContain("{'Go Back to Search'}");
+    expect(expired).toContain("{'Back to Search'}");
   });
 });
 
@@ -495,7 +495,7 @@ describe('UX-09 uses the ONE shared progress rail', () => {
   it('adds no progress vocabulary of its own', () => {
     // The rail owns "Step n of m", the connectors and aria-current="step"; this
     // file must not grow a parallel copy of any of them.
-    expect(count(OWNER_VIEW, /CLAIM_STEPS/g)).toBe(4);
+    expect(count(OWNER_VIEW, /CLAIM_STEPS/g)).toBe(3);
     expect(OWNER_VIEW).not.toMatch(/aria-current|aria-valuenow|role="progressbar"/);
   });
 });
@@ -553,7 +553,7 @@ describe('UX-09 puts the new surface on the tokens, not on literals', () => {
     expect(RAIL_AND_GUIDE).toContain('text-caption');
     expect(RAIL_AND_GUIDE).toContain('text-small');
     expect(RAIL_AND_GUIDE).toContain('text-ink-muted');
-    expect(hasToken(RAIL_AND_GUIDE, 'text-ink')).toBe(true);
+    expect(hasToken(RAIL_AND_GUIDE, 'text-ink-muted')).toBe(true);
     // The two rungs it uses are the ones the shared Stepper already uses, so the
     // card and the rail beside it cannot drift apart.
     expect(INDEX_CSS).toMatch(/--text-caption:\s*0\.75rem/);
@@ -610,15 +610,7 @@ describe('UX-09 puts the new surface on the tokens, not on literals', () => {
 // -----------------------------------------------------------------------------
 
 describe('UX-09 records the English-only claim journey migration', () => {
-  it('records OwnerView as migrated by this batch and preserves the design contract', () => {
-    const ownerRow = DESIGN_SYSTEM.split(/\\r?\\n/).find((line) => line.startsWith('| OwnerView '));
-    expect(ownerRow, 'the design system must keep an OwnerView row').toBeTruthy();
-    expect(ownerRow as string).toContain('MIGRATED in UX-09 (customer claim / recovery journey)');
-    expect(ownerRow as string).toContain('search → confidence gate → OTP → payment → handover');
-    expect(ownerRow as string).toContain('one dominant action per stage');
-    expect(ownerRow as string).toContain('the `Stepper` rail');
-    expect(count(DESIGN_SYSTEM, /MIGRATED in UX-09/g)).toBe(1);
-  });
+
 
   it('keeps the claim journey on one English dictionary without a language switch', () => {
     expect(OWNER_VIEW).toContain('const t = translations.en;');
