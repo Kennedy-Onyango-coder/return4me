@@ -63,14 +63,15 @@ function isSentinelValue(value: string): boolean {
 /**
  * Masks a person's name for public display, under the D-2B-C privacy rule:
  *
- *   * EVERY name part is masked to its first character plus length-matched
- *     asterisks; no complete first name or surname is published;
+ *   * At most the first TWO name parts are published, each masked to its
+ *     first character plus length-matched asterisks. Later parts are omitted
+ *     so a public post does not reveal how many names a person has;
  *   * a one-part name is masked by the same rule;
  *   * a single-character part has nothing left to mask and stands as-is;
  *   * null/undefined/empty/sentinel -> null (the caller omits the name clue
  *     entirely rather than showing a placeholder).
  *
- * "Kennedy Otieno Abuga" -> "K****** O***** A****"
+ * "Kennedy Otieno Abuga" -> "K****** O*****"
  * "Madonna" (one name)   -> "M******"
  * "A" (single letter)    -> "A"
  *
@@ -100,7 +101,10 @@ export function maskPublicName(fullName: string | null | undefined): string | nu
     return chars[0] + '*'.repeat(chars.length - 1);
   };
 
-  return parts.map(maskWord).join(' ');
+  // Publish no more than two masked parts. Beyond the identity leakage
+  // from each initial, exposing the number of name parts can itself be
+  // identifying; never reveal a third or later part, even as a mask.
+  return parts.slice(0, 2).map(maskWord).join(' ');
 }
 
 // ---------------------------------------------------------------------------
