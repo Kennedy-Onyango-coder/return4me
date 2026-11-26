@@ -248,7 +248,7 @@ describe('GEO-16-01 — the Owner search offers the canonical counties, not an a
 
   it('uses the exact-place `area` parameter independently, not as a county vocabulary', () => {
     expect(OWNER).toMatch(/if \(selectedArea\) params\.append\('area', selectedArea\)/);
-    expect(OWNER).toMatch(/aria-label=\{lang === 'en' \? 'Exact place or area'/);
+    expect(OWNER).toContain("aria-label={'Exact place or area'}");
   });
 });
 
