@@ -70,7 +70,7 @@ const INDEX_CSS = read('src/index.css');
 const copy = (en: string, _sw: string) => `'${en}'`;
 
 /** true when the component reads the public DTO's `item.<field>`. */
-const readsItem = (field: string) => new RegExp(`\\bitem\\??\\.(?:agent\\??\\.)?${field}\\b`).test(ITEM);
+const readsItem = (field: string) => new RegExp(`\bitem\\??\\.(?:agent\\??\\.)?${field}\b`).test(ITEM);
 
 /** Every `t('english', 'kiswahili')` pair in a source string. */
 function bilingualPairs(source: string): Array<[string, string]> {
@@ -401,7 +401,7 @@ describe('UX-06 the privacy explanation', () => {
     // being the word, and a substring guard would fail on its own translation.
     for (const term of ['escrow', 'api', 'database', 'sql', 'token', 'hash', 'otp', 'endpoint', 'schema']) {
       expect(explanation, `the privacy explanation must not use "${term}"`).not.toMatch(
-        new RegExp(`\\b${term}\\b`),
+        new RegExp(`\b${term}\b`),
       );
     }
     // It supports the verification the claim flow performs rather than
@@ -466,7 +466,7 @@ describe('UX-06 accessibility', () => {
 
   it('sizes every icon from the shared ladder and hides it from assistive tech', () => {
     for (const icon of ['ArrowLeft', 'AlertCircle', 'Loader2', 'Lock', 'Package']) {
-      expect(ITEM, `${icon} must be decorative`).toMatch(new RegExp(`<${icon}[\\s\\S]{0,220}?aria-hidden="true"`));
+      expect(ITEM, `${icon} must be decorative`).toMatch(new RegExp(`<${icon}[\s\\S]{0,220}?aria-hidden="true"`));
     }
     expect(ITEM).toContain('ICON_SIZE.feature');
     expect(ITEM).toContain('ICON_SIZE.ui');
@@ -549,7 +549,7 @@ describe('UX-06 design and responsive contracts (UX-01)', () => {
 
 describe('UX-06 keeps the public item page English-only', () => {
   it('uses no translation helper or Swahili UI strings', () => {
-    expect(ITEM).not.toMatch(/\\bt\\s*\\(/);
+    expect(ITEM).not.toMatch(/\bt\s*\(/);
     expect(ITEM).not.toMatch(/Rudi nyumbani|Bidhaa haipatikani|Angalia vitu vilivyopatikana|Picha imefichwa kwa faragha|Kwa nini baadhi ya maelezo/i);
     expect(ITEM).not.toContain('cat.name_sw');
     expect(ITEM).toContain('cat.name_en');
