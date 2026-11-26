@@ -683,11 +683,8 @@ export default function LostReportWizard({
               county/sub-county dependence — only their position changed. */}
           <LocationFirstField
             id="lost-report-location-first"
-            actionLabel={['Use my current location', 'Tumia mahali nilipo sasa']}
-            explanation={[
-              'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time. You can turn on your location to suggest the area, or choose the county and sub-county yourself below.',
-              'Jibu la kawaida linafaa. Hii hutumika kulinganisha ripoti yako na vitu vilivyopatikana katika eneo moja na karibu wakati huohuo. Unaweza kuwasha mahali pako kupendekeza eneo, au kuchagua kaunti na kaunti ndogo wewe mwenyewe hapa chini.',
-            ]}
+            actionLabel={'Use my current location'}
+            explanation={'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time. You can turn on your location to suggest the area, or choose the county and sub-county yourself below.'}
             statusMessage={locationMessage}
             loading={locationLoading}
             detected={detectedLocation !== null}
