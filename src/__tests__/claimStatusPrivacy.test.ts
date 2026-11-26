@@ -48,7 +48,7 @@ describe('GET /api/claims/:id/status is a minimal, public-safe status DTO', () =
     // 20/15-min bucket with /lookup, /pay, /payment-auth, /payment-session and
     // /:id/rate, which starved the legitimate owner's own polling + payment.
   // P2-A3.2: this route moved to routes/claimPayments.ts.
-    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimStatusPollLimiter,/);
+    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*requireCustomerAuth,\s*claimStatusPollLimiter,/);
     expect(CLAIM_PAYMENTS_TS).not.toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimGuessLimiter,/);
     // The dedicated module must supply this limiter. Expressed as "imported FROM
     // this module" rather than as one exact brace string: Phase 12 added a second
