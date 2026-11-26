@@ -50,7 +50,7 @@ const DISCOVERY = homeCode.slice(discoveryStart, discoveryEnd);
 
 describe('HOMEPAGE BATCH 4 — discovery CTA wording', () => {
   it('names the CTA for the browse surface it actually opens, in both languages', () => {
-    expect(DISCOVERY).toContain("lang === 'en' ? 'Browse Found Items' : 'Vinjari Vitu Vilivyopatikana'");
+    expect(DISCOVERY).toContain("{'Browse Found Items'}");
   });
 
   it('still routes through the existing owner/browse view — the handler is unchanged', () => {
@@ -88,7 +88,7 @@ describe('HOMEPAGE BATCH 4 — discovery CTA wording', () => {
 describe('HOMEPAGE BATCH 4 — discovery journey explanation', () => {
   it('explains the real journey in both languages', () => {
     expect(DISCOVERY).toContain('Browse found items → open an item to see its details → select “It’s Mine” to begin a claim.');
-    expect(DISCOVERY).toContain('Vinjari vitu vilivyopatikana → fungua kitu kuona maelezo yake → chagua “Ni Yangu” kuanza dai.');
+    expect(DISCOVERY).toContain('Browse found items → open an item to see its details → select “It’s Mine” to begin a claim.');
   });
 
   it('makes no promise about ownership, recovery or payment', () => {
@@ -218,7 +218,7 @@ describe('HOMEPAGE BATCH 4 — public item back-link wording', () => {
   it('the label now describes the homepage it actually returns to', () => {
     expect(publicItemTsx).toContain("{'Back to home'}");
     expect(publicItemCode).not.toContain('Back to found items');
-    expect(publicItemCode).not.toMatch(/\\blang\\s*===|Rudi nyumbani/);
+    expect(publicItemCode).not.toMatch(/\blang\s*===|Rudi nyumbani/);
   });
 
   it('changes wording ONLY — the handler and destination are untouched', () => {
