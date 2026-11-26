@@ -221,7 +221,7 @@ describe('cross-route isolation: polling and discrete claim operations do not sh
 
 describe('wiring: the failure mode cannot silently return (source-level tripwires)', () => {
   it('the shipped status route uses the dedicated limiter, never the discrete one', () => {
-    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimStatusPollLimiter,/);
+    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*requireCustomerAuth,\s*claimStatusPollLimiter,/);
     expect(CLAIM_PAYMENTS_TS).not.toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimGuessLimiter,/);
   });
 
