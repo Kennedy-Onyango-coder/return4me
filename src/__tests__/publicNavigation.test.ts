@@ -246,8 +246,10 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
     }
   });
 
-  it('each new screen has a per-view document title (screen-reader route announcement)', () => {
-    expect(appTsx).toMatch(/signin: \{ en: '[^']+', sw: '[^']+' \}/);
-    expect(appTsx).toMatch(/becomeAgent: \{ en: '[^']+', sw: '[^']+' \}/);
+  it('each new screen has an English per-view document title (screen-reader route announcement)', () => {
+    expect(appTsx).toContain("signin: 'Sign In | Return4me'");
+    expect(appTsx).toContain("becomeAgent: 'Become an Agent | Return4me'");
+    expect(appTsx).not.toMatch(/signin:\s*\{\s*en:/);
+    expect(appTsx).not.toMatch(/becomeAgent:\s*\{\s*en:/);
   });
 });
