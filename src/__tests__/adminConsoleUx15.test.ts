@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS } from '../components/admin/shell/adminNavRegistry';
 
 // =============================================================================
 // UX-15A/B — THE AUTHENTICATED ADMIN CONSOLE: STATES + CHROME
@@ -289,79 +290,34 @@ describe('UX-15B: the administrator identity band and its sign-out', () => {
 // -----------------------------------------------------------------------------
 
 describe('UX-15B: the console section navigation', () => {
-  it('still declares exactly the real sections — the ten, plus Stranded Items, Payout Integrity, Audit Log and the Notification Outbox — in the nav landmark', () => {
-    const declared = [...NAV.matchAll(/aria-current=\{activeTab === '([a-z_]+)'/g)].map((m) => m[1]);
-    // PROGRAMME 1 appended two sections, both backed by endpoints that exist and
-    // both read-only, exactly as PHASE 11A appended 'lost_reports' before them.
-    //
-    // STAGE 3B-6B appended 'stranded_items' on the same terms, which is why the
-    // list below grew by one and did not shrink: the section is READ-ONLY, it is
-    // backed by GET /api/admin/stranded-items, and its single action reuses the
-    // pre-existing audited POST /api/admin/items/:id/unassign rather than an
-    // invented endpoint. The expectation stays an exact match — not a
-    // "contains" — so a section still cannot appear in the nav without a
-    // decision recorded here.
-    // STAGE 3C appended 'notifications' on the same terms: it is the section N9
-    // registered and wrote a panel for, and mounting it added one destination and
-    // no new mutation — its single write is the pre-existing, server-authorized
-    // single-row retry behind a confirmation step. Fourteen sections, one button
-    // each, and the list stays an EXACT match so nothing can join the nav without
-    // a decision recorded here.
-    expect(declared.sort()).toEqual(
-      [
-        'stats', 'agents', 'found_items', 'disputes', 'claims', 'ledger', 'review',
-        'categories', 'strikes', 'lost_reports', 'payouts', 'audit', 'stranded_items',
-        'notifications',
-      ].sort(),
-    );
-    expect(NAV).toContain("aria-current={activeTab === 'stats' ? 'page' : undefined}");
-    expect(NAV).toContain("aria-label={lang === 'en' ? 'Admin sections' : 'Sehemu za msimamizi'}");
+  it('renders exactly the registry-owned sections in the Admin navigation landmark', () => {
+    expect(ADMIN_SECTION_IDS).toHaveLength(14);
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id))).toEqual(ADMIN_SECTION_IDS);
+    expect(NAV).toContain('ADMIN_NAV_GROUPS.map((group)');
+    expect(NAV).toContain('aria-label="Admin sections"');
+    expect(NAV).toContain('const active = activeTab === item.id;');
+    expect(NAV).toContain("aria-current={active ? 'page' : undefined}");
   });
 
-  it('keeps the section names and their state keys unchanged', () => {
-    for (const label of [
-      '<span>{t.statsTab}</span>',
-      '<span>{t.disputesTab}</span>',
-      '<span>{t.ledgerTab}</span>',
-      '<span>{t.categoriesTab}</span>',
-      // HEAD 73187ec ("fix: retain categories without Swahili labels") dropped
-      // the remaining bilingual ternaries from this nav, so these four labels are
-      // pinned in the English-only form that ships. What the test guarantees is
-      // unchanged: the exact text rendered for each section, and its state key.
-      "<span>{'Agents Hub'}</span>",
-      "<span>{'Found Items'}</span>",
-      // STAGE 3B-6B — the stranded-item queue section, declared in the same
-      // English-only form as the four labels above (this nav carries no
-      // bilingual ternary, and this batch did not add one).
-      "<span>{'Stranded Items'}</span>",
-      "<span>{'Claims'}</span>",
-      "<span>{'Lost Reports'}</span>",
-      '<span>Manual Review</span>',
-      '<span>Payment Strikes</span>',
-      // PROGRAMME 1 — the two sections this batch adds.
-      '<span>Payout Integrity</span>',
-      '<span>Audit Log</span>',
-    ]) {
-      expect(NAV, `nav label ${label} must survive UX-15B`).toContain(label);
-    }
+  it('uses the registry as the single source of section names and icons', () => {
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.label))).toEqual([
+      'Overview', 'Claims', 'Ledger', 'Disputes & Refunds', 'Payout Integrity',
+      'Agents Hub', 'Found Items', 'Stranded Items', 'Lost Reports', 'Manual Review',
+      'Notification Outbox', 'Categories & Fees', 'Payment Strikes', 'Audit Log',
+    ]);
+    expect(NAV).toContain('const Icon = item.icon;');
+    expect(NAV).toContain('{item.label}');
   });
 
-  it('stays a navigation control, not a row of generic action buttons', () => {
-    // One <button> per declared section: 14 since STAGE 3C mounted the
-    // Notification Outbox (13 after Stage 3B-6B added Stranded Items). The count
-    // is pinned (not derived from `declared`) so that a section added to the nav
-    // without its button — or a button added without a section — still fails here
-    // rather than silently in the console.
-    expect(count(NAV, /<button\b/g)).toBe(14);
+  it('renders one registry-driven navigation control template, not duplicate destination definitions', () => {
+    expect(NAV).toContain('group.items.map((item) => {');
+    expect(count(NAV, /<button\\b/g)).toBe(1);
     expect(NAV).not.toContain('<Button');
   });
 
-  it('sizes every nav icon from the UX-01 ladder, decoratively', () => {
+  it('sizes registry-driven nav icons from the UX-01 ladder and hides them decoratively', () => {
     expect(rawIconSize(NAV)).toEqual([]);
-    // The same 14 buttons: every icon is ladder-sized AND hidden from assistive
-    // technology, including the BellRing icon STAGE 3C added.
-    expect(count(NAV, /size=\{ICON_SIZE\.metadata\}/g)).toBe(14);
-    expect(count(NAV, /aria-hidden="true"/g)).toBe(14);
+    expect(NAV).toContain('<Icon size={ICON_SIZE.metadata} aria-hidden="true"');
   });
 
   it('uses the appearance tokens for the nav text, the bar and the rule', () => {
