@@ -19,8 +19,8 @@ const DEFAULT_IMAGE = "https://return4me.co.ke/assets/logo_wordmark_white_bg.jpg
 
 export const PAGE_METADATA: Record<string, PageMetadata> = {
   '/': {
-    title: "Return4me | Kenya's Trusted Lost & Found Platform",
-    description: "Return4me is Kenya's secure, trusted lost-and-found platform connecting finders, owners and local agents to return national IDs, driving licenses and vehicle logbooks safely.",
+    title: "Return4me | Kenya Lost & Found Coordination Platform",
+    description: "Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.",
     ogImage: DEFAULT_IMAGE,
   },
   '/lost': {

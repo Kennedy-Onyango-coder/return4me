@@ -41,7 +41,7 @@ describe('Request 01 — hero text legibility over the real photograph', () => {
 
   it('the photograph itself is still rendered with its real alt text and responsive sources', () => {
     expect(homeView).toContain('type="image/webp"');
-    expect(homeView).toMatch(/srcSet=\{`\/assets\/\$\{s\.img\}-430w\.webp 430w/);
+    expect(homeView).toMatch(/srcSet=\{active \? `\/assets\/\$\{s\.img\}-430w\.webp 430w/);
     expect(homeView).toContain("alt={active ? s.alt : ''}");
     // The old token-percentage gradients that caused the complaint are gone.
     expect(homeView).not.toContain('bg-gradient-to-r from-primary-green/20');

@@ -4,7 +4,7 @@ import {
   Search, MapPin, ShieldCheck, Lock, Package,
   Users, CreditCard, ChevronLeft, ChevronRight,
   ScanLine, Smartphone, CheckCircle, ArrowRight, Clock, Monitor, Store,
-  RefreshCw
+  RefreshCw, Pause, Play
 } from 'lucide-react';
 import Button from './ui/Button';
 import Badge from './ui/Badge';
@@ -63,7 +63,7 @@ export default function HomeView(props: HomeViewProps) {
     return categoryId;
   };
 
-  type SlideAction = { label: string; view?: ViewName; scroll?: boolean };
+  type SlideAction = { label: string; view: ViewName };
   interface HeroSlide {
     img: string;
     alt: string;
@@ -76,8 +76,19 @@ export default function HomeView(props: HomeViewProps) {
 
   // ── HERO SLIDESHOW STATE ────────────────────────────────────────────────
   const [current, setCurrent] = useState(0);
-  const reducedMotion = typeof window !== 'undefined'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [reducedMotion, setReducedMotion] = useState(() =>
+    typeof window !== 'undefined'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  // Keep the motion preference live: operating-system accessibility changes
+  // made while this page is open must stop or restore automatic transitions.
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncPreference = () => setReducedMotion(preference.matches);
+    syncPreference();
+    preference.addEventListener('change', syncPreference);
+    return () => preference.removeEventListener('change', syncPreference);
+  }, []);
   /* WCAG 2.2.2 (Pause, Stop, Hide) — the hero rotates on its own every 6.5s
      and never stopped before, so a visitor reading a slide could be moved off
      it with no way to hold it. Two flags now cover the two honest reasons to
@@ -110,13 +121,7 @@ export default function HomeView(props: HomeViewProps) {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
-  const handleSlideAction = (action: SlideAction) => {
-    if (action.scroll) {
-      scrollToHowItWorks();
-    } else if (action.view) {
-      setView(action.view);
-    }
-  };
+  const handleSlideAction = (action: SlideAction) => setView(action.view);
 
   const handleCarouselKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight') { e.preventDefault(); nextSlide(); }
@@ -151,15 +156,9 @@ export default function HomeView(props: HomeViewProps) {
           </span>
         </>
       ),
-      copy: "Return4me's secure lost-and-found network returns found items to their owners — verified, safe and fast.",
-      // BATCH 5 (MF-3) — this label was the only "Find My Lost Item" in the
-      // application, and it sat on a slide whose heading addresses the person
-      // who FOUND something. It now reuses the canonical public-navigation
-      // label (types.ts `ownerBtn`) that the Navbar, the mobile drawer, the
-      // bottom tab bar and this page's own Final CTA already use for /lost.
-      // LABEL ONLY: the destination is still `owner` -> /lost, unchanged.
+      copy: 'Report a found item, help verify its rightful owner and coordinate a handover through an approved agent. Recovery is not guaranteed.',
       primary: { label: t.ownerBtn, view: 'owner' },
-      secondary: { label: 'Report a Found Item', view: 'finder' },
+      secondary: { label: t.finderBtn, view: 'finder' },
     },
     {
       img: 'return4me-agent-handover',
@@ -169,17 +168,13 @@ export default function HomeView(props: HomeViewProps) {
         <>
           {'Safe hands. Real people.'}
           <span className="block text-accent-orange mt-2">
-            {'Connect with trusted Return4me agents who complete every return.'}
+            {'Work with approved Return4me agents who help coordinate item handovers.'}
           </span>
         </>
       ),
-      copy: 'A national network of vetted agents handles drop-offs and verified handovers close to home.',
-      // Phase 8.1 — this CTA used to open the internal agent PORTAL directly
-      // from a public hero. It now opens the public "Become an Agent" journey,
-      // which leads to /agent_portal. Agent access is unchanged; it is simply
-      // no longer a raw public portal link.
-      primary: { label: 'Become an Agent', view: 'becomeAgent' },
-      secondary: { label: 'How It Works', scroll: true },
+      copy: 'Approved agents receive found items and support ownership checks and in-person handovers. A successful return cannot be guaranteed.',
+      primary: { label: t.ownerBtn, view: 'owner' },
+      secondary: { label: t.finderBtn, view: 'finder' },
     },
     {
       img: 'return4me-app-user-nairobi',
@@ -193,15 +188,9 @@ export default function HomeView(props: HomeViewProps) {
           </span>
         </>
       ),
-      copy: 'Start with a single report on your phone. The platform matches items and protects every step of the return.',
-      // BATCH 5 (MF-1) — this was the only homepage reporting CTA that did not
-      // say lost or found, so a visitor who LOST something could read it as
-      // their own path and be taken to the found-item form. It now uses the
-      // terminology the application already established (identical to this
-      // slide-1 secondary and to the /found document title in App.tsx).
-      // LABEL ONLY: the destination is still `finder` -> /found, unchanged.
-      primary: { label: 'Report a Found Item', view: 'finder' },
-      secondary: { label: 'How It Works', scroll: true },
+      copy: 'Use your phone to report a lost or found item, review updates and follow the coordination process. Recovery is not guaranteed.',
+      primary: { label: t.ownerBtn, view: 'owner' },
+      secondary: { label: t.finderBtn, view: 'finder' },
     },
     {
       img: 'return4me-successful-return',
@@ -209,19 +198,15 @@ export default function HomeView(props: HomeViewProps) {
       eyebrow: 'Successful returns',
       h1: (
         <>
-          {"Lost doesn't have to mean gone forever."}
+          {'A path back to what matters.'}
           <span className="block text-accent-orange mt-2">
-            {'Return4me helps people reconnect with the things that matter.'}
+            {'Report, verify and coordinate a handover through Return4me.'}
           </span>
         </>
       ),
-      copy: 'Every return is a story — a phone, an ID or a treasured keepsake, finally back where it belongs.',
-      // BATCH 5 (MF-2) — "Get Started" communicated neither what begins nor
-      // which of the two journeys it selects. It now reuses `t.ownerBtn`
-      // ("I Lost Something"), the canonical label for /lost, so the EN/SW
-      // pair can never drift. LABEL ONLY: destination still `owner` -> /lost.
+      copy: 'We help people coordinate the steps involved in returning lost property. Return4me cannot guarantee that an item will be recovered.',
       primary: { label: t.ownerBtn, view: 'owner' },
-      secondary: { label: 'How It Works', scroll: true },
+      secondary: { label: t.finderBtn, view: 'finder' },
     },
   ];
 
@@ -237,7 +222,7 @@ export default function HomeView(props: HomeViewProps) {
     },
     {
       title: 'Pay Securely',
-      desc: 'Payment is confirmed through M-Pesa before collection. After the Agent records the viewing and handover, settlement follows the applicable dispute window.',
+      desc: 'M-Pesa supports applicable fees. Payment, handover and any eligible payout follow the platform’s review and dispute procedures.',
     },
     {
       title: 'Collect',
@@ -277,16 +262,16 @@ export default function HomeView(props: HomeViewProps) {
               <picture className="absolute inset-0">
                 <source
                   type="image/webp"
-                  srcSet={`/assets/${s.img}-430w.webp 430w, /assets/${s.img}-768w.webp 768w, /assets/${s.img}-1024w.webp 1024w, /assets/${s.img}-1440w.webp 1440w`}
+                  srcSet={active ? `/assets/${s.img}-430w.webp 430w, /assets/${s.img}-768w.webp 768w, /assets/${s.img}-1024w.webp 1024w, /assets/${s.img}-1440w.webp 1440w` : undefined}
                   sizes="100vw"
                 />
                 <img
-                  src={`/assets/${s.img}-430w.webp`}
+                  src={active ? `/assets/${s.img}-430w.webp` : undefined}
                   alt={active ? s.alt : ''}
                   width="1672"
                   height="941"
-                  loading="eager"
-                  fetchPriority={i === 0 ? 'high' : 'auto'}
+                  loading={active ? 'eager' : 'lazy'}
+                  fetchPriority={active ? 'high' : 'low'}
                   decoding="async"
                   className="h-full w-full object-cover object-center"
                 />
@@ -371,6 +356,16 @@ export default function HomeView(props: HomeViewProps) {
                       {s.secondary.label}
                     </Button>
                   </div>
+                  <a
+                    href="#how-it-works"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToHowItWorks();
+                    }}
+                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-white underline underline-offset-4 decoration-white/70 hover:decoration-white"
+                  >
+                    {'How It Works'}
+                  </a>
                 </motion.div>
               );
             })}
@@ -394,6 +389,20 @@ export default function HomeView(props: HomeViewProps) {
           className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
         >
           <ChevronRight size={ICON_SIZE.feature} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={() => setRotationStopped((stopped) => !stopped)}
+          aria-label={reducedMotion
+            ? 'Automatic slide rotation disabled by reduced motion preference'
+            : rotationStopped ? 'Resume slide rotation' : 'Pause slide rotation'}
+          aria-pressed={rotationStopped}
+          disabled={reducedMotion}
+          className="absolute bottom-2 right-3 z-10 h-11 min-w-11 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors disabled:opacity-60 motion-reduce:transition-none"
+        >
+          {rotationStopped
+            ? <Play size={ICON_SIZE.ui} aria-hidden="true" />
+            : <Pause size={ICON_SIZE.ui} aria-hidden="true" />}
         </button>
 
         {/* BATCH 6A — this `role="tablist"` was the ONLY user-facing or
@@ -478,7 +487,7 @@ export default function HomeView(props: HomeViewProps) {
             </li>
             <li className="flex items-center gap-2">
               <Lock size={ICON_SIZE.ui} className="text-status-success" aria-hidden="true" />
-              {'Payment held safely'}
+              {'In-person handovers'}
             </li>
           </ul>
         </div>

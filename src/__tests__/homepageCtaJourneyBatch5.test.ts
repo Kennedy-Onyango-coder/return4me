@@ -62,8 +62,11 @@ const typesTs = read('src/types.ts');
 // The hero storyline array, sliced out of the homepage so no assertion below can
 // be satisfied by a copy of the same string in the four-roles or Final CTA
 // sections (both of which already use t.ownerBtn / t.finderBtn).
-const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const heroEnd = homeCode.indexOf('// ── HOW IT WORKS STEPS');
+const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
+const slideEnd = homeCode.indexOf('const steps = [');
+const SLIDES = homeCode.slice(slideStart, slideEnd);
+const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
+const heroEnd = homeCode.indexOf('Vetted Agents Only');
 const HERO = homeCode.slice(heroStart, heroEnd);
 
 // The "Earn & Return" section, which holds both the relabelled found CTA (MF-4)
@@ -77,37 +80,28 @@ const earnStart = homeCode.indexOf('Found something? Help it find its way home.'
 const earnEnd = homeCode.indexOf('id="platform-heading"');
 const EARN = homeCode.slice(earnStart, earnEnd);
 
-/** The id the hero's "How It Works" secondary scrolls to, read from the real
- *  call site rather than hard-coded, so a rename is reported as a failure
- *  instead of silently passing. */
-const scrollTarget = (homeCode.match(/getElementById\('([^']+)'\)/) || [])[1] || '';
-
 
 describe('BATCH 5 — hero CTA terminology', () => {
   it('no longer offers the three uninformative hero labels', () => {
     // Each of these was a P1/P2 finding in the audit: "Report an Item" did not
     // distinguish lost from found, and "Get Started" / "Find My Lost Item"
     // obscured which journey the button actually opened.
-    expect(HERO).not.toContain("'Report an Item'");
-    expect(HERO).not.toContain("'Get Started'");
-    expect(HERO).not.toContain("'Find My Lost Item'");
+    expect(SLIDES).not.toContain("'Report an Item'");
+    expect(SLIDES).not.toContain("'Get Started'");
+    expect(SLIDES).not.toContain("'Find My Lost Item'");
   });
 
   it('MF-3 — slide 1 uses the canonical public label for /lost', () => {
-    expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
+    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
-  it('MF-1 — slide 3 says FOUND explicitly in English', () => {
-    // The replacement string is the one the app already used for this
-    // destination: slide 1's secondary, the empty-state action, and the
-    // /found document title in App.tsx.
-    expect(HERO).toContain(
-      "primary: { label: 'Report a Found Item', view: 'finder' }"
-    );
+  it('MF-1 — every slide uses the canonical FOUND journey label', () => {
+    expect(SLIDES).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
   });
 
   it('MF-2 — slide 4 uses the canonical public label for /lost', () => {
-    expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
+    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
   it('the reused labels resolve to the single English dictionary', () => {
@@ -156,7 +150,7 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
 
 describe('BATCH 5 — no CTA destination was changed', () => {
   it('every hero action still uses only the three public views, or a scroll', () => {
-    const views = [...HERO.matchAll(/view: '([a-zA-Z]+)'/g)].map((m) => m[1]);
+    const views = [...SLIDES.matchAll(/view: '([a-zA-Z]+)'/g)].map((m) => m[1]);
     expect(views.length).toBeGreaterThan(0);
     for (const v of views) {
       expect(['owner', 'finder', 'becomeAgent'], `unexpected hero destination: ${v}`).toContain(v);
@@ -167,14 +161,17 @@ describe('BATCH 5 — no CTA destination was changed', () => {
     expect(views).not.toContain('admin');
   });
 
-  it('the three "How It Works" secondaries still scroll, to the same target', () => {
-    expect((HERO.match(/scroll: true/g) || []).length).toBe(3);
-    expect(scrollTarget).toBe('how-it-works');
+  it('keeps the two customer journeys stable instead of changing with the slide', () => {
+    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect(SLIDES).not.toContain('scroll: true');
     expect(homeCode).toContain('id="how-it-works"');
   });
 
-  it('the agent journey still reaches /become-an-agent and nothing else', () => {
-    expect(HERO).toContain("view: 'becomeAgent'");
+  it('keeps agent recruitment on its dedicated public journey, outside the two main hero actions', () => {
+    expect(SLIDES).not.toContain("view: 'becomeAgent'");
+    expect(homeCode).toContain("setView('becomeAgent')");
+    expect(publicRoutesTs).toContain("const BECOME_AGENT_PATH = '/become-an-agent'");
   });
 });
 
