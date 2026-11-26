@@ -396,10 +396,10 @@ describe('UX-12 preserves the registration validation and shows it in place', ()
     expect(REQUEST).toContain('if (!trimmedEmail) {');
     expect(REQUEST).toContain('!trimmedEmail');
     expect(REQUEST).toContain(
-      'Tafadhali weka barua pepe ya biashara (Please enter your business email address).',
+      'Please enter your business email address.',
     );
     expect(REQUEST).toContain(
-      'Tafadhali weka barua pepe sahihi (Please enter a valid email address).',
+      'Please enter a valid email address.',
     );
     expect(REQUEST).not.toContain('isRegistering && contactEmail && !');
   });
@@ -412,10 +412,10 @@ describe('UX-12 preserves the registration validation and shows it in place', ()
     // photograph is still rejected on the auth channel, not silently accepted
     // and not rewrapped as a bilingual `tr(...)` pair.
     expect(
-      count(PANEL, /setAuthError\('Picha ya duka ni kubwa mno\. Tafadhali chagua picha chini ya 5MB\.'\);/g),
+      count(PANEL, /setAuthError\('Shop photo is too large\. Please choose an image under 5MB\.'\);/g),
     ).toBe(1);
     expect(
-      count(PANEL, /setAuthError\('Picha ya kitambulisho ni kubwa mno\. Tafadhali chagua picha chini ya 5MB\.'\);/g),
+      count(PANEL, /setAuthError\('ID document photo is too large\. Please choose an image under 5MB\.'\);/g),
     ).toBe(1);
     expect(count(PANEL, /setAuthError\(\s*tr\(/g)).toBe(0);
   });
