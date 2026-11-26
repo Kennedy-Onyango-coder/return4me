@@ -183,7 +183,9 @@ describe('HOMEPAGE BATCH 3 - appearance token migration', () => {
     expect(code).toContain('aria-hidden={active ? undefined : true}');
     // Real photography, still lazily decoded.
     expect(code).toContain('/assets/return4me-earn-and-return.webp');
-    expect(code).toContain('loading="lazy"');
+    expect(code).toContain("loading={active ? 'eager' : 'lazy'}");
+    expect(code).toContain('src={active ?');
+    expect(code).toContain('srcSet={active ?');
     expect(code).toContain('decoding="async"');
   });
 });
