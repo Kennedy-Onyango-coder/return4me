@@ -108,7 +108,7 @@ describe('the QR code is a locally generated React component, not a picture of a
 
   it('presents it accessibly, at a real size, from named values', () => {
     expect(CARD).toContain('role="img"');
-    expect(CARD).toContain('aria-label={en');
+    expect(CARD).toContain("aria-label={'QR code that adds this Return4me administrator account to an authenticator app'}");
     expect(ADMIN_VIEW_TSX).toContain('const TWO_FA_QR_SIZE = 192;');
     expect(ADMIN_VIEW_TSX).toContain('const TWO_FA_QR_MARGIN = 4;');
     expect(CARD).toContain('size={TWO_FA_QR_SIZE}');
@@ -119,7 +119,7 @@ describe('the QR code is a locally generated React component, not a picture of a
 
   it('keeps a manual setup key as the fallback for a device that cannot scan', () => {
     expect(CARD).toContain('{twoFaSetupData.secret}');
-    expect(CARD).toContain("en ? 'Copy setup key' : 'Nakili kitufe'");
+    expect(CARD).toContain("{'Copy setup key'}");
     expect(CARD).toContain('select-all');
   });
 });
@@ -180,7 +180,7 @@ describe('the provisioning secret is shown only inside the enrollment panel', ()
 
 describe('enrollment opens from the disabled state, behind password re-entry', () => {
   it('offers a single explicit entry point when 2FA is off', () => {
-    expect(CARD).toContain("en ? 'Enable 2FA' : 'Washa 2FA'");
+    expect(CARD).toContain("{'Enable 2FA'}");
     expect(count(CARD, /onClick=\{openTwoFaEnrollForm\}/g)).toBe(2);
     // The reveal performs no request at all — it only opens the form.
     const open = sliceBetween(ENROLL, 'const openTwoFaEnrollForm = () => {', '};');
@@ -249,7 +249,6 @@ describe('the recovery codes are a one-time, in-memory presentation', () => {
   it('explains that each code is single-use and will not be shown again', () => {
     expect(CARD).toMatch(/Each one works a single time/);
     expect(CARD).toMatch(/none of them will be shown again/);
-    expect(CARD).toMatch(/Kila mmoja hutumika mara moja tu/);
   });
 
   it('copies ONLY the codes', () => {
@@ -262,7 +261,7 @@ describe('the recovery codes are a one-time, in-memory presentation', () => {
 
   it('is cleared only by an explicit acknowledgement — never by a timer', () => {
     expect(CARD).toContain('onClick={finishTwoFaEnrollment}');
-    expect(CARD).toContain("en ? 'Done, I have saved them' : 'Nimemaliza, nimezihifadhi'");
+    expect(CARD).toContain("{'Done, I have saved them'}");
     const finish = sliceBetween(ENROLL, 'const finishTwoFaEnrollment = () => {', '};');
     expect(finish).toContain('setTwoFaRecoveryCodes(null)');
     expect(finish).toContain('discardTwoFaProvisioning()');
@@ -291,7 +290,7 @@ describe('the recovery codes are a one-time, in-memory presentation', () => {
 
 describe('re-enrollment never implies the live authenticator was switched off', () => {
   it('offers re-enrollment AND disable once 2FA is enabled', () => {
-    expect(CARD).toContain("en ? 'Re-enroll authenticator' : 'Weka kifaa kipya cha uthibitishaji'");
+    expect(CARD).toContain("{'Re-enroll authenticator'}");
     expect(CARD).toContain("en ? 'Disable 2FA' : 'Zima 2FA'");
     expect(CARD).toContain("en ? 'Enabled' : 'Imewashwa'");
     expect(CARD).toContain('id="twofa-disable-password"');
@@ -300,7 +299,6 @@ describe('re-enrollment never implies the live authenticator was switched off', 
   it('says the current authenticator keeps working while a replacement is staged', () => {
     expect(CARD).toMatch(/current one keeps working until the new one is confirmed/);
     expect(CARD).toMatch(/Your current authenticator stays active until you confirm a code from the new one/);
-    expect(CARD).toMatch(/kinaendelea kufanya kazi hadi/);
   });
 
   it('never claims the old authenticator is already gone', () => {
@@ -310,7 +308,7 @@ describe('re-enrollment never implies the live authenticator was switched off', 
   });
 
   it('words the replacement action as a replacement, not a first-time enable', () => {
-    expect(CARD).toContain("en ? 'Set up your replacement authenticator'");
+    expect(CARD).toContain("{'Set up your replacement authenticator'}");
     expect(CARD).toContain("en ? 'Set up two-factor authentication'");
     expect(CARD).toContain("en ? 'Confirm and replace'");
     expect(CARD).toContain("en ? 'Confirm and enable'");
@@ -331,12 +329,11 @@ describe('every backend failure has its own safe, actionable message', () => {
   it('distinguishes rate limiting and tells the administrator to wait', () => {
     expect(ENROLL_CODE).toContain('response.status === 429');
     expect(ENROLL_CODE).toMatch(/Too many attempts\. Please wait a few minutes and try again\./);
-    expect(ENROLL_CODE).toMatch(/Majaribio mengi mno/);
   });
 
   it('distinguishes an invalid password', () => {
     expect(ENROLL_CODE).toContain('response.status === 401');
-    expect(ENROLL_CODE).toMatch(/en \? 'That password is not correct\.'/);
+    expect(ENROLL_CODE).toMatch(/That password is not correct\./);
   });
 
   it('distinguishes a dead administrator session', () => {
@@ -387,7 +384,6 @@ describe('copy works, and fails gracefully when the Clipboard API is unavailable
   it('reports a blocked or missing clipboard instead of failing silently', () => {
     expect(ENROLL_CODE).toContain("typeof clipboard.writeText !== 'function'");
     expect(ENROLL_CODE).toMatch(/Copying is not available in this browser/);
-    expect(ENROLL_CODE).toMatch(/Kunakili hakupatikani kwenye kivinjari hiki/);
     // Both outcomes are surfaced: success on a polite live region, failure as an
     // assertive alert — never as a colour-only change.
     expect(CARD).toContain('role="status"');
@@ -438,7 +434,7 @@ describe('the new UI is held to the same design system as every other panel', ()
     }
     // The icon-bearing buttons keep their text label, so nothing is icon-only.
     expect(CARD).toContain("en ? 'Copy setup key' : 'Nakili kitufe'");
-    expect(CARD).toContain("en ? 'Copy all codes' : 'Nakili misimbo yote'");
+    expect(CARD).toContain("{'Copy all codes'}");
   });
 
   it('touches no SMS, no GEO/location and no catalogue surface', () => {
@@ -450,15 +446,13 @@ describe('the new UI is held to the same design system as every other panel', ()
     expect(ADMIN_VIEW_TSX).toContain('onSubmit={pendingTwoFactorToken ? handleTwoFactorVerify : handleAdminAuth}');
   });
 
-  it('follows the console bilingual convention for every new string', () => {
-    // New chrome is bilingual (English/Swahili), and the batch adds a long list of
-    // `en ? … : …` pairs rather than any new translation mechanism.
-    expect(count(CARD, /(?<![A-Za-z])en\s*\?/g)).toBeGreaterThan(20);
-    expect(CARD).toContain("'Uthibitishaji wa hatua mbili (2FA)'");
-    expect(CARD).toContain("'Washa 2FA'");
-    expect(CARD).toContain("'Hifadhi misimbo yako ya urejeshaji'");
-    expect(CARD).toContain("'Nakili misimbo yote'");
-    expect(ADMIN_VIEW_TSX).toContain("const en = lang === 'en';");
+  it('keeps the new 2FA interface in English and exposes no translated UI strings', () => {
+    expect(CARD).toContain('Two-factor authentication (2FA)');
+    expect(CARD).toContain('Enable 2FA');
+    expect(CARD).toContain('Copy setup key');
+    expect(CARD).toContain('Save your recovery codes');
+    expect(CARD).toContain('Copy all codes');
+    expect(CARD).not.toMatch(/Washa 2FA|Nakili misimbo|uthibitishaji wa hatua mbili/i);
   });
 });
 
