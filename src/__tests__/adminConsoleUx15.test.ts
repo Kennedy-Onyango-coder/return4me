@@ -90,7 +90,7 @@ const IDENTITY = stripComments(
     '{/* Social media publishing emergency stop',
   ),
 );
-const NAV = stripComments(sliceBetween(ADMIN_VIEW_TSX, '<nav', '</nav>'));
+const NAV = stripComments(sliceBetween(ADMIN_VIEW_TSX, '<nav\n            className="r4m-admin-nav', '</nav>'));
 const HEADING = stripComments(sliceBetween(ADMIN_VIEW_TSX, '{/* PAGE TITLE', '{/* TAB CONTENT 1'));
 
 /* ---------------------------------------------------------------------------
