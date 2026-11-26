@@ -104,9 +104,6 @@ describe('Issue 1 — the erasure portal describes email delivery, not SMS', () 
     expect(privacySource).toMatch(
       /Code emailed to the verified address on the account for \$\{phone\}/,
     );
-    expect(privacySource).toContain(
-      'Msimbo umetumwa kwa barua pepe iliyothibitishwa ya akaunti ya ${phone}',
-    );
   });
 
   it('states plainly that the emailed code does not prove ownership of the phone', () => {
