@@ -39,7 +39,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
     categoryLabel: 'National ID Card / Kitambulisho',
     isSensitive: true,
     description: null,
-    nameClue: 'K****** O***** A****',
+    nameClue: 'K****** O*****',
     documentNumberClue: '•••• 5678',
     location: 'Nairobi City',
     createdAtIso: REPORTED_AT,
@@ -146,10 +146,11 @@ describe('verified shop name included; phone numbers and claimant data excluded'
   });
 });
 
-describe('full first name and masked subsequent names', () => {
-  it('shows the full first name and masks the rest, never re-exposing the source name', () => {
-    const fb = formatFacebookPost(sensitiveFacts({ nameClue: 'K****** O***** A****' }));
-    expect(fb).toContain('Kennedy O***** A****');
+describe('public name clue masking', () => {
+  it('keeps every published name part masked and omits later parts', () => {
+    const fb = formatFacebookPost(sensitiveFacts({ nameClue: 'K****** O*****' }));
+    expect(fb).toContain('K****** O*****');
+    expect(fb).not.toContain('Kennedy');
     expect(fb).not.toContain('Otieno');
     expect(fb).not.toContain('Abuga');
   });
@@ -245,7 +246,7 @@ describe('Facebook and Telegram parity of privacy rules', () => {
     const facts = sensitiveFacts();
     const fb = formatFacebookPost(facts);
     const tg = formatTelegramPost(facts);
-    for (const shared of ['Kennedy O***** A****', '•••• 5678', 'Nairobi City', 'Westlands Recovery Hub', 'https://return4me.co.ke/?claim=ABC123']) {
+    for (const shared of ['K****** O*****', '•••• 5678', 'Nairobi City', 'Westlands Recovery Hub', 'https://return4me.co.ke/?claim=ABC123']) {
       expect(fb, `facebook must carry ${shared}`).toContain(shared);
       expect(tg, `telegram must carry ${shared}`).toContain(shared);
     }
