@@ -26,7 +26,7 @@
 //     `provisioning_closed` (or `no_bootstrap_admin`) is the closure signal.
 //   * It does NOT mint, store, forward or refresh any session. The caller
 //     passes the console's existing admin token, exactly as the other admin
-//     clients do; nothing here touches localStorage/sessionStorage.
+//     clients do; nothing here touches browser storage.
 //   * It never logs a request, a response or a field of either, and no error
 //     it throws ever carries the submitted password: fixed, codebase-written
 //     sentences only.
