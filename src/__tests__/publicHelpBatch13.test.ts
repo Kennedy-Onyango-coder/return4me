@@ -59,12 +59,12 @@ describe('Batch 13 public Help & FAQ: the route and the way in', () => {
     expect(isRestorableView('help')).toBe(true);
   });
 
-  it('is reachable from the public shell, and titled in both languages', () => {
+  it('is reachable from the public shell, and titled in English', () => {
     expect(appTs).toContain("const HelpView = lazy(() => import('./components/HelpView'));");
     expect(appTs).toContain("{currentView === 'help' && (");
-    expect(appTs).toContain('<HelpView lang={lang} setView={goToView} />');
+    expect(appTs).toContain('<HelpView setView={goToView} />');
     expect(appTs).toContain("onClick={() => goToView('help')}");
-    expect(appTs).toContain("help: { en: 'Help & FAQ | Return4me', sw: 'Msaada na Maswali | Return4me' },");
+    expect(appTs).toContain("help: 'Help & FAQ | Return4me',");
     // The shell's view union accepts the new screen, so no `as any` was needed.
     expect(navbarTs).toContain("| 'help'");
     // ...and the drawer's public "Legals & Info" group carries the entry itself,
@@ -103,9 +103,7 @@ describe('Batch 13 public Help & FAQ: the route and the way in', () => {
 
 describe('Batch 13 public Help & FAQ: the answers match the implementation', () => {
   it('says the one-time code arrives by email, and names every email flow', () => {
-    expect(helpTs).toContain(
-      "t('Your one-time code arrives by email', 'Msimbo wako wa matumizi moja huja kwa barua pepe')",
-    );
+    expect(helpTs).toContain("title={'Your one-time code arrives by email'}");
     // The flow list is the E1 notification catalogue (src/config/
     // notificationEvents.ts): customer login, agent login, data deletion, claim
     // verification, claim linking and the phone-number change all route over
@@ -123,9 +121,7 @@ describe('Batch 13 public Help & FAQ: the answers match the implementation', () 
   });
 
   it('makes the number an identifier and never a delivery channel', () => {
-    expect(helpTs).toContain(
-      "t('Your phone number identifies the account', 'Nambari yako ya simu inatambulisha akaunti')",
-    );
+    expect(helpTs).toContain("title={'Your phone number identifies the account'}");
     expect(helpCode).toContain('It is an identifier, not a delivery channel');
     // No retired vocabulary may reappear ON the page. The file's own comments
     // are allowed to name the old posture, which is why this runs on helpCode.
@@ -192,20 +188,11 @@ describe('Batch 13 public Help & FAQ: the answers match the implementation', () 
 });
 
 describe('helpViewBilingualParity', () => {
-  it('renders only two-literal pairs, never an English-only string', () => {
-    // Counted on the comment-stripped source: the page's own commentary quotes
-    // the `t(en, sw)` rule, and a prose mention is not a call.
-    const calls = (helpCode.match(/\bt\(/g) || []).length;
-    const pairs = (helpCode.match(/\bt\(\s*'(?:[^'\\]|\\.)*'\s*,\s*'(?:[^'\\]|\\.)*'/g) || []).length;
-    expect(calls).toBeGreaterThanOrEqual(30); // the page is actually still there
-    expect(pairs).toBe(calls);
-    // A one-argument call would render English-only for a Swahili reader.
-    expect(helpCode.match(/\bt\(\s*'(?:[^'\\]|\\.)*'\s*\)/g) || []).toEqual([]);
-    // Neither half of a pair may be blank.
-    for (const [, en, sw] of helpCode.matchAll(/\bt\(\s*'([^']*)'\s*,\s*'([^']*)'/g)) {
-      expect(en.trim().length).toBeGreaterThan(0);
-      expect(sw.trim().length).toBeGreaterThan(0);
-    }
+  it('keeps the public Help page English-only with no translation helper', () => {
+    expect(helpCode).not.toMatch(/\\bt\\s*\\(/);
+    expect(helpCode).not.toMatch(/Msimbo wako|Nambari yako ya simu|Msaada na Maswali|barua pepe iliyothibitishwa/i);
+    expect(helpCode).toContain("title={'Your one-time code arrives by email'}");
+    expect(helpCode).toContain("title={'Your phone number identifies the account'}");
   });
 });
 
@@ -247,14 +234,12 @@ describe('Batch 13 channel wording: every code screen names email, never the pho
     // retired delivery promise itself is gone, in both languages.
     expect(agent).toContain('no code is sent by text message');
     expect(agent).not.toContain('We text a one-time code to this number to verify it.');
-    expect(agent).not.toContain('Tunatuma msimbo wa mara moja kwa nambari hii');
   });
 
   it('claim verification still resolves to the verified email address on the claim', () => {
     const owner = stripComments(ownerViewTs);
     expect(owner).toContain('Enter the 4-digit code we sent to the verified email address on this claim.');
     // The pickup-code panel must not advertise a second, SMS delivery path.
-    expect(owner).not.toContain('kwa SMS na barua pepe');
     expect(owner).not.toContain('sent a secret 6-digit code to your phone (SMS) and email');
   });
 });
