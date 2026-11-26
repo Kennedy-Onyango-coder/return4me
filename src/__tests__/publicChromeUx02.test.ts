@@ -288,7 +288,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     expect(drawer).toContain('t.becomeAgentBtn');
     expect(drawer).not.toMatch(/<LanguageControl/);
     expect(drawer).toContain('fullWidth');
-    expect(drawer).toContain('role="group"');
+    expect(drawer).toContain('role="navigation"');
     expect(drawer).toContain("aria-label={'Site menu'}");
   });
 });

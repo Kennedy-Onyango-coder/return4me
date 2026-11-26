@@ -58,11 +58,16 @@ describe('pathForView is the inverse of the route parser', () => {
     }
   });
 
-  it('screens with no dedicated path stay on "/" rather than inventing one', () => {
+  it('keeps only non-addressable state-driven views on "/"', () => {
     expect(pathForView('home')).toBe('/');
-    expect(pathForView('privacy')).toBe('/');
-    expect(pathForView('terms')).toBe('/');
     expect(pathForView('admin')).toBe('/');
+  });
+
+  it('gives Privacy and Terms dedicated public paths', () => {
+    expect(pathForView('privacy')).toBe('/privacy');
+    expect(pathForView('terms')).toBe('/terms');
+    expect(parsePublicRoute('/privacy')).toEqual({ kind: 'view', view: 'privacy' });
+    expect(parsePublicRoute('/terms')).toEqual({ kind: 'view', view: 'terms' });
   });
 
   it('every addressable public path is also restorable from history (no Back dead-end)', () => {

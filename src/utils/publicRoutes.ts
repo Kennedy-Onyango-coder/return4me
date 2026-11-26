@@ -119,6 +119,8 @@ const SIGNIN_PATH = '/sign-in';
 // visitor who refreshes or follows a shared link must land on them instead of
 // being silently bounced to Home.
 const HELP_PATH = '/help';
+const PRIVACY_PATH = '/privacy';
+const TERMS_PATH = '/terms';
 
 // Path -> view for the addressable, unauthenticated public screens. Every entry
 // here must also appear in RESTORABLE_VIEWS below: a path that can be entered
@@ -129,6 +131,8 @@ const VIEW_PATHS: ReadonlyArray<{ path: string; view: PublicViewName }> = [
   { path: BECOME_AGENT_PATH, view: 'becomeAgent' },
   { path: SIGNIN_PATH, view: 'signin' },
   { path: HELP_PATH, view: 'help' },
+  { path: PRIVACY_PATH, view: 'privacy' },
+  { path: TERMS_PATH, view: 'terms' },
 ];
 
 // The customer account surface is the authentication boundary the public item

@@ -75,8 +75,10 @@ describe('15-B2: the Overview stays customer-scoped and shell-restrained', () =>
     expect((code.match(/onClick=\{onSignOut\}/g) || []).length).toBe(1);
   });
 
-  it('invents no dashboard URL and no router', () => {
+  it('adds only a safe account-section query and no new data route', () => {
     expect(code).not.toMatch(/href=/);
-    expect(code).not.toContain('window.location');
+    expect(code).toContain("new URLSearchParams(window.location.search).get('section')");
+    expect(code).toContain('ACCOUNT_SECTION_KEYS.has(requested as AccountSectionKey)');
+    expect(code).not.toMatch(/params\.set\(['\"](?:phone|claimId|token|otp|secret)['\"]/i);
   });
 });
