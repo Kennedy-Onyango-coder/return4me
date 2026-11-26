@@ -93,7 +93,12 @@ function sqlTableBlock(source: string, ifNotExists: boolean): string {
   if (start === -1) {
     throw new Error(`table not found (${ifNotExists ? 'idempotent' : 'bootstrap'} DDL): ${TABLE}`);
   }
-  const end = source.indexOf('\n);', start);
+  // Bootstrap SQL ends with a SQL `);`; runtime DDL is a JavaScript
+  // template-literal statement and ends at its closing backtick. Do not let a
+  // missing SQL-style delimiter make this extractor swallow later migrations.
+  const end = ifNotExists
+    ? source.indexOf('`', start + header.length)
+    : source.indexOf('\n);', start);
   return source.slice(start, end === -1 ? undefined : end);
 }
 
