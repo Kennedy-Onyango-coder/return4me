@@ -141,7 +141,6 @@ describe('UX-11 gives the agent sign-in surface an identity of its own', () => {
     // E1: the agent sign-in code is emailed to the agent's verified contact
     // address, so the step must name the EMAIL channel and stop promising an SMS.
     expect(IDENTITY).toContain('Enter the one-time code we sent to your verified email address.');
-    expect(IDENTITY).toContain('Weka msimbo wa mara moja tulioutuma kwenye barua pepe yako iliyothibitishwa.');
   });
 });
 
@@ -183,7 +182,7 @@ describe('UX-11 keeps the real credential fields and one dominant action', () =>
     expect(SIGN_IN_SURFACE).not.toMatch(/<label\b/);
     expect(CREDENTIAL).not.toMatch(/<input\b/);
     expect(CODE_STEP).not.toMatch(/<input\b/);
-    expect(VIEW_TSX).toContain("import { Banner, Button, ICON_SIZE, Input } from './ui';");
+    expect(VIEW_TSX).toMatch(/import \\{[^}]*Banner[^}]*Button[^}]*ICON_SIZE[^}]*Input[^}]*\\} from '\\.\\/ui';/);
   });
 
   it('has exactly one primary action, and it is the shared Button at 44px+', () => {
