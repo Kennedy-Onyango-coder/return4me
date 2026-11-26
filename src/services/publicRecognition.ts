@@ -63,19 +63,15 @@ function isSentinelValue(value: string): boolean {
 /**
  * Masks a person's name for public display, under the D-2B-C privacy rule:
  *
- *   * the FIRST name part is shown in full — it is the recognition key a
- *     genuine owner needs to think "this could be mine";
- *   * the SECOND part shows only its first character, the remaining
- *     characters masked (length-matched asterisks);
- *   * the THIRD and every later part follows the same rule — masked to its
- *     first character, never dropped silently and never shown in full;
- *   * a one-part name is that person's first (only) name and stands as-is;
+ *   * EVERY name part is masked to its first character plus length-matched
+ *     asterisks; no complete first name or surname is published;
+ *   * a one-part name is masked by the same rule;
  *   * a single-character part has nothing left to mask and stands as-is;
  *   * null/undefined/empty/sentinel -> null (the caller omits the name clue
  *     entirely rather than showing a placeholder).
  *
- * "Kennedy Otieno Abuga" -> "Kennedy O***** A****"
- * "Madonna" (one name)   -> "Madonna"
+ * "Kennedy Otieno Abuga" -> "K****** O***** A****"
+ * "Madonna" (one name)   -> "M******"
  * "A" (single letter)    -> "A"
  *
  * This is the ONE name-masking function every social platform's post flows
@@ -104,9 +100,7 @@ export function maskPublicName(fullName: string | null | undefined): string | nu
     return chars[0] + '*'.repeat(chars.length - 1);
   };
 
-  return parts
-    .map((part, index) => (index === 0 ? part : maskWord(part)))
-    .join(' ');
+  return parts.map(maskWord).join(' ');
 }
 
 // ---------------------------------------------------------------------------
@@ -142,17 +136,13 @@ export function isPublicClueStyle(value: unknown): value is PublicClueStyle {
  * hardcoded per category ID here, so new categories/policy changes don't
  * require a code change.
  *
- * D-2B-C PRIVACY RULE — a COMPLETE national ID, passport number, driving
- * licence number or card number is NEVER published, under any style. A
- * limited suffix (the last four characters, rendered `•••• 4821`) is revealed
- * only where the style explicitly permits it:
- *
- * 'national_id'      "12345678" -> "•••• 5678"  (limited suffix — the standard "ID ending …" shape)
- * 'card'             "4111111111114821" -> "•••• 4821" (PCI-style limited suffix)
- * 'passport'         "A1234567" -> "********"   (format uncertain -> mask the ENTIRE identifier)
- * 'driving_licence'  "KX123456" -> "********"   (format uncertain -> mask the ENTIRE identifier)
- * 'none'             -> null (never show a clue for this category, period)
- * 'generic' (default, and any future unmapped style) -> full mask
+ * D-2B-C PRIVACY RULE — a complete identifier is NEVER published.
+ * 'national_id' preserves only the first two characters; the rest are masked.
+ * 'card' preserves only the last four characters in the PCI-style form.
+ * Passport, driving-licence and generic styles preserve only the first
+ * character; every remaining character is masked.
+ * 'none' suppresses the clue entirely. Short values are fully masked where
+ * even a partial reveal would disclose too much.
  */
 export function maskPublicDocumentNumber(
   documentNumber: string | null | undefined,
@@ -169,11 +159,14 @@ export function maskPublicDocumentNumber(
   if (isSentinelValue(clean)) return null;
 
   switch (style) {
-    case 'national_id':
+    case 'national_id': {
+      // A short value is fully masked; otherwise only the first two
+      // characters remain as a weak recognition hint.
+      if (clean.length <= 2) return '*'.repeat(clean.length);
+      return clean.slice(0, 2) + '*'.repeat(clean.length - 2);
+    }
     case 'card': {
-      // The two styles that explicitly permit a limited suffix reveal. A
-      // value too short to yield a safe suffix is masked entirely — a short
-      // number (a PIN or CVV-shaped value) is never shown in any form.
+      // PCI-style suffix reveal is retained only for bank-card recognition.
       if (clean.length <= 4) return '•'.repeat(clean.length);
       return '•••• ' + clean.slice(-4);
     }
@@ -181,10 +174,8 @@ export function maskPublicDocumentNumber(
     case 'driving_licence':
     case 'generic':
     default: {
-      // Suffix reveal is not explicitly permitted for these formats (and any
-      // future, unmapped style has an uncertain format), so the ENTIRE
-      // identifier is masked.
-      return '*'.repeat(clean.length);
+      // Unknown formats reveal at most one leading character.
+      return clean[0] + '*'.repeat(Math.max(0, clean.length - 1));
     }
   }
 }
