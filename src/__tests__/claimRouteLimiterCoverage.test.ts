@@ -123,7 +123,7 @@ describe('the polled claim routes are limited and use SEPARATE buckets', () => {
   });
 
   it('mounts the claim status route with the poll limiter', () => {
-    expect(CLAIM_PAYMENTS_TS).toContain("app.get('/api/claims/:id/status', claimStatusPollLimiter");
+    expect(CLAIM_PAYMENTS_TS).toContain("app.get('/api/claims/:id/status', requireCustomerAuth, claimStatusPollLimiter");
   });
 
   it('the two polled routes use DISTINCT limiter instances', () => {
