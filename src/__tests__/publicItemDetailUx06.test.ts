@@ -59,6 +59,9 @@ const stripComments = (src: string) =>
 
 const ITEM_TSX = read('src/components/PublicItemView.tsx');
 const ITEM = stripComments(ITEM_TSX);
+  const PRIVACY_EN =
+    'Anyone can open this page, so it shows only what helps the rightful owner recognise the item. Full names, document numbers and a finder’s contact details are never published, and proof of ownership is collected only inside the private claim process.';
+
 const BUTTON_TSX = read('src/components/ui/Button.tsx');
 const BADGE_TSX = read('src/components/ui/Badge.tsx');
 const INDEX_CSS = read('src/index.css');
@@ -383,9 +386,6 @@ describe('UX-06 the primary action is the existing claim entry point', () => {
 });
 
 describe('UX-06 the privacy explanation', () => {
-  const PRIVACY_EN =
-    'Anyone can open this page, so it shows only what helps the rightful owner recognise the item. Full names, document numbers and a finder’s contact details are never published, and proof of ownership is collected only inside the private claim process.';
-
   it('explains in English why some details are limited', () => {
     expect(ITEM).toContain(copy('Why some details stay private', 'Kwa nini baadhi ya maelezo hayachapishwi'));
     expect(ITEM).toContain(PRIVACY_EN);
