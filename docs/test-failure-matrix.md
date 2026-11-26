@@ -392,4 +392,8 @@ Tested branch head: `6b1c32d1817149c0e1cea01fdc00ed21d21a90bb`.
 - Add regression assertions for public DTO omission, English-only social copy, new-category defaults and preservation of existing values.
 - Correct the two remaining source-contract test matchers noted above.
 
-**Verification state:** these changes are prepared for the next commit; the current full-suite run is not an acceptance result for them. Build, secret scanning, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
+**Implementation commit:** `cdb41555ef5194c2b26a98a1ce6554fa9e26792d` (14 files).
+
+**Verification — GitHub run 45819013561:** dependency installation and TypeScript passed; 357/359 test files passed, with 6,813 tests passed, 2 failed and 10 skipped. The remaining failures were stale expectations in the category propagation test (it expected the public DTO to expose `name_sw`) and the UX-09 guide test (the title and `what` type counts were mismatched). Build and secret scanning were skipped because the test step failed.
+
+**Current follow-up:** only those two test assertions and this report are being updated. The category API/public-copy changes are implemented; the corrected full suite, build, secret scan, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
