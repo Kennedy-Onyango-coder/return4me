@@ -163,7 +163,7 @@ const hasToken = (source: string, token: string) => {
   // A token that ends in a hyphen is a PREFIX (`stone-`), so it may be followed
   // by anything; every other token must end where the class name ends.
   const boundary = token.endsWith('-') ? '' : '(?![\\w-])';
-  return new RegExp(`(?:^|[\\s"'\`])${escaped}${boundary}`).test(source);
+  return new RegExp(`(?:^|[\s"'\`])${escaped}${boundary}`).test(source);
 };
 
 // -----------------------------------------------------------------------------
@@ -334,7 +334,7 @@ describe('UX-09 makes every stage answer what-now and who-next', () => {
     expect(RAIL_AND_GUIDE).toContain('`Stage ${claimStageIndex + 1} of ${CLAIM_STEPS.length}`');
     expect(RAIL_AND_GUIDE).toContain("{'Who acts next'}");
     expect(OWNER_VIEW).toContain('const stageOf = (v: { en: string }) => (v.en);');
-    expect(OWNER_VIEW).not.toMatch(/\\blang\\b|\\bsw\\s*:/);
+    expect(OWNER_VIEW).not.toMatch(/\blang\b|\bsw\s*:/);
   });
 
   it('carries one English-only guide row per stage', () => {
@@ -346,7 +346,7 @@ describe('UX-09 makes every stage answer what-now and who-next', () => {
     expect(count(GUIDE, /title: \{ en: '/g)).toBe(5);
     expect(count(GUIDE, /what: \{/g)).toBe(5);
     expect(count(GUIDE, /actor: \{ en: '/g)).toBe(5);
-    expect(GUIDE).not.toMatch(/\\bsw\\s*:/);
+    expect(GUIDE).not.toMatch(/\bsw\s*:/);
   });
 
   it('states a real next actor on every stage', () => {
@@ -622,10 +622,10 @@ describe('UX-09 records the English-only claim journey migration', () => {
 
   it('keeps the claim journey on one English dictionary without a language switch', () => {
     expect(OWNER_VIEW).toContain('const t = translations.en;');
-    expect(OWNER_VIEW).not.toMatch(/translations\\[lang\\]|lang === 'en'|\\bsw\\s*:/);
+    expect(OWNER_VIEW).not.toMatch(/translations\\[lang\\]|lang === 'en'|\bsw\s*:/);
     expect(TYPES).not.toContain('Confirm the item is yours');
     expect(TYPES).not.toContain('Who acts next');
-    expect(STEPS).not.toMatch(/\\bsw\\s*:/);
-    expect(GUIDE).not.toMatch(/\\bsw\\s*:/);
+    expect(STEPS).not.toMatch(/\bsw\s*:/);
+    expect(GUIDE).not.toMatch(/\bsw\s*:/);
   });
 });
