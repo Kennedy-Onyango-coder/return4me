@@ -118,7 +118,7 @@ describe('every claim-family route is rate-limited, except the one documented ex
 describe('the polled claim routes are limited and use SEPARATE buckets', () => {
   it('mounts the payment-session status route with its own limiter', () => {
     expect(CLAIM_PAYMENTS_TS).toContain(
-      "app.get('/api/claims/:id/payment-session/:sessionId/status', paymentSessionStatusLimiter"
+      "app.get('/api/claims/:id/payment-session/:sessionId/status', requireCustomerAuth, paymentSessionStatusLimiter"
     );
   });
 
