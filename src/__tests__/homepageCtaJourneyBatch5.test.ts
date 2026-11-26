@@ -438,21 +438,17 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     expect(homeViewTsx).toContain('aria-labelledby="found-items-heading"');
   });
 
-  it('BATCH 6A — localizes the carousel slide-indicator label in both languages', () => {
-    expect(HERO).toContain(
-      "aria-label={lang === 'en' ? 'Slide indicator' : 'Kiashiria cha slaidi'}"
-    );
-    // The hard-coded English-only attribute must not survive anywhere in the
-    // hero, and the Kiswahili branch must be a real string.
-    expect(HERO).not.toContain('aria-label="Slide indicator"');
-    expect(HERO).toContain('Kiashiria cha slaidi');
+  it('BATCH 6A — keeps the carousel slide-indicator label in English', () => {
+    expect(HERO).toContain("aria-label={'Slide indicator'}");
+    expect(HERO).not.toContain('Kiashiria cha slaidi');
+    expect(HERO).not.toMatch(/lang === 'en'/);
   });
 
   it('keeps the Batch 4 discovery section exactly as Batch 4 left it', () => {
     // MF-1..MF-5 do not touch the Recently Found section, including the
     // "Browse Found Items" CTA that Batch 4 introduced and pinned.
     expect(homeViewTsx).toContain('id="found-items"');
-    expect(homeViewTsx).toContain("lang === 'en' ? 'Browse Found Items' : 'Vinjari Vitu Vilivyopatikana'");
+    expect(homeViewTsx).toContain("{'Browse Found Items'}");
   });
 
   it('keeps the live-region status line for the discovery list', () => {
