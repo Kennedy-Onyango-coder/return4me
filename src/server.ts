@@ -6925,11 +6925,11 @@ async function createApp() {
 
       const existing = await db.getCategory(id);
       if (!existing) {
-        return res.status(404).json({ error: 'Kategoria haikupatikana.' });
+        return res.status(404).json({ error: 'Category not found.' });
       }
 
       const {
-        name_en, name_sw, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
+        name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
         base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
         elevated_review, is_admin_modified, public_clue_style, is_active,
       } = req.body;
@@ -6945,8 +6945,8 @@ async function createApp() {
         }
       }
 
-      if (!name_en || typeof name_en !== 'string' || name_en.trim() === '' || !name_sw || typeof name_sw !== 'string' || name_sw.trim() === '') {
-        return res.status(400).json({ error: 'Both category names (English and Swahili) are required.' });
+      if (!name_en || typeof name_en !== 'string' || name_en.trim() === '') {
+        return res.status(400).json({ error: 'An English category name is required.' });
       }
 
       const numTotal = Number(total_fee);
@@ -7059,7 +7059,8 @@ async function createApp() {
 
       const updatedCat = await db.updateCategory(id, {
         name_en: name_en.trim(),
-        name_sw: name_sw.trim(),
+        // Preserve the legacy database value; it is not accepted from the UI/API.
+        name_sw: existing.name_sw ?? '',
         total_fee: numTotal,
         finder_share: numFinder,
         agent_share: numAgent,

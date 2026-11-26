@@ -655,7 +655,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
   const [catFormId, setCatFormId] = useState('');
   const [catFormNameEn, setCatFormNameEn] = useState('');
-  const [catFormNameSw, setCatFormNameSw] = useState('');
   const [catFormTotalFee, setCatFormTotalFee] = useState(0);
   const [catFormFinderShare, setCatFormFinderShare] = useState(0);
   const [catFormAgentShare, setCatFormAgentShare] = useState(0);
@@ -684,7 +683,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     if (mode === 'create') {
       setCatFormId('');
       setCatFormNameEn('');
-      setCatFormNameSw('');
       setCatFormTotalFee(0);
       setCatFormFinderShare(0);
       setCatFormAgentShare(0);
@@ -705,10 +703,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     } else if (mode === 'edit' && cat) {
       setCatFormId(cat.id);
       setCatFormNameEn(cat.name_en);
-      // English-only admin form: retain the legacy name_sw value internally so
-      // an ordinary edit preserves the database field. It is not rendered or
-      // editable in this UI; no schema migration or data deletion is performed.
-      setCatFormNameSw(cat.name_sw ?? '');
       setCatFormTotalFee(typeof cat.total_fee === 'string' ? parseFloat(cat.total_fee) : cat.total_fee);
       setCatFormFinderShare(typeof cat.finder_share === 'string' ? parseFloat(cat.finder_share) : cat.finder_share);
       setCatFormAgentShare(typeof cat.agent_share === 'string' ? parseFloat(cat.agent_share) : cat.agent_share);
@@ -1223,7 +1217,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       const bodyData = {
         id: catFormId,
         name_en: catFormNameEn,
-        name_sw: catFormNameSw,
         total_fee: catFormTotalFee,
         finder_share: catFormFinderShare,
         agent_share: catFormAgentShare,
@@ -6358,10 +6351,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       An admin could not see where "basic information" ended and
                       the pricing model began.
 
-                      Only PRESENTATION changed. Every control keeps its id, its
-                      binding, its validation and its submit handler; no payload
-                      key moved; no category or fee calculation was touched. The
-                      five sections are exactly the model this form already had.
+                      The editor intentionally exposes the English category name only. The legacy
+                      name_sw database column is retained without a form control or request field:
+                      POST initializes it to an empty string, and PUT preserves the existing stored
+                      value. Fee calculations and the remaining category controls are unchanged.
                       ============================================================ */}
                   <form onSubmit={handleSaveCategory} className="space-y-8">
                     {/* SECTION 1 — BASIC CATEGORY INFORMATION */}

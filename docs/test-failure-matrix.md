@@ -370,3 +370,26 @@ Tested branch head: `b3bd69033c0421f5641e5a2157b9e25246877d98`.
 - No payment, provider, payout, claim lifecycle, assignment eligibility or security policy is being weakened or changed by these test-contract updates.
 
 **Verification state:** these edits are pending a new full GitHub Actions run. Build, secret scanning, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
+
+
+## Full-suite checkpoint — GitHub run 45817998837
+
+Tested branch head: `6b1c32d1817149c0e1cea01fdc00ed21d21a90bb`.
+
+- Dependency installation: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **357/359 files passed; 2 files failed**.
+- **6,816 passed, 2 failed, 10 skipped** (6,828 total).
+- Remaining failures were limited to an incorrectly escaped AgentView prop-signature matcher and an incorrect UX-09 title count (the guide has five rows plus its type declaration).
+- Build and secret scanning were skipped because the test step failed.
+
+## English-only category boundary follow-up — current work
+
+- Remove the legacy `name_sw` field from the public category DTO and from social-post rendering; retain the database column and existing stored values.
+- New admin-created categories use an empty `name_sw` value to satisfy the existing NOT NULL storage constraint.
+- Admin category updates preserve `existing.name_sw` server-side and do not accept a replacement from the form/API.
+- Remove the legacy form state and request field from AdminView.
+- Add regression assertions for public DTO omission, English-only social copy, new-category defaults and preservation of existing values.
+- Correct the two remaining source-contract test matchers noted above.
+
+**Verification state:** these changes are prepared for the next commit; the current full-suite run is not an acceptance result for them. Build, secret scanning, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.

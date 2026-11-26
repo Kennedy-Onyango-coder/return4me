@@ -253,7 +253,7 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
       expect(adminCode, `control ${id} is gone`).toContain(id);
     }
     expect(adminCode).not.toContain('cat-form-name-sw');
-    expect(adminCode).toContain('name_sw: catFormNameSw');
+    expect(adminCode).not.toContain('catFormNameSw');
     expect(adminCode).toContain('public_clue_style: catFormPublicClueStyle');
   });
 

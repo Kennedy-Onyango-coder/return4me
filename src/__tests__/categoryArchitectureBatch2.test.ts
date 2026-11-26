@@ -395,7 +395,7 @@ describe('CAT-06 — a canonical category is retired by deactivation, never dele
 
 describe('CAT-09 — the public endpoint exposes no internal operating configuration', () => {
   const INTERNAL_FIELDS = [
-    'is_admin_modified', 'elevated_review', 'public_clue_style',
+    'name_sw', 'is_admin_modified', 'elevated_review', 'public_clue_style',
     'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
     'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'is_active',
   ];
@@ -414,7 +414,7 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
 
     expect(Object.keys(view!).sort()).toEqual([
       'agent_share', 'finder_share', 'id', 'is_sensitive_document',
-      'name_en', 'name_sw', 'platform_share', 'sort_order', 'total_fee',
+      'name_en', 'platform_share', 'sort_order', 'total_fee',
     ]);
   });
 

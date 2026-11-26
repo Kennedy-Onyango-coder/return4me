@@ -13,10 +13,10 @@
 // REAL middleware and the REAL error helper in, so an integration test can mount
 // an Express app around the REAL handlers.
 //
-// The handler bodies are moved VERBATIM. Nothing about either route's behaviour,
-// validation, authorization, DTO or ordering changes — the only edit is the
-// `is_admin_modified` create-asymmetry fix documented in
-// registerAdminCategoryRoutes below.
+// Category administration is English-only. The legacy `name_sw` database
+// column is retained: new rows receive an empty string, and existing rows are
+// preserved by the PUT route in server.ts. The field is not accepted as input
+// and is not included in the public category DTO.
 import type { Express } from 'express';
 import { db } from '../db/database.ts';
 import { isDatabaseConnectionError } from '../db/index.ts';
@@ -80,7 +80,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const {
-        id, name_en, name_sw, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
+        id, name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
         base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
         elevated_review, is_admin_modified, public_clue_style, is_active,
       } = req.body;
@@ -106,8 +106,8 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         }
       }
 
-      if (!name_en || typeof name_en !== 'string' || name_en.trim() === '' || !name_sw || typeof name_sw !== 'string' || name_sw.trim() === '') {
-        return res.status(400).json({ error: 'Both category names (English and Swahili) are required.' });
+      if (!name_en || typeof name_en !== 'string' || name_en.trim() === '') {
+        return res.status(400).json({ error: 'An English category name is required.' });
       }
 
       const existing = await db.getCategory(id);
@@ -164,7 +164,8 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       const newCat = await db.createCategory({
         id,
         name_en: name_en.trim(),
-        name_sw: name_sw.trim(),
+        // Legacy column remains NOT NULL; new English-only categories start empty.
+        name_sw: '',
         total_fee: numTotal,
         finder_share: numFinder,
         agent_share: numAgent,

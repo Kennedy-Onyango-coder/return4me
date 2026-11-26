@@ -1,7 +1,8 @@
 export interface Category {
   id: string;
   name_en: string;
-  name_sw: string;
+  /** Legacy database field; the public category API does not return it. */
+  name_sw?: string;
   total_fee: number;
   finder_share: number;
   agent_share: number;

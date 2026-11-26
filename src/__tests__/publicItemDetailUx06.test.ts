@@ -459,7 +459,7 @@ describe('UX-06 accessibility', () => {
 
   it('keeps the primary action reachable, labelled and on the 44px floor', () => {
     expect(ITEM).toContain("loadingLabel={'Checking your session…'}");
-    expect(ITEM).toContain(String.raw`{"It's Mine"}`);
+    expect(ITEM).toContain("{\"It's Mine\"}");
     // The subordinate back link clears the touch-target floor too.
     expect(ITEM).toContain('min-h-11');
   });

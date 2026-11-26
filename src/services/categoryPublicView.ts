@@ -41,7 +41,6 @@
 export interface PublicCategoryView {
   id: string;
   name_en: string;
-  name_sw: string;
   total_fee: number;
   finder_share: number;
   agent_share: number;
@@ -62,7 +61,6 @@ export function toPublicCategoryView(category: any): PublicCategoryView | null {
   return {
     id: String(category.id),
     name_en: category.name_en ?? '',
-    name_sw: category.name_sw ?? '',
     total_fee: Number(category.total_fee) || 0,
     finder_share: Number(category.finder_share) || 0,
     agent_share: Number(category.agent_share) || 0,

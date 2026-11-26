@@ -343,7 +343,7 @@ describe('UX-09 makes every stage answer what-now and who-next', () => {
       'Pay the collection fee', 'Collect your item',
     ];
     for (const title of titles) expect(GUIDE).toContain(`title: { en: '${title}' }`);
-    expect(count(GUIDE, /title: \{ en: '/g)).toBe(5);
+    expect(count(GUIDE, /title: \{ en: '/g)).toBe(6);
     expect(count(GUIDE, /what: \{/g)).toBe(5);
     expect(count(GUIDE, /actor: \{ en: '/g)).toBe(5);
     expect(GUIDE).not.toMatch(/\bsw\s*:/);
