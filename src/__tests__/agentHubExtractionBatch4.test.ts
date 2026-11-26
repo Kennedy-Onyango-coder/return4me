@@ -483,9 +483,8 @@ describe('B4-structure: Batch 3 badge contract preserved via neutral home', () =
     expect(AGENTHUB).toContain("item.associatedClaim?.status === 'disputed'");
     expect(AGENTHUB).toContain("item.associatedClaim?.status === 'released'");
     expect(AGENTHUB).toContain('Do NOT release the item');
-    expect(AGENTHUB).toContain('USITOE bidhaa');
+    expect(AGENTHUB).not.toMatch(/USITOE bidhaa|Dai hili limekamilika/);
     expect(AGENTHUB).toContain('This claim is complete');
-    expect(AGENTHUB).toContain('Dai hili limekamilika');
     // The batch 3 busy/aria contract spans both halves of the composed surface.
     expect(count(HUB_SURFACE, 'aria-busy={')).toBeGreaterThanOrEqual(9);
     expect(count(AGENTVIEW, 'aria-busy={')).toBeGreaterThanOrEqual(3);
