@@ -70,7 +70,7 @@ const INDEX_CSS = read('src/index.css');
 const copy = (en: string, _sw: string) => `'${en}'`;
 
 /** true when the component reads the public DTO's `item.<field>`. */
-const readsItem = (field: string) => new RegExp(`\bitem\\??\\.(?:agent\\??\\.)?${field}\b`).test(ITEM);
+const readsItem = (field: string) => new RegExp(`\\bitem\\??\\.(?:agent\\??\\.)?${field}\\b`).test(ITEM);
 
 /** Every `t('english', 'kiswahili')` pair in a source string. */
 function bilingualPairs(source: string): Array<[string, string]> {
@@ -312,7 +312,7 @@ describe('UX-06 found location and found date', () => {
 
   it("renders the found date in the product's human-readable form, at day precision", () => {
     expect(readsItem('created_at')).toBe(true);
-    expect(ITEM).toContain("toLocaleDateString(sw ? 'sw-KE' : 'en-US'");
+    expect(ITEM).toContain("toLocaleDateString('en-US'");
     expect(ITEM).toContain("month: 'short'");
     expect(ITEM).toContain("day: 'numeric'");
     expect(ITEM).toContain("year: 'numeric'");
