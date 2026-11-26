@@ -1,5 +1,61 @@
 # Full-suite failure matrix (Gate 4)
 
+## Current Windows full-suite follow-up — 2026-11-26
+
+The latest user-run Windows full-suite result on `fix/test-baseline-english-and-windows`
+was:
+
+- **359 test files:** 319 passed, 40 failed.
+- **6,836 tests:** 6,673 passed, 163 failed.
+- **Duration:** 794.30 seconds.
+- A worker also timed out while running
+  `src/__tests__/refundFinalizeConcurrencyGuard.test.ts`.
+
+This is a newer run and a different test inventory from the historical Gate 4
+286-file / 36-failure result below. The two runs must not be combined or treated
+as the same baseline.
+
+### Follow-up implementation committed
+
+The following source/test corrections have been made on this branch after the
+Windows run. They are implementation changes only; **none is marked test-passed
+until the corresponding tests are rerun on the updated commit**.
+
+- Tightened public recognition masking: every name part is masked; national-ID
+  clues preserve at most the first two characters; passport, driving-licence and
+  generic clues preserve at most the first character; card clues retain the
+  PCI-style last-four format; `none` still suppresses the clue.
+- Corrected the claim-status privacy tripwire to inspect the serialized response
+  DTO, not the private `owner_phone` read used internally for ownership proof.
+  The test now also pins customer authentication before the dedicated poll limiter.
+- Aligned polling tripwires with the actual English throttle-message function
+  and the current authenticated route middleware order.
+- Aligned claim-status and verification-profile tests with the English-only UI.
+- Pointed typography/radius/spacing prose assertions at
+  `docs/design-system.md`, the document that owns those explanations, while
+  retaining CSS-token assertions against `src/index.css`.
+- Removed duplicate local focus-ring suppression from the shared `Tabs`
+  primitive so it relies on the global keyboard-focus rule.
+- Replaced the refund-log test's fixed 2,000-character slice with a method-bounded
+  inspection, and removed forbidden browser-storage API names from provisioning
+  client commentary.
+
+### Verification status and remaining work
+
+- The earlier targeted result (78 tests across four files, plus lint and build)
+  was recorded **before** these follow-up commits and is not evidence for the
+  updated source.
+- No post-change local Windows test result or GitHub Actions run has yet been
+  recorded for this commit.
+- The supplied failure excerpts identify additional copy/localization,
+  UI-contract, escaping, and worker-timeout failures. The complete 40-file
+  failure-header list has not been reconstructed from the excerpts, so those
+  failures remain open rather than being presumed stale or harmless.
+- Next acceptance step: pull this branch, run the targeted suites covering the
+  changed files, then rerun the full suite and record the exact remaining
+  failing-file list before making further changes.
+
+
 This is the per-file categorisation of the **historical full-suite run** recorded in
 [`payment-launch-readiness.md`](payment-launch-readiness.md): 286 files,
 **250 passed / 36 failed**, 5,480 tests, **5,310 passed / 170 failed**, exit 1.
