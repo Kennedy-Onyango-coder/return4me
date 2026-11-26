@@ -27,7 +27,8 @@ describe('phone numbers are masked before logging (payment paths)', () => {
   it('triggerIntasendRefund masks the account/phone before logging the payload', () => {
     const start = paymentsTs.indexOf('async triggerIntasendRefund');
     expect(start).toBeGreaterThan(-1);
-    const body = paymentsTs.slice(start, start + 2000);
+    const nextMethod = paymentsTs.indexOf('\n  async ', start + 1);
+    const body = paymentsTs.slice(start, nextMethod > start ? nextMethod : undefined);
     const logLine = body.match(/console\.log\('\[INTASEND REFUND\][\s\S]*?\);/);
     expect(logLine, 'refund disbursement log statement not found').not.toBeNull();
     expect(logLine![0]).toMatch(/maskPhoneForLog\(t\.account\)/);
