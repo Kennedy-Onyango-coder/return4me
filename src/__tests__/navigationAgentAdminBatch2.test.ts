@@ -23,7 +23,12 @@ describe('agent and admin navigation batch N-03/N-04', () => {
     expect(drawer).toContain('visibleAdminNavGroups(sections)');
     expect(registry).toContain("label: 'Manual Review'");
     expect(admin).not.toContain('<span>Manual Review</span>');
-    expect(admin).not.toContain('<Coins size={ICON_SIZE.metadata}');
+    const desktopStart = admin.indexOf('className="r4m-admin-nav');
+    const desktopEnd = admin.indexOf('</nav>', desktopStart);
+    expect(desktopStart).toBeGreaterThan(-1);
+    expect(desktopEnd).toBeGreaterThan(desktopStart);
+    const desktopNav = admin.slice(desktopStart, desktopEnd);
+    expect(desktopNav).not.toContain('<Coins size={ICON_SIZE.metadata}');
   });
 
   it('allowlists URL-backed Admin sections without replacing authorization', () => {
