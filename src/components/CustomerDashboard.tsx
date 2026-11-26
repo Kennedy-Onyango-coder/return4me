@@ -18,6 +18,7 @@ import NotificationCentre from './customer/NotificationCentre';
 // on the claim status, so the dashboard names no payment endpoint and no raw
 // status token of its own.
 import ClaimPaymentAction from './customer/ClaimPaymentAction';
+import { isSafeReturnPath } from '../utils/publicRoutes';
 
 interface Props {
   customer: { id: string; full_name: string; phone: string; status: string };
@@ -93,6 +94,16 @@ type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications';
 // others carry work in progress.
 const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications'];
 
+const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER);
+
+function readAccountSectionFromLocation(): AccountSectionKey {
+  if (typeof window === 'undefined') return 'overview';
+  const requested = new URLSearchParams(window.location.search).get('section');
+  return requested && ACCOUNT_SECTION_KEYS.has(requested as AccountSectionKey)
+    ? requested as AccountSectionKey
+    : 'overview';
+}
+
 const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: LucideIcon }> = {
   // BATCH 1 - the customer notification user layer. The wording stays in plain
   // service language and names no transport, provider or internal concept.
@@ -130,13 +141,32 @@ export default function CustomerDashboard({
 }: Props) {
 
 
-  // Which dashboard section is open. 'overview' is the default because it is
-  // the first section of the dashboard's information architecture and the only
-  // place the account's own identity summary is now shown. Every other section
-  // is one labelled click away and no section's content or handlers changed.
-  // PHASE 15 BATCH 1: this stays local state on purpose - the sections are not
-  // routes, so no router and no new URL was introduced for them.
-  const [tab, setTab] = useState<AccountSectionKey>('overview');
+  // The selected section is reflected in an allowlisted query parameter. This
+  // makes a section refreshable/bookmarkable without creating a second route or
+  // changing the /account authentication boundary. Only the four known section
+  // keys are accepted; the query never carries account data or credentials.
+  const [tab, setTab] = useState<AccountSectionKey>(readAccountSectionFromLocation);
+
+  const selectTab = (next: AccountSectionKey) => {
+    setTab(next);
+    if (typeof window === 'undefined') return;
+    const current = new URLSearchParams(window.location.search);
+    const returnTo = current.get('next');
+    const params = new URLSearchParams();
+    if (isSafeReturnPath(returnTo)) params.set('next', returnTo);
+    if (next !== 'overview') params.set('section', next);
+    const query = params.toString();
+    const target = `${window.location.pathname}${query ? `?${query}` : ''}`;
+    if (target !== `${window.location.pathname}${window.location.search}`) {
+      window.history.pushState(window.history.state, '', target);
+    }
+  };
+
+  useEffect(() => {
+    const onPopState = () => setTab(readAccountSectionFromLocation());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const [claims, setClaims] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -432,7 +462,7 @@ export default function CustomerDashboard({
               <button
                 key={key}
                 type="button"
-                onClick={() => setTab(key)}
+                onClick={() => selectTab(key)}
                 aria-current={active ? 'page' : undefined}
                 className={`flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 -mb-px px-3.5 text-caption font-bold transition-colors cursor-pointer sm:px-4 lg:w-full lg:mb-0 lg:justify-start lg:rounded-standard lg:border-b-0 lg:border-l-[3px] lg:px-3 lg:py-2.5 ${
                   active
@@ -553,7 +583,7 @@ export default function CustomerDashboard({
                       ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
                       : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
                   </p>
-                  <Button variant="primary" size="md" onClick={() => setTab(nextSection)}>
+                  <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
                     <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
                     {hasWorkInProgress
                       ? 'View my claims'

@@ -140,11 +140,15 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     if (onNavigate) onNavigate(view);
     else setView(view);
     setIsOpen(false);
+    // After a drawer destination is selected, move focus to the persistent
+    // main landmark so keyboard and assistive-technology users enter the new view.
+    document.getElementById('main-content')?.focus();
   };
 
   const handleAccountClick = () => {
     if (onOpenAccount) onOpenAccount();
     setIsOpen(false);
+    document.getElementById('main-content')?.focus();
   };
 
   // UX-02 — SIGN IN IS THE SHARED BUTTON, NOT A SECOND BUTTON SYSTEM.
@@ -493,7 +497,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             {/* Side Drawer Menu */}
             <motion.div
               id="public-nav-menu"
-              role="group"
+              role="navigation"
               aria-label={'Site menu'}
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
@@ -697,7 +701,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
       </AnimatePresence>
 
       {/* Mobile Bottom Tab Bar Navigation (Below md) */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 bg-[var(--appearance-surface)] border-t border-[var(--appearance-border)] z-30 py-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-center">
+      <nav aria-label={'Mobile navigation'} className="md:hidden fixed bottom-0 left-0 right-0 bg-[var(--appearance-surface)] border-t border-[var(--appearance-border)] z-30 py-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-center">
         <button
           type="button"
           onClick={() => handleNavClick('home')}
@@ -762,7 +766,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           <Menu size={ICON_SIZE.emphasis} aria-hidden="true" />
           <span className="text-caption font-semibold">{'More'}</span>
         </button>
-      </div>
+      </nav>
     </>
   );
 }
