@@ -220,7 +220,7 @@ describe('N3-F: the activation page redeems the token through the backend', () =
   });
 
   it('keeps the activation page English-only', () => {
-    expect(activationCode).not.toMatch(/\\bt\\s*\\(/);
+    expect(activationCode).not.toMatch(/\bt\s*\(/);
     expect(activationView).toContain('Your account is ready');
     expect(activationView).not.toContain('Akaunti yako iko tayari');
     expect(activationView).not.toMatch(/barua pepe|thibitisha/i);
