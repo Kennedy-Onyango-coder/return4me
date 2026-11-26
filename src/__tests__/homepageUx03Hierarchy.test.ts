@@ -57,6 +57,11 @@ const HERO = homeCode.slice(
   homeCode.indexOf('aria-roledescription="carousel"'),
   homeCode.indexOf('Vetted Agents Only'),
 );
+/* Slide definitions precede the returned carousel markup in HomeView. */
+const SLIDES = homeCode.slice(
+  homeCode.indexOf('const slides: HeroSlide[] = ['),
+  homeCode.indexOf('const steps = ['),
+);
 /* The discovery section, sliced between its own anchors. */
 const DISCOVERY = homeCode.slice(
   homeCode.indexOf('id="found-items"'),
@@ -88,9 +93,9 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('keeps both customer journeys visible and consistent on every hero slide', () => {
-    expect((HERO.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
-    expect((HERO.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
-    expect(HERO).not.toContain("view: 'becomeAgent'");
+    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect(SLIDES).not.toContain("view: 'becomeAgent'");
     // Agent recruitment remains available in its dedicated public section.
     expect(homeCode).toContain("setView('becomeAgent')");
     // The Agent Portal and admin console are never public homepage destinations.
