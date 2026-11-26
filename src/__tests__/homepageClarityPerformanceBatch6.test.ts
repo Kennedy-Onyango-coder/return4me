@@ -9,9 +9,9 @@ const home = read('src/components/HomeView.tsx');
 const indexHtml = read('index.html');
 const stripComments = (source: string) =>
   source
-    .replace(/\\{\\/\\*[\\s\\S]*?\\*\\/\\}/g, '')
-    .replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')
-    .replace(/(^|[^:])\\/\\/[^\\n]*/g, '$1');
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const homeCode = stripComments(home);
 const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
 const heroEnd = homeCode.indexOf('// ── HOW IT WORKS STEPS');
@@ -45,8 +45,8 @@ describe('Homepage Batch 6 — honest recovery and payment language', () => {
 
 describe('Homepage Batch 6 — stable lost and found journeys', () => {
   it('shows both customer journeys on all four hero slides', () => {
-    expect((hero.match(/primary: \\{ label: t\\.ownerBtn, view: 'owner' \\}/g) || [])).toHaveLength(4);
-    expect((hero.match(/secondary: \\{ label: t\\.finderBtn, view: 'finder' \\}/g) || [])).toHaveLength(4);
+    expect((hero.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((hero.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
   });
 
   it('keeps agent recruitment on its dedicated public section', () => {
@@ -91,13 +91,13 @@ describe('Homepage Batch 6 — truthful SEO and structured data', () => {
 
   it('uses the same honest homepage description in server and initial document metadata', () => {
     expect(PAGE_METADATA['/'].description).toBe(expectedDescription);
-    expect(indexHtml).toContain(`<meta name="description" content="${expectedDescription}" />`);
+    expect(indexHtml).toContain('<meta name="description" content="' + expectedDescription + '" />');
     expect(indexHtml).toContain('Recovery is not guaranteed.');
     expect(indexHtml.toLowerCase()).not.toContain('escrow');
   });
 
   it('does not advertise the service as free through structured data', () => {
-    const jsonLd = indexHtml.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    const jsonLd = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(jsonLd).not.toBeNull();
     const structuredData = JSON.parse(jsonLd![1]);
     expect(structuredData['@type']).toBe('WebApplication');
@@ -106,7 +106,7 @@ describe('Homepage Batch 6 — truthful SEO and structured data', () => {
   });
 
   it('aligns social titles and descriptions with the homepage positioning', () => {
-    expect(indexHtml).toContain('<meta property="og:title" content="Return4me | Kenya Lost &amp; Found Coordination Platform" />');
+    expect(indexHtml).toContain('<meta property="og:title" content="Return4me | Kenya Lost & Found Coordination Platform" />');
     expect(indexHtml).toContain('property="og:description"');
     expect(indexHtml).toContain('name="twitter:description"');
     expect(indexHtml).not.toContain('escrow payments');
