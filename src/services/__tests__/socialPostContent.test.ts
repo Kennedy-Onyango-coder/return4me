@@ -39,7 +39,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
     categoryLabel: 'National ID Card / Kitambulisho',
     isSensitive: true,
     description: null,
-    nameClue: 'Kennedy O***** A****',
+    nameClue: 'K****** O***** A****',
     documentNumberClue: '•••• 5678',
     location: 'Nairobi City',
     createdAtIso: REPORTED_AT,
@@ -148,7 +148,7 @@ describe('verified shop name included; phone numbers and claimant data excluded'
 
 describe('full first name and masked subsequent names', () => {
   it('shows the full first name and masks the rest, never re-exposing the source name', () => {
-    const fb = formatFacebookPost(sensitiveFacts({ nameClue: 'Kennedy O***** A****' }));
+    const fb = formatFacebookPost(sensitiveFacts({ nameClue: 'K****** O***** A****' }));
     expect(fb).toContain('Kennedy O***** A****');
     expect(fb).not.toContain('Otieno');
     expect(fb).not.toContain('Abuga');
