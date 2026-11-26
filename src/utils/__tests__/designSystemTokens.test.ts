@@ -152,9 +152,11 @@ describe('UX-01 typography ladder (the single source of truth for type)', () => 
   });
 
   it('locks the weight vocabulary', () => {
-    expect(designSystemDocs).toContain('Weights: `400` body');
-    expect(designSystemDocs).toContain('`700` buttons and important labels');
-    expect(designSystemDocs).toContain('`800` major headings');
+    // Markdown line wrapping is editorial, not a design-token change.
+    const normalizedDocs = designSystemDocs.replace(/\s+/g, ' ');
+    expect(normalizedDocs).toContain('Weights: `400` body');
+    expect(normalizedDocs).toContain('`700` buttons and important labels');
+    expect(normalizedDocs).toContain('`800` major headings');
   });
 });
 
