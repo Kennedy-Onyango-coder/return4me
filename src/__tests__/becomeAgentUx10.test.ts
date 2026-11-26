@@ -147,7 +147,6 @@ describe('UX-10 explains the role in six ordered sections', () => {
 
   it('opens with a hero that states the role and carries the page one dominant action', () => {
     expect(HERO).toContain('Become a Return4me agent');
-    expect(HERO).toContain('Kuwa wakala wa Return4me');
     expect(HERO).toContain('<h1');
     expect(HERO).toContain('id="agent-hero-heading"');
     // One action, and it is the one the whole page exists to produce.
@@ -165,7 +164,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     // the closing band cannot drift apart.
     expect(count(VIEW, /const applyLabel = t\(/g)).toBe(1);
     expect(count(VIEW, /Continue to agent registration/g)).toBe(1);
-    expect(count(VIEW, /Endelea kusajiliwa kama wakala/g)).toBe(1);
+    expect(count(VIEW, /Continue to agent registration/g)).toBe(1);
     expect(count(VIEW, /\{applyLabel\}/g)).toBe(2);
     expect(CTA).toContain('{applyLabel}');
     expect(CTA).toContain('onClick={onContinueToAgentPortal}');
@@ -192,7 +191,6 @@ describe('UX-10 explains the role in six ordered sections', () => {
 
   it('answers the question why the role exists with a claim and three statements', () => {
     expect(WHY).toContain('Why it matters');
-    expect(WHY).toContain('Kwa nini ni muhimu');
     expect(WHY).toContain('A found item has nowhere to go without someone holding it');
     expect(VIEW).toContain('const whyPoints: Array<{ title: string; body: string }> = [');
     const points = sliceBetween(VIEW_TSX, 'const whyPoints', 'const responsibilities');
@@ -207,7 +205,6 @@ describe('UX-10 explains the role in six ordered sections', () => {
   it('states the three responsibilities as equal, unranked cards', () => {
     expect(VIEW).toContain('const responsibilities: Array<{ icon: LucideIcon; title: string; body: string }> = [');
     expect(RESPONSIBILITIES).toContain('Three responsibilities');
-    expect(RESPONSIBILITIES).toContain('Majukumu matatu');
     const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const requirements');
     const titles = [...cards.matchAll(/title: t\('([^']+)'/g)].map((m) => m[1]);
     expect(titles).toEqual([
@@ -224,7 +221,6 @@ describe('UX-10 explains the role in six ordered sections', () => {
 
   it('lists the requirements on a quiet sunken surface, without a brand fill', () => {
     expect(REQUIREMENTS).toContain('What you will need');
-    expect(REQUIREMENTS).toContain('Utakachohitaji');
     // Reference material, not a claim: the sunken surface, and no brand colour.
     expect(REQUIREMENTS).toContain('bg-[var(--appearance-surface-muted)]');
     expect(count(REQUIREMENTS, /bg-primary-green/g)).toBe(0);
@@ -235,10 +231,10 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(count(VIEW, /<Stepper/g)).toBe(1);
     expect(APPROVAL).toContain('steps={approvalSteps}');
     expect(APPROVAL).toContain('currentStep={0}');
-    expect(APPROVAL).toContain("label={t('Agent application approval stages'");
+    expect(APPROVAL).toContain("label={'Agent application approval stages'}");
     expect(VIEW).toContain('const approvalSteps = [');
     const steps = sliceBetween(VIEW_TSX, 'const approvalSteps = [', 'const approvalNotes');
-    const labels = [...steps.matchAll(/label: t\('([^']+)'/g)].map((m) => m[1]);
+    const labels = [...steps.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
     expect(labels).toEqual(['Details & location', 'Identity review', 'Activation notice']);
   });
 
@@ -255,7 +251,6 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(labels[2]).toMatch(/activation/i);
     // The two facts AgentView already tells an applicant, repeated here.
     expect(VIEW).toContain('An administrator approves your application before you can receive any item.');
-    expect(VIEW).toContain('Msimamizi hukubali maombi yako kabla uweze kupokea kitu chochote.');
     expect(count(VIEW, /const approvalNotes: string\[\] = \[/g)).toBe(1);
     expect(count(VIEW, /approvalNotes.map/g)).toBe(1);
     // The rail describes the process: it is marked at its first stage, never at
@@ -291,9 +286,9 @@ describe('UX-10 keeps the public agent journey honest', () => {
     expect(count(VIEW, /useState|useEffect|useReducer|useRef|useMemo|useCallback|useContext/g)).toBe(0);
     // The only inputs are the three props the route already passes it.
     expect(VIEW).toContain(
-      'export default function BecomeAgentView({ lang, onContinueToAgentPortal, onSignIn }: BecomeAgentViewProps)',
+      'export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: BecomeAgentViewProps)',
     );
-    expect(VIEW).toContain("lang: 'en' | 'sw';");
+    expect(VIEW).not.toMatch(/\blang\s*:/);
     expect(VIEW).toContain('onContinueToAgentPortal: () => void;');
     expect(VIEW).toContain('onSignIn: () => void;');
   });
@@ -312,7 +307,6 @@ describe('UX-10 keeps the public agent journey honest', () => {
     }
     // The one economic statement is the one the fee engine implements.
     expect(VIEW).toContain('the agent receives a share of the recovery fee for that handover');
-    expect(VIEW).toContain('wakala hupata mgao wa ada ya urejeshaji kwa ukabidhaji huo');
   });
 
   it('tells the applicant exactly what the application asks for', () => {
@@ -353,56 +347,17 @@ describe('UX-10 keeps the public agent journey honest', () => {
 // Both languages, always: this is a public page, and the copy IS the product.
 // -----------------------------------------------------------------------------
 
-describe('UX-10 is bilingual, and no string ships untranslated', () => {
-  it('renders every string through one t(en, sw) call', () => {
-    expect(VIEW).toContain('const sw = lang === \'sw\';');
-    expect(VIEW).toContain("const t = (en: string, swText: string) => (sw ? swText : en);");
-    // The switch reads the prop it is given; it never sniffs a global.
-    expect(count(VIEW, /window\.|navigator\.|document\./g)).toBe(0);
-  });
-
-  it('gives every one of the page strings a real Kiswahili counterpart', () => {
-    const pairs = bilingualPairs(VIEW);
-    expect(pairs.length, 'the page must have substantial copy').toBeGreaterThanOrEqual(40);
-    for (const [en, sw] of pairs) {
-      expect(en.trim().length, `empty EN string: "${en}"`).toBeGreaterThan(0);
-      expect(sw.trim().length, `empty SW string for "${en}"`).toBeGreaterThan(0);
-      // An "untranslated" string is a bug: the same text in both languages.
-      expect(sw, `untranslated: "${en}"`).not.toBe(en);
-    }
-  });
-
-  it('pairs each visible section heading in English and Kiswahili, in one call', () => {
-    const HEADINGS: Array<[string, string]> = [
-      ['Agent network', 'Mtandao wa mawakala'],
-      ['Become a Return4me agent', 'Kuwa wakala wa Return4me'],
-      ['Why it matters', 'Kwa nini ni muhimu'],
-      ['What you do', 'Unachofanya'],
-      ['Three responsibilities', 'Majukumu matatu'],
-      ['Before you apply', 'Kabla kuomba'],
-      ['What you will need', 'Utakachohitaji'],
-      ['Approval', 'Uidhinishaji'],
-      ['How your application is approved', 'Maombi yako hukaguliwa vipi'],
-      ['Ready to apply?', 'Uko tayari kuomba?'],
-    ];
-    for (const [en, sw] of HEADINGS) {
-      expect(VIEW, `missing EN copy: ${en}`).toContain(en);
-      expect(VIEW, `missing SW copy: ${sw}`).toContain(sw);
-      // Both halves come from ONE call, so they cannot drift apart.
-      expect(VIEW, `not paired: ${en}`).toContain(`t('${en}', '${sw}')`);
-    }
-  });
-
-  it('names every action and every stage in both languages', () => {
-    for (const pair of [
-      "t('Continue to agent registration', 'Endelea kusajiliwa kama wakala')",
-      "t('Back to Sign In', 'Rudi kwenye kuingia')",
-      "t('Details & location', 'Maelezo na eneo')",
-      "t('Identity review', 'Uhakiki wa utambulisho')",
-      "t('Activation notice', 'Taarifa ya kuwashwa')",
-    ]) {
-      expect(VIEW, `missing bilingual call: ${pair}`).toContain(pair);
-    }
+describe('UX-10 keeps the public agent journey English-only', () => {
+  it('uses direct English copy with no language prop or translation switch', () => {
+    expect(VIEW).not.toMatch(/\blang\s*:/);
+    expect(VIEW).not.toMatch(/\b(?:const|let)\s+(?:sw|t)\s*=/);
+    for (const copy of [
+      'Agent network', 'Become a Return4me agent', 'Why it matters', 'What you do',
+      'Three responsibilities', 'Before you apply', 'What you will need', 'Approval',
+      'How your application is approved', 'Continue to agent registration',
+      'Details & location', 'Identity review', 'Activation notice',
+    ]) expect(VIEW).toContain(copy);
+    expect(VIEW).not.toMatch(/Kuwa wakala|Mtandao wa mawakala|Kwa nini ni muhimu|Majukumu matatu|Utakachohitaji/i);
   });
 });
 
