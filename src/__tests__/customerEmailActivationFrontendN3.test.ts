@@ -208,7 +208,7 @@ describe('N3-F: the activation page redeems the token through the backend', () =
     expect((activationCode.match(/<h1/g) || []).length).toBe(1);
     // Loading is announced through the shared Spinner (role="status").
     expect(activationCode).toContain('<Spinner');
-    expect(activationCode).toContain('label={t(');
+    expect(activationCode).toContain("label={'Activating your account'}");
     // Outcomes are announced by the shared Banner, which sets role="alert" for
     // error/warning and role="status" for success, and always pairs colour with
     // an icon and distinct wording.
@@ -219,12 +219,11 @@ describe('N3-F: the activation page redeems the token through the backend', () =
     expect(activationCode).not.toMatch(/<form/);
   });
 
-  it('follows the existing en/sw localisation convention', () => {
-    // Same `t(en, sw)` helper every other localised surface uses, and every
-    // user-visible string goes through it rather than being hard-coded English.
-    expect(activationCode).toContain("const t = (en: string, swText: string) => (sw ? swText : en);");
-    expect(activationView).toContain('Akaunti yako iko tayari');
+  it('keeps the activation page English-only', () => {
+    expect(activationCode).not.toMatch(/\\bt\\s*\\(/);
     expect(activationView).toContain('Your account is ready');
+    expect(activationView).not.toContain('Akaunti yako iko tayari');
+    expect(activationView).not.toMatch(/barua pepe|thibitisha/i);
   });
 
   it('reuses existing design tokens rather than inventing new ones', () => {
