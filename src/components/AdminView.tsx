@@ -4919,7 +4919,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                   {/* Status filter */}
                   <Select
-                    label="Hali / Status"
+                    label="Status"
                     id="item-status-filter"
                     value={itemStatusFilter}
                     onChange={(e) => setItemStatusFilter(e.target.value)}
@@ -4942,7 +4942,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   >
                     <option value="all">All Items</option>
                     <option value="flagged">Flagged for Review</option>
-                    <option value="normal">Normal / Approved</option>
+                    <option value="normal">Normal</option>
                   </Select>
                 </div>
 
@@ -6331,11 +6331,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--appearance-border)] pb-4">
                 <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
-                  Dhibiti kategoria za bidhaa, bei, na migao ya malipo. / Manage document categories, fees, and disbursement splits.
+                  Manage document categories, fees, and disbursement splits.
                 </p>
                 {!showCategoryForm && (
                   <Button variant="primary" size="sm" onClick={() => resetCategoryForm('create')} className="shrink-0">
-                    Add new category / Ongeza kategoria
+                    Add new category
                   </Button>
                 )}
               </div>
@@ -6347,7 +6347,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       {showCategoryForm === 'create' ? 'Create New Category' : `Editing Category: ${catFormId}`}
                     </h3>
                     <Button variant="ghost" size="sm" onClick={() => setShowCategoryForm(null)}>
-                      Cancel / Ghairi
+                      Cancel
                     </Button>
                   </div>
 
@@ -6370,16 +6370,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <section className="space-y-4" aria-labelledby="cat-section-basic">
                       <div className="border-b border-[var(--appearance-border)] pb-2">
                         <h4 id="cat-section-basic" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                          Basic category information / Taarifa za msingi
+                          Basic category information
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
-                          How this category is identified internally and shown to customers in both languages.
+                          How this category is identified internally and shown to customers.
                         </p>
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* ID (only editable in create mode) */}
                       <Input
-                        label="ID / Msimbo (lowercase-kebab-case)"
+                        label="ID (lowercase-kebab-case)"
                         id="cat-form-id"
                         type="text"
                         value={catFormId}
@@ -6393,23 +6393,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                       {/* Name EN */}
                       <Input
-                        label="Name (English) / Jina la Kiingereza"
+                        label="Name (English)"
                         id="cat-form-name-en"
                         type="text"
                         value={catFormNameEn}
                         onChange={(e) => setCatFormNameEn(e.target.value)}
                         placeholder="e.g. Driving License"
-                        required
-                      />
-
-                      {/* Name SW */}
-                      <Input
-                        label="Name (Swahili) / Jina la Kiswahili"
-                        id="cat-form-name-sw"
-                        type="text"
-                        value={catFormNameSw}
-                        onChange={(e) => setCatFormNameSw(e.target.value)}
-                        placeholder="e.g. Leseni ya Udereva"
                         required
                       />
                       </div>
@@ -6423,7 +6412,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <section className="space-y-4" aria-labelledby="cat-section-privacy">
                       <div className="border-b border-[var(--appearance-border)] pb-2">
                         <h4 id="cat-section-privacy" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                          Recognition &amp; privacy / Utambuzi na faragha
+                          Recognition &amp; privacy
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
                           What a public post may reveal about items in this category.
@@ -6464,7 +6453,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--appearance-border)] text-[var(--appearance-primary)] cursor-pointer"
                           />
                           <span className="text-body text-[var(--appearance-text-primary)]">
-                            <span className="font-bold">Sensitive document / Hati nyeti</span>
+                            <span className="font-bold">Sensitive document</span>
                             <span className="mt-0.5 block text-caption text-[var(--appearance-text-muted)]">
                               Requires the owner's identity proof (OCR / ID) before release.
                             </span>
@@ -6479,7 +6468,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <section className="space-y-4" aria-labelledby="cat-section-review">
                       <div className="border-b border-[var(--appearance-border)] pb-2">
                         <h4 id="cat-section-review" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                          Review controls / Udhibiti wa ukaguzi
+                          Review controls
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
                           Whether items in this category need an administrator's approval before they go public.
@@ -6499,7 +6488,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--appearance-border)] text-status-danger cursor-pointer"
                           />
                           <span className="text-body text-[var(--appearance-text-primary)]">
-                            <span className="font-bold">Elevated review / Ukaguzi wa hali ya juu</span>
+                            <span className="font-bold">Elevated review</span>
                             <span className="mt-0.5 block text-caption text-[var(--appearance-text-muted)]">
                               Forces admin approval before this category's items go public.
                             </span>
@@ -6515,7 +6504,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <section className="space-y-4" aria-labelledby="cat-section-fee">
                       <div className="border-b border-[var(--appearance-border)] pb-2">
                         <h4 id="cat-section-fee" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                          Fee configuration / Mipangilio ya ada
+                          Fee configuration
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
                           Choose one model: a flat override, or the Recovery Fee Engine that prices every item at report time.
@@ -6598,7 +6587,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--appearance-border)] text-status-warning cursor-pointer"
                         />
                         <span className="text-body text-[var(--appearance-text-primary)]">
-                          <span className="font-bold">Use flat fee override / Tumia ada isiyobadilika</span>
+                          <span className="font-bold">Use flat fee override</span>
                           <span className="mt-0.5 block text-caption text-[var(--appearance-text-muted)]">
                             When ticked (MODE 1): Total / Finder / Agent / Platform below are authoritative — every new item locks them exactly — and the Recovery Fee Engine config is ignored entirely.
                             When unticked (MODE 2): the Recovery Fee Engine prices every new item, and these four flat values are NOT used for pricing, so changing them here has no effect on what a new item is charged.
@@ -6624,7 +6613,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       {/* Total Fee */}
                       <Input
-                        label="Total Fee (KES) / Ada ya Jumla"
+                        label="Total Fee (KES)"
                         id="cat-form-total-fee"
                         type="number"
                         step="0.01"
@@ -6636,7 +6625,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                       {/* Finder Share */}
                       <Input
-                        label="Finder Reward (KES) / Mgao wa Aliyepata"
+                        label="Finder Reward (KES)"
                         id="cat-form-finder-share"
                         type="number"
                         step="0.01"
@@ -6648,7 +6637,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                       {/* Agent Share */}
                       <Input
-                        label="Agent Commission (KES) / Mgao wa Wakala"
+                        label="Agent Commission (KES)"
                         id="cat-form-agent-share"
                         type="number"
                         step="0.01"
@@ -6660,7 +6649,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                       {/* Platform Share */}
                       <Input
-                        label="Platform Fee (KES) / Mgao wa Return4me"
+                        label="Platform Fee (KES)"
                         id="cat-form-platform-share"
                         type="number"
                         step="0.01"
@@ -6679,8 +6668,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       return (
                         <Banner kind={isMatch ? 'success' : 'error'} className="font-bold">
                           <div className="flex justify-between items-center gap-3 flex-wrap">
-                            <span>Splits Sum / Jumla ya Mgao: KES {totalSum}</span>
-                            <span>Target / Lengo: KES {catFormTotalFee}</span>
+                            <span>Splits sum: KES {totalSum}</span>
+                            <span>Target: KES {catFormTotalFee}</span>
                           </div>
                           <div className="text-caption mt-1 font-semibold">
                             {isMatch ? (
@@ -6877,7 +6866,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <section className="space-y-3 border-t border-[var(--appearance-border)] pt-4" aria-labelledby="cat-section-actions">
                       <div>
                         <h4 id="cat-section-actions" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                          Actions / Vitendo
+                          Actions
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
                           Saving writes this category immediately and is recorded against your admin session.
@@ -6899,7 +6888,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         variant="ghost"
                         onClick={() => setShowCategoryForm(null)}
                       >
-                        Cancel / Ghairi
+                        Cancel
                       </Button>
                       </div>
                     </section>
@@ -6926,7 +6915,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         <thead>
                           <tr className="bg-[var(--appearance-surface-muted)] border-b border-[var(--appearance-border)] text-[var(--appearance-text-muted)] uppercase tracking-wider font-extrabold text-caption">
                             <th className="py-3.5 px-4 font-bold">ID</th>
-                            <th className="py-3.5 px-4 font-bold">Name (English / Kiswahili)</th>
+                            <th className="py-3.5 px-4 font-bold">Name (English)</th>
                             <th className="py-3.5 px-4 text-right font-bold">Total Fee</th>
                             <th className="py-3.5 px-4 text-right font-bold">Finder Share</th>
                             <th className="py-3.5 px-4 text-right font-bold">Agent Share</th>
@@ -6952,7 +6941,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                     <Badge variant="neutral">{'Inactive'}</Badge>
                                   )}
                                 </div>
-                                <p className="text-[var(--appearance-text-muted)] text-caption">{cat.name_sw}</p>
                               </td>
                               <td className="py-3 px-4 text-right font-bold text-[var(--appearance-text-primary)]">KES {cat.total_fee}</td>
                               <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {cat.finder_share}</td>
@@ -6975,7 +6963,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                     size="sm"
                                     onClick={() => resetCategoryForm('edit', cat)}
                                   >
-                                    Edit / Hariri
+                                    Edit
                                   </Button>
                                   {/* CAT-06 — the lifecycle action depends on the kind of
                                       category. A canonical seeded category can never be
@@ -6994,7 +6982,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         ? 'Canonical category — it can be deactivated but never deleted. Deactivating keeps every existing record valid while removing it from all new-report selectors.'
                                         : 'Reactivate this canonical category so it can be chosen for new reports again.'}
                                     >
-                                      {cat.is_active ? 'Deactivate / Zima' : 'Reactivate / Washa'}
+                                      {cat.is_active ? 'Deactivate' : 'Reactivate'}
                                     </Button>
                                   ) : (
                                     <Button
@@ -7004,7 +6992,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                       onClick={() => handleDeleteCategory(cat.id, cat.name_en)}
                                       title={cat.item_count > 0 ? `Cannot delete category because ${cat.item_count} item(s) are currently categorized under it.` : 'Delete Category'}
                                     >
-                                      Delete / Futa
+                                      Delete
                                     </Button>
                                   )}
                                 </div>
