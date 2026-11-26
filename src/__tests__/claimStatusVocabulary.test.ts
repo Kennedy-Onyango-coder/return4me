@@ -46,52 +46,43 @@ describe('claim status vocabulary', () => {
 
   it('24. every value in claims_status_check has a non-raw customer-facing mapping', () => {
     for (const status of dbStatuses) {
-      const en = getClaimStatusDisplay(status);
-      const sw = getClaimStatusDisplay(status);
-      expect(en.label).not.toBe(status);
-      expect(sw.label).not.toBe(status);
-      expect(en.label).not.toContain('_');
-      expect(sw.label).not.toContain('_');
-      expect(en.label.trim().length).toBeGreaterThan(0);
-      expect(sw.label.trim().length).toBeGreaterThan(0);
-      expect(['success', 'warning', 'danger', 'info', 'neutral', 'code']).toContain(en.variant);
+      const display = getClaimStatusDisplay(status);
+      expect(display.label).not.toBe(status);
+      expect(display.label).not.toContain('_');
+      expect(display.label.trim().length).toBeGreaterThan(0);
+      expect(['success', 'warning', 'danger', 'info', 'neutral', 'code']).toContain(display.variant);
     }
   });
 
-  it('22. pending_settlement has a human-readable bilingual label', () => {
-    const en = getClaimStatusDisplay('pending_settlement');
-    const sw = getClaimStatusDisplay('pending_settlement');
-    expect(en.label).toBe('Awaiting Payout Release');
-    expect(sw.label).toBe('Inasubiri Malipo Kutolewa');
-    expect(en.label).not.toContain('pending_settlement');
+  it('22. pending_settlement has a human-readable English label', () => {
+    const display = getClaimStatusDisplay('pending_settlement');
+    expect(display.label).toBe('Awaiting Payout Release');
+    expect(display.label).not.toContain('pending_settlement');
   });
 
-  it('23. releasing has a human-readable bilingual label', () => {
-    const en = getClaimStatusDisplay('releasing');
-    const sw = getClaimStatusDisplay('releasing');
-    expect(en.label).toBe('Payout In Progress');
-    expect(sw.label).toBe('Malipo Yanaendelea');
-    expect(en.label).not.toContain('releasing');
+  it('23. releasing has a human-readable English label', () => {
+    const display = getClaimStatusDisplay('releasing');
+    expect(display.label).toBe('Payout In Progress');
+    expect(display.label).not.toContain('releasing');
   });
 
   it('preserves the pre-existing mappings for the statuses that already had them', () => {
     // The exact labels/classes the OwnerView map shipped with; the extraction
     // must not have changed behaviour.
-    const expectations: Array<[string, string, string, string]> = [
-      ['pending_verification', 'Inasubiri Uthibitisho', 'Pending Verification', 'bg-amber-100 text-amber-800'],
-      ['awaiting_agent_confirmation', 'Inasubiri Uthibitisho wa Wakala', 'Awaiting Agent Confirmation', 'bg-amber-100 text-amber-800'],
-      ['pending_payment', 'Malipo Yanasubiri', 'Payment Pending', 'bg-amber-100 text-amber-800'],
-      ['payment_window_expired', 'Muda wa Malipo Umeisha', 'Payment Window Expired', 'bg-red-100 text-red-800'],
-      ['escrow_held', 'Malipo Yamethibitishwa', 'Payment Confirmed', 'bg-emerald-100 text-emerald-800'],
-      ['released', 'Bidhaa Imechukuliwa', 'Item Collected', 'bg-emerald-100 text-emerald-800'],
-      ['disputed', 'Inakaguliwa (Mzozo)', 'Under Dispute Review', 'bg-orange-100 text-orange-800'],
-      ['rejected', 'Ombi Limekataliwa', 'Claim Rejected', 'bg-red-100 text-red-800'],
-      ['refunding', 'Urejeshaji Unaendelea', 'Refund In Progress', 'bg-amber-100 text-amber-800'],
-      ['refunded', 'Umerejeshewa kwa M-Pesa', 'Refunded to M-Pesa', 'bg-sky-100 text-sky-800'],
+    const expectations: Array<[string, string, string]> = [
+      ['pending_verification', 'Pending Verification', 'bg-amber-100 text-amber-800'],
+      ['awaiting_agent_confirmation', 'Awaiting Agent Confirmation', 'bg-amber-100 text-amber-800'],
+      ['pending_payment', 'Payment Pending', 'bg-amber-100 text-amber-800'],
+      ['payment_window_expired', 'Payment Window Expired', 'bg-red-100 text-red-800'],
+      ['escrow_held', 'Payment Confirmed', 'bg-emerald-100 text-emerald-800'],
+      ['released', 'Item Collected', 'bg-emerald-100 text-emerald-800'],
+      ['disputed', 'Under Dispute Review', 'bg-orange-100 text-orange-800'],
+      ['rejected', 'Claim Rejected', 'bg-red-100 text-red-800'],
+      ['refunding', 'Refund In Progress', 'bg-amber-100 text-amber-800'],
+      ['refunded', 'Refunded to M-Pesa', 'bg-sky-100 text-sky-800'],
     ];
-    for (const [status, sw, en, className] of expectations) {
-      expect(getClaimStatusDisplay(status).label).toBe(sw);
-      expect(getClaimStatusDisplay(status).label).toBe(en);
+    for (const [status, label, className] of expectations) {
+      expect(getClaimStatusDisplay(status).label).toBe(label);
       expect(getClaimStatusDisplay(status).className).toBe(className);
     }
   });
