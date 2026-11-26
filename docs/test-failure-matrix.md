@@ -320,3 +320,31 @@ Verification history:
 - Latest known branch head at the time of this note: `0f1103f060ece4f8a630768f182cbfae3a7ef95f`.
 
 **Acceptance state:** source and test repair is still in progress. Full-suite, build and secret-scan results remain pending. Draft PR #12 remains unmerged. No independent acceptance or production release is recorded.
+
+
+## Full-suite repair checkpoint — GitHub run 45809894989
+
+Tested branch head: `19fc8959b5cafeb9c803cda6c5511881a0ee6a21`.
+
+- `npm ci`: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **345/359 files passed; 14 files failed**.
+- **6,787 passed, 31 failed, 10 skipped** (6,828 total).
+- Build and secret scan were not reached because the test step failed.
+
+The 14 remaining files at that checkpoint were:
+`adminTwoFactorEnrollmentUx`, `agentRegistrationUx12`, `agentSignInUx11`,
+`becomeAgentUx10`, `categoryPropagationHttp`, `claimRouteLimiterCoverage`,
+`countySelectorExactPlace`, `customerDashboardUx09`, `emailOtpFinalReview`,
+`homepageBrowseDiscoveryBatch4`, `homepageUx03Hierarchy`,
+`phase16ProductRemediation`, `publicExperience`, and
+`publicItemDetailUx06`.
+
+Repairs pushed after that checkpoint (pending a fresh full CI run):
+- Reconciled the remaining tests with English-only labels, current extracted route modules, and the current multiline AgentView prop signature.
+- Removed the remaining visible Swahili category-management labels and the Name (Swahili) editor from AdminView. The legacy `name_sw` column and stored values remain untouched; existing values are still carried through edit state/payload rather than being migrated or deleted.
+- Corrected the public item test's DTO field matcher to support optional chaining and aligned date/action/loading-label assertions with the English-only component.
+- Updated homepage retry/back-link, customer claim-stage, agent registration/sign-in, county selector and email OTP assertions to the actual current source contracts.
+- Fixed the public item privacy test fixture scope and the newly added regex matchers.
+
+**Next verification:** run the complete workflow again against the latest branch head. The current 14-file checkpoint is not an acceptance result for the follow-up changes. Build, secret scanning, independent acceptance and production readiness remain pending.
