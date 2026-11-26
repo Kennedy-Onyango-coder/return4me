@@ -118,9 +118,7 @@ export default function HomeView(props: HomeViewProps) {
   }, [reducedMotion, rotationPaused, rotationStopped]);
 
   const scrollToHowItWorks = () => {
-    document.getElementById('how-it-works')?.scrollIntoView({
-      behavior: reducedMotion ? 'auto' : 'smooth',
-    });
+    document.getElementById('how-it-works')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
   };
 
   const handleSlideAction = (action: SlideAction) => setView(action.view);
