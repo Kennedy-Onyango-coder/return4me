@@ -54,7 +54,7 @@ def find_literals(path: str, content: str) -> list[tuple[int, str]]:
 def self_test() -> None:
     assert find_literals("src/test.ts", "process.env.INTASEND_SECRET_KEY = FAKE_INTASEND_KEY;") == []
     assert find_literals("src/test.ts", "process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_FAKE_KEY_123';") == []
-    source_assignment = "const c = { RESEND_API_KEY: " + chr(39) + "actual-looking-key-12345" + chr(39) + " };"
+    source_assignment = "const c = { " + "RESEND_API_KEY" + ": " + chr(39) + "actual-looking-key-12345" + chr(39) + " };"
     assert find_literals("src/app.ts", source_assignment) == [(1, "RESEND_API_KEY")]
     assert find_literals(".env.production", "INTASEND_SECRET_KEY=actual-looking-key-12345") == [(1, "INTASEND_SECRET_KEY")]
     assert find_literals(".env.example", "INTASEND_SECRET_KEY=actual-looking-key-12345") == []
