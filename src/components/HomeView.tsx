@@ -117,6 +117,12 @@ export default function HomeView(props: HomeViewProps) {
     return () => window.clearInterval(id);
   }, [reducedMotion, rotationPaused, rotationStopped]);
 
+  const scrollToHowItWorks = () => {
+    document.getElementById('how-it-works')?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+    });
+  };
+
   const handleSlideAction = (action: SlideAction) => setView(action.view);
 
   const handleCarouselKeyDown = (e: React.KeyboardEvent) => {
@@ -352,6 +358,16 @@ export default function HomeView(props: HomeViewProps) {
                       {s.secondary.label}
                     </Button>
                   </div>
+                  <a
+                    href="#how-it-works"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToHowItWorks();
+                    }}
+                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-white underline underline-offset-4 decoration-white/70 hover:decoration-white"
+                  >
+                    {'How It Works'}
+                  </a>
                 </motion.div>
               );
             })}
