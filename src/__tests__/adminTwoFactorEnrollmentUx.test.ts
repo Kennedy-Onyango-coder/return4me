@@ -308,7 +308,7 @@ describe('re-enrollment never implies the live authenticator was switched off', 
   });
 
   it('words the replacement action as a replacement, not a first-time enable', () => {
-    expect(CARD).toContain("{'Set up your replacement authenticator'}");
+    expect(CARD).toContain("'Set up a replacement authenticator'");
     expect(CARD).toContain("'Set up two-factor authentication'");
     expect(CARD).toContain("'Confirm and replace'");
     expect(CARD).toContain("'Confirm and enable'");
