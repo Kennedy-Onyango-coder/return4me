@@ -64,7 +64,7 @@ const BADGE_TSX = read('src/components/ui/Badge.tsx');
 const INDEX_CSS = read('src/index.css');
 
 /** One bilingual literal, written the way this component writes its copy. */
-const copy = (en: string, sw: string) => `t('${en}', '${sw}')`;
+const copy = (en: string, _sw: string) => `'${en}'`;
 
 /** true when the component reads the public DTO's `item.<field>`. */
 const readsItem = (field: string) => new RegExp(`\\bitem\\??\\.(?:agent\\??\\.)?${field}\\b`).test(ITEM);
@@ -260,7 +260,7 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
   it('titles the item with the live category name, as the discovery card does', () => {
     expect(ITEM).toContain('categories.find(');
     expect(ITEM).toContain('cat.name_en');
-    expect(ITEM).toContain('cat.name_sw');
+    expect(ITEM).not.toContain('cat.name_sw');
     expect(ITEM).toContain('{itemTitle}');
   });
 
@@ -273,11 +273,10 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
     expect(ITEM).not.toMatch(/item\??\.status\s*===\s*'(?!at_agent\b)/);
   });
 
-  it('renders the photograph with meaningful bilingual alt text', () => {
+  it('renders the photograph with meaningful English alt text', () => {
     expect(ITEM).toContain('{item.photo_url ? (');
-    expect(ITEM).toContain('alt={t(');
+    expect(ITEM).toContain("alt={\`\${itemTitle || 'Found item'} found and held by a Return4me agent\`}");
     expect(ITEM).toContain('found and held by a Return4me agent');
-    expect(ITEM).toContain('iliyopatikana na kushikiliwa na wakala wa Return4me');
     expect(ITEM).toContain('loading="lazy"');
     expect(ITEM).not.toContain('alt=""');
     // The photograph is content, not decoration.
@@ -386,13 +385,10 @@ describe('UX-06 the primary action is the existing claim entry point', () => {
 describe('UX-06 the privacy explanation', () => {
   const PRIVACY_EN =
     'Anyone can open this page, so it shows only what helps the rightful owner recognise the item. Full names, document numbers and a finder’s contact details are never published, and proof of ownership is collected only inside the private claim process.';
-  const PRIVACY_SW =
-    'Mtu yeyote anaweza kufungua ukurasa huu, kwa hivyo unaonyesha tu yale yanayomsaidia mmiliki halisi kutambua bidhaa. Majina kamili, namba za hati na mawasiliano ya aliyekipata hayachapishwi kamwe, na uthibitisho wa umiliki hukusanywa tu ndani ya mchakato wa faragha wa kudai.';
 
-  it('explains, in both languages, why some details are limited', () => {
+  it('explains in English why some details are limited', () => {
     expect(ITEM).toContain(copy('Why some details stay private', 'Kwa nini baadhi ya maelezo hayachapishwi'));
     expect(ITEM).toContain(PRIVACY_EN);
-    expect(ITEM).toContain(PRIVACY_SW);
     // One real heading, named for assistive tech, on the shared primitive.
     expect(ITEM).toContain('<SectionHeading');
     expect(ITEM).toContain('titleId="item-privacy-heading"');
@@ -411,7 +407,6 @@ describe('UX-06 the privacy explanation', () => {
     // It supports the verification the claim flow performs rather than
     // describing how that verification is implemented.
     expect(explanation).toContain('proof of ownership');
-    expect(explanation).toContain('uthibitisho wa umiliki');
   });
 });
 
@@ -552,29 +547,19 @@ describe('UX-06 design and responsive contracts (UX-01)', () => {
   });
 });
 
-describe('UX-06 every visible string is bilingual', () => {
-  it('has a real Swahili counterpart for every English string', () => {
-    const pairs = bilingualPairs(ITEM);
-    expect(pairs.length).toBeGreaterThanOrEqual(24);
-    for (const [en, sw] of pairs) {
-      expect(en.trim().length, 'empty English string').toBeGreaterThan(0);
-      expect(sw.trim().length, `missing Swahili for "${en}"`).toBeGreaterThan(0);
-      expect(sw, `untranslated: ${en}`).not.toBe(en);
-    }
+describe('UX-06 keeps the public item page English-only', () => {
+  it('uses no translation helper or Swahili UI strings', () => {
+    expect(ITEM).not.toMatch(/\\bt\\s*\\(/);
+    expect(ITEM).not.toMatch(/Rudi nyumbani|Bidhaa haipatikani|Angalia vitu vilivyopatikana|Picha imefichwa kwa faragha|Kwa nini baadhi ya maelezo/i);
+    expect(ITEM).not.toContain('cat.name_sw');
+    expect(ITEM).toContain('cat.name_en');
   });
 
-  it('covers the journey-critical strings in both languages', () => {
-    for (const [en, sw] of [
-      ['Back to home', 'Rudi nyumbani'],
-      ['Item not found', 'Bidhaa haipatikani'],
-      ['Browse found items', 'Angalia vitu vilivyopatikana'],
-      ['Loading this found item…', 'Inapakia bidhaa hii iliyopatikana…'],
-      ['Why some details stay private', 'Kwa nini baadhi ya maelezo hayachapishwi'],
-      ['Photo hidden for privacy', 'Picha imefichwa kwa faragha'],
-    ] as const) {
-      expect(ITEM, `missing English copy: ${en}`).toContain(`'${en}'`);
-      expect(ITEM, `missing Swahili copy: ${sw}`).toContain(`'${sw}'`);
-    }
+  it('retains the critical English copy and privacy explanation', () => {
+    for (const copy of [
+      'Back to home', 'Item not found', 'Browse found items', 'Loading this found item…',
+      'Why some details stay private', 'Photo hidden for privacy',
+    ]) expect(ITEM).toContain(`'${copy}'`);
+    expect(ITEM).toContain(PRIVACY_EN);
   });
 });
-
