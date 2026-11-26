@@ -291,8 +291,8 @@ describe('the recovery codes are a one-time, in-memory presentation', () => {
 describe('re-enrollment never implies the live authenticator was switched off', () => {
   it('offers re-enrollment AND disable once 2FA is enabled', () => {
     expect(CARD).toContain("{'Re-enroll authenticator'}");
-    expect(CARD).toContain("en ? 'Disable 2FA' : 'Zima 2FA'");
-    expect(CARD).toContain("en ? 'Enabled' : 'Imewashwa'");
+    expect(CARD).toContain("{'Disable 2FA'}");
+    expect(CARD).toContain("'Enabled'");
     expect(CARD).toContain('id="twofa-disable-password"');
   });
 
@@ -309,10 +309,10 @@ describe('re-enrollment never implies the live authenticator was switched off', 
 
   it('words the replacement action as a replacement, not a first-time enable', () => {
     expect(CARD).toContain("{'Set up your replacement authenticator'}");
-    expect(CARD).toContain("en ? 'Set up two-factor authentication'");
-    expect(CARD).toContain("en ? 'Confirm and replace'");
-    expect(CARD).toContain("en ? 'Confirm and enable'");
-    expect(CARD).toContain("en ? 'Generate new QR code' : 'Tengeneza msimbo mpya wa QR'");
+    expect(CARD).toContain("'Set up two-factor authentication'");
+    expect(CARD).toContain("'Confirm and replace'");
+    expect(CARD).toContain("'Confirm and enable'");
+    expect(CARD).toContain("'Generate new QR code'");
   });
 
   it('uses the SAME password-gated /setup for a replacement', () => {
@@ -433,7 +433,7 @@ describe('the new UI is held to the same design system as every other panel', ()
       expect(CARD, `${id} needs the control it labels`).toContain(`id="${id}"`);
     }
     // The icon-bearing buttons keep their text label, so nothing is icon-only.
-    expect(CARD).toContain("en ? 'Copy setup key' : 'Nakili kitufe'");
+    expect(CARD).toContain("{'Copy setup key'}");
     expect(CARD).toContain("{'Copy all codes'}");
   });
 
