@@ -187,7 +187,7 @@ describe('P14C-3A — "Exact place" is free text, clearly labelled, never a voca
     expect(WIZARD).toMatch(/value=\{form\.locationArea\}/);
     expect(WIZARD).toMatch(/set\('locationArea', e\.target\.value\)/);
     // The separately-supported optional landmark field is retained.
-    expect(WIZARD).toContain("label={t('Landmark (optional)', 'Alama ya eneo (si lazima)')}");
+    expect(WIZARD).toContain("label={'Landmark (optional)'}");
     expect(WIZARD).toMatch(/set\('locationLandmark', e\.target\.value\)/);
   });
 
