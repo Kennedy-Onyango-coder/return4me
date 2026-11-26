@@ -14,7 +14,7 @@ const stripComments = (source: string) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 const homeCode = stripComments(home);
 const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const heroEnd = homeCode.indexOf('// ── HOW IT WORKS STEPS');
+const heroEnd = homeCode.indexOf('const steps = [');
 const hero = homeCode.slice(heroStart, heroEnd);
 
 describe('Homepage Batch 6 — honest recovery and payment language', () => {
