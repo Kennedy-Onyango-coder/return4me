@@ -258,7 +258,7 @@ describe('wiring: the failure mode cannot silently return (source-level tripwire
     for (let i = 1; i < throttledBlocks.length; i++) {
       const block = throttledBlocks[i].slice(0, 320);
       expect(block, 'a 429 branch must clear the polling interval').toMatch(/clearInterval\(interval\)/);
-      expect(block, 'a 429 branch must surface a user-visible message').toMatch(/setErrorMsg\(statusPollThrottledMessage\(lang\)\)/);
+      expect(block, 'a 429 branch must surface a user-visible message').toMatch(/setErrorMsg\(statusPollThrottledMessage\(\)\)/);
     }
     // The awaiting-agent step must render that message (it previously had no
     // error surface at all, so a paused poller looked like a healthy one).
