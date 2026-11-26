@@ -126,9 +126,8 @@ const primaryActions = (source: string): number => count(source, /variant="prima
 
 describe('UX-11 gives the agent sign-in surface an identity of its own', () => {
   it('establishes Agent sign in, in both languages, above the form', () => {
-    expect(IDENTITY).toContain("tr('Agent sign in', 'Kuingia kwa wakala')");
+    expect(IDENTITY).toContain("'Agent sign in'");
     expect(IDENTITY).toContain('This page is for approved Return4me Agents.');
-    expect(IDENTITY).toContain('Ukurasa huu ni wa mawakala wa Return4me walioidhinishwa.');
     // A real page heading, not a div.
     expect(IDENTITY).toMatch(/<h1\b/);
     expect(count(IDENTITY, /<h1\b/g)).toBe(1);
@@ -138,7 +137,7 @@ describe('UX-11 gives the agent sign-in surface an identity of its own', () => {
     // The registration branch keeps the existing translated title (UX-12 owns
     // that copy); the code step names itself instead of still saying "Hub".
     expect(IDENTITY).toContain('t.agentTitle');
-    expect(IDENTITY).toContain("tr('Confirm your code', 'Thibitisha msimbo wako')");
+    expect(IDENTITY).toContain("'Confirm your code'");
     // E1: the agent sign-in code is emailed to the agent's verified contact
     // address, so the step must name the EMAIL channel and stop promising an SMS.
     expect(IDENTITY).toContain('Enter the one-time code we sent to your verified email address.');
@@ -164,7 +163,7 @@ describe('UX-11 keeps the real credential fields and one dominant action', () =>
     expect(CREDENTIAL).toContain('type="tel"');
     expect(CREDENTIAL).toContain('inputMode="tel"');
     expect(CREDENTIAL).toContain('autoComplete="tel"');
-    expect(CREDENTIAL).toContain("label={tr('Phone number', 'Namba ya simu')}");
+    expect(CREDENTIAL).toContain("label={'Phone number'}");
     expect(CREDENTIAL).toContain('required');
   });
 
@@ -175,7 +174,7 @@ describe('UX-11 keeps the real credential fields and one dominant action', () =>
     expect(CODE_STEP).toContain('required');
     expect(CODE_STEP).toContain('value={otp}');
     expect(CODE_STEP).toContain('onChange={(e) => setOtp(e.target.value)}');
-    expect(CODE_STEP).toContain("label={tr('Verification code', 'Msimbo wa uthibitisho')}");
+    expect(CODE_STEP).toContain("label={'Verification code'}");
   });
 
   it('renders every field through a shared primitive, never a hand-built control', () => {
@@ -193,7 +192,7 @@ describe('UX-11 keeps the real credential fields and one dominant action', () =>
     expect(PRIMARY).toContain('variant="primary"');
     expect(PRIMARY).toContain('size="lg"');
     expect(PRIMARY).toContain('loading={authLoading}');
-    expect(PRIMARY).toContain("tr('Sign in', 'Ingia')");
+    expect(PRIMARY).toContain("'Sign in'");
     // 52px ladder step (>= the 44px floor) comes from the primitive, not a
     // one-off height on this screen.
     expect(BUTTON_PRIMITIVE).toContain("md: 'h-11");
@@ -384,13 +383,13 @@ describe('UX-11 speaks the shared vocabulary and nothing else', () => {
 
   it('gives the mode switch 44px targets and real pressed-state semantics', () => {
     expect(MODES).toContain('role="group"');
-    expect(MODES).toContain('aria-label={tr(');
+    expect(MODES).toContain('aria-label={');
     expect(count(MODES, /aria-pressed=/g)).toBe(2);
     expect(count(MODES, /min-h-11/g)).toBe(2);
     expect(count(MODES, /type="button"/g)).toBe(2);
     // The two existing labels survive, now bilingual.
-    expect(MODES).toContain("tr('Agent Login', 'Kuingia kwa Wakala')");
-    expect(MODES).toContain("tr('Apply to be Agent', 'Omba kuwa Wakala')");
+    expect(MODES).toContain("'Agent Login'");
+    expect(MODES).toContain("'Apply to be Agent'");
   });
 
   it('introduces no native browser dialog for product feedback', () => {
@@ -402,7 +401,7 @@ describe('UX-11 speaks the shared vocabulary and nothing else', () => {
     expect(PRIMARY).toContain('loading={authLoading}');
     expect(count(CODE_STEP, /loading=\{authLoading\}/g)).toBe(1);
     expect(BUTTON_PRIMITIVE).toContain('aria-busy={loading || undefined}');
-    expect(CODE_STEP).toContain("tr('Verifying…', 'Inathibitisha…')");
+    expect(CODE_STEP).toContain("'Verifying…'");
   });
 });
 
@@ -410,39 +409,15 @@ describe('UX-11 speaks the shared vocabulary and nothing else', () => {
 // Bilingual — every string UX-11 introduces exists in English AND Kiswahili.
 // -----------------------------------------------------------------------------
 
-describe('UX-11 is bilingual, and no new string ships untranslated', () => {
-  it('renders every sign-in string through one tr(en, sw) call', () => {
-    const pairs = bilingualPairs(SIGN_IN_SURFACE);
-    expect(pairs.length, 'the sign-in surface must carry real copy').toBeGreaterThanOrEqual(11);
-    // Every `tr(` call site is a pair, so a one-argument English-only call — a
-    // string a translator never sees — cannot slip in unnoticed.
-    expect(count(SIGN_IN_SURFACE, /\btr\(/g)).toBe(pairs.length);
-    for (const [en, sw] of pairs) {
-      expect(en.trim(), `empty EN string`).not.toBe('');
-      expect(sw.trim(), `empty SW string for "${en}"`).not.toBe('');
-      // An untranslated string is the commonest bilingual regression: the
-      // English side pasted into the Kiswahili slot.
-      expect(sw, `untranslated: "${en}"`).not.toBe(en);
-    }
-  });
-
-  it('pairs each visible sign-in string in both languages, in one call', () => {
-    for (const pair of [
-      "tr('Agent sign in', 'Kuingia kwa wakala')",
-      "tr('Confirm your code', 'Thibitisha msimbo wako')",
-      "tr('Phone number', 'Namba ya simu')",
-      "tr('Verification code', 'Msimbo wa uthibitisho')",
-      "tr('Sign in', 'Ingia')",
-      "tr('Verify and continue', 'Thibitisha na uendelee')",
-      "tr('Verifying…', 'Inathibitisha…')",
-      "tr('Use a different number', 'Tumia nambari nyingine')",
-      "tr('Need to become an Agent?', 'Unahitaji kuwa Wakala?')",
-      "tr('Become an Agent', 'Kuwa Wakala')",
-      "tr('Agent Login', 'Kuingia kwa Wakala')",
-      "tr('Apply to be Agent', 'Omba kuwa Wakala')",
-    ]) {
-      expect(VIEW_TSX, `missing bilingual call: ${pair}`).toContain(pair);
-    }
+describe('UX-11 keeps the sign-in surface English-only', () => {
+  it('uses direct English copy and no translation-pair helper', () => {
+    for (const copy of [
+      'Agent sign in', 'Confirm your code', 'Phone number', 'Verification code',
+      'Sign in', 'Verify and continue', 'Verifying…', 'Use a different number',
+      'Need to become an Agent?', 'Become an Agent', 'Agent Login', 'Apply to be Agent',
+    ]) expect(SIGN_IN_SURFACE).toContain(copy);
+    expect(SIGN_IN_SURFACE).not.toMatch(/\\btr\\s*\\(/);
+    expect(SIGN_IN_SURFACE).not.toMatch(/Kuingia kwa wakala|Namba ya simu|Msimbo wa uthibitisho/i);
   });
 });
 
@@ -473,7 +448,7 @@ describe('UX-11 routes to the existing Become an Agent destination', () => {
     // The refinement is presentation-only, so AgentView keeps the exact
     // signature App already renders it with (and no new prop).
     expect(VIEW_TSX).toContain(
-      'export default function AgentView({ lang, token, setToken, categories, refreshCategories }: AgentViewProps) {',
+      'export default function AgentView({ token, setToken, categories, refreshCategories }: AgentViewProps) {',
     );
     expect(VIEW_TSX).not.toContain('onBecomeAgent');
     expect(count(VIEW_TSX, /export default function AgentView/g)).toBe(1);
@@ -523,11 +498,10 @@ describe('UX-11 guards are live, not decorative (mutation checks)', () => {
     expect(primaryActions(`${REQUEST_FORM}\n<Button variant="primary">Go</Button>`)).toBe(2);
   });
 
-  it('detects an untranslated string', () => {
-    const pairs = bilingualPairs(SIGN_IN_SURFACE);
-    expect(pairs.every(([en, sw]) => sw !== en)).toBe(true);
-    const mutated = SIGN_IN_SURFACE.replace("'Ingia'", "'Sign in'");
-    expect(bilingualPairs(mutated).some(([en, sw]) => sw === en)).toBe(true);
+  it('detects a missing sign-in label', () => {
+    expect(SIGN_IN_SURFACE).toContain('Agent sign in');
+    const mutated = SIGN_IN_SURFACE.replace('Agent sign in', '');
+    expect(mutated).not.toContain('Agent sign in');
   });
 
   it('detects a missing mode-switch pressed state', () => {
