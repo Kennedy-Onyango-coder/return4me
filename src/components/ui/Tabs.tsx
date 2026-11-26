@@ -116,9 +116,7 @@ const TabsRoot = ({
               type="button"
               className={`
                 inline-flex items-center rounded-none rounded-small pr-1
-                transition-colors focus-visible:outline-none
-                focus-visible:ring-2 focus-visible:ring-[var(--appearance-focus)]
-                focus-visible:ring-offset-2
+                transition-colors
                 ${
                   isActive
                     ? 'text-[var(--appearance-text-primary)] border-primary-green/40'
