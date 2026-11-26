@@ -245,7 +245,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     // AgentView states must match what the platform actually sends.
     expect(AGENT_VIEW).toContain('3. Email notification dispatch upon activation!');
     const steps = sliceBetween(VIEW_TSX, 'const approvalSteps = [', 'const approvalNotes');
-    const labels = [...steps.matchAll(/label: t\('([^']+)'/g)].map((m) => m[1]);
+    const labels = [...steps.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
     expect(labels[0]).toMatch(/location/i);
     expect(labels[1]).toMatch(/identity/i);
     expect(labels[2]).toMatch(/activation/i);
