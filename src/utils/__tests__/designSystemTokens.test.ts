@@ -24,6 +24,7 @@ import path from 'path';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
 const css = fs.readFileSync(path.resolve(repoRoot, 'src/index.css'), 'utf8');
+const designSystemDocs = fs.readFileSync(path.resolve(repoRoot, 'docs/design-system.md'), 'utf8');
 
 /** Source with CSS comments removed — prose about a value must never satisfy a
  *  value assertion, and must never trip a "must not contain" guard. */
@@ -151,9 +152,9 @@ describe('UX-01 typography ladder (the single source of truth for type)', () => 
   });
 
   it('locks the weight vocabulary', () => {
-    expect(css).toContain('WEIGHTS: 400 body');
-    expect(css).toContain('700 buttons / important labels');
-    expect(css).toContain('800 major headings');
+    expect(designSystemDocs).toContain('Weights: `400` body');
+    expect(designSystemDocs).toContain('`700` buttons and important labels');
+    expect(designSystemDocs).toContain('`800` major headings');
   });
 });
 
@@ -166,13 +167,13 @@ describe('UX-01 radius ladder', () => {
   it('keeps the ladder a rename of the Tailwind steps it replaced', () => {
     // rounded-md/lg/xl/2xl/3xl are 6/8/12/16/24 by default in Tailwind v4, so
     // adopting a token must never silently re-point those to another value.
-    expect(css).toContain('md 6 / lg 8 / xl 12');
+    expect(designSystemDocs).toContain('`md` 6 / `lg` 8 / `xl` 12');
   });
 });
 
 describe('UX-01 spacing rhythm', () => {
   it('documents the 4px-base rhythm and every step is on that base', () => {
-    expect(css).toContain('RETURN4ME SPACING RHYTHM');
+    expect(designSystemDocs).toContain("The rhythm is Tailwind's 4px base");
     for (const step of SPACING_LADDER) {
       expect(Number.isInteger(step / 4), `${step}px must be a 4px multiple`).toBe(true);
     }
