@@ -91,19 +91,18 @@ describe('BATCH 5 — hero CTA terminology', () => {
     expect(HERO).not.toContain("'Report an Item'");
     expect(HERO).not.toContain("'Get Started'");
     expect(HERO).not.toContain("'Find My Lost Item'");
-    expect(HERO).not.toContain("'Pata Kitu Kilichopotea'");
   });
 
   it('MF-3 — slide 1 uses the canonical public label for /lost', () => {
     expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
-  it('MF-1 — slide 3 says FOUND explicitly, in both languages', () => {
+  it('MF-1 — slide 3 says FOUND explicitly in English', () => {
     // The replacement string is the one the app already used for this
     // destination: slide 1's secondary, the empty-state action, and the
     // /found document title in App.tsx.
     expect(HERO).toContain(
-      "primary: { label: lang === 'en' ? 'Report a Found Item' : 'Ripoti Kitu Kilichopatikana', view: 'finder' }"
+      "primary: { label: 'Report a Found Item', view: 'finder' }"
     );
   });
 
@@ -111,13 +110,11 @@ describe('BATCH 5 — hero CTA terminology', () => {
     expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
-  it('the reused labels really do resolve to the expected strings, in both languages', () => {
+  it('the reused labels resolve to the single English dictionary', () => {
     // Guards the whole point of MF-2/MF-3/MF-4: the canonical vocabulary this
-    // batch delegated to must exist in BOTH languages, in types.ts.
+    // batch delegated to must exist in the English dictionary, in types.ts.
     expect(typesTs).toContain("ownerBtn: 'I Lost Something'");
-    expect(typesTs).toContain("ownerBtn: 'Nimepoteza Kitu'");
     expect(typesTs).toContain("finderBtn: 'I Found Something'");
-    expect(typesTs).toContain("finderBtn: 'Nimepata Kitu'");
   });
 });
 
@@ -154,7 +151,6 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
     // Deliberate scope boundary: /lost is a search/filter surface today, not a
     // browse gallery, so this label is accurate and was NOT changed.
     expect(EARN).toContain('Search Found Items');
-    expect(EARN).toContain('Tafuta Vitu Vilivyopatikana');
   });
 });
 
