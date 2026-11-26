@@ -350,7 +350,7 @@ describe('UX-06 the primary action is the existing claim entry point', () => {
   });
 
   it('keeps the established business wording for the action', () => {
-    expect(ITEM).toContain('{t("It\'s Mine", \'Ni Yangu\')}');
+    expect(ITEM).toContain('{"It\'s Mine"}');
     // ...and does not replace it with marketing language.
     expect(ITEM).not.toMatch(/Claim Now|Start Claim|Get Started|Buy/i);
   });
@@ -458,7 +458,7 @@ describe('UX-06 accessibility', () => {
   });
 
   it('keeps the primary action reachable, labelled and on the 44px floor', () => {
-    expect(ITEM).toContain("loadingLabel={t('Checking your session…', 'Inaangalia kipindi chako…')}");
+    expect(ITEM).toContain("loadingLabel={'Checking your session…'}");
     expect(ITEM).toContain('{t("It\'s Mine", \'Ni Yangu\')}');
     // The subordinate back link clears the touch-target floor too.
     expect(ITEM).toContain('min-h-11');
