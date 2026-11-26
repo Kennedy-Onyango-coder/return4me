@@ -48,7 +48,7 @@ describe('Phase 16.1 Batch 4B-3 Agent Hub modernization', () => {
   });
 
   it('preserves canonical, informational, and actionable workflow semantics', () => {
-    expect(hub).toContain('agentClaimBadge(item.associatedClaim?.status,');
+    expect(hub).toContain('agentClaimBadge(item.associatedClaim?.status)');
     expect(hub).toContain('getClaimStatusDisplay(item.associatedClaim.status');
     expect(agentClaimBadge(undefined).label).toBe('No Claim Information');
     expect(hub).toContain('t.agentPendingPaymentNote');
@@ -99,8 +99,8 @@ describe('Phase 16.1 Batch 4B-3 Agent Hub modernization', () => {
 
   it('keeps B4B-3 scope inside presentation, translations, and focused tests', () => {
     expect(types).toContain('agentDropoffQueueRole:');
-    expect(count(types, 'agentDropoffQueueRole:')).toBe(2);
-    expect(count(types, 'agentHandoverQueueRole:')).toBe(2);
+    expect(count(types, 'agentDropoffQueueRole:')).toBe(1);
+    expect(count(types, 'agentHandoverQueueRole:')).toBe(1);
     const changed = ['src/components/agent/AgentHub.tsx', 'src/types.ts', 'src/__tests__/agentHubComprehensionBatch4B1.test.ts', 'src/__tests__/agentHubExtractionBatch4.test.ts'];
     for (const file of changed) expect(fs.existsSync(path.resolve(root, file))).toBe(true);
   });
