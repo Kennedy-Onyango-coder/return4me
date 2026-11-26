@@ -168,7 +168,7 @@ describe('BATCH 5 — no CTA destination was changed', () => {
   it('keeps agent recruitment on its dedicated public journey, outside the two main hero actions', () => {
     expect(HERO).not.toContain("view: 'becomeAgent'");
     expect(homeCode).toContain("setView('becomeAgent')");
-    expect(publicRoutesTs).toContain("path: '/become-an-agent'");
+    expect(publicRoutesTs).toContain("const BECOME_AGENT_PATH = '/become-an-agent'");
   });
 });
 
