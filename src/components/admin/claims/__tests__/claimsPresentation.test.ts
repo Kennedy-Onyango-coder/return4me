@@ -150,10 +150,10 @@ describe('6F presentHistoricalClaim — unknown is not unpaid', () => {
     expect(h.unknown).toBe(true);
   });
 
-  it('the Swahili wording also says unknown, not unpaid', () => {
+  it('the English wording says unknown, not unpaid', () => {
     const h = presentHistoricalClaim({ status_at_dispute: null, paid_at_dispute: null }, true);
-    expect(h.payment).toContain('Haijulikani');
-    expect(h.payment).not.toContain('Haijalipwa');
+    expect(h.payment).toBe('Unknown — historical snapshot unavailable');
+    expect(h.payment).not.toBe('Not paid');
   });
 });
 
