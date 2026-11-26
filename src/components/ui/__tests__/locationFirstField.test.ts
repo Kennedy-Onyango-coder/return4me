@@ -44,8 +44,8 @@ const countySubcounty = React.createElement(
 );
 
 const baseProps = {
-  actionLabel: ['Use my location', 'Tumia mahali'] as [string, string],
-  explanation: ['We ask so we can match you to a nearby hub.', 'Tunauliza ili tukulinganishe.'] as [string, string],
+  actionLabel: 'Use my location',
+  explanation: 'We ask so we can match you to a nearby hub.',
   onDetect: () => {},
   children: countySubcounty,
 };
@@ -84,12 +84,11 @@ describe('Phase 2: the location action appears before County and Sub-county', ()
     expect(dividerIndex).toBeLessThan(countyIndex);
   });
 
-  it('localises every string in both English and Swahili', () => {
+  it('renders the location action and explanation in English only', () => {
     const html = render();
     expect(html).toContain('Use my location');
-    expect(html).toContain('Tumia mahali');
-    // The Swahili is present for assistive tech even when English is on screen.
-    expect(html).toContain('Tunauliza ili tukulinganishe.');
+    expect(html).not.toContain('Tumia mahali');
+    expect(html).not.toContain('Tunauliza ili tukulinganishe.');
   });
 });
 
