@@ -242,11 +242,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     if (isRegistering) {
       const trimmedEmail = contactEmail.trim();
       if (!trimmedEmail) {
-        setAuthError('Tafadhali weka barua pepe ya biashara (Please enter your business email address).');
+        setAuthError('Please enter your business email address.');
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        setAuthError('Tafadhali weka barua pepe sahihi (Please enter a valid email address).');
+        setAuthError('Please enter a valid email address.');
         return;
       }
     }
@@ -696,7 +696,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 const file = e.target.files?.[0];
                 if (file) {
                   if (file.size > 5 * 1024 * 1024) {
-                    setAuthError('Picha ya duka ni kubwa mno. Tafadhali chagua picha chini ya 5MB.');
+                    setAuthError('Shop photo is too large. Please choose an image under 5MB.');
                     return;
                   }
                   const reader = new FileReader();
@@ -728,7 +728,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 const file = e.target.files?.[0];
                 if (file) {
                   if (file.size > 5 * 1024 * 1024) {
-                    setAuthError('Picha ya kitambulisho ni kubwa mno. Tafadhali chagua picha chini ya 5MB.');
+                    setAuthError('ID document photo is too large. Please choose an image under 5MB.');
                     return;
                   }
                   const reader = new FileReader();
