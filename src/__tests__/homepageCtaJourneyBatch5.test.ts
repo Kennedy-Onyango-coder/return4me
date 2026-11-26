@@ -62,8 +62,11 @@ const typesTs = read('src/types.ts');
 // The hero storyline array, sliced out of the homepage so no assertion below can
 // be satisfied by a copy of the same string in the four-roles or Final CTA
 // sections (both of which already use t.ownerBtn / t.finderBtn).
-const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const heroEnd = homeCode.indexOf('const steps = [');
+const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
+const slideEnd = homeCode.indexOf('const steps = [');
+const SLIDES = homeCode.slice(slideStart, slideEnd);
+const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
+const heroEnd = homeCode.indexOf('Vetted Agents Only');
 const HERO = homeCode.slice(heroStart, heroEnd);
 
 // The "Earn & Return" section, which holds both the relabelled found CTA (MF-4)
@@ -83,22 +86,22 @@ describe('BATCH 5 — hero CTA terminology', () => {
     // Each of these was a P1/P2 finding in the audit: "Report an Item" did not
     // distinguish lost from found, and "Get Started" / "Find My Lost Item"
     // obscured which journey the button actually opened.
-    expect(HERO).not.toContain("'Report an Item'");
-    expect(HERO).not.toContain("'Get Started'");
-    expect(HERO).not.toContain("'Find My Lost Item'");
+    expect(SLIDES).not.toContain("'Report an Item'");
+    expect(SLIDES).not.toContain("'Get Started'");
+    expect(SLIDES).not.toContain("'Find My Lost Item'");
   });
 
   it('MF-3 — slide 1 uses the canonical public label for /lost', () => {
-    expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
+    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
   it('MF-1 — every slide uses the canonical FOUND journey label', () => {
-    expect(HERO).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
-    expect((HERO.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect(SLIDES).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
   });
 
   it('MF-2 — slide 4 uses the canonical public label for /lost', () => {
-    expect(HERO).toContain("{ label: t.ownerBtn, view: 'owner' }");
+    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
   });
 
   it('the reused labels resolve to the single English dictionary', () => {
@@ -147,7 +150,7 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
 
 describe('BATCH 5 — no CTA destination was changed', () => {
   it('every hero action still uses only the three public views, or a scroll', () => {
-    const views = [...HERO.matchAll(/view: '([a-zA-Z]+)'/g)].map((m) => m[1]);
+    const views = [...SLIDES.matchAll(/view: '([a-zA-Z]+)'/g)].map((m) => m[1]);
     expect(views.length).toBeGreaterThan(0);
     for (const v of views) {
       expect(['owner', 'finder', 'becomeAgent'], `unexpected hero destination: ${v}`).toContain(v);
@@ -159,14 +162,14 @@ describe('BATCH 5 — no CTA destination was changed', () => {
   });
 
   it('keeps the two customer journeys stable instead of changing with the slide', () => {
-    expect((HERO.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
-    expect((HERO.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
-    expect(HERO).not.toContain('scroll: true');
+    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
+    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+    expect(SLIDES).not.toContain('scroll: true');
     expect(homeCode).toContain('id="how-it-works"');
   });
 
   it('keeps agent recruitment on its dedicated public journey, outside the two main hero actions', () => {
-    expect(HERO).not.toContain("view: 'becomeAgent'");
+    expect(SLIDES).not.toContain("view: 'becomeAgent'");
     expect(homeCode).toContain("setView('becomeAgent')");
     expect(publicRoutesTs).toContain("const BECOME_AGENT_PATH = '/become-an-agent'");
   });
