@@ -78,12 +78,13 @@ describe('public navigation IA (Phase 8.1)', () => {
     expect(navbarTsx).not.toContain('Akaunti ya Mgeni');
   });
 
-  it('the public navigation labels exist in BOTH languages', () => {
+  it('the public navigation labels exist in the single English dictionary', () => {
     for (const key of ['becomeAgentBtn', 'signInBtn']) {
-      expect(typesTs.match(new RegExp(`${key}:`, 'g'))?.length ?? 0).toBeGreaterThanOrEqual(2);
+      expect(typesTs.match(new RegExp(`${key}:`, 'g'))?.length ?? 0).toBe(1);
     }
     expect(typesTs).toContain("becomeAgentBtn: 'Become an Agent'");
     expect(typesTs).toContain("signInBtn: 'Sign In'");
+    expect(typesTs).not.toMatch(/\\bsw\\s*:/);
   });
 });
 
