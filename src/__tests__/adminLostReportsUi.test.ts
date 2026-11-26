@@ -8,6 +8,7 @@ import {
   LOST_REPORT_ITEM_NAME_FALLBACK,
   getLostReportItemNameDisplay,
 } from '../config/lostReportPresentation';
+import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS } from '../components/admin/shell/adminNavRegistry';
 
 // =============================================================================
 // PHASE 11A (WP-2) — ADMIN LOST-REPORT UI BOUNDARY
@@ -48,8 +49,11 @@ function codeOnly(file: string): string {
 describe('11A admin lost-reports UI: the console has a real, backed section', () => {
   it('AdminView mounts the lost-report section behind its own tab', () => {
     expect(adminView).toContain("import LostReportsAdministration from './admin/lostReports/LostReportsAdministration'");
-    expect(adminView).toContain("onClick={() => setActiveTab('lost_reports')}");
-    expect(adminView).toContain("aria-current={activeTab === 'lost_reports' ? 'page' : undefined}");
+    expect(ADMIN_SECTION_IDS).toContain('lost_reports');
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).some((item) => item.id === 'lost_reports')).toBe(true);
+    expect(adminView).toContain('ADMIN_NAV_GROUPS.map((group)');
+    expect(adminView).toContain('onClick={() => setActiveTab(item.id)}');
+    expect(adminView).toContain("aria-current={active ? 'page' : undefined}");
     expect(adminView).toContain("{activeTab === 'lost_reports' && (");
     // The section takes the session token and nothing else: the Swahili half of
     // the UI was removed product-wide, so there is no `lang` prop to pass.
