@@ -156,7 +156,7 @@ describe('HOMEPAGE BATCH 4 — honest result status', () => {
 describe('HOMEPAGE BATCH 4 — discovery error retry', () => {
   it('offers a retry that calls the EXISTING fetch function', () => {
     expect(DISCOVERY).toContain('onClick={onRetryRecentItems}');
-    expect(DISCOVERY).toContain("lang === 'en' ? 'Try Again' : 'Jaribu Tena'");
+    expect(DISCOVERY).toContain("{'Try Again'}");
   });
 
   it('is the shared Button, inside the existing EmptyState action slot', () => {
@@ -216,8 +216,9 @@ describe('HOMEPAGE BATCH 4 — discovery error retry', () => {
 });
 describe('HOMEPAGE BATCH 4 — public item back-link wording', () => {
   it('the label now describes the homepage it actually returns to', () => {
-    expect(publicItemTsx).toContain("t('Back to home', 'Rudi nyumbani')");
+    expect(publicItemTsx).toContain("{'Back to home'}");
     expect(publicItemCode).not.toContain('Back to found items');
+    expect(publicItemCode).not.toMatch(/\\blang\\s*===|Rudi nyumbani/);
   });
 
   it('changes wording ONLY — the handler and destination are untouched', () => {
