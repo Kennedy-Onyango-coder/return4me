@@ -100,7 +100,7 @@ describe('/console is a real admin route (Request 04 regression tripwire)', () =
   it('does not weaken admin authorisation to make the route work', () => {
     // The console must still render its own gate and receive the real session —
     // App.tsx only decides which screen renders.
-    expect(appTsx).toMatch(/<AdminView\s+lang=\{lang\}\s+token=\{adminToken\}/);
+    expect(appTsx).toMatch(/<AdminView\s+token=\{adminToken\}/);
     const adminView = read('src/components/AdminView.tsx');
     expect(adminView).toContain('{!token && (');
   });

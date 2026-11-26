@@ -356,7 +356,9 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   }
   if (facts.description) {
     lines.push('');
-    lines.push(`<b>Description:</b> ${esc(sanitizeSocialText(facts.description, { htmlEscape: true }))}`);
+    // sanitizeSocialText removes unsafe URLs/PII; safe() then performs
+    // the single HTML-escaping pass required by Telegram parse_mode.
+    lines.push(`<b>Description:</b> ${safe(facts.description)}`);
   }
 
   lines.push('');

@@ -154,11 +154,11 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('states the current slide with position, size, colour and state', () => {
-    // Position in the accessible name, in both languages.
+    // Position in the accessible name, in English.
     expect(HERO).toContain('`Go to slide ${i + 1} of ${slides.length}`');
-    expect(HERO).toContain('kati ya ${slides.length}');
-    // The tablist itself is named in both languages.
-    expect(HERO).toContain("aria-label={lang === 'en' ? 'Slide indicator' : 'Kiashiria cha slaidi'}");
+    expect(HERO).not.toMatch(/kati ya|Slaidi iliyotangulia|Kiashiria cha slaidi/i);
+    // The tablist itself is named in English.
+    expect(HERO).toContain("aria-label={'Slide indicator'}");
     // The relationship and the selected state remain wired.
     expect(HERO).toContain('id={`r4m-hero-tab-${i}`}');
     expect(HERO).toContain('aria-controls={`r4m-hero-panel-${i}`}');
@@ -363,16 +363,17 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   });
 });
 describe('UX-03 language, copy and boundaries', () => {
-  it('keeps every new homepage string bilingual', () => {
-    // The slide indicator states its position in both languages.
-    expect(HERO).toContain('`Nenda kwenye slaidi ${i + 1} kati ya ${slides.length}`');
-    expect(HERO).toContain("'Slide indicator' : 'Kiashiria cha slaidi'");
-    expect(read('src/types.ts')).toContain("ownerBtn: 'Nimepoteza Kitu'");
-    expect(read('src/types.ts')).toContain("finderBtn: 'Nimepata Kitu'");
-    // The discovery catalogue speaks both languages throughout its states.
-    for (const pair of ['No description available', 'Hakuna maelezo', 'Photo hidden for privacy', 'Picha imefichwa kwa faragha']) {
-      expect(homeViewTsx, `${pair} must survive`).toContain(pair);
+  it('keeps every new homepage string English-only', () => {
+    expect(HERO).toContain("aria-label={'Slide indicator'}");
+    expect(HERO).toContain('`Go to slide ${i + 1} of ${slides.length}`');
+    const types = read('src/types.ts');
+    expect(types).toContain("ownerBtn: 'I Lost Something'");
+    expect(types).toContain("finderBtn: 'I Found Something'");
+    expect(types).not.toMatch(/Nimepoteza Kitu|Nimepata Kitu/);
+    for (const copy of ['No description available', 'Photo hidden for privacy']) {
+      expect(homeViewTsx, copy).toContain(copy);
     }
+    expect(homeViewTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
   });
 
   it('uses none of the vague startup vocabulary the brief forbids', () => {

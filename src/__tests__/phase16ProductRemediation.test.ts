@@ -97,9 +97,7 @@ describe('16-A: Track My Claim is behind the customer authentication boundary', 
     expect(ownerViewCode).toContain('onRequireTrackSignIn?.();');
     // ...and the modal is rendered only for a live session (defence in depth).
     expect(ownerViewCode).toContain('{showTrackModal && isSignedIn && (');
-    // The signed-out state says so, in both languages, instead of pretending.
     expect(ownerViewTsx).toContain('Tracking a claim needs a Return4me account');
-    expect(ownerViewTsx).toContain('Kufuatilia claim kunahitaji akaunti ya Return4me');
   });
 
   it('the post-authentication return opens the modal the visitor asked for', () => {
@@ -154,7 +152,6 @@ describe('16-B: the authenticated shell uses official Return4me branding', () =>
     expect(shellCode).toContain('signedIn = true');
     expect(shellCode).toContain('{signedIn && (');
     expect(shellCode).toContain('You are not signed in');
-    expect(shellTsx).toContain('Hujaingia.');
     expect(appCode).toContain("signedIn={dashboardSurface !== 'account' || Boolean(customerSession)}");
     // ...and App no longer fabricates an identity label for a session-less visitor.
     expect(appCode).toContain('? customerSession?.full_name');
@@ -245,7 +242,7 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
 
   it('keeps every existing control binding and id', () => {
     for (const id of [
-      'cat-form-id', 'cat-form-name-en', 'cat-form-name-sw',
+      'cat-form-id', 'cat-form-name-en',
       'catFormPublicClueStyle', 'catFormIsSensitive', 'catFormElevatedReview',
       'catFormIsAdminModified', 'cat-form-total-fee', 'cat-form-finder-share',
       'cat-form-agent-share', 'cat-form-platform-share', 'cat-form-base-fee',
@@ -255,6 +252,8 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
     ]) {
       expect(adminCode, `control ${id} is gone`).toContain(id);
     }
+    expect(adminCode).not.toContain('cat-form-name-sw');
+    expect(adminCode).not.toContain('catFormNameSw');
     expect(adminCode).toContain('public_clue_style: catFormPublicClueStyle');
   });
 
@@ -262,9 +261,10 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
     expect(adminCode).toContain('onSubmit={handleSaveCategory}');
     expect((adminCode.match(/<Button\s[^>]*type="submit"/g) || []).length).toBeGreaterThanOrEqual(1);
     expect(adminCode).toContain('onClick={() => setShowCategoryForm(null)}');
-    // The bilingual action labels survive the restructure.
-    expect(adminCode).toContain('Save Category / Hifadhi');
-    expect(adminCode).toContain('Cancel / Ghairi');
+    // The action labels remain explicit in the English-only admin UI.
+    expect(adminCode).toContain("{'Save Category'}");
+    expect(adminCode).toContain("{'Cancel'}");
+    expect(adminCode).not.toMatch(/Hifadhi|Ghairi/);
   });
 
   it('presents the checkboxes as labelled, ≥44px rows rather than bare boxes', () => {

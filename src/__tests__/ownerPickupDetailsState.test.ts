@@ -98,7 +98,7 @@ describe('F8 — no unbounded "Fetching..." placeholder', () => {
 
   it('the loading copy is rendered from an explicit in-flight state only', () => {
     expect(ownerViewTsx).toMatch(/state\.status === 'idle' \|\| state\.status === 'loading'/);
-    expect(ownerViewTsx).toMatch(/pickupLoadingMessage\(lang\)/);
+    expect(ownerViewTsx).toMatch(/pickupLoadingMessage\(\)/);
     // The loading copy is never emitted from an `agent == null` branch.
     expect(ownerViewTsx).not.toMatch(/selectedItem\?\.agent \? \(/);
   });

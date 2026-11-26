@@ -144,7 +144,8 @@ describe('UX-15C: the console panels read the design system, not the old palette
     expect(PANELS).toContain('text-section');
     // …and the floor is the ladder's 12px caption, not a 9/10/11px literal.
     expect(INDEX_CSS).toContain('--text-caption: 0.75rem;');
-    expect(INDEX_CSS).toContain('HARD RULE: no normal visible Return4me UI uses 9px, 10px or 11px.');
+    expect(DESIGN_SYSTEM).toContain('12px is the floor');
+    expect(DESIGN_SYSTEM).toContain('no normal visible Return4me UI uses');
   });
 
   it('keeps no legacy palette literal and no light-only surface', () => {

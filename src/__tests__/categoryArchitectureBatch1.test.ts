@@ -534,14 +534,14 @@ describe('CAT-08 — GET /api/categories contract', () => {
     expect(served).toBeTruthy();
 
     for (const field of [
-      'id', 'name_en', 'name_sw', 'total_fee', 'finder_share', 'agent_share',
+      'id', 'name_en', 'total_fee', 'finder_share', 'agent_share',
       'platform_share', 'is_sensitive_document', 'sort_order',
     ]) {
       expect(Object.keys(served), `public field ${field} missing`).toContain(field);
     }
     expect(typeof served.id).toBe('string');
     expect(typeof served.name_en).toBe('string');
-    expect(typeof served.name_sw).toBe('string');
+    expect(served).not.toHaveProperty('name_sw');
 
     // ...and the operational configuration stays out of the public payload.
     for (const internal of [

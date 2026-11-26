@@ -50,10 +50,7 @@ export default function HomeView(props: HomeViewProps) {
   // this page adds no language state, storage, control or context: the document
   // language stays `en`. `lang` merely names the locale the strings below
   // resolve for, so every English/Swahili pair lives at its own call site and is
-  // resolved in ONE place instead of being scattered as prose. The Swahili twins
-  // of the canonical public labels live beside their English source in
-  // types.ts (`translationsSw`), so the pair cannot drift.
-  const lang: 'en' | 'sw' = 'en';
+  // resolved in ONE place instead of being scattered as prose.
 
   // P14A (P14-09) — the ONLY source of a category's human-readable name is the
   // live category list. This used to fall back to a hard-coded label map for
@@ -203,7 +200,7 @@ export default function HomeView(props: HomeViewProps) {
       // terminology the application already established (identical to this
       // slide-1 secondary and to the /found document title in App.tsx).
       // LABEL ONLY: the destination is still `finder` -> /found, unchanged.
-      primary: { label: lang === 'en' ? 'Report a Found Item' : 'Ripoti Kitu Kilichopatikana', view: 'finder' },
+      primary: { label: 'Report a Found Item', view: 'finder' },
       secondary: { label: 'How It Works', scroll: true },
     },
     {
@@ -385,7 +382,7 @@ export default function HomeView(props: HomeViewProps) {
         <button
           type="button"
           onClick={prevSlide}
-          aria-label={lang === 'en' ? 'Previous slide' : 'Slaidi iliyotangulia'}
+          aria-label={'Previous slide'}
           className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
         >
           <ChevronLeft size={ICON_SIZE.feature} aria-hidden="true" />
@@ -393,7 +390,7 @@ export default function HomeView(props: HomeViewProps) {
         <button
           type="button"
           onClick={nextSlide}
-          aria-label={lang === 'en' ? 'Next slide' : 'Slaidi inayofuata'}
+          aria-label={'Next slide'}
           className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
         >
           <ChevronRight size={ICON_SIZE.feature} aria-hidden="true" />
@@ -410,7 +407,7 @@ export default function HomeView(props: HomeViewProps) {
             already Kiswahili.
             No new translation key, architecture, helper, state or prop is
             introduced — this reuses the pattern the file already uses. */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1" role="tablist" aria-label={lang === 'en' ? 'Slide indicator' : 'Kiashiria cha slaidi'}>
+        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1" role="tablist" aria-label={'Slide indicator'}>
           {slides.map((s, i) => (
             <button
               key={s.img}
@@ -427,9 +424,7 @@ export default function HomeView(props: HomeViewProps) {
               role="tab"
               aria-selected={i === current}
               aria-controls={`r4m-hero-panel-${i}`}
-              aria-label={lang === 'en'
-                ? `Go to slide ${i + 1} of ${slides.length}`
-                : `Nenda kwenye slaidi ${i + 1} kati ya ${slides.length}`}
+              aria-label={`Go to slide ${i + 1} of ${slides.length}`}
               aria-current={i === current ? 'true' : undefined}
               /* UX-03 — the tab is a 44px target and the DOT is its child. The
                  dot keeps the size-and-colour difference (never colour alone),
@@ -523,16 +518,14 @@ export default function HomeView(props: HomeViewProps) {
           <div className="mt-6 flex flex-wrap gap-3">
             <Button variant="primary" size="md" onClick={() => setView('owner')}>
               <Search size={ICON_SIZE.ui} aria-hidden="true" />
-              {lang === 'en' ? 'Browse Found Items' : 'Vinjari Vitu Vilivyopatikana'}
+              {'Browse Found Items'}
             </Button>
           </div>
           {/* The journey this section actually leads into, stated once and
               truthfully. It promises no ownership, no guaranteed recovery and
               no payment outcome — only what the existing surfaces do. */}
           <p className="mt-3 text-body leading-relaxed text-[var(--appearance-text-muted)] max-w-2xl">
-            {lang === 'en'
-              ? 'Browse found items → open an item to see its details → select “It’s Mine” to begin a claim.'
-              : 'Vinjari vitu vilivyopatikana → fungua kitu kuona maelezo yake → chagua “Ni Yangu” kuanza dai.'}
+            {'Browse found items → open an item to see its details → select “It’s Mine” to begin a claim.'}
           </p>
           {/* Honest result status. The homepage is deliberately given a slice of
               the newest items, not the whole inventory, so this reports only the
@@ -581,7 +574,7 @@ export default function HomeView(props: HomeViewProps) {
                   onRetryRecentItems ? (
                     <Button variant="accent" size="sm" onClick={onRetryRecentItems}>
                       <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />
-                      {lang === 'en' ? 'Try Again' : 'Jaribu Tena'}
+                      {'Try Again'}
                     </Button>
                   ) : undefined
                 }
@@ -671,7 +664,7 @@ export default function HomeView(props: HomeViewProps) {
                           <Lock size={ICON_SIZE.feature} aria-hidden="true" className="mb-2" />
                           <span className="text-caption font-bold">
                             {isSensitive
-                              ? (lang === 'en' ? 'Photo hidden for privacy' : 'Picha imefichwa kwa faragha')
+                              ? 'Photo hidden for privacy'
                               : ('No photo available')}
                           </span>
                         </div>
@@ -703,7 +696,7 @@ export default function HomeView(props: HomeViewProps) {
                       <p className="mt-1 text-small text-[var(--appearance-text-muted)] leading-relaxed line-clamp-2">
                         {isSensitive
                           ? ('Details hidden for privacy')
-                          : (item.description || (lang === 'en' ? 'No description available' : 'Hakuna maelezo'))}
+                          : (item.description || 'No description available')}
                       </p>
                       {/* Where it was found. Real data only: the row renders
                           when the public item payload already carries a
@@ -872,7 +865,7 @@ export default function HomeView(props: HomeViewProps) {
                   <div className="mt-4">
                     <Button variant="primary" size="lg" onClick={() => setView('owner')}>
                       <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
-                      {lang === 'en' ? 'Search Found Items' : 'Tafuta Vitu Vilivyopatikana'}
+                      {'Search Found Items'}
                     </Button>
                   </div>
                 </div>

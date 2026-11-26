@@ -48,7 +48,7 @@ describe('GET /api/claims/:id/status is a minimal, public-safe status DTO', () =
     // 20/15-min bucket with /lookup, /pay, /payment-auth, /payment-session and
     // /:id/rate, which starved the legitimate owner's own polling + payment.
   // P2-A3.2: this route moved to routes/claimPayments.ts.
-    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimStatusPollLimiter,/);
+    expect(CLAIM_PAYMENTS_TS).toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*requireCustomerAuth,\s*claimStatusPollLimiter,/);
     expect(CLAIM_PAYMENTS_TS).not.toMatch(/app\.get\('\/api\/claims\/:id\/status',\s*claimGuessLimiter,/);
     // The dedicated module must supply this limiter. Expressed as "imported FROM
     // this module" rather than as one exact brace string: Phase 12 added a second
@@ -98,8 +98,15 @@ describe('GET /api/claims/:id/status is a minimal, public-safe status DTO', () =
     const body = statusRouteBody();
     expect(body).toMatch(/claim:\s*\{\s*id:\s*claim\.id,\s*status:\s*claim\.status,\s*agent_confirmed_at:\s*claim\.agent_confirmed_at,\s*\}/);
     expect(body).not.toMatch(/\.\.\.claim\b/);
+    // The route legitimately reads owner_phone to prove ownership. Privacy is
+    // about the serialized DTO, not private fields used internally for auth.
+    const responseStart = body.indexOf('res.json({');
+    const responseEnd = body.indexOf('});', responseStart);
+    expect(responseStart, 'status response DTO not found').toBeGreaterThan(-1);
+    expect(responseEnd, 'status response DTO is not closed').toBeGreaterThan(responseStart);
+    const responseDto = body.slice(responseStart, responseEnd + 3);
     for (const field of ['security_answers', 'owner_phone', 'owner_email', 'owner_identifying_details', 'owner_id_proof_url', 'payment_reference']) {
-      expect(body, `status response leaks ${field}`).not.toContain(field);
+      expect(responseDto, `serialized status response leaks ${field}`).not.toContain(field);
     }
   });
 });

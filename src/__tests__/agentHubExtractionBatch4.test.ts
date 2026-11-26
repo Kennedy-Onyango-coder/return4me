@@ -133,7 +133,7 @@ describe('B4-structure: AgentView owns state, AgentHub renders the Hub once', ()
 
     // Every verification member the panel actually consumes is passed.
     for (const member of [
-      'item', 'lang', 'categories',
+      'item', 't', 'categories',
       'verifyCategoryId', 'setVerifyCategoryId',
       'verifyName', 'setVerifyName',
       'verifyDocNumber', 'setVerifyDocNumber',
@@ -299,7 +299,7 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
       interfaceBody('AgentHubVerificationProps'),
       interfaceBody('AgentHubRejectionProps'),
       interfaceBody('AgentHubFeedbackProps'),
-      // The composed contract itself declares only `lang` and `t`; the rest
+      // The composed contract itself declares only `t`; the rest
       // arrive through `extends`. Reading its own body is therefore correct.
       interfaceBody('AgentHubProps'),
     ].join('\n');
@@ -315,11 +315,10 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
   })();
 
   it('parses the full contract (guards against a vacuous loop)', () => {
-    // 46 domain props + `lang` + `t`. The dead `refreshCategories` prop was
+    // 46 domain props + `t`. The dead `refreshCategories` prop was
     // removed in Batch A, so the contract is one smaller than before.
     expect(declaredProps.length).toBeGreaterThanOrEqual(47);
     for (const required of [
-      'lang',
       't',
       'agentProfile',
       'agentEarnings',
@@ -342,7 +341,7 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
     expect(declaredProps.map((p) => p.name)).not.toContain('refreshCategories');
   });
 
-  it('composes AgentHubProps from the four domain contracts plus lang and t', () => {
+  it('composes AgentHubProps from the four domain contracts plus the translation bundle', () => {
     // Batch A is PURE PROP GROUPING: the compiler, not a comment, enforces
     // which workflow owns which prop.
     expect(AGENTHUB).toMatch(/export interface AgentHubQueueProps\s*\{/);
@@ -357,7 +356,7 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
       AGENTHUB.indexOf('\n}', AGENTHUB.indexOf('export interface AgentHubProps'))
     );
     // The composed contract adds ONLY the application-level props App owns.
-    expect(composed).toMatch(/lang: 'en' \| 'sw';/);
+    expect(composed).not.toMatch(/\blang:/);
     expect(composed).toMatch(/t: any;/);
   });
 
@@ -438,7 +437,7 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
     expect(AGENTVIEW).not.toMatch(/<AgentHub[\s\S]*?refreshCategories=/);
     // ...and it must still exist where operational logic genuinely needs it.
     expect(AGENT_OPERATIONS).toMatch(/refreshCategories\?\.\(\);/);
-    expect(AGENTVIEW).toMatch(/useAgentOperations\(\{ token, lang, refreshCategories \}\)/);
+    expect(AGENTVIEW).toMatch(/useAgentOperations\(\{ token, refreshCategories \}\)/);
   });
 });
 
@@ -452,8 +451,8 @@ describe('B4-structure: Batch 3 badge contract preserved via neutral home', () =
     // two actionable labels above are untouched, and the no-claim badge keeps its
     // neutral (non-payment) styling.
     expect(agentClaimBadge(undefined).label).toBe('No Claim Information');
-    expect(agentClaimBadge(null).label).toBe('Hakuna Taarifa ya Dai');
-    expect(agentClaimBadge(undefined).label).toBe('Hakuna Taarifa ya Dai');
+    expect(agentClaimBadge(null).label).toBe('No Claim Information');
+    expect(agentClaimBadge(undefined).label).toBe('No Claim Information');
     expect(agentClaimBadge(undefined).className).toBe('bg-stone-100 text-stone-800');
     expect(agentClaimBadge('disputed').label).toBe(getClaimStatusDisplay('disputed').label);
     expect(agentClaimBadge('released').label).toBe(getClaimStatusDisplay('released').label);
@@ -477,16 +476,15 @@ describe('B4-structure: Batch 3 badge contract preserved via neutral home', () =
 
   it('the Hub still renders the Batch 3 badge, the alert and the F-4 disclosures', () => {
     // Where the badge is called moved with the markup — the contract did not.
-    expect(AGENTHUB).toContain('agentClaimBadge(item.associatedClaim?.status,');
+    expect(AGENTHUB).toContain('agentClaimBadge(item.associatedClaim?.status)');
     expect(AGENTHUB).toContain('role="alert"');
     expect(AGENTHUB).toContain('aria-live="assertive"');
     // F-4: the disputed and released states inform, they never offer an action.
     expect(AGENTHUB).toContain("item.associatedClaim?.status === 'disputed'");
     expect(AGENTHUB).toContain("item.associatedClaim?.status === 'released'");
     expect(AGENTHUB).toContain('Do NOT release the item');
-    expect(AGENTHUB).toContain('USITOE bidhaa');
+    expect(AGENTHUB).not.toMatch(/USITOE bidhaa|Dai hili limekamilika/);
     expect(AGENTHUB).toContain('This claim is complete');
-    expect(AGENTHUB).toContain('Dai hili limekamilika');
     // The batch 3 busy/aria contract spans both halves of the composed surface.
     expect(count(HUB_SURFACE, 'aria-busy={')).toBeGreaterThanOrEqual(9);
     expect(count(AGENTVIEW, 'aria-busy={')).toBeGreaterThanOrEqual(3);

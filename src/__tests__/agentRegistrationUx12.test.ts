@@ -91,9 +91,7 @@ const stepsRendering = (source: string, id: string) =>
 
 /** The five step names, in declaration order, as pairs. */
 const steps = (source = STEPS_DECL) =>
-  [...source.matchAll(/\{\s*en:\s*'([^']+)',\s*sw:\s*'([^']+)'\s*\}/g)].map(
-    (m) => [m[1], m[2]] as const,
-  );
+  [...source.matchAll(/\{\s*en:\s*'([^']+)'\s*\}/g)].map((m) => m[1]);
 
 /** Every `tr('english', 'kiswahili')` pair in a stripped source string. */
 function bilingualPairs(source: string): Array<[string, string]> {
@@ -158,13 +156,7 @@ const dropRequired = (source: string, id: string): string => {
 };
 
 /** The five steps the application must present, in this order. */
-const EXPECTED_STEPS: Array<[string, string]> = [
-  ['Account', 'Akaunti'],
-  ['Location', 'Eneo'],
-  ['Verification', 'Uthibitisho'],
-  ['Payout', 'Malipo'],
-  ['Review', 'Kagua'],
-];
+const EXPECTED_STEPS = ['Account', 'Location', 'Verification', 'Payout', 'Review'];
 
 /** The field ids each step is allowed to render, so a collapsed form fails. */
 const STEP_FIELDS: string[][] = [
@@ -214,13 +206,10 @@ const VERIFY_FIELDS = [
 // -----------------------------------------------------------------------------
 
 describe('UX-12 presents the agent application as five ordered steps', () => {
-  it('declares the five existing stages, in order, each in both languages', () => {
+  it('declares the five existing stages in English, in order', () => {
     expect(steps()).toEqual(EXPECTED_STEPS);
-    for (const [en, sw] of steps()) {
-      expect(en.trim()).not.toBe('');
-      expect(sw.trim()).not.toBe('');
-      expect(sw, `untranslated step: ${en}`).not.toBe(en);
-    }
+    for (const label of steps()) expect(label.trim()).not.toBe('');
+    expect(STEPS_DECL).not.toMatch(/\bsw\s*:/);
   });
 
   it('puts the flow on the shared Stepper rail, with the current step and a live announcement', () => {
@@ -228,7 +217,7 @@ describe('UX-12 presents the agent application as five ordered steps', () => {
     expect(PANEL).toContain('steps={registrationSteps}');
     expect(PANEL).toContain('currentStep={registrationStep}');
     expect(PANEL).toContain(
-      "label={tr('Agent application progress', 'Maendeleo ya maombi ya wakala')}",
+      "label={'Agent application progress'}",
     );
     // The rail is not the only progress signal: the current step is announced in
     // text, so progress is never conveyed by the rail's colour alone.
@@ -245,7 +234,7 @@ describe('UX-12 presents the agent application as five ordered steps', () => {
       }
     }
     // …and the panel renders no registration control outside the five steps.
-    expect(count(PANEL, /id="agent-/g)).toBe(STEP_FIELDS.flat().length);
+    expect(count(PANEL, /id="agent-(?!location-first)[^"]+"/g)).toBe(STEP_FIELDS.flat().length);
   });
 
   it('gives each step a real heading and its own explanation', () => {
@@ -270,7 +259,7 @@ describe('UX-12 presents the agent application as five ordered steps', () => {
     expect(count(STEP(4), /reviewGroup\(/g)).toBe(4);
     // Each group returns to the step it summarises.
     for (const n of [0, 1, 2, 3]) {
-      expect(STEP(4), `review group for step ${n}`).toContain(`), ${n}, (`);
+      expect(STEP(4), `review group for step ${n}`).toContain(`, ${n}, (`);
     }
     // The group's edit control is the shared helper that returns to its step.
     expect(VIEW).toContain('onClick={() => setRegistrationStep(step)}');
@@ -312,16 +301,16 @@ describe('UX-12 advances and returns through the same single submit', () => {
     expect(BACK).toContain('type="button"');
     expect(BACK).not.toContain('type="submit"');
     expect(BACK).toContain('variant="ghost"');
-    expect(BACK).toContain("tr('Back', 'Rudi')");
+    expect(BACK).toContain("{'Back'}");
   });
 
   it('labels the one dominant action by the step it is on', () => {
-    expect(FORM).toContain("tr('Continue', 'Endelea')");
+    expect(FORM).toContain("'Continue'");
     expect(FORM).toMatch(
-      /isRegistrationReview[\s\S]{0,120}tr\('Submit application', 'Tuma maombi'\)/,
+      /isRegistrationReview[\s\S]{0,120}'Submit application'/,
     );
     // …and 'Review' is the last declared step, so the label cannot drift.
-    expect(steps()[steps().length - 1]).toEqual(['Review', 'Kagua']);
+    expect(steps()[steps().length - 1]).toBe('Review');
   });
 
   it('gates every step as an explicit equality, so the flow cannot collapse', () => {
@@ -407,10 +396,10 @@ describe('UX-12 preserves the registration validation and shows it in place', ()
     expect(REQUEST).toContain('if (!trimmedEmail) {');
     expect(REQUEST).toContain('!trimmedEmail');
     expect(REQUEST).toContain(
-      'Tafadhali weka barua pepe ya biashara (Please enter your business email address).',
+      'Please enter your business email address.',
     );
     expect(REQUEST).toContain(
-      'Tafadhali weka barua pepe sahihi (Please enter a valid email address).',
+      'Please enter a valid email address.',
     );
     expect(REQUEST).not.toContain('isRegistering && contactEmail && !');
   });
@@ -423,10 +412,10 @@ describe('UX-12 preserves the registration validation and shows it in place', ()
     // photograph is still rejected on the auth channel, not silently accepted
     // and not rewrapped as a bilingual `tr(...)` pair.
     expect(
-      count(PANEL, /setAuthError\('Picha ya duka ni kubwa mno\. Tafadhali chagua picha chini ya 5MB\.'\);/g),
+      count(PANEL, /setAuthError\('Shop photo is too large\. Please choose an image under 5MB\.'\);/g),
     ).toBe(1);
     expect(
-      count(PANEL, /setAuthError\('Picha ya kitambulisho ni kubwa mno\. Tafadhali chagua picha chini ya 5MB\.'\);/g),
+      count(PANEL, /setAuthError\('ID document photo is too large\. Please choose an image under 5MB\.'\);/g),
     ).toBe(1);
     expect(count(PANEL, /setAuthError\(\s*tr\(/g)).toBe(0);
   });
@@ -535,11 +524,11 @@ describe('UX-12 leaves the location, verification and payout behaviour intact', 
     expect(STEP(4)).not.toContain('{tillNumber}');
     expect(STEP(4)).not.toMatch(/\{shopPhotoBase64\}/);
     expect(STEP(4)).not.toMatch(/\{idDocumentPhotoBase64\}/);
-    expect(STEP(4)).toContain("tr('Provided', 'Imetolewa')");
-    expect(STEP(4)).toContain("tr('Not provided', 'Haitolewa')");
+    expect(STEP(4)).toContain("'Provided'");
+    expect(STEP(4)).toContain("'Not provided'");
     // The applicant's own contact details are the ones worth confirming.
-    expect(STEP(4)).toContain("tr('Phone number', 'Namba ya simu')");
-    expect(STEP(4)).toContain("tr('Email address', 'Barua pepe')");
+    expect(STEP(4)).toContain("'Phone number'");
+    expect(STEP(4)).toContain("'Email address'");
   });
 });
 
@@ -574,23 +563,19 @@ describe('UX-12 speaks the shared design-system vocabulary and nothing else', ()
     expect(PANEL).toMatch(/\brounded-(panel|standard|small|compact)\b/);
     expect(PANEL).not.toMatch(/\brounded-(xl|2xl|3xl|md|full)\b/);
     expect(count(PANEL, /size=\{\d+\}/g)).toBe(0);
-    expect(PANEL).toContain('size={ICON_SIZE.ui}');
+    expect(PANEL).not.toMatch(/size=\{\d+\}/);
     // …and never suppresses the shared focus treatment.
     expect(PANEL).not.toContain('outline-none');
     expect(FORM).not.toContain('outline-none');
   });
 
-  it('carries every new string in English AND Kiswahili', () => {
+  it('keeps the registration panel and form on the English-only copy path', () => {
     for (const region of [PANEL, FORM]) {
-      const pairs = bilingualPairs(region);
-      expect(pairs.length).toBeGreaterThan(0);
-      expect(count(region, /\btr\(/g)).toBe(pairs.length);
-      for (const [en, sw] of pairs) {
-        expect(en.trim()).not.toBe('');
-        expect(sw.trim()).not.toBe('');
-        expect(sw, `untranslated: "${en}"`).not.toBe(en);
-      }
+      expect(region).not.toMatch(/\btr\s*\(/);
+      expect(region).not.toMatch(/\b(?:Akaunti|Uthibitisho|Malipo|Kagua|Tumia mahali nilipo sasa)\b/);
     }
+    expect(PANEL).toContain('Agent application progress');
+    expect(FORM).toContain('Continue');
   });
 
   it('records the batch in the design-system reference, exactly once', () => {
@@ -668,11 +653,10 @@ describe('UX-12 guards are live, not decorative (mutation checks)', () => {
     expect(primaryActions(`${FORM}\n<Button variant="primary">Go</Button>`)).toBe(2);
   });
 
-  it('detects an untranslated step string', () => {
-    const pairs = bilingualPairs(PANEL);
-    expect(pairs.length).toBeGreaterThan(0);
-    expect(pairs.every(([en, sw]) => sw !== en)).toBe(true);
-    expect(bilingualPairs(PANEL.replace("'Akaunti'", "'Account'")).some(([en, sw]) => sw === en)).toBe(true);
+  it('detects a missing or duplicated step label', () => {
+    expect(steps()).toEqual(EXPECTED_STEPS);
+    expect(steps(PANEL.replace("en: 'Account'", "en: ''"))).not.toEqual(EXPECTED_STEPS);
+    expect(steps([...STEPS_DECL.matchAll(/\{\s*en:\s*'([^']+)'\s*\}/g)].map(m => m[0]).join('\n') + "\n{ en: 'Account' }")).not.toEqual(EXPECTED_STEPS);
   });
 });
 

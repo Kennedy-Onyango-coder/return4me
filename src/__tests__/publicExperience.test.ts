@@ -409,7 +409,6 @@ describe('finder report flow (Phase 8.5)', () => {
     const gpsCopy = withoutComments(finderViewTsx);
     expect(gpsCopy).toMatch(/nearby available Return4me Agent hub/);
     expect(gpsCopy).toMatch(/If no Agent can be matched, our team will assign one for you\./);
-    expect(gpsCopy).toMatch(/timu yetu itakupangia mmoja\./);
     expect(gpsCopy).not.toMatch(/closest Return4me Agent hub/);
     expect(gpsCopy).not.toMatch(/securing your payout faster/);
     expect(gpsCopy).not.toMatch(/Precise Agent Match Enabled/);
@@ -417,8 +416,7 @@ describe('finder report flow (Phase 8.5)', () => {
     // GEO-E1.1 - the device/current location is an agent-matching hint ONLY.
     // The copy must never present it as the item's found location, and the
     // captured state must name its purpose instead of implying a location was
-    // captured or verified. Both languages point at the county, sub-county and
-    // exact place as the description of where the item was found.
+    // captured or verified. The county, sub-county and exact place describe where the item was found.
     expect(gpsCopy).toContain('Agent Matching Location Captured');
     expect(gpsCopy).not.toContain("'Location Captured'");
     expect(gpsCopy).not.toContain('Mahali Pamehifadhiwa');
@@ -427,8 +425,8 @@ describe('finder report flow (Phase 8.5)', () => {
     // The second half of the LocationFirstField copy is a tuple member that is
     // still rendered (sr-only, and as the loading label), so it is pinned by the
     // words it actually ships rather than by a wording that never did.
-    expect(gpsCopy).toContain('huenda si mahali ulipoona kitu');
-    expect(gpsCopy).toContain('yanayoeleza mahali ulipoona');
+    expect(gpsCopy).toContain('it may not be where you found the item');
+    expect(gpsCopy).toContain('what describe where you found it');
   });
 });
 

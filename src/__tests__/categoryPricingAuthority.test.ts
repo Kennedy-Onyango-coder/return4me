@@ -494,6 +494,6 @@ describe('the admin console states the mode and refuses to save an ignored flat 
       expect(ADMIN_VIEW, `${id} must survive this batch`).toContain(id);
     }
     expect(ADMIN_VIEW).toContain('htmlFor="catFormIsAdminModified"');
-    expect(ADMIN_VIEW).toContain('Use flat fee override / Tumia ada isiyobadilika');
+    expect(ADMIN_VIEW).toContain('Use flat fee override');
   });
 });

@@ -78,12 +78,13 @@ describe('public navigation IA (Phase 8.1)', () => {
     expect(navbarTsx).not.toContain('Akaunti ya Mgeni');
   });
 
-  it('the public navigation labels exist in BOTH languages', () => {
+  it('the public navigation labels exist in the single English dictionary', () => {
     for (const key of ['becomeAgentBtn', 'signInBtn']) {
-      expect(typesTs.match(new RegExp(`${key}:`, 'g'))?.length ?? 0).toBeGreaterThanOrEqual(2);
+      expect(typesTs.match(new RegExp(`${key}:`, 'g'))?.length ?? 0).toBe(1);
     }
     expect(typesTs).toContain("becomeAgentBtn: 'Become an Agent'");
     expect(typesTs).toContain("signInBtn: 'Sign In'");
+    expect(typesTs).not.toMatch(/\\bsw\\s*:/);
   });
 });
 
@@ -245,8 +246,10 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
     }
   });
 
-  it('each new screen has a per-view document title (screen-reader route announcement)', () => {
-    expect(appTsx).toMatch(/signin: \{ en: '[^']+', sw: '[^']+' \}/);
-    expect(appTsx).toMatch(/becomeAgent: \{ en: '[^']+', sw: '[^']+' \}/);
+  it('each new screen has an English per-view document title (screen-reader route announcement)', () => {
+    expect(appTsx).toContain("signin: 'Sign In | Return4me'");
+    expect(appTsx).toContain("becomeAgent: 'Become an Agent | Return4me'");
+    expect(appTsx).not.toMatch(/signin:\s*\{\s*en:/);
+    expect(appTsx).not.toMatch(/becomeAgent:\s*\{\s*en:/);
   });
 });

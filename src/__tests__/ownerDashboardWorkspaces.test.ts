@@ -82,8 +82,8 @@ describe('15-B3: one page-level heading, owned by the dashboard band', () => {
   });
 
   it('groups claims under the existing active/history headings', () => {
-    expect(dashboardCode).toContain("t('Active claims', 'Claims zinazoendelea')");
-    expect(dashboardCode).toContain("t('Claim history', 'Historia ya claims')");
-    expect(dashboardCode).toContain("t('Link an existing claim', 'Unganisha claim iliyopo')");
+    expect(dashboardCode).toContain("{'Active claims'}");
+    expect(dashboardCode).toContain("{'Claim history'}");
+    expect(dashboardCode).toContain("{'Link an existing claim'}");
   });
 });

@@ -191,7 +191,7 @@ describe('the "Issue Warning" control opens the shared dialog', () => {
     expect(WARN_MODAL).toContain('onClose={closeAgentWarnDialog}');
     expect(WARN_MODAL).toContain('footer={');
     // The dialog names itself and says what it is for.
-    expect(WARN_MODAL).toContain("title={lang === 'en' ? 'Issue agent warning' : 'Toa onyo kwa wakala'}");
+    expect(WARN_MODAL).toContain("title={'Issue agent warning'}");
     expect(WARN_MODAL).toContain('official warning');
     // Accessibility comes from the primitive: focus trap, Escape, focus
     // restoration, role="dialog" + aria-modal — none of which a prompt had.
@@ -270,7 +270,7 @@ describe('the reason field and its validation', () => {
 
   it('announces a rejected reason inside the dialog, through the shared Banner', () => {
     expect(WARN_CONFIRM).toContain(
-      "setAgentWarnReasonError(lang === 'en' ? 'A reason is required.' : 'Sababu inahitajika.');",
+      "setAgentWarnReasonError('A reason is required.');",
     );
     expect(WARN_MODAL).toContain('{agentWarnReasonError && <Banner kind="error">{agentWarnReasonError}</Banner>}');
     // The Banner already owns the live region — no second announcement channel.

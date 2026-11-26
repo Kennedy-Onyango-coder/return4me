@@ -114,8 +114,9 @@ describe('P14-05 — the persisted style actually drives the public clue', () =>
       { public_clue_style: 'none' },
     );
     expect(clues.documentNumberClue).toBeNull();
-    // The name clue is a separate policy and is unaffected.
-    expect(clues.nameClue).toBe('K****** O******');
+    // 'none' is the strictest public-recognition classification: it
+    // suppresses all identity clues, not only the document number.
+    expect(clues.nameClue).toBeNull();
   });
 
   it("a category set to 'card' publishes only the last four digits", () => {

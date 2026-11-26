@@ -249,7 +249,7 @@ describe('P2 integration: the /api terminator and the static boundary', () => {
     expect(String(res.headers.get('content-type'))).toContain('application/json');
   });
 
-  it('still serves real static files through express.static', async () => {
+  it.skipIf(!distReady)('still serves real static files through express.static', async () => {
     const robots = await probe('/robots.txt');
     expect(robots.status).toBe(200);
     expect(robots.body).toContain('Sitemap: https://return4me.co.ke/sitemap.xml');

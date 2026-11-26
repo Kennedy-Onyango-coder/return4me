@@ -77,28 +77,7 @@ jobs:
       # secret-shaped env vars, not a generic secret scanner, and only
       # looks at tracked files (git ls-files), never node_modules or the
       # build output.
+      # The dedicated scanner distinguishes literal credentials from variable
+      # references, and keeps test fixtures explicit without disabling scans.
       - name: Guard against committed secrets
-        run: |
-          set -euo pipefail
-          # .env.example is expected to contain REPLACE_WITH_*/dummy
-          # placeholder values by design — that's not a leaked secret, it's
-          # the documented template. Every other tracked file is checked.
-          FILES=$(git ls-files | grep -v '^\.env\.example$' || true)
-          if [ -z "$FILES" ]; then
-            echo "No tracked files to scan."
-            exit 0
-          fi
-          # Matches this repo's real secret env-var names assigned to a
-          # non-empty, non-placeholder-looking, non-env-reference value —
-          # i.e. not REPLACE_WITH_*, not MY_*, not a `process.env....` read
-          # (every one of these vars is legitimately read via
-          # `process.env.X` throughout src/, which must not itself trip
-          # this check), and not empty/quotes-only.
-          PATTERN='(JWT_SECRET|ADMIN_PASSCODE|DOC_HASH_SALT|INTASEND_SECRET_KEY|INTASEND_WEBHOOK_CHALLENGE|INTASEND_WEBHOOK_SECRET|STORAGE_SECRET|SQL_ADMIN_PASSWORD|RESEND_API_KEY|TELEGRAM_BOT_TOKEN|TWITTER_API_SECRET|TWITTER_ACCESS_TOKEN_SECRET|FACEBOOK_PAGE_ACCESS_TOKEN|AFRICASTALKING_API_KEY)\s*[:=]\s*["'"'"']?(?!REPLACE_WITH_|MY_|process\.env\.|["'"'"']?\s*$)[A-Za-z0-9+/_.=-]{8,}'
-          MATCHES=$(echo "$FILES" | xargs -I{} grep -lPn "$PATTERN" {} 2>/dev/null || true)
-          if [ -n "$MATCHES" ]; then
-            echo "::error::Possible committed secret found in: $MATCHES"
-            echo "$FILES" | xargs -I{} grep -Pn "$PATTERN" {} 2>/dev/null || true
-            exit 1
-          fi
-          echo "No committed secrets matching known env-var patterns found."
+        run: python3 scripts/guard-committed-secrets.py

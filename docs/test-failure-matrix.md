@@ -1,5 +1,134 @@
 # Full-suite failure matrix (Gate 4)
 
+## GitHub Actions baseline — 2026-11-26 (run 45802095623)
+
+Run: https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/45802095623
+Branch: `fix/test-baseline-english-and-windows`
+Tested head: `dfcd0e3f3e9db082de38b732c505c5e2ab9c45e9` (PR merge checkout
+`a7d814c3fb8480f38333af456b27f4153e179df3`).
+
+- **359 test files:** 324 passed, 35 failed.
+- **6,835 tests:** 6,688 passed, 138 failed, 9 skipped.
+- `npm ci`: passed.
+- `npm run lint` (`tsc --noEmit`): passed.
+- `npm test`: failed.
+- Build and secret-scan steps were skipped because the test step failed.
+
+The 35 failing files reported by Vitest were:
+
+```
+src/__tests__/adminConsoleUx15CDE.test.ts
+src/__tests__/adminConsoleUx15Closure.test.ts
+src/__tests__/adminConsoleUx15F.test.ts
+src/__tests__/adminTwoFactorEnrollmentUx.test.ts
+src/__tests__/agentEmailActivationFrontendN4.test.ts
+src/__tests__/agentHubComprehensionBatch4B1.test.ts
+src/__tests__/agentHubExtractionBatch4.test.ts
+src/__tests__/agentHubModernizationBatch4B3.test.ts
+src/__tests__/agentHubReliabilityBatch3.test.ts
+src/__tests__/agentRegistrationUx12.test.ts
+src/__tests__/agentSignInUx11.test.ts
+src/__tests__/becomeAgentUx10.test.ts
+src/__tests__/categoryPropagationHttp.test.ts
+src/__tests__/claimRouteLimiterCoverage.test.ts
+src/__tests__/countyAwareSearchAndSurfacing.test.ts
+src/__tests__/countySelectorExactPlace.test.ts
+src/__tests__/customerAuthUx07.test.ts
+src/__tests__/customerDashboardUx09.test.ts
+src/__tests__/customerEmailActivationFrontendN3.test.ts
+src/__tests__/emailOtpFinalReview.test.ts
+src/__tests__/homepageCtaJourneyBatch5.test.ts
+src/__tests__/homepageUx03Hierarchy.test.ts
+src/__tests__/ownerDashboardWorkspaces.test.ts
+src/__tests__/ownerPickupDetailsState.test.ts
+src/__tests__/phase16ProductRemediation.test.ts
+src/__tests__/publicClueStyleConfig.test.ts
+src/__tests__/publicHelpBatch13.test.ts
+src/__tests__/publicItemDetailUx06.test.ts
+src/__tests__/publicNavigation.test.ts
+src/__tests__/seoPageIntegrationP2.test.ts
+src/db/__tests__/batch3AssignmentHistorySchema.test.ts
+src/services/__tests__/logMasking.test.ts
+src/services/__tests__/publicRecognition.test.ts
+src/services/__tests__/socialPostContent.test.ts
+src/utils/__tests__/designSystemTokens.test.ts
+```
+
+Initial classification from assertion output:
+- **Localization/API drift:** multiple UI tests still require Swahili strings, bilingual dictionaries, `lang` props, and legacy component/hook shapes. These expectations must be reconciled with the approved English-only interface and current extracted modules; preserve meaningful accessibility, validation, security, and interaction assertions.
+- **Confirmed source defect:** Telegram description sanitization was HTML-escaped twice. The formatter now uses one sanitization/escaping pass.
+- **Privacy policy correction:** public names now expose at most two masked name parts; later parts are omitted to avoid disclosing name length. The `public_clue_style='none'` contract suppresses all identity clues.
+- **Test-boundary corrections:** webhook log and assignment DDL tests used fixed source slices / incorrect delimiters; these are being made structure-aware.
+- **Remaining investigation:** the SEO HTTP test observed 404 for a route expected to be registered; verify the actual mounted route and test environment before changing the route or weakening the integration assertion.
+
+Follow-up changes pushed after this run (not yet verified by a new CI run):
+- `src/services/publicRecognition.ts`: cap published masked name parts at two.
+- `src/services/socialPostContent.ts`: remove Telegram description double escaping.
+- Associated recognition/social tests updated to the approved masking/escaping policy.
+- Webhook log test inspects the allow-listed payload object rather than a fixed 1,500-character slice.
+- Assignment-history schema test now bounds runtime DDL extraction at its template-literal delimiter.
+- Design-system prose assertions normalize whitespace.
+- Public navigation and `public_clue_style='none'` tests aligned with English-only / strict no-identity-clue policies.
+
+**Acceptance state:** implementation follow-up is in progress. No post-fix CI result is recorded here. No merge, independent acceptance, or production release is authorized by this record.
+
+
+## Current Windows full-suite follow-up — 2026-11-26
+
+The latest user-run Windows full-suite result on `fix/test-baseline-english-and-windows`
+was:
+
+- **359 test files:** 319 passed, 40 failed.
+- **6,836 tests:** 6,673 passed, 163 failed.
+- **Duration:** 794.30 seconds.
+- A worker also timed out while running
+  `src/__tests__/refundFinalizeConcurrencyGuard.test.ts`.
+
+This is a newer run and a different test inventory from the historical Gate 4
+286-file / 36-failure result below. The two runs must not be combined or treated
+as the same baseline.
+
+### Follow-up implementation committed
+
+The following source/test corrections have been made on this branch after the
+Windows run. They are implementation changes only; **none is marked test-passed
+until the corresponding tests are rerun on the updated commit**.
+
+- Tightened public recognition masking: every name part is masked; national-ID
+  clues preserve at most the first two characters; passport, driving-licence and
+  generic clues preserve at most the first character; card clues retain the
+  PCI-style last-four format; `none` still suppresses the clue.
+- Corrected the claim-status privacy tripwire to inspect the serialized response
+  DTO, not the private `owner_phone` read used internally for ownership proof.
+  The test now also pins customer authentication before the dedicated poll limiter.
+- Aligned polling tripwires with the actual English throttle-message function
+  and the current authenticated route middleware order.
+- Aligned claim-status and verification-profile tests with the English-only UI.
+- Pointed typography/radius/spacing prose assertions at
+  `docs/design-system.md`, the document that owns those explanations, while
+  retaining CSS-token assertions against `src/index.css`.
+- Removed duplicate local focus-ring suppression from the shared `Tabs`
+  primitive so it relies on the global keyboard-focus rule.
+- Replaced the refund-log test's fixed 2,000-character slice with a method-bounded
+  inspection, and removed forbidden browser-storage API names from provisioning
+  client commentary.
+
+### Verification status and remaining work
+
+- The earlier targeted result (78 tests across four files, plus lint and build)
+  was recorded **before** these follow-up commits and is not evidence for the
+  updated source.
+- No post-change local Windows test result or GitHub Actions run has yet been
+  recorded for this commit.
+- The supplied failure excerpts identify additional copy/localization,
+  UI-contract, escaping, and worker-timeout failures. The complete 40-file
+  failure-header list has not been reconstructed from the excerpts, so those
+  failures remain open rather than being presumed stale or harmless.
+- Next acceptance step: pull this branch, run the targeted suites covering the
+  changed files, then rerun the full suite and record the exact remaining
+  failing-file list before making further changes.
+
+
 This is the per-file categorisation of the **historical full-suite run** recorded in
 [`payment-launch-readiness.md`](payment-launch-readiness.md): 286 files,
 **250 passed / 36 failed**, 5,480 tests, **5,310 passed / 170 failed**, exit 1.
@@ -169,3 +298,139 @@ full-suite substitute:
 
 The 22 failures in the third row are the baseline-attributed cluster above; they are
 **not** a regression and they remain open.
+
+
+## Follow-up repair batch — 2026-11-26
+
+Changes pushed after the first baseline and before the next full CI result:
+
+- English-only UI cleanup:
+  - `HomeView.tsx`: removed the fixed `lang='en'` switch and Swahili carousel/CTA/status branches; preserved the English labels and accessible slide names.
+  - `PublicItemView.tsx`: removed its translation helper and stopped rendering `name_sw`; the stored `name_sw` field/data is untouched.
+  - `LocationFirstField.tsx`: changed `actionLabel` and `explanation` from bilingual tuples to English strings; updated Finder, lost-report and agent-registration callers and the component contract test.
+  - `AdminView.tsx`: removed Swahili category-form action labels.
+  - `AgentView.tsx`: removed remaining Swahili location/email prompts and agent-form validation messages.
+- English-only regression assertions updated for customer auth/activation, public Help, public item detail, homepage navigation/carousel, owner claim journey, Agent Hub and registration/sign-in surfaces.
+- `phase16ProductRemediation`, workspace and pickup-details tests now assert current English-only component contracts.
+- The privacy and claim-flow assertions remain in place; no payment, provider, payout, or claim lifecycle behaviour was changed in this batch.
+
+Verification history:
+- Run `45807112047` (branch head before the latest regex fixes) failed at typecheck because three newly edited tests contained incorrectly escaped regex literals, and the public-item privacy fixture was scoped inside a different test suite.
+- Those syntax/fixture issues were corrected in subsequent commits. They have **not yet been verified by a new completed CI run**.
+- Latest known branch head at the time of this note: `0f1103f060ece4f8a630768f182cbfae3a7ef95f`.
+
+**Acceptance state:** source and test repair is still in progress. Full-suite, build and secret-scan results remain pending. Draft PR #12 remains unmerged. No independent acceptance or production release is recorded.
+
+
+## Full-suite repair checkpoint — GitHub run 45809894989
+
+Tested branch head: `19fc8959b5cafeb9c803cda6c5511881a0ee6a21`.
+
+- `npm ci`: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **345/359 files passed; 14 files failed**.
+- **6,787 passed, 31 failed, 10 skipped** (6,828 total).
+- Build and secret scan were not reached because the test step failed.
+
+The 14 remaining files at that checkpoint were:
+`adminTwoFactorEnrollmentUx`, `agentRegistrationUx12`, `agentSignInUx11`,
+`becomeAgentUx10`, `categoryPropagationHttp`, `claimRouteLimiterCoverage`,
+`countySelectorExactPlace`, `customerDashboardUx09`, `emailOtpFinalReview`,
+`homepageBrowseDiscoveryBatch4`, `homepageUx03Hierarchy`,
+`phase16ProductRemediation`, `publicExperience`, and
+`publicItemDetailUx06`.
+
+Repairs pushed after that checkpoint (pending a fresh full CI run):
+- Reconciled the remaining tests with English-only labels, current extracted route modules, and the current multiline AgentView prop signature.
+- Removed the remaining visible Swahili category-management labels and the Name (Swahili) editor from AdminView. The legacy `name_sw` column and stored values remain untouched; existing values are still carried through edit state/payload rather than being migrated or deleted.
+- Corrected the public item test's DTO field matcher to support optional chaining and aligned date/action/loading-label assertions with the English-only component.
+- Updated homepage retry/back-link, customer claim-stage, agent registration/sign-in, county selector and email OTP assertions to the actual current source contracts.
+- Fixed the public item privacy test fixture scope and the newly added regex matchers.
+
+**Next verification:** run the complete workflow again against the latest branch head. The current 14-file checkpoint is not an acceptance result for the follow-up changes. Build, secret scanning, independent acceptance and production readiness remain pending.
+
+
+## Full-suite checkpoint — GitHub run 45812605757
+
+Tested branch head: `b3bd69033c0421f5641e5a2157b9e25246877d98`.
+
+- Dependency installation: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **349/359 files passed; 10 files failed**.
+- **6,777 passed, 14 failed, 10 skipped** (6,801 total).
+- The failures were concentrated in stale English-only/source-contract assertions and mismatched UX guide assertions; the stranded-agent assignment-history test was no longer failing in this run.
+- Build and secret scanning were skipped because the test step failed.
+
+## Follow-up repair — current work
+
+- Keep the admin category editor English-only while preserving the legacy `name_sw` database value internally on edit; allow new categories to use an empty legacy value instead of requiring a Swahili UI field.
+- Update stale source-level test contracts to the current English-only labels and current component signatures.
+- Correct the AgentView and public-item accessibility regex matchers so they test the actual JSX markup.
+- Align the owner claim guide count with its five actual lifecycle stages and verify the semantic colour token against the CSS theme variable.
+- No payment, provider, payout, claim lifecycle, assignment eligibility or security policy is being weakened or changed by these test-contract updates.
+
+**Verification state:** these edits are pending a new full GitHub Actions run. Build, secret scanning, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
+
+
+## Full-suite checkpoint — GitHub run 45817998837
+
+Tested branch head: `6b1c32d1817149c0e1cea01fdc00ed21d21a90bb`.
+
+- Dependency installation: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **357/359 files passed; 2 files failed**.
+- **6,816 passed, 2 failed, 10 skipped** (6,828 total).
+- Remaining failures were limited to an incorrectly escaped AgentView prop-signature matcher and an incorrect UX-09 title count (the guide has five rows plus its type declaration).
+- Build and secret scanning were skipped because the test step failed.
+
+## English-only category boundary follow-up — current work
+
+- Remove the legacy `name_sw` field from the public category DTO and from social-post rendering; retain the database column and existing stored values.
+- New admin-created categories use an empty `name_sw` value to satisfy the existing NOT NULL storage constraint.
+- Admin category updates preserve `existing.name_sw` server-side and do not accept a replacement from the form/API.
+- Remove the legacy form state and request field from AdminView.
+- Add regression assertions for public DTO omission, English-only social copy, new-category defaults and preservation of existing values.
+- Correct the two remaining source-contract test matchers noted above.
+
+**Implementation commit:** `cdb41555ef5194c2b26a98a1ce6554fa9e26792d` (14 files).
+
+**Verification — GitHub run 45819013561:** dependency installation and TypeScript passed; 357/359 test files passed, with 6,813 tests passed, 2 failed and 10 skipped. The remaining failures were stale expectations in the category propagation test (it expected the public DTO to expose `name_sw`) and the UX-09 guide test (the title and `what` type counts were mismatched). Build and secret scanning were skipped because the test step failed.
+
+**Current follow-up:** only those two test assertions and this report are being updated. The category API/public-copy changes are implemented; the corrected full suite, build, secret scan, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.
+
+
+## GitHub Actions guard failure audit — 2026-11-26
+
+Run [45819729135](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/45819729135)
+on PR #12 tested branch head `ce892932c31c1fb9bdb47d8f1896a4d5da793e46`.
+
+- Dependency installation: passed, with a non-fatal npm engine warning for
+  `africastalking@0.8.0` because runner npm is below its declared minimum.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: passed; user-provided local output records **359/359 test
+  files and 6,825/6,825 tests passed**.
+- `npm run build`: passed. Vite reported a non-fatal approximately 682 kB
+  vendor chunk; the Express server bundle completed.
+- Committed-secrets guard: failed. The old regex treated variable identifiers
+  such as `FAKE_INTASEND_KEY`, `CHALLENGE` and `PREVIOUS_CHALLENGE` as
+  literal credential values. It flagged ten test files. Two test fixtures
+  also contained unlabelled literal values.
+
+Corrective changes:
+- Replace the broad grep expression with
+  `scripts/guard-committed-secrets.py`. It scans quoted source assignments
+  and unquoted assignments in real `.env*` files, distinguishing variable
+  references from literal values.
+- Run built-in scanner self-tests for variable references, explicit test-only
+  placeholders, source literals, real dotenv files, and the excluded
+  `.env.example` template.
+- Mark the two non-production fixture values with `MY_TEST_ONLY_`.
+- Report only file, line and variable name in CI output; never print a
+  detected credential value.
+
+The npm engine and Vite chunk-size messages are warnings, not the cause of
+this failed run. No other job or step failed in run 45819729135.
+
+**Verification status:** the correction requires a fresh GitHub Actions run.
+No merge, independent acceptance, or production release is recorded or
+authorized.

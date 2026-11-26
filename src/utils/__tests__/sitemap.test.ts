@@ -38,7 +38,7 @@ describe('sitemap.xml', () => {
   });
 
   it('is reproduced exactly by buildSitemapXml()', () => {
-    expect(buildSitemapXml()).toBe(file);
+    expect(buildSitemapXml()).toBe(file.replace(/\r\n/g, '\n'));
   });
 });
 

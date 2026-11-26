@@ -96,10 +96,9 @@ describe('B3-F1: operational failures are separated from authentication failures
   it('routes EVERY operational failure to the operational channel, not to authError', () => {
     // The four client-generated operational messages the audit named.
     const operationalSinks = [
-      'setOperationError(lang === ' + "'en' ? 'No pending item found with that drop-off code.'",
-      'setOperationError(lang === ' + "'en' ? 'Ask the owner for their secret pickup code first.'",
-      'setOperationError(lang === ' + "'en' ? 'Take a photo of the claimant with the item",
-      'setOperationError(lang === ' + "'en' ? 'Could not access camera.",
+      "setOperationError('No pending item found with that drop-off code.')",
+      "setOperationError('Ask the owner for their secret pickup code first.')",
+      "setOperationError('Could not access camera. Please use file upload instead.')",
     ];
     for (const sink of operationalSinks) {
       expect(AGENTVIEW, `missing operational sink: ${sink}`).toContain(sink);
@@ -111,10 +110,10 @@ describe('B3-F1: operational failures are separated from authentication failures
   it('authError is written ONLY by authentication/registration code paths', () => {
     const authWrites = [
       "setAuthError('');",
-      "setAuthError('Tafadhali weka barua pepe sahihi",
+      "setAuthError('Please enter a valid email address.'",
       'setAuthError(e.message);',
-      "setAuthError('Picha ya duka ni kubwa mno.",
-      "setAuthError('Picha ya kitambulisho ni kubwa mno.",
+      "setAuthError('Shop photo is too large.",
+      "setAuthError('ID document photo is too large.",
     ];
     for (const write of authWrites) {
       expect(AGENTVIEW, `expected auth-path write missing: ${write}`).toContain(write);
@@ -268,7 +267,7 @@ describe('B3-F4: the agent-side claim badge is truthful for every delivered stat
     // reports only the missing information. The five delivered-status labels and
     // the neutral styling are unchanged.
     expect(agentClaimBadge(undefined).label).toBe('No Claim Information');
-    expect(agentClaimBadge(null).label).toBe('Hakuna Taarifa ya Dai');
+    expect(agentClaimBadge(null).label).toBe('No Claim Information');
     expect(agentClaimBadge(undefined).label).not.toBe('No Claim Yet');
     expect(agentClaimBadge(undefined).className).toBe('bg-stone-100 text-stone-800');
   });
@@ -286,7 +285,7 @@ describe('B3-F4: the agent-side claim badge is truthful for every delivered stat
 
   it('the old blanket "Awaiting Payment" fallback is gone from the Hub surface', () => {
     expect(HUB).not.toContain('Awaiting Payment');
-    expect(HUB).toContain('agentClaimBadge(item.associatedClaim?.status,');
+    expect(HUB).toContain('agentClaimBadge(item.associatedClaim?.status)');
     // Informational (action-less) explanation exists for the two non-actionable
     // delivered statuses ΓÇö no invented action, no invented endpoint.
     expect(HUB).toContain("item.associatedClaim?.status === 'disputed'");
@@ -420,7 +419,7 @@ describe('B3-A6/A7/A8: busy state, media name, dialog semantics', () => {
   it('A-7: the camera preview has an accessible name', () => {
     const video = HUB.slice(HUB.indexOf('<video'));
     expect(video.slice(0, 400)).toContain('aria-label=');
-    expect(AGENTVIEW).toContain("? 'Live camera preview of the claimant with the item'");
+    expect(HUB).toContain('Live camera preview of the claimant with the item');
     // capture still works exactly as before
     expect(AGENTVIEW).toContain('const captureHandoverFrame = () => {');
     expect(AGENTVIEW).toContain("canvas.toDataURL('image/jpeg')");

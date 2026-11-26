@@ -25,11 +25,10 @@ describe('Phase 16.1 Batch 4B-1 Agent Hub comprehension', () => {
     );
     expect(branch).not.toMatch(/<button|handleConfirm|handleReject|verify-item|payment_reference|payment_status|owner_phone/);
     expect(types).toContain("agentPendingPaymentNote: 'Payment is pending. This item cannot be handed over until the owner completes payment.'");
-    expect(types).toContain("agentPendingPaymentNote: 'Malipo yanasubiri. Bidhaa hii haiwezi kukabidhiwa hadi mmiliki akamilishe malipo.'");
   });
 
   it('B2 treats an absent associated claim as unavailable information, not proven claim absence', () => {
-    expect(claimStatus).toContain("label: lang === 'en' ? 'No Claim Information' : 'Hakuna Taarifa ya Dai'");
+    expect(claimStatus).toContain("label: 'No Claim Information'");
     expect(claimStatus).not.toContain("label: lang === 'en' ? 'No Claim Yet' : 'Hakuna Dai Bado'");
     expect(hub).toMatch(/\{!item\.associatedClaim &&[\s\S]{0,300}agentNoClaimInfoNote/);
   });
@@ -86,7 +85,7 @@ describe('Phase 16.1 Batch 4B-1 Agent Hub comprehension', () => {
     expect(contextHelpers).not.toMatch(/owner_phone|owner_email|payment_reference|security_answers/);
   });
 
-  it('B22 omits unavailable context honestly and provides bilingual labels', () => {
+  it('B22 omits unavailable context honestly and provides English labels', () => {
     expect(hub).toContain('t.agentItemContextUnavailable');
     expect(hub).toContain('item.created_at ? <p>');
     expect(hub).toContain('new Date(item.created_at).toLocaleDateString()');
@@ -95,7 +94,7 @@ describe('Phase 16.1 Batch 4B-1 Agent Hub comprehension', () => {
       'agentItemContextReported', 'agentItemContextUnavailable',
     ]) {
       expect(types).toContain(`${key}:`);
-      expect((types.match(new RegExp(`\\b${key}:`, 'g')) || [])).toHaveLength(2);
+      expect((types.match(new RegExp(`\\b${key}:`, 'g')) || [])).toHaveLength(1);
     }
   });
 

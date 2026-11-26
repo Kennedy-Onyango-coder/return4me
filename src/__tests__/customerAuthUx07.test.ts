@@ -154,7 +154,7 @@ describe('UX-07 the register/sign-in switch is a real, keyboard-operable tablist
     // plain buttons left a screen reader with two unrelated controls and no
     // statement of which mode was showing.
     expect(GATE).toContain('role="tablist"');
-    expect(GATE).toContain("aria-label={t('Account access', 'Ufikiaji wa akaunti')}");
+    expect(GATE).toContain("aria-label={'Account access'}");
     expect((GATE.match(/role="tab"/g) || []).length).toBe(2);
     expect(GATE).toContain("aria-selected={mode === 'register'}");
     expect(GATE).toContain("aria-selected={mode === 'login'}");
@@ -218,12 +218,12 @@ describe('UX-07 the account forms are real, labelled forms', () => {
     for (const id of ['customer-name', 'customer-phone', 'customer-email', 'customer-code']) {
       expect(GATE).toContain(`id="${id}"`);
       // The field's name comes from a real `label` prop, not a placeholder.
-      expect(GATE).toMatch(new RegExp(`id="${id}"[\\s\\S]{0,240}?label=\\{t\\(`));
+      expect(GATE).toMatch(new RegExp(`id="${id}"[\\s\\S]{0,240}?label=\\{`));
     }
     // Four field labels, plus the one status label on the session-check Spinner.
-    expect((GATE.match(/(?:^|\r?\n)\s*label=\{t\(/g) || []).length).toBe(5);
+    expect((GATE.match(/(?:^|\r?\n)\s*label=\{/g) || []).length).toBe(5);
     // The tablist is named too, but through `aria-label` — not a field label.
-    expect((GATE.match(/aria-label=\{t\(/g) || []).length).toBe(1);
+    expect((GATE.match(/aria-label=\{/g) || []).length).toBe(1);
     // One `required` per field: name, phone, email, code.
     expect((GATE.match(/(?:^|\r?\n)\s*required\r?\n/g) || []).length).toBe(4);
     // Both steps are real submit forms, so Enter submits from any field.
@@ -238,17 +238,12 @@ describe('UX-07 the account forms are real, labelled forms', () => {
     // verified address). Both hints are bilingual.
     // The two-line call is matched as a pattern so the check does not depend on
     // the file's line endings (the sources are checked out with CRLF).
-    expect(GATE).toMatch(
-      /t\(\r?\n\s*'You will sign in with this number after activating your account\.',\r?\n\s*'Utaingia kwa nambari hii baada ya kuiwasha akaunti yako\.'\r?\n\s*\)/,
-    );
+    expect(GATE).toContain('You will sign in with this number after activating your account.');
     // BATCH 13 (E1) finished the move: the sign-in hint names the EMAIL
     // destination and keeps the number only as the locator for "which account".
     // The retired wording promised delivery to the phone, so it must be gone.
-    expect(GATE).toContain(
-      "t('We emailed the code to the verified address on the account for', 'Tulituma msimbo kwa barua pepe iliyothibitishwa ya akaunti ya')",
-    );
+    expect(GATE).toContain('We emailed the code to the verified address on the account for');
     expect(GATE).not.toContain('We sent it to');
-    expect(GATE).not.toContain('Tuliituma kwa');
     expect(GATE).toContain(
       "\"We'll email a one-time verification code to the verified email address on your account.\"",
     );
@@ -267,9 +262,7 @@ describe('UX-07 the account forms are real, labelled forms', () => {
     expect(GATE).toContain('maxLength={6}');
     // BATCH 13 (E1): the hint states the EMAIL delivery and keeps the number as
     // the account locator, instead of promising a code on the phone.
-    expect(GATE).toContain(
-      "hint={t('We emailed the code to the verified address on the account for', 'Tulituma msimbo kwa barua pepe iliyothibitishwa ya akaunti ya') + ' ' + formatPhoneForDisplay(phone)}",
-    );
+    expect(GATE).toContain("hint={'We emailed the code to the verified address on the account for' + ' ' + formatPhoneForDisplay(phone)}");
     expect(GATE).toContain("onChange={(e) => setCode(e.target.value.replace(/\\D/g, ''))}");
   });
 
@@ -312,7 +305,7 @@ describe('UX-07 the activation landing page keeps its meaning', () => {
     expect(successBranch).not.toMatch(/catch|status === 4|status === 5/);
     expect(ACTIVATION).toContain('Your account has not been activated yet.');
     // The working state is announced through the shared Spinner (role="status").
-    expect(ACTIVATION).toMatch(/<Spinner[\s\S]{0,200}?label=\{t\(/);
+    expect(ACTIVATION).toMatch(/<Spinner[\s\S]{0,200}?label=\{/);
   });
 
   it('offers a retry only where retrying can actually help', () => {
@@ -387,20 +380,10 @@ describe('UX-07 the customer authentication surfaces speak the shared vocabulary
     }
   });
 
-  it('keeps every visible string bilingual, with neither side left identical', () => {
+  it('keeps every customer authentication surface English-only', () => {
     for (const [name, code] of SURFACES) {
-      const pairs = bilingualPairs(code);
-      expect(pairs.length, name).toBeGreaterThan(0);
-      // Every `t(` call site is a pair, so a one-argument English-only call —
-      // a string a translator never sees — cannot slip in unnoticed.
-      expect((code.match(/\bt\(/g) || []).length, name).toBe(pairs.length);
-      for (const [en, sw] of pairs) {
-        expect(en.trim(), name).not.toBe('');
-        expect(sw.trim(), name).not.toBe('');
-        // An untranslated string is the commonest bilingual regression: the
-        // English side pasted into the Kiswahili slot.
-        expect(sw, `${name}: ${en}`).not.toBe(en);
-      }
+      expect(code, name).not.toMatch(/\bt\s*\(/);
+      expect(code, name).not.toMatch(/Ufikiaji wa akaunti|Namba ya simu|Msimbo wa uthibitisho|Akaunti yako iko tayari/i);
     }
   });
 });

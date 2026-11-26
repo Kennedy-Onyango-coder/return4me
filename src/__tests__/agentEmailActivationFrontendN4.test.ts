@@ -203,14 +203,13 @@ describe('N4-FE-4 — the success page tells the truth about approval', () => {
     expect(viewCode.toLowerCase()).not.toContain('resend');
   });
 
-  it('uses the shared primitives and appearance tokens, and stays bilingual', () => {
+  it('uses the shared primitives and English-only copy', () => {
     expect(viewTs).toContain("import { Button, Banner, Spinner } from './ui'");
     for (const token of ['brand-border', 'brand-muted-text', 'brand-dark-text', 'primary-green']) {
       expect(viewTs, token).toContain(token);
     }
-    // Every user-facing string has a Swahili counterpart, as elsewhere.
-    expect(viewTs).toContain('const t = (en: string, swText: string) => (sw ? swText : en)');
-    expect(viewTs).toContain('Wakala wa Return4me');
+    expect(viewTs).not.toMatch(/\\b(?:const|let)\\s+(?:sw|t)\\s*=/);
+    expect(viewTs).not.toMatch(/Wakala wa Return4me|Hatukuweza kuthibitisha/i);
   });
 
   it('keeps the accessibility contract: every state is announced, never colour alone', () => {
@@ -225,10 +224,8 @@ describe('N4-FE-4 — the success page tells the truth about approval', () => {
     const headings = viewCode.match(/<h1/g) || [];
     expect(headings).toHaveLength(1);
     expect(viewCode).toContain('aria-labelledby');
-    // Every state carries a Swahili counterpart, so the outcome is never
-    // communicated by colour alone (or by English alone).
-    expect(viewTs).toContain('Hatukuweza kuthibitisha barua pepe yako');
-    expect(viewTs).toContain('Kiungo hiki cha kuamilisha hikiwezi kutumika');
+    expect(viewTs).toContain('We could not verify your email');
+    expect(viewTs).toContain('This activation link cannot be used');
   });
 
   it('the document title is generic and never carries the token', () => {
@@ -239,7 +236,7 @@ describe('N4-FE-4 — the success page tells the truth about approval', () => {
 
 describe('N4-FE-5 — agent registration requires the email and explains why', () => {
   it('the field is required, not optional', () => {
-    expect(agentViewCode).toContain('Email Address (Required / Barua Pepe - Inahitajika)');
+    expect(agentViewCode).toContain('Business email address (required)');
     expect(agentViewCode).not.toContain('Email Address (Optional');
     expect(agentViewCode).toMatch(/id="agent-contact-email"[\s\S]{0,400}required/);
   });
@@ -251,11 +248,10 @@ describe('N4-FE-5 — agent registration requires the email and explains why', (
     expect(agentViewCode).not.toContain('isRegistering && contactEmail && !');
   });
 
-  it('explains why the address is required, in both languages', () => {
+  it('explains why the address is required in the English dictionary', () => {
     expect(agentViewCode).toContain('t.agentEmailHelp');
     expect(typesTs).toContain('agentEmailHelp');
-    // One English and one Swahili entry.
-    expect(typesTs.match(/agentEmailHelp:/g)).toHaveLength(2);
+    expect(typesTs.match(/agentEmailHelp:/g)).toHaveLength(1);
   });
 
   it('shows a post-registration "verify your email" state', () => {

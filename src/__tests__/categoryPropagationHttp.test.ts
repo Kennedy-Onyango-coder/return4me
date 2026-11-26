@@ -65,7 +65,6 @@ function createPayload(id: string, overrides: Record<string, unknown> = {}) {
   return {
     id,
     name_en: 'Batch 1A Propagation Fixture',
-    name_sw: 'Jaribio la Uenezaji la Batch 1A',
     total_fee: 500,
     finder_share: 125,
     agent_share: 175,
@@ -107,10 +106,11 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
   const id = `${PREFIX}-propagate`;
 
   it('POST /api/admin/categories creates the category (HTTP 200)', async () => {
-    const created = await api('POST', '/api/admin/categories', adminToken, createPayload(id));
+    const created = await api('POST', '/api/admin/categories', adminToken, createPayload(id, { name_sw: 'ignored legacy input' }));
     expect(created.status).toBe(200);
     expect(created.json?.success).toBe(true);
     expect(created.json?.category?.id).toBe(id);
+    expect(created.json?.category?.name_sw).toBe('');
   });
 
   it('GET /api/categories returns it — the propagation chain the audit found broken', async () => {
@@ -121,7 +121,7 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
     const served = res.json.find((c: any) => c.id === id);
     expect(served, 'the newly created ACTIVE category must be publicly listed').toBeDefined();
     expect(served.name_en).toBe('Batch 1A Propagation Fixture');
-    expect(served.name_sw).toBe('Jaribio la Uenezaji la Batch 1A');
+    expect(served).not.toHaveProperty('name_sw');
     expect(served.total_fee).toBe(500);
     expect(served.is_sensitive_document).toBe(false);
     expect(served.sort_order).toBeGreaterThan(0);
@@ -363,8 +363,9 @@ describe('10-D: AgentView reads the App-level category source and refreshes it o
     expect(AGENT_VIEW_RAW).toContain('refreshCategories?: () => void;');
     // Optional, so any caller that only has data to pass keeps compiling.
     expect(AGENT_VIEW).toMatch(
-      /export default function AgentView\(\{ lang, token, setToken, categories, refreshCategories \}: AgentViewProps\)/,
+      /export default function AgentView\(\{[\s\S]*?token,[\s\S]*?categories,[\s\S]*?refreshCategories\??/,
     );
+    expect(AGENT_VIEW).not.toMatch(/\blang\s*:/);
   });
 
   it('the refresh runs through the EXISTING App callback, at the moment of use', () => {

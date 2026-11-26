@@ -1121,11 +1121,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <div className="space-y-3">
               <LocationFirstField
                 id="finder-location-first"
-                actionLabel={['Turn location on', 'Washa mahali']}
-                explanation={[
-                  'Turning on your location helps us match your report to a nearby available Return4me Agent hub for your drop-off. This is where you are now, and it may not be where you found the item. The county, sub-county and exact place below are what describe where you found it. If no Agent can be matched, our team will assign one for you.',
-                  'Kuwasha mahali pako husaidia kulinganisha ripoti yako na kituo cha Wakala wa Return4me aliye karibu. Hapa ni mahali ulipo sasa, na huenda si mahali ulipoona kitu. Kaunti, kaunti ndogo na mahali halisi hapa chini ni yanayoeleza mahali ulipoona. Hakuna Wakala atakayelingana, timu yetu itakupangia mmoja.',
-                ]}
+                actionLabel={'Turn location on'}
+                explanation={'Turning on your location helps us match your report to a nearby available Return4me Agent hub for your drop-off. This is where you are now, and it may not be where you found the item. The county, sub-county and exact place below are what describe where you found it. If no Agent can be matched, our team will assign one for you.'}
                 statusMessage={gpsMessage}
                 loading={gpsLoading}
                 detected={!(latitude === null || longitude === null)}

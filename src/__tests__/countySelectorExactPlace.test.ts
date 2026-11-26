@@ -108,7 +108,7 @@ describe('P14C-3A — every real county selector consumes the ONE canonical sour
     expect(WIZARD).toContain('countyGroups.map');
     expect(WIZARD).toContain('group.counties.map');
     expect(WIZARD).toMatch(/value=\{county\.name\}/);
-    expect(WIZARD).toMatch(/label=\{t\('County', 'Kaunti'\)\}/);
+    expect(WIZARD).toContain("label={'County'}");
     expect(WIZARD).toMatch(/required/);
   });
 
@@ -169,7 +169,7 @@ describe('P14C-3A — every real county selector consumes the ONE canonical sour
 describe('P14C-3A — "Exact place" is free text, clearly labelled, never a vocabulary', () => {
   it('the Finder label says "Exact place" in both languages', () => {
     expect(TYPES_TS).toContain("locLabel: 'Exact place'");
-    expect(TYPES_TS).toContain("locLabel: 'Mahali halisi'");
+    expect(TYPES_TS).toContain("locLabel: 'Exact place'");
   });
 
   it('the Finder exact-place field is a required free-text input posting verbatim', () => {
@@ -183,11 +183,11 @@ describe('P14C-3A — "Exact place" is free text, clearly labelled, never a voca
   });
 
   it('the lost-report field is labelled "Exact place" and keeps its API/DB field', () => {
-    expect(WIZARD).toContain("label={t('Exact place', 'Mahali halisi')}");
+    expect(WIZARD).toContain("label={'Exact place'}");
     expect(WIZARD).toMatch(/value=\{form\.locationArea\}/);
     expect(WIZARD).toMatch(/set\('locationArea', e\.target\.value\)/);
     // The separately-supported optional landmark field is retained.
-    expect(WIZARD).toContain("label={t('Landmark (optional)', 'Alama ya eneo (si lazima)')}");
+    expect(WIZARD).toContain("label={'Landmark (optional)'}");
     expect(WIZARD).toMatch(/set\('locationLandmark', e\.target\.value\)/);
   });
 

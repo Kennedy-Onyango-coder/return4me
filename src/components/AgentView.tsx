@@ -242,11 +242,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     if (isRegistering) {
       const trimmedEmail = contactEmail.trim();
       if (!trimmedEmail) {
-        setAuthError('Tafadhali weka barua pepe ya biashara (Please enter your business email address).');
+        setAuthError('Please enter your business email address.');
         return;
       }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        setAuthError('Tafadhali weka barua pepe sahihi (Please enter a valid email address).');
+        setAuthError('Please enter a valid email address.');
         return;
       }
     }
@@ -530,7 +530,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           />
           <Input
             id="agent-contact-email"
-            label="Email Address (Required / Barua Pepe - Inahitajika)"
+            label="Business email address (required)"
             type="email"
             required
             value={contactEmail}
@@ -559,11 +559,8 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               presses the action (onDetect = detectAgentLocation). */}
           <LocationFirstField
             id="agent-location-first"
-            actionLabel={['Use my current location', 'Tumia mahali nilipo sasa']}
-            explanation={[
-              'Owners pick a county and sub-county when they hand an item in, so this is how your collection point is shown to the people nearest it. You can turn on your location to fill these in, or choose them yourself below.',
-              'Wamiliki huchagua kaunti na kaunti ndogo wanapowasilisha kitu, hivyo ndivyo kituo chako cha kukusanya kinavyoonekana kwa watu walio karibu. Unaweza kuwasha mahali pako kujaza hivi, au kuzichagua wewe mwenyewe hapa chini.',
-            ]}
+            actionLabel={'Use my current location'}
+            explanation={'Owners pick a county and sub-county when they hand an item in, so this is how your collection point is shown to the people nearest it. You can turn on your location to fill these in, or choose them yourself below.'}
             statusMessage={agentLocationMessage}
             loading={false}
             detected={agentDetectedLocation !== null}
@@ -696,7 +693,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 const file = e.target.files?.[0];
                 if (file) {
                   if (file.size > 5 * 1024 * 1024) {
-                    setAuthError('Picha ya duka ni kubwa mno. Tafadhali chagua picha chini ya 5MB.');
+                    setAuthError('Shop photo is too large. Please choose an image under 5MB.');
                     return;
                   }
                   const reader = new FileReader();
@@ -728,7 +725,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 const file = e.target.files?.[0];
                 if (file) {
                   if (file.size > 5 * 1024 * 1024) {
-                    setAuthError('Picha ya kitambulisho ni kubwa mno. Tafadhali chagua picha chini ya 5MB.');
+                    setAuthError('ID document photo is too large. Please choose an image under 5MB.');
                     return;
                   }
                   const reader = new FileReader();

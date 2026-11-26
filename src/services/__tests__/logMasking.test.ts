@@ -27,7 +27,8 @@ describe('phone numbers are masked before logging (payment paths)', () => {
   it('triggerIntasendRefund masks the account/phone before logging the payload', () => {
     const start = paymentsTs.indexOf('async triggerIntasendRefund');
     expect(start).toBeGreaterThan(-1);
-    const body = paymentsTs.slice(start, start + 2000);
+    const nextMethod = paymentsTs.indexOf('\n  async ', start + 1);
+    const body = paymentsTs.slice(start, nextMethod > start ? nextMethod : undefined);
     const logLine = body.match(/console\.log\('\[INTASEND REFUND\][\s\S]*?\);/);
     expect(logLine, 'refund disbursement log statement not found').not.toBeNull();
     expect(logLine![0]).toMatch(/maskPhoneForLog\(t\.account\)/);
@@ -41,11 +42,13 @@ describe('phone numbers are masked before logging (payment paths)', () => {
     // the phone is still masked before anything is written.
     const start = webhooksTs.indexOf("app.post('/api/webhooks/intasend'");
     expect(start, 'webhook route not found in routes/webhooks.ts').toBeGreaterThan(-1);
-    const body = webhooksTs.slice(start, start + 1500);
+    const body = webhooksTs.slice(start, start + 5000);
     expect(body).not.toMatch(/console\.log\('\[INTASEND WEBHOOK\] Received callback event:', JSON\.stringify\(payload,/);
-    // The masking call is the contract, not the exact narrowing style: the route
-    // now reads `payload.phone_number` (the payload is narrowed before this line)
-    // where it once used the optional-chained `payload?.phone_number`.
-    expect(body).toMatch(/maskPhoneForLog\(payload\??\.phone_number\)/);
+    // Inspect the actual allow-listed log object rather than a fixed character
+    // window that can be consumed by security comments above the object.
+    const safePayload = body.match(/const logSafePayload = \{[\s\S]*?\n\s*\};/);
+    expect(safePayload, 'allow-listed webhook log payload not found').not.toBeNull();
+    expect(safePayload![0]).toMatch(/phone_number:\s*maskPhoneForLog\(payload\.phone_number\)/);
+    expect(body).toMatch(/JSON\.stringify\(logSafePayload/);
   });
 });

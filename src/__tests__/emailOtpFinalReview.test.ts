@@ -99,27 +99,20 @@ describe('Issue 1 — the erasure portal describes email delivery, not SMS', () 
     }
   });
 
-  it('says the code goes to the verified email address on the account (EN + SW)', () => {
+  it('says the code goes to the verified email address on the account in English', () => {
     expect(privacySource).toContain('verified email address on that account');
-    expect(privacySource).toContain('barua pepe iliyothibitishwa ya akaunti hiyo');
     expect(privacySource).toMatch(
       /Code emailed to the verified address on the account for \$\{phone\}/,
-    );
-    expect(privacySource).toContain(
-      'Msimbo umetumwa kwa barua pepe iliyothibitishwa ya akaunti ya ${phone}',
     );
   });
 
   it('states plainly that the emailed code does not prove ownership of the phone', () => {
     expect(privacySource).toContain('does not prove ownership of the phone number');
-    expect(privacySource).toContain('Hauthibitishi umiliki wa nambari ya simu');
   });
 
   it('keeps the registered phone number as the account identifier', () => {
     // The phone is still how the account is FOUND; only the destination moved.
     expect(privacySource).toContain('Registered Phone Number');
-    expect(privacySource).toContain('Nambari ya Simu Iliyosajiliwa');
-    expect(privacySource).toContain('Tunatumia nambari hii kupata akaunti yako pekee');
   });
 
   it('never renders or transmits an email address from the browser', () => {

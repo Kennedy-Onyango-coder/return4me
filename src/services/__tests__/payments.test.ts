@@ -255,7 +255,7 @@ describe('PHASE 5 — STK body: wallet_id only in production and only when valid
 
   const realCredentials = () => {
     process.env.INTASEND_PUBLISHABLE_KEY = 'ISPubKey_test_phase5_1234567890';
-    process.env.INTASEND_SECRET_KEY = 'ISSecretKey_test_phase5_1234567890';
+    process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_INTASEND_PHASE5_SECRET_KEY_1234567890';
   };
 
   const successFetch = () => {

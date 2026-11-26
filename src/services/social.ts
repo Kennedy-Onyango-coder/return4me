@@ -179,25 +179,16 @@ export interface SocialCategory {
 }
 
 /**
- * C1-B — the category label used in published social copy.
+ * Category label used in customer-facing social posts.
  *
- * The bilingual "English / Swahili" label is preserved EXACTLY whenever a
- * usable Swahili name exists. `name_sw` is retained bilingual DATA (the product
- * is English-only and the column is not enforced against an empty string — see
- * the C1 audit), so a missing / null / blank Swahili name must degrade to the
- * English name alone rather than publish a dangling "English / " separator to a
- * public channel.
- *
- * Only the USABILITY decision trims; a usable Swahili name is rendered exactly
- * as stored, so no existing published text changes.
- *
- * Deliberately NOT used by postToTwitter: that channel's long-standing label
- * policy is the English name alone, and it must stay that way.
+ * Public copy is English-only. The legacy name_sw column remains in storage for
+ * compatibility, but it is deliberately ignored here until a separate,
+ * explicitly approved data migration is completed.
  */
 export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Lost Item'): string {
   if (!category) return fallback;
-  const swahiliName = typeof category.name_sw === 'string' ? category.name_sw.trim() : '';
-  return swahiliName ? `${category.name_en} / ${category.name_sw}` : category.name_en;
+  const englishName = typeof category.name_en === 'string' ? category.name_en.trim() : '';
+  return englishName || fallback;
 }
 
 /**

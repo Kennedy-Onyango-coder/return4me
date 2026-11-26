@@ -315,7 +315,7 @@ describe('the wizard mirrors the server contract instead of inventing rules', ()
       WIZARD_TSX.indexOf('NAVIGATION'),
     );
     expect(reviewBlock).toContain('identifierClassLabel(');
-    expect(reviewBlock).toContain("t('recorded', 'imewekwa')");
+    expect(reviewBlock).toContain("'recorded'");
     // The raw value is never interpolated into the summary.
     expect(reviewBlock).not.toContain('{form.documentNumber}');
     expect(reviewBlock).not.toContain('${form.documentNumber}');
@@ -336,7 +336,7 @@ describe('the wizard mirrors the server contract instead of inventing rules', ()
 describe('empty and closed states are honest', () => {
   it('offers the reporting action when there are no reports', () => {
     expect(SECTION_TSX).toContain("You haven't reported a lost item yet");
-    expect(SECTION_TSX).toContain("t('Report something lost', 'Ripoti kitu kilichopotea')");
+    expect(SECTION_TSX).toContain("'Report something lost'");
   });
 
   it('says "no possible matches yet" without implying the item is gone', () => {

@@ -147,70 +147,43 @@ const category = (over: Partial<SocialCategory> = {}): SocialCategory => ({
   ...over,
 });
 
-describe('C1-B — buildCategoryLabel keeps the bilingual label, and degrades safely', () => {
-  it('1. both names present: the exact existing "English / Swahili" label', () => {
-    expect(buildCategoryLabel(category())).toBe('National ID / Kitambulisho cha Kitaifa');
+describe('C1-B — buildCategoryLabel always publishes the English category name', () => {
+  it('uses the English name even when a legacy Swahili value is stored', () => {
+    expect(buildCategoryLabel(category())).toBe('National ID');
   });
 
-  it('2. empty Swahili name: the English name alone, with no dangling separator', () => {
-    const label = buildCategoryLabel(category({ name_sw: '' }));
-    expect(label).toBe('National ID');
-    expect(label).not.toContain('/');
-  });
-
-  it('3. whitespace-only Swahili name: the English name alone', () => {
-    for (const blank of [' ', '   ', '\t', '\n', ' \t \n ']) {
-      expect(buildCategoryLabel(category({ name_sw: blank })), JSON.stringify(blank)).toBe('National ID');
+  it('ignores empty, whitespace, padded, null and absent legacy values', () => {
+    for (const legacy of ['', ' ', '   ', '\\t', '\\n', '  Kitambulisho cha Kitaifa  ', null, undefined]) {
+      expect(buildCategoryLabel(category({ name_sw: legacy as any }))).toBe('National ID');
     }
   });
 
-  it("4. no category at all: the default 'Lost Item' fallback", () => {
+  it("uses the default 'Lost Item' fallback when no category exists", () => {
     expect(buildCategoryLabel()).toBe('Lost Item');
     expect(buildCategoryLabel(undefined)).toBe('Lost Item');
   });
 
-  it("5. no category and the explicit 'Item' fallback the reunited broadcast passes", () => {
+  it("uses the explicit 'Item' fallback only when no category exists", () => {
     expect(buildCategoryLabel(undefined, 'Item')).toBe('Item');
-  });
-
-  it("5b. that 'Item' fallback never overrides a real category", () => {
     expect(buildCategoryLabel(category({ name_sw: '' }), 'Item')).toBe('National ID');
   });
 
-  it('6. a usable Swahili name is rendered EXACTLY as stored, padding included', () => {
-    // The pre-C1 label interpolated `category.name_sw` verbatim. Trimming is only
-    // the usability test, so the published text of every existing category stays
-    // byte-for-byte identical — that is the point of the helper, and this is the
-    // assertion that stops a future tidy-up from reflowing live copy.
-    expect(buildCategoryLabel(category({ name_sw: '  Kitambulisho cha Kitaifa  ' })))
-      .toBe('National ID /   Kitambulisho cha Kitaifa  ');
-  });
-
-  it('7. a null/undefined Swahili name (possible at runtime) degrades to the English name', () => {
-    expect(buildCategoryLabel({ ...category(), name_sw: null as any })).toBe('National ID');
-    expect(buildCategoryLabel({ ...category(), name_sw: undefined as any })).toBe('National ID');
+  it('uses the fallback when the English category name is missing', () => {
+    expect(buildCategoryLabel(category({ name_en: '  ' }), 'Item')).toBe('Item');
   });
 });
 
-describe('C1-B wiring — the publication service routes its labels through the helper', () => {
+describe('C1-B wiring — public social publication never renders legacy name_sw', () => {
   const SOCIAL = read('src/services/social.ts');
 
-  it('the ONLY bilingual category template left in the service is the helper own one', () => {
-    const templates = SOCIAL.match(/\$\{category\.name_en\} \/ \$\{category\.name_sw\}/g) ?? [];
-    expect(
-      templates.length,
-      `the raw "English / Swahili" template must exist only inside buildCategoryLabel; found ${templates.length}`,
-    ).toBe(1);
+  it('does not read category.name_sw or construct a bilingual category label', () => {
+    expect(SOCIAL).not.toContain('category.name_sw');
+    expect(SOCIAL).not.toContain('${category.name_en} / ${category.name_sw}');
   });
 
-  it('Twitter keeps its long-standing English-only label (it must NOT adopt the helper)', () => {
-    const start = SOCIAL.indexOf('async postToTwitter');
-    expect(start, 'postToTwitter not found in services/social.ts').toBeGreaterThan(-1);
-    const next = SOCIAL.indexOf('\n  async ', start + 1);
-    const body = SOCIAL.slice(start, next === -1 ? undefined : next);
-    expect(body).toContain('category.name_en');
-    expect(body, 'the Twitter label must not read the Swahili name').not.toContain('name_sw');
-    expect(body, 'the Twitter label must not use the bilingual helper').not.toContain('buildCategoryLabel');
+  it('uses the English-only helper for Telegram, Facebook and reunited notices', () => {
+    expect(SOCIAL).toContain('const categoryName = buildCategoryLabel(category);');
+    expect(SOCIAL).toContain("buildCategoryLabel(category, 'Item')");
   });
 });
 
@@ -292,22 +265,32 @@ describe('C1-C — the category read path never hands back a null name_sw', () =
   });
 });
 
-describe('C1-D — the admin category-edit form prefills a STRING for the Swahili field', () => {
+describe('C1-D — legacy name_sw is retained in storage without UI or API editing support', () => {
   const ADMIN_VIEW = read('src/components/AdminView.tsx');
+  const CREATE_ROUTE = read('src/routes/categories.ts');
+  const UPDATE_ROUTE = read('src/server.ts');
 
-  it('prefills the Swahili name with an empty-string fallback', () => {
-    expect(ADMIN_VIEW).toMatch(/setCatFormNameSw\(\s*cat\.name_sw\s*\?\?\s*''\s*\)/);
+  it('does not expose legacy name_sw as admin form state or a request field', () => {
+    expect(ADMIN_VIEW).not.toContain('catFormNameSw');
+    expect(ADMIN_VIEW).not.toContain('cat-form-name-sw');
+    expect(ADMIN_VIEW).not.toContain('name_sw:');
   });
 
-  it('no longer seeds the controlled field straight from a possibly-undefined value', () => {
-    expect(ADMIN_VIEW).not.toMatch(/setCatFormNameSw\(\s*cat\.name_sw\s*\)/);
+  it('creates new categories with an empty legacy value', () => {
+    expect(CREATE_ROUTE).toContain("name_sw: ''");
+    expect(CREATE_ROUTE).toContain("if (!name_en || typeof name_en !== 'string' || name_en.trim() === '')");
+    expect(CREATE_ROUTE).not.toContain('name_sw.trim()');
   });
 
-  it('the field really is controlled by that state, and that state is what gets saved', () => {
-    // `value={catFormNameSw}` is why the fallback matters (a null would be an
-    // uncontrolled input), and `name_sw: catFormNameSw` is why it must not be
-    // dropped: the retained bilingual data has to survive an admin edit.
-    expect(ADMIN_VIEW).toContain('value={catFormNameSw}');
-    expect(collapse(ADMIN_VIEW)).toContain('name_sw: catFormNameSw');
+  it('preserves the existing legacy value during category updates', () => {
+    expect(UPDATE_ROUTE).toContain("name_sw: existing.name_sw ?? ''");
+    expect(UPDATE_ROUTE).not.toContain('name_sw: name_sw.trim()');
+    expect(UPDATE_ROUTE).not.toContain('name_en, name_sw, total_fee');
+  });
+
+  it('keeps the category editor English-only and requires only the English name', () => {
+    expect(ADMIN_VIEW).toContain('label="Name (English)"');
+    expect(ADMIN_VIEW).toContain("if (!catFormNameEn.trim())");
+    expect(ADMIN_VIEW).not.toContain('Name (Swahili)');
   });
 });

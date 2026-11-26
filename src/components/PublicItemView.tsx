@@ -63,9 +63,6 @@ export default function PublicItemView({
   // commit e073c8e) and this page owns no language state: the document language
   // stays `en`. Naming the locale keeps the pair visible at each call site, so a
   // label added here is translated in the same place it is written.
-  const lang: 'en' | 'sw' = 'en';
-  /** Resolves an English/Swahili pair for this page's copy. */
-  const t = (en: string, sw: string) => (lang === 'en' ? en : sw);
 
   const [state, setState] = useState<LoadState>('loading');
   const [item, setItem] = useState<any | null>(null);
@@ -257,7 +254,7 @@ export default function PublicItemView({
           navigate('/', 'home')), and it is not being given a return-to-results
           behaviour in this batch. Only the visible label changed, so it now
           describes the destination it actually has. */}
-      {t('Back to home', 'Rudi nyumbani')}
+      {'Back to home'}
     </a>
   );
 
