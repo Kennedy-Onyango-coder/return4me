@@ -559,11 +559,8 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               presses the action (onDetect = detectAgentLocation). */}
           <LocationFirstField
             id="agent-location-first"
-            actionLabel={['Use my current location', 'Tumia mahali nilipo sasa']}
-            explanation={[
-              'Owners pick a county and sub-county when they hand an item in, so this is how your collection point is shown to the people nearest it. You can turn on your location to fill these in, or choose them yourself below.',
-              'Wamiliki huchagua kaunti na kaunti ndogo wanapowasilisha kitu, hivyo ndivyo kituo chako cha kukusanya kinavyoonekana kwa watu walio karibu. Unaweza kuwasha mahali pako kujaza hivi, au kuzichagua wewe mwenyewe hapa chini.',
-            ]}
+            actionLabel={'Use my current location'}
+            explanation={'Owners pick a county and sub-county when they hand an item in, so this is how your collection point is shown to the people nearest it. You can turn on your location to fill these in, or choose them yourself below.'}
             statusMessage={agentLocationMessage}
             loading={false}
             detected={agentDetectedLocation !== null}
