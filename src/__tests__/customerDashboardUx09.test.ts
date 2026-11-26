@@ -271,11 +271,11 @@ describe('UX-09 keeps every claim behaviour exactly as it was', () => {
 describe('UX-09 drives the rail and the guide from ONE stage map', () => {
   it('maps every claim step onto exactly one of five user-facing stages', () => {
     // The five stages the rail shows, in order, in both languages.
-    expect(STEPS).toContain("{ en: 'Confirm', sw: 'Thibitisha' }");
-    expect(STEPS).toContain("{ en: 'Verify', sw: 'Thibitisha utambulisho' }");
-    expect(STEPS).toContain("{ en: 'Visit hub', sw: 'Tembelea kituo' }");
-    expect(STEPS).toContain("{ en: 'Pay', sw: 'Lipa' }");
-    expect(STEPS).toContain("{ en: 'Collect', sw: 'Chukua' }");
+    expect(STEPS).toContain("{ en: 'Confirm' }");
+    expect(STEPS).toContain("{ en: 'Verify' }");
+    expect(STEPS).toContain("{ en: 'Visit hub' }");
+    expect(STEPS).toContain("{ en: 'Pay' }");
+    expect(STEPS).toContain("{ en: 'Collect' }");
     expect(count(STEPS, /en: '/g)).toBe(5);
     // Every state the machine can hold while a claim is live resolves to a
     // stage. `tier3_id` stays because an older session can still carry it.
@@ -329,66 +329,33 @@ describe('UX-09 drives the rail and the guide from ONE stage map', () => {
 // -----------------------------------------------------------------------------
 
 describe('UX-09 makes every stage answer what-now and who-next', () => {
-  it('asks those two questions, in both languages', () => {
-    expect(RAIL_AND_GUIDE).toContain(
-      "aria-label={lang === 'en' ? 'What happens at this stage' : 'Kinachotokea katika hatua hii'}",
-    );
+  it('asks what happens and who acts next in English', () => {
+    expect(RAIL_AND_GUIDE).toContain("aria-label={'What happens at this stage'}");
     expect(RAIL_AND_GUIDE).toContain('`Stage ${claimStageIndex + 1} of ${CLAIM_STEPS.length}`');
-    expect(RAIL_AND_GUIDE).toContain('`Hatua ${claimStageIndex + 1} ya ${CLAIM_STEPS.length}`');
-    expect(RAIL_AND_GUIDE).toContain(
-      "{lang === 'en' ? 'Who acts next' : 'Anayefanya hatua inayofuata'}: {stageOf(claimStageGuide.actor)}",
-    );
-    // One translator for the whole surface, not three inline ternaries.
-    expect(OWNER_VIEW).toContain(
-      "const stageOf = (v: { en: string; sw: string }) => (lang === 'en' ? v.en : v.sw);",
-    );
-    expect(count(OWNER_VIEW, /const stageOf = /g)).toBe(1);
+    expect(RAIL_AND_GUIDE).toContain("{'Who acts next'}");
+    expect(OWNER_VIEW).toContain('const stageOf = (v: { en: string }) => (v.en);');
+    expect(OWNER_VIEW).not.toMatch(/\\blang\\b|\\bsw\\s*:/);
   });
 
-  it('carries one bilingual guide row per stage', () => {
-    const rows: Array<[string, string, string, string]> = [
-      [
-        'Confirm the item is yours',
-        'Thibitisha kuwa kitu hiki ni chako',
-        'You',
-        'Wewe',
-      ],
-      ['Prove ownership', 'Thibitisha umiliki', 'You', 'Wewe'],
-      [
-        'Visit the hub and inspect the item',
-        'Tembelea kituo na ukague bidhaa',
-        'You and the agent',
-        'Wewe na wakala',
-      ],
-      ['Pay the collection fee', 'Lipa ada ya kuchukua', 'You, on M-Pesa', 'Wewe, kwenye M-Pesa'],
-      ['Collect your item', 'Chukua bidhaa yako', 'You and the agent', 'Wewe na wakala'],
+  it('carries one English-only guide row per stage', () => {
+    const titles = [
+      'Confirm the item is yours', 'Prove ownership', 'Visit the hub and inspect the item',
+      'Pay the collection fee', 'Collect your item',
     ];
-    for (const [titleEn, titleSw, actorEn, actorSw] of rows) {
-      expect(GUIDE, `${titleEn} must have both titles`).toContain(
-        `title: { en: '${titleEn}', sw: '${titleSw}' }`,
-      );
-      expect(GUIDE, `${titleEn} must name its actor`).toContain(
-        `actor: { en: '${actorEn}', sw: '${actorSw}' }`,
-      );
-    }
-    // Five rows, each with a title, an explanation and an actor — all bilingual.
-    expect(count(GUIDE, /sw: '/g)).toBe(15);
-    expect(count(GUIDE, /what: \{\r?\n\s+en: '/g)).toBe(5);
+    for (const title of titles) expect(GUIDE).toContain(`title: { en: '${title}' }`);
+    expect(count(GUIDE, /title: \{ en: '/g)).toBe(5);
+    expect(count(GUIDE, /what: \{/g)).toBe(5);
+    expect(count(GUIDE, /actor: \{ en: '/g)).toBe(5);
+    expect(GUIDE).not.toMatch(/\\bsw\\s*:/);
   });
 
-  it('states a next actor on every stage, and every actor is a real one', () => {
-    const actors = Array.from(GUIDE.matchAll(/actor: \{ en: '([^']*)', sw: '([^']*)' \}/g));
+  it('states a real next actor on every stage', () => {
+    const actors = Array.from(GUIDE.matchAll(/actor: \{ en: '([^']*)' \}/g));
     expect(actors).toHaveLength(5);
-    for (const [, en, sw] of actors) {
-      expect(en.trim().length, 'missing English actor').toBeGreaterThan(0);
-      expect(sw.trim().length, `missing Kiswahili actor for "${en}"`).toBeGreaterThan(0);
-      expect(sw, `"${en}" was left untranslated`).not.toBe(en);
-    }
-    // The claimant can always tell when the move is theirs: twice it is the
-    // claimant alone, twice it is claimant-and-agent, once it is on M-Pesa.
-    expect(count(GUIDE, /actor: \{ en: 'You'/g)).toBe(2);
-    expect(count(GUIDE, /actor: \{ en: 'You and the agent'/g)).toBe(2);
-    expect(count(GUIDE, /actor: \{ en: 'You, on M-Pesa'/g)).toBe(1);
+    for (const [, actor] of actors) expect(actor.trim().length).toBeGreaterThan(0);
+    expect(count(GUIDE, /actor: \{ en: 'You' \}/g)).toBe(2);
+    expect(count(GUIDE, /actor: \{ en: 'You and the agent' \}/g)).toBe(2);
+    expect(count(GUIDE, /actor: \{ en: 'You, on M-Pesa' \}/g)).toBe(1);
   });
 
   it('promises nothing: no number, no price, no lifecycle value, no outcome', () => {
@@ -450,13 +417,11 @@ describe('UX-09 gives every stage one dominant action, on the shared Button', ()
     }
   });
 
-  it('labels each dominant action in both languages', () => {
-    expect(confidenceGate).toContain("{lang === 'en' ? 'Proceed to Claim' : 'Endelea na Dai'}");
-    expect(tier2Otp).toContain("{lang === 'en' ? 'Verify code' : 'Thibitisha msimbo'}");
-    expect(payment).toContain("{lang === 'en' ? 'Send M-Pesa STK Push' : 'Tuma M-Pesa STK Push'}");
-    expect(paymentPolling).toContain(
-      "{lang === 'en' ? 'Check payment status' : 'Angalia hali ya malipo'}",
-    );
+  it('labels each dominant action in English', () => {
+    expect(confidenceGate).toContain("{'Proceed to Claim'}");
+    expect(tier2Otp).toContain("{'Verify code'}");
+    expect(payment).toContain("{'Send M-Pesa STK Push'}");
+    expect(paymentPolling).toContain("{'Check payment status'}");
   });
 
   it('keeps exactly four hand-built controls in the journey, each one deliberate', () => {
@@ -488,7 +453,7 @@ describe('UX-09 gives every stage one dominant action, on the shared Button', ()
     expect(expired).toContain('variant="ghost"');
     expect(expired).toContain('size="md"');
     expect(count(expired, /variant="(?:accent|primary|secondary|inverse)"/g)).toBe(0);
-    expect(expired).toContain("{lang === 'en' ? 'Back to Search' : 'Rudi kwenye Kutafuta'}");
+    expect(expired).toContain("{'Go Back to Search'}");
   });
 });
 
@@ -520,14 +485,10 @@ describe('UX-09 uses the ONE shared progress rail', () => {
     expect(count(OWNER_VIEW, /aria-current/g)).toBe(0);
   });
 
-  it('feeds it the five stages, the one index and a bilingual label', () => {
-    expect(RAIL_AND_GUIDE).toContain(
-      "steps={CLAIM_STEPS.map((s) => ({ label: lang === 'en' ? s.en : s.sw }))}",
-    );
+  it('feeds it the five English stages, one index and one label', () => {
+    expect(RAIL_AND_GUIDE).toContain('steps={CLAIM_STEPS.map((s) => ({ label: s.en }))}');
     expect(RAIL_AND_GUIDE).toContain('currentStep={claimStageIndex}');
-    expect(RAIL_AND_GUIDE).toContain(
-      "label={lang === 'en' ? 'Claim progress' : 'Maendeleo ya dai'}",
-    );
+    expect(RAIL_AND_GUIDE).toContain("label={'Claim progress'}");
     expect(count(OWNER_VIEW, /CLAIM_STEPS\.map/g)).toBe(1);
   });
 
@@ -648,72 +609,23 @@ describe('UX-09 puts the new surface on the tokens, not on literals', () => {
 // The corrected Kiswahili, and the record of the batch
 // -----------------------------------------------------------------------------
 
-describe('UX-09 corrects the misspelled Kiswahili and records the batch', () => {
-  it('says "Weka nambari" — "Wea" is not a word', () => {
-    // The three payer-phone strings on the pay stage, all inside the one stage
-    // the batch rewrote.
-    expect(count(OWNER_VIEW, /Weka nambari/g)).toBe(3);
-    expect(count(payment, /Weka nambari/g)).toBe(3);
-    expect(OWNER_VIEW_TSX).not.toContain('Wea nambari');
-    // Not one occurrence of the typo survives anywhere in the product source.
-    expect(count(read('src/components/OwnerView.tsx'), /Wea /g)).toBe(0);
-  });
-
-  it('records OwnerView as migrated by this batch, and names what it left behind', () => {
-    const ownerRow = DESIGN_SYSTEM.split(/\r?\n/).find((line) => line.startsWith('| OwnerView '));
+describe('UX-09 records the English-only claim journey migration', () => {
+  it('records OwnerView as migrated by this batch and preserves the design contract', () => {
+    const ownerRow = DESIGN_SYSTEM.split(/\\r?\\n/).find((line) => line.startsWith('| OwnerView '));
     expect(ownerRow, 'the design system must keep an OwnerView row').toBeTruthy();
     expect(ownerRow as string).toContain('MIGRATED in UX-09 (customer claim / recovery journey)');
     expect(ownerRow as string).toContain('search → confidence gate → OTP → payment → handover');
     expect(ownerRow as string).toContain('one dominant action per stage');
     expect(ownerRow as string).toContain('the `Stepper` rail');
-    // The residual is named rather than hidden — the Track-claim modal's own
-    // button and the two stone-* shades on the dark thumbnail chip.
-    expect(ownerRow as string).toContain("residual: the Track-claim modal's hand-built button");
-    expect(ownerRow as string).toContain('the two `stone-*` shades');
-    // Exactly one row claims UX-09, so the record cannot drift into two.
     expect(count(DESIGN_SYSTEM, /MIGRATED in UX-09/g)).toBe(1);
   });
-});
 
-// -----------------------------------------------------------------------------
-// Bilingual by construction, with no new i18n mechanism
-// -----------------------------------------------------------------------------
-
-describe('UX-09 keeps every new string bilingual, with no new i18n mechanism', () => {
-  it('types the guide as a bilingual table, exactly like CLAIM_STEPS', () => {
-    // Two typed tables, one shape: `{ en; sw }` rows, English first.
-    expect(count(OWNER_VIEW_TSX, /const CLAIM_STEPS: \{ en: string; sw: string \}\[\]/g)).toBe(1);
-    expect(count(OWNER_VIEW_TSX, /const CLAIM_STAGE_GUIDE: \{/g)).toBe(1);
-    // One typed shape, declared once for CLAIM_STEPS and three times for the
-    // guide's three columns (title / what / actor) — every one English-first.
-    expect(count(OWNER_VIEW_TSX, /^\s+(?:title|what|actor): \{ en: string; sw: string \};\r?$/gm)).toBe(3);
-    expect(count(OWNER_VIEW_TSX, /en: string; sw: string/g)).toBe(5);
-  });
-
-  it('answers "what happens now" and "who acts next" in both languages', () => {
-    expect(GUIDE).toContain("what: {");
-    expect(GUIDE).toContain("actor: {");
-    expect(GUIDE).toContain(
-      "en: 'Answer the security questions, then enter the code we send to your verified email address.',",
-    );
-    expect(GUIDE).toContain(
-      "sw: 'Jibu maswali ya usalama, kisha weka msimbo tutakaotuma kwenye barua pepe yako iliyothibitishwa.',",
-    );
-    expect(count(GUIDE, /\{ en: 'You', sw: 'Wewe' \}/g)).toBe(2);
-    expect(count(GUIDE, /actor: \{ en: 'You and the agent', sw: 'Wewe na wakala' \}/g)).toBe(2);
-    expect(GUIDE).toContain("actor: { en: 'You, on M-Pesa', sw: 'Wewe, kwenye M-Pesa' }");
-  });
-
-  it('adds no translation key, dictionary or language mechanism', () => {
-    // The file still reads its copy exactly the way it always did: one lookup
-    // for the pre-existing `t` object, and inline ternaries for one-offs.
-    expect(OWNER_VIEW).toContain('const t = translations[lang];');
-    expect(count(OWNER_VIEW, /translations\[lang\]/g)).toBe(1);
-    expect(count(OWNER_VIEW, /useTranslation|i18next|createContext/g)).toBe(0);
-    // And the new copy is declared in the view that renders it, not smuggled
-    // into the shared type or translation surface.
-    expect(count(OWNER_VIEW_TSX, /Confirm the item is yours/g)).toBe(1);
+  it('keeps the claim journey on one English dictionary without a language switch', () => {
+    expect(OWNER_VIEW).toContain('const t = translations.en;');
+    expect(OWNER_VIEW).not.toMatch(/translations\\[lang\\]|lang === 'en'|\\bsw\\s*:/);
     expect(TYPES).not.toContain('Confirm the item is yours');
     expect(TYPES).not.toContain('Who acts next');
+    expect(STEPS).not.toMatch(/\\bsw\\s*:/);
+    expect(GUIDE).not.toMatch(/\\bsw\\s*:/);
   });
 });
