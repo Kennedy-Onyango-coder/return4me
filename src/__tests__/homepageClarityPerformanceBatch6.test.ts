@@ -1,0 +1,114 @@
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { PAGE_METADATA } from '../utils/seoMetadata';
+
+const root = path.resolve(__dirname, '../..');
+const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+const home = read('src/components/HomeView.tsx');
+const indexHtml = read('index.html');
+const stripComments = (source: string) =>
+  source
+    .replace(/\\{\\/\\*[\\s\\S]*?\\*\\/\\}/g, '')
+    .replace(/\\/\\*[\\s\\S]*?\\*\\//g, '')
+    .replace(/(^|[^:])\\/\\/[^\\n]*/g, '$1');
+const homeCode = stripComments(home);
+const heroStart = homeCode.indexOf('const slides: HeroSlide[] = [');
+const heroEnd = homeCode.indexOf('// ── HOW IT WORKS STEPS');
+const hero = homeCode.slice(heroStart, heroEnd);
+
+describe('Homepage Batch 6 — honest recovery and payment language', () => {
+  it('does not describe Return4me as escrow or promise a successful or fast return', () => {
+    for (const claim of [
+      'escrow',
+      'Payment held safely',
+      'complete every return',
+      'safe and fast',
+      'Every return is a story',
+      'finally back where it belongs',
+    ]) {
+      expect(homeCode.toLowerCase()).not.toContain(claim.toLowerCase());
+      expect(indexHtml.toLowerCase()).not.toContain(claim.toLowerCase());
+    }
+    expect(hero).toContain('Recovery is not guaranteed.');
+    expect(hero).toContain('cannot guarantee that an item will be recovered.');
+  });
+
+  it('describes payment support without claiming funds are held in escrow', () => {
+    expect(homeCode).toContain("'M-Pesa Supported'");
+    expect(homeCode).toContain("'In-person handovers'");
+    expect(homeCode).toContain('M-Pesa supports applicable fees.');
+    expect(homeCode).not.toContain('Payment held safely');
+    expect(homeCode).not.toContain('escrow');
+  });
+});
+
+describe('Homepage Batch 6 — stable lost and found journeys', () => {
+  it('shows both customer journeys on all four hero slides', () => {
+    expect((hero.match(/primary: \\{ label: t\\.ownerBtn, view: 'owner' \\}/g) || [])).toHaveLength(4);
+    expect((hero.match(/secondary: \\{ label: t\\.finderBtn, view: 'finder' \\}/g) || [])).toHaveLength(4);
+  });
+
+  it('keeps agent recruitment on its dedicated public section', () => {
+    expect(hero).not.toContain("view: 'becomeAgent'");
+    expect(homeCode).toContain("setView('becomeAgent')");
+    expect(homeCode).not.toContain("setView('agent')");
+    expect(homeCode).not.toContain("setView('admin')");
+  });
+
+  it('keeps the primary actions in a responsive stacked-to-row layout', () => {
+    expect(hero).toContain('flex flex-col sm:flex-row gap-3');
+    expect(hero).toContain('size="lg"');
+  });
+});
+
+describe('Homepage Batch 6 — hero loading and motion controls', () => {
+  it('does not assign image URLs to inactive hero slides', () => {
+    expect(hero).toContain('srcSet={active ?');
+    expect(hero).toContain('src={active ?');
+    expect(hero).toContain("loading={active ? 'eager' : 'lazy'}");
+    expect(hero).toContain("fetchPriority={active ? 'high' : 'low'}");
+    expect(hero).toContain('decoding="async"');
+  });
+
+  it('provides an accessible pause and resume control', () => {
+    expect(hero).toContain("rotationStopped ? 'Resume slide rotation' : 'Pause slide rotation'");
+    expect(hero).toContain('aria-pressed={rotationStopped}');
+    expect(hero).toContain('disabled={reducedMotion}');
+    expect(hero).toContain('aria-label={reducedMotion');
+  });
+
+  it('reacts when the operating-system reduced-motion preference changes', () => {
+    expect(homeCode).toContain("preference.addEventListener('change', syncPreference)");
+    expect(homeCode).toContain("preference.removeEventListener('change', syncPreference)");
+    expect(homeCode).toContain('if (reducedMotion || rotationPaused || rotationStopped) return;');
+  });
+});
+
+describe('Homepage Batch 6 — truthful SEO and structured data', () => {
+  const expectedDescription =
+    'Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.';
+
+  it('uses the same honest homepage description in server and initial document metadata', () => {
+    expect(PAGE_METADATA['/'].description).toBe(expectedDescription);
+    expect(indexHtml).toContain(`<meta name="description" content="${expectedDescription}" />`);
+    expect(indexHtml).toContain('Recovery is not guaranteed.');
+    expect(indexHtml.toLowerCase()).not.toContain('escrow');
+  });
+
+  it('does not advertise the service as free through structured data', () => {
+    const jsonLd = indexHtml.match(/<script type="application\\/ld\\+json">([\\s\\S]*?)<\\/script>/);
+    expect(jsonLd).not.toBeNull();
+    const structuredData = JSON.parse(jsonLd![1]);
+    expect(structuredData['@type']).toBe('WebApplication');
+    expect(structuredData.description).toBe(expectedDescription);
+    expect(structuredData).not.toHaveProperty('offers');
+  });
+
+  it('aligns social titles and descriptions with the homepage positioning', () => {
+    expect(indexHtml).toContain('<meta property="og:title" content="Return4me | Kenya Lost &amp; Found Coordination Platform" />');
+    expect(indexHtml).toContain('property="og:description"');
+    expect(indexHtml).toContain('name="twitter:description"');
+    expect(indexHtml).not.toContain('escrow payments');
+  });
+});
