@@ -298,3 +298,25 @@ full-suite substitute:
 
 The 22 failures in the third row are the baseline-attributed cluster above; they are
 **not** a regression and they remain open.
+
+
+## Follow-up repair batch — 2026-11-26
+
+Changes pushed after the first baseline and before the next full CI result:
+
+- English-only UI cleanup:
+  - `HomeView.tsx`: removed the fixed `lang='en'` switch and Swahili carousel/CTA/status branches; preserved the English labels and accessible slide names.
+  - `PublicItemView.tsx`: removed its translation helper and stopped rendering `name_sw`; the stored `name_sw` field/data is untouched.
+  - `LocationFirstField.tsx`: changed `actionLabel` and `explanation` from bilingual tuples to English strings; updated Finder, lost-report and agent-registration callers and the component contract test.
+  - `AdminView.tsx`: removed Swahili category-form action labels.
+  - `AgentView.tsx`: removed remaining Swahili location/email prompts and agent-form validation messages.
+- English-only regression assertions updated for customer auth/activation, public Help, public item detail, homepage navigation/carousel, owner claim journey, Agent Hub and registration/sign-in surfaces.
+- `phase16ProductRemediation`, workspace and pickup-details tests now assert current English-only component contracts.
+- The privacy and claim-flow assertions remain in place; no payment, provider, payout, or claim lifecycle behaviour was changed in this batch.
+
+Verification history:
+- Run `45807112047` (branch head before the latest regex fixes) failed at typecheck because three newly edited tests contained incorrectly escaped regex literals, and the public-item privacy fixture was scoped inside a different test suite.
+- Those syntax/fixture issues were corrected in subsequent commits. They have **not yet been verified by a new completed CI run**.
+- Latest known branch head at the time of this note: `0f1103f060ece4f8a630768f182cbfae3a7ef95f`.
+
+**Acceptance state:** source and test repair is still in progress. Full-suite, build and secret-scan results remain pending. Draft PR #12 remains unmerged. No independent acceptance or production release is recorded.
