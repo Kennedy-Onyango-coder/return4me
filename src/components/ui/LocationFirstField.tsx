@@ -23,10 +23,10 @@ import Button from './Button';
 // untouched. It is fully localisable: every string is a bilingual pair.
 
 export interface LocationFirstFieldProps {
-  /** Bilingual label for the location action, e.g. ['Use my location', 'Tumia eneo languo']. */
-  actionLabel: [string, string];
+  /** English label for the location action. */
+  actionLabel: string;
   /** Why permission is requested, shown as the explanation above the action. */
-  explanation: [string, string];
+  explanation: string;
   /** Live status line (loading text, success, denial, unavailable…). Optional. */
   statusMessage?: string;
   /** True while coordinates are being obtained — drives the button spinner. */
@@ -60,12 +60,10 @@ export default function LocationFirstField({
           <MapPin size={ICON_SIZE.emphasis} aria-hidden="true" className="text-[var(--appearance-accent)] shrink-0 mt-0.5" />
           <div className="space-y-1">
             <h4 className="text-caption font-bold text-[var(--appearance-text-primary)] leading-none">
-              {actionLabel[0]}
-              <span className="sr-only"> / {actionLabel[1]}</span>
+              {actionLabel}
             </h4>
             <p className="text-caption text-[var(--appearance-text-muted)] leading-normal">
-              {explanation[0]}
-              <span className="sr-only"> {explanation[1]}</span>
+              {explanation}
             </p>
           </div>
         </div>
@@ -77,11 +75,11 @@ export default function LocationFirstField({
           className="w-full"
           onClick={onDetect}
           loading={loading}
-          loadingLabel={actionLabel[1]}
+          loadingLabel={actionLabel}
           data-testid="location-action"
         >
           {loading ? null : <MapPin size={ICON_SIZE.ui} aria-hidden="true" />}
-          <span>{loading ? actionLabel[1] : actionLabel[0]}</span>
+          <span>{actionLabel}</span>
         </Button>
 
         {/* 3. Concise, honest status. `detected` flips the tone to success. */}
