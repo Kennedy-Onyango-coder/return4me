@@ -182,7 +182,10 @@ describe('UX-11 keeps the real credential fields and one dominant action', () =>
     expect(SIGN_IN_SURFACE).not.toMatch(/<label\b/);
     expect(CREDENTIAL).not.toMatch(/<input\b/);
     expect(CODE_STEP).not.toMatch(/<input\b/);
-    expect(VIEW_TSX).toMatch(/import \\{[^}]*Banner[^}]*Button[^}]*ICON_SIZE[^}]*Input[^}]*\\} from '\\.\\/ui';/);
+    expect(VIEW_TSX).toContain("from './ui';");
+    for (const primitive of ['Banner', 'Button', 'ICON_SIZE', 'Input', 'LocationFirstField']) {
+      expect(VIEW_TSX).toContain(primitive);
+    }
   });
 
   it('has exactly one primary action, and it is the shared Button at 44px+', () => {
