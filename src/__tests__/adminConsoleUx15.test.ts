@@ -311,7 +311,7 @@ describe('UX-15B: the console section navigation', () => {
 
   it('renders one registry-driven navigation control template, not duplicate destination definitions', () => {
     expect(NAV).toContain('group.items.map((item) => {');
-    expect(count(NAV, /<button\\b/g)).toBe(1);
+    expect(count(NAV, /<button\b/g)).toBe(1);
     expect(NAV).not.toContain('<Button');
   });
 
