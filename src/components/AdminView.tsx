@@ -6891,7 +6891,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         loading={catSaving}
                         className="sm:flex-1"
                       >
-                        <span>Save Category / Hifadhi</span>
+                        <span>{'Save Category'}</span>
                         <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
                       </Button>
                       <Button
