@@ -85,13 +85,13 @@ describe('Batch 2: found-item filter labels stay VISIBLE', () => {
     // A label immediately followed by the control id — with no `hideLabel`
     // between them — is exactly what makes the label visible.
     expect(code).toMatch(/label="Search Items"\s*\n\s*id="item-search"/);
-    expect(code).toMatch(/label="Hali \/ Status"\s*\n\s*id="item-status-filter"/);
+    expect(code).toMatch(/label="Status"\s*\n\s*id="item-status-filter"/);
     expect(code).toMatch(/label="Review Flag"\s*\n\s*id="item-flag-filter"/);
   });
 
   it('does not hide them again behind hideLabel', () => {
     expect(code).not.toMatch(/label="Search Items"\s*\n\s*hideLabel/);
-    expect(code).not.toMatch(/label="Hali \/ Status"\s*\n\s*hideLabel/);
+    expect(code).not.toMatch(/label="Status"\s*\n\s*hideLabel/);
     expect(code).not.toMatch(/label="Review Flag"\s*\n\s*hideLabel/);
   });
 

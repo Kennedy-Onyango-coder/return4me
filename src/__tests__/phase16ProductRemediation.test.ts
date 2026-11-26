@@ -242,7 +242,7 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
 
   it('keeps every existing control binding and id', () => {
     for (const id of [
-      'cat-form-id', 'cat-form-name-en', 'cat-form-name-sw',
+      'cat-form-id', 'cat-form-name-en',
       'catFormPublicClueStyle', 'catFormIsSensitive', 'catFormElevatedReview',
       'catFormIsAdminModified', 'cat-form-total-fee', 'cat-form-finder-share',
       'cat-form-agent-share', 'cat-form-platform-share', 'cat-form-base-fee',
@@ -252,6 +252,8 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
     ]) {
       expect(adminCode, `control ${id} is gone`).toContain(id);
     }
+    expect(adminCode).not.toContain('cat-form-name-sw');
+    expect(adminCode).toContain('name_sw: catFormNameSw');
     expect(adminCode).toContain('public_clue_style: catFormPublicClueStyle');
   });
 

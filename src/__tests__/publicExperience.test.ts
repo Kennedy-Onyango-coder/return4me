@@ -425,8 +425,8 @@ describe('finder report flow (Phase 8.5)', () => {
     // The second half of the LocationFirstField copy is a tuple member that is
     // still rendered (sr-only, and as the loading label), so it is pinned by the
     // words it actually ships rather than by a wording that never did.
-    expect(gpsCopy).toContain('huenda si mahali ulipoona kitu');
-    expect(gpsCopy).toContain('yanayoeleza mahali ulipoona');
+    expect(gpsCopy).toContain('it may not be where you found the item');
+    expect(gpsCopy).toContain('what describe where you found it');
   });
 });
 

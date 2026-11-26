@@ -292,22 +292,21 @@ describe('C1-C — the category read path never hands back a null name_sw', () =
   });
 });
 
-describe('C1-D — the admin category-edit form prefills a STRING for the Swahili field', () => {
+describe('C1-D — legacy name_sw data is retained without a Swahili UI field', () => {
   const ADMIN_VIEW = read('src/components/AdminView.tsx');
-
-  it('prefills the Swahili name with an empty-string fallback', () => {
+  it('prefills the legacy value as a string when an existing category is edited', () => {
     expect(ADMIN_VIEW).toMatch(/setCatFormNameSw\(\s*cat\.name_sw\s*\?\?\s*''\s*\)/);
   });
-
-  it('no longer seeds the controlled field straight from a possibly-undefined value', () => {
-    expect(ADMIN_VIEW).not.toMatch(/setCatFormNameSw\(\s*cat\.name_sw\s*\)/);
+  it('does not render a Swahili-name input in the English-only admin form', () => {
+    expect(ADMIN_VIEW).not.toContain('id="cat-form-name-sw"');
+    expect(ADMIN_VIEW).not.toContain('value={catFormNameSw}');
   });
-
-  it('the field really is controlled by that state, and that state is what gets saved', () => {
-    // `value={catFormNameSw}` is why the fallback matters (a null would be an
-    // uncontrolled input), and `name_sw: catFormNameSw` is why it must not be
-    // dropped: the retained bilingual data has to survive an admin edit.
-    expect(ADMIN_VIEW).toContain('value={catFormNameSw}');
+  it('preserves the existing database value in the category update payload', () => {
     expect(collapse(ADMIN_VIEW)).toContain('name_sw: catFormNameSw');
+  });
+  it('allows English-only category creation while retaining an empty legacy value', () => {
+    expect(ADMIN_VIEW).toContain("setCatFormNameSw('')");
+    expect(ADMIN_VIEW).toContain("if (!catFormNameEn.trim())");
+    expect(ADMIN_VIEW).not.toMatch(/if\s*\(!catFormNameEn\.trim\(\)\s*\|\|\s*!catFormNameSw\.trim\(\)\)/);
   });
 });

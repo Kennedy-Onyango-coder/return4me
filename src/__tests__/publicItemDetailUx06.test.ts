@@ -459,14 +459,14 @@ describe('UX-06 accessibility', () => {
 
   it('keeps the primary action reachable, labelled and on the 44px floor', () => {
     expect(ITEM).toContain("loadingLabel={'Checking your session…'}");
-    expect(ITEM).toContain('{t("It\'s Mine", \'Ni Yangu\')}');
+    expect(ITEM).toContain(String.raw`{"It's Mine"}`);
     // The subordinate back link clears the touch-target floor too.
     expect(ITEM).toContain('min-h-11');
   });
 
   it('sizes every icon from the shared ladder and hides it from assistive tech', () => {
     for (const icon of ['ArrowLeft', 'AlertCircle', 'Loader2', 'Lock', 'Package']) {
-      expect(ITEM, `${icon} must be decorative`).toMatch(new RegExp(`<${icon}[\s\\S]{0,220}?aria-hidden="true"`));
+      expect(ITEM, `${icon} must be decorative`).toMatch(new RegExp(`<${icon}[\\s\\S]{0,220}?aria-hidden="true"`));
     }
     expect(ITEM).toContain('ICON_SIZE.feature');
     expect(ITEM).toContain('ICON_SIZE.ui');

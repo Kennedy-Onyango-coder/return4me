@@ -348,3 +348,25 @@ Repairs pushed after that checkpoint (pending a fresh full CI run):
 - Fixed the public item privacy test fixture scope and the newly added regex matchers.
 
 **Next verification:** run the complete workflow again against the latest branch head. The current 14-file checkpoint is not an acceptance result for the follow-up changes. Build, secret scanning, independent acceptance and production readiness remain pending.
+
+
+## Full-suite checkpoint — GitHub run 45812605757
+
+Tested branch head: `b3bd69033c0421f5641e5a2157b9e25246877d98`.
+
+- Dependency installation: passed.
+- `npm run lint` / TypeScript: passed.
+- `npm test`: **349/359 files passed; 10 files failed**.
+- **6,777 passed, 14 failed, 10 skipped** (6,801 total).
+- The failures were concentrated in stale English-only/source-contract assertions and mismatched UX guide assertions; the stranded-agent assignment-history test was no longer failing in this run.
+- Build and secret scanning were skipped because the test step failed.
+
+## Follow-up repair — current work
+
+- Keep the admin category editor English-only while preserving the legacy `name_sw` database value internally on edit; allow new categories to use an empty legacy value instead of requiring a Swahili UI field.
+- Update stale source-level test contracts to the current English-only labels and current component signatures.
+- Correct the AgentView and public-item accessibility regex matchers so they test the actual JSX markup.
+- Align the owner claim guide count with its five actual lifecycle stages and verify the semantic colour token against the CSS theme variable.
+- No payment, provider, payout, claim lifecycle, assignment eligibility or security policy is being weakened or changed by these test-contract updates.
+
+**Verification state:** these edits are pending a new full GitHub Actions run. Build, secret scanning, independent acceptance and production readiness remain pending. Draft PR #12 remains open and unmerged.

@@ -343,7 +343,7 @@ describe('UX-09 makes every stage answer what-now and who-next', () => {
       'Pay the collection fee', 'Collect your item',
     ];
     for (const title of titles) expect(GUIDE).toContain(`title: { en: '${title}' }`);
-    expect(count(GUIDE, /title: \{ en: '/g)).toBe(6);
+    expect(count(GUIDE, /title: \{ en: '/g)).toBe(5);
     expect(count(GUIDE, /what: \{/g)).toBe(5);
     expect(count(GUIDE, /actor: \{ en: '/g)).toBe(5);
     expect(GUIDE).not.toMatch(/\bsw\s*:/);
@@ -553,7 +553,7 @@ describe('UX-09 puts the new surface on the tokens, not on literals', () => {
     expect(RAIL_AND_GUIDE).toContain('text-caption');
     expect(RAIL_AND_GUIDE).toContain('text-small');
     expect(RAIL_AND_GUIDE).toContain('text-ink-muted');
-    expect(hasToken(RAIL_AND_GUIDE, 'text-ink-muted')).toBe(true);
+    expect(INDEX_CSS).toContain('--color-ink-muted:');
     // The two rungs it uses are the ones the shared Stepper already uses, so the
     // card and the rail beside it cannot drift apart.
     expect(INDEX_CSS).toMatch(/--text-caption:\s*0\.75rem/);

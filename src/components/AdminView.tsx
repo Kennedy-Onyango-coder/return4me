@@ -705,10 +705,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     } else if (mode === 'edit' && cat) {
       setCatFormId(cat.id);
       setCatFormNameEn(cat.name_en);
-      // C1-D — the prefill must stay a string: `name_sw` is retained bilingual
-      // data (see the C1 audit) and the field is required in order to save, so an
-      // absent value would otherwise leave this input uncontrolled and make the
-      // category uneditable until an admin invented a Swahili name.
+      // English-only admin form: retain the legacy name_sw value internally so
+      // an ordinary edit preserves the database field. It is not rendered or
+      // editable in this UI; no schema migration or data deletion is performed.
       setCatFormNameSw(cat.name_sw ?? '');
       setCatFormTotalFee(typeof cat.total_fee === 'string' ? parseFloat(cat.total_fee) : cat.total_fee);
       setCatFormFinderShare(typeof cat.finder_share === 'string' ? parseFloat(cat.finder_share) : cat.finder_share);
@@ -1159,8 +1158,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       }
     }
 
-    if (!catFormNameEn.trim() || !catFormNameSw.trim()) {
-      setDataError('Both English and Swahili names are required.');
+    if (!catFormNameEn.trim()) {
+      setDataError('An English category name is required.');
       return;
     }
 
@@ -1206,8 +1205,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       if (flatPricesEdited) {
         setDataError(
           'Save blocked: you changed the flat pricing values (Total / Finder / Agent / Platform) while this category is in MODE 2 — RECOVERY FEE ENGINE, where those flat values are NOT used to price a new item. ' +
-          'Tick "Use flat fee override" above to make them authoritative (MODE 1), or undo the flat-value changes and configure the fee with Base / Complexity / Delay instead. ' +
-          '/ Uhifadhi umesimamishwa: umebadilisha ada ya kawaida wakati kategoria hii iko kwenye mtindo wa Recovery Fee Engine, ambapo thamani hizo HAZITUMIKI kupanga bei ya bidhaa mpya.'
+          'Tick "Use flat fee override" above to make them authoritative (MODE 1), or undo the flat-value changes and configure the fee with Base / Complexity / Delay instead.'
         );
         return;
       }

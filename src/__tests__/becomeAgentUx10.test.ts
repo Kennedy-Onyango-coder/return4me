@@ -162,7 +162,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
   it('repeats the SAME action in the closing band, worded from a single source', () => {
     // The label exists once in the file and is rendered twice, so the hero and
     // the closing band cannot drift apart.
-    expect(count(VIEW, /const applyLabel = t\(/g)).toBe(1);
+    expect(VIEW).toContain("const applyLabel = 'Continue to agent registration';");
     expect(count(VIEW, /Continue to agent registration/g)).toBe(1);
     expect(count(VIEW, /Continue to agent registration/g)).toBe(1);
     expect(count(VIEW, /\{applyLabel\}/g)).toBe(2);
@@ -194,7 +194,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(WHY).toContain('A found item has nowhere to go without someone holding it');
     expect(VIEW).toContain('const whyPoints: Array<{ title: string; body: string }> = [');
     const points = sliceBetween(VIEW_TSX, 'const whyPoints', 'const responsibilities');
-    const titles = [...points.matchAll(/title: t\('([^']+)'/g)].map((m) => m[1]);
+    const titles = [...points.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
     expect(titles).toEqual([
       'You are the trusted third party',
       'Nothing moves on an unconfirmed identity',
@@ -206,7 +206,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(VIEW).toContain('const responsibilities: Array<{ icon: LucideIcon; title: string; body: string }> = [');
     expect(RESPONSIBILITIES).toContain('Three responsibilities');
     const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const requirements');
-    const titles = [...cards.matchAll(/title: t\('([^']+)'/g)].map((m) => m[1]);
+    const titles = [...cards.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
     expect(titles).toEqual([
       'Receive and store items',
       'Verify owners in person',
