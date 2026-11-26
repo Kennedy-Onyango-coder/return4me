@@ -7,7 +7,7 @@
 
 ## N-01 + N-02 — Public navigation and customer account
 
-**Implementation status:** source changes prepared on `feat/navigation-public-account`; first CI attempt found dependent source-contract, route metadata and sitemap tests that still encoded the previous navigation contract. Fixes are being applied before rerunning CI.
+**Implementation status:** merged into `main` by PR #15 at `6ffe38cd35990668e72a06b76ba234a3c7d942a0` after the complete CI quality gate passed.
 
 - [x] Add dedicated, addressable `/privacy` and `/terms` public paths through the existing route registry.
 - [x] Expose the public mobile drawer and bottom tab bar as named navigation landmarks.
@@ -51,4 +51,4 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Vitest: 354/361 test files passed; 6,820 passed, 10 skipped, 10 failed.
 - Failure causes: old customer-dashboard tests prohibited all URL state; old public-drawer tests expected `role=group`; public route tests expected Privacy/Terms to remain at `/`; SEO metadata and sitemap fixtures did not yet include the newly addressable pages.
 - Build and secret guard were skipped because the test step failed.
-- These failures are being fixed as compatibility updates; no merge is permitted until the complete workflow passes.
+- The corrected PR passed the full workflow and was merged only after all checks were green.
