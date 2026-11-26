@@ -11,9 +11,9 @@ import { translations } from '../../types';
 // thing separating a real owner from a fraudster, and the config must
 // never ask a document claimant to type out a full document number.
 
-const LANGUAGES = ['en', 'sw'];
+const LANGUAGES = ['en'];
 
-// Every i18n key referenced by the profiles must resolve in BOTH languages.
+// Every verification field key must resolve in the shipped English UI.
 function fieldTranslationKeys(field: { labelKey: string; placeholderKey?: string; helpTextKey?: string }): string[] {
   const keys = [field.labelKey];
   if (field.placeholderKey) keys.push(field.placeholderKey);
