@@ -243,6 +243,19 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
           </section>
 
+          <nav aria-label="Agent workspace sections" className="flex flex-wrap gap-2 border-b border-[var(--appearance-border)] pb-4">
+            {[
+              ['agent-work-queue', 'Work Queue'],
+              ['agent-handovers', 'Handovers'],
+              ['agent-earnings', 'Earnings'],
+              ['agent-payout-settings', 'Payout Settings'],
+            ].map(([target, label]) => (
+              <a key={target} href={`#${target}`} className="inline-flex min-h-[44px] items-center rounded-small border border-[var(--appearance-border)] px-3 text-body font-semibold text-[var(--appearance-text-secondary)] transition-colors hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--appearance-focus)]">
+                {label}
+              </a>
+            ))}
+          </nav>
+
           {/* UX-13 - OPERATIONAL SUMMARY.
               Answers "what needs me?" before anything else. Every tile is a REAL
               count of a real state in the two queues rendered below - nothing is
@@ -401,7 +414,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               rather than on every render; it never hides the queue contents, so
               the agent keeps reading the last server truth while fresh data
               loads. */}
-          <div className="space-y-6">
+          <div id="agent-work-queue" className="space-y-6 scroll-mt-24">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-subsection font-extrabold text-[var(--appearance-text-primary)]">{t.agentQueue}</h2>
               <div className="flex items-center gap-3">
@@ -543,7 +556,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               </div>
 
               {/* Handover / Pickups Queue */}
-              <div className="space-y-3">
+              <div id="agent-handovers" className="space-y-3 scroll-mt-24">
                 <h3 className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">{t.holdingPickups} ({props.holdingPickups.length})</h3>
                 {props.holdingPickups.length === 0 ? (
                   <EmptyState
@@ -733,7 +746,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               the server's agentEarnings projection, the payout block below is
               still read-only, and the wrapped markup is unchanged (its
               indentation is left as it was so the diff stays reviewable). */}
-          <section aria-labelledby="agent-payout-earnings-heading" className="space-y-4">
+          <section id="agent-earnings" aria-labelledby="agent-payout-earnings-heading" className="space-y-4 scroll-mt-24">
             <div className="space-y-1">
               <h2 id="agent-payout-earnings-heading" className="text-subsection font-extrabold text-[var(--appearance-text-primary)]">
                 {t.agentEarningsSectionTitle}

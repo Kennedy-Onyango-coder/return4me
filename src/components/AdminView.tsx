@@ -146,7 +146,7 @@ import {
 // to keep in a second table of its own.
 import AdminTopBar from './admin/shell/AdminTopBar';
 import AdminNavGroupLabel from './admin/shell/AdminNavGroupLabel';
-import { describeAdminSectionCopy } from './admin/shell/adminNavRegistry';
+import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS, describeAdminSectionCopy } from './admin/shell/adminNavRegistry';
 // STAGE 3B — the shared admin shell surfaces. `AdminSidebar` is the desktop
 // (lg+) column and its collapse rail; `MobileDrawer` is the sub-lg navigation
 // drawer. Both are presentation only: neither holds data, makes a request, nor
@@ -491,7 +491,33 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // own section state: `payouts` (Payout Integrity, WS1/WS2/WS5) and `audit`
   // (Audit Log, WS4). Both ids exist in the shared nav registry, so the sidebar,
   // the top bar and this state cannot disagree about what a section is called.
-  const [activeTab, setActiveTab] = useState<'stats' | 'agents' | 'disputes' | 'ledger' | 'review' | 'categories' | 'strikes' | 'found_items' | 'stranded_items' | 'claims' | 'lost_reports' | 'payouts' | 'audit' | 'notifications'>('stats');
+  const readAdminSection = (): AdminSectionId => {
+    if (typeof window === 'undefined') return 'stats';
+    const requested = new URLSearchParams(window.location.search).get('section');
+    return requested && ADMIN_SECTION_IDS.includes(requested as AdminSectionId)
+      ? requested as AdminSectionId
+      : 'stats';
+  };
+  const [activeTab, setActiveTabState] = useState<AdminSectionId>(readAdminSection);
+  // The URL remembers only a closed, public section id. This is navigation
+  // state, never an authorization input: the console's existing token, role,
+  // passcode and 2FA gates remain the only access controls.
+  const setActiveTab = (section: AdminSectionId) => {
+    setActiveTabState(section);
+    if (typeof window === 'undefined' || window.location.pathname !== '/console') return;
+    const params = new URLSearchParams();
+    if (section !== 'stats') params.set('section', section);
+    const query = params.toString();
+    const target = `/console${query ? `?${query}` : ''}`;
+    if (target !== `${window.location.pathname}${window.location.search}`) {
+      window.history.pushState(window.history.state, '', target);
+    }
+  };
+  useEffect(() => {
+    const onPopState = () => setActiveTabState(readAdminSection());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   // STAGE 3B — shell state. Two INDEPENDENT booleans on purpose: collapsing the
   // desktop rail must never open or close the mobile drawer, and closing the
   // drawer must never expand or collapse the rail. Neither is persisted and
@@ -3689,180 +3715,33 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           >
           <nav
             className="r4m-admin-nav flex border-b border-[var(--appearance-border)] overflow-x-auto scrollbar-none"
-            aria-label={lang === 'en' ? 'Admin sections' : 'Sehemu za msimamizi'}
+            aria-label="Admin sections"
           >
-            {/* BATCH B0 — grouped sidebar, extended by PROGRAMME 1 and STAGE 3C.
-                The fourteen buttons below are the ten pre-existing sections, the
-                two PROGRAMME 1 sections — Payout Integrity (Money, WS1/WS2/WS5)
-                and Audit Log (Configuration, WS4) — and STAGE 3C's Notification
-                Outbox (Operations), in grouped order (Overview / Money /
-                Operations / Configuration, mirroring ADMIN_NAV_GROUPS in
-                admin/shell). Every addition is backed by endpoints that really
-                exist; Payout Integrity and Audit Log add no mutation at all, and
-                Notification Outbox's only mutation is the pre-existing
-                single-row, server-authorized retry behind a confirmation step. */}
-            <AdminNavGroupLabel>Overview</AdminNavGroupLabel>
-            <button
-              onClick={() => setActiveTab('stats')}
-              aria-current={activeTab === 'stats' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'stats' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <BarChart2 size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{t.statsTab}</span>
-            </button>
-            <AdminNavGroupLabel>Money</AdminNavGroupLabel>
-            {/* Phase 6F — Claims Administration. Read-only; the surface itself
-                enforces nothing (the server does) and exposes no mutation. */}
-            <button
-              onClick={() => setActiveTab('claims')}
-              aria-current={activeTab === 'claims' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'claims' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <ClipboardList size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Claims'}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('ledger')}
-              aria-current={activeTab === 'ledger' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'ledger' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <Coins size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{t.ledgerTab}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('disputes')}
-              aria-current={activeTab === 'disputes' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'disputes' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <HelpCircle size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{t.disputesTab}</span>
-            </button>
-            {/* PROGRAMME 1 — Payout Integrity. Read-only: the launch-policy
-                verdict per hub and the unresolved-payout rows. It adds no
-                mutation; correcting a hub happens in the Agents Hub. */}
-            <button
-              onClick={() => setActiveTab('payouts')}
-              aria-current={activeTab === 'payouts' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'payouts' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <Banknote size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>Payout Integrity</span>
-            </button>
-            <AdminNavGroupLabel>Operations</AdminNavGroupLabel>
-            <button
-              onClick={() => setActiveTab('agents')}
-              aria-current={activeTab === 'agents' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'agents' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <Users size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Agents Hub'}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('found_items')}
-              aria-current={activeTab === 'found_items' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'found_items' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <Package size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Found Items'}</span>
-            </button>
-            {/* STAGE 3B-6B — items still assigned to a hub that cannot act.
-                The section reads a server-made classification and offers the ONE
-                existing audited release primitive per item; it cannot reassign,
-                transfer custody or act on a batch. */}
-            <button
-              onClick={() => setActiveTab('stranded_items')}
-              aria-current={activeTab === 'stranded_items' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'stranded_items' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <PackageSearch size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Stranded Items'}</span>
-            </button>
-            {/* Phase 6F — Lost Reports Administration. Read-only. */}
-            <button
-              onClick={() => setActiveTab('lost_reports')}
-              aria-current={activeTab === 'lost_reports' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'lost_reports' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <FileSearch size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Lost Reports'}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('review')}
-              aria-current={activeTab === 'review' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'review' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <FileCheck size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>Manual Review</span>
-            </button>
-            {/* STAGE 3C — Notification Outbox. The registry's own label and icon
-                (`BellRing`), in the Operations group it was registered in, and
-                nothing else: the selection goes through the SAME `setActiveTab`
-                the other thirteen buttons call, so desktop and the mobile drawer
-                cannot disagree about what this destination is. */}
-            <button
-              onClick={() => setActiveTab('notifications')}
-              aria-current={activeTab === 'notifications' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'notifications' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <BellRing size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>Notification Outbox</span>
-            </button>
-            <AdminNavGroupLabel>Configuration</AdminNavGroupLabel>
-            <button
-              onClick={() => setActiveTab('categories')}
-              aria-current={activeTab === 'categories' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'categories' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <Coins size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{t.categoriesTab}</span>
-            </button>
-            <button
-              onClick={() => setActiveTab('strikes')}
-              aria-current={activeTab === 'strikes' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'strikes' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <ShieldAlert size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>Payment Strikes</span>
-            </button>
-            {/* PROGRAMME 1 — Audit Log. A bounded, newest-first READ of the
-                administrative trail (WS4). There is no control anywhere on it
-                that can write, edit or delete an entry. */}
-            <button
-              onClick={() => setActiveTab('audit')}
-              aria-current={activeTab === 'audit' ? 'page' : undefined}
-              className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
-                activeTab === 'audit' ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold' : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
-              }`}
-            >
-              <ScrollText size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>Audit Log</span>
-            </button>
+            {ADMIN_NAV_GROUPS.map((group) => (
+              <React.Fragment key={group.id}>
+                <AdminNavGroupLabel>{group.label}</AdminNavGroupLabel>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = activeTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActiveTab(item.id)}
+                      aria-current={active ? 'page' : undefined}
+                      className={`py-3 px-6 text-caption font-bold transition border-b-2 -mb-px flex items-center space-x-1.5 shrink-0 ${
+                        active
+                          ? 'border-[var(--appearance-primary)] text-[var(--appearance-text-primary)] font-extrabold'
+                          : 'border-transparent text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'
+                      }`}
+                    >
+                      <Icon size={ICON_SIZE.metadata} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </React.Fragment>
+            ))}
           </nav>
           </AdminSidebar>
           <div className="space-y-6 min-w-0">

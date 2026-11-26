@@ -179,7 +179,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       },
       {
         id: 'review',
-        label: 'Review',
+        label: 'Manual Review',
         icon: FileCheck,
         title: 'Manual Review',
         description: 'Review operational items requiring administrative attention.',
