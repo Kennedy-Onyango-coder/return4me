@@ -363,9 +363,9 @@ describe('10-D: AgentView reads the App-level category source and refreshes it o
     expect(AGENT_VIEW_RAW).toContain('refreshCategories?: () => void;');
     // Optional, so any caller that only has data to pass keeps compiling.
     expect(AGENT_VIEW).toMatch(
-      /export default function AgentView\(\{[\\s\\S]*?token,[\\s\\S]*?categories,[\\s\\S]*?refreshCategories\??/,
+      /export default function AgentView\(\{[\s\S]*?token,[\\s\\S]*?categories,[\\s\\S]*?refreshCategories\??/,
     );
-    expect(AGENT_VIEW).not.toMatch(/\\blang\\s*:/);
+    expect(AGENT_VIEW).not.toMatch(/\blang\s*:/);
   });
 
   it('the refresh runs through the EXISTING App callback, at the moment of use', () => {
