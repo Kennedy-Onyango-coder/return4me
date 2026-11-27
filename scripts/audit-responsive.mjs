@@ -237,8 +237,41 @@ const server = http.createServer((req, res) => {
     // `agent`, `earnings`, `pendingDropoffs`, `holdingItems`. Deterministic mock
     // matching AgentQueueResponse (src/types/agent.ts); no live data, no auth.
     if (p === '/api/agents/queue') return json(res, agentQueuePayload());
+    // Synthetic, masked-only payout settings for the signed-in Agent screen.
+    // No destination is exposed and no payout/provider operation is possible.
+    if (p === '/api/agents/payout-settings') return json(res, {
+      payout: {
+        method: 'Personal M-Pesa',
+        masked_destination: '(none)',
+        eligible: false,
+        risk_class: 'unknown',
+        format_check_only: true,
+        phone_ownership_verified: false,
+        phone_ownership_verified_at: null,
+        admin_call_attested: false,
+        admin_call_attested_at: null,
+      },
+      verification: {
+        verification_available: false,
+        channel: 'none',
+        configured_channel: 'none',
+        reason: 'no_delivery_channel_configured',
+        message: 'Phone verification is unavailable in this synthetic audit. No verification code has been sent.',
+      },
+      pending_request: null,
+      latest_request: null,
+    });
 
     if (p === '/api/admin/dashboard') return json(res, dashboardPayload());
+    // Contract-valid, read-only synthetic queue fixtures. The audit never submits
+    // attestations, approvals, item releases, payouts or provider operations.
+    if (p === '/api/admin/agent-payout-destination-changes') return json(res, { requests: [], has_more: false });
+    if (p === '/api/admin/stranded-items') return json(res, {
+      headline: 'No items are currently stranded at inactive hubs.',
+      generated_at: '2026-01-01T00:00:00.000Z',
+      totals: { stranded: 0, releasable: 0, custody_review_required: 0, hubs: 0 },
+      rows: [],
+    });
     if (p === '/api/admin/categories') return json(res, categories);
     if (p === '/api/admin/notifications') return json(res, { notifications: [{ id: 'N-1', eventType: 'CLAIM_PAID', channel: 'email', provider: 'resend', status: 'delivered', recipientReference: 'a***@example.test', lastError: null, attemptCount: 1, retryAttemptCount: 0 }] });
     if (p === '/api/admin/settings/pause-status') return json(res, { success: true, statuses: { claimsPaused: false, socialPublishingPaused: false } });
@@ -552,7 +585,9 @@ try {
   // ---------------------------------------------------------------------------
   // Every user-facing surface the repository actually ships, in the session
   // states that matter, plus each Admin console section by its nav index.
-  const ADMIN_TABS = ['stats', 'agents', 'found_items', 'disputes', 'claims', 'lost_reports', 'ledger', 'review', 'categories', 'strikes'];
+  // Keep this order identical to ADMIN_SECTION_IDS in adminNavRegistry.ts.
+  // Stale indices silently measured the wrong panel while labelling it as Claims, Ledger, etc.
+  const ADMIN_TABS = ['stats', 'claims', 'ledger', 'disputes', 'payouts', 'agents', 'found_items', 'stranded_items', 'lost_reports', 'review', 'notifications', 'categories', 'strikes', 'audit'];
   // A syntactically valid (unverified, display-only) admin session, so the
   // console's identity chip renders exactly as it does for a real session.
   const ADMIN_JWT = (() => {
