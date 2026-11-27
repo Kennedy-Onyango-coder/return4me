@@ -1,13 +1,13 @@
 # Return4me navigation roadmap
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
-**Base:** `main` at `862d6c45c12deb150e8b12c541a7f2e73559abfc`  
+**Base:** `main` at `6ffe38cd35990668e72a06b76ba234a3c7d942a0`  
 **Approved scope:** N-01 Public navigation, N-02 Customer account, N-03 Agent workspace, N-04 Admin console, N-05 cross-platform acceptance.  
 **Batching decision:** combine N-01 + N-02, then N-03 + N-04 where changes remain independently reviewable. N-05 is a cross-cutting acceptance pass.
 
 ## N-01 + N-02 — Public navigation and customer account
 
-**Implementation status:** source changes prepared on `feat/navigation-public-account`; first CI attempt found dependent source-contract, route metadata and sitemap tests that still encoded the previous navigation contract. Fixes are being applied before rerunning CI.
+**Implementation status:** merged into `main` by PR #15 at `6ffe38cd35990668e72a06b76ba234a3c7d942a0` after the complete CI quality gate passed.
 
 - [x] Add dedicated, addressable `/privacy` and `/terms` public paths through the existing route registry.
 - [x] Expose the public mobile drawer and bottom tab bar as named navigation landmarks.
@@ -16,8 +16,7 @@
 - [x] Preserve only a validated `next` return destination when changing account sections.
 - [x] Support browser Back/Forward for account-section selection.
 - [x] GitHub Actions typecheck passed on first attempt.
-- [ ] Rerun full tests after updating dependent route, metadata, sitemap and navigation contracts.
-- [ ] Build and committed-secret guard (skipped after the first test failure).
+- [x] Full GitHub Actions rerun passed after updating dependent route, metadata, sitemap and navigation contracts (PR #15 run 45849854967; all required checks green before merge).
 - [ ] Browser validation at 320, 360, 390, 430, 1024, 1280 and 1440px.
 - [ ] Verify keyboard focus, landmarks, route refresh and customer-session boundaries.
 
@@ -25,10 +24,25 @@
 
 ## N-03 + N-04 — Agent and Admin navigation
 
-**Status:** approved, pending implementation after N-01/N-02 checks.
+**Implementation status:** implemented on PR #16, full GitHub Actions quality gate passed; ready for merge into `main`.
 
-- Agent workspace: provide concise section navigation for Work Queue, Handovers, Earnings and Payout Settings, with the operational queue first. Preserve all existing action handlers, custody transitions, payout policies and server authorization.
-- Admin console: render desktop and mobile destinations from the same registry, eliminating label/icon/order drift. Preserve the current 14-section set and existing role/2FA gates. Add allowlisted, URL-backed section selection only if it can be integrated without weakening route/session boundaries.
+- [x] Agent workspace: added concise responsive section navigation for Work Queue, Handovers, Earnings and Payout Settings, with the operational queue first and anchors to the existing operational areas.
+- [x] Preserved AgentView/AgentHub action handlers, custody transitions, payout policies, data sources and server authorization.
+- [x] Admin desktop and mobile destinations now render from the shared `ADMIN_NAV_GROUPS` registry; duplicate hard-coded desktop definitions were removed.
+- [x] Aligned Manual Review label and Categories icon with the registry.
+- [x] Added allowlisted `/console?section=...` state with browser Back/Forward support; navigation state remains presentation-only and does not grant access.
+- [x] Preserved existing Admin session, passcode, 2FA and server authorization boundaries.
+- [x] GitHub Actions run 45853759444 passed: typecheck, full tests (362 test files; 6,834 passed, 10 skipped), frontend/server build and committed-secret guard.
+- [ ] Browser visual and interaction acceptance (covered by N-05).
+
+### N-03 + N-04 CI evidence — run 45853759444
+
+- Dependency installation: passed.
+- TypeScript typecheck: passed.
+- Vitest: 362/362 test files passed; 6,834 passed, 10 skipped (6,844 total).
+- Frontend and server build: passed.
+- Committed-secret guard and its self-tests: passed.
+- Browser visual/interaction acceptance is intentionally not claimed; it remains N-05.
 
 ## N-05 — Cross-platform acceptance
 
@@ -51,4 +65,4 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Vitest: 354/361 test files passed; 6,820 passed, 10 skipped, 10 failed.
 - Failure causes: old customer-dashboard tests prohibited all URL state; old public-drawer tests expected `role=group`; public route tests expected Privacy/Terms to remain at `/`; SEO metadata and sitemap fixtures did not yet include the newly addressable pages.
 - Build and secret guard were skipped because the test step failed.
-- These failures are being fixed as compatibility updates; no merge is permitted until the complete workflow passes.
+- The corrected PR passed the full workflow and was merged only after all checks were green.

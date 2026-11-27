@@ -62,7 +62,7 @@ describe('AdminView actually mounts the panel for that section', () => {
   });
 
   it('includes the section in the active-tab union', () => {
-    expect(ADMIN_VIEW).toMatch(/\| 'notifications'>|'notifications'\s*>/);
+    expect(ADMIN_VIEW).toContain('useState<AdminSectionId>(readAdminSection)');
   });
 
   it('renders the panel behind that section only', () => {
@@ -71,8 +71,10 @@ describe('AdminView actually mounts the panel for that section', () => {
   });
 
   it('renders a nav control that selects it', () => {
-    expect(ADMIN_VIEW).toContain("onClick={() => setActiveTab('notifications')}");
-    expect(ADMIN_VIEW).toContain('aria-current={activeTab === \'notifications\' ? \'page\' : undefined}');
+    expect(ADMIN_VIEW).toContain('ADMIN_NAV_GROUPS.map((group)');
+    expect(ADMIN_VIEW).toContain('group.items.map((item) => {');
+    expect(ADMIN_VIEW).toContain('onClick={() => setActiveTab(item.id)}');
+    expect(ADMIN_VIEW).toContain("aria-current={active ? 'page' : undefined}");
   });
 });
 
@@ -133,13 +135,11 @@ describe('STAGE 3C: the wired list, the nav buttons and the mount guards are one
     expect(WIRED_SECTIONS).toEqual(ADMIN_SECTION_IDS);
   });
 
-  it('gives each wired section exactly one nav button and one mount guard', () => {
+  it('renders one generic registry-driven navigation template and one mount guard per wired section', () => {
+    expect(NAV_MARKUP).toContain('group.items.map((item) => {');
+    expect(occurrences(NAV_MARKUP, 'onClick={() => setActiveTab(item.id)}')).toBe(1);
+    expect(occurrences(NAV_MARKUP, "aria-current={active ? 'page' : undefined}")).toBe(1);
     for (const id of WIRED_SECTIONS) {
-      expect(occurrences(NAV_MARKUP, `onClick={() => setActiveTab('${id}')}`), id).toBe(1);
-      expect(
-        occurrences(NAV_MARKUP, `aria-current={activeTab === '${id}' ? 'page' : undefined}`),
-        id,
-      ).toBe(1);
       expect(occurrences(ADMIN_VIEW, `{activeTab === '${id}' && (`), id).toBe(1);
     }
   });
@@ -195,7 +195,7 @@ describe('STAGE 3C: selecting the section opens it, selecting another replaces i
 
   it('drives the panel from the same handler the sidebar buttons call', () => {
     expect(ADMIN_VIEW).toContain('onSelect={(section) => setActiveTab(section as typeof activeTab)}');
-    expect(NAV_MARKUP).toContain("onClick={() => setActiveTab('notifications')}");
+    expect(NAV_MARKUP).toContain('onClick={() => setActiveTab(item.id)}');
   });
 
   it('leaves no other section able to render it', () => {

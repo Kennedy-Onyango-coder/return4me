@@ -487,10 +487,11 @@ describe('the section is reachable from the admin console', () => {
 
   it('is mounted by AdminView behind its own tab, and nowhere else', () => {
     expect(ADMIN_VIEW).toContain("from './admin/stranded/StrandedItemsQueueSection'");
-    expect(ADMIN_VIEW).toMatch(/\|\s*'stranded_items'/);
+    expect(ADMIN_VIEW).toContain('useState<AdminSectionId>(readAdminSection)');
     expect(ADMIN_VIEW).toContain("{activeTab === 'stranded_items' && (");
     expect(ADMIN_VIEW).toContain('<StrandedItemsQueueSection token={token} />');
-    expect(ADMIN_VIEW).toContain("onClick={() => setActiveTab('stranded_items')}");
+    expect(ADMIN_VIEW).toContain('ADMIN_NAV_GROUPS.map((group)');
+    expect(ADMIN_VIEW).toContain('onClick={() => setActiveTab(item.id)}');
   });
 
   it('mounts the panel exactly once and passes it nothing but the session token', () => {

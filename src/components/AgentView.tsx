@@ -1291,7 +1291,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           for an ACTIVE agent, because the endpoints it calls require exactly
           that. */}
       {token && agentStatus === 'active' && agentProfile && (
-        <div className="mt-8">
+        <div id="agent-payout-settings" className="mt-8 scroll-mt-24">
           <PayoutSettingsCard token={token} />
         </div>
       )}

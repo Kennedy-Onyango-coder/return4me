@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
-import { ADMIN_SECTION_IDS } from '../components/admin/shell/adminNavRegistry';
+import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS } from '../components/admin/shell/adminNavRegistry';
 import { OVERVIEW_OPTIONAL_STATS_FIELDS } from '../components/admin/dashboard/adminOverviewMetrics';
 import {
   AUDIT_LOG_WINDOW_DEFAULT,
@@ -50,7 +50,9 @@ const presentation = read('src/components/admin/payouts/payoutIntegrityPresentat
 
 /** The console's declared section ids, in sidebar order. */
 const declaredSections = (source: string) =>
-  [...source.matchAll(/aria-current=\{activeTab === '([a-z_]+)'/g)].map((m) => m[1]);
+  source.includes('ADMIN_NAV_GROUPS.map((group)')
+    ? ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id))
+    : [];
 
 /** Everything between two markers of the console's own source. */
 function sliceBetween(source: string, from: string, to: string): string {
@@ -84,12 +86,11 @@ describe('the two sections exist, and the sidebar agrees with the registry', () 
   });
 
   it('gives each new section the nav label and the state key it renders', () => {
-    expect(adminView).toContain("onClick={() => setActiveTab('payouts')}");
-    expect(adminView).toContain("aria-current={activeTab === 'payouts' ? 'page' : undefined}");
-    expect(adminView).toContain('<span>Payout Integrity</span>');
-    expect(adminView).toContain("onClick={() => setActiveTab('audit')}");
-    expect(adminView).toContain("aria-current={activeTab === 'audit' ? 'page' : undefined}");
-    expect(adminView).toContain('<span>Audit Log</span>');
+    expect(adminView).toContain('onClick={() => setActiveTab(item.id)}');
+    expect(adminView).toContain("aria-current={active ? 'page' : undefined}");
+    expect(adminView).toContain('{item.label}');
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'payouts')?.label).toBe('Payout Integrity');
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'audit')?.label).toBe('Audit Log');
   });
 });
 

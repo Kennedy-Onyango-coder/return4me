@@ -468,7 +468,9 @@ describe('UX-14 neither redesigns the Admin Console nor disturbs its contract', 
 
   it('still satisfies every fact adminConsoleShell.test.ts pins', () => {
     expect(ADMIN_VIEW_TSX).toContain('r4m-admin-nav');
-    expect(ADMIN_VIEW_TSX).toContain("aria-current={activeTab === 'stats' ? 'page' : undefined}");
+    expect(ADMIN_VIEW_TSX).toContain('const active = activeTab === item.id;');
+    expect(ADMIN_VIEW_TSX).toContain("aria-current={active ? 'page' : undefined}");
+    expect(ADMIN_VIEW_TSX).toContain('ADMIN_NAV_GROUPS.map((group)');
     expect(ADMIN_VIEW_TSX).toContain('{!token && (');
     expect(ADMIN_VIEW_TSX).toContain('Admin Authentication');
     expect(ADMIN_VIEW_TSX).toContain('pendingTwoFactorToken');

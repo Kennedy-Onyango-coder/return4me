@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { ADMIN_SECTION_IDS } from '../components/admin/shell/adminNavRegistry';
 
 // =============================================================================
 // PHASE 9 — ADMIN CONSOLE SHELL (Requests 05, §10, §11)
@@ -52,12 +53,12 @@ const REAL_SECTIONS = [
 describe('admin sidebar (Request 05 / §11)', () => {
   it('renders the sections as a navigation landmark, not a bare div', () => {
     expect(adminView).toContain('r4m-admin-nav');
-    expect(adminView).toMatch(/<nav[\s\S]{0,200}aria-label=\{lang === 'en' \? 'Admin sections'/);
+    expect(adminView).toContain('aria-label="Admin sections"');
   });
 
   it('exposes exactly the sections that already exist — no invented section', () => {
-    const declared = [...adminView.matchAll(/aria-current=\{activeTab === '([a-z_]+)'/g)].map((m) => m[1]);
-    expect([...declared].sort()).toEqual([...REAL_SECTIONS].sort());
+    expect([...ADMIN_SECTION_IDS].sort()).toEqual([...REAL_SECTIONS].sort());
+    expect(adminView).toContain('ADMIN_NAV_GROUPS.map((group)');
     // ...and each one still renders a panel.
     for (const section of REAL_SECTIONS) {
       expect(adminView, `no panel for ${section}`).toContain(`activeTab === '${section}' &&`);
@@ -67,7 +68,8 @@ describe('admin sidebar (Request 05 / §11)', () => {
   it('marks the active section for assistive tech AND for the style layer', () => {
     // Never colour alone: the active section carries aria-current="page", which
     // the sidebar stylesheet turns into an accent bar plus a tint.
-    expect(adminView).toContain("aria-current={activeTab === 'stats' ? 'page' : undefined}");
+    expect(adminView).toContain('const active = activeTab === item.id;');
+    expect(adminView).toContain("aria-current={active ? 'page' : undefined}");
     expect(indexCss).toContain('.r4m-admin-nav > button[aria-current=');
   });
 
