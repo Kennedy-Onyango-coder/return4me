@@ -263,6 +263,15 @@ const server = http.createServer((req, res) => {
     });
 
     if (p === '/api/admin/dashboard') return json(res, dashboardPayload());
+    // Read-only, empty synthetic audit window. The real client requires the
+    // documented envelope (items/limit/action/count); no actor or audit event
+    // is fabricated, and the audit harness never writes audit records.
+    if (p === '/api/admin/audit-logs') return json(res, {
+      limit: 50,
+      action: url.searchParams.get('action') || null,
+      count: 0,
+      items: [],
+    });
     // Contract-valid, read-only synthetic queue fixtures. The audit never submits
     // attestations, approvals, item releases, payouts or provider operations.
     if (p === '/api/admin/agent-payout-destination-changes') return json(res, { requests: [], has_more: false });
