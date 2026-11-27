@@ -52,7 +52,8 @@
 - [x] Make both browser harnesses portable across Windows Edge and CI Chromium through `R4M_BROWSER_EXECUTABLE` and configurable ports.
 - [x] Add CI browser execution after the production build and retain JSON evidence as a workflow artifact.
 - [x] Add strict failure conditions for blank/unmounted screens, runtime errors, horizontal page overflow, sub-24px targets, clipped tables, distorted images and unmocked API calls.
-- [ ] Pass the new browser keyboard/focus audit on the CI runner.
+- [x] Fixed CI run 45986295131 browser-startup failure: the DevToolsActivePort parser used double-escaped newline/digit regexes, so a valid Chromium port was never recognized. Corrected the line split and numeric-port validation in `scripts/audit-browser.mjs` (commit `8ab6f522fca899aeae06a7c880cd7fa1494be0fb`).
+- [ ] Pass the new browser keyboard/focus audit on the CI runner after the parser fix; full rerun is pending.
 - [ ] Pass the responsive/route audit at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px.
 - [ ] Inspect all findings and remediate confirmed UI regressions without changing role, custody or payment semantics.
 - [ ] Verify direct URLs, refresh and Back/Forward for public, customer, Agent and Admin sections.
@@ -72,3 +73,12 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Failure causes: old customer-dashboard tests prohibited all URL state; old public-drawer tests expected `role=group`; public route tests expected Privacy/Terms to remain at `/`; SEO metadata and sitemap fixtures did not yet include the newly addressable pages.
 - Build and secret guard were skipped because the test step failed.
 - The corrected PR passed the full workflow and was merged only after all checks were green.
+
+
+### N-05 CI failure analysis — run 45986295131
+
+- Dependency installation, TypeScript typecheck, full Vitest suite and production frontend/server build: passed.
+- Chromium executable discovery: passed (`/usr/bin/google-chrome`).
+- Browser keyboard/focus audit: failed because the DevToolsActivePort parser used over-escaped regular expressions (`\\\\r?\\\\n` and `^\\\\d+$`) and therefore rejected the numeric port value.
+- Responsive/route audit and committed-secret guard: skipped after the browser step failed.
+- Corrective source change: parser now splits actual CR/LF sequences and validates digits with `/^\\d+$/`. A fresh Actions run must pass both browser audits and the remaining gate before merge.
