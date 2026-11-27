@@ -72,7 +72,7 @@ let ws;
 try {
   let pages;
   for (let i = 0; i < 30; i++) {
-    try { pages = await (await fetch('http://127.0.0.1:${CDP_PORT}/json')).json(); break; } catch { await sleep(300); }
+    try { pages = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json(); break; } catch { await sleep(300); }
   }
   if (!pages) throw new Error('Edge DevTools unavailable');
   stage('DevTools endpoint available');
@@ -102,7 +102,7 @@ try {
   stage('Network domain enabled');
   await call('Network.setBlockedURLs', { urls: ['https://*', 'http://*.com/*'] });
   stage('External network blocked');
-  await call('Page.navigate', { url: 'http://127.0.0.1:${HTTP_PORT}/' }); await sleep(1800);
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/` }); await sleep(1800);
   stage('Application page loaded');
   stage('Checking application mount');
   if (!await evaluate(`typeof window.setView === 'function'`)) {
