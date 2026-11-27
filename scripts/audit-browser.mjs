@@ -114,7 +114,12 @@ try {
   // N-05: exercise the real compact disclosure and browser history in a real
   // browser. The only backend is the synthetic in-process fixture above.
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return{found:false};b.click();return{found:true,expanded:b.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
+  // React commits the disclosure state after the click event returns. Wait for
+  // the rendered state rather than reading the pre-commit DOM in the same task.
+  const mobileTriggerClicked = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return false;b.click();return true})()`);
+  if (!mobileTriggerClicked) throw new Error('Mobile navigation trigger was not found');
+  await sleep(180);
+  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{found:!!b,expanded:b?.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
   if (!mobileOpen.found || mobileOpen.expanded !== 'true' || !mobileOpen.panel) throw new Error(`Mobile navigation disclosure failed: ${JSON.stringify(mobileOpen)}`);
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(180);
