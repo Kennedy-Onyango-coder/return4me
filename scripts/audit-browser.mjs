@@ -6,7 +6,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
-const EDGE = process.env.R4M_BROWSER_EXECUTABLE || 'C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe';
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
 const HTTP_PORT = Number(process.env.R4M_BROWSER_HTTP_PORT || 4179);
 const CDP_PORT = Number(process.env.R4M_BROWSER_CDP_PORT || 9229);
 const stage = message => console.log(`[audit] ${message}`);
@@ -109,7 +109,40 @@ try {
     console.log(JSON.stringify({ errors, body: await evaluate('document.body.innerText'), html: await evaluate('document.head.innerHTML') }, null, 2));
     throw new Error('Application failed to mount');
   }
-  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [] };
+  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [], navigation: [] };
+
+  // N-05: exercise the real compact disclosure and browser history in a real
+  // browser. The only backend is the synthetic in-process fixture above.
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return{found:false};b.click();return{found:true,expanded:b.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
+  if (!mobileOpen.found || mobileOpen.expanded !== 'true' || !mobileOpen.panel) throw new Error(`Mobile navigation disclosure failed: ${JSON.stringify(mobileOpen)}`);
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(180);
+  const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
+  if (escapeClose.expanded !== 'false' || !escapeClose.focusRestored) throw new Error(`Mobile menu Escape/focus restoration failed: ${JSON.stringify(escapeClose)}`);
+  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
+  const destinationFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
+  if (!destinationFound) throw new Error('Mobile drawer lost-item destination was not found');
+  await sleep(700);
+  const mobileDestination = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
+  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
+  await evaluate('history.back()'); await sleep(700);
+  const mobileBack = await evaluate('location.pathname');
+  if (mobileBack !== '/') throw new Error(`Mobile browser Back did not restore home: ${mobileBack}`);
+  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack });
+
+  // Desktop navigation must expose the named landmark, mark the active page,
+  // and participate in native browser history as well.
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return{landmark:!!nav,found:false};b.click();return{landmark:!!nav,found:true}})()`);
+  if (!desktopNav.landmark || !desktopNav.found) throw new Error(`Desktop navigation landmark/destination missing: ${JSON.stringify(desktopNav)}`);
+  await sleep(700);
+  const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
+  if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'I Lost Something') throw new Error(`Desktop active destination failed: ${JSON.stringify(desktopDestination)}`);
+  await evaluate('history.back()'); await sleep(700);
+  const desktopBack = await evaluate('location.pathname');
+  if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
+  results.navigation.push({ desktopNav, desktopDestination, desktopBack });
   for (const width of [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     for (const view of ['home', 'owner', 'finder', 'agent', 'admin']) {

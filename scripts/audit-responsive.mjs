@@ -21,7 +21,7 @@ import { spawn } from 'node:child_process';
 const root = process.cwd();
 const PORT = Number(process.env.R4M_RESPONSIVE_HTTP_PORT || 4183);
 const CDP_PORT = Number(process.env.R4M_RESPONSIVE_CDP_PORT || 9233);
-const EDGE = process.env.R4M_BROWSER_EXECUTABLE || 'C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe';
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
 
 const log = (m) => console.log(`[audit] ${m}`);
 setTimeout(() => {
