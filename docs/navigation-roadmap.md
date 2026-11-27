@@ -46,7 +46,7 @@
 
 ## N-05 — Cross-platform acceptance
 
-**Status:** in progress — browser acceptance harness is being wired into CI; results are not yet accepted.
+**Status:** merged into `main` by PR #17 at `559d2c94901e3ac0346d58db6f0c317e0e7e9ad7` after CI run 45988508509 (run #271) passed all checks.
 
 - [x] Reuse the existing synthetic-data DevTools browser harnesses rather than introducing an unneeded Playwright dependency.
 - [x] Make both browser harnesses portable across Windows Edge and CI Chromium through `R4M_BROWSER_EXECUTABLE` and configurable ports.
@@ -82,3 +82,18 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Browser keyboard/focus audit: failed because the DevToolsActivePort parser used over-escaped regular expressions (`\\\\r?\\\\n` and `^\\\\d+$`) and therefore rejected the numeric port value.
 - Responsive/route audit and committed-secret guard: skipped after the browser step failed.
 - Corrective source change: parser now splits actual CR/LF sequences and validates digits with `/^\\d+$/`. A fresh Actions run must pass both browser audits and the remaining gate before merge.
+
+
+### N-05 final CI and merge evidence — run 45988508509 (run #271)
+
+- Dependency installation: passed.
+- TypeScript typecheck: passed.
+- Full Vitest suite: passed.
+- Frontend and server build: passed.
+- Chromium discovery: passed.
+- Browser keyboard/focus acceptance: passed.
+- Responsive and route acceptance: passed with strict mode enabled.
+- Browser audit evidence artifact `return4me-navigation-browser-audits` uploaded successfully (21,423 bytes; 14-day retention).
+- Committed-secret guard: passed.
+- PR #17 merged into `main` on 2026-11-27 at `559d2c94901e3ac0346d58db6f0c317e0e7e9ad7`.
+- Remaining independent acceptance: manual screen-reader/assistive-technology review. This is not represented as completed by automated browser checks.
