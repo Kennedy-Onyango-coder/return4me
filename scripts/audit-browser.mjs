@@ -8,7 +8,6 @@ import { spawn } from 'node:child_process';
 const root = process.cwd();
 const EDGE = process.env.R4M_BROWSER_EXECUTABLE || String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
 const HTTP_PORT = Number(process.env.R4M_BROWSER_HTTP_PORT || 4179);
-const CDP_PORT = Number(process.env.R4M_BROWSER_CDP_PORT || 9229);
 const stage = message => console.log(`[audit] ${message}`);
 setTimeout(() => {
   console.error('[audit] timed out');
@@ -61,7 +60,7 @@ await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
 const edge = spawn(EDGE, [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${CDP_PORT}`,
+  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
   ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profile}`, 'about:blank',
 ], { stdio: 'ignore' });
@@ -70,11 +69,29 @@ stage('Edge launched');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
 try {
+  // Chromium chooses an available debugging port and publishes it atomically
+  // in this isolated profile. This avoids fixed-port collisions on shared CI
+  // runners and works with both Edge (local Windows) and Chrome (Linux CI).
+  const activePortFile = path.join(profile, 'DevToolsActivePort');
+  let debugPort = null;
+  for (let i = 0; i < 100; i++) {
+    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode})`);
+    try {
+      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\\r?\\n/)[0];
+      if (/^\\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
+    } catch { /* Chromium has not published its debugging port yet. */ }
+    await sleep(300);
+  }
+  if (!debugPort) throw new Error('Chromium DevToolsActivePort was not created');
   let pages;
   for (let i = 0; i < 30; i++) {
-    try { pages = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json`)).json(); break; } catch { await sleep(300); }
+    try {
+      const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+      if (response.ok) { pages = await response.json(); break; }
+    } catch { /* DevTools HTTP endpoint is still starting. */ }
+    await sleep(300);
   }
-  if (!pages) throw new Error('Edge DevTools unavailable');
+  if (!pages?.some(page => page.type === 'page')) throw new Error('Chromium DevTools page endpoint unavailable');
   stage('DevTools endpoint available');
   ws = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
   await new Promise(resolve => ws.addEventListener('open', resolve, { once: true }));
