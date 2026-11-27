@@ -292,7 +292,7 @@ describe('UX-15B: the administrator identity band and its sign-out', () => {
 
 describe('the responsive browser audit follows the live Admin navigation registry', () => {
   it('measures Admin sections in the exact registry order', () => {
-    const match = RESPONSIVE_AUDIT.match(/const ADMIN_TABS = (\\[[^\\]]+\\]);/);
+    const match = RESPONSIVE_AUDIT.match(/const ADMIN_TABS = (\[[^\]]+\]);/);
     expect(match, 'responsive audit Admin tab list').not.toBeNull();
     const ids = (match?.[1].match(/'([^']+)'/g) ?? []).map((entry) => entry.slice(1, -1));
     expect(ids).toEqual(ADMIN_SECTION_IDS);
