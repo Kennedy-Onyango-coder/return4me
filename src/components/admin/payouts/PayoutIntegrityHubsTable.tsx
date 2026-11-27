@@ -65,12 +65,12 @@ export default function PayoutIntegrityHubsTable({
 }) {
   return (
     <div
-      className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised"
+      className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised r4m-scroll-x"
       role="region"
       aria-label={'Payout eligibility by hub'}
       tabIndex={0}
     >
-      <table className="w-full text-left border-collapse">
+      <table className="w-full min-w-[56rem] text-left border-collapse">
         <thead className="bg-[var(--appearance-surface-muted)]">
           <tr>
             <th scope="col" className={TH_CLASS}>{'Hub'}</th>
