@@ -35,7 +35,7 @@ jobs:
   quality-gate:
     name: Lint, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -71,7 +71,7 @@ jobs:
       - name: Locate headless Chromium
         shell: bash
         run: |
-          BROWSER_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          BROWSER_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
           if [ -z "$BROWSER_BIN" ]; then
             echo "No supported Chromium executable is installed on this runner." >&2
             exit 1

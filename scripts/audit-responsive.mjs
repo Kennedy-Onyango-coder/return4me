@@ -19,9 +19,9 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
-const PORT = 4183;
-const CDP_PORT = 9233;
-const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const PORT = Number(process.env.R4M_RESPONSIVE_HTTP_PORT || 4183);
+const CDP_PORT = Number(process.env.R4M_RESPONSIVE_CDP_PORT || 9233);
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || 'C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe';
 
 const log = (m) => console.log(`[audit] ${m}`);
 setTimeout(() => {
@@ -799,12 +799,18 @@ try {
   // findings about the app, and they set a non-zero exit code, so a run that looks
   // green cannot be read as a green run.
   results.unknownApiEndpoints = [...unknownApi.values()];
+  for (const error of results.pageErrors) failAudit('page-error', String(error).split('\n')[0].slice(0, 240));
   for (const error of results.pageErrors) failAudit('page-error', String(error).split('\\n')[0].slice(0, 240));
   for (const entry of unknownApi.values()) {
     failAudit('unmocked-api-endpoint', `${entry.endpoint} called ${entry.count}x and was answered 501 - no mock exists for it, so any screen depending on it was measured without its data`);
   }
   for (const row of results.screens) {
     if (row.blankCapture) failAudit('blank-capture', `${row.viewport} / ${row.screen}: ${num(row.contentLength)} character(s) of text, ${num(row.nodeCount)} node(s) and no heading`);
+  }
+  if (process.env.R4M_RESPONSIVE_AUDIT_STRICT === '1') {
+    const blockingKinds = new Set(['blank-capture', 'did-not-mount', 'page-error', 'page-horizontal-overflow', 'tap-target-under-24-wcag', 'table-cut-without-scroll', 'image-distorted', 'unmocked-api-endpoint']);
+    const blocking = results.findings.filter((finding) => blockingKinds.has(finding.kind));
+    if (blocking.length) failAudit('strict-acceptance-findings', `${blocking.length} blocking responsive/accessibility finding(s): ${JSON.stringify(blocking.slice(0, 12))}`);
   }
   console.log('\n================ HARNESS INTEGRITY ================');
   if (!auditFailures.length) {

@@ -60,8 +60,9 @@ stage('starting synthetic server');
 await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
-const edge = spawn('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9229',
+const edge = spawn(EDGE, [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${CDP_PORT}`,
+  ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profile}`, 'about:blank',
 ], { stdio: 'ignore' });
 edge.on('error', error => console.error(`[audit] Edge launch failed: ${error.message}`));
@@ -71,7 +72,7 @@ let ws;
 try {
   let pages;
   for (let i = 0; i < 30; i++) {
-    try { pages = await (await fetch('http://127.0.0.1:9229/json')).json(); break; } catch { await sleep(300); }
+    try { pages = await (await fetch('http://127.0.0.1:${CDP_PORT}/json')).json(); break; } catch { await sleep(300); }
   }
   if (!pages) throw new Error('Edge DevTools unavailable');
   stage('DevTools endpoint available');
@@ -101,7 +102,7 @@ try {
   stage('Network domain enabled');
   await call('Network.setBlockedURLs', { urls: ['https://*', 'http://*.com/*'] });
   stage('External network blocked');
-  await call('Page.navigate', { url: 'http://127.0.0.1:4179/' }); await sleep(1800);
+  await call('Page.navigate', { url: 'http://127.0.0.1:${HTTP_PORT}/' }); await sleep(1800);
   stage('Application page loaded');
   stage('Checking application mount');
   if (!await evaluate(`typeof window.setView === 'function'`)) {
