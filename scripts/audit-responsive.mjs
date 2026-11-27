@@ -800,7 +800,6 @@ try {
   // green cannot be read as a green run.
   results.unknownApiEndpoints = [...unknownApi.values()];
   for (const error of results.pageErrors) failAudit('page-error', String(error).split('\n')[0].slice(0, 240));
-  for (const error of results.pageErrors) failAudit('page-error', String(error).split('\\n')[0].slice(0, 240));
   for (const entry of unknownApi.values()) {
     failAudit('unmocked-api-endpoint', `${entry.endpoint} called ${entry.count}x and was answered 501 - no mock exists for it, so any screen depending on it was measured without its data`);
   }
