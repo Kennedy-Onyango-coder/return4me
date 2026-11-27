@@ -6,6 +6,9 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || 'C:\\\\Program Files (x86)\\\\Microsoft\\\\Edge\\\\Application\\\\msedge.exe';
+const HTTP_PORT = Number(process.env.R4M_BROWSER_HTTP_PORT || 4179);
+const CDP_PORT = Number(process.env.R4M_BROWSER_CDP_PORT || 9229);
 const stage = message => console.log(`[audit] ${message}`);
 setTimeout(() => {
   console.error('[audit] timed out');
@@ -54,7 +57,7 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(file));
 });
 stage('starting synthetic server');
-await new Promise(resolve => server.listen(4179, '127.0.0.1', resolve));
+await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
 const edge = spawn('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', [
@@ -146,7 +149,12 @@ try {
       results.modal.push(snapshot);
     }
   }
-  fs.writeFileSync(path.join(root, 'docs/browser-audit-results.json'), JSON.stringify(results, null, 2));
+  if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
+  const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
+    ? path.resolve(process.env.R4M_BROWSER_AUDIT_OUTPUT)
+    : path.join(root, 'docs/browser-audit-results.json');
+  fs.writeFileSync(outputPath, JSON.stringify(results, null, 2));
+  stage(`wrote ${outputPath}`);
   console.log(JSON.stringify(results, null, 2));
 } finally {
   ws?.close(); edge.kill(); server.close();

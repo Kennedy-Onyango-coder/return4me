@@ -282,6 +282,7 @@ const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-responsive-'
 const edge = spawn(EDGE, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${CDP_PORT}`,
+  ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profileDir}`, 'about:blank',
 ], { stdio: 'ignore' });
 edge.on('error', (error) => console.error(`[audit] Edge launch failed: ${error.message}`));
@@ -798,6 +799,7 @@ try {
   // findings about the app, and they set a non-zero exit code, so a run that looks
   // green cannot be read as a green run.
   results.unknownApiEndpoints = [...unknownApi.values()];
+  for (const error of results.pageErrors) failAudit('page-error', String(error).split('\\n')[0].slice(0, 240));
   for (const entry of unknownApi.values()) {
     failAudit('unmocked-api-endpoint', `${entry.endpoint} called ${entry.count}x and was answered 501 - no mock exists for it, so any screen depending on it was measured without its data`);
   }

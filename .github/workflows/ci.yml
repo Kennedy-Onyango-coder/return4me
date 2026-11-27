@@ -56,11 +56,9 @@ jobs:
       - name: Typecheck (npm run lint)
         run: npm run lint
 
-      # The full vitest suite: unit, service, and the static source-audit
-      # regression tests (e.g. admin route authorization, claim-ID rate
-      # limiting, payment authorization gating, webhook signature timing-
-      # safety, phone-number log masking) that this repo relies on in place
-      # of a real browser E2E harness, which isn't set up here.
+      # The full Vitest suite covers unit, service and security/source contracts.
+      # Real rendered-browser checks run below against a synthetic API, without
+      # the application server, database, production records or live providers.
       - name: Run tests
         run: npm test
 
@@ -69,6 +67,38 @@ jobs:
       # break here is a build break in production, full stop.
       - name: Build (frontend + server bundle)
         run: npm run build
+
+      - name: Locate headless Chromium
+        shell: bash
+        run: |
+          BROWSER_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$BROWSER_BIN" ]; then
+            echo "No supported Chromium executable is installed on this runner." >&2
+            exit 1
+          fi
+          echo "R4M_BROWSER_EXECUTABLE=$BROWSER_BIN" >> "$GITHUB_ENV"
+
+      - name: Browser keyboard and focus acceptance (synthetic data)
+        run: npm run audit:browser
+        env:
+          R4M_BROWSER_AUDIT_OUTPUT: ${{ runner.temp }}/return4me-browser-audit.json
+
+      - name: Responsive and route acceptance (synthetic data)
+        run: npm run audit:responsive
+        env:
+          R4M_RESPONSIVE_AUDIT_OUTPUT: ${{ runner.temp }}/return4me-responsive-audit.json
+          R4M_RESPONSIVE_AUDIT_STRICT: '1'
+
+      - name: Upload browser audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: return4me-navigation-browser-audits
+          path: |
+            ${{ runner.temp }}/return4me-browser-audit.json
+            ${{ runner.temp }}/return4me-responsive-audit.json
+          if-no-files-found: warn
+          retention-days: 14
 
       # Fails the job (not just a warning) if any production secret looks
       # like it was accidentally committed — the same class of thing
