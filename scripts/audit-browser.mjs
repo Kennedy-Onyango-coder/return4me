@@ -6,6 +6,8 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
+const HTTP_PORT = Number(process.env.R4M_BROWSER_HTTP_PORT || 4179);
 const stage = message => console.log(`[audit] ${message}`);
 setTimeout(() => {
   console.error('[audit] timed out');
@@ -54,11 +56,12 @@ const server = http.createServer((req, res) => {
   res.end(fs.readFileSync(file));
 });
 stage('starting synthetic server');
-await new Promise(resolve => server.listen(4179, '127.0.0.1', resolve));
+await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
-const edge = spawn('C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9229',
+const edge = spawn(EDGE, [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+  ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profile}`, 'about:blank',
 ], { stdio: 'ignore' });
 edge.on('error', error => console.error(`[audit] Edge launch failed: ${error.message}`));
@@ -66,11 +69,29 @@ stage('Edge launched');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
 try {
+  // Chromium chooses an available debugging port and publishes it atomically
+  // in this isolated profile. This avoids fixed-port collisions on shared CI
+  // runners and works with both Edge (local Windows) and Chrome (Linux CI).
+  const activePortFile = path.join(profile, 'DevToolsActivePort');
+  let debugPort = null;
+  for (let i = 0; i < 100; i++) {
+    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode})`);
+    try {
+      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\r?\n/)[0];
+      if (/^\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
+    } catch { /* Chromium has not published its debugging port yet. */ }
+    await sleep(300);
+  }
+  if (!debugPort) throw new Error('Chromium DevToolsActivePort was not created');
   let pages;
   for (let i = 0; i < 30; i++) {
-    try { pages = await (await fetch('http://127.0.0.1:9229/json')).json(); break; } catch { await sleep(300); }
+    try {
+      const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+      if (response.ok) { pages = await response.json(); break; }
+    } catch { /* DevTools HTTP endpoint is still starting. */ }
+    await sleep(300);
   }
-  if (!pages) throw new Error('Edge DevTools unavailable');
+  if (!pages?.some(page => page.type === 'page')) throw new Error('Chromium DevTools page endpoint unavailable');
   stage('DevTools endpoint available');
   ws = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
   await new Promise(resolve => ws.addEventListener('open', resolve, { once: true }));
@@ -98,14 +119,52 @@ try {
   stage('Network domain enabled');
   await call('Network.setBlockedURLs', { urls: ['https://*', 'http://*.com/*'] });
   stage('External network blocked');
-  await call('Page.navigate', { url: 'http://127.0.0.1:4179/' }); await sleep(1800);
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/` }); await sleep(1800);
   stage('Application page loaded');
   stage('Checking application mount');
   if (!await evaluate(`typeof window.setView === 'function'`)) {
     console.log(JSON.stringify({ errors, body: await evaluate('document.body.innerText'), html: await evaluate('document.head.innerHTML') }, null, 2));
     throw new Error('Application failed to mount');
   }
-  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [] };
+  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [], navigation: [] };
+
+  // N-05: exercise the real compact disclosure and browser history in a real
+  // browser. The only backend is the synthetic in-process fixture above.
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  // React commits the disclosure state after the click event returns. Wait for
+  // the rendered state rather than reading the pre-commit DOM in the same task.
+  const mobileTriggerClicked = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return false;b.click();return true})()`);
+  if (!mobileTriggerClicked) throw new Error('Mobile navigation trigger was not found');
+  await sleep(180);
+  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{found:!!b,expanded:b?.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
+  if (!mobileOpen.found || mobileOpen.expanded !== 'true' || !mobileOpen.panel) throw new Error(`Mobile navigation disclosure failed: ${JSON.stringify(mobileOpen)}`);
+  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(180);
+  const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
+  if (escapeClose.expanded !== 'false' || !escapeClose.focusRestored) throw new Error(`Mobile menu Escape/focus restoration failed: ${JSON.stringify(escapeClose)}`);
+  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
+  const destinationFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
+  if (!destinationFound) throw new Error('Mobile drawer lost-item destination was not found');
+  await sleep(700);
+  const mobileDestination = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
+  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
+  await evaluate('history.back()'); await sleep(700);
+  const mobileBack = await evaluate('location.pathname');
+  if (mobileBack !== '/') throw new Error(`Mobile browser Back did not restore home: ${mobileBack}`);
+  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack });
+
+  // Desktop navigation must expose the named landmark, mark the active page,
+  // and participate in native browser history as well.
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return{landmark:!!nav,found:false};b.click();return{landmark:!!nav,found:true}})()`);
+  if (!desktopNav.landmark || !desktopNav.found) throw new Error(`Desktop navigation landmark/destination missing: ${JSON.stringify(desktopNav)}`);
+  await sleep(700);
+  const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
+  if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'I Lost Something') throw new Error(`Desktop active destination failed: ${JSON.stringify(desktopDestination)}`);
+  await evaluate('history.back()'); await sleep(700);
+  const desktopBack = await evaluate('location.pathname');
+  if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
+  results.navigation.push({ desktopNav, desktopDestination, desktopBack });
   for (const width of [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     for (const view of ['home', 'owner', 'finder', 'agent', 'admin']) {
@@ -146,7 +205,12 @@ try {
       results.modal.push(snapshot);
     }
   }
-  fs.writeFileSync(path.join(root, 'docs/browser-audit-results.json'), JSON.stringify(results, null, 2));
+  if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
+  const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
+    ? path.resolve(process.env.R4M_BROWSER_AUDIT_OUTPUT)
+    : path.join(root, 'docs/browser-audit-results.json');
+  fs.writeFileSync(outputPath, JSON.stringify(results, null, 2));
+  stage(`wrote ${outputPath}`);
   console.log(JSON.stringify(results, null, 2));
 } finally {
   ws?.close(); edge.kill(); server.close();

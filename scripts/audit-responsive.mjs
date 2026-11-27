@@ -19,9 +19,9 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
-const PORT = 4183;
-const CDP_PORT = 9233;
-const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
+const PORT = Number(process.env.R4M_RESPONSIVE_HTTP_PORT || 4183);
+const CDP_PORT = Number(process.env.R4M_RESPONSIVE_CDP_PORT || 9233);
+const EDGE = process.env.R4M_BROWSER_EXECUTABLE || String.raw`C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`;
 
 const log = (m) => console.log(`[audit] ${m}`);
 setTimeout(() => {
@@ -237,8 +237,50 @@ const server = http.createServer((req, res) => {
     // `agent`, `earnings`, `pendingDropoffs`, `holdingItems`. Deterministic mock
     // matching AgentQueueResponse (src/types/agent.ts); no live data, no auth.
     if (p === '/api/agents/queue') return json(res, agentQueuePayload());
+    // Synthetic, masked-only payout settings for the signed-in Agent screen.
+    // No destination is exposed and no payout/provider operation is possible.
+    if (p === '/api/agents/payout-settings') return json(res, {
+      payout: {
+        method: 'Personal M-Pesa',
+        masked_destination: '(none)',
+        eligible: false,
+        risk_class: 'unknown',
+        format_check_only: true,
+        phone_ownership_verified: false,
+        phone_ownership_verified_at: null,
+        admin_call_attested: false,
+        admin_call_attested_at: null,
+      },
+      verification: {
+        verification_available: false,
+        channel: 'none',
+        configured_channel: 'none',
+        reason: 'no_delivery_channel_configured',
+        message: 'Phone verification is unavailable in this synthetic audit. No verification code has been sent.',
+      },
+      pending_request: null,
+      latest_request: null,
+    });
 
     if (p === '/api/admin/dashboard') return json(res, dashboardPayload());
+    // Read-only, empty synthetic audit window. The real client requires the
+    // documented envelope (items/limit/action/count); no actor or audit event
+    // is fabricated, and the audit harness never writes audit records.
+    if (p === '/api/admin/audit-logs') return json(res, {
+      limit: 50,
+      action: url.searchParams.get('action') || null,
+      count: 0,
+      items: [],
+    });
+    // Contract-valid, read-only synthetic queue fixtures. The audit never submits
+    // attestations, approvals, item releases, payouts or provider operations.
+    if (p === '/api/admin/agent-payout-destination-changes') return json(res, { requests: [], has_more: false });
+    if (p === '/api/admin/stranded-items') return json(res, {
+      headline: 'No items are currently stranded at inactive hubs.',
+      generated_at: '2026-01-01T00:00:00.000Z',
+      totals: { stranded: 0, releasable: 0, custody_review_required: 0, hubs: 0 },
+      rows: [],
+    });
     if (p === '/api/admin/categories') return json(res, categories);
     if (p === '/api/admin/notifications') return json(res, { notifications: [{ id: 'N-1', eventType: 'CLAIM_PAID', channel: 'email', provider: 'resend', status: 'delivered', recipientReference: 'a***@example.test', lastError: null, attemptCount: 1, retryAttemptCount: 0 }] });
     if (p === '/api/admin/settings/pause-status') return json(res, { success: true, statuses: { claimsPaused: false, socialPublishingPaused: false } });
@@ -282,6 +324,7 @@ const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-responsive-'
 const edge = spawn(EDGE, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
   '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${CDP_PORT}`,
+  ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profileDir}`, 'about:blank',
 ], { stdio: 'ignore' });
 edge.on('error', (error) => console.error(`[audit] Edge launch failed: ${error.message}`));
@@ -551,7 +594,9 @@ try {
   // ---------------------------------------------------------------------------
   // Every user-facing surface the repository actually ships, in the session
   // states that matter, plus each Admin console section by its nav index.
-  const ADMIN_TABS = ['stats', 'agents', 'found_items', 'disputes', 'claims', 'lost_reports', 'ledger', 'review', 'categories', 'strikes'];
+  // Keep this order identical to ADMIN_SECTION_IDS in adminNavRegistry.ts.
+  // Stale indices silently measured the wrong panel while labelling it as Claims, Ledger, etc.
+  const ADMIN_TABS = ['stats', 'claims', 'ledger', 'disputes', 'payouts', 'agents', 'found_items', 'stranded_items', 'lost_reports', 'review', 'notifications', 'categories', 'strikes', 'audit'];
   // A syntactically valid (unverified, display-only) admin session, so the
   // console's identity chip renders exactly as it does for a real session.
   const ADMIN_JWT = (() => {
@@ -798,11 +843,17 @@ try {
   // findings about the app, and they set a non-zero exit code, so a run that looks
   // green cannot be read as a green run.
   results.unknownApiEndpoints = [...unknownApi.values()];
+  for (const error of results.pageErrors) failAudit('page-error', String(error).split('\n')[0].slice(0, 240));
   for (const entry of unknownApi.values()) {
     failAudit('unmocked-api-endpoint', `${entry.endpoint} called ${entry.count}x and was answered 501 - no mock exists for it, so any screen depending on it was measured without its data`);
   }
   for (const row of results.screens) {
     if (row.blankCapture) failAudit('blank-capture', `${row.viewport} / ${row.screen}: ${num(row.contentLength)} character(s) of text, ${num(row.nodeCount)} node(s) and no heading`);
+  }
+  if (process.env.R4M_RESPONSIVE_AUDIT_STRICT === '1') {
+    const blockingKinds = new Set(['blank-capture', 'did-not-mount', 'page-error', 'page-horizontal-overflow', 'tap-target-under-24-wcag', 'table-cut-without-scroll', 'image-distorted', 'unmocked-api-endpoint']);
+    const blocking = results.findings.filter((finding) => blockingKinds.has(finding.kind));
+    if (blocking.length) failAudit('strict-acceptance-findings', `${blocking.length} blocking responsive/accessibility finding(s): ${JSON.stringify(blocking.slice(0, 12))}`);
   }
   console.log('\n================ HARNESS INTEGRITY ================');
   if (!auditFailures.length) {

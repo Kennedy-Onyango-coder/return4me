@@ -37,6 +37,7 @@ const stripComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const ADMIN_VIEW_TSX = read('src/components/AdminView.tsx');
+const RESPONSIVE_AUDIT = read('scripts/audit-responsive.mjs');
 const ADMIN_VIEW = stripComments(ADMIN_VIEW_TSX);
 const INDEX_CSS = read('src/index.css');
 const DESIGN_SYSTEM = read('docs/design-system.md');
@@ -288,6 +289,15 @@ describe('UX-15B: the administrator identity band and its sign-out', () => {
 // -----------------------------------------------------------------------------
 // F. Chrome — the section navigation.
 // -----------------------------------------------------------------------------
+
+describe('the responsive browser audit follows the live Admin navigation registry', () => {
+  it('measures Admin sections in the exact registry order', () => {
+    const match = RESPONSIVE_AUDIT.match(/const ADMIN_TABS = (\[[^\]]+\]);/);
+    expect(match, 'responsive audit Admin tab list').not.toBeNull();
+    const ids = (match?.[1].match(/'([^']+)'/g) ?? []).map((entry) => entry.slice(1, -1));
+    expect(ids).toEqual(ADMIN_SECTION_IDS);
+  });
+});
 
 describe('UX-15B: the console section navigation', () => {
   it('renders exactly the registry-owned sections in the Admin navigation landmark', () => {

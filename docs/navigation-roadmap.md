@@ -1,7 +1,7 @@
 # Return4me navigation roadmap
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
-**Base:** `main` at `6ffe38cd35990668e72a06b76ba234a3c7d942a0`  
+**Base:** `main` at `fad600ca300b6e5ecb868ff38928a37ec0f0f03e`  
 **Approved scope:** N-01 Public navigation, N-02 Customer account, N-03 Agent workspace, N-04 Admin console, N-05 cross-platform acceptance.  
 **Batching decision:** combine N-01 + N-02, then N-03 + N-04 where changes remain independently reviewable. N-05 is a cross-cutting acceptance pass.
 
@@ -24,7 +24,7 @@
 
 ## N-03 + N-04 — Agent and Admin navigation
 
-**Implementation status:** implemented on PR #16, full GitHub Actions quality gate passed; ready for merge into `main`.
+**Implementation status:** merged into `main` by PR #16 at `fad600ca300b6e5ecb868ff38928a37ec0f0f03e` after fresh GitHub Actions run 45951625116 passed.
 
 - [x] Agent workspace: added concise responsive section navigation for Work Queue, Handovers, Earnings and Payout Settings, with the operational queue first and anchors to the existing operational areas.
 - [x] Preserved AgentView/AgentHub action handlers, custody transitions, payout policies, data sources and server authorization.
@@ -32,10 +32,10 @@
 - [x] Aligned Manual Review label and Categories icon with the registry.
 - [x] Added allowlisted `/console?section=...` state with browser Back/Forward support; navigation state remains presentation-only and does not grant access.
 - [x] Preserved existing Admin session, passcode, 2FA and server authorization boundaries.
-- [x] GitHub Actions run 45853759444 passed: typecheck, full tests (362 test files; 6,834 passed, 10 skipped), frontend/server build and committed-secret guard.
+- [x] GitHub Actions run 45951625116 passed after the roadmap update: dependency installation, typecheck, full test suite, frontend/server build and committed-secret guard.
 - [ ] Browser visual and interaction acceptance (covered by N-05).
 
-### N-03 + N-04 CI evidence — run 45853759444
+### N-03 + N-04 CI evidence — run 45951625116
 
 - Dependency installation: passed.
 - TypeScript typecheck: passed.
@@ -46,19 +46,26 @@
 
 ## N-05 — Cross-platform acceptance
 
-**Status:** pending.
+**Status:** in progress — browser acceptance harness is being wired into CI; results are not yet accepted.
 
-- Browser tests at mobile, tablet and desktop widths.
-- Keyboard-only traversal, Escape/focus restoration, visible focus and accessible landmark/current-section announcements.
-- Direct URL, refresh, Back/Forward and no-horizontal-overflow checks.
-- Verify unauthenticated users cannot access private dashboard content and navigation never substitutes for server authorization.
-- Record exact CI and browser results; source-contract tests are not visual acceptance.
+- [x] Reuse the existing synthetic-data DevTools browser harnesses rather than introducing an unneeded Playwright dependency.
+- [x] Make both browser harnesses portable across Windows Edge and CI Chromium through `R4M_BROWSER_EXECUTABLE` and configurable ports.
+- [x] Add CI browser execution after the production build and retain JSON evidence as a workflow artifact.
+- [x] Add strict failure conditions for blank/unmounted screens, runtime errors, horizontal page overflow, sub-24px targets, clipped tables, distorted images and unmocked API calls.
+- [x] Fixed CI run 45986295131 browser-startup failure: the DevToolsActivePort parser used double-escaped newline/digit regexes, so a valid Chromium port was never recognized. Corrected the line split and numeric-port validation in `scripts/audit-browser.mjs` (commit `8ab6f522fca899aeae06a7c880cd7fa1494be0fb`).
+- [ ] Pass the new browser keyboard/focus audit on the CI runner after the parser fix; full rerun is pending.
+- [ ] Pass the responsive/route audit at 320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px.
+- [ ] Inspect all findings and remediate confirmed UI regressions without changing role, custody or payment semantics.
+- [ ] Verify direct URLs, refresh and Back/Forward for public, customer, Agent and Admin sections.
+- [ ] Complete manual assistive-technology review; automated DOM checks do not replace screen-reader testing.
+
+**Safety boundary:** both browser audits serve the production frontend build against deterministic synthetic API fixtures. They do not connect to PostgreSQL, real customer/Agent/Admin accounts, IntaSend, SMS/email providers or production records. Client-side synthetic identity is for rendering only; server authorization remains covered by the existing security/API tests.
 
 ## Release and merge policy
 
 Each implementation pair is reviewed and tested on a feature branch. Merge to `main` only after the full required GitHub Actions workflow passes and the relevant browser checks are recorded. No deployment or production action is included in this roadmap.
 
-### First CI attempt — run 45849854967
+### Historical first CI attempt — run 45849854967
 
 - Dependency installation: passed.
 - TypeScript typecheck: passed.
@@ -66,3 +73,12 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Failure causes: old customer-dashboard tests prohibited all URL state; old public-drawer tests expected `role=group`; public route tests expected Privacy/Terms to remain at `/`; SEO metadata and sitemap fixtures did not yet include the newly addressable pages.
 - Build and secret guard were skipped because the test step failed.
 - The corrected PR passed the full workflow and was merged only after all checks were green.
+
+
+### N-05 CI failure analysis — run 45986295131
+
+- Dependency installation, TypeScript typecheck, full Vitest suite and production frontend/server build: passed.
+- Chromium executable discovery: passed (`/usr/bin/google-chrome`).
+- Browser keyboard/focus audit: failed because the DevToolsActivePort parser used over-escaped regular expressions (`\\\\r?\\\\n` and `^\\\\d+$`) and therefore rejected the numeric port value.
+- Responsive/route audit and committed-secret guard: skipped after the browser step failed.
+- Corrective source change: parser now splits actual CR/LF sequences and validates digits with `/^\\d+$/`. A fresh Actions run must pass both browser audits and the remaining gate before merge.
