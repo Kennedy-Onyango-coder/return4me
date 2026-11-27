@@ -77,8 +77,8 @@ try {
   for (let i = 0; i < 100; i++) {
     if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode})`);
     try {
-      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\\r?\\n/)[0];
-      if (/^\\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
+      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\r?\n/)[0];
+      if (/^\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
     } catch { /* Chromium has not published its debugging port yet. */ }
     await sleep(300);
   }
