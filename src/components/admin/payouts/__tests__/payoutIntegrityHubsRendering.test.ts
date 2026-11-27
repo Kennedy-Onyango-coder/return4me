@@ -66,6 +66,12 @@ describe('the hub verdict table is read-only by construction', () => {
     expect(html).toContain('aria-label="Payout eligibility by hub"');
   });
 
+  it('keeps the four-column table inside a keyboard-reachable horizontal scroll region', () => {
+    const source = readFileSync(path.resolve(process.cwd(), 'src/components/admin/payouts/PayoutIntegrityHubsTable.tsx'), 'utf8');
+    expect(source).toContain('r4m-scroll-x');
+    expect(source).toContain('min-w-[56rem]');
+  });
+
   it('carries no logging and no markup injection', () => {
     const source = readFileSync(path.resolve(process.cwd(), 'src/components/admin/payouts/PayoutIntegrityHubsTable.tsx'), 'utf8');
     expect(source).not.toMatch(/console\./);
