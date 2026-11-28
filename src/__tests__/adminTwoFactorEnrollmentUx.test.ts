@@ -428,10 +428,13 @@ describe('the new UI is held to the same design system as every other panel', ()
   });
 
   it('labels every input and gives every control a visible text name', () => {
-    for (const id of ['twofa-start-password', 'twofa-confirm-code', 'twofa-disable-password']) {
-      expect(CARD, `${id} needs a label`).toContain(`htmlFor="${id}"`);
-      expect(CARD, `${id} needs the control it labels`).toContain(`id="${id}"`);
+    // Shared Input owns its associated label for password fields; the OTP
+    // control retains its explicit native label.
+    for (const id of ['twofa-start-password', 'twofa-disable-password']) {
+      expect(CARD, `${id} needs the shared labelled Input`).toMatch(new RegExp(`<Input[\\s\\S]{0,180}id="${id}"[\\s\\S]{0,100}label=\\{'`));
+      expect(CARD).toContain(`id="${id}"`);
     }
+    expect(CARD).toContain('htmlFor="twofa-confirm-code"');
     // The icon-bearing buttons keep their text label, so nothing is icon-only.
     expect(CARD).toContain("{'Copy setup key'}");
     expect(CARD).toContain("{'Copy all codes'}");
