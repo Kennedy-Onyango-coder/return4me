@@ -3845,7 +3845,7 @@ class DatabaseEngine {
   // actor, an admin event with no actor, or a missing/blank agent.
   // ===========================================================================
   private async insertItemAssignmentEventInTx(
-    tx: { insert: Function },
+    tx: { insert: Function; select: Function },
     event: {
       itemId: string;
       previousAgentId: string | null;
@@ -3915,6 +3915,34 @@ class DatabaseEngine {
       throw new Error('A manual assignment change must record the administrator\'s reason.');
     }
 
+    // Assignment history is ordered by created_at. JavaScript Date has
+    // millisecond precision, so two mutations of the same item can otherwise
+    // receive an identical timestamp; the random event id is a stable tie-break,
+    // but it cannot tell which mutation happened last.
+    //
+    // Every caller writes the item mutation in this same transaction before
+    // recording its event. That write serializes competing changes to the item
+    // row. Read its transaction-visible history and make this timestamp strictly
+    // later than every prior event for the item. This works with PostgreSQL and
+    // the in-memory test double, which deliberately does not implement ORDER BY.
+    // The existing id tie-break remains useful for legacy rows with collisions.
+    const priorEvents = await tx
+      .select({ created_at: itemAgentAssignmentsTable.created_at })
+      .from(itemAgentAssignmentsTable)
+      .where(eq(itemAgentAssignmentsTable.item_id, event.itemId));
+    const latestPriorTimestamp = priorEvents.reduce((latest: number, row: { created_at?: Date | string | null }) => {
+      const timestamp = row.created_at instanceof Date
+        ? row.created_at.getTime()
+        : Date.parse(String(row.created_at ?? ''));
+      return Number.isFinite(timestamp) ? Math.max(latest, timestamp) : latest;
+    }, Number.NEGATIVE_INFINITY);
+    const now = Date.now();
+    const createdAt = new Date(
+      Number.isFinite(latestPriorTimestamp)
+        ? Math.max(now, latestPriorTimestamp + 1)
+        : now,
+    );
+
     const id = 'ASG-' + Math.random().toString(36).substr(2, 9).toUpperCase();
     await tx.insert(itemAgentAssignmentsTable).values({
       id,
@@ -3932,7 +3960,7 @@ class DatabaseEngine {
       // Written explicitly rather than left to CURRENT_TIMESTAMP: the in-memory
       // double applies no column defaults, so an omitted value would be absent
       // in tests and the chronological ordering assertions would prove nothing.
-      created_at: new Date(),
+      created_at: createdAt,
     });
 
     // The id is returned so a caller can hand the COMMITTED event to the
