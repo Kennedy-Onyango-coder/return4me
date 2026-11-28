@@ -258,14 +258,16 @@ describe('B3-2 — the history is append-only in the application layer', () => {
     //     be N queries for one screen. It is the same append-only table and the
     //     same parse, so it is not a second history, only a second question.
     //
-    // What the invariant still forbids, and what is asserted below: a THIRD
-    // read site anywhere in the data layer, any write of any kind from either
-    // reader, and any route, DTO or public projection naming the table.
+    // The only direct reads are the TWO application read APIs plus ONE
+    // transaction-local chronology lookup inside the sole writer. The writer
+    // lookup makes created_at strictly increase for one item even when two
+    // mutations happen within the same millisecond; it is not exposed as a
+    // third application read API.
     const readSites = code.match(/from\(itemAgentAssignmentsTable\)/g) ?? [];
-    expect(readSites.length).toBe(2);
+    expect(readSites.length).toBe(3);
 
-    // Each site belongs to exactly one of the two declared readers, and the
-    // single-item reader cannot be multiplied into a batch reader by accident.
+    // Each application read API owns exactly one read site, and the single-item
+    // reader cannot be multiplied into a batch reader by accident.
     expect(
       (methodBody('public async getItemAssignmentHistory(').match(
         /from\(itemAgentAssignmentsTable\)/g,
@@ -276,6 +278,15 @@ describe('B3-2 — the history is append-only in the application layer', () => {
         /from\(itemAgentAssignmentsTable\)/g,
       ) ?? []).length,
     ).toBe(1);
+
+    // The third site is private to the transaction-scoped event writer,
+    // filters by the same item id, and uses the caller's transaction handle.
+    // No other data-layer method may add another direct table read.
+    const writer = methodBody('private async insertItemAssignmentEventInTx(');
+    expect((writer.match(/from\(itemAgentAssignmentsTable\)/g) ?? []).length).toBe(1);
+    expect(writer).toMatch(/tx\s*\.select\(/);
+    expect(writer).toContain('eq(itemAgentAssignmentsTable.item_id, event.itemId)');
+    expect(readSites.length).toBe(3);
 
     // No route or public projection touches it, so no DTO or privacy surface
     // changed in this stage.

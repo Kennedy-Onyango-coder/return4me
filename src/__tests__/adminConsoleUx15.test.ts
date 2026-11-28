@@ -31,7 +31,7 @@ import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS } from '../components/admin/shell/a
 // =============================================================================
 
 const repoRoot = path.resolve(__dirname, '../..');
-const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8');
+const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8').replace(/\r\n/g, '\n');
 /** The same comment stripper the N3 and UX-06 … UX-14 suites use. */
 const stripComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
