@@ -923,7 +923,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
 
           {/* UX-11 · B/C — the credential step, then the one-time-code step. */}
           {showOtp ? (
-            <form onSubmit={handleOtpVerify} className="space-y-4" aria-busy={authLoading || undefined}>
+            <form onSubmit={handleOtpVerify} className="space-y-4" aria-busy={authLoading || resendingOtp || undefined}>
 
               <Input
                 id="agent-otp"
