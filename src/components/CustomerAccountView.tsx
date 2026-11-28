@@ -78,6 +78,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resendingCode, setResendingCode] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -182,7 +183,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
   // destination; this form never accepts an email override.
   const resendCode = async () => {
     resetMessages();
-    setBusy(true);
+    setResendingCode(true);
     try {
       const res = await fetch('/api/customer/login', {
         method: 'POST',
@@ -199,7 +200,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
     } catch {
       setError('Network error. Please try again.');
     } finally {
-      setBusy(false);
+      setResendingCode(false);
     }
   };
 
@@ -451,7 +452,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                 {notice && <Banner kind="info">{notice}</Banner>}
                 {error && <Banner kind="error">{error}</Banner>}
 
-                <Button type="submit" variant="primary" size="lg" loading={busy} className="w-full">
+                <Button type="submit" variant="primary" size="lg" loading={busy} disabled={resendingCode} className="w-full">
                   {busy
                     ? (mode === 'register'
                       ? 'Creating your account…'
@@ -537,8 +538,8 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                   variant="outline"
                   size="md"
                   onClick={resendCode}
-                  loading={busy}
-                  disabled={busy}
+                  loading={resendingCode}
+                  disabled={busy || resendingCode}
                   className="w-full"
                 >
                   {'Resend verification code'}
