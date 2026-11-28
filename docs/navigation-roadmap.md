@@ -97,3 +97,16 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - Committed-secret guard: passed.
 - PR #17 merged into `main` on 2026-11-27 at `559d2c94901e3ac0346d58db6f0c317e0e7e9ad7`.
 - Remaining independent acceptance: manual screen-reader/assistive-technology review. This is not represented as completed by automated browser checks.
+
+## Post-merge local verification follow-up — 2026-11-28
+
+**Status:** corrective source and regression-test changes are committed on `fix/windows-assignment-event-order`; GitHub Actions acceptance is pending. No deployment or production operation is included.
+
+- [x] Confirmed the UX-15 navigation marker exists in the current AdminView source. The failing Windows test read source files without normalising CRLF, so its LF-only JSX marker could not match a Windows checkout. The test read helper now normalises CRLF to LF before source-contract slicing.
+- [x] Corrected assignment-event chronology at the write boundary. Before inserting an event, the transaction reads the item's existing history and assigns a `created_at` strictly later than the latest prior event. This removes reliance on random event IDs when JavaScript Date timestamps collide within one millisecond.
+- [x] Added a regression assertion that the same item's `assigned` and `unassigned` history entries remain in chronological order, including same-millisecond writes.
+- [x] Reviewed the reported 15px desktop width difference against `scripts/audit-responsive.mjs`: the strict check computes overflow as `Math.max(0, document.documentElement.scrollWidth - window.innerWidth)`. A document width 15px below the outer viewport is not horizontal overflow; the audit does not report it as such.
+- [ ] GitHub Actions: TypeScript, full Vitest suite, build, browser keyboard/focus audit, strict responsive/route audit and committed-secret guard.
+- [ ] Review the CI evidence and report any remaining findings before requesting merge approval.
+- [ ] Independent manual screen-reader/assistive-technology review remains outstanding.
+
