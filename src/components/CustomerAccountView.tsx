@@ -398,7 +398,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
             className="mt-5"
           >
             {step === 'details' ? (
-              <form onSubmit={requestCode} className="space-y-4" noValidate aria-busy={busy || undefined}>
+              <form onSubmit={requestCode} className="space-y-4" noValidate aria-busy={busy || resendingCode || undefined}>
                 {mode === 'register' && (
                   <Input
                     id="customer-name"
