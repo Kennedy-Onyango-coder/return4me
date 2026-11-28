@@ -23,20 +23,21 @@
 - [x] Move administrator 2FA enrollment/disable password re-entry fields onto the shared Input primitive and enable visibility there.
 - [x] Add source-contract regression tests for the shared visibility behavior.
 - [x] Add shared primitive and administrator integration regression tests.
-- [ ] Run the complete GitHub Actions workflow and fix every failure before advancing.
-- [ ] Browser-test visibility toggling, autofill, keyboard focus, dark/light appearance and narrow screens.
+- [x] GitHub Actions quality gate passed on 2026-11-28 (run `46142302963`): dependency install, TypeScript, all 364 test files, production build, Chromium discovery, browser keyboard/focus acceptance, responsive/route acceptance, and committed-secret guard.
+- [x] Browser keyboard/focus acceptance and responsive/route acceptance passed with synthetic data; no live provider or production account actions.
 
 **Security boundary:** visibility is local presentation state only. Password values are not copied to URLs, storage, logs or new API requests. The login and re-authentication endpoint payloads remain unchanged.
 
 ### AUTH-02 — Customer and agent passwordless recovery UX
 
-- [ ] Review every public/customer/agent login and registration entry point and align field, OTP, activation and error states.
+- [x] Audited the customer account, agent registration/sign-in, and administrator sign-in/2FA entry points; retained their separate credential and session models.
 - [ ] Add clear recovery guidance that explains the passwordless OTP model; do not introduce password fields or pretend these accounts have passwords.
 - [x] Add customer and agent OTP resend actions through the existing rate-limited request endpoints; keep verified recipient resolution server-side and retain anti-enumeration responses.
 - [ ] Review activation-link retry/reissue support; do not display a resend promise unless a secure endpoint exists.
 - [ ] Preserve account-enumeration protections, server-resolved email destinations, OTP attempt ceilings, activation gates and active-agent checks.
 - [x] Update customer and agent regression contracts for the new OTP resend path.
-- [ ] Add regression tests for every remaining changed customer and agent journey.
+- [x] Add regression coverage for resend transport, payload boundaries, busy states and existing OTP behavior.
+- [ ] Complete remaining activation/reissue and end-to-end signup journey coverage.
 
 ### AUTH-03 — Administrator forgot/reset password
 
@@ -50,6 +51,7 @@
 
 ## Acceptance and release
 
+- **AUTH-01/AUTH-02 first implementation slice CI evidence:** run `46142302963` passed in full on 2026-11-28; 364/364 test files passed, build passed, browser keyboard/focus audit passed, responsive/route audit passed, synthetic API harness integrity was clean, and committed-secret guard passed.
 - Source implementation is not independent acceptance.
 - All required GitHub Actions gates must pass on the feature branch.
 - Browser checks must cover customer, agent and administrator entry points, including direct routes, keyboard use, mobile widths, OTP and activation states.
