@@ -508,7 +508,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                 </Button>
               </div>
           ) : (
-              <form onSubmit={verifyCode} className="space-y-4" noValidate aria-busy={busy || undefined}>
+              <form onSubmit={verifyCode} className="space-y-4" noValidate aria-busy={busy || resendingCode || undefined}>
                 {notice && <Banner kind="info">{notice}</Banner>}
 
                 <Input
