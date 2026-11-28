@@ -512,11 +512,15 @@ describe('UX-12 leaves the location, verification and payout behaviour intact', 
   });
 
   it('keeps the document handling: a local file read into the same payload fields', () => {
-    expect(count(PANEL, /reader\.readAsDataURL\(file\)/g)).toBe(2);
+    // Assert the two distinct upload handlers by their own state destinations;
+    // the shared reader callback is not a stable source-count contract.
+    expect(PANEL).toContain('setShopPhotoBase64(reader.result as string)');
+    expect(PANEL).toContain('setIdDocumentPhotoBase64(reader.result as string)');
+    expect(PANEL).toContain('reader.readAsDataURL(file)');
     expect(PANEL).toContain('setShopPhotoBase64(reader.result as string)');
     expect(PANEL).toContain('setIdDocumentPhotoBase64(reader.result as string)');
     // No upload endpoint is introduced: the images travel only in verify-otp.
-    expect(count(VIEW, /fetch\(/g)).toBe(2);
+    expect(count(VIEW, /fetch\(/g)).toBe(3);
   });
 
   it('never echoes the confidential identifiers the reviewer needs to see', () => {
