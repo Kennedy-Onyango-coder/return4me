@@ -3435,6 +3435,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   id="admin-passcode"
                   label={'Access Password'}
                   type="password"
+                  showPasswordToggle
                   autoComplete="current-password"
                   value={passcode}
                   onChange={(e) => setPasscode(e.target.value)}
@@ -4060,16 +4061,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         : ('Confirm your password to begin. A stolen session on its own can never turn 2FA on or replace it.')}
                     </p>
                     <div className="space-y-1">
-                      <label htmlFor="twofa-start-password" className="block text-caption font-bold text-[var(--appearance-text-primary)]">
-                        {'Confirm your password'}
-                      </label>
-                      <input
+                      <Input
                         id="twofa-start-password"
+                        label={'Confirm your password'}
                         type="password"
+                        showPasswordToggle
                         autoComplete="current-password"
                         value={twoFaStartPassword}
                         onChange={(e) => setTwoFaStartPassword(e.target.value)}
-                        className="w-full h-11 border border-[var(--appearance-border)] rounded-xl px-3 text-body focus:border-[var(--appearance-focus)]"
                         required
                       />
                     </div>
@@ -4134,16 +4133,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     className="flex flex-wrap gap-2 items-end bg-status-danger-surface border border-status-danger-border rounded-2xl p-4"
                   >
                     <div className="flex-1 space-y-1">
-                      <label htmlFor="twofa-disable-password" className="block text-caption font-bold text-status-danger">
-                        {'Confirm password to disable 2FA'}
-                      </label>
-                      <input
+                      <Input
                         id="twofa-disable-password"
+                        label={'Confirm password to disable 2FA'}
                         type="password"
+                        showPasswordToggle
                         autoComplete="current-password"
                         value={twoFaDisablePassword}
                         onChange={(e) => setTwoFaDisablePassword(e.target.value)}
-                        className="w-full h-11 border border-[var(--appearance-border)] rounded-xl px-3 text-body focus:border-[var(--appearance-focus)]"
                         required
                       />
                     </div>
