@@ -78,7 +78,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           {canRevealPassword && (
             <button
               type="button"
-              className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-standard text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--appearance-focus)] disabled:cursor-not-allowed"
+              className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-standard text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)] disabled:cursor-not-allowed"
               onClick={() => setPasswordVisible((visible) => !visible)}
               aria-label={passwordVisible ? 'Hide password' : 'Show password'}
               aria-pressed={passwordVisible}
