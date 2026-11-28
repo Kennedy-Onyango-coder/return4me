@@ -279,8 +279,9 @@ describe('UX-07 the account forms are real, labelled forms', () => {
     // `aria-busy` on the form plus a loading Button: the request cannot be fired
     // twice from the same field set, and the wait is announced rather than
     // merely animated.
-    expect((GATE.match(/aria-busy=\{busy \|\| undefined\}/g) || []).length).toBe(2);
-    expect((GATE.match(/disabled=\{busy\}/g) || []).length).toBe(4);
+    expect((GATE.match(/aria-busy=\{busy \|\| resendingCode \|\| undefined\}/g) || []).length).toBe(2);
+    expect((GATE.match(/disabled=\{busy\}/g) || []).length).toBe(3);
+    expect(GATE).toContain('disabled={busy || resendingCode}');
     expect((GATE.match(/loading=\{busy\}/g) || []).length).toBe(2);
   });
 
