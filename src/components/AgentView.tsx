@@ -342,6 +342,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
   // a request-supplied address is included only for the registration flow.
   const handleResendOtp = async () => {
     setAuthError('');
+    setOtp('');
     setResendingOtp(true);
     try {
       const response = await fetch('/api/auth/request-otp', {
