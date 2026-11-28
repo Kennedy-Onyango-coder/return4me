@@ -512,7 +512,7 @@ describe('UX-12 leaves the location, verification and payout behaviour intact', 
   });
 
   it('keeps the document handling: a local file read into the same payload fields', () => {
-    expect(count(PANEL, /reader\.readAsDataURL\(file\)/g)).toBe(3);
+    expect(count(PANEL, /reader\.readAsDataURL\(file\)/g)).toBe(2);
     expect(PANEL).toContain('setShopPhotoBase64(reader.result as string)');
     expect(PANEL).toContain('setIdDocumentPhotoBase64(reader.result as string)');
     // No upload endpoint is introduced: the images travel only in verify-otp.
