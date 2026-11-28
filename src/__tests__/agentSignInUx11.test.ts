@@ -286,9 +286,9 @@ describe('UX-11 leaves the agent authentication contract byte-identical', () => 
     expect(FEEDBACK).toContain('<Banner kind="error">');
     // Loading protection: both steps disable their controls and announce the
     // busy state while the existing submission is in flight.
-    expect(CODE_STEP).toContain('disabled={authLoading}');
+    expect(CODE_STEP).toMatch(/disabled=\{authLoading \|\| resendingOtp\}/);
     expect(CREDENTIAL).toContain('disabled={authLoading}');
-    expect(CODE_STEP).toContain('aria-busy={authLoading || undefined}');
+    expect(CODE_STEP).toContain('aria-busy={authLoading || resendingOtp || undefined}');
     expect(count(VIEW_TSX, /aria-busy=\{/g)).toBeGreaterThanOrEqual(3);
   });
 });
