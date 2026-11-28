@@ -106,13 +106,23 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [x] Corrected assignment-event chronology at the write boundary. Before inserting an event, the transaction reads the item's existing history and assigns a `created_at` strictly later than the latest prior event. This removes reliance on random event IDs when JavaScript Date timestamps collide within one millisecond.
 - [x] Added a regression assertion that the same item's `assigned` and `unassigned` history entries remain in chronological order, including same-millisecond writes.
 - [x] Reviewed the reported 15px desktop width difference against `scripts/audit-responsive.mjs`: the strict check computes overflow as `Math.max(0, document.documentElement.scrollWidth - window.innerWidth)`. A document width 15px below the outer viewport is not horizontal overflow; the audit does not report it as such.
-- [ ] GitHub Actions: TypeScript, full Vitest suite, build, browser keyboard/focus audit, strict responsive/route audit and committed-secret guard.
-- [ ] Review the CI evidence and report any remaining findings before requesting merge approval.
+- [x] GitHub Actions run #276 (46129041022) on head `11b8059a816c439188dd994061f40c0a7966c297`: TypeScript, full Vitest suite, frontend/server build, Chromium discovery, browser keyboard/focus audit, strict responsive/route audit, browser evidence upload and committed-secret guard all passed.
+- [x] Reviewed the CI evidence: the corrected PR head has one successful quality-gate job and no failed or skipped quality-gate steps. PR #18 remains unmerged pending the user's separate merge authorization.
 - [ ] Independent manual screen-reader/assistive-technology review remains outstanding.
 
 ### Follow-up CI correction — 2026-11-28
 
 - [x] Investigated failed GitHub Actions run #274 (46127128537). Dependency installation and TypeScript passed; Vitest failed one source-contract assertion in batch3AssignmentHistorySchema.test.ts because it still prohibited any third direct table read.
 - [x] Corrected the invariant rather than weakening the architecture: it now explicitly permits exactly two application read APIs and one transaction-local chronology lookup inside the sole append-only writer. The test verifies that the third read is made through the caller's transaction handle and is scoped to the same item id; all other direct table reads remain prohibited.
-- [ ] Rerun the complete GitHub Actions workflow on the updated PR head; build and browser gates were skipped in run #274 after Vitest failed.
-- [ ] Keep PR #18 unmerged until the complete workflow passes and the remaining independent screen-reader review is tracked separately.
+- [x] Reran the complete GitHub Actions workflow on the updated PR head: run #276 (46129041022) passed every quality-gate step, including build, both browser audits, evidence upload and committed-secret guard.
+- [x] Kept PR #18 unmerged; merge remains a separate approval decision. Independent manual screen-reader/assistive-technology review remains outstanding.
+
+
+### Successful corrective CI rerun — run #276 (46129041022)
+
+- Head: `11b8059a816c439188dd994061f40c0a7966c297` on `fix/windows-assignment-event-order`.
+- The sole `Lint, test, build` job completed successfully.
+- Dependency installation, TypeScript typecheck, full Vitest suite, frontend/server build, Chromium discovery, browser keyboard/focus audit, strict responsive/route audit, browser evidence upload and committed-secret guard all passed.
+- No quality-gate steps were failed or skipped.
+- PR #18 remains open and unmerged pending separate merge authorization; no deployment or production operation was performed.
+- Manual screen-reader/assistive-technology review remains an independent acceptance item.
