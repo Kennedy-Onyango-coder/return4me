@@ -110,3 +110,9 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [ ] Review the CI evidence and report any remaining findings before requesting merge approval.
 - [ ] Independent manual screen-reader/assistive-technology review remains outstanding.
 
+### Follow-up CI correction — 2026-11-28
+
+- [x] Investigated failed GitHub Actions run #274 (46127128537). Dependency installation and TypeScript passed; Vitest failed one source-contract assertion in batch3AssignmentHistorySchema.test.ts because it still prohibited any third direct table read.
+- [x] Corrected the invariant rather than weakening the architecture: it now explicitly permits exactly two application read APIs and one transaction-local chronology lookup inside the sole append-only writer. The test verifies that the third read is made through the caller's transaction handle and is scoped to the same item id; all other direct table reads remain prohibited.
+- [ ] Rerun the complete GitHub Actions workflow on the updated PR head; build and browser gates were skipped in run #274 after Vitest failed.
+- [ ] Keep PR #18 unmerged until the complete workflow passes and the remaining independent screen-reader review is tracked separately.
