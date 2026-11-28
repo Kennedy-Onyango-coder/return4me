@@ -63,6 +63,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             id={inputId}
+            {...rest}
             required={required}
             disabled={disabled}
             aria-invalid={error ? true : undefined}
@@ -73,7 +74,6 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                 ? 'border-[var(--appearance-danger)] bg-[var(--appearance-surface)]'
                 : 'border-[var(--appearance-border)] bg-[var(--appearance-surface)]'
             }`}
-            {...rest}
           />
           {canRevealPassword && (
             <button
