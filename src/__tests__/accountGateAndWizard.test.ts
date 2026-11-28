@@ -36,6 +36,7 @@ describe('15-B4: the account gate keeps the existing customer session flow', () 
       '/api/customer/register',
       '/api/customer/login',
       '/api/customer/login/verify',
+      '/api/customer/login', // OTP resend reuses the existing, rate-limited login request.
       '/api/customer/logout',
     ]);
   });
