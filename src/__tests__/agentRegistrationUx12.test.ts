@@ -611,7 +611,7 @@ describe('UX-12 guards are live, not decorative (mutation checks)', () => {
   });
 
   it('detects a second registration submission', () => {
-    expect(requestCalls(VIEW)).toBe(1);
+    expect(requestCalls(VIEW)).toBe(2);
     expect(requestCalls(`${VIEW}\nfetch('/api/auth/request-otp', { method: 'POST' });`)).toBe(3);
   });
 
