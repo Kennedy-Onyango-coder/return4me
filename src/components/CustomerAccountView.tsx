@@ -522,7 +522,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                   maxLength={6}
                   placeholder="123456"
                   required
-                  disabled={busy}
+                  disabled={busy || resendingCode}
                   hint={'We emailed the code to the verified address on the account for' + ' ' + formatPhoneForDisplay(phone)}
                 />
 
