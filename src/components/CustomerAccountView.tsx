@@ -183,6 +183,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
   // destination; this form never accepts an email override.
   const resendCode = async () => {
     resetMessages();
+    setCode('');
     setResendingCode(true);
     try {
       const res = await fetch('/api/customer/login', {
