@@ -413,6 +413,14 @@ describe('B6-C — one audited release at a time empties the queue it listed', (
       suspended.id,
     );
 
+    // The two writes can happen inside one millisecond. The writer must still
+    // persist an unambiguous chronological order rather than relying on a
+    // random event id to decide which mutation was newest.
+    const releasedHistory = await db.getItemAssignmentHistory(released.id);
+    expect(releasedHistory.map((event) => event.event_type)).toEqual(['assigned', 'unassigned']);
+    expect(Date.parse(releasedHistory[1].created_at))
+      .toBeGreaterThan(Date.parse(releasedHistory[0].created_at));
+
     const events = await db.getLatestAssignmentEventsForItems([
       createdWithHolder.id,
       released.id,
