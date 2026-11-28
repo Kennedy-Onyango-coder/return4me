@@ -22,6 +22,7 @@
 - [x] Enable password visibility on administrator sign-in.
 - [x] Move administrator 2FA enrollment/disable password re-entry fields onto the shared Input primitive and enable visibility there.
 - [x] Add source-contract regression tests for the shared visibility behavior.
+- [x] Add shared primitive and administrator integration regression tests.
 - [ ] Run the complete GitHub Actions workflow and fix every failure before advancing.
 - [ ] Browser-test visibility toggling, autofill, keyboard focus, dark/light appearance and narrow screens.
 
@@ -31,9 +32,11 @@
 
 - [ ] Review every public/customer/agent login and registration entry point and align field, OTP, activation and error states.
 - [ ] Add clear recovery guidance that explains the passwordless OTP model; do not introduce password fields or pretend these accounts have passwords.
-- [ ] Add safe resend/retry interactions only through existing rate-limited OTP and activation endpoints.
+- [x] Add customer and agent OTP resend actions through the existing rate-limited request endpoints; keep verified recipient resolution server-side and retain anti-enumeration responses.
+- [ ] Review activation-link retry/reissue support; do not display a resend promise unless a secure endpoint exists.
 - [ ] Preserve account-enumeration protections, server-resolved email destinations, OTP attempt ceilings, activation gates and active-agent checks.
-- [ ] Add regression tests for every changed customer and agent journey.
+- [x] Update customer and agent regression contracts for the new OTP resend path.
+- [ ] Add regression tests for every remaining changed customer and agent journey.
 
 ### AUTH-03 — Administrator forgot/reset password
 
