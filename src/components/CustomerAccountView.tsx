@@ -177,6 +177,32 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
     }
   };
 
+  // Passwordless account recovery: issue a fresh login code through the
+  // existing rate-limited endpoint. The server still resolves the verified
+  // destination; this form never accepts an email override.
+  const resendCode = async () => {
+    resetMessages();
+    setBusy(true);
+    try {
+      const res = await fetch('/api/customer/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error || 'Could not send another code. Please try again.');
+        return;
+      }
+      setNotice(data?.message || 'A new verification code has been sent to your verified email address.');
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const verifyCode = async (e: React.FormEvent) => {
     // N3: this step is reachable ONLY from the sign-in tab. Registration has no
     // code step at all, so the old register/verify branch is gone rather than
@@ -504,6 +530,18 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                   {busy
                     ? 'Verifying…'
                     : 'Verify and continue'}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={resendCode}
+                  loading={busy}
+                  disabled={busy}
+                  className="w-full"
+                >
+                  {'Resend verification code'}
                 </Button>
 
                 <Button
