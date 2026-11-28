@@ -85,8 +85,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
               disabled={disabled}
             >
               {passwordVisible
-                ? <EyeOff size={ICON_SIZE.ui aria-hidden="true" />
-                : <Eye size={ICON_SIZE.ui aria-hidden="true" />}
+                ? <EyeOff size={ICON_SIZE.ui} aria-hidden="true" />
+                : <Eye size={ICON_SIZE.ui} aria-hidden="true" />}
             </button>
           )}
         </div>
