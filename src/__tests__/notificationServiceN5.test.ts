@@ -152,6 +152,26 @@ describe('N5-1..4 — canonical event vocabulary and policy', () => {
     expect(code).not.toMatch(/fetch\(/);
   });
 
+  it('dispatches LOST_REPORT_SUBMITTED by email once and never through SMS', async () => {
+    const idempotencyKey = buildNotificationIdempotencyKey('LOST_REPORT_SUBMITTED', 'LR-ABC123');
+    const result = await NotificationService.notify({
+      eventType: 'LOST_REPORT_SUBMITTED',
+      recipient: 'reporter@example.com',
+      idempotencyKey,
+      businessReference: 'LR-ABC123',
+      render: () => ({ subject: 'Report received', body: '<p>Report LR-ABC123 received.</p>' }),
+    });
+    expect(result.accepted).toBe(true);
+    expect(result.dispatched).toBe(true);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ channel: 'email', to: 'reporter@example.com', subject: 'Report received' });
+    expect(sent.some((message) => message.channel === 'sms')).toBe(false);
+    const event = await db.getNotificationEventByIdempotencyKey(idempotencyKey);
+    expect(event).toBeDefined();
+    expect(event?.channel).toBe('email');
+    expect(event?.business_reference).toBe('LR-ABC123');
+  });
+
   it('rejects an unsupported event WITHOUT sending or storing anything', async () => {
     const result = await NotificationService.notify({
       eventType: 'TOTALLY_MADE_UP',
