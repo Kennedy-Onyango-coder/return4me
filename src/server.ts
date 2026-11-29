@@ -3902,17 +3902,10 @@ async function createApp() {
     }
 
     // 1b. Pickup-code delivery uses the verified email channel only.
+    // The payment-time email above (PAYMENT_RECEIVED) carries the secret code to
+    // the owner's address. A fresh code can also be requested from the signed-in
+    // customer dashboard resend, which delivers to the account's verified email.
 
-    //
-    // The payment-time email above (PAYMENT_RECEIVED) already carries the
-    // secret pickup code to the owner's address, and SMS is switched off for
-    // this deployment (`SMS_ENABLED=false`) — an OTP-bearing SMS path is
-    // exactly what the email OTP migration retires. An owner who did not give
-    // an address at payment time can obtain a fresh code from the signed-in
-    // customer dashboard resend (routes/customerClaims.ts -> PICKUP_CODE_EMAIL),
-    // which delivers to the account's verified email after the shared code
-    // budget is spent.
-    //
     // This flow is triggered by the IntaSend WEBHOOK (a provider callback), not
     // by a client request, so it deliberately has NO rate limiter attached: N6
     // keys on IP/user identity and every webhook shares the provider's IP.
