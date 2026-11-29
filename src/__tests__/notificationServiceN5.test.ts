@@ -124,7 +124,7 @@ describe('N5-1..4 — canonical event vocabulary and policy', () => {
     expect(policy!.channel).toBe('email');
     expect(policy!.priority).toBe('transactional');
     expect(policy!.recipientKind).toBe('customer');
-    expect(policy!.retryClass).toBe('not_retryable');
+    expect(policy!.retryClass).toBe('reconstructable');
   });
 
   it('does NOT invent events the application does not emit', () => {
