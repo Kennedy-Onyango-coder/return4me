@@ -2332,7 +2332,7 @@ class DatabaseEngine {
     description?: string | null;
     sourceItemId?: string | null;
   }): Promise<{ proposal: any; duplicate: boolean }> {
-    const proposedName = String(input.name ?? '').trim().replace(/\\s+/g, ' ');
+    const proposedName = String(input.name ?? '').trim().replace(/\s+/g, ' ');
     const normalizedName = proposedName.toLocaleLowerCase('en');
     if (!proposedName || proposedName.length > 100) {
       throw new Error('Category proposal name must be between 1 and 100 characters.');
