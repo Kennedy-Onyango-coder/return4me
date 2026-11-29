@@ -228,9 +228,11 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 
   it('reserves the status badge for states that are actually news', () => {
-    // "Found" is the section's own premise, so a badge on every card was
-    // repetition; only claimed / with-agent change what the visitor should do.
-    expect(DISCOVERY).toContain('<Badge variant="success" icon={ShieldCheck}>With approved agent</Badge>');
+    // The public endpoint supplies at-agent listings; only exceptional lifecycle
+    // states change the card status, while the normal found state stays quiet.
+    expect(DISCOVERY).toContain("const statusText = item.status === 'claimed' ? 'Claimed' : item.status === 'at_agent' ? 'With approved agent' : null;");
+    expect(DISCOVERY).toContain("const statusVariant = item.status === 'claimed' ? 'warning' : 'success';");
+    expect(DISCOVERY).toContain("icon={item.status === 'claimed' ? Lock : ShieldCheck}");
   });
 
   it('uses typography hierarchy, not bolding everything', () => {
