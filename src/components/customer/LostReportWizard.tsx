@@ -130,17 +130,26 @@ const EMPTY_FORM: FormState = {
 // Only low-sensitivity item basics are retained in this tab for up to four hours.
 // Free-text notes, document numbers, exact place/landmark, time window and GPS
 // are deliberately excluded from browser storage.
-const LOST_REPORT_DRAFT_KEY = 'return4me:lost-report-draft:v1';
+const LEGACY_LOST_REPORT_DRAFT_KEY = 'return4me:lost-report-draft:v1';
+const LOST_REPORT_DRAFT_KEY_PREFIX = 'return4me:lost-report-draft:v2:';
 const LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000;
 
-function readSafeLostReportDraft(): FormState {
+function lostReportDraftKey(customerId: string): string {
+  return `${LOST_REPORT_DRAFT_KEY_PREFIX}${encodeURIComponent(customerId)}`;
+}
+
+function readSafeLostReportDraft(customerId: string): FormState {
   try {
-    if (typeof window === 'undefined') return { ...EMPTY_FORM };
-    const raw = window.sessionStorage.getItem(LOST_REPORT_DRAFT_KEY);
+    if (typeof window === 'undefined' || !customerId) return { ...EMPTY_FORM };
+    // Never migrate the old unscoped key: it could have been written by a
+    // different account on this shared browser profile.
+    window.sessionStorage.removeItem(LEGACY_LOST_REPORT_DRAFT_KEY);
+    const draftKey = lostReportDraftKey(customerId);
+    const raw = window.sessionStorage.getItem(draftKey);
     if (!raw) return { ...EMPTY_FORM };
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > LOST_REPORT_DRAFT_TTL_MS) {
-      window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+      window.sessionStorage.removeItem(draftKey);
       return { ...EMPTY_FORM };
     }
     const safe = parsed.fields || {};
@@ -161,9 +170,10 @@ function readSafeLostReportDraft(): FormState {
   }
 }
 
-function persistSafeLostReportDraft(form: FormState): void {
+function persistSafeLostReportDraft(form: FormState, customerId: string | null): void {
   try {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || !customerId) return;
+    const draftKey = lostReportDraftKey(customerId);
     const fields = {
       itemName: form.itemName,
       categoryId: form.categoryId,
@@ -175,18 +185,20 @@ function persistSafeLostReportDraft(form: FormState): void {
       administrativeUnitId: form.administrativeUnitId,
     };
     if (Object.values(fields).some((value) => Boolean(value.trim()))) {
-      window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), fields }));
+      window.sessionStorage.setItem(draftKey, JSON.stringify({ savedAt: Date.now(), fields }));
     } else {
-      window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+      window.sessionStorage.removeItem(draftKey);
     }
   } catch {
     // Storage can be disabled by the browser. The live form remains usable.
   }
 }
 
-function clearSafeLostReportDraft(): void {
+function clearSafeLostReportDraft(customerId: string | null): void {
   try {
-    if (typeof window !== 'undefined') window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+    if (typeof window !== 'undefined' && customerId) {
+      window.sessionStorage.removeItem(lostReportDraftKey(customerId));
+    }
   } catch {
     // A failed cleanup must not block report submission or navigation.
   }
@@ -366,7 +378,9 @@ export default function LostReportWizard({
 
 
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<FormState>(() => readSafeLostReportDraft());
+  const [form, setForm] = useState<FormState>({ ...EMPTY_FORM });
+  const [draftCustomerId, setDraftCustomerId] = useState<string | null>(null);
+  const draftCustomerIdRef = useRef<string | null>(null);
   const [stepError, setStepError] = useState<StepError | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -380,9 +394,59 @@ export default function LostReportWizard({
   const [locationMessage, setLocationMessage] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
 
-  // Save only non-sensitive basics in this tab. The exact place, landmark,
-  // private notes, identifier and time window are never persisted locally.
-  useEffect(() => { persistSafeLostReportDraft(form); }, [form]);
+  // Drafts are scoped to the authenticated customer id returned by the server.
+  // The id is never accepted from form input or persisted in the draft itself.
+  // When the authenticated account changes, the previous draft is deleted
+  // before the new account's scoped draft is loaded.
+  useEffect(() => {
+    let active = true;
+    const resolveDraftOwner = async () => {
+      try {
+        const response = await fetch('/api/customer/me', { credentials: 'same-origin' });
+        const data = response.ok ? await response.json().catch(() => null) : null;
+        const nextCustomerId = typeof data?.customer?.id === 'string' && data.customer.id.trim()
+          ? data.customer.id.trim()
+          : null;
+        if (!active) return;
+        const previousCustomerId = draftCustomerIdRef.current;
+        if (previousCustomerId && previousCustomerId !== nextCustomerId) {
+          clearSafeLostReportDraft(previousCustomerId);
+        }
+        if (nextCustomerId !== previousCustomerId) {
+          draftCustomerIdRef.current = nextCustomerId;
+          setDraftCustomerId(nextCustomerId);
+          setForm(nextCustomerId ? readSafeLostReportDraft(nextCustomerId) : { ...EMPTY_FORM });
+        }
+      } catch {
+        if (!active) return;
+        const previousCustomerId = draftCustomerIdRef.current;
+        if (previousCustomerId) clearSafeLostReportDraft(previousCustomerId);
+        draftCustomerIdRef.current = null;
+        setDraftCustomerId(null);
+        setForm({ ...EMPTY_FORM });
+      }
+    };
+    const onSessionEnded = () => {
+      const currentCustomerId = draftCustomerIdRef.current;
+      if (currentCustomerId) clearSafeLostReportDraft(currentCustomerId);
+      draftCustomerIdRef.current = null;
+      setDraftCustomerId(null);
+      setForm({ ...EMPTY_FORM });
+    };
+    const onFocus = () => { void resolveDraftOwner(); };
+    void resolveDraftOwner();
+    window.addEventListener('return4me:customer-session-ended', onSessionEnded);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      active = false;
+      window.removeEventListener('return4me:customer-session-ended', onSessionEnded);
+      window.removeEventListener('focus', onFocus);
+    };
+  }, []);
+
+  // Save only non-sensitive basics in this tab. Never persist until the server
+  // has identified the authenticated account; this prevents cross-account reuse.
+  useEffect(() => { persistSafeLostReportDraft(form, draftCustomerId); }, [form, draftCustomerId]);
 
   const detectLocation = async () => {
     setLocationLoading(true);
@@ -478,7 +542,7 @@ export default function LostReportWizard({
 
   const goBack = () => {
     setStepError(null);
-    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }
+    if (step === 0) { clearSafeLostReportDraft(draftCustomerId); onCancel(); return; }
     setStep((s) => Math.max(s - 1, 0));
   };
 
@@ -528,7 +592,7 @@ export default function LostReportWizard({
     setSubmitting(false);
 
     if (result.ok && result.data) {
-      clearSafeLostReportDraft();
+      clearSafeLostReportDraft(draftCustomerId);
       onCreated(result.data.reference, !form.categoryId);
       return;
     }
@@ -544,6 +608,11 @@ export default function LostReportWizard({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="mx-auto w-full max-w-2xl space-y-6" aria-busy={submitting}>
+      {!draftCustomerId && (
+        <p className="text-small text-[var(--appearance-text-muted)]" role="status">
+          {'Your report details will not be saved in this browser until your account session is confirmed.'}
+        </p>
+      )}
       <Stepper
         steps={stepperSteps}
         currentStep={step}
