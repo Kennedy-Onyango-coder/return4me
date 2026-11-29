@@ -9,6 +9,71 @@ export interface OcrResult {
   available: boolean;
 }
 
+
+export interface ItemCategorySuggestionResult {
+  categoryId: string | null;
+  confidence: number;
+  available: boolean;
+}
+
+/**
+ * Suggests one existing, active category from the supplied allow-list.
+ *
+ * This is classification only: it deliberately extracts no document number,
+ * personal name or identity data. The model cannot create a category. Unknown,
+ * ambiguous or low-confidence photos return no suggestion and reporting remains
+ * available through the existing optional-category flow.
+ */
+export async function suggestItemCategory(
+  base64Image: string,
+  allowedCategories: Array<{ id: string; name: string }>,
+): Promise<ItemCategorySuggestionResult> {
+  const unavailable = (): ItemCategorySuggestionResult => ({ categoryId: null, confidence: 0, available: false });
+  const apiKey = process.env.GEMINI_API_KEY;
+  const imageMimeType = detectSupportedImageMimeType(base64Image);
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || !imageMimeType || allowedCategories.length === 0) return unavailable();
+
+  try {
+    const ai = new GoogleGenAI({
+      apiKey,
+      googleAuthOptions: { apiKey },
+      httpOptions: { headers: { 'User-Agent': 'return4me-category-suggestion/1.0' } },
+    });
+    const cleanBase64 = base64Image.replace(/^data:[^,]*;base64,/i, '').replace(/\\s/g, '');
+    const choices = allowedCategories.map(category => ({ id: category.id, name: category.name }));
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: [
+        { inlineData: { mimeType: imageMimeType, data: cleanBase64 } },
+        { text: `Classify the main physical lost-and-found object visible in this photo for a Kenyan lost-and-found service. Choose exactly one category ID from this allow-list: ${JSON.stringify(choices)}. If the image is unclear, shows multiple unrelated objects, is not a reportable physical item, or no category is a good fit, return an empty categoryId and confidence 0. Do not invent a category. This is a suggestion only, not identity verification.` },
+      ],
+      config: {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: Type.OBJECT,
+          properties: {
+            categoryId: { type: Type.STRING, description: 'An exact category ID from the supplied allow-list, or an empty string.' },
+            confidence: { type: Type.NUMBER, description: 'Confidence from 0.0 to 1.0.' },
+          },
+          required: ['categoryId', 'confidence'],
+        },
+      },
+    });
+    if (!response.text) return unavailable();
+    const parsed = JSON.parse(response.text.trim()) as { categoryId?: unknown; confidence?: unknown };
+    const categoryId = typeof parsed.categoryId === 'string' ? parsed.categoryId.trim() : '';
+    const confidence = typeof parsed.confidence === 'number' && Number.isFinite(parsed.confidence)
+      ? Math.max(0, Math.min(1, parsed.confidence))
+      : 0;
+    const allowed = allowedCategories.some(category => category.id === categoryId);
+    if (!allowed || confidence < 0.45) return unavailable();
+    return { categoryId, confidence, available: true };
+  } catch (error) {
+    console.warn('[CATEGORY SUGGESTION] Visual classification unavailable; Finder may choose a category manually.');
+    return unavailable();
+  }
+}
+
 export const OcrService = {
   /**
    * Analyze found item photo and extract text fields
