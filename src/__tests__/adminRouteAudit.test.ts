@@ -48,7 +48,7 @@ function findAdminRoutes(source: string): Array<{ method: string; route: string;
   // have dropped the route out of this audit silently, which is precisely the
   // regression this scanner exists to prevent. Allowing `\s*` after the opening
   // paren makes a route's formatting irrelevant to whether it is AUDITED.
-  const routeRegex = /app\\.(get|post|put|patch|delete)\\(\\s*['"](\\/api\\/admin[^'"]*)['"],\\s*authenticateJWT,/g;
+  const routeRegex = /app\.(get|post|put|patch|delete)\(\s*['"](\/api\/admin[^'"]*)['"],\s*authenticateJWT,/g;
   const matches: Array<{ method: string; route: string; index: number }> = [];
   let m: RegExpExecArray | null;
   while ((m = routeRegex.exec(source)) !== null) {
