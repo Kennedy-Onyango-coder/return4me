@@ -6269,7 +6269,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               <section className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5 space-y-3" aria-labelledby="category-proposals-heading">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
-                    <h3 id="category-proposals-heading" className="text-sm font-extrabold text-[var(--appearance-text-primary)]">Finder category proposals</h3>
+                    <h3 id="category-proposals-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Finder category proposals</h3>
                     <p className="text-caption text-[var(--appearance-text-muted)]">New suggestions stay out of the live category list until reviewed. Approval opens the normal priced-category form.</p>
                   </div>
                   <Badge variant="neutral">{categoryProposals.filter((proposal: any) => proposal.status === 'pending').length} pending</Badge>
@@ -6283,7 +6283,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     {categoryProposals.filter((proposal: any) => proposal.status === 'pending' || proposal.status === 'approved').map((proposal: any) => (
                       <div key={proposal.id} className="rounded-xl border border-[var(--appearance-border)] p-3 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="font-bold text-sm text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
+                          <p className="font-bold text-body text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
                           <span className="text-caption text-[var(--appearance-text-muted)]">{new Date(proposal.submitted_at).toLocaleString()}</span>
                         </div>
                         {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
@@ -6297,7 +6297,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               onChange={event => setCategoryProposalNotes(current => ({ ...current, [proposal.id]: event.target.value.slice(0, 500) }))}
                               rows={2}
                               maxLength={500}
-                              className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-sm"
+                              className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-body"
                               placeholder="Optional approval note or required rejection reason"
                             />
                             <div className="flex flex-wrap gap-2">
