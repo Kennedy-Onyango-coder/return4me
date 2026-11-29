@@ -5,7 +5,7 @@
 //
 //     application event → notification policy (config/notificationEvents.ts)
 //     → channel selection (this file) → durable notification_events
-//     → provider adapter (services/notificationProviders.ts) → SMS / Email
+//     → email provider adapter (services/notificationProviders.ts); historical SMS events are rejected
 //
 // WHAT CALLERS SUPPLY, AND WHY IT IS EXACTLY THIS
 //
@@ -160,9 +160,9 @@ export function recipientReferenceFor(recipient: string, channel: NotificationCh
 /**
  * Provider seams, held as overridable module state.
  *
- * They default to the real adapters. Tests replace them, which is the seam the
- * existing suites already use by mocking `EmailService.send` — this adds a
- * second, coarser seam without removing the first.
+ * Email defaults to the real Resend adapter. The legacy SMS compatibility seam
+ * points only at a fail-closed stub and is never reached for live event types.
+ * Tests can replace either seam without invoking an external provider.
  */
 let emailProvider: EmailProvider = resendEmailProvider;
 let smsProvider: SmsProvider = africaTalkingSmsProvider;
