@@ -146,7 +146,8 @@ describe('L-02 safe draft recovery and one-tap location prefill', () => {
       expect(persistence).not.toContain(privateField);
     }
     expect(WIZARD).toContain('function lostReportDraftKey(customerId: string)');
-    expect(WIZARD).toContain("fetch('/api/customer/me', { credentials: 'same-origin' })");
+    expect(WIZARD).toContain('getAuthenticatedCustomerId()');
+    expect(WIZARD).toContain("from '../../services/customerSessionApi'");
     expect(WIZARD).toContain('return4me:customer-session-ended');
     expect(WIZARD).toContain('window.sessionStorage.removeItem(LEGACY_LOST_REPORT_DRAFT_KEY)');
     expect(WIZARD).not.toContain('localStorage');
