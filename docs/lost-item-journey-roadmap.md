@@ -103,3 +103,37 @@ Related source and test surfaces include:
 ## Acceptance evidence
 
 At L-01 audit creation, no application source, database schema, migration, notification behaviour or production setting has been changed. This is an audit record only. No tests or CI run are claimed for this documentation-only commit. L-02 implementation, test results, CI run IDs, merge and local verification will be recorded here as they occur.
+
+
+## L-02 — integrated implementation progress
+
+**Implementation branch:** `feat/lost-something-journey-audit`  
+**Current head:** `dc053f05094f306b3d630a209171c595aa4648fd`  
+**Pull request:** [#26](https://github.com/Kennedy-Onyango-coder/return4me/pull/26) (draft; not merged)  
+**CI:** [Run #403](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46290699701) — in progress at the time of this update.
+
+### Implemented in source
+
+- [x] One-tap location action applies validated county and sub-county suggestions after the browser returns a result.
+- [x] County/sub-county remain editable; a conflicting manually selected county is preserved.
+- [x] GPS coordinates are not included in the lost-report payload or browser draft.
+- [x] Replace the customer-facing “Exact place” field with “Area or neighbourhood”; the guidance explicitly discourages home, apartment and unit addresses.
+- [x] Four-hour sessionStorage draft recovery for a strict allow-list: item name, category, brand, model, colour, material, county and sub-county.
+- [x] Private notes, distinctive marks, document/serial numbers, exact location, landmark and time window are excluded from browser storage.
+- [x] Unclassified-report consequences are explained in the category hint, review step and submission confirmation.
+- [x] Add `LOST_REPORT_SUBMITTED` as an email-only transactional event, resolved to the authenticated account's verified email and keyed idempotently by report reference.
+- [x] Email delivery failure does not reverse or fail report creation; no SMS producer is introduced.
+- [x] Add focused wizard, email-template and notification-policy/delivery tests.
+
+### Explicitly blocked / not implemented
+
+- [ ] **Optional lost-report photo upload, private preview and deletion.** Existing storage supports S3-compatible uploads, but the repository does not currently provide an integrated malware scanner or a complete owner-only private-photo lifecycle for lost reports. A raw client URL, public upload key or unscanned file would weaken the existing privacy model. Do not enable the photo control until a malware scanner is configured, metadata stripping is implemented and verified, uploads use private object keys, previews are owner-authorized and expiring, and owner deletion is supported with orphan cleanup.
+- [ ] End-to-end browser testing of the one-tap GPS action on HTTPS with permission granted, denied and unavailable.
+- [ ] Verify Resend delivery using a verified test account in a controlled environment; CI uses capture adapters and must not send real mail.
+- [ ] Full CI result and any fixes.
+- [ ] Local Windows verification and real-device responsive/accessibility review.
+- [ ] Independent acceptance and merge approval.
+
+### Verification boundary
+
+The GitHub CI run above is still in progress. Focused test source has been added, but no passing test/build result is claimed yet. No local Windows test has been run by the user. No production environment, storage bucket, email provider or other external service was changed or called by this implementation.
