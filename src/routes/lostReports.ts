@@ -54,6 +54,8 @@ import { lostReportIpLimiter, lostReportCustomerLimiter, lostReportMatchIpLimite
 // customer-facing (privacy-bounded) view.
 import { selectLostReportCandidates, isLostReportClassified } from '../services/lostReportMatching.ts';
 import { buildLostReportMatchesResponse, REPORT_NOT_ACTIVE_NOTICE } from '../services/lostReportMatchView.ts';
+import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService.ts';
+import { renderSendLostReportSubmittedEmail } from '../services/email.ts';
 
 export { lostReportIpLimiter, lostReportCustomerLimiter, lostReportMatchIpLimiter, lostReportMatchCustomerLimiter };
 
@@ -279,7 +281,7 @@ export function validateLostReportPayload(body: any, categories: Array<{ id: str
   // tooShort/tooLong messages. The REQUEST FIELD is still `locationArea` and the
   // DB column is still lost_reports.location_area; only the human-readable label
   // changed, so the API contract and stored data are untouched.
-  const locationArea = requiredText(body.locationArea, FIELD_LIMITS.locationArea, LOCATION_AREA_MIN_LENGTH, 'Exact place');
+  const locationArea = requiredText(body.locationArea, FIELD_LIMITS.locationArea, LOCATION_AREA_MIN_LENGTH, 'Area or neighbourhood');
   if (!locationArea.ok) return locationArea;
 
   const locationLandmark = optionalText(body.locationLandmark, FIELD_LIMITS.locationLandmark, 'Landmark');
@@ -463,6 +465,29 @@ export function registerLostReportRoutes(app: any, deps: LostReportRouteDeps): v
 
       // Identity comes ONLY from the authenticated session.
       const report = await createReportWithUniqueReference(req.customer.id, validation.draft);
+
+      // L-02 — EMAIL-ONLY confirmation. The destination is resolved from the
+      // authenticated account, never from the request body. Delivery failure is
+      // isolated from report creation: the report remains saved and the customer
+      // can still see it in their private account. The durable event key is tied
+      // to the report reference, so a repeated producer call cannot duplicate it.
+      try {
+        const customer = await db.getCustomerById(req.customer.id);
+        if (customer?.email && customer.email_verified_at) {
+          const delivery = await NotificationService.notify({
+            eventType: 'LOST_REPORT_SUBMITTED',
+            recipient: customer.email,
+            idempotencyKey: buildNotificationIdempotencyKey('LOST_REPORT_SUBMITTED', report.id),
+            businessReference: report.id,
+            render: () => renderSendLostReportSubmittedEmail(report.item_name || 'your item', report.id),
+          });
+          if (!delivery.accepted) {
+            console.warn('[LOST_REPORT_EMAIL] Confirmation email was not accepted; report remains saved.', delivery.reason || 'delivery_not_accepted');
+          }
+        }
+      } catch (notificationError) {
+        console.error('[LOST_REPORT_EMAIL] Confirmation email could not be processed; report remains saved.', notificationError);
+      }
 
       // 201 Created — the response is the minimal acknowledgement shape (public
       // reference, status, created timestamp); no customer id, no hash, no
