@@ -35,7 +35,7 @@
 - Made M-Pesa phone and email mandatory in the five-stage UI and review.
 - Added client and server validation for Kenyan mobile format and email format; server normalizes the phone to E.164 and email to lowercase before persistence.
 - Report creation remains one operation; there is no account-creation side effect to fail after saving the item.
-- FJ-02B private tracking is implemented on `feat/finder-private-tracking-fj02b`; it remains unaccepted until the exact-head CI workflow and independent browser review pass.
+- FJ-02B private tracking is merged in PR #29 (merge commit `d1821c073c8c2476b157255563a7e4ab9a56dcd6`). Exact-head PR CI run #442 passed; the post-merge `main` CI run #443 is being tracked separately. Independent browser review and non-production email delivery remain acceptance gates.
 
 - OCR fallback now reports unavailable with null extracted fields rather than inventing a national-ID classification.
 - Provider output is normalized: only known document/item types are accepted, text is trimmed and bounded, confidence is clamped to 0–1, and malformed/empty provider output is treated as unavailable.
@@ -54,7 +54,7 @@
 
 ## Batch FJ-02B — Private Finder tracking
 
-**Status:** Implemented on `feat/finder-private-tracking-fj02b`; automated and independent acceptance pending.
+**Status:** Merged in PR #29; exact-head CI passed (run #442). Independent browser review and configured non-production email delivery remain pending.
 
 - Generates an opaque 256-bit base64url bearer token. Only its SHA-256 digest is stored; the digest has a partial unique index. The raw token is not persisted or logged.
 - Sets a 90-day expiry and supports revocation. The public drop-off code remains an identifier and is never accepted as an authorization credential.
@@ -63,7 +63,18 @@
 - Adds a rate-limited read-only progress endpoint and a rate-limited revoke endpoint. Responses are private/no-store and set a no-referrer policy. The strict allow-list timeline includes report received, agent assigned, handover, owner claim and resolution; it excludes Finder/claimant contacts, agent identity, exact location, photos, OCR, security answers and internal notes.
 - Adds token, email-template, notification-policy, HTTP boundary, rate-limit, expiry/revocation, route/noindex and client credential-handling regression tests.
 
-**Acceptance evidence:** Pending GitHub Actions on the exact PR head. No database migration has been applied to production, no real notification provider delivery has been claimed, and no production deployment is authorised. Independent browser review remains a separate acceptance gate.
+**Acceptance evidence:** PR #29 exact-head GitHub Actions run #442 passed. Post-merge `main` workflow #443 is being tracked. No production database migration, live provider delivery or deployment is claimed or authorised. Independent browser review remains a separate acceptance gate.
+
+## Batch FJ-02C — Camera and location interaction hardening
+
+**Status:** Implementation in progress on `feat/finder-journey-accessibility-fj02c`.
+
+- The camera is a true keyboard-operable modal: focus moves into it on open, Tab/Shift+Tab remain inside, Escape closes it, and focus returns to the exact opener after close. Existing camera stream teardown remains the close/unmount path.
+- The GPS action now clears its loading state in a `finally` path and reports a safe manual-entry fallback if the browser location API throws, rather than leaving the control stuck loading.
+- Corrected stale Finder journey comments that described email as optional; the shipped form and validation require both phone and email.
+- Remaining audit gates: review the duplicate item-name/title inputs and category-sensitive description rules; verify all five stages, photo upload failure paths, county/sub-county dependency, review/edit flow, narrow-screen layout and screen-reader announcements in browser automation. Do not change required business fields or tracking-token boundaries without evidence and regression coverage.
+
+**Acceptance evidence:** Pending GitHub Actions on the exact PR head and independent browser review. No production side effects or deployment.
 
 ## Next batches
 
