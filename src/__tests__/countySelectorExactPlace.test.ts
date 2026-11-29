@@ -12,7 +12,7 @@ import {
 import { resolveFoundCountyInput } from '../services/foundItemCounty';
 
 // ===========================================================================
-// P14C-3A — ONE canonical 47-county source + exact place as free text
+// L-02 — canonical county source and privacy-safe area wording
 //
 // The product requirement is: every Kenyan county selector offers all 47
 // canonical counties, and the human-entered location remains free text
@@ -166,7 +166,7 @@ describe('P14C-3A — every real county selector consumes the ONE canonical sour
   });
 });
 
-describe('P14C-3A — "Exact place" is free text, clearly labelled, never a vocabulary', () => {
+describe('L-02 — area and neighbourhood is free text, privacy-safe and never a vocabulary', () => {
   it('the Finder label says "Exact place" in both languages', () => {
     expect(TYPES_TS).toContain("locLabel: 'Exact place'");
     expect(TYPES_TS).toContain("locLabel: 'Exact place'");
@@ -182,12 +182,12 @@ describe('P14C-3A — "Exact place" is free text, clearly labelled, never a voca
     expect(FINDER).not.toMatch(/id="finder-location"[^>]*list=/);
   });
 
-  it('the lost-report field is labelled "Exact place" and keeps its API/DB field', () => {
-    expect(WIZARD).toContain("label={'Exact place'}");
+  it('the lost-report field is labelled "Area or neighbourhood" and keeps its API/DB field', () => {
+    expect(WIZARD).toContain("label={'Area or neighbourhood'}");
     expect(WIZARD).toMatch(/value=\{form\.locationArea\}/);
     expect(WIZARD).toMatch(/set\('locationArea', e\.target\.value\)/);
     // The separately-supported optional landmark field is retained.
-    expect(WIZARD).toContain("label={'Landmark (optional)'}");
+    expect(WIZARD).toContain("label={'Public landmark (optional)'}");
     expect(WIZARD).toMatch(/set\('locationLandmark', e\.target\.value\)/);
   });
 
@@ -205,9 +205,9 @@ describe('P14C-3A — API validation and payload compatibility are unchanged', (
     expect(LOST_ROUTES).toMatch(/const county = resolveCountyName\(body\.county\)/);
   });
 
-  it('the lost-report request field is still `locationArea` (label change only)', () => {
+  it('the lost-report request field remains `locationArea` with the privacy-safe label', () => {
     expect(LOST_ROUTES).toMatch(/requiredText\(body\.locationArea/);
-    expect(LOST_ROUTES).toContain("'Exact place'");
+    expect(LOST_ROUTES).toContain("'Area or neighbourhood'");
     expect(LOST_ROUTES).not.toContain("'Town/Area'");
     expect(LOST_ROUTES).toMatch(/location_area: locationArea\.value as string/);
   });
