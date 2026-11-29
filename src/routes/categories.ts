@@ -127,8 +127,8 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
 
   app.post('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
       const {
