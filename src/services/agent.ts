@@ -346,7 +346,7 @@ export const AgentMatchingService = {
     // distance is computed: an invalid pair is treated as "no coordinates
     // supplied", which is the same safe outcome, made explicit.
     if (isValidCoordinatePair(lat, lon)) {
-      const candidates = preferSubCountyAgents(scopedAgents, itemAdministrativeUnitId);
+      const candidates = scopedAgents;
       // Prefer road-network travel distance when a routing provider is configured
       // and every shortlisted route resolves. Otherwise compare the full eligible
       // pool by Haversine, never by county centroid or arbitrary first match.
