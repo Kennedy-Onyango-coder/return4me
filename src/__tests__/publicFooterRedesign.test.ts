@@ -14,6 +14,12 @@ describe('premium public footer redesign', () => {
     expect(footer).toContain('sm:grid-cols-3');
   });
 
+  it('uses the exact official Return4me wordmark asset instead of a text approximation', () => {
+    expect(footer).toContain('src="/assets/logo_wordmark_transparent.png"');
+    expect(footer).toContain('alt="Return4me"');
+    expect(footer).not.toContain('Return<span');
+  });
+
   it('keeps the public navigation useful without exposing the internal agent portal', () => {
     for (const view of ["onNavigate('owner')", "onNavigate('finder')", "onNavigate('becomeAgent')", "onNavigate('help')"]) {
       expect(footer).toContain(view);
