@@ -16,6 +16,22 @@ export interface ItemCategorySuggestionResult {
   available: boolean;
 }
 
+/** Validate model output against the exact active-category allow-list. */
+export function normalizeItemCategorySuggestion(
+  value: unknown,
+  allowedCategories: Array<{ id: string; name: string }>,
+): ItemCategorySuggestionResult {
+  const unavailable = (): ItemCategorySuggestionResult => ({ categoryId: null, confidence: 0, available: false });
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return unavailable();
+  const record = value as Record<string, unknown>;
+  const categoryId = typeof record.categoryId === 'string' ? record.categoryId.trim() : '';
+  const confidence = typeof record.confidence === 'number' && Number.isFinite(record.confidence)
+    ? Math.max(0, Math.min(1, record.confidence))
+    : 0;
+  if (!allowedCategories.some(category => category.id === categoryId) || confidence < 0.45) return unavailable();
+  return { categoryId, confidence, available: true };
+}
+
 /**
  * Suggests one existing, active category from the supplied allow-list.
  *
@@ -60,14 +76,8 @@ export async function suggestItemCategory(
       },
     });
     if (!response.text) return unavailable();
-    const parsed = JSON.parse(response.text.trim()) as { categoryId?: unknown; confidence?: unknown };
-    const categoryId = typeof parsed.categoryId === 'string' ? parsed.categoryId.trim() : '';
-    const confidence = typeof parsed.confidence === 'number' && Number.isFinite(parsed.confidence)
-      ? Math.max(0, Math.min(1, parsed.confidence))
-      : 0;
-    const allowed = allowedCategories.some(category => category.id === categoryId);
-    if (!allowed || confidence < 0.45) return unavailable();
-    return { categoryId, confidence, available: true };
+    const parsed = JSON.parse(response.text.trim()) as unknown;
+    return normalizeItemCategorySuggestion(parsed, allowedCategories);
   } catch (error) {
     console.warn('[CATEGORY SUGGESTION] Visual classification unavailable; Finder may choose a category manually.');
     return unavailable();
