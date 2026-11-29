@@ -106,8 +106,8 @@ describe('GEO-E1 — existing matching semantics are preserved', () => {
     const fartherStraight = agent({ id: 'B', county: NAIROBI_CITY, administrative_unit_id: 'Kasarani', latitude: -1.2950, longitude: 36.825 });
     const injected = {
       ...deps([nearStraight, fartherStraight]),
-      routeDistance: async (_origin: { latitude: number; longitude: number }, destination: { latitude: number; longitude: number }) =>
-        destination.latitude === nearStraight.latitude ? 9 : 4,
+      routeDistances: async (_origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) =>
+        destinations.map(destination => destination.latitude === nearStraight.latitude ? 9 : 4),
     };
     const result = await AgentMatchingService.assignNearestAgent(
       NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, 'Westlands', injected,
@@ -122,7 +122,7 @@ describe('GEO-E1 — existing matching semantics are preserved', () => {
     const far = agent({ id: 'B', county: NAIROBI_CITY, latitude: -1.35, longitude: 36.9 });
     const injected = {
       ...deps([far, near]),
-      routeDistance: async () => null,
+      routeDistances: async (_origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) => destinations.map(() => null),
     };
     const result = await AgentMatchingService.assignNearestAgent(
       NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, null, injected,
