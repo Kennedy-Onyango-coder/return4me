@@ -90,6 +90,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       if (req.user?.role !== 'admin' && req.user?.role !== 'owner') {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
+      if (req.user?.role !== 'admin' && req.user?.role !== 'owner') {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
       if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
@@ -105,6 +108,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
 
   app.post('/api/admin/category-proposals/:id/decision', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
+      if (req.user?.role !== 'admin' && req.user?.role !== 'owner') {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
       if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
@@ -140,6 +146,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
 
   app.post('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
+      if (req.user?.role !== 'admin' && req.user?.role !== 'owner') {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
       if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
