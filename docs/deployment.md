@@ -62,7 +62,7 @@ fails closed or degrades rather than silently succeeding. See
 | Provider | Purpose | Without it |
 |---|---|---|
 | Resend | Email | Fails closed in production; handover and activation notifications fail |
-| Africa's Talking | SMS | Optional channel: off unless `SMS_ENABLED="true"`. When off, one-time codes are not delivered by SMS and the send fails closed |
+| Google Routes | Agent road distance | Optional; without a key the matcher falls back to Haversine |
 | IntaSend | Payments | Payment routes refuse |
 | S3-compatible storage | Images and documents | Uploads fail visibly |
 | Google GenAI | Document OCR | Items are recorded without extracted text |
@@ -131,13 +131,9 @@ send an activation email.
 | `JWT_SECRET` | Code-level fallback means a missing value starts the server with a publicly known signing key. |
 | `DOC_HASH_SALT` | Falls back to `JWT_SECRET`; rotating the JWT secret then changes every document hash and empties in-flight rate-limit buckets. |
 | `INTASEND_WEBHOOK_CHALLENGE` | Unset means a collection webhook cannot be authenticated, and a crafted request could mark a claim as paid. The server refuses to boot in production without it. |
-| `SMS_ENABLED` | Off is the recommended launch setting: SMS is skipped and fails closed, and the Africa's Talking credentials are not required to boot. Set to `true` only with real credentials and an approved Sender ID — from then on a missing or placeholder value refuses to boot. |
+| `GOOGLE_ROUTES_API_KEY` | Optional server-side key for driving-distance ranking. Without it, GPS matching falls back to Haversine. |
 
-SMS is optional at launch. `SMS_ENABLED="false"` is the recommended initial
-production setting: with it, the Africa's Talking credentials and Sender ID do
-not have to exist for the server to boot, no SMS is attempted, and email/Resend
-carries the notifications. Turning it on (`"true"`) restores the strict
-production boot guard for those three values.
+Notifications are email-only. No SMS provider credentials or SMS_ENABLED switch are supported; legacy values are ignored. Configure RESEND_API_KEY and a verified EMAIL_FROM sender for transactional delivery.
 
 `ENABLE_DEV_PAYMENT_SIMULATION` and `ALLOW_MOCK_OTP_BYPASS` must not be set. The
 `/api/dev/*` routes additionally check `NODE_ENV`, but the environment
