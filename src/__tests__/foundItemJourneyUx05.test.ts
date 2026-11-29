@@ -248,8 +248,10 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('onClick={retryAnalysis}');
     // The scan is still offered exactly when the live category is sensitive,
     // from the one rule, on both the camera and the upload path.
-    expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(2);
+    expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(1);
     expect(FINDER).toContain('ocrAbortRef.current?.abort();');
+    expect(FINDER).toContain('shouldRunDocumentOcr()');
+    expect(FINDER).toContain('Choose a document category to enable automatic reading, or enter the details manually.');
     expect(FINDER).toContain('Automatic reading is not needed for this item.');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
