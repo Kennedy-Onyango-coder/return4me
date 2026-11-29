@@ -195,6 +195,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStage('idle');
     setAnalysisError(null);
     setSuggestedCategory(null);
+    suggestCategoryFromPhoto(dataUrl);
     // A fresh image deserves a fresh analysis: only a category the Finder
     // explicitly chose survives a re-capture / re-upload.
     if (!categoryManuallySet) {
@@ -217,6 +218,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
+    categorySuggestionRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
@@ -250,6 +252,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ocrRequestRef = useRef(0);
+  const categorySuggestionRequestRef = useRef(0);
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
@@ -410,6 +413,35 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       return { applyId, suggestion, confidence: level };
     }
     return { applyId: null as string | null, suggestion: null as { id: string; name: string } | null, confidence: level };
+  };
+
+  // Classification is separate from document OCR: ordinary objects can receive
+  // a category suggestion without sending their images through text extraction.
+  // Only an existing active category can be returned; low-confidence results
+  // never select a category and never block the report.
+  const suggestCategoryFromPhoto = async (base64Image: string) => {
+    const token = ++categorySuggestionRequestRef.current;
+    try {
+      const response = await fetch('/api/items/suggest-category', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photoBase64: base64Image }),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!isMountedRef.current || categorySuggestionRequestRef.current !== token) return;
+      const category = categories.find((entry: any) => entry.id === result?.categoryId);
+      if (!result?.available || !category) return;
+      const suggestion = { id: category.id, name: category.name_en };
+      setSuggestedCategory(suggestion);
+      // Strong suggestions preselect the existing category for convenience;
+      // the Finder can still change it and the report API validates it again.
+      if (Number(result.confidence) >= 0.8 && !categoryManuallySetRef.current) {
+        setCategoryId(category.id);
+      }
+    } catch {
+      // Classification is optional. Upload/report remains usable offline.
+    }
   };
 
   const applyAnalysisResult = (data: any, token: number) => {
