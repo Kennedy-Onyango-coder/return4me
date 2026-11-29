@@ -14,9 +14,9 @@ describe('Google Routes road-distance adapter', () => {
     delete process.env.GOOGLE_ROUTES_API_KEY;
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    const result = await getDrivingRouteDistanceKm(
+    const result = await getDrivingRouteDistancesKm(
       { latitude: -1.2921, longitude: 36.8219 },
-      { latitude: -1.3000, longitude: 36.8300 },
+      [{ latitude: -1.3000, longitude: 36.8300 }],
     );
     expect(result).toEqual([null]);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -29,7 +29,7 @@ describe('Google Routes road-distance adapter', () => {
       json: async () => ([{ destinationIndex: 0, distanceMeters: 12345, status: { code: 0 } }]),
     });
     vi.stubGlobal('fetch', fetchMock);
-    const result = await getDrivingRouteDistanceKm(
+    const result = await getDrivingRouteDistancesKm(
       { latitude: -1.2921, longitude: 36.8219 },
       { latitude: -1.3000, longitude: 36.8300 },
     );
@@ -45,7 +45,7 @@ describe('Google Routes road-distance adapter', () => {
   it('returns null for failed or incomplete provider responses so the matcher can fall back safely', async () => {
     process.env.GOOGLE_ROUTES_API_KEY = 'test-server-key';
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ([{ destinationIndex: 0, status: { code: 3 } }]) }));
-    const result = await getDrivingRouteDistanceKm(
+    const result = await getDrivingRouteDistancesKm(
       { latitude: -1.2921, longitude: 36.8219 },
       { latitude: -1.3000, longitude: 36.8300 },
     );
