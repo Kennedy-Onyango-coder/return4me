@@ -218,26 +218,20 @@ describe('admin session tokenVersion — generateToken → verifyToken → isAdm
 // real delivery through the same single code path instead of each one
 // separately (and, as happened with the claim-OTP route before this
 // fix) potentially forgetting to actually send anything at all.
-describe('sendCodeViaSms', () => {
-  it('reports success in simulation mode (no real SMS credentials configured)', async () => {
-    const result = await sendCodeViaSms('0712345678', '1234', 'TEST', 'A test message');
-    expect(result.success).toBe(true);
-    expect(result.message).toBe('A test message');
-  });
-
-  it('logs the simulated send with an unmistakable SIMULATION label, not silently', async () => {
+describe('legacy SMS compatibility adapter', () => {
+  it('always refuses SMS in development and never simulates delivery', async () => {
     const logSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     try {
-      await sendCodeViaSms('0712345678', '1234', 'TEST', 'A test message');
-      const loggedSomethingLabeled = logSpy.mock.calls.some(call =>
-        typeof call[0] === 'string' && call[0].includes('SIMULATION')
-      );
-      expect(loggedSomethingLabeled).toBe(true);
+      const result = await sendCodeViaSms('0712345678', '1234', 'TEST', 'A test message');
+      expect(result.success).toBe(false);
+      expect(result.message).toContain('SMS code delivery is not switched on');
+      expect(logSpy).not.toHaveBeenCalled();
     } finally {
       logSpy.mockRestore();
     }
   });
 });
+
 
 describe('maskPhoneForLog', () => {
   it('masks the middle digits, keeping enough to correlate a specific request without printing the full number', () => {
