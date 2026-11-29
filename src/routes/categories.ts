@@ -73,6 +73,58 @@ export function registerPublicCategoryRoutes(app: Express, deps: PublicCategoryR
 export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRouteDeps): void {
   const { requireCurrentAdminSession, sendServerError } = deps;
 
+  // Finder proposals are separate from the live priced taxonomy. Admin and
+  // Owner may review; approval never invents fees or creates an unpriced category.
+  app.get('/api/admin/category-proposals', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
+      const rawStatus = String(req.query.status ?? 'pending');
+      const status = ['pending', 'approved', 'rejected', 'all'].includes(rawStatus)
+        ? rawStatus as 'pending' | 'approved' | 'rejected' | 'all'
+        : 'pending';
+      return res.json(await db.getCategoryProposals(status));
+    } catch (e: any) {
+      sendServerError(res, e, 'CATEGORY_PROPOSALS_FETCH_ERROR');
+    }
+  });
+
+  app.post('/api/admin/category-proposals/:id/decision', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
+      const decision = req.body?.decision;
+      const reviewNote = typeof req.body?.reviewNote === 'string' ? req.body.reviewNote.trim() : '';
+      if (decision !== 'approved' && decision !== 'rejected') {
+        return res.status(400).json({ error: 'Choose approve or reject.' });
+      }
+      if (decision === 'rejected' && !reviewNote) {
+        return res.status(400).json({ error: 'A reason is required when rejecting a category proposal.' });
+      }
+      if (reviewNote.length > 500) {
+        return res.status(400).json({ error: 'Review note must be 500 characters or fewer.' });
+      }
+      const actor = String(req.user?.username ?? req.user?.userId ?? req.user?.role ?? 'admin');
+      const proposal = await db.decideCategoryProposal(req.params.id, decision, actor, reviewNote);
+      if (!proposal) {
+        return res.status(409).json({ error: 'This proposal has already been reviewed or no longer exists. Refresh the list.' });
+      }
+      await db.logAudit(actor, decision === 'approved' ? 'CATEGORY_PROPOSAL_APPROVED' : 'CATEGORY_PROPOSAL_REJECTED',
+        `Category proposal ${proposal.id} (${proposal.proposed_name}) ${decision}.`);
+      return res.json({
+        success: true,
+        proposal,
+        message: decision === 'approved'
+          ? 'Proposal approved. Create the category through Category Management after setting its approved fee split and review policy.'
+          : 'Category proposal rejected.',
+      });
+    } catch (e: any) {
+      sendServerError(res, e, 'CATEGORY_PROPOSAL_DECISION_ERROR');
+    }
+  });
+
   app.post('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
