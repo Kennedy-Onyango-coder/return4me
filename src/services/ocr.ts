@@ -1,11 +1,12 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
 export interface OcrResult {
-  documentType: string;
+  documentType: string | null;
   documentNumber: string | null;
   fullName: string | null;
   confidence: number;
   flaggedForReview: boolean;
+  available: boolean;
 }
 
 export const OcrService = {
@@ -17,8 +18,7 @@ export const OcrService = {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-      console.warn('[OCR SERVICE] WARNING: No valid GEMINI_API_KEY configured. Falling back to sandbox heuristic parsing.');
-      return unavailableOcrResult('API key missing or placeholder');
+      console.warn('[OCR SERVICE] Gemini OCR is not configured; checking the secondary provider.');
     }
 
     const imageMimeType = detectSupportedImageMimeType(base64Image);
@@ -32,6 +32,9 @@ export const OcrService = {
     // work is not concurrency-safe and can leak state between requests.
 
     try {
+      if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+        throw new Error('Gemini OCR provider is not configured.');
+      }
       console.log('[OCR SERVICE] Attempting primary OCR provider: Gemini...');
       const ai = new GoogleGenAI({
         apiKey,
@@ -108,12 +111,13 @@ export const OcrService = {
 
       const isNotPlausibleOrUncertain = data.isPlausibleGenuineItem === 'false' || data.isPlausibleGenuineItem === 'uncertain';
 
+      const normalized = normalizeOcrProviderResult(data);
+      if (!normalized.available) {
+        throw new Error('OCR provider returned no readable item details.');
+      }
       return {
-        documentType: data.documentType || 'national-id',
-        documentNumber: data.documentNumber,
-        fullName: data.fullName ? data.fullName.toUpperCase() : null,
-        confidence: data.confidence,
-        flaggedForReview: data.confidence < 0.7 || !data.documentNumber || !data.fullName || isNotPlausibleOrUncertain,
+        ...normalized,
+        flaggedForReview: normalized.flaggedForReview || isNotPlausibleOrUncertain,
       };
 
     } catch (e: any) {
@@ -210,12 +214,13 @@ Respond with ONLY a raw JSON object (no markdown fences, no prose) with exactly 
 
           const isNotPlausibleOrUncertainGroq = parsed.isPlausibleGenuineItem === 'false' || parsed.isPlausibleGenuineItem === 'uncertain';
 
+          const normalized = normalizeOcrProviderResult(parsed);
+          if (!normalized.available) {
+            throw new Error('OCR provider returned no readable item details.');
+          }
           return {
-            documentType: parsed.documentType || 'national-id',
-            documentNumber: parsed.documentNumber || null,
-            fullName: parsed.fullName ? String(parsed.fullName).toUpperCase() : null,
-            confidence: typeof parsed.confidence === 'number' ? parsed.confidence : 0.5,
-            flaggedForReview: (typeof parsed.confidence === 'number' ? parsed.confidence : 0) < 0.7 || !parsed.documentNumber || !parsed.fullName || isNotPlausibleOrUncertainGroq,
+            ...normalized,
+            flaggedForReview: normalized.flaggedForReview || isNotPlausibleOrUncertainGroq,
           };
 
         } catch {
@@ -243,11 +248,55 @@ function unavailableOcrResult(errorMsg?: string): OcrResult {
   console.log('[OCR SERVICE] No OCR provider available. Returning empty fields for manual entry.');
 
   return {
-    documentType: 'national-id',
+    documentType: null,
     documentNumber: null,
     fullName: null,
     confidence: 0,
-    flaggedForReview: true, // Prompts manual edit in frontend
+    flaggedForReview: true,
+    available: false,
+  };
+}
+
+/**
+ * Normalise untrusted OCR-provider output before it reaches a customer form or
+ * persistence. OCR is a suggestion only: unknown classes and malformed values
+ * are discarded, confidence is bounded, and no plausible-looking default
+ * document type is invented when the provider cannot classify the image.
+ */
+export function normalizeOcrProviderResult(value: unknown): OcrResult {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return { documentType: null, documentNumber: null, fullName: null, confidence: 0, flaggedForReview: true, available: false };
+  }
+
+  const record = value as Record<string, unknown>;
+  const allowedTypes = new Set([
+    'national-id', 'alien-id', 'passport', 'driving-licence', 'birth-certificate',
+    'kra-pin', 'nhif-card', 'nssf-card', 'vehicle-logbook', 'number-plate',
+    'academic-cert', 'title-deed', 'atm-card', 'wallet', 'phone', 'keys', 'laptop',
+    'other-item', 'other-document',
+  ]);
+  const rawType = typeof record.documentType === 'string' ? record.documentType.trim().toLowerCase() : '';
+  const documentType = allowedTypes.has(rawType) ? rawType : null;
+  const documentNumber = typeof record.documentNumber === 'string'
+    ? record.documentNumber.trim().slice(0, 120) || null
+    : null;
+  const fullName = typeof record.fullName === 'string'
+    ? record.fullName.trim().replace(/\s+/g, ' ').slice(0, 200).toUpperCase() || null
+    : null;
+  const rawConfidence = typeof record.confidence === 'number' && Number.isFinite(record.confidence)
+    ? record.confidence
+    : 0;
+  const confidence = Math.max(0, Math.min(1, rawConfidence));
+  const available = Boolean(documentType || documentNumber || fullName);
+  const uncertain = record.isPlausibleGenuineItem === 'false' || record.isPlausibleGenuineItem === 'uncertain';
+
+  return {
+    documentType,
+    documentNumber,
+    fullName,
+    confidence,
+    flaggedForReview: !available || confidence < 0.7 || !documentNumber || !fullName || uncertain,
+    available,
   };
 }
 export const SUPPORTED_OCR_IMAGE_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;

@@ -35,7 +35,6 @@ const baseProps = {
   open: false,
   onCapture: vi.fn(),
   onClose: vi.fn(),
-  persistedCaptureKey: 'foundItemPhoto',
 };
 
 const render = (props: Partial<React.ComponentProps<typeof FoundItemCamera>> = {}) =>
@@ -104,15 +103,11 @@ describe('FoundItemCamera lifecycle contract (shipped source)', () => {
     expect(close.indexOf('stopTracks();')).toBeLessThan(close.indexOf('onClose();'));
   });
 
-  it('captures one JPEG and mirrors it under the caller key, without blocking on storage', () => {
+  it('captures one JPEG in the active session without persisting sensitive photos in browser storage', () => {
     expect(SOURCE).toContain("canvas.toDataURL('image/jpeg', 0.92)");
     expect(SOURCE).toContain('context.drawImage(video, 0, 0, canvas.width, canvas.height);');
-    expect(SOURCE).toContain('window.localStorage.setItem(persistedCaptureKey, dataUrl);');
-    // A private-mode/quota failure is swallowed, so the report is never blocked:
-    // the best-effort write is followed by the state that publishes the preview.
-    expect(CAMERA_TSX.indexOf('window.localStorage.setItem')).toBeLessThan(
-      CAMERA_TSX.indexOf('previewed: true, previewUrl: dataUrl'),
-    );
+    expect(SOURCE).not.toContain('localStorage');
+    expect(SOURCE).toContain('previewed: true, previewUrl: dataUrl');
   });
 
   it('reads the real track capabilities instead of assuming them', () => {
@@ -173,7 +168,7 @@ describe('FoundItemCamera is the surface the found-item report opens', () => {
   it('is imported and driven by FinderView, with the upload fallback intact', () => {
     expect(FINDER).toContain("import FoundItemCamera from './customer/FoundItemCamera';");
     expect(FINDER).toContain('<FoundItemCamera open={useCamera}');
-    expect(FINDER).toContain('persistedCaptureKey="foundItemPhoto"');
+    expect(FINDER).not.toContain('persistedCaptureKey="foundItemPhoto"');
     expect(FINDER).toContain('const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {');
     expect(FINDER).toContain("fetch('/api/items/analyze'");
   });

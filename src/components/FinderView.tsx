@@ -103,7 +103,8 @@ const STEP_HEADING_ID = 'finder-step-heading';
  * runtime value byte-identical and keeps the accidental opener out of this
  * file.
  */
-const IMAGE_ACCEPT = 'image' + '/' + '*';
+const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
+const MAX_FOUND_ITEM_PHOTO_BYTES = 12 * 1024 * 1024;
 
 
 interface FinderViewProps {
@@ -200,13 +201,24 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setCategoryId('');
       setCategoryManuallySet(false);
     }
-    // Mandatory automatic analysis: no separate "Scan" button required.
-    analyzeImage(dataUrl);
+    // Document extraction runs only after the Finder selects a category that
+    // is configured as sensitive. Unclassified and ordinary-item photos stay
+    // in the report flow and are never sent to an OCR provider.
+    if (shouldRunDocumentOcr()) {
+      analyzeImage(dataUrl);
+    } else {
+      setAnalysisStage('empty');
+      setAnalysisStatus(categoryId
+        ? 'Automatic reading is not needed for this item. You can continue with the item details.'
+        : 'Choose a document category to enable automatic reading, or enter the details manually.');
+    }
   };
 
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
+    ocrAbortRef.current?.abort();
+    ocrAbortRef.current = null;
     setPhotoBase64(null);
     setExtractedNumber('');
     setExtractedName('');
@@ -240,6 +252,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ocrRequestRef = useRef(0);
+  const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
 
@@ -265,6 +278,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     return selectedCat ? (selectedCat.is_sensitive_document !== false) : true;
   };
 
+  // OCR is opt-in by classification: unclassified photos are never sent to an
+  // external document-reading provider. The Finder can still report manually.
+  const shouldRunDocumentOcr = (): boolean => {
+    const selectedCat = categories.find((c: any) => c.id === categoryId);
+    return Boolean(selectedCat && selectedCat.is_sensitive_document !== false);
+  };
+
   // Stop camera stream when leaving
   useEffect(() => {
     return () => {
@@ -281,6 +301,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     return () => {
       isMountedRef.current = false;
       ocrRequestRef.current += 1;
+      ocrAbortRef.current?.abort();
+      ocrAbortRef.current = null;
     };
   }, []);
 
@@ -342,15 +364,37 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
   // Handle manual file upload
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        const result = reader.result as string;
-        handleImageSelected(result);
-      };
-      reader.readAsDataURL(file);
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    // Reset immediately so selecting the same file again after an error or
+    // replacement still fires a change event.
+    input.value = '';
+    if (!file) return;
+
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type.toLowerCase())) {
+      setErrorMsg('Please choose a JPEG, PNG or WEBP image.');
+      return;
     }
+    if (file.size <= 0 || file.size > MAX_FOUND_ITEM_PHOTO_BYTES) {
+      setErrorMsg('The photo must be smaller than 12 MB. Please choose a smaller image.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+        setErrorMsg('We could not read that photo. Please choose another image or use the camera.');
+        return;
+      }
+      handleImageSelected(reader.result);
+    };
+    reader.onerror = () => {
+      setErrorMsg('We could not read that photo. Please try again or use the camera.');
+    };
+    reader.onabort = () => {
+      setErrorMsg('Photo reading was interrupted. Please choose the photo again.');
+    };
+    reader.readAsDataURL(file);
   };
 
   // Run the item-scanning pipeline (provider-agnostic on purpose — the
@@ -389,6 +433,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   };
 
   const analyzeImage = async (base64Data: string) => {
+    if (!shouldRunDocumentOcr()) return;
     const mime = detectSupportedImageMimeType(base64Data);
     if (!mime) {
       setAnalysisStage('failed');
@@ -404,7 +449,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStatus('Analysing your image…');
     setSuggestedCategory(null);
 
+    ocrAbortRef.current?.abort();
     const controller = new AbortController();
+    ocrAbortRef.current = controller;
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
@@ -431,6 +478,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         return;
       }
 
+      if (data.available === false) {
+        setExtractedNumber('');
+        setExtractedName('');
+        setSuggestedCategory(null);
+        setAnalysisStage('empty');
+        setAnalysisStatus('Automatic reading is temporarily unavailable. Your photo is still attached; please enter the details manually.');
+        return;
+      }
+
       applyAnalysisResult(data, token);
     } catch (e: any) {
       if (!isMountedRef.current || ocrRequestRef.current !== token) return;
@@ -442,9 +498,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setAnalysisStage('failed');
     } finally {
       clearTimeout(timeoutId);
+      if (ocrAbortRef.current === controller) ocrAbortRef.current = null;
       if (isMountedRef.current && ocrRequestRef.current === token) {
         setIsAnalyzing(false);
-        setAnalysisStatus('');
       }
     }
   };
@@ -849,7 +905,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     to assistive tech. */}
                 <p className="block text-sm font-extrabold text-primary-green">{t.capturePhoto} *</p>
             
-                {useCamera ? (<FoundItemCamera open={useCamera} onCapture={handleImageSelected} onClose={stopCamera} persistedCaptureKey="foundItemPhoto" previewLabel={t.takeSnap} ariaLabel={t.takeSnap} />) : photoBase64 ? (
+                {useCamera ? (<FoundItemCamera open={useCamera} onCapture={handleImageSelected} onClose={stopCamera} previewLabel={t.takeSnap} ariaLabel={t.takeSnap} />) : photoBase64 ? (
                   <div className="relative rounded-2xl overflow-hidden border border-line-subtle bg-brand-beige aspect-video">
                     <img
                       src={photoBase64}
@@ -930,15 +986,34 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   reaches screen readers as it changes (Phase 8.5). */}
               {isAnalyzing && (
                 <div
-                  className="bg-brand-beige p-6 rounded-2xl text-center border border-emerald-100 flex flex-col items-center justify-center space-y-3"
+                  className="rounded-xl border border-line-subtle bg-white p-4 flex items-center gap-3"
                   role="status"
-                  aria-live="polite"
                 >
-                  <Loader2 className="animate-spin text-accent-orange" size={28} />
+                  <Loader2 className="animate-spin text-primary-green shrink-0" size={22} />
                   <div>
-                    <p className="text-sm font-bold text-primary-green">{t.analyzing}</p>
-                    <p className="text-xs text-ink-muted font-medium">{analysisStatus}</p>
+                    <p className="text-sm font-semibold text-primary-green">{'Reading the photo'}</p>
+                    <p className="text-xs text-ink-muted">{'This may take a few seconds. You can continue entering the details after the reading finishes.'}</p>
                   </div>
+                </div>
+              )}
+
+              {!isAnalyzing && photoBase64 && analysisStage === 'failed' && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3" role="status" aria-live="polite">
+                  <div>
+                    <p className="text-sm font-semibold text-amber-900">{'We could not read the photo automatically.'}</p>
+                    <p className="text-sm text-amber-900 mt-1">{analysisError || 'Please enter the details manually. Your photo is still attached.'}</p>
+                    <p className="text-xs text-amber-800 mt-1">{'Automatic reading is optional. Check every detail before continuing.'}</p>
+                  </div>
+                  <Button type="button" variant="secondary" size="md" onClick={retryAnalysis}>
+                    <RefreshCw size={ICON_SIZE.ui} aria-hidden="true" />
+                    <span>{'Try reading again'}</span>
+                  </Button>
+                </div>
+              )}
+
+              {!isAnalyzing && photoBase64 && analysisStage === 'empty' && analysisStatus && (
+                <div className="rounded-xl border border-line-subtle bg-white p-4 text-sm text-ink-muted" role="status">
+                  {analysisStatus}
                 </div>
               )}
 
@@ -950,8 +1025,29 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     id="finder-category"
                     value={categoryId}
                     onChange={(e) => {
-                      setCategoryId(e.target.value);
+                      const nextCategoryId = e.target.value;
+                      const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
+                      setCategoryId(nextCategoryId);
                       setCategoryManuallySet(true);
+
+                      if (!nextCategory || nextCategory.is_sensitive_document === false) {
+                        // Stop an in-flight document scan and discard extracted
+                        // personal data when the category is absent or ordinary.
+                        ocrRequestRef.current += 1;
+                        ocrAbortRef.current?.abort();
+                        ocrAbortRef.current = null;
+                        setIsAnalyzing(false);
+                        setExtractedNumber('');
+                        setExtractedName('');
+                        setSuggestedCategory(null);
+                        setAnalysisStage('empty');
+                        setAnalysisError(null);
+                        setAnalysisStatus(nextCategory
+                          ? 'Automatic reading is not needed for this item. Add its title and description instead.'
+                          : 'Choose a document category to enable automatic reading, or enter the details manually.');
+                      } else if (photoBase64) {
+                        analyzeImage(photoBase64);
+                      }
                     }}
                     className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)] disabled:bg-stone-50 disabled:text-stone-400"
                     /* PHASE 16.1 (BATCH 1) — NOT `required`. A finder may hand in
@@ -990,6 +1086,33 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   </select>
                 </div>
               </div>
+
+              {suggestedCategory && (
+                <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
+                  <p className="text-xs font-semibold text-ink-muted">{'Suggested category from the photo'}</p>
+                  <p className="text-sm font-bold text-primary-green">{suggestedCategory.name}</p>
+                  <p className="text-xs text-ink-muted">{'This is a reading suggestion, not a verification. Check the category before continuing.'}</p>
+                  {suggestedCategory.id !== categoryId && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="md"
+                      onClick={() => {
+                        const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
+                        setCategoryId(suggestedCategory.id);
+                        setCategoryManuallySet(true);
+                        if (suggestion?.is_sensitive_document === false) {
+                          setExtractedNumber('');
+                          setExtractedName('');
+                          setAnalysisStatus('Automatic reading is not needed for this item. Add its title and description instead.');
+                        }
+                      }}
+                    >
+                      {'Use suggested category'}
+                    </Button>
+                  )}
+                </div>
+              )}
             </section>
           )}
 

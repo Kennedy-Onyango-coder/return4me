@@ -7,8 +7,8 @@
 // the device exposes them, previews the frame it captured, and stops every
 // track on close, accept and unmount. It owns no geo state, calls no service
 // and holds no other form state: it hands the caller one JPEG data URL through
-// onCapture, and mirrors the same frame into localStorage under the caller's
-// key so a reload can restore the photo.
+// onCapture. Captured images remain in the active form session only; document
+// photos are never copied into persistent browser storage.
 //
 // Presentation only — the report fields, the validation rules, the payload
 // keys and the single POST to /api/items/report are untouched by this file.
@@ -52,8 +52,6 @@ export interface FoundItemCameraProps {
   onCapture: (dataUrl: string) => void;
   /** Called after accept, and from every explicit close. */
   onClose: () => void;
-  /** localStorage key the last capture is mirrored under. */
-  persistedCaptureKey: string;
   /** Accessible name of the live preview. */
   previewLabel?: string;
   /** Accessible name of the dialog itself. */
@@ -81,7 +79,6 @@ export default function FoundItemCamera({
   open,
   onCapture,
   onClose,
-  persistedCaptureKey,
   previewLabel = 'Live camera preview',
   ariaLabel = 'Take a photo of the item',
 }: FoundItemCameraProps): React.JSX.Element | null {
@@ -209,12 +206,6 @@ export default function FoundItemCamera({
       setState((current) => ({ ...current, capturing: false }));
       setErrorMsg('The frame could not be read. Try again, or report the item with a photo from your device.');
       return;
-    }
-    try {
-      window.localStorage.setItem(persistedCaptureKey, dataUrl);
-    } catch {
-      // Storage can be unavailable (private mode, full quota). The frame still
-      // reaches the caller through onCapture, so the report is never blocked.
     }
     setErrorMsg(null);
     setState({ ready: true, capturing: false, previewed: true, previewUrl: dataUrl });

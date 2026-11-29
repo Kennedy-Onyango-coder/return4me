@@ -79,7 +79,7 @@ export function registerFinderReportRoutes(
   app.post('/api/items/analyze', ocrAnalyzeLimiter, async (req, res) => {
     const { photoBase64 } = req.body;
     if (!photoBase64) {
-      return res.status(400).json({ error: 'Picha inahitajika kufanya OCR.' });
+      return res.status(400).json({ error: 'Please upload a photo to analyse.' });
     }
     if (!isValidImageSignature(photoBase64)) {
       return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG, WEBP or HEIC image.' });

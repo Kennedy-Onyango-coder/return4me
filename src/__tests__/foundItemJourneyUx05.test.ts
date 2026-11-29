@@ -238,9 +238,23 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('const captureFrame = () => {');
     expect(FINDER).toContain('const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {');
     expect(FINDER).toContain("fetch('/api/items/analyze'");
+    expect(FINDER).toContain("const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';");
+    expect(FINDER).toContain('reader.onerror = () => {');
+    expect(FINDER).toContain('reader.onabort = () => {');
+    expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
+    expect(FINDER).toContain('data.available === false');
+    expect(FINDER).toContain('Suggested category from the photo');
+    expect(FINDER).toContain('Use suggested category');
+    expect(FINDER).toContain("analysisStage === 'failed'");
+    expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
+    expect(FINDER).toContain('onClick={retryAnalysis}');
     // The scan is still offered exactly when the live category is sensitive,
     // from the one rule, on both the camera and the upload path.
     expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(1);
+    expect(FINDER).toContain('ocrAbortRef.current?.abort();');
+    expect(FINDER).toContain('shouldRunDocumentOcr()');
+    expect(FINDER).toContain('Choose a document category to enable automatic reading, or enter the details manually.');
+    expect(FINDER).toContain('Automatic reading is not needed for this item.');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
     expect(FINDER_TSX).toContain('correct anything the scan got wrong');
