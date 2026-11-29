@@ -43,7 +43,9 @@ describe('platform-wide email-only notification policy', () => {
   });
 
   it('does not make SMS credentials a production boot requirement', () => {
-    expect(serverCode).toContain('SMS delivery is disabled by platform policy. All notifications use email.');
+    expect(serverCode).not.toContain('SMS_ENABLED');
+    expect(serverCode).not.toContain('AFRICASTALKING');
+    expect(serverCode).toContain('sendEmailOtp(');
     expect(guard).not.toContain('AFRICASTALKING');
     expect(guard).not.toContain('SMS_ENABLED');
   });
