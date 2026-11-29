@@ -9,7 +9,7 @@ import { administrativeUnitsForCounty } from '../../config/kenyaAdministrativeUn
 // suggestion before the County/Sub-county selectors. Detection is advisory and
 // confirm-before-use: it never silently assigns a county, and manual entry
 // remains a fully functional alternative.
-import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../../services/browserLocation';
+import { detectBrowserLocation, type DetectedLocation } from '../../services/browserLocation';
 import {
   LOST_REPORT_FIELD_LIMITS,
   LOST_REPORT_FIELD_MINIMUMS,
@@ -76,8 +76,8 @@ interface Props {
   categories: any[];
   categoriesLoading: boolean;
   onCancel: () => void;
-  /** Fired with the new public reference after a successful submission. */
-  onCreated: (reference: string) => void;
+  /** Fired with the new public reference and whether classification is pending. */
+  onCreated: (reference: string, unclassified?: boolean) => void;
 }
 
 interface FormState {
@@ -126,6 +126,71 @@ const EMPTY_FORM: FormState = {
   lostAtFrom: '',
   lostAtTo: '',
 };
+
+// Only low-sensitivity item basics are retained in this tab for up to four hours.
+// Free-text notes, document numbers, exact place/landmark, time window and GPS
+// are deliberately excluded from browser storage.
+const LOST_REPORT_DRAFT_KEY = 'return4me:lost-report-draft:v1';
+const LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000;
+
+function readSafeLostReportDraft(): FormState {
+  try {
+    if (typeof window === 'undefined') return { ...EMPTY_FORM };
+    const raw = window.sessionStorage.getItem(LOST_REPORT_DRAFT_KEY);
+    if (!raw) return { ...EMPTY_FORM };
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > LOST_REPORT_DRAFT_TTL_MS) {
+      window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+      return { ...EMPTY_FORM };
+    }
+    const safe = parsed.fields || {};
+    const text = (value: unknown, max: number) => typeof value === 'string' ? value.slice(0, max) : '';
+    return {
+      ...EMPTY_FORM,
+      itemName: text(safe.itemName, LOST_REPORT_FIELD_LIMITS.itemName),
+      categoryId: text(safe.categoryId, 80),
+      brand: text(safe.brand, LOST_REPORT_FIELD_LIMITS.brand),
+      model: text(safe.model, LOST_REPORT_FIELD_LIMITS.model),
+      colour: text(safe.colour, LOST_REPORT_FIELD_LIMITS.colour),
+      material: text(safe.material, LOST_REPORT_FIELD_LIMITS.material),
+      county: text(safe.county, 50),
+      administrativeUnitId: text(safe.administrativeUnitId, 50),
+    };
+  } catch {
+    return { ...EMPTY_FORM };
+  }
+}
+
+function persistSafeLostReportDraft(form: FormState): void {
+  try {
+    if (typeof window === 'undefined') return;
+    const fields = {
+      itemName: form.itemName,
+      categoryId: form.categoryId,
+      brand: form.brand,
+      model: form.model,
+      colour: form.colour,
+      material: form.material,
+      county: form.county,
+      administrativeUnitId: form.administrativeUnitId,
+    };
+    if (Object.values(fields).some((value) => Boolean(value.trim()))) {
+      window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY, JSON.stringify({ savedAt: Date.now(), fields }));
+    } else {
+      window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+    }
+  } catch {
+    // Storage can be disabled by the browser. The live form remains usable.
+  }
+}
+
+function clearSafeLostReportDraft(): void {
+  try {
+    if (typeof window !== 'undefined') window.sessionStorage.removeItem(LOST_REPORT_DRAFT_KEY);
+  } catch {
+    // A failed cleanup must not block report submission or navigation.
+  }
+}
 
 /** `YYYY-MM-DDTHH:mm` in the customer's own timezone, for <input type="datetime-local">. */
 function toLocalInputValue(date: Date): string {
@@ -204,7 +269,7 @@ function validateStep(step: number, form: FormState): StepError | null {
     if (area.length < LOST_REPORT_FIELD_MINIMUMS.locationArea) {
       return {
         field: 'locationArea',
-        message: 'Please enter the exact place where you lost it.',
+        message: 'Please enter the area or neighbourhood where you lost it.',
       };
     }
     if (area.length > LOST_REPORT_FIELD_LIMITS.locationArea) {
@@ -301,7 +366,7 @@ export default function LostReportWizard({
 
 
   const [step, setStep] = useState(0);
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<FormState>(() => readSafeLostReportDraft());
   const [stepError, setStepError] = useState<StepError | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -315,6 +380,10 @@ export default function LostReportWizard({
   const [locationMessage, setLocationMessage] = useState('');
   const [locationLoading, setLocationLoading] = useState(false);
 
+  // Save only non-sensitive basics in this tab. The exact place, landmark,
+  // private notes, identifier and time window are never persisted locally.
+  useEffect(() => { persistSafeLostReportDraft(form); }, [form]);
+
   const detectLocation = async () => {
     setLocationLoading(true);
     setLocationMessage('');
@@ -324,29 +393,36 @@ export default function LostReportWizard({
       setLocationLoading(false);
       return;
     }
-    setDetectedLocation(result.location);
-    setLocationMessage(
-      result.location.county
-        ? 'Location detected. Review the suggested area below, then confirm it or keep your own selection.'
-        : 'GPS coordinates captured. We could not reliably determine your county or sub-county; enter them manually.',
-    );
-    setLocationLoading(false);
-  };
 
-  // The ONLY path that may change the selected geography — an explicit confirm.
-  const applyDetectedLocation = () => {
-    if (!detectedLocation?.county) return;
-    setForm((prev) => ({
-      ...prev,
-      county: detectedLocation.county as string,
-      administrativeUnitId: detectedLocation.subCountyId ?? '',
-      locationArea: prev.locationArea.trim() ? prev.locationArea : (detectedLocation.place ?? prev.locationArea),
-    }));
-    setLocationMessage(
-      detectedLocation.subCountyId
-        ? 'Suggested area applied. You can still edit any field.'
-        : 'We detected your county but could not reliably determine your sub-county. Please select it manually.',
-    );
+    setDetectedLocation(result.location);
+    const detectedCounty = result.location.county;
+    if (!detectedCounty) {
+      setLocationMessage('Your location was detected, but we could not reliably determine the county and sub-county. Please choose them manually.');
+    } else {
+      const units = administrativeUnitsForCounty(detectedCounty);
+      const suggestedUnit = result.location.subCountyId && units.some((unit) => unit.id === result.location.subCountyId)
+        ? result.location.subCountyId
+        : '';
+      let keptManualSelection = false;
+      setForm((prev) => {
+        if (prev.county && prev.county !== detectedCounty) {
+          keptManualSelection = true;
+          return prev;
+        }
+        return {
+          ...prev,
+          county: detectedCounty,
+          // Do not overwrite a sub-county the customer already selected.
+          administrativeUnitId: prev.administrativeUnitId || suggestedUnit,
+        };
+      });
+      setLocationMessage(keptManualSelection
+        ? 'Your manually selected county was kept because it differs from the detected area. You can change it below if needed.'
+        : suggestedUnit
+          ? 'County and sub-county filled from your current location. Please review them; both fields remain editable.'
+          : 'County filled from your current location. Please select the sub-county manually.');
+    }
+    setLocationLoading(false);
   };
 
 
@@ -405,7 +481,7 @@ export default function LostReportWizard({
 
   const goBack = () => {
     setStepError(null);
-    if (step === 0) { onCancel(); return; }
+    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }
     setStep((s) => Math.max(s - 1, 0));
   };
 
@@ -455,7 +531,8 @@ export default function LostReportWizard({
     setSubmitting(false);
 
     if (result.ok && result.data) {
-      onCreated(result.data.reference);
+      clearSafeLostReportDraft();
+      onCreated(result.data.reference, !form.categoryId);
       return;
     }
     setSubmitError(submitErrorCopy(result.error?.kind, result.error?.message));
@@ -490,8 +567,11 @@ export default function LostReportWizard({
           <StepIntro
             headingRef={stepHeadingRef}
             title={'What did you lose?'}
-            description={'Name the item, then choose the closest category if you know it. The category is how we compare your report with found items of the same kind.'}
+            description={'Name the item, then choose the closest category if you know it. The category helps us compare your report with found items of the same kind.'}
           />
+          <p className="text-caption text-[var(--appearance-text-muted)] leading-relaxed" role="note">
+            {'Your basic item details are saved temporarily in this tab for up to four hours. Private notes, document numbers, exact location and time details are not saved in browser storage.'}
+          </p>
 
           {/* PHASE 16.1 (BATCH 1) — THE ITEM NAME FIRST, because it is now the
               one required field on this step. The 200-character ceiling mirrors
@@ -524,7 +604,7 @@ export default function LostReportWizard({
             value={form.categoryId}
             onChange={(e) => handleCategoryChange(e.target.value)}
             disabled={categoriesLoading || submitting}
-            hint={'Optional — leave it blank if you are not sure and it will be classified for you.'}
+            hint={'Optional — if you skip it, an administrator will classify the report. Possible matches can be checked after classification.'}
             error={fieldError('categoryId')}
             ref={setFieldRef<HTMLSelectElement>('categoryId')}
           >
@@ -684,7 +764,7 @@ export default function LostReportWizard({
           <LocationFirstField
             id="lost-report-location-first"
             actionLabel={'Use my current location'}
-            explanation={'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time. You can turn on your location to suggest the area, or choose the county and sub-county yourself below.'}
+            explanation={'Tap once to use your current location and fill the county and sub-county where they can be reliably identified. You can review or change either field, or enter them manually below.'}
             statusMessage={locationMessage}
             loading={locationLoading}
             detected={detectedLocation !== null}
@@ -733,52 +813,9 @@ export default function LostReportWizard({
             </div>
           </LocationFirstField>
 
-          {/* The confirm-before-use suggestion panel, shown only after a
-              detection. Detection never mutates the selection by itself — only
-              "Use this location" does — and manual entry stays fully usable. */}
-          {detectedLocation && (
-            <div
-              className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3 text-body space-y-2"
-              role="status"
-            >
-              <p className="font-bold">Suggested area</p>
-              {detectedLocation.accuracyTier !== 'strong' && (
-                <p className="text-caption text-[var(--appearance-text-muted)]">
-                  {detectedLocation.accuracyTier === 'unknown'
-                    ? 'Location accuracy is not available from this device — treat this as an approximate suggestion.'
-                    : 'Location accuracy is low — treat this area as an approximate suggestion.'}
-                </p>
-              )}
-              {detectedLocation.county && <p>County: <strong>{detectedLocation.county}</strong></p>}
-              {detectedLocation.subCountyId ? (
-                <p>Sub-county: <strong>{administrativeUnits.find(unit => unit.id === detectedLocation.subCountyId)?.name ?? 'Please confirm'}</strong></p>
-              ) : detectedLocation.county && (
-                <p>We detected your county, but couldn't reliably determine your sub-county. Please select it manually.</p>
-              )}
-              {detectedLocation.place && <p>Detected place: {detectedLocation.place}</p>}
-              {hasGeographyConflict(form.county, detectedLocation.county) && (
-                <p className="text-caption text-[var(--appearance-text-muted)]">
-                  Your selected area (<strong>{form.county}</strong>) differs from the detected area (<strong>{detectedLocation.county}</strong>). Using this location will replace your selection.
-                </p>
-              )}
-              {detectedLocation.county && (
-                <div className="flex flex-wrap gap-3">
-                  <Button type="button" variant="secondary" size="sm" onClick={applyDetectedLocation}>Use this location</Button>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => setDetectedLocation(null)}>Edit</Button>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* P14C-3A — the reporter's own description of where the item was lost,
-              so the label says "Exact place". The field is UNCHANGED in the data
-              model: still free text, still posted as `locationArea` →
-              lost_reports.location_area, still the same validator. The hint
-              deliberately omits "landmark" because the optional Landmark field
-              directly below already covers that, and repeating it invited the
-              same words to be typed twice. */}
+          {/* A broad public area is enough; never request a home or unit address. */}
           <Input
-            label={'Exact place'}
+            label={'Area or neighbourhood'}
             required
             value={form.locationArea}
             onChange={(e) => set('locationArea', e.target.value)}
@@ -786,17 +823,17 @@ export default function LostReportWizard({
             disabled={submitting}
             error={fieldError('locationArea')}
             ref={setFieldRef<HTMLInputElement>('locationArea')}
-            placeholder={'e.g. Near Sarit Centre, Westlands'}
-            hint={'Enter the street, estate, building or nearby place you know.'}
+            placeholder={'e.g. Westlands, near Sarit Centre'}
+            hint={'Use a general area or neighbourhood. Do not enter a home address, apartment or unit number.'}
           />
 
           <Input
-            label={'Landmark (optional)'}
+            label={'Public landmark (optional)'}
             value={form.locationLandmark}
             onChange={(e) => set('locationLandmark', e.target.value)}
             maxLength={LOST_REPORT_FIELD_LIMITS.locationLandmark}
             disabled={submitting}
-            placeholder={'e.g. near Sarit Centre'}
+            placeholder={'e.g. Sarit Centre main entrance'}
           />
 
           <h4 className="pt-1 text-body-large font-semibold text-[var(--appearance-text-primary)]">
@@ -946,6 +983,12 @@ export default function LostReportWizard({
               {'What happens next'}
             </h4>
             <ul className="space-y-1.5 text-small text-[var(--appearance-text-muted)] leading-relaxed">
+              {!form.categoryId && (
+                <li className="flex items-start gap-2">
+                  <AlertCircle size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-warning)]" />
+                  <span>{'This report will be saved as unclassified. Possible matches cannot be checked until an administrator assigns a category.'}</span>
+                </li>
+              )}
               {[
                 'We will use these details to look for found items that may correspond to what you described.',
                 'Submitting a report does not guarantee that your item will be recovered.',
