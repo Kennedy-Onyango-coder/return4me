@@ -1,14 +1,14 @@
 # Found-item reporting journey — audit and improvement roadmap
 
-**Scope:** The complete public “I Found Something” journey, including photo capture/upload, optional classification, document OCR, item details, county/sub-county and exact location, optional device location for agent matching, finder contact/account creation, review, submission, server persistence, agent assignment and confirmation.
+**Scope:** The complete public “I Found Something” journey, including photo capture/upload, optional classification, document OCR, item details, county/sub-county and exact location, optional device location for agent matching, mandatory finder phone/email contact, private tracking link, review, submission, server persistence, agent assignment and confirmation.
 
-**Baseline:** `main` at `4a133b94d9522d953ea26b89396dbf21f6825c8a` (2026-11-29). Work branch: `audit/found-item-journey-ocr-ux`.
+**Baseline:** `main` at `a33f266f393d4dac822fc5ba5a2922e547bcdc8a` (2026-11-29; FJ-01 merged in PR #22). Work branch: `audit/found-item-journey-ocr-ux`.
 
 ## Product and engineering standards
 
 - Plain, professional Return4me interface; no AI-themed visual treatments, generated-looking copy, decorative gradients or chat-like UI.
 - English-only customer experience.
-- Keep found-item photographs mandatory; category optional; item name required; county, valid sub-county, exact found place and finder payout phone required.
+- Keep found-item photographs mandatory; category optional; item name required; county, valid sub-county, exact found place and finder Kenyan M-Pesa phone and email required; no Finder account or registration is offered.
 - Camera/GPS permissions are requested only after the Finder's explicit action.
 - Device coordinates support agent matching only; they do not replace the user-selected found location.
 - OCR is an assistive suggestion, never identity/authenticity/ownership verification. Never invent a name, number or category when OCR is unavailable or uncertain.
@@ -29,6 +29,14 @@
 
 **Status:** Implemented on the work branch; verification pending.
 
+### FJ-02A — Finder contact policy correction
+
+- Removed all account-creation controls, account terms and registration payload fields from the Finder journey.
+- Made M-Pesa phone and email mandatory in the five-stage UI and review.
+- Added client and server validation for Kenyan mobile format and email format; server normalizes the phone to E.164 and email to lowercase before persistence.
+- Report creation remains one operation; there is no account-creation side effect to fail after saving the item.
+- Private progress tracking is specified below but not yet implemented; do not claim the link is available until its token, route, email delivery and expiry/revocation tests are complete.
+
 - OCR fallback now reports unavailable with null extracted fields rather than inventing a national-ID classification.
 - Provider output is normalized: only known document/item types are accepted, text is trimmed and bounded, confidence is clamped to 0–1, and malformed/empty provider output is treated as unavailable.
 - OCR is skipped for categories explicitly marked non-sensitive; changing to a non-sensitive category aborts the browser request and clears document extraction fields.
@@ -38,9 +46,16 @@
 
 **Verification evidence:** Pending GitHub Actions. Provider connectivity and OCR accuracy on representative real documents cannot be established by unit tests alone; they require configured provider secrets and controlled sample-image testing.
 
+## Product decision confirmed by owner
+
+- Finder reporting is account-free. Do not ask the Finder to register, set a password, accept account terms or activate an account.
+- A Kenyan M-Pesa phone number and email address are both mandatory. The phone supports reward/payment contact and SMS; email supports confirmation and progress updates.
+- Issue a private tracking link after a successful report and make it available to the Finder and their email. Use an opaque, high-entropy bearer token stored only as a hash, with expiry/revocation and rate-limited status reads. Never use the public item ID as the secret. The tracking view must be Finder-safe and must not expose claimant identity/contact, Finder PII, sensitive OCR or internal admin notes.
+
 ## Next batches
 
-- **FJ-02 — Form and interaction audit:** inspect all five stages, camera lifecycle, validation, GPS, county/sub-county dependency, contact/account terms, review/edit, keyboard/screen-reader and narrow-screen behaviour. Redesign weak or confusing UI while preserving business rules. Fix the misleading in-form account-creation option: the current report endpoint only audits terms acceptance and does not create the account; the customer registration flow requires full name, Kenyan phone, email and email activation. Account registration must be a separately reported step after item persistence so a registration failure can never cause a duplicate found-item report.
+- **FJ-02B — Private Finder tracking:** implement a high-entropy, opaque tracking token; store only a cryptographic hash; rate-limit the read-only status endpoint; add expiry and revocation; deliver the link to the mandatory Finder email and show it after report save. The page must expose only safe progress milestones (report received, agent assignment, handover, owner claim, resolution) and must never expose claimant identity/contact, Finder PII, sensitive OCR or internal admin notes. Never use the public item/drop-off ID as an authorization secret.
+- **FJ-02C — Form and interaction audit:** inspect all five stages, camera lifecycle, validation, GPS, county/sub-county dependency, mandatory phone/email contact, review/edit, keyboard/screen-reader and narrow-screen behaviour. Remove every Finder account-creation prompt; the Finder journey is anonymous and account-free. Require a valid Kenyan M-Pesa mobile number and valid email on both client and server. Deliver a private, unguessable tracking link after report persistence and send it to the supplied email; never use the public item/drop-off ID as an authorization secret. The link must reveal only Finder-safe progress and never claimant or contact PII.
 - **FJ-03 — End-to-end server and persistence audit:** exercise OCR and report routes, validation ordering, rate limiting, emergency pause, category sensitivity, photo signature validation, upload/storage failure handling, persistence, agent assignment/manual queue, notifications and response contracts. No real money movement or production side effects.
 - **FJ-04 — Regression and browser coverage:** add deterministic tests for file intake, OCR normalization/unavailable/fallback paths, category-sensitive scan gating, duplicate submissions, and real browser journey where the repository harness permits.
 - **Acceptance:** GitHub CI green on the exact PR head; independent visual review on mobile/tablet/desktop and light/dark; configured OCR smoke test with approved non-production sample images. Production release is not authorised by this roadmap.
