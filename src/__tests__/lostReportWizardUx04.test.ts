@@ -131,6 +131,40 @@ describe('UX-04 the journey is still the same four-step machine', () => {
   });
 });
 
+describe('L-02 safe draft recovery and one-tap location prefill', () => {
+  it('stores only a small allow-list of non-sensitive fields in tab-scoped session storage', () => {
+    expect(WIZARD).toContain('window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY');
+    expect(WIZARD).toContain('LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000');
+    const persistence = WIZARD.slice(
+      WIZARD.indexOf('function persistSafeLostReportDraft'),
+      WIZARD.indexOf('function clearSafeLostReportDraft'),
+    );
+    for (const field of ['itemName', 'categoryId', 'brand', 'model', 'colour', 'material', 'county', 'administrativeUnitId']) {
+      expect(persistence).toContain(field);
+    }
+    for (const privateField of ['documentNumber', 'description', 'distinctiveMarks', 'locationArea', 'locationLandmark', 'lostAtFrom', 'lostAtTo', 'latitude', 'longitude']) {
+      expect(persistence).not.toContain(privateField);
+    }
+    expect(WIZARD).not.toContain('localStorage');
+  });
+
+  it('applies a validated county/sub-county suggestion after the one explicit location action', () => {
+    expect(WIZARD).toContain('const result = await detectBrowserLocation();');
+    expect(WIZARD).toContain('county: detectedCounty,');
+    expect(WIZARD).toContain('administrativeUnitId: prev.administrativeUnitId || suggestedUnit');
+    expect(WIZARD).not.toContain('applyDetectedLocation');
+    expect(WIZARD).not.toContain('Use this location</Button>');
+    expect(WIZARD).not.toContain('latitude');
+    expect(WIZARD).not.toContain('longitude');
+  });
+
+  it('uses broad area guidance and warns against home or unit addresses', () => {
+    expect(WIZARD).toContain("label={'Area or neighbourhood'}");
+    expect(WIZARD).toContain('Do not enter a home address, apartment or unit number.');
+    expect(WIZARD).toContain("label={'Public landmark (optional)'}");
+  });
+});
+
 describe('UX-04 focus moves deliberately, twice, and nowhere else', () => {
   it('moves focus to the step heading on a step CHANGE only', () => {
     expect(WIZARD).toContain('stepHeadingRef.current?.focus();');
