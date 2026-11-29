@@ -87,6 +87,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
   // Owner may review; approval never invents fees or creates an unpriced category.
   app.get('/api/admin/category-proposals', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
+      if (req.user?.role !== 'admin' && req.user?.role !== 'owner') {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
+      }
       if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
