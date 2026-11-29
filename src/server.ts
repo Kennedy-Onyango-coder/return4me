@@ -713,20 +713,8 @@ function assertBootSecrets() {
     if (process.env.ENABLE_DEV_PAYMENT_SIMULATION === 'true') {
       throw new Error('FATAL: ENABLE_DEV_PAYMENT_SIMULATION is set to true in production mode. This endpoint fabricates payment confirmation without any real transfer and is strictly forbidden in production.');
     }
-    // Without these checks, a production deployment with forgotten/placeholder
-    // IntaSend keys would boot successfully and then silently simulate every
-    // M-Pesa payment as "successful" â€” real users would see a success message,
-    // items would be released to them, and agents would be told they'd been
-    // paid, while zero real money ever moved. The same principle applies to
-    // Africa's Talking WHEN SMS IS ENABLED: a placeholder key there means
-    // pickup codes are only ever logged to the server console, never actually
-    // sent to the owner's phone. Both failure modes are invisible unless
-    // caught here at boot.
-    //
-    // The SMS check is conditional on `smsEnabled` (declared at the top of this
-    // function) because SMS is an optional channel a launch may deliberately
-    // leave off; the IntaSend checks above are unconditional because payments
-    // are never optional.
+    // IntaSend placeholder checks remain mandatory for real payment safety.
+    // Notification delivery is email-only and has no SMS provider dependency.
     if (isPlaceholderKey(process.env.INTASEND_PUBLISHABLE_KEY) || isPlaceholderKey(process.env.INTASEND_SECRET_KEY)) {
       throw new Error('FATAL: INTASEND_PUBLISHABLE_KEY / INTASEND_SECRET_KEY are missing or still placeholder values in production mode. Without real keys, all M-Pesa payments would be silently simulated as successful with no real money moving. The app refuses to boot.');
     }
@@ -3913,7 +3901,8 @@ async function createApp() {
       }).catch(err => console.error('[EMAIL NOTIFICATION ERROR] Payment received email failed:', err));
     }
 
-    // 1b. THE PICKUP CODE NO LONGER TRAVELS BY SMS (E1).
+    // 1b. Pickup-code delivery uses the verified email channel only.
+
     //
     // The payment-time email above (PAYMENT_RECEIVED) already carries the
     // secret pickup code to the owner's address, and SMS is switched off for
