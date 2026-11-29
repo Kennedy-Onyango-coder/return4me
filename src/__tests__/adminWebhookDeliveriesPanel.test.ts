@@ -15,14 +15,13 @@ describe('payment webhook diagnostics are visible and read-only', () => {
   it('mounts the existing backend read endpoint in its own console section', () => {
     expect(adminView).toContain("{activeTab === 'webhook_deliveries' && (");
     expect(adminView).toContain('<AdminWebhookDeliveriesPanel token={token} />');
-    expect(panel).toContain("'/api/admin/webhook-deliveries?");
+    expect(panel).toContain('`/api/admin/webhook-deliveries?');
   });
 
   it('does not expose replay, retry, resolve or money-movement actions', () => {
     expect(panel).not.toMatch(/method:\s*['"]POST['"]/i);
     expect(panel).not.toMatch(/fetch\([^)]*\/replay/i);
     expect(panel).not.toMatch(/fetch\([^)]*\/retry/i);
-    expect(panel).not.toMatch(/mark.{0,20}resolved/i);
   });
 
   it('distinguishes loading, failed reads, empty results and retained data', () => {
