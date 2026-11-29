@@ -32,7 +32,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
   });
 
   it('keeps the logo on the Home destination with its accessible name', () => {
-    const start = code.indexOf('className="shrink-0 flex items-center group rounded-xl');
+    const start = code.indexOf('className="shrink-0 flex items-center group rounded-standard');
     expect(start).toBeGreaterThan(-1);
     const logo = code.slice(start - 120, code.indexOf('</button>', start));
     expect(logo).toContain("handleNavClick('home')");
@@ -40,7 +40,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
   });
 
   it('drops the manual tabIndex and keydown emulation it no longer needs', () => {
-    const start = code.indexOf('className="shrink-0 flex items-center group rounded-xl');
+    const start = code.indexOf('className="shrink-0 flex items-center group rounded-standard');
     const logo = code.slice(start - 120, code.indexOf('</button>', start));
     // Native buttons are focusable and activate on Enter/Space already.
     expect(logo).not.toContain('tabIndex');

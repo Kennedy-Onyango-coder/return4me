@@ -163,3 +163,7 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [x] Corrected implementation/test contracts to retain the actual UX requirements: native logo button, 44px minimum touch targets, stateless Light/Dark/System controls, drawer boundary, focus return to the opening trigger, and current responsive layout.
 - [ ] Fresh complete Actions rerun must pass all tests, build, Chromium keyboard/focus, responsive/route audits and secret guard before next batch is considered unblocked.
 - [ ] Manual visual and screen-reader acceptance remains outstanding.
+
+
+- [x] Kept all new navbar corner treatments on the established radius ladder (`rounded-standard` / `rounded-full`) rather than adding raw `rounded-xl` values.
+- [x] Updated active desktop-link and typography source contracts to assert the new elevated active surface and rounded navigation capsule.

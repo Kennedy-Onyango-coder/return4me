@@ -169,7 +169,7 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
   it('carries the active state with weight + tint + underline, not colour alone', () => {
     // Active link: tinted surface, stronger weight, semantic ink (theme-aware).
     expect(navbar).toMatch(
-      /bg-\[var\(--appearance-surface-muted\)\] font-semibold text-\[var\(--appearance-primary\)\]/
+      /bg-\[var\(--appearance-surface\)\] font-semibold text-\[var\(--appearance-primary\)\] shadow-raised/
     );
     // ...and the moving underline indicator.
     expect(navbar).toContain('layoutId="nav-underline"');
@@ -206,7 +206,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     expect(navbar).not.toMatch(/hidden 2xl:flex/);
     expect(navbar).not.toMatch(/2xl:hidden/);
     // The full row is text-led at ONE ladder step, with no responsive type step.
-    expect(navbar).toMatch(/rounded-small px-2 text-body font-medium/);
+    expect(navbar).toMatch(/rounded-full px-3 text-body font-medium/);
     expect(navbar).not.toMatch(/text-\[12px\]|text-\[13px\]/);
   });
 
