@@ -89,7 +89,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     expect(drawer).toContain("aria-current={currentView === 'finder' ? 'page' : undefined}");
     // The tab bar is identified by its rendered container class, not by the JSX
     // comment above it (comments are stripped from `code`).
-    const tabsStart = code.indexOf('md:hidden fixed bottom-0');
+    const tabsStart = code.indexOf('className="fixed bottom-0');
     expect(tabsStart).toBeGreaterThan(-1);
     const tabs = code.slice(tabsStart);
     expect(tabs).toContain("aria-current={currentView === 'home' ? 'page' : undefined}");

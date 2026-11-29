@@ -142,6 +142,8 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [x] Upgraded header chrome, spacing, desktop navigation grouping, active-state surfaces, drawer geometry and mobile bottom-bar treatment using existing semantic appearance tokens.
 - [x] Replaced the compact native appearance select with an accessible Light/Dark/System segmented control; the shared component remains stateless and uses the existing callback contract.
 - [x] Avoided duplicate mobile menu triggers: the header disclosure is tablet-only; the mobile bottom bar owns the phone-sized More disclosure.
+- [x] Kept Escape focus restoration tied to the actual trigger that opened the menu, including the bottom-bar More control.
+- [x] Raised the desktop active destination to a contrasting elevated surface inside the muted navigation capsule.
 - [x] Kept customer account-cookie state distinct from Agent/Admin token sessions; kept Admin visibility gated; did not add Agent Portal to public navigation.
 - [ ] Run targeted navbar, appearance, route, session and responsive source-contract tests in CI.
 - [ ] Run full typecheck, full Vitest suite, production build, browser keyboard/focus audit and strict responsive/route audit.

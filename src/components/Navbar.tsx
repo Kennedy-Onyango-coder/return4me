@@ -226,7 +226,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   const navLinkClass = (view: string) =>
     'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small px-2 text-body font-medium transition-colors cursor-pointer ' +
     (currentView === view
-      ? 'bg-[var(--appearance-surface-muted)] font-semibold text-[var(--appearance-primary)]'
+      ? 'bg-[var(--appearance-surface)] font-semibold text-[var(--appearance-primary)] shadow-raised'
       : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]');
 
   // BATCH 2 (navbar): the active-nav underline keeps its spring for normal

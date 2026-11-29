@@ -18,6 +18,8 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain('md:hidden');
     expect(navbar).toContain("aria-label={'More navigation options'}");
     expect(navbar).toContain('aria-controls="public-nav-menu"');
+    expect(navbar).toContain('lastMenuTriggerRef.current = event.currentTarget');
+    expect(navbar).toContain('lastMenuTriggerRef.current?.focus()');
     expect(navbar).toContain("aria-label={'Mobile navigation'}");
   });
 
