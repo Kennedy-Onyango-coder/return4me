@@ -24,29 +24,19 @@ import { normalizeCoordinateInput } from '../services/coordinates';
 // check, or an existing one whose check gets accidentally removed or
 // commented out.
 
+// Scan the server bootstrap AND every extracted route module. Keeping an
+// explicit hand-maintained list allowed newly extracted admin modules to fall
+// outside this audit (the webhook-delivery and payout-repair routes were examples).
+const routesDirectory = path.resolve(__dirname, '../routes');
+const extractedRouteSources = fs.readdirSync(routesDirectory)
+  .filter((file) => file.endsWith('.ts'))
+  .sort()
+  .map((file) => fs.readFileSync(path.join(routesDirectory, file), 'utf8'));
+
 const serverTs = [
   fs.readFileSync(path.resolve(__dirname, '../server.ts'), 'utf8'),
-  // The two admin dispute routes were extracted into their own module so they
-  // can be exercised over real HTTP (see routes/adminDisputes.ts). They are
-  // still /api/admin routes, so they must stay inside this audit's scope —
-  // without this, moving them would silently drop their role-check coverage.
-  fs.readFileSync(path.resolve(__dirname, '../routes/adminDisputes.ts'), 'utf8'),
-  // Phase 6E: the Claims Administration read routes are also /api/admin routes
-  // in their own module, so they are scanned here too — otherwise adding them
-  // would place them entirely outside this audit, which is exactly the
-  // regression this scanner exists to prevent.
-  fs.readFileSync(path.resolve(__dirname, '../routes/adminClaims.ts'), 'utf8'),
-  // PHASE 11A: the admin lost-report read route. Same reasoning as the claims
-  // module above — it is an /api/admin route in its own file, so it must stay
-  // inside this audit's scope or its role check would be unguarded by it.
-  fs.readFileSync(path.resolve(__dirname, '../routes/adminLostReports.ts'), 'utf8'),
-  // PHASE 16.1 BATCH 1A: the admin category-creation route. Extracted into its
-  // own module so the admin-create → public-read propagation chain can be
-  // exercised over real HTTP — the same reason as the modules above, and the same
-  // consequence applies: it must stay inside this audit's scope or its inline
-  // role check would silently stop being verified.
-  fs.readFileSync(path.resolve(__dirname, '../routes/categories.ts'), 'utf8'),
-].join('\n');
+  ...extractedRouteSources,
+].join('\\n');
 
 function findAdminRoutes(source: string): Array<{ method: string; route: string; body: string }> {
   // BATCH 1 (B) — WHITESPACE TOLERANT ON BOTH SIDES OF THE PATH.
@@ -58,7 +48,7 @@ function findAdminRoutes(source: string): Array<{ method: string; route: string;
   // have dropped the route out of this audit silently, which is precisely the
   // regression this scanner exists to prevent. Allowing `\s*` after the opening
   // paren makes a route's formatting irrelevant to whether it is AUDITED.
-  const routeRegex = /app\.(get|post|put|delete)\(\s*'(\/api\/admin[^']*)',\s*authenticateJWT,/g;
+  const routeRegex = /app\\.(get|post|put|patch|delete)\\(\\s*['"](\\/api\\/admin[^'"]*)['"],\\s*authenticateJWT,/g;
   const matches: Array<{ method: string; route: string; index: number }> = [];
   let m: RegExpExecArray | null;
   while ((m = routeRegex.exec(source)) !== null) {
@@ -75,6 +65,13 @@ describe('every /api/admin route enforces an explicit admin role check', () => {
 
   it('found at least one /api/admin route to check (sanity check that the parser itself works)', () => {
     expect(adminRoutes.length).toBeGreaterThan(0);
+  });
+
+  it('discovers extracted webhook and payout-repair routes, including PATCH routes', () => {
+    const routes = findAdminRoutes(serverTs);
+    expect(routes.some((route) => route.route === '/api/admin/webhook-deliveries' && route.method === 'get')).toBe(true);
+    expect(routes.some((route) => route.route.includes('/api/admin/payout-repair'))).toBe(true);
+    expect(routes.some((route) => route.method === 'patch')).toBe(true);
   });
 
   for (const { method, route, body } of findAdminRoutes(serverTs)) {
