@@ -160,7 +160,7 @@ describe('the failure message matches the actual reason', () => {
     expect(notice).not.toContain('tumekutumia barua pepe');
   });
 
-  it('a transient provider failure still reads as one (the old wording is intact)', async () => {
+  it('keeps the retired transient-provider wording only for compatibility', async () => {
     const mod = await import('../services/auth.ts');
     // The provider-refusal wording is deliberately NOT reworded: a retry really
     // can help there, and the distinction is the whole point of the change.
@@ -168,7 +168,7 @@ describe('the failure message matches the actual reason', () => {
     expect(mod.SMS_UNAVAILABLE_MESSAGE.toLowerCase()).toContain('try again');
   });
 
-  it('the gateway still fails closed in production with SMS off — no send is claimed', async () => {
+  it('the legacy SMS adapter fails closed in production — no send is claimed', async () => {
     // NODE_ENV must be 'production' for BOTH the import and the call: the
     // fail-closed branch reads it at call time, so restoring it early would let
     // the dev/sandbox simulation answer instead (which is exactly the bug this
@@ -176,12 +176,12 @@ describe('the failure message matches the actual reason', () => {
     const res = await withProductionNodeEnv(async () => {
       const mod = await import('../services/auth.ts');
       const result = await mod.sendCodeViaSms('+254700000000', '1234', 'TEST', 'A test message');
-      return { result, unavailableMessage: mod.SMS_UNAVAILABLE_MESSAGE };
+      return { result, unavailableMessage: mod.SMS_UNAVAILABLE_MESSAGE, mod };
     });
     expect(res.result.success).toBe(false);
     // The transport reports a transport refusal; the user-facing choice between
     // the two messages lives in the routes.
-    expect(res.result.message).toBe(res.unavailableMessage);
+    expect(res.result.message).toBe(mod.SMS_NOT_ENABLED_MESSAGE);
   });
 });
 
