@@ -5,6 +5,7 @@ import { join } from 'node:path';
 const read = (path: string) => readFileSync(join(process.cwd(), 'src', path), 'utf8');
 const navbar = read('components/Navbar.tsx');
 const appearance = read('components/AppearanceControl.tsx');
+const browserAudit = readFileSync(join(process.cwd(), 'scripts/audit-browser.mjs'), 'utf8');
 
 describe('premium global navigation redesign', () => {
   it('retains the existing official wordmark asset and home action', () => {
@@ -27,6 +28,12 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain('hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full');
     expect(navbar).toContain('rounded-full px-3 text-body');
     expect(navbar).toContain("aria-current={currentView === 'becomeAgent' ? 'page' : undefined}");
+  });
+
+  it('tests Escape focus restoration through the phone bottom-bar More control', () => {
+    expect(browserAudit).toContain('button[aria-label="More navigation options"]');
+    expect(browserAudit).not.toContain('button[aria-label="Open menu"]');
+    expect(browserAudit).toContain('focusRestored:document.activeElement===b');
   });
 
   it('keeps the appearance switch stateless, keyboard-operable and three-way', () => {

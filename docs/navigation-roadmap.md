@@ -167,3 +167,12 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 
 - [x] Kept all new navbar corner treatments on the established radius ladder (`rounded-standard` / `rounded-full`) rather than adding raw `rounded-xl` values.
 - [x] Updated active desktop-link and typography source contracts to assert the new elevated active surface and rounded navigation capsule.
+
+
+### NAV-01–04 browser acceptance correction — run #436
+
+- [x] Dependency installation, TypeScript typecheck, full Vitest suite, production build and Chromium discovery passed on head `493fe1b514e1f316444238f8e2f93884292f8150`.
+- [x] Browser keyboard/focus audit reached the real application and correctly detected that its phone test still selected the compact header's hidden `Open menu` button instead of the new phone bottom-bar `More navigation options` control. The disclosure closed, but focus could not return to a hidden trigger.
+- [x] Updated the synthetic browser audit to open, close and verify focus on the visible phone `More` control. The focus-restoration requirement is unchanged; only the test now targets the approved phone navigation affordance.
+- [x] Added a regression contract preventing the browser audit from reverting to the hidden header trigger on phone layouts.
+- [ ] Fresh complete workflow must pass browser keyboard/focus, responsive/route acceptance, evidence upload and committed-secret guard before the navbar batch is unblocked.

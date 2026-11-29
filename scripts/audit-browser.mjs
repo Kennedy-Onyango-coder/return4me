@@ -133,16 +133,16 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   // React commits the disclosure state after the click event returns. Wait for
   // the rendered state rather than reading the pre-commit DOM in the same task.
-  const mobileTriggerClicked = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return false;b.click();return true})()`);
+  const mobileTriggerClicked = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="More navigation options"]');if(!b)return false;b.click();return true})()`);
   if (!mobileTriggerClicked) throw new Error('Mobile navigation trigger was not found');
   await sleep(180);
-  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{found:!!b,expanded:b?.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
+  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="More navigation options"]');return{found:!!b,expanded:b?.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
   if (!mobileOpen.found || mobileOpen.expanded !== 'true' || !mobileOpen.panel) throw new Error(`Mobile navigation disclosure failed: ${JSON.stringify(mobileOpen)}`);
   await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(180);
-  const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
+  const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="More navigation options"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
   if (escapeClose.expanded !== 'false' || !escapeClose.focusRestored) throw new Error(`Mobile menu Escape/focus restoration failed: ${JSON.stringify(escapeClose)}`);
-  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
+  await evaluate(`document.querySelector('button[aria-label="More navigation options"]').click()`);
   const destinationFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
   if (!destinationFound) throw new Error('Mobile drawer lost-item destination was not found');
   await sleep(700);
