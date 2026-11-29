@@ -279,7 +279,7 @@ export function registerFinderReportRoutes(
       const fuzzyMaskedName = (isSensitive && extractedName) ? maskName(extractedName) : (isSensitive ? null : (extractedName || (cat ? cat.name_en : 'Found Item')));
 
       // Get finder phone reputation
-      const reputation = await db.getPhoneReputation(finderPhone);
+      const reputation = await db.getPhoneReputation(normalizedFinderPhone);
 
       // Determine flagged status - default to true if key details are missing (only for sensitive docs), category requires elevated review (cash/children's-property), agent assignment could not be made with any real confidence, or client specifies, or reputation auto-flags
       const isFlagged = reputation.autoFlag || 
