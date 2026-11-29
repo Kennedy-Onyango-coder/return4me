@@ -701,7 +701,8 @@ function assertBootSecrets() {
   // production requirement in this function (JWT_SECRET, DOC_HASH_SALT,
   // ADMIN_PASSCODE, the dev-flag refusals, the IntaSend keys and the
   // Resend/email rule) is unconditional and untouched.
-  const smsEnabled = process.env.SMS_ENABLED === 'true';
+  // Return4me is email-only. The legacy SMS environment flag is intentionally ignored.
+  const smsEnabled = false;
   if (!smsEnabled) {
     console.log('[BOOT] SMS_ENABLED is not "true": Africa\'s Talking SMS is an OPTIONAL notification channel. Africa\'s Talking credentials and Sender ID are NOT required for startup, and no SMS is attempted. Email (Resend) remains the transactional notification channel. Set SMS_ENABLED="true" once valid Africa\'s Talking credentials and an approved Sender ID are available, to enable SMS later.');
   }
