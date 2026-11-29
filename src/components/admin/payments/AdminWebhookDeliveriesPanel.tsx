@@ -36,8 +36,9 @@ interface WebhookDeliveryPage {
 const PAGE_SIZE = 25;
 
 function statusVariant(status: string): 'success' | 'warning' | 'danger' | 'neutral' {
-  if (status === 'reconciled' || status === 'already_reconciled' || status === 'collection_failure_recorded') return 'success';
-  if (status === 'refused_retryable' || status === 'received' || status === 'processing') return 'warning';
+  if (status === 'reconciled') return 'success';
+  if (status === 'already_reconciled' || status === 'payout_verification_routed' || status === 'ignored') return 'neutral';
+  if (status === 'collection_failure_recorded' || status === 'refused_retryable' || status === 'received' || status === 'processing') return 'warning';
   if (status === 'authentication_rejected' || status === 'validation_rejected' || status === 'refused_permanent' || status === 'internal_error') return 'danger';
   return 'neutral';
 }
