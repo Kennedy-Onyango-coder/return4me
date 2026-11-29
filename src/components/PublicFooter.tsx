@@ -73,18 +73,18 @@ export default function PublicFooter({
       <div className="relative mx-auto max-w-7xl px-5 pb-6 pt-12 sm:px-12 sm:pt-16">
         <div className="grid gap-12 border-b border-[var(--appearance-border)] pb-11 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)] lg:gap-16">
           <div className="max-w-md">
-            <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-panel border border-[var(--appearance-primary)] bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-sm">
-                <MapPin size={22} strokeWidth={2.2} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-heading font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
-                  Return<span className="text-[var(--appearance-primary)]">4me</span>
-                </p>
-                <p className="text-caption font-semibold uppercase tracking-[0.16em] text-[var(--appearance-text-muted)]">
-                  Lost &amp; found coordination
-                </p>
-              </div>
+            <div className="flex min-h-12 flex-col items-start justify-center gap-2">
+              <img
+                src="/assets/logo_wordmark_transparent.png"
+                alt="Return4me"
+                width={320}
+                height={72}
+                decoding="async"
+                className="h-10 w-auto max-w-full object-contain object-left"
+              />
+              <p className="text-caption font-semibold uppercase tracking-[0.16em] text-[var(--appearance-text-muted)]">
+                Lost &amp; found coordination
+              </p>
             </div>
 
             <p className="mt-6 text-section font-bold leading-tight tracking-tight text-[var(--appearance-text-primary)]">
