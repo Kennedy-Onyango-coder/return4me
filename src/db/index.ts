@@ -48,6 +48,7 @@ if (!realEnvExists) {
 // In-Memory Database State for Mock Mode
 const mockDatabaseState: Record<string, any[]> = {
   categories: [],
+  category_proposals: [],
   agents: [],
   items: [],
   claims: [],
