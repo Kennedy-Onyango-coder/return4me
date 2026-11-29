@@ -499,6 +499,11 @@ export default function App() {
       // way, so the UI never keeps showing a session we are ending.
       fetch('/api/customer/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => {});
     }
+    if (typeof window !== 'undefined') {
+      // Remove this account's in-tab lost-report draft before another customer
+      // can sign in on the same browser tab.
+      window.dispatchEvent(new Event('return4me:customer-session-ended'));
+    }
     setCustomerSession(null);
     if (typeof window !== 'undefined' && window.location.pathname !== '/') {
       navigate('/', 'home');

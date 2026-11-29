@@ -133,7 +133,7 @@ describe('UX-04 the journey is still the same four-step machine', () => {
 
 describe('L-02 safe draft recovery and one-tap location prefill', () => {
   it('stores only a small allow-list of non-sensitive fields in tab-scoped session storage', () => {
-    expect(WIZARD).toContain('window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY');
+    expect(WIZARD).toContain('window.sessionStorage.setItem(draftKey');
     expect(WIZARD).toContain('LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000');
     const persistence = WIZARD.slice(
       WIZARD.indexOf('function persistSafeLostReportDraft'),
@@ -145,6 +145,11 @@ describe('L-02 safe draft recovery and one-tap location prefill', () => {
     for (const privateField of ['documentNumber', 'description', 'distinctiveMarks', 'locationArea', 'locationLandmark', 'lostAtFrom', 'lostAtTo', 'latitude', 'longitude']) {
       expect(persistence).not.toContain(privateField);
     }
+    expect(WIZARD).toContain('function lostReportDraftKey(customerId: string)');
+    expect(WIZARD).toContain('getAuthenticatedCustomerId()');
+    expect(WIZARD).toContain("from '../../services/customerSessionApi'");
+    expect(WIZARD).toContain('return4me:customer-session-ended');
+    expect(WIZARD).toContain('window.sessionStorage.removeItem(LEGACY_LOST_REPORT_DRAFT_KEY)');
     expect(WIZARD).not.toContain('localStorage');
   });
 
@@ -253,7 +258,7 @@ describe('UX-04 a failure is reported at the field it belongs to', () => {
     // Advancing past a valid step clears the previous failure...
     expect(WIZARD).toContain('if (error) { setStepError(error); return; }\n    setStepError(null);');
     // ...and so do Back, the review's edit jumps, and a new submission.
-    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }');
+    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(draftCustomerId); onCancel(); return; }');
     expect(WIZARD).toContain('setStepError(null);\n    setSubmitError(null);');
     expect(WIZARD).toMatch(/setSubmitError\(null\);\s*for \(let s = 0; s <= 2; s\+\+\) \{/);
   });

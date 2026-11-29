@@ -182,3 +182,46 @@ The GitHub CI run above is still in progress. Focused test source has been added
 ### Release boundary
 
 This was a GitHub source merge only. No Render service, Backblaze bucket, email provider, database production migration or production deployment was changed or verified. A passing CI run is not independent acceptance and does not establish production readiness.
+
+
+---
+
+## L-03 — lost-report account isolation and receipt-email recovery
+
+**Branch:** `fix/lost-report-draft-isolation-email-retry`  
+**Base at start:** `main` at `f3b4747f79567500d3407ea7782d28a667b2abfb`  
+**Status:** Implementation committed to the feature branch; CI and review pending.
+
+### Implemented
+
+- [x] Replace the shared unscoped draft key with a customer-scoped sessionStorage key derived only from the authenticated `GET /api/customer/me` response.
+- [x] Do not read or migrate the legacy unscoped draft key; remove it when the authenticated account is resolved.
+- [x] Do not persist until an authenticated customer id is confirmed. The live form remains usable if browser storage or the identity lookup is unavailable.
+- [x] Re-check the authenticated identity when the tab regains focus. If the account changes, clear the previous account's draft before loading the new account's draft.
+- [x] Dispatch a customer-session-ended browser event on explicit logout so the open wizard clears its scoped draft immediately.
+- [x] Upgrade `LOST_REPORT_SUBMITTED` to reconstructable under N9. The retry resolver reloads the report by its reference, then resolves the report owner's current verified email from the customer record.
+- [x] Keep the retry email restricted to item name and report reference; no location, landmark, private description, document hash, contact details or GPS are reconstructed.
+- [x] Fail closed when the report/customer is missing, the account is inactive, or the email is absent/unverified.
+- [x] Add focused tests for the new retry registry entry and safe message reconstruction.
+
+### Verification and remaining work
+
+- [ ] GitHub Actions for this branch — pending.
+- [ ] Verify account-scoped draft restore, logout cleanup and cross-account switching in a real browser.
+- [ ] Verify actual Resend acceptance using a controlled verified test account; CI uses capture providers only.
+- [ ] Local Windows verification and real-device acceptance.
+- [ ] Optional lost-report photos remain disabled until scanning, metadata stripping, private storage and owner-authorized preview/deletion are complete.
+
+### Safety boundary
+
+No SMS event or producer is introduced. No production service, database migration, Backblaze bucket, email provider or deployment is changed. CI success will establish automated checks only, not live email delivery or independent production acceptance.
+
+
+### L-03 CI correction log
+
+- [x] CI run [#426](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46294406587) reached the full suite: **370 files passed, 1 failed; 6,800 tests passed, 10 skipped**. Typecheck passed. The sole failure was an existing architecture guard requiring the wizard component itself not to call `fetch()`.
+- [x] Corrected the architecture boundary by moving `GET /api/customer/me` into the React-free `src/services/customerSessionApi.ts` helper; the wizard now consumes only `getAuthenticatedCustomerId()`.
+- [x] Added unit coverage for valid identity, unauthenticated response, malformed response and network failure.
+- [x] Added a stale-request sequence guard so overlapping focus/initial identity checks cannot let an older response overwrite the latest session identity.
+- [x] Updated the database method documentation to reflect its trusted notification-retry consumer; customer-facing routes remain owner-scoped.
+- [ ] Rerun full CI against the latest PR head; no passing result is claimed yet.
