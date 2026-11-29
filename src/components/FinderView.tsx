@@ -201,14 +201,16 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setCategoryId('');
       setCategoryManuallySet(false);
     }
-    // Only potentially sensitive/document categories need document extraction.
-    // With no category selected we fail closed and offer the scan; ordinary
-    // item categories never send their photo to an OCR provider.
-    if (isSelectedCategorySensitive()) {
+    // Document extraction runs only after the Finder selects a category that
+    // is configured as sensitive. Unclassified and ordinary-item photos stay
+    // in the report flow and are never sent to an OCR provider.
+    if (shouldRunDocumentOcr()) {
       analyzeImage(dataUrl);
     } else {
       setAnalysisStage('empty');
-      setAnalysisStatus('Automatic reading is not needed for this item. You can continue with the item details.');
+      setAnalysisStatus(categoryId
+        ? 'Automatic reading is not needed for this item. You can continue with the item details.'
+        : 'Choose a document category to enable automatic reading, or enter the details manually.');
     }
   };
 
@@ -274,6 +276,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const isSelectedCategorySensitive = (): boolean => {
     const selectedCat = categories.find((c: any) => c.id === categoryId);
     return selectedCat ? (selectedCat.is_sensitive_document !== false) : true;
+  };
+
+  // OCR is opt-in by classification: unclassified photos are never sent to an
+  // external document-reading provider. The Finder can still report manually.
+  const shouldRunDocumentOcr = (): boolean => {
+    const selectedCat = categories.find((c: any) => c.id === categoryId);
+    return Boolean(selectedCat && selectedCat.is_sensitive_document !== false);
   };
 
   // Stop camera stream when leaving
@@ -424,6 +433,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   };
 
   const analyzeImage = async (base64Data: string) => {
+    if (!shouldRunDocumentOcr()) return;
     const mime = detectSupportedImageMimeType(base64Data);
     if (!mime) {
       setAnalysisStage('failed');
@@ -895,7 +905,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     to assistive tech. */}
                 <p className="block text-sm font-extrabold text-primary-green">{t.capturePhoto} *</p>
             
-                {useCamera ? (<FoundItemCamera open={useCamera} onCapture={handleImageSelected} onClose={stopCamera} persistedCaptureKey="foundItemPhoto" previewLabel={t.takeSnap} ariaLabel={t.takeSnap} />) : photoBase64 ? (
+                {useCamera ? (<FoundItemCamera open={useCamera} onCapture={handleImageSelected} onClose={stopCamera} previewLabel={t.takeSnap} ariaLabel={t.takeSnap} />) : photoBase64 ? (
                   <div className="relative rounded-2xl overflow-hidden border border-line-subtle bg-brand-beige aspect-video">
                     <img
                       src={photoBase64}
@@ -1020,10 +1030,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       setCategoryId(nextCategoryId);
                       setCategoryManuallySet(true);
 
-                      if (nextCategory?.is_sensitive_document === false) {
-                        // Stop an in-flight document scan and discard its
-                        // extracted personal data when the Finder identifies
-                        // this as an ordinary item.
+                      if (!nextCategory || nextCategory.is_sensitive_document === false) {
+                        // Stop an in-flight document scan and discard extracted
+                        // personal data when the category is absent or ordinary.
                         ocrRequestRef.current += 1;
                         ocrAbortRef.current?.abort();
                         ocrAbortRef.current = null;
@@ -1033,8 +1042,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                         setSuggestedCategory(null);
                         setAnalysisStage('empty');
                         setAnalysisError(null);
-                        setAnalysisStatus('Automatic reading is not needed for this item. Add its title and description instead.');
-                      } else if (photoBase64 && !isAnalyzing) {
+                        setAnalysisStatus(nextCategory
+                          ? 'Automatic reading is not needed for this item. Add its title and description instead.'
+                          : 'Choose a document category to enable automatic reading, or enter the details manually.');
+                      } else if (photoBase64) {
                         analyzeImage(photoBase64);
                       }
                     }}
