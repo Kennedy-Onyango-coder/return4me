@@ -4968,7 +4968,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       </div>
                     ))}
                   </div>
-                )}
+                ) : null}
               </div>
 
               {dashboardData.disputes.length === 0 ? (
