@@ -54,7 +54,7 @@ export type NotificationRecipientKind =
 // resend now route over email (Resend-first, SMS_ENABLED=false). The new events
 // it introduced are marked `stage: 'E1'` so their provenance is as auditable as
 // the N-stages before them.
-export type NotificationMigrationStage = 'N5' | 'N6' | 'N7' | 'N8' | 'N9' | 'E1' | 'B';
+export type NotificationMigrationStage = 'N5' | 'N6' | 'N7' | 'N8' | 'N9' | 'E1' | 'B' | 'FJ-02B';
 
 /**
  * N9 — whether a FAILED delivery of this event may be retried later.

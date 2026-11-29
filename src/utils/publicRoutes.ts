@@ -79,6 +79,9 @@ export type PublicRoute =
   // As with the customer route, the token is NEVER carried here — only whether
   // one was present.
   | { kind: 'activateAgentEmail'; hasToken: boolean }
+  // FJ-02B — the private Finder progress page. The bearer token is deliberately
+  // NOT represented in this route object; the page reads it from the URL fragment.
+  | { kind: 'finderTracking' }
   // A plain, public, unauthenticated screen identified by its own path. These
   // are the state-driven views that also have a real URL, so they can be
   // linked, bookmarked and refreshed like any other page.
@@ -102,6 +105,7 @@ const CONSOLE_PATH = '/console';
 const AGENT_PATH = '/agent_portal';
 const LOST_PATH = '/lost';
 const FOUND_PATH = '/found';
+const FINDER_TRACKING_PATH = '/found/track';
 const REPORT_LOST_PATH = '/report-lost';
 // N3 — the path buildCustomerActivationUrl() (services/customerAuth.ts) puts in
 // the activation email. Read from source rather than re-invented, so the link
@@ -322,6 +326,7 @@ export function parsePublicRoute(pathname: string, search = ''): PublicRoute {
     }
     return { kind: 'activateEmail', hasToken };
   }
+  if (lower === FINDER_TRACKING_PATH) return { kind: 'finderTracking' };
   if (lower === ACTIVATE_AGENT_EMAIL_PATH) {
     // Presence only, exactly as above. The value stays in the URL, where the
     // agent activation page reads it once inside the request effect and drops
@@ -484,6 +489,7 @@ export const NOINDEX_PAGE_PATHS: ReadonlyArray<string> = [
   AGENT_PATH,
   ACTIVATE_EMAIL_PATH,
   ACTIVATE_AGENT_EMAIL_PATH,
+  FINDER_TRACKING_PATH,
 ];
 
 /**
@@ -495,6 +501,7 @@ export const NOINDEX_PAGE_PATHS: ReadonlyArray<string> = [
 export const TOKEN_BEARING_PAGE_PATHS: ReadonlyArray<string> = [
   ACTIVATE_EMAIL_PATH,
   ACTIVATE_AGENT_EMAIL_PATH,
+  FINDER_TRACKING_PATH,
 ];
 
 /**

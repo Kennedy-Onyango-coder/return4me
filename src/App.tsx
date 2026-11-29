@@ -80,6 +80,8 @@ const CustomerActivationView = lazy(() => import('./components/CustomerActivatio
 // an applicant following an emailed agent link is on a completely different
 // journey from a customer, and a normal visitor must never download it.
 const AgentActivationView = lazy(() => import('./components/AgentActivationView'));
+// FJ-02B — account-free private Finder progress page; loaded only from its email link.
+const FinderTrackingView = lazy(() => import('./components/FinderTrackingView'));
 
 // Shown for the brief moment a lazy view's chunk is being fetched — kept
 // minimal and framework-agnostic (no dependency on any single view's
@@ -390,6 +392,10 @@ export default function App() {
     // include the token — it is a credential, and a document title is exactly
     // the kind of place a credential ends up in history, screenshots and
     // shoulder-surfing.
+    if (route.kind === 'finderTracking') {
+      document.title = 'Private Found Item Tracking | Return4me';
+      return;
+    }
     if (route.kind === 'activateEmail') {
       document.title = 'Email Activation | Return4me';
       return;
@@ -863,7 +869,15 @@ export default function App() {
             them is sufficient — it only ever needs to cover whichever one
             chunk is currently being fetched. HomeView is statically imported
             (landing page — must paint instantly), the rest are lazy. */}
-        {route.kind === 'item' ? (
+        {route.kind === 'finderTracking' ? (
+          /* FJ-02B — public shell, no account required. The component reads the
+             bearer token from the URL fragment and never puts it in route state. */
+          <ErrorBoundary fallbackTitle="Private Tracking Page Crash">
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <FinderTrackingView />
+            </Suspense>
+          </ErrorBoundary>
+        ) : route.kind === 'item' ? (
           /* PHASE 7B — PUBLIC ITEM DETAIL. Rendered from the URL alone, so
              direct navigation, refresh, bookmarking, sharing and the legacy
              ?claim= link all work. */

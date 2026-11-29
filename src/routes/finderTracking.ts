@@ -19,10 +19,12 @@ function setPrivateResponseHeaders(res: any) {
 
 export function registerFinderTrackingRoutes(app: any, deps: {
   sendServerError: (res: any, error: any, context: string) => void;
+  /** Injectable only so the HTTP integration suite can exercise the real limiter at a small threshold. */
+  trackingRateLimiter?: any;
 }) {
-  const trackingLimiter = rateLimit({
+  const trackingLimiter = deps.trackingRateLimiter ?? rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 20,
+    limit: 20,
     standardHeaders: true,
     legacyHeaders: false,
     message: { error: 'Too many tracking attempts. Please try again later.' },
