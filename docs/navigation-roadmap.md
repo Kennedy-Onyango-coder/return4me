@@ -126,3 +126,27 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - No quality-gate steps were failed or skipped.
 - PR #18 remains open and unmerged pending separate merge authorization; no deployment or production operation was performed.
 - Manual screen-reader/assistive-technology review remains an independent acceptance item.
+
+
+---
+
+## NAV-01 + NAV-02 + NAV-03 + NAV-04 — Premium global navigation redesign
+
+**Approved scope:** premium visual direction; retain the existing Return4me logo; mobile bottom navigation with a single More disclosure; retain Light/Dark/System preferences and App-owned persistence.
+
+**Implementation status:** in progress on `feat/premium-navbar-redesign`, based on `main` at `a528bc0bfbf11f4d02ff072f5cc5b9eb502690a1`. Pull request and CI evidence will be recorded after implementation.
+
+- [x] Confirmed the current default branch and base SHA before editing.
+- [x] Confirmed no open navbar-related pull request conflicts.
+- [x] Preserved the existing wordmark asset and App-owned appearance state.
+- [x] Upgraded header chrome, spacing, desktop navigation grouping, active-state surfaces, drawer geometry and mobile bottom-bar treatment using existing semantic appearance tokens.
+- [x] Replaced the compact native appearance select with an accessible Light/Dark/System segmented control; the shared component remains stateless and uses the existing callback contract.
+- [x] Avoided duplicate mobile menu triggers: the header disclosure is tablet-only; the mobile bottom bar owns the phone-sized More disclosure.
+- [x] Kept customer account-cookie state distinct from Agent/Admin token sessions; kept Admin visibility gated; did not add Agent Portal to public navigation.
+- [ ] Run targeted navbar, appearance, route, session and responsive source-contract tests in CI.
+- [ ] Run full typecheck, full Vitest suite, production build, browser keyboard/focus audit and strict responsive/route audit.
+- [ ] Review CI evidence and remediate every failure before declaring acceptance.
+- [ ] Complete manual mobile/tablet/desktop visual and screen-reader review; automated CI is not a substitute.
+- [ ] Merge only after all required workflows pass and after separate user merge authorization.
+
+**Acceptance boundary:** implementation on the feature branch is not independent acceptance and is not production readiness. No deployment, database migration, credential change, notification change or authentication-policy change is included.
