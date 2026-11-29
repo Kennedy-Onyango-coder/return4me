@@ -64,13 +64,22 @@
 | Automated tests | Latest completed run: 369 passed, 1 failed due to a stale SDK-name reference in a comment; comment corrected in the next commit, rerun pending |
 | Production build | Pending successful test stage |
 | Chromium keyboard/focus acceptance | Pending |
-| Responsive and route acceptance | Pending |
+| Responsive and route acceptance | Failed on run #381; remediation committed for the missing category-proposals mock and narrow Agent Directory card wrapping. Exact-head rerun pending. |
 | Secret scan | Pending |
 | Independent product/security acceptance | Pending |
 | Merge to `main` | Not authorized / not performed |
 | Production deployment | Not authorized / not performed |
 
 The latest completed CI run was #46246142556. Its only remaining test failure was a source assertion that detected an obsolete package-name reference in a comment in the retired SMS adapter. That reference has been removed; the next workflow run must confirm the correction.
+
+### Follow-up browser-audit failure — CI run #381
+
+The corrected source-test run progressed through install, typecheck, automated tests, production build and keyboard/focus acceptance. The remaining responsive/route audit failure was traced to two concrete issues in its uploaded evidence:
+
+- The Admin category-governance screen requested `GET /api/admin/category-proposals?status=all`; the synthetic audit server had no read-only fixture for that endpoint and returned HTTP 501. The audit now returns an empty array for this GET route, matching the UI's array contract. The audit does not submit approval/rejection mutations.
+- Agent Directory cards rendered a long payout-verdict badge with `white-space: nowrap`, causing the card's inner content to extend beyond the available width at 320, 360, 390 and 430 px. The card's text column now has explicit `min-width: 0`/responsive width constraints, and the verdict badge can wrap within the card.
+
+Both fixes are committed on the PR branch. CI must rerun against the new head; no claim of a passing responsive audit is made until that run completes.
 
 ## Runtime configuration and manual checks still required
 
