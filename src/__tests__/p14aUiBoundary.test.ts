@@ -42,7 +42,7 @@ function stripComments(source: string): string {
 }
 
 const OWNER_VIEW = stripComments(read('src/components/OwnerView.tsx'));
-const HOME_VIEW = stripComments(read('src/components/HomeView.tsx'));
+const HOME_VIEW = stripComments(read('src/components/HomeMarketplace.tsx'));
 const FINDER_VIEW = stripComments(read('src/components/FinderView.tsx'));
 
 describe('P14-03 — claimant fee display never fabricates a figure', () => {

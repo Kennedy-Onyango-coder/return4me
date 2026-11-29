@@ -50,6 +50,7 @@ const stripComments = (src: string) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const homeViewTsx = read('src/components/HomeView.tsx');
+const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const homeCode = stripComments(homeViewTsx);
 const appTsx = read('src/App.tsx');
 const publicRoutesTs = read('src/utils/publicRoutes.ts');
@@ -217,13 +218,13 @@ describe('BATCH 5 — preservation: routing and public IA', () => {
 
 describe('BATCH 5 — preservation: security, privacy and the claim boundary', () => {
   it('keeps sensitive-document masking on the discovery cards', () => {
-    expect(homeViewTsx).toContain('is_sensitive_document');
-    expect(homeViewTsx).toContain('Photo hidden for privacy');
+    expect(homeMarketplaceTsx).toContain('is_sensitive_document');
+    expect(homeMarketplaceTsx).toContain('Photo hidden for privacy');
   });
 
   it('exposes no private field on the homepage', () => {
     for (const field of ['contact_phone', 'finder_phone', 'document_number', 'latitude', 'longitude']) {
-      expect(homeViewTsx, `homepage must not expose ${field}`).not.toContain(field);
+      expect(homeMarketplaceTsx, `homepage must not expose ${field}`).not.toContain(field);
     }
   });
 
@@ -236,8 +237,8 @@ describe('BATCH 5 — preservation: security, privacy and the claim boundary', (
   });
 
   it('keeps the item cards as real links, so the claim journey stays shareable', () => {
-    expect(homeViewTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
-    expect(homeViewTsx).toContain('onOpenItem(item.id)');
+    expect(homeMarketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
+    expect(homeMarketplaceTsx).toContain('onOpenItem(item.id)');
   });
 });
 
@@ -431,8 +432,8 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   it('BATCH 6C — preserves the Batch 4 found-items-heading coverage', () => {
     // Batch 4 wired the discovery section the same way; this batch added
     // others and must not have disturbed it.
-    expect(homeViewTsx).toContain('titleId="found-items-heading"');
-    expect(homeViewTsx).toContain('aria-labelledby="found-items-heading"');
+    expect(homeMarketplaceTsx).toContain('id="found-items-heading"');
+    expect(homeMarketplaceTsx).toContain('aria-labelledby="found-items-heading"');
   });
 
   it('BATCH 6A — keeps the carousel slide-indicator label in English', () => {
@@ -444,12 +445,13 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   it('keeps the Batch 4 discovery section exactly as Batch 4 left it', () => {
     // MF-1..MF-5 do not touch the Recently Found section, including the
     // "Browse Found Items" CTA that Batch 4 introduced and pinned.
-    expect(homeViewTsx).toContain('id="found-items"');
-    expect(homeViewTsx).toContain("{'Browse Found Items'}");
+    expect(homeMarketplaceTsx).toContain('id="found-items"');
+    expect(homeMarketplaceTsx).toContain('Found items across Kenya');
+    expect(homeMarketplaceTsx).toContain('Lost something? Start here.');
   });
 
   it('keeps the live-region status line for the discovery list', () => {
-    expect(homeViewTsx).toContain('aria-live');
+    expect(homeMarketplaceTsx).toContain('aria-live');
   });
 
   it('keeps the homepage section order stable — WP3 puts discovery directly under the trust strip', () => {
@@ -466,7 +468,7 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     const order = [
       'aria-roledescription="carousel"',                // 1. hero
       'Vetted Agents Only',                             // 2. trust strip
-      'id="found-items"',                               // 3. Recently found (WP3)
+      '<HomeMarketplace',                                 // 3. Marketplace discovery (WP3)
       'id="how-it-works"',                              // 4. How it works
       'Found something? Help it find its way home.',    // 5. Earn & Return
     ];

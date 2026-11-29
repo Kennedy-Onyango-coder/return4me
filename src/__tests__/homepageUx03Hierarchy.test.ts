@@ -42,6 +42,8 @@ const stripComments = (src: string) =>
 
 const homeViewTsx = read('src/components/HomeView.tsx');
 const homeCode = stripComments(homeViewTsx);
+const marketplaceTsx = read('src/components/HomeMarketplace.tsx');
+const marketplaceCode = stripComments(marketplaceTsx);
 const sectionHeadingTsx = stripComments(read('src/components/ui/SectionHeading.tsx'));
 const buttonTsx = read('src/components/ui/Button.tsx');
 const indexCss = read('src/index.css');
@@ -63,10 +65,7 @@ const SLIDES = homeCode.slice(
   homeCode.indexOf('const steps = ['),
 );
 /* The discovery section, sliced between its own anchors. */
-const DISCOVERY = homeCode.slice(
-  homeCode.indexOf('id="found-items"'),
-  homeCode.indexOf('id="how-it-works"'),
-);
+const DISCOVERY = marketplaceCode;
 
 describe('UX-03 hero - one dominant, editorial story per slide', () => {
   it('keeps the four-slide storyline and its rotation timer intact', () => {
@@ -196,8 +195,8 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]');
-    expect(HERO).toContain('pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-28');
+    expect(HERO).toContain('min-h-[420px] sm:min-h-[460px] lg:min-h-[500px]');
+    expect(HERO).toContain('pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16');
     expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
   });
 });
@@ -210,31 +209,29 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
     expect(DISCOVERY).toContain('getCategoryName(item.category_id)');
     expect(DISCOVERY).toContain('item.description');
     expect(DISCOVERY).toContain('item.location_description');
-    expect(DISCOVERY).toContain('new Date(item.created_at).toLocaleDateString');
-    expect(DISCOVERY).toContain('item.id.substring(0, 8).toUpperCase()');
+    expect(DISCOVERY).toContain('formatReportDate(item.created_at)');
+    expect(DISCOVERY).toContain("String(item.id || '').substring(0, 8).toUpperCase()");
     // The location row only renders when the payload actually carries one.
-    expect(DISCOVERY).toContain('!isSensitive && item.location_description ? (');
+    expect(DISCOVERY).toContain('!isSensitive && location && (');
   });
 
   it('exposes no private field and no coordinate', () => {
     for (const field of ['contact_phone', 'finder_phone', 'document_number', 'latitude', 'longitude']) {
-      expect(homeViewTsx, `homepage must not read ${field}`).not.toContain(field);
+      expect(marketplaceTsx, `homepage must not read ${field}`).not.toContain(field);
     }
   });
 
   it('keeps one interaction per card and the /item/:id link that carries it', () => {
     expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(1);
-    expect(homeViewTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
-    expect(homeViewTsx).toContain('onOpenItem(item.id)');
+    expect(marketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
+    expect(marketplaceTsx).toContain('onOpenItem(item.id)');
   });
 
   it('reserves the status badge for states that are actually news', () => {
-    // "Found" is the section's own premise, so a badge on every card was
-    // repetition; only claimed / with-agent change what the visitor should do.
-    expect(DISCOVERY).toContain("item.status === 'claimed' || item.status === 'at_agent' ? (");
-    expect(DISCOVERY).toMatch(/item\.status === 'claimed' \|\| item\.status === 'at_agent' \? \([\s\S]{0,400}<Badge/);
-    // The semantic variants and their icons are unchanged.
-    expect(DISCOVERY).toContain("const statusVariant = item.status === 'claimed' ? 'warning' : item.status === 'at_agent' ? 'info' : 'success';");
+    // The public endpoint supplies at-agent listings; only exceptional lifecycle
+    // states change the card status, while the normal found state stays quiet.
+    expect(DISCOVERY).toContain("const statusText = item.status === 'claimed' ? 'Claimed' : item.status === 'at_agent' ? 'With approved agent' : null;");
+    expect(DISCOVERY).toContain("const statusVariant = item.status === 'claimed' ? 'warning' : 'success';");
     expect(DISCOVERY).toContain("icon={item.status === 'claimed' ? Lock : ShieldCheck}");
   });
 
@@ -248,20 +245,20 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
 });
 describe('UX-03 states - loading, empty and error stay deliberate', () => {
   it('keeps all three discovery states on the shared primitives', () => {
-    expect(homeViewTsx).toContain('recentItemsLoading ? (');
-    expect(homeViewTsx).toContain('recentItemsError ? (');
-    expect(homeViewTsx).toContain('recentItems.length === 0 ? (');
-    expect(homeViewTsx).toContain('<Skeleton shape="rect"');
-    expect((homeViewTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect(marketplaceTsx).toContain('loading ? (');
+    expect(marketplaceTsx).toContain('error ? (');
+    expect(marketplaceTsx).toContain('filteredItems.length === 0 ? (');
+    expect(marketplaceTsx).toContain('<Skeleton shape="rect"');
+    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
     // The retry re-invokes the EXISTING App fetch - no second request, no
     // reload, no raw error text.
-    expect(DISCOVERY).toContain('onClick={onRetryRecentItems}');
+    expect(DISCOVERY).toContain('onClick={onRetry}');
     expect(DISCOVERY).not.toMatch(/fetch\(|window\.location|reload\(/);
   });
 
   it('never shows a browser-native or raw error string', () => {
     for (const pattern of [/e\.message/, /err\.message/, /response\.text\(\)/, /error\.toString\(\)/]) {
-      expect(homeViewTsx, String(pattern)).not.toMatch(pattern);
+      expect(marketplaceTsx, String(pattern)).not.toMatch(pattern);
     }
   });
 });
@@ -323,7 +320,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   it('puts every major section heading on the section step', () => {
     // Three sections are headed by the shared SectionHeading, which is passed the
     // opt-in 24/32 step instead of its 18px card-heading default.
-    expect((homeCode.match(/titleClassName="text-section"/g) || []).length).toBe(3);
+    expect((homeCode.match(/titleClassName="text-section"/g) || []).length).toBe(2);
     // Three are hand-written and carry the same step directly.
     for (const id of ['earn-heading', 'returns-heading', 'final-cta-heading']) {
       expect(homeCode, `${id} must sit on the section step`).toContain(`<h2 id="${id}" className="text-section`);
@@ -336,16 +333,16 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   it('uses ONE container and one vertical rhythm across the page', () => {
     // The public navbar grid and the homepage grid are the same container.
     expect(navbarTsx).toContain('mx-auto max-w-7xl px-5 sm:px-12');
-    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(8);
+    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(7);
     // Seven major sections share the same band rhythm; the closing CTA keeps a
     // narrower column for its centred composition.
-    expect((homeCode.match(/py-14 sm:py-20/g) || []).length).toBe(7);
+    expect((homeCode.match(/py-14 sm:py-20/g) || []).length).toBe(6);
     expect(homeCode).toContain('mx-auto max-w-3xl px-5 sm:px-12');
     expect(homeCode).not.toMatch(/py-\[\d/);
   });
 
   it('keeps the three responsive grids it already had', () => {
-    expect(DISCOVERY).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4');
+    expect(DISCOVERY).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3');
     expect(homeCode).toContain('grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center');
     expect(homeCode).toContain('grid grid-cols-1 md:grid-cols-2 gap-5');
   });
@@ -383,14 +380,14 @@ describe('UX-03 language, copy and boundaries', () => {
     expect(types).toContain("ownerBtn: 'I Lost Something'");
     expect(types).toContain("finderBtn: 'I Found Something'");
     expect(types).not.toMatch(/Nimepoteza Kitu|Nimepata Kitu/);
-    for (const copy of ['No description available', 'Photo hidden for privacy']) {
-      expect(homeViewTsx, copy).toContain(copy);
+    for (const copy of ['Open this listing to see more public details.', 'Photo hidden for privacy']) {
+      expect(marketplaceTsx, copy).toContain(copy);
     }
-    expect(homeViewTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
+    expect(marketplaceTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
   });
 
   it('uses none of the vague startup vocabulary the brief forbids', () => {
-    const copy = stripComments(homeViewTsx);
+    const copy = stripComments(homeViewTsx + marketplaceTsx);
     for (const banned of [
       'revolutioniz', 'next-generation', 'seamless ecosystem', 'ai-powered',
       'AI powered', 'artificial intelligence', 'unlock possibilities',

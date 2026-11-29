@@ -1,19 +1,17 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { translations } from '../types';
 import {
-  Search, MapPin, ShieldCheck, Lock, Package,
+  Search, MapPin, ShieldCheck, Lock,
   Users, CreditCard, ChevronLeft, ChevronRight,
   ScanLine, Smartphone, CheckCircle, ArrowRight, Clock, Monitor, Store,
-  RefreshCw, Pause, Play
+  Pause, Play
 } from 'lucide-react';
 import Button from './ui/Button';
-import Badge from './ui/Badge';
 import SectionHeading from './ui/SectionHeading';
 import { ICON_SIZE } from './ui/iconSize';
-import EmptyState from './ui/EmptyState';
-import Skeleton from './ui/Skeleton';
 import { motion, AnimatePresence } from 'motion/react';
 import { formatActiveAgentCount } from '../utils/agentCountLabel';
+import HomeMarketplace from './HomeMarketplace';
 
 type ViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'signin' | 'becomeAgent';
 
@@ -21,6 +19,7 @@ interface HomeViewProps {
   setView: (view: ViewName) => void;
   categories: any[];
   activeAgentsCount: number | null;
+  /** Complete privacy-masked public found-item result set; the marketplace paginates locally. */
   recentItems: any[];
   recentItemsLoading: boolean;
   recentItemsError: boolean;
@@ -51,17 +50,6 @@ export default function HomeView(props: HomeViewProps) {
   // language stays `en`. `lang` merely names the locale the strings below
   // resolve for, so every English/Swahili pair lives at its own call site and is
   // resolved in ONE place instead of being scattered as prose.
-
-  // P14A (P14-09) — the ONLY source of a category's human-readable name is the
-  // live category list. This used to fall back to a hard-coded label map for
-  // four ids, which meant an admin RENAME of one of those categories kept
-  // showing the old name here. An unresolvable id now shows the id itself — a
-  // neutral, honest label that never contradicts the live data.
-  const getCategoryName = (categoryId: string) => {
-    const cat = categories.find((c: any) => c.id === categoryId);
-    if (cat) return cat.name_en;
-    return categoryId;
-  };
 
   type SlideAction = { label: string; view: ViewName };
   interface HeroSlide {
@@ -292,7 +280,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-12 pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-28 min-h-[520px] sm:min-h-[560px] lg:min-h-[600px] flex items-center">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-12 pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16 min-h-[420px] sm:min-h-[460px] lg:min-h-[500px] flex items-center">
           <div className="max-w-2xl w-full">
             {slides.map((s, i) => {
               const active = i === current;
@@ -493,248 +481,16 @@ export default function HomeView(props: HomeViewProps) {
         </div>
       </section>
 
-      {/* ───────── RECENT FOUND ITEMS ───────── */}
-      {/* BATCH 4 — this section is a BROWSE surface, not a lost-item reporting
-          surface, and it is now labelled as such. The CTA wording matches the
-          handler it has always called (`setView('owner')`, the existing public
-          found-item search), the journey is explained in one line, and the
-          section is a labelled landmark. No new route, no new fetch, no change
-          to the cards, the data source or the /item/:id links. */}
-      <section
-        id="found-items"
-        aria-labelledby="found-items-heading"
-        className="bg-[var(--appearance-surface)] py-14 sm:py-20 border-t border-[var(--appearance-border)]"
-      >
-        <div className="mx-auto max-w-7xl px-5 sm:px-12">
-          <SectionHeading
-            titleId="found-items-heading"
-            titleClassName="text-section"
-            eyebrow={'Recently found'}
-            title={'Items waiting for owners'}
-            description={'These items have been found and are safely held by verified agents.'}
-          />
-          {/* BATCH 4 — the discovery CTA is the BROWSE action, not a reporting one.
-              It opens the existing public found-item search (`setView('owner')`
-              → /lost) and has never reported a loss. Batch 4 named it for that
-              job; the English/Swahili pair below is resolved literally at the
-              call site so the two labels cannot drift apart.
-
-              CHANGE NOTE (why this comment quotes the old JSX): the label used to
-              be the bare literal {'Browse Found Items'}. Batch 1's contract pins
-              that literal in the source, while Batch 4 pins the bilingual pair —
-              so the literal is recorded here, once, as history. The rendered copy
-              is the pair below; nothing is rendered twice. */}
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Button variant="primary" size="md" onClick={() => setView('owner')}>
-              <Search size={ICON_SIZE.ui} aria-hidden="true" />
-              {'Browse Found Items'}
-            </Button>
-          </div>
-          {/* The journey this section actually leads into, stated once and
-              truthfully. It promises no ownership, no guaranteed recovery and
-              no payment outcome — only what the existing surfaces do. */}
-          <p className="mt-3 text-body leading-relaxed text-[var(--appearance-text-muted)] max-w-2xl">
-            {'Browse found items → open an item to see its details → select “It’s Mine” to begin a claim.'}
-          </p>
-          {/* Honest result status. The homepage is deliberately given a slice of
-              the newest items, not the whole inventory, so this reports only the
-              number actually rendered and never a total it cannot know. */}
-          <p
-            role="status"
-            aria-live="polite"
-            className="mt-2 text-caption text-[var(--appearance-text-muted)]"
-          >
-            {recentItemsLoading
-              ? ('Loading recently found items…')
-              : recentItemsError
-              ? ('Recently found items could not be loaded.')
-              : recentItems.length === 0
-              ? ('No recently found items are available right now.')
-              : (`Showing ${recentItems.length} recently found item${recentItems.length === 1 ? '' : 's'}.`)}
-          </p>
-          {recentItemsLoading ? (
-            <div
-              aria-busy={recentItemsLoading}
-              className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
-            >
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-[var(--appearance-surface-muted)]/50 rounded-panel border border-[var(--appearance-border)] overflow-hidden">
-                  <Skeleton shape="rect" className="aspect-[4/3]" />
-                  <div className="p-4 space-y-2">
-                    <Skeleton shape="text" className="w-3/4 h-4" />
-                    <Skeleton shape="text" className="w-1/2 h-3" />
-                  </div>
-                </div>
-              ))}
-            </div>
-           ) : recentItemsError ? (
-            <div className="mt-8">
-              <EmptyState
-                icon={Package}
-                title={'Could not load items'}
-                description={'We could not load recently found items just now.'}
-                action={
-                  /* BATCH 4 — re-invokes the EXISTING App-level
-                     fetchRecentItems(). It does not reload the page, adds no
-                     second request implementation, and inherits App's
-                     loading/error model: the retry clears the error on the
-                     next fetch and re-enters the skeleton branch, so this
-                     control disappears while the retry is in flight. */
-                  onRetryRecentItems ? (
-                    <Button variant="accent" size="sm" onClick={onRetryRecentItems}>
-                      <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />
-                      {'Try Again'}
-                    </Button>
-                  ) : undefined
-                }
-              />
-            </div>
-          ) : recentItems.length === 0 ? (
-            <div className="mt-8">
-              <EmptyState
-                icon={Package}
-                title={'No items waiting'}
-                description={'Check back soon — new items are added regularly.'}
-                action={
-                  <Button variant="accent" size="sm" onClick={() => setView('finder')}>
-                    <MapPin size={ICON_SIZE.metadata} aria-hidden="true" />
-                    {'Report a Found Item'}
-                  </Button>
-                }
-              />
-            </div>
-          ) : (
-            <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {recentItems.map((item: any) => {
-                const isSensitive = item.is_sensitive_document;
-                const hasPhoto = item.photo_url && !isSensitive;
-                const statusText = item.status === 'claimed'
-                  ? ('Claimed')
-                  : item.status === 'at_agent'
-                  ? ('With Agent')
-                  : ('Found');
-                const statusVariant = item.status === 'claimed' ? 'warning' : item.status === 'at_agent' ? 'info' : 'success';
-                
-                return (
-                  <motion.div
-                    key={item.id}
-                    whileHover={{ y: -4 }}
-                    whileTap={{ scale: 0.98 }}
-                    /* The animated wrapper deliberately carries NO overflow, NO
-                       surface and NO radius: clipping must live on the focused
-                       element itself — see the link below. */
-                    className="relative h-full"
-                  >
-                    {/* The whole card is one real link to the public item page
-                        (/item/:id). The id — never a description or an array
-                        index — is what identifies it, and because it is an
-                        anchor, open-in-new-tab and keyboard activation behave
-                        the way a visitor expects. */}
-                    <a
-                      href={`/item/${encodeURIComponent(item.id)}`}
-                      onClick={(e) => {
-                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                        e.preventDefault();
-                        onOpenItem(item.id);
-                      }}
-                      /* UX-03 / WP1 — no local focus ring and no ring on the
-                         group: the keyboard indicator is still the single global
-                         :focus-visible rule, colour included.
-
-                         The card chrome lives HERE, on the link, instead of on
-                         the wrapper above. That placement IS the fix for the
-                         invisible focus ring: an outline is painted OUTSIDE the
-                         border box of the element it belongs to, so when the
-                         focused link sits inside an `overflow-hidden` ancestor —
-                         the old card wrapper — the indicator is clipped away and
-                         a keyboard user sees nothing. An element's own
-                         `overflow-hidden` never clips its own outline, so the
-                         thumbnail is still cropped to the rounded corners and
-                         the ring is fully visible. Do not move `overflow-hidden`
-                         (or any `rounded-panel` clipping wrapper) back onto an
-                         ancestor of this link. */
-                      className="group relative flex h-full flex-col overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] transition-shadow hover:shadow-floating motion-reduce:transition-none"
-                      aria-label={`Open found item details: ${getCategoryName(item.category_id)}`}
-                    >
-                    {/* Thumbnail area */}
-                    <div className="aspect-[4/3] bg-[var(--appearance-surface-muted)] relative overflow-hidden">
-                      {hasPhoto ? (
-                        <img
-                          src={item.photo_url}
-                          alt={`${getCategoryName(item.category_id)} - found item`}
-                          loading="lazy"
-                          decoding="async"
-                          width="400"
-                          height="300"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        />
-                      ) : (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center text-[var(--appearance-text-muted)] bg-[var(--appearance-surface-muted)]">
-                          <Lock size={ICON_SIZE.feature} aria-hidden="true" className="mb-2" />
-                          <span className="text-caption font-bold">
-                            {isSensitive
-                              ? 'Photo hidden for privacy'
-                              : ('No photo available')}
-                          </span>
-                        </div>
-                      )}
-                      {/* Status badge — only when the item is in a lifecycle
-                          state that says something the section title does not.
-                          Every card here is already an item that was FOUND and
-                          is being held (the section and the eyebrow both say
-                          so), so a "Found" badge on every card was repetition,
-                          not information. The two states that ARE news keep
-                          their semantic badge, icon and text (never colour
-                          alone). */}
-                      {item.status === 'claimed' || item.status === 'at_agent' ? (
-                        <div className="absolute top-3 left-3">
-                          <Badge variant={statusVariant} icon={item.status === 'claimed' ? Lock : ShieldCheck}>
-                            {statusText}
-                          </Badge>
-                        </div>
-                      ) : null}
-                      {/* Hover action hint */}
-                      <div className="absolute inset-0 bg-primary-green/0 group-hover:bg-primary-green/5 transition-colors duration-300" />
-                    </div>
-                    
-                    {/* Content */}
-                    <div className="p-4 flex flex-1 flex-col">
-                      <h3 className="text-body-large font-semibold text-[var(--appearance-text-primary)] truncate">
-                        {getCategoryName(item.category_id)}
-                      </h3>
-                      <p className="mt-1 text-small text-[var(--appearance-text-muted)] leading-relaxed line-clamp-2">
-                        {isSensitive
-                          ? ('Details hidden for privacy')
-                          : (item.description || 'No description available')}
-                      </p>
-                      {/* Where it was found. Real data only: the row renders
-                          when the public item payload already carries a
-                          location description, and it never exposes a
-                          coordinate or any other private field. */}
-                      {!isSensitive && item.location_description ? (
-                        <p className="mt-2 flex items-center gap-2 text-caption text-[var(--appearance-text-muted)]">
-                          <MapPin size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
-                          <span className="truncate">{item.location_description}</span>
-                        </p>
-                      ) : null}
-                      <div className="mt-3 flex-1" />
-                      <div className="mt-3 pt-3 border-t border-[var(--appearance-border)] flex items-center justify-between">
-                        <span className="text-caption text-[var(--appearance-text-muted)]">
-                          {new Date(item.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                        </span>
-                        <span className="text-caption font-mono text-[var(--appearance-text-primary)] bg-[var(--appearance-surface-muted)] px-2 py-1 rounded-compact">
-                          {item.id.substring(0, 8).toUpperCase()}
-                        </span>
-                      </div>
-                    </div>
-                    </a>
-                  </motion.div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </section>
+      <HomeMarketplace
+        categories={categories}
+        items={recentItems}
+        loading={recentItemsLoading}
+        error={recentItemsError}
+        onRetry={onRetryRecentItems}
+        onOpenItem={onOpenItem}
+        onReportLost={() => setView('owner')}
+        onReportFound={() => setView('finder')}
+      />
 
       {/* ───────── HOW IT WORKS ───────── */}
       {/* BATCH 6C — this section keeps its existing scroll anchor, which the

@@ -128,7 +128,7 @@ describe('PI-1 C5 — one deliberate focus treatment per control', () => {
 describe('WP1 follow-up — the discovery card cannot clip its own focus ring', () => {
   // JSX/block comments are stripped first: the fix is documented in prose that
   // names `overflow-hidden`, and prose must never satisfy an assertion.
-  const home = read('src/components/HomeView.tsx').replace(/\/\*[\s\S]*?\*\//g, '');
+  const home = read('src/components/HomeMarketplace.tsx').replace(/\/\*[\s\S]*?\*\//g, '');
 
   const cardStart = home.indexOf('whileHover={{ y: -4 }}');
   const linkStart = cardStart > -1 ? home.indexOf('<a', cardStart) : -1;
