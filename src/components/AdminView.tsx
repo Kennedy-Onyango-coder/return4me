@@ -3844,8 +3844,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               above the sidebar was removed, so this band is the single heading
               owner; its title and description come from the shared nav registry
               and change with the active section. The
-              dashboard refresh control lives here because it refreshes the
-              whole console payload, not any one section. */}
+              the global refresh control lives in the contextual top bar, where
+              it refreshes the console payload without duplicating an action here. */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--appearance-border)]">
             <div className="space-y-1 min-w-0">
               {/* UX-15B — the heading's approved semantic contract: the type
@@ -3858,17 +3858,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               </h1>
               <p className="text-body text-[var(--appearance-text-muted)] leading-relaxed max-w-2xl">{sectionCopy.description}</p>
             </div>
-            <Button
-              variant="outline"
-              size="md"
-              onClick={fetchDashboardData}
-              title="Refresh Audit Data"
-              aria-label="Refresh Audit Data"
-              className="shrink-0 self-start"
-            >
-              <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />
-              <span>{'Refresh'}</span>
-            </Button>
           </div>
 
           {/* ==================================================================
