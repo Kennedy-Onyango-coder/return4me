@@ -96,7 +96,7 @@ describe('OcrService provider fallback', () => {
           },
         }],
       }),
-    })) as typeof fetch;
+    })) as unknown as typeof fetch;
 
     try {
       const { OcrService } = await import('../ocr');
