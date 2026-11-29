@@ -340,7 +340,7 @@ export default function HomeMarketplace({
                       {visibleItems.map((item: any) => {
                         const isSensitive = item.is_sensitive_document !== false;
                         const hasPhoto = Boolean(item.photo_url) && !isSensitive;
-                        const title = categoryName(item.category_id);
+                        const title = getCategoryName(item.category_id);
                         const reference = String(item.id || '').substring(0, 8).toUpperCase();
                         const statusText = item.status === 'claimed' ? 'Claimed' : item.status === 'at_agent' ? 'With approved agent' : null;
                         const statusVariant = item.status === 'claimed' ? 'warning' : 'success';
