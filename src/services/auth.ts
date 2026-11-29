@@ -209,41 +209,11 @@ export function verifyToken(token: string): SessionPayload | null {
 export const SMS_UNAVAILABLE_MESSAGE =
   'SMS delivery is temporarily unavailable. Please try again or use another method.';
 
-/**
- * EMAIL-FIRST LAUNCH — the message for the OTHER reason a code cannot be sent.
- *
- * `SMS_UNAVAILABLE_MESSAGE` above describes a TRANSIENT delivery failure, so it
- * correctly tells the reader to try again. That is the wrong thing to say when
- * SMS is not enabled on the deployment at all (`SMS_ENABLED` is not exactly
- * "true"), which is the documented initial production posture: the reader would
- * retry forever against a switch that cannot change by itself, and a deliberate
- * configuration choice would be presented as a system malfunction.
- *
- * This message states what is actually true — SMS code delivery is not switched
- * on for this service — and points at the only honest recourse. It deliberately
- * does NOT promise delivery on another channel from HERE, because this string is
- * returned by the SMS sender alone. Post-E1 that makes it reachable only from a
- * residual, non-production SMS call path: every one-time-code flow (customer and
- * agent sign-in, claim verification, claim linking, phone and email change,
- * account deletion, pickup-code resend) is dispatched through the shared EMAIL
- * OTP seam in services/emailOtp.ts, and no production caller emits an SMS event
- * any more — see docs/notifications.md.
- *
- * Choose between the two with `smsDeliveryFailureMessage()` below rather than
- * branching on the flag at each call site, so no route can drift out of step
- * with the sender's own gate.
- */
+/** Compatibility message for legacy SMS callers. The platform is email-only. */
 export const SMS_NOT_ENABLED_MESSAGE =
   'SMS code delivery is not switched on for this service, so we could not send a code. Please contact Return4me support.';
 
-/**
- * The ONE predicate that answers "is live SMS switched on?".
- *
- * It reads the SAME module-level `SMS delivery` value that gates every real send
- * below (and the identical `SMS_ENABLED === 'true'` comparison the production
- * boot guard in server.ts uses), so user-facing copy cannot be chosen from a
- * second, divergent reading of the environment.
- */
+/** Compatibility predicate: SMS is permanently disabled on this platform. */
 export function isLiveSmsEnabled(): boolean {
   return false;
 }
@@ -324,27 +294,7 @@ export function normalizeAtSmsResult(
   return { success: true, failureReason: null, retryable: false };
 }
 
-/**
- * Sends a numeric code to a Kenyan phone number via SMS — shared by both
- * phone-verification OTP (requestOTP below) and claim-specific OTP
- * (POST /api/claims/:id/request-otp in server.ts). Deliberately takes an
- * already-generated code rather than generating one itself, since the two
- * callers store it against different tables (phone number vs claim ID)
- * with different expiry/attempt semantics — this function only owns
- * actual delivery, not code generation or persistence.
- *
- * Live SMS is sent only when BOTH real credentials AND SMS_ENABLED=true are
- * configured. In simulation/dev fallback mode (no credentials, or SMS_ENABLED
- * not true and non-production), an unmistakable "SIMULATION" label is printed
- * with the MASKED recipient and NO code at all. BATCH S1 removed the code from
- * this line: it used to print a real OTP on the reasoning that a dev/sandbox
- * console is harmless, but console output is captured into whatever store
- * aggregates it (a developer's terminal history, a CI job log, a log shipper)
- * and is retained long after the 5-minute code has expired. In production, when
- * SMS cannot actually be delivered (SMS_ENABLED missing/false or no provider
- * configured), this returns failure so the caller is never told an SMS was sent
- * when it was not.
- */
+/** Legacy compatibility stub. OTP delivery uses the shared email flow only. */
 export async function sendCodeViaSms(
   _cleanPhone: string,
   _code: string,
