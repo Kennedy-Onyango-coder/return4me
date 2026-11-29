@@ -561,16 +561,19 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       // County/sub-county remain editable, and the server re-validates the pair.
       // Coordinates remain the private routing hint; they do not prove where the
       // item was found, so the exact-place field is never overwritten here.
-      if (result.location.county) {
+      const reliableAreaReading = result.location.accuracyTier === 'strong' || result.location.accuracyTier === 'usable';
+      if (result.location.county && reliableAreaReading) {
         setFoundCounty(result.location.county);
         setFoundAdministrativeUnit(result.location.subCountyId ?? '');
       }
       setGpsMessage(
-        result.location.county && result.location.subCountyId
+        result.location.county && result.location.subCountyId && reliableAreaReading
           ? 'Current location applied to county and sub-county. Check the area and adjust it manually if the item was found somewhere else.'
-          : result.location.county
+          : result.location.county && reliableAreaReading
             ? 'County applied. We could not reliably determine the sub-county, so please choose it manually.'
-            : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
+            : result.location.county
+              ? 'GPS coordinates captured, but the reading is not precise enough to auto-fill the area. Choose the county and sub-county manually.'
+              : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
       );
     }
     setGpsLoading(false);
