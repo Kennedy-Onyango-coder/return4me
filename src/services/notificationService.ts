@@ -219,6 +219,9 @@ export async function notify(request: NotificationRequest): Promise<Notification
   // 1. Policy.
   const policy = getNotificationPolicy(request?.eventType);
   if (!policy) return rejected('unknown_event_type');
+  // Historical SMS event definitions remain readable for old durable rows, but
+  // no new SMS notification may be recorded or dispatched on this platform.
+  if (policy.channel !== 'email') return rejected('email_only_policy');
 
   // 2. Idempotency key. Deliberately NOT defaulted.
   const idempotencyKey = String(request?.idempotencyKey ?? '').trim();
