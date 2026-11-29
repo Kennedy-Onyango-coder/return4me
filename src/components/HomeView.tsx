@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { translations } from '../types';
 import {
-  Search, MapPin, ShieldCheck,
+  Search, MapPin, ShieldCheck, Lock,
   Users, CreditCard, ChevronLeft, ChevronRight,
   ScanLine, Smartphone, CheckCircle, ArrowRight, Clock, Monitor, Store,
   Pause, Play
