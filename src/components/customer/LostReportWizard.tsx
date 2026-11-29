@@ -415,7 +415,15 @@ export default function LostReportWizard({
         if (nextCustomerId !== previousCustomerId) {
           draftCustomerIdRef.current = nextCustomerId;
           setDraftCustomerId(nextCustomerId);
-          setForm(nextCustomerId ? readSafeLostReportDraft(nextCustomerId) : { ...EMPTY_FORM });
+          setForm((previousForm) => {
+            // Do not discard keystrokes if the identity request resolves after
+            // the customer has already started entering the report.
+            const untouched = Object.values(previousForm).every((value) => value === '');
+            if (previousCustomerId || untouched) {
+              return nextCustomerId ? readSafeLostReportDraft(nextCustomerId) : { ...EMPTY_FORM };
+            }
+            return previousForm;
+          });
         }
       } catch {
         if (!active) return;
