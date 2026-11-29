@@ -270,6 +270,9 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('setFoundCounty(result.location.county)');
     expect(FINDER).toContain('setFoundAdministrativeUnit(result.location.subCountyId ?? \'\')');
     expect(FINDER).not.toContain('const useDetectedLocation = () => {');
+    expect(FINDER).toContain("{'Use manual location'}");
+    expect(FINDER).toContain('setLatitude(null);');
+    expect(FINDER).toContain('setLongitude(null);');
     expect(FINDER).toContain('COUNTY_GROUPS.map((group) => (');
     expect(FINDER).toContain('administrativeUnitsForCounty(foundCounty)');
     // The exact place is still the Finder's own words, required and free text.
