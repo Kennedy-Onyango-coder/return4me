@@ -154,13 +154,14 @@ async function seedEvent(overrides: Record<string, any> = {}): Promise<string> {
 // =============================================================================
 
 describe('N9-A — retry registry', () => {
-  it('contains EXACTLY the five reconstructable events', () => {
+  it('contains EXACTLY the six reconstructable events', () => {
     expect([...RETRYABLE_EVENT_TYPES].sort()).toEqual([
       'ADMIN_REASSIGNMENT',
       'ADMIN_TRANSACTION_LOG',
       'AGENT_PAYMENT_CONFIRMED',
       'FINDER_ITEM_COLLECTED',
       'ITEM_HANDED_OVER',
+      'LOST_REPORT_SUBMITTED',
     ]);
   });
 
@@ -170,15 +171,66 @@ describe('N9-A — retry registry', () => {
       'CUSTOMER_LOGIN_OTP', 'AGENT_LOGIN_OTP', 'OWNER_CLAIM_VERIFICATION_CODE',
       'PICKUP_CODE', 'CLAIM_LINK_OTP', 'PAYMENT_RECEIVED',
       'AGENT_PAYMENT_CONFIRMED', 'ITEM_HANDED_OVER', 'FINDER_ITEM_COLLECTED',
-      'ADMIN_TRANSACTION_LOG', 'ADMIN_REASSIGNMENT',
+      'ADMIN_TRANSACTION_LOG', 'ADMIN_REASSIGNMENT', 'LOST_REPORT_SUBMITTED',
     ];
-    expect(events).toHaveLength(14);
+    expect(events).toHaveLength(15);
     for (const ev of events) {
       const policy = getNotificationPolicy(ev);
       expect(policy, ev).toBeTruthy();
       // Catalogue and registry can never disagree.
       expect(policy!.retryClass === 'reconstructable', `${ev} catalogue`).toBe(isRetryableEventType(ev));
     }
+  });
+
+  it('LOST_REPORT_SUBMITTED is reconstructable without exposing private report details', async () => {
+    const { db: rawDb } = await import('../db/index');
+    const { customers } = await import('../db/schema');
+    const customerId = `CUS-N9-LOST-${n++}`;
+    const reportId = `LR-N9-LOST-${n++}`;
+    await rawDb.insert(customers).values({
+      id: customerId,
+      full_name: 'Lost Report Retry Customer',
+      phone: `+254712${String(n).padStart(6, '0')}`,
+      status: 'active',
+      email: OWNER_EMAIL,
+      email_verified_at: new Date(),
+    } as any);
+    await db.createLostReport({
+      id: reportId,
+      customer_id: customerId,
+      category_id: null,
+      item_name: 'Black wallet',
+      status: 'active',
+      county: 'Nairobi',
+      administrative_unit_id: 'KE-047-001',
+      location_source: null,
+      location_area: 'Westlands',
+      location_landmark: 'Public library',
+      lost_at_from: new Date(Date.now() - 60_000).toISOString(),
+      lost_at_to: null,
+      brand: null,
+      model: null,
+      colour: null,
+      material: null,
+      description: 'PRIVATE DESCRIPTION MUST NOT BE SENT',
+      distinctive_marks: null,
+      document_type: null,
+      document_number_hash: null,
+      photo_url: null,
+    } as any);
+    const id = await seedEvent({
+      event_type: 'LOST_REPORT_SUBMITTED',
+      business_reference: reportId,
+    });
+    const result = await retryNotificationEvent(id);
+    expect(result).toMatchObject({ ok: true, outcome: 'sent' });
+    expect(dispatched).toHaveLength(1);
+    expect(dispatched[0].to).toBe(OWNER_EMAIL);
+    expect(dispatched[0].body).toContain('Black wallet');
+    expect(dispatched[0].body).toContain(reportId);
+    expect(dispatched[0].body).not.toContain('Westlands');
+    expect(dispatched[0].body).not.toContain('Public library');
+    expect(dispatched[0].body).not.toContain('PRIVATE DESCRIPTION MUST NOT BE SENT');
   });
 
   it('PAYMENT_RECEIVED is explicitly NOT retryable', () => {
