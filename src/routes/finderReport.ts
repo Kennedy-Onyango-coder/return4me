@@ -42,7 +42,8 @@
 import rateLimit from 'express-rate-limit';
 import { db } from '../db/database.ts';
 import { AgentMatchingService } from '../services/agent.ts';
-import { renderSendAdminNewReassignmentRequestEmail } from '../services/email.ts';
+import { renderSendAdminNewReassignmentRequestEmail, renderSendFinderTrackingLinkEmail } from '../services/email.ts';
+import { issueFinderTrackingToken, buildFinderTrackingUrl } from '../services/finderTrackingToken.ts';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService.ts';
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail.ts';
 import { OcrService, suggestItemCategory } from '../services/ocr.ts';
@@ -357,6 +358,13 @@ export function registerFinderReportRoutes(
         feeCeilingApplied = lockedPricing.ceilingApplied;
       }
 
+      // FJ-02B: mint the private link before persistence so its SHA-256 digest
+      // and expiry are stored atomically with the found-item row. The raw token
+      // is retained only in this request's memory for the one-time response and
+      // email delivery; it is never written to the database or logs.
+      const finderTrackingToken = issueFinderTrackingToken();
+      const finderTrackingUrl = buildFinderTrackingUrl(finderTrackingToken.token);
+
       const newItem = await db.createItem({
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
@@ -406,9 +414,33 @@ export function registerFinderReportRoutes(
         agent_assignment_distance_km: matchingResult.distanceKm,
         needs_manual_agent_reassignment: matchingResult.needsManualAgentReassignment,
         finder_email: normalizedFinderEmail,
+        finder_tracking_token_hash: finderTrackingToken.tokenHash,
+        finder_tracking_expires_at: finderTrackingToken.expiresAt,
         declared_value: parsedDeclaredValue,
         fee_ceiling_applied: feeCeilingApplied,
       });
+
+      let trackingEmailAccepted = false;
+      try {
+        const delivery = await NotificationService.notify({
+          eventType: 'FINDER_REPORT_TRACKING_LINK',
+          recipient: normalizedFinderEmail,
+          businessReference: newItem.id,
+          idempotencyKey: buildNotificationIdempotencyKey('FINDER_REPORT_TRACKING_LINK', newItem.id),
+          render: () => renderSendFinderTrackingLinkEmail(
+            itemName,
+            newItem.id,
+            finderTrackingUrl,
+            finderTrackingToken.expiresAt,
+          ),
+        });
+        trackingEmailAccepted = delivery.accepted;
+        if (!delivery.accepted) {
+          console.warn('[FINDER_TRACKING_EMAIL] Private tracking link email was not accepted; report remains saved.', delivery.reason || 'delivery_not_accepted');
+        }
+      } catch (notificationError) {
+        console.error('[FINDER_TRACKING_EMAIL] Private tracking link email could not be processed; report remains saved.', notificationError);
+      }
 
       let categoryProposal: { id: string; status: string; duplicate: boolean } | null = null;
       if (!categoryId && normalizedCategoryProposal) {
@@ -466,6 +498,9 @@ export function registerFinderReportRoutes(
           assignedAgent,
         },
         categoryProposal,
+        trackingUrl: finderTrackingUrl,
+        trackingEmailAccepted,
+        trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'
           : 'Your report has been received! We\'re finding the right Agent near you and will notify you shortly.',

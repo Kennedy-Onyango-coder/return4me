@@ -452,6 +452,18 @@ const EVENT_DEFINITIONS: readonly NotificationEventDefinition[] = [
     origin: 'services/agentAssignmentNotifications.ts (finder, admin manual unassignment)',
   },
   {
+    eventType: 'FINDER_REPORT_TRACKING_LINK',
+    channel: 'email',
+    priority: 'transactional',
+    recipientKind: 'finder',
+    templateId: 'finder_report_tracking_link',
+    // The link is a bearer credential and the raw value is never persisted.
+    // A failed/ambiguous send cannot be reconstructed from the stored hash.
+    retryClass: 'not_retryable',
+    stage: 'FJ-02B',
+    origin: 'routes/finderReport.ts POST /api/items/report (private Finder tracking link)',
+  },
+  {
     eventType: 'LOST_REPORT_SUBMITTED',
     channel: 'email',
     priority: 'transactional',
@@ -529,10 +541,10 @@ export function getPermittedChannel(eventType: string): NotificationChannel | nu
 // event with no trigger would create vocabulary that reads as supported but can
 // never fire — the exact "invented event" failure the N5 brief forbids.
 //
-//   ITEM_REPORTED           no notification is emitted when a found item is
-//                           reported; the finder already holds the item and has
-//                           nothing to be told. Any future "your report is live"
-//                           message would be a NEW product decision.
+//   ITEM_REPORTED           no GENERIC report-status event exists. FJ-02B adds
+//                           the distinct FINDER_REPORT_TRACKING_LINK event solely
+//                           to deliver the private bearer link; it is not a
+//                           reconstructable "your report is live" notification.
 //   CLAIM_STATUS_UPDATED    the claim status surface is a dashboard the user
 //                           polls; there is no outbound status email today.
 //   EVIDENCE_UPLOADED       evidence is stored and shown in-app only.
