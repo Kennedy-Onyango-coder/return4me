@@ -375,3 +375,8 @@ rebuilt.
 The early return in step 3 is why retry is a separate code path rather than a
 call back into `notify()`. A retry through `notify()` would find the existing
 row and report a duplicate instead of sending.
+
+
+## Platform delivery policy — email only
+
+Return4me sends all customer, Finder, Agent, Admin and Owner notifications by email. SMS is not an enabled or optional channel. The legacy `SMS_ENABLED` environment variable is ignored; both direct legacy SMS gateway functions fail closed, and the durable notification boundary rejects historical SMS event types before creating a new event or invoking a provider. SMS event definitions and old SMS rows remain in place only so historical records can still be interpreted. Africa's Talking credentials are not required for application startup. Do not add new SMS producers or re-enable SMS without a separately approved product-policy change. OTP and pickup-code journeys must use their existing email equivalents.
