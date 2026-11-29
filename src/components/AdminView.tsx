@@ -676,6 +676,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // Admin Categories List & Form states
   const [adminCategories, setAdminCategories] = useState<any[]>([]);
   const [adminCategoriesLoading, setAdminCategoriesLoading] = useState(false);
+  const [categoryProposals, setCategoryProposals] = useState<any[]>([]);
+  const [categoryProposalsLoading, setCategoryProposalsLoading] = useState(false);
+  const [categoryProposalNotes, setCategoryProposalNotes] = useState<Record<string, string>>({});
   const [selectedCategory, setSelectedCategory] = useState<any | null>(null);
   const [showCategoryForm, setShowCategoryForm] = useState<'create' | 'edit' | null>(null);
 
@@ -1131,8 +1134,60 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     }
   };
 
+  const fetchCategoryProposals = async () => {
+    if (!token) return;
+    setCategoryProposalsLoading(true);
+    try {
+      const response = await fetch('/api/admin/category-proposals?status=pending', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not load category proposals.');
+      setCategoryProposals(Array.isArray(data) ? data : []);
+    } catch (error: any) {
+      setActionWarning(error?.message || 'Category proposals could not be loaded.');
+    } finally {
+      setCategoryProposalsLoading(false);
+    }
+  };
+
+  const handleCategoryProposalDecision = async (proposal: any, decision: 'approved' | 'rejected') => {
+    setActionSuccess('');
+    setActionWarning('');
+    const reviewNote = (categoryProposalNotes[proposal.id] || '').trim();
+    if (decision === 'rejected' && !reviewNote) {
+      setActionWarning('Add a short reason before rejecting this proposal.');
+      return;
+    }
+    try {
+      const response = await fetch(`/api/admin/category-proposals/${encodeURIComponent(proposal.id)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ decision, reviewNote }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Could not review category proposal.');
+      setActionSuccess(data.message || 'Category proposal reviewed.');
+      setCategoryProposalNotes(current => ({ ...current, [proposal.id]: '' }));
+      await fetchCategoryProposals();
+      if (decision === 'approved') {
+        // Approval does not invent pricing. Open the existing category form with
+        // the reviewed name prefilled so an administrator must configure and
+        // save the normal fee split before the category becomes selectable.
+        const id = String(proposal.proposed_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+        resetCategoryForm('create');
+        setCatFormId(id);
+        setCatFormNameEn(proposal.proposed_name);
+        setShowCategoryForm('create');
+      }
+    } catch (error: any) {
+      setActionWarning(error?.message || 'Category proposal review failed.');
+    }
+  };
+
   const fetchAdminCategories = async () => {
     if (!token) return;
+    fetchCategoryProposals();
     setAdminCategoriesLoading(true);
     try {
       const response = await fetch('/api/admin/categories', {
@@ -6206,6 +6261,48 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </Button>
                 )}
               </div>
+
+              <section className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5 space-y-3" aria-labelledby="category-proposals-heading">
+                <div className="flex items-center justify-between gap-3 flex-wrap">
+                  <div>
+                    <h3 id="category-proposals-heading" className="text-sm font-extrabold text-[var(--appearance-text-primary)]">Finder category proposals</h3>
+                    <p className="text-caption text-[var(--appearance-text-muted)]">New suggestions stay out of the live category list until reviewed. Approval opens the normal priced-category form.</p>
+                  </div>
+                  <Badge variant="neutral">{categoryProposals.length} pending</Badge>
+                </div>
+                {categoryProposalsLoading ? (
+                  <p className="text-caption text-[var(--appearance-text-muted)]">Loading proposals...</p>
+                ) : categoryProposals.length === 0 ? (
+                  <p className="text-caption text-[var(--appearance-text-muted)]">No pending category proposals.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {categoryProposals.map((proposal: any) => (
+                      <div key={proposal.id} className="rounded-xl border border-[var(--appearance-border)] p-3 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="font-bold text-sm text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
+                          <span className="text-caption text-[var(--appearance-text-muted)]">{new Date(proposal.submitted_at).toLocaleString()}</span>
+                        </div>
+                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
+                        {proposal.source_item_id && <p className="text-caption text-[var(--appearance-text-muted)]">Related report: {proposal.source_item_id}</p>}
+                        <label className="block text-caption font-semibold text-[var(--appearance-text-muted)]" htmlFor={`category-proposal-note-${proposal.id}`}>Review note (required for rejection)</label>
+                        <textarea
+                          id={`category-proposal-note-${proposal.id}`}
+                          value={categoryProposalNotes[proposal.id] || ''}
+                          onChange={event => setCategoryProposalNotes(current => ({ ...current, [proposal.id]: event.target.value.slice(0, 500) }))}
+                          rows={2}
+                          maxLength={500}
+                          className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-sm"
+                          placeholder="Optional approval note or required rejection reason"
+                        />
+                        <div className="flex flex-wrap gap-2">
+                          <Button type="button" size="sm" variant="primary" onClick={() => handleCategoryProposalDecision(proposal, 'approved')}>Approve and set pricing</Button>
+                          <Button type="button" size="sm" variant="outline" onClick={() => handleCategoryProposalDecision(proposal, 'rejected')}>Reject proposal</Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
 
               {showCategoryForm ? (
                 <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 sm:p-6 md:p-8 shadow-sm space-y-6 max-w-3xl mx-auto">
