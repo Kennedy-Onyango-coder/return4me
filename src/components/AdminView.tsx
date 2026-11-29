@@ -4341,7 +4341,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               }
                             }}
                           >
-                            <div className="space-y-1">
+                            <div className="min-w-0 w-full flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Badge variant={agent.status === 'active' ? 'success' : agent.status === 'pending' ? 'warning' : 'danger'}>
                                   {agent.status}
@@ -4364,12 +4364,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                     described as verified — only that its format
                                     and method pass the launch policy. */}
                                 {payoutVerdict && (
-                                  <Badge variant={payoutVerdict.eligible ? 'success' : payoutVerdict.verdictUnreadable ? 'neutral' : 'danger'}>
+                                  <Badge variant={payoutVerdict.eligible ? 'success' : payoutVerdict.verdictUnreadable ? 'neutral' : 'danger'} className="min-w-0 max-w-full whitespace-normal break-words">
                                     {payoutVerdict.riskLabel}
                                   </Badge>
                                 )}
                               </div>
-                              <h3 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{agent.business_name}</h3>
+                              <h3 className="break-words text-heading font-extrabold text-[var(--appearance-text-primary)]">{agent.business_name}</h3>
                               <p className="text-[var(--appearance-text-muted)] text-caption line-clamp-1">{agent.location_address}</p>
                             </div>
 
