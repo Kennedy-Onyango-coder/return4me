@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { db as drizzleDb } from "./index.ts";
 import {
   categories as categoriesTable,
@@ -2345,7 +2346,7 @@ class DatabaseEngine {
     if (existing[0]) return { proposal: existing[0], duplicate: true };
 
     const rows = await drizzleDb.insert(categoryProposalsTable).values({
-      id: `CATPROP-${crypto.randomBytes(10).toString('hex').toUpperCase()}`,
+      id: `CATPROP-${randomBytes(10).toString('hex').toUpperCase()}`,
       proposed_name: proposedName,
       normalized_name: normalizedName,
       description: input.description?.trim().slice(0, 500) || null,
