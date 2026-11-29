@@ -130,6 +130,7 @@ export function registerFinderReportRoutes(
       finderPhone,
       description,
       finderEmail,
+      proposedCategoryName,
       declaredValue,
     } = req.body;
 
@@ -167,6 +168,13 @@ export function registerFinderReportRoutes(
     }
     if (itemName.length > 200) {
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
+    }
+
+    const normalizedCategoryProposal = typeof proposedCategoryName === 'string'
+      ? proposedCategoryName.trim().replace(/\\s+/g, ' ')
+      : '';
+    if (!categoryId && normalizedCategoryProposal.length > 100) {
+      return res.status(400).json({ error: 'A suggested category name must be 100 characters or fewer.' });
     }
 
     // -----------------------------------------------------------------------
@@ -402,7 +410,26 @@ export function registerFinderReportRoutes(
         fee_ceiling_applied: feeCeilingApplied,
       });
 
-if (matchingResult.method === 'manual_required') {
+      let categoryProposal: { id: string; status: string; duplicate: boolean } | null = null;
+      if (!categoryId && normalizedCategoryProposal) {
+        try {
+          const proposalResult = await db.createCategoryProposal({
+            name: normalizedCategoryProposal,
+            description: typeof description === 'string' ? description : null,
+            sourceItemId: newItem.id,
+          });
+          categoryProposal = {
+            id: proposalResult.proposal.id,
+            status: proposalResult.proposal.status,
+            duplicate: proposalResult.duplicate,
+          };
+        } catch (proposalError) {
+          // A proposal failure must never roll back a valid found-item report.
+          console.error('[CATEGORY PROPOSAL] Could not save Finder category suggestion:', proposalError);
+        }
+      }
+
+      if (matchingResult.method === 'manual_required') {
         // N8: routed through the notification boundary. The admin recipient is
         // resolved by this caller (it used to be read inside the email provider);
         // when unset the event is rejected with `missing_recipient` and nothing
@@ -438,6 +465,7 @@ if (matchingResult.method === 'manual_required') {
           // than assuming an agent object is always present.
           assignedAgent,
         },
+        categoryProposal,
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'
           : 'Your report has been received! We\'re finding the right Agent near you and will notify you shortly.',
