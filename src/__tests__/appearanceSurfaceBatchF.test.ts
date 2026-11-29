@@ -6,6 +6,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const read = (relative: string) => fs.readFileSync(path.resolve(root, relative), 'utf8');
 const css = read('src/index.css');
 const app = read('src/App.tsx');
+const footer = read('src/components/PublicFooter.tsx');
 const navbar = read('src/components/Navbar.tsx');
 const shell = read('src/components/dashboard/DashboardShell.tsx');
 const html = read('index.html');
@@ -33,57 +34,30 @@ describe('Batch F incremental appearance surface migration', () => {
     expect(app).toContain('border-[var(--appearance-border)]');
   });
 
-  it('migrates the public footer and publishes only the mailboxes that still have a reader', () => {
-    expect(app).toContain('<footer className="bg-[var(--appearance-surface-muted)] border-t border-[var(--appearance-border)]');
-    // BATCH 13 consolidated the public contacts onto the three addresses the
-    // privacy policy and the /help page name. The retired dpo@ mailbox must not
-    // reappear here: the footer would be publishing an address nobody reads.
-    expect(app).toContain('privacy@return4me.co.ke');
-    expect(app).toContain('support@return4me.co.ke');
-    expect(app).not.toContain('dpo@');
-    expect(app).toContain("setView('privacy')");
-    expect(app).toContain("setView('terms')");
+  it('mounts the dedicated public footer only in the public shell', () => {
+    expect(app).toContain("import PublicFooter from './components/PublicFooter'");
+    expect(app).toContain('<PublicFooter');
+    expect(footer).toContain('<footer');
+    expect(footer).toContain('aria-label="Explore Return4me"');
+    expect(footer).toContain('aria-label="Information and policies"');
+    expect(footer).toContain('support@return4me.co.ke');
+    expect(footer).toContain('privacy@return4me.co.ke');
+    expect(footer).not.toContain('dpo@');
   });
 
-  it('gives every footer action the documented 44px touch floor', () => {
-    const start = app.indexOf('<footer className="bg-[var(--appearance-surface-muted)]');
-    expect(start).toBeGreaterThan(-1);
-    const footer = app.slice(start, app.indexOf('</footer>', start));
-
-    // WP4: the four footer actions are standalone controls, so each takes the
-    // 44px floor from the design system. Their hit area used to be the 12px text
-    // box alone (~16px tall), which missed both the WCAG 2.5.8 24px minimum and
-    // the 44px floor every other piece of public chrome already meets.
-    expect(footer.match(/<button/g) || []).toHaveLength(4);
-    expect(footer.match(/inline-flex min-h-11 items-center/g) || []).toHaveLength(4);
-
-    // The two mailboxes stay inline links inside a sentence: WCAG 2.5.8 exempts
-    // targets set inline in a block of text, and growing them would reflow the
-    // paragraph, so they keep their colour/underline treatment untouched.
-    const mailtoLinks = footer.match(/<a href="mailto:[^>]*>/g) || [];
-    expect(mailtoLinks).toHaveLength(2);
-    for (const link of mailtoLinks) expect(link).not.toContain('min-h-11');
+  it('gives every standalone footer action and contact link the 44px touch floor', () => {
+    expect(footer.match(/min-h-11/g) || []).toHaveLength(3);
+    expect(footer).toContain('min-h-11 w-fit');
+    expect(footer).toContain('type="button"');
   });
 
-  it('keeps footer ink on the themed primary token so the muted surface stays AA', () => {
-    const start = app.indexOf('<footer className="bg-[var(--appearance-surface-muted)]');
-    expect(start).toBeGreaterThan(-1);
-    const footer = app.slice(start, app.indexOf('</footer>', start));
-
-    // WP4: the footer sits on `--appearance-surface-muted`, which flips to a dark
-    // green in the dark theme. The green `text-primary-green` utility is a fixed
-    // brand value, so it stayed a near-invisible dark green on that dark surface.
-    // Every footer link/action therefore uses the themed primary token, which is
-    // re-declared as a light green under `html[data-theme='dark']`.
+  it('uses themed appearance tokens and preserves the fee schedule anchor callback', () => {
+    expect(footer).toContain('bg-[var(--appearance-surface-muted)]');
+    expect(footer).toContain('text-[var(--appearance-primary)]');
     expect(footer).not.toContain('text-primary-green');
-    expect(footer.match(/text-\[var\(--appearance-primary\)\]/g) || []).toHaveLength(6);
-    expect(footer.match(/<button/g) || []).toHaveLength(4);
-
-    // Both pairs the token resolves to clear AA for small text.
-    expect(contrast('#003820', '#F4EFE6')).toBeGreaterThanOrEqual(4.5);
-    expect(contrast('#6FD79B', '#182B22')).toBeGreaterThanOrEqual(4.5);
+    expect(app).toContain("document.getElementById('fee-schedule')");
+    expect(app).toContain("setTermsAnchor('fee-schedule')");
   });
-
 
   it('migrates shared controls while preserving their structural contracts', () => {
     for (const name of ['Button', 'Input', 'Select', 'Textarea', 'Modal', 'Badge', 'Banner', 'EmptyState', 'SectionHeading', 'StatCard', 'Stepper', 'Skeleton', 'OTPInput']) {

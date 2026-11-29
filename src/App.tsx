@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
+import PublicFooter from './components/PublicFooter';
 import DashboardShell, { type DashboardSurface } from './components/dashboard/DashboardShell';
 // Display-only identity helper for the dashboard shell header. It reads the
 // admin username/userId CLAIM and never the token itself (see the module docs).
@@ -1071,71 +1072,23 @@ export default function App() {
 
       </main>
 
-      {/* Footer */}
-      <footer className="bg-[var(--appearance-surface-muted)] border-t border-[var(--appearance-border)] px-5 sm:px-12 py-8">
-        <div className="mx-auto max-w-7xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="text-xs sm:text-sm text-[var(--appearance-text-muted)] leading-relaxed">
-            <p className="font-semibold text-[var(--appearance-text-primary)]">
-              &copy; {new Date().getFullYear()} Return4me. All rights reserved.
-            </p>
-            <p className="mt-1">Vetted &amp; Physical Handovers only.</p>
-            <p className="mt-2">
-              Privacy &amp; data requests:{' '}
-              <a href="mailto:privacy@return4me.co.ke" className="font-semibold text-[var(--appearance-primary)] hover:underline">
-                privacy@return4me.co.ke
-              </a>
-            </p>
-            <p className="mt-1">
-              Help &amp; support:{' '}
-              <a href="mailto:support@return4me.co.ke" className="font-semibold text-[var(--appearance-primary)] hover:underline">
-                support@return4me.co.ke
-              </a>
-            </p>
-          </div>
-          {/* WP4 - 44px TOUCH FLOOR ON THE FOOTER ACTIONS.
-              These four are standalone controls, not links inside a sentence,
-              so they take the documented 44px floor (`min-h-11`) instead of a
-              12-14px line of text with a text-height hit area. `inline-flex`
-              keeps each label vertically centred, and the existing row/column
-              gaps still set the rhythm, so the footer reads exactly as before
-              on mobile and desktop. The two mailto links above stay inline on
-              purpose: WCAG 2.5.8 exempts a target inside a sentence, and their
-              colour and underline are unchanged. Their ink is the themed primary
-              token (`--appearance-primary`) rather than the fixed brand green,
-              which went dark-on-dark once `--appearance-surface-muted` flipped
-              in the dark theme; both resolutions clear AA. */}
-          <div className="flex flex-col sm:flex-row gap-2 sm:gap-6">
-            <button onClick={() => goToView('help')} className="inline-flex min-h-11 items-center text-xs sm:text-sm font-bold text-[var(--appearance-primary)] hover:underline cursor-pointer">
-              Help &amp; FAQ
-            </button>
-            <button onClick={() => setView('privacy')} className="inline-flex min-h-11 items-center text-xs sm:text-sm font-bold text-[var(--appearance-primary)] hover:underline cursor-pointer">
-              Privacy Policy
-            </button>
-            <button onClick={() => setView('terms')} className="inline-flex min-h-11 items-center text-xs sm:text-sm font-bold text-[var(--appearance-primary)] hover:underline cursor-pointer">
-              Terms of Service
-            </button>
-            {/* WP4 — "Fee Schedule" now lands ON the schedule (section 4 of the
-                Terms) instead of the top of the document. If the visitor is
-                already on the Terms page the view does not remount, so the
-                handler scrolls directly; otherwise the anchor is handed to the
-                view and applied once it mounts. Both entry points still call
-                `setView('terms')`, so routing/URL behaviour is unchanged. */}
-            <button
-              onClick={() => {
-                if (currentView === 'terms' && typeof document !== 'undefined') {
-                  document.getElementById('fee-schedule')?.scrollIntoView({ block: 'start' });
-                  return;
-                }
-                setTermsAnchor('fee-schedule');
-                setView('terms');
-              }}
-              className="inline-flex min-h-11 items-center text-xs sm:text-sm font-bold text-[var(--appearance-primary)] hover:underline cursor-pointer"
-            >
-              Fee Schedule
-            </button>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter
+        onNavigate={goToView}
+        onPrivacy={() => setView('privacy')}
+        onTerms={() => setView('terms')}
+        onFeeSchedule={() => {
+          if (currentView === 'terms' && typeof document !== 'undefined') {
+            const target = document.getElementById('fee-schedule');
+            target?.scrollIntoView({
+              block: 'start',
+              behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            });
+            return;
+          }
+          setTermsAnchor('fee-schedule');
+          setView('terms');
+        }}
+      />
     </div>
   );
 }
