@@ -41,6 +41,7 @@ import {
   renderSendFinderItemCollectedEmail,
   renderSendAdminTransactionLogEmail,
   renderSendAdminNewReassignmentRequestEmail,
+  renderSendLostReportSubmittedEmail,
 } from './email.ts';
 import {
   sanitizeProviderError,
@@ -61,7 +62,8 @@ export type RetryableEventType =
   | 'ITEM_HANDED_OVER'
   | 'FINDER_ITEM_COLLECTED'
   | 'ADMIN_TRANSACTION_LOG'
-  | 'ADMIN_REASSIGNMENT';
+  | 'ADMIN_REASSIGNMENT'
+  | 'LOST_REPORT_SUBMITTED';
 
 export const RETRYABLE_EVENT_TYPES: readonly RetryableEventType[] = [
   'AGENT_PAYMENT_CONFIRMED',
@@ -69,6 +71,7 @@ export const RETRYABLE_EVENT_TYPES: readonly RetryableEventType[] = [
   'FINDER_ITEM_COLLECTED',
   'ADMIN_TRANSACTION_LOG',
   'ADMIN_REASSIGNMENT',
+  'LOST_REPORT_SUBMITTED',
 ];
 
 export function isRetryableEventType(eventType: string): eventType is RetryableEventType {
@@ -228,6 +231,19 @@ async function resolveAdminTransactionLog(businessReference: string): Promise<Re
  * NULL columns persisted from the very same variables the live call site renders.
  * Nothing here is a secret.
  */
+async function resolveLostReportSubmitted(businessReference: string): Promise<ReconstructedNotification | null> {
+  const report = await db.getLostReportById(businessReference);
+  if (!report?.customer_id) return null;
+  const customer = await db.getCustomerById(report.customer_id);
+  // Rebuild only for the report owner's current verified address. If the
+  // account is inactive or verification has been revoked, fail closed.
+  if (!customer?.email || !customer.email_verified_at || customer.status !== 'active') return null;
+  const recipient = String(customer.email).trim().toLowerCase();
+  if (!recipient) return null;
+  const rendered = renderSendLostReportSubmittedEmail(report.item_name || 'your item', report.id);
+  return { recipient, subject: rendered.subject, body: rendered.body };
+}
+
 async function resolveAdminReassignment(businessReference: string): Promise<ReconstructedNotification | null> {
   const recipient = getAdminNotificationEmail();
   if (!recipient) return null;
@@ -253,6 +269,7 @@ const RESOLVERS: Readonly<Record<RetryableEventType, Resolver>> = {
   FINDER_ITEM_COLLECTED: resolveFinderItemCollected,
   ADMIN_TRANSACTION_LOG: resolveAdminTransactionLog,
   ADMIN_REASSIGNMENT: resolveAdminReassignment,
+  LOST_REPORT_SUBMITTED: resolveLostReportSubmitted,
 };
 export type NotificationRetryOutcome =
   | 'sent'
