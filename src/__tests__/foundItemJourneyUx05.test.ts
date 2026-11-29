@@ -243,6 +243,9 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('reader.onabort = () => {');
     expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
     expect(FINDER).toContain('data.available === false');
+    expect(FINDER).toContain("analysisStage === 'failed'");
+    expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
+    expect(FINDER).toContain('onClick={retryAnalysis}');
     // The scan is still offered exactly when the live category is sensitive,
     // from the one rule, on both the camera and the upload path.
     expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(2);

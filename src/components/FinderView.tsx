@@ -976,15 +976,35 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   reaches screen readers as it changes (Phase 8.5). */}
               {isAnalyzing && (
                 <div
-                  className="bg-brand-beige p-6 rounded-2xl text-center border border-emerald-100 flex flex-col items-center justify-center space-y-3"
+                  className="rounded-xl border border-line-subtle bg-white p-4 flex items-center gap-3"
                   role="status"
                   aria-live="polite"
                 >
-                  <Loader2 className="animate-spin text-accent-orange" size={28} />
+                  <Loader2 className="animate-spin text-primary-green shrink-0" size={22} />
                   <div>
-                    <p className="text-sm font-bold text-primary-green">{t.analyzing}</p>
-                    <p className="text-xs text-ink-muted font-medium">{analysisStatus}</p>
+                    <p className="text-sm font-semibold text-primary-green">{'Reading the photo'}</p>
+                    <p className="text-xs text-ink-muted">{'This may take a few seconds. You can continue entering the details after the reading finishes.'}</p>
                   </div>
+                </div>
+              )}
+
+              {!isAnalyzing && photoBase64 && analysisStage === 'failed' && (
+                <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 space-y-3" role="status" aria-live="polite">
+                  <div>
+                    <p className="text-sm font-semibold text-amber-900">{'We could not read the photo automatically.'}</p>
+                    <p className="text-sm text-amber-900 mt-1">{analysisError || 'Please enter the details manually. Your photo is still attached.'}</p>
+                    <p className="text-xs text-amber-800 mt-1">{'Automatic reading is optional. Check every detail before continuing.'}</p>
+                  </div>
+                  <Button type="button" variant="secondary" size="md" onClick={retryAnalysis}>
+                    <RefreshCw size={ICON_SIZE.button} aria-hidden="true" />
+                    <span>{'Try reading again'}</span>
+                  </Button>
+                </div>
+              )}
+
+              {!isAnalyzing && photoBase64 && analysisStage === 'empty' && analysisStatus && (
+                <div className="rounded-xl border border-line-subtle bg-white p-4 text-sm text-ink-muted" role="status" aria-live="polite">
+                  {analysisStatus}
                 </div>
               )}
 
