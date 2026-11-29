@@ -118,6 +118,15 @@ describe('N5-1..4 — canonical event vocabulary and policy', () => {
     expect(getPermittedChannel('AGENT_EMAIL_ACTIVATION')).toBe('email');
   });
 
+  it('classifies lost-report submission confirmation as transactional EMAIL only', () => {
+    const policy = getNotificationPolicy('LOST_REPORT_SUBMITTED');
+    expect(policy).not.toBeNull();
+    expect(policy!.channel).toBe('email');
+    expect(policy!.priority).toBe('transactional');
+    expect(policy!.recipientKind).toBe('customer');
+    expect(policy!.retryClass).toBe('not_retryable');
+  });
+
   it('does NOT invent events the application does not emit', () => {
     // Each of these was suggested for the vocabulary but has no trigger in the
     // current source. Defining it would create vocabulary that reads as
