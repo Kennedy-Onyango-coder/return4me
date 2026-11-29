@@ -55,7 +55,7 @@ export async function suggestItemCategory(
       googleAuthOptions: { apiKey },
       httpOptions: { headers: { 'User-Agent': 'return4me-category-suggestion/1.0' } },
     });
-    const cleanBase64 = base64Image.replace(/^data:[^,]*;base64,/i, '').replace(/\\s/g, '');
+    const cleanBase64 = base64Image.replace(/^data:[^,]*;base64,/i, '').replace(/\s/g, '');
     const choices = allowedCategories.map(category => ({ id: category.id, name: category.name }));
     const response = await ai.models.generateContent({
       model: 'gemini-2.5-flash',
