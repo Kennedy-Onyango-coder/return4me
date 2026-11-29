@@ -34,7 +34,7 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
     for (const field of ['item.photo_url', 'item.description', 'item.location_description', 'item.found_county', 'item.administrative_unit_name', 'item.created_at']) {
       expect(marketplace).toContain(field);
     }
-    expect(marketplace).toContain('href={\`/item/\${encodeURIComponent(item.id)}\`}');
+    expect(marketplace).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
     expect(marketplace).toContain('onOpenItem(item.id)');
     expect(marketplace).toContain('item.id');
   });
@@ -102,6 +102,6 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
     expect(publicItem).toContain("fetch('/api/customer/me', { credentials: 'same-origin' })");
     expect(publicItem).toContain('onContinueClaim(item)');
     expect(publicItem).toContain('onRequireAuth()');
-    expect(owner).toContain("fetch(\`/api/items/search?\${params.toString()}\`)");
+    expect(owner).toContain("fetch(`/api/items/search?${params.toString()}`)");
   });
 });

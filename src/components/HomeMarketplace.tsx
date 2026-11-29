@@ -36,7 +36,7 @@ const PAGE_SIZE = 9;
 
 function formatReportDate(value: unknown): string {
   if (typeof value !== 'string' && !(value instanceof Date)) return 'Date unavailable';
-  const date = new Date(value);
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
   return date.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
 }
@@ -213,7 +213,7 @@ export default function HomeMarketplace({
               type="button"
               aria-pressed={mode === 'found'}
               onClick={() => setMode('found')}
-              className={\`min-h-11 flex-1 rounded-small px-4 text-body font-semibold transition-colors sm:flex-none \${mode === 'found' ? 'bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-raised' : 'text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'}\`}
+              className={`min-h-11 flex-1 rounded-small px-4 text-body font-semibold transition-colors sm:flex-none ${mode === 'found' ? 'bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-raised' : 'text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'}`}
             >
               Found items
             </button>
@@ -221,7 +221,7 @@ export default function HomeMarketplace({
               type="button"
               aria-pressed={mode === 'lost'}
               onClick={() => setMode('lost')}
-              className={\`min-h-11 flex-1 rounded-small px-4 text-body font-semibold transition-colors sm:flex-none \${mode === 'lost' ? 'bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-raised' : 'text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'}\`}
+              className={`min-h-11 flex-1 rounded-small px-4 text-body font-semibold transition-colors sm:flex-none ${mode === 'lost' ? 'bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-raised' : 'text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)]'}`}
             >
               Lost something
             </button>
@@ -277,7 +277,7 @@ export default function HomeMarketplace({
                 aria-controls="home-marketplace-mobile-filters"
               >
                 <Filter size={ICON_SIZE.ui} aria-hidden="true" />
-                Filters{activeFilterCount ? \` (\${activeFilterCount})\` : ''}
+                Filters{activeFilterCount ? ` (${activeFilterCount})` : ''}
               </Button>
               {filtersOpen && (
                 <div id="home-marketplace-mobile-filters" className="mt-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)] p-4">
@@ -298,7 +298,7 @@ export default function HomeMarketplace({
               <div className="min-w-0">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <p role="status" aria-live="polite" className="text-body text-[var(--appearance-text-muted)]">
-                    {loading ? 'Loading found items…' : error ? 'Found items could not be loaded.' : \`Showing \${filteredItems.length} found item\${filteredItems.length === 1 ? '' : 's'}.\`}
+                    {loading ? 'Loading found items…' : error ? 'Found items could not be loaded.' : `Showing ${filteredItems.length} found item${filteredItems.length === 1 ? '' : 's'}.`}
                   </p>
                   <span className="inline-flex items-center gap-2 text-caption font-semibold text-[var(--appearance-text-muted)]">
                     <ShieldCheck size={ICON_SIZE.metadata} aria-hidden="true" />
@@ -352,20 +352,20 @@ export default function HomeMarketplace({
                         return (
                           <article key={item.id} className="min-w-0">
                             <a
-                              href={\`/item/\${encodeURIComponent(item.id)}\`}
+                              href={`/item/${encodeURIComponent(item.id)}`}
                               onClick={(event) => {
                                 if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
                                 event.preventDefault();
                                 onOpenItem(item.id);
                               }}
-                              aria-label={\`View found item: \${title}\`}
+                              aria-label={`View found item: ${title}`}
                               className="group flex h-full flex-col overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] transition-shadow hover:shadow-floating motion-reduce:transition-none"
                             >
                               <div className="relative aspect-[4/3] overflow-hidden bg-[var(--appearance-surface-muted)]">
                                 {hasPhoto ? (
                                   <img
                                     src={item.photo_url}
-                                    alt={\`Public photo of \${title}\`}
+                                    alt={`Public photo of ${title}`}
                                     width="400"
                                     height="300"
                                     loading="lazy"

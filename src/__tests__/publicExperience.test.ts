@@ -286,11 +286,11 @@ describe('homepage found-item discovery (Phase 8.4)', () => {
   });
 
   it('the empty state offers only the capability that actually exists', () => {
-    // There is no lost-item reporting backend, so the empty discovery state
-    // must not promise lost-report matching — it points at reporting a FOUND
-    // item, which is the real backend capability.
-    expect(homeViewTsx).toMatch(/setView\('finder'\)/);
-    expect(homeViewTsx).not.toMatch(/report (a )?lost item/i);
+    // Lost reports exist but are owner-scoped, so the homepage provides a
+    // private reporting entry point rather than publishing individual reports.
+    expect(homeMarketplaceTsx).toContain('Lost reports are not public listings.');
+    expect(homeMarketplaceTsx).toContain('Report a lost item');
+    expect(homeMarketplaceTsx).toContain('Report a found item');
   });
 
   it('a discovery card exposes only masked public fields', () => {
@@ -469,10 +469,9 @@ describe('homepage batch 1 CTA and discovery contracts', () => {
   });
 
   it('keeps the truthful empty-state capability and public DTO boundaries', () => {
-    expect(homeViewTsx).toMatch(/setView\('finder'\)/);
-    expect(homeViewTsx).toContain('is_sensitive_document');
+    expect(homeMarketplaceTsx).toContain('is_sensitive_document');
     for (const privateField of ['contact_phone', 'finder_phone', 'document_number', 'latitude', 'longitude']) {
-      expect(homeViewTsx).not.toContain(privateField);
+      expect(homeMarketplaceTsx).not.toContain(privateField);
     }
   });
 });
