@@ -37,7 +37,7 @@ function FooterAction({ children, onClick, icon }: FooterActionProps) {
       <ArrowUpRight
         size={14}
         aria-hidden="true"
-        className="opacity-0 transition-opacity group-hover:opacity-100"
+        className="opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
       />
     </button>
   );
@@ -74,7 +74,7 @@ export default function PublicFooter({
         <div className="grid gap-12 border-b border-[var(--appearance-border)] pb-11 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)] lg:gap-16">
           <div className="max-w-md">
             <div className="flex items-center gap-3">
-              <span className="flex h-11 w-11 items-center justify-center rounded-panel bg-[var(--appearance-primary)] text-white shadow-sm">
+              <span className="flex h-11 w-11 items-center justify-center rounded-panel border border-[var(--appearance-primary)] bg-[var(--appearance-surface)] text-[var(--appearance-primary)] shadow-sm">
                 <MapPin size={22} strokeWidth={2.2} aria-hidden="true" />
               </span>
               <div>
