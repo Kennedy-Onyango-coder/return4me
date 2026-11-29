@@ -133,7 +133,7 @@ describe('UX-04 the journey is still the same four-step machine', () => {
 
 describe('L-02 safe draft recovery and one-tap location prefill', () => {
   it('stores only a small allow-list of non-sensitive fields in tab-scoped session storage', () => {
-    expect(WIZARD).toContain('window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY');
+    expect(WIZARD).toContain('window.sessionStorage.setItem(draftKey');
     expect(WIZARD).toContain('LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000');
     const persistence = WIZARD.slice(
       WIZARD.indexOf('function persistSafeLostReportDraft'),
@@ -145,6 +145,10 @@ describe('L-02 safe draft recovery and one-tap location prefill', () => {
     for (const privateField of ['documentNumber', 'description', 'distinctiveMarks', 'locationArea', 'locationLandmark', 'lostAtFrom', 'lostAtTo', 'latitude', 'longitude']) {
       expect(persistence).not.toContain(privateField);
     }
+    expect(WIZARD).toContain('function lostReportDraftKey(customerId: string)');
+    expect(WIZARD).toContain("fetch('/api/customer/me', { credentials: 'same-origin' })");
+    expect(WIZARD).toContain('return4me:customer-session-ended');
+    expect(WIZARD).toContain('window.sessionStorage.removeItem(LEGACY_LOST_REPORT_DRAFT_KEY)');
     expect(WIZARD).not.toContain('localStorage');
   });
 
