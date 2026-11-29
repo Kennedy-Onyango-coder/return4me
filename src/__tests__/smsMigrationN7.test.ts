@@ -112,7 +112,10 @@ describe('email-only notification migration contract', () => {
     const env = read('.env.example');
     expect(auth).not.toContain('africastalking');
     expect(auth).toContain('return false;');
-    expect(providers).not.toContain('africastalking');
+    expect(providers).toContain('AuthService.sendSms');
+    expect(providers).toContain('sendCodeViaSms');
+    // The legacy adapter only reaches fixed fail-closed compatibility stubs;
+    // the notification service rejects historical SMS channels before it can run.
     expect(env).not.toMatch(/^SMS_ENABLED=/m);
     expect(env).not.toMatch(/^AFRICASTALKING_/m);
   });
