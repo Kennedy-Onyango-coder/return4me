@@ -243,6 +243,8 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('reader.onabort = () => {');
     expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
     expect(FINDER).toContain('data.available === false');
+    expect(FINDER).toContain('Suggested category from the photo');
+    expect(FINDER).toContain('Use suggested category');
     expect(FINDER).toContain("analysisStage === 'failed'");
     expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
     expect(FINDER).toContain('onClick={retryAnalysis}');

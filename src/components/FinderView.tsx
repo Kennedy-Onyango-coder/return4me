@@ -1086,6 +1086,33 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   </select>
                 </div>
               </div>
+
+              {suggestedCategory && (
+                <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
+                  <p className="text-xs font-semibold text-ink-muted">{'Suggested category from the photo'}</p>
+                  <p className="text-sm font-bold text-primary-green">{suggestedCategory.name}</p>
+                  <p className="text-xs text-ink-muted">{'This is a reading suggestion, not a verification. Check the category before continuing.'}</p>
+                  {suggestedCategory.id !== categoryId && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="md"
+                      onClick={() => {
+                        const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
+                        setCategoryId(suggestedCategory.id);
+                        setCategoryManuallySet(true);
+                        if (suggestion?.is_sensitive_document === false) {
+                          setExtractedNumber('');
+                          setExtractedName('');
+                          setAnalysisStatus('Automatic reading is not needed for this item. Add its title and description instead.');
+                        }
+                      }}
+                    >
+                      {'Use suggested category'}
+                    </Button>
+                  )}
+                </div>
+              )}
             </section>
           )}
 
