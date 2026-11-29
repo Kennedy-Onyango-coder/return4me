@@ -102,7 +102,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
 
   app.post('/api/admin/category-proposals/:id/decision', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
       const decision = req.body?.decision;
@@ -137,7 +137,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
 
   app.post('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
