@@ -1,6 +1,6 @@
 # Notifications
 
-Return4me sends one kind of message in production: email. Since the E1 migration
+Return4me sends one kind of message in production: email. No one-time codes or operational notices are delivered by SMS. Since the E1 migration
 every one-time code — sign-in, onboarding, claim verification, claim linking,
 account deletion, phone and email change, and pickup-code resend — is delivered
 by email; the `sms` rows in the catalogue below are historical event names only.
