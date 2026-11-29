@@ -101,6 +101,36 @@ describe('GEO-E1 — existing matching semantics are preserved', () => {
     expect(result.agent?.id).toBe('A');
   });
 
+  it('uses road-network driving distance to rank the GPS shortlist when every route resolves', async () => {
+    const nearStraight = agent({ id: 'A', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
+    const fartherStraight = agent({ id: 'B', county: NAIROBI_CITY, latitude: -1.2950, longitude: 36.825 });
+    const injected = {
+      ...deps([nearStraight, fartherStraight]),
+      routeDistance: async (_origin: { latitude: number; longitude: number }, destination: { latitude: number; longitude: number }) =>
+        destination.latitude === nearStraight.latitude ? 9 : 4,
+    };
+    const result = await AgentMatchingService.assignNearestAgent(
+      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, null, injected,
+    );
+    expect(result.agent?.id).toBe('B');
+    expect(result.method).toBe('gps_route_distance');
+    expect(result.distanceKm).toBe(4);
+  });
+
+  it('falls back to full Haversine ranking when any road route is unavailable', async () => {
+    const near = agent({ id: 'A', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
+    const far = agent({ id: 'B', county: NAIROBI_CITY, latitude: -1.35, longitude: 36.9 });
+    const injected = {
+      ...deps([far, near]),
+      routeDistance: async () => null,
+    };
+    const result = await AgentMatchingService.assignNearestAgent(
+      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, null, injected,
+    );
+    expect(result.agent?.id).toBe('A');
+    expect(result.method).toBe('gps_haversine');
+  });
+
   it('4. no active agents → manual', async () => {
     const suspended = agent({ id: 'A', status: 'suspended', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
     const result = await AgentMatchingService.assignNearestAgent(
