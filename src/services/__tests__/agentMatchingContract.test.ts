@@ -102,15 +102,15 @@ describe('GEO-E1 — existing matching semantics are preserved', () => {
   });
 
   it('uses road-network driving distance to rank the GPS shortlist when every route resolves', async () => {
-    const nearStraight = agent({ id: 'A', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
-    const fartherStraight = agent({ id: 'B', county: NAIROBI_CITY, latitude: -1.2950, longitude: 36.825 });
+    const nearStraight = agent({ id: 'A', county: NAIROBI_CITY, administrative_unit_id: 'Westlands', latitude: -1.2922, longitude: 36.822 });
+    const fartherStraight = agent({ id: 'B', county: NAIROBI_CITY, administrative_unit_id: 'Kasarani', latitude: -1.2950, longitude: 36.825 });
     const injected = {
       ...deps([nearStraight, fartherStraight]),
       routeDistance: async (_origin: { latitude: number; longitude: number }, destination: { latitude: number; longitude: number }) =>
         destination.latitude === nearStraight.latitude ? 9 : 4,
     };
     const result = await AgentMatchingService.assignNearestAgent(
-      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, null, injected,
+      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, 'Westlands', injected,
     );
     expect(result.agent?.id).toBe('B');
     expect(result.method).toBe('gps_route_distance');
