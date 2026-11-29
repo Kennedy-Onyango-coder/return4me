@@ -1169,6 +1169,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       size="md"
                       onClick={() => {
                         const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
+                        categoryManuallySetRef.current = true;
                         setCategoryId(suggestedCategory.id);
                         setCategoryManuallySet(true);
                         if (suggestion?.is_sensitive_document === false) {
