@@ -176,12 +176,12 @@ describe('the failure message matches the actual reason', () => {
     const res = await withProductionNodeEnv(async () => {
       const mod = await import('../services/auth.ts');
       const result = await mod.sendCodeViaSms('+254700000000', '1234', 'TEST', 'A test message');
-      return { result, unavailableMessage: mod.SMS_UNAVAILABLE_MESSAGE, mod };
+      return { result, disabledMessage: mod.SMS_NOT_ENABLED_MESSAGE };
     });
     expect(res.result.success).toBe(false);
     // The transport reports a transport refusal; the user-facing choice between
     // the two messages lives in the routes.
-    expect(res.result.message).toBe(mod.SMS_NOT_ENABLED_MESSAGE);
+    expect(res.result.message).toBe(res.disabledMessage);
   });
 });
 
