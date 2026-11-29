@@ -279,7 +279,7 @@ export function normalizeOcrProviderResult(value: unknown): OcrResult {
     ? record.documentNumber.trim().slice(0, 120) || null
     : null;
   const fullName = typeof record.fullName === 'string'
-    ? record.fullName.trim().replace(/\\s+/g, ' ').slice(0, 200).toUpperCase() || null
+    ? record.fullName.trim().replace(/\s+/g, ' ').slice(0, 200).toUpperCase() || null
     : null;
   const rawConfidence = typeof record.confidence === 'number' && Number.isFinite(record.confidence)
     ? record.confidence

@@ -491,7 +491,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (ocrAbortRef.current === controller) ocrAbortRef.current = null;
       if (isMountedRef.current && ocrRequestRef.current === token) {
         setIsAnalyzing(false);
-        setAnalysisStatus('');
       }
     }
   };
