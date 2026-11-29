@@ -523,30 +523,24 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setLongitude(result.location.longitude);
       setGpsAccuracy(result.location.accuracy);
       setDetectedLocation(result.location);
-      // DETECTION NEVER APPLIES GEOGRAPHY BY ITSELF — it only captures the
-      // coordinates and offers a suggestion the Finder must confirm below. The
-      // wording distinguishes a strong fix from a coarse one and never claims
-      // the area is verified.
+      // GPS is an explicit Finder action. Apply the reverse-geocoded area
+      // immediately so the Finder does not need a second in-app confirmation.
+      // County/sub-county remain editable, and the server re-validates the pair.
+      // Coordinates remain the private routing hint; they do not prove where the
+      // item was found, so the exact-place field is never overwritten here.
+      if (result.location.county) {
+        setFoundCounty(result.location.county);
+        setFoundAdministrativeUnit(result.location.subCountyId ?? '');
+      }
       setGpsMessage(
-        result.location.county
-          ? (result.location.accuracyTier === 'strong'
-              ? 'Location detected. Review the suggested area below, then confirm it or keep your own selection.'
-              : 'Location detected, but the reading is not highly precise. Review the suggested area below before using it.')
-          : 'GPS coordinates captured. We could not reliably determine your county or sub-county; enter them manually.',
+        result.location.county && result.location.subCountyId
+          ? 'Current location applied to county and sub-county. Check the area and adjust it manually if the item was found somewhere else.'
+          : result.location.county
+            ? 'County applied. We could not reliably determine the sub-county, so please choose it manually.'
+            : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
       );
     }
     setGpsLoading(false);
-  };
-
-  const useDetectedLocation = () => {
-    if (!detectedLocation?.county) return;
-    // The ONLY path that may change the Finder's geography — an explicit tap on
-    // "Use this location". Detection itself never mutates a selection, and the
-    // server re-validates the county/sub-county pairing regardless.
-    setFoundCounty(detectedLocation.county);
-    setFoundAdministrativeUnit(detectedLocation.subCountyId ?? '');
-    if (detectedLocation.place && !locationDescription.trim()) setLocationDescription(detectedLocation.place);
-    setGpsMessage(detectedLocation.subCountyId ? 'Suggested area applied. You can still edit any field.' : 'We detected your county but could not reliably determine your sub-county. Please select it manually.');
   };
 
   // =========================================================================
@@ -1242,8 +1236,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <div className="space-y-3">
               <LocationFirstField
                 id="finder-location-first"
-                actionLabel={'Turn location on'}
-                explanation={'Turning on your location helps us match your report to a nearby available Return4me Agent hub for your drop-off. This is where you are now, and it may not be where you found the item. The county, sub-county and exact place below are what describe where you found it. If no Agent can be matched, our team will assign one for you.'}
+                actionLabel={'Use my current location'}
+                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. This assumes you found the item where you are now; change the county, sub-county and exact place manually if the item was found elsewhere.'}
                 statusMessage={gpsMessage}
                 loading={gpsLoading}
                 detected={!(latitude === null || longitude === null)}
@@ -1371,7 +1365,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     {hasGeographyConflict(foundCounty, detectedLocation.county) && (
                       <p className="text-amber-700">Your selected area (<strong>{foundCounty}</strong>) differs from the detected area (<strong>{detectedLocation.county}</strong>). Using this location will replace your selection.</p>
                     )}
-                    {detectedLocation.county && <div className="flex flex-wrap gap-2"><button type="button" onClick={useDetectedLocation} className="font-bold text-primary-green underline">Use this location</button><button type="button" onClick={() => setDetectedLocation(null)} className="font-bold text-ink-muted underline">Edit</button><button type="button" onClick={() => setGpsMessage('Keep your selected county, sub-county and exact place.')} className="font-bold text-ink-muted underline">Keep my selected location</button></div>}
+                    {detectedLocation.county && <button type="button" onClick={() => setDetectedLocation(null)} className="font-bold text-ink-muted underline">Dismiss location details</button>}
                   </div>
                 )}
 
