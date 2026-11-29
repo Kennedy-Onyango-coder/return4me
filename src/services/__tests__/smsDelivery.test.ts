@@ -34,15 +34,14 @@ describe('SMS delivery semantics (auth.ts)', () => {
     }
   });
 
-  it('simulates (with an unmistakable label) instead of sending in dev when the flag is off', async () => {
+  it('refuses delivery in development instead of simulating an SMS', async () => {
     process.env.SMS_ENABLED = 'false';
     process.env.AFRICASTALKING_API_KEY = 'MY_TEST_ONLY_FAKE_SMS_API_KEY';
     process.env.AFRICASTALKING_USERNAME = 'MY_TEST_ONLY_FAKE_SMS_USER';
     const mod = await import('../auth.ts');
-    // Non-production: no live SMS is sent, but the sandbox simulation result is
-    // allowed so local flows keep working. Live sending still requires the flag.
     const res = await mod.sendCodeViaSms('+254700000000', '1234', 'OTP', 'ok');
-    expect(res.success).toBe(true);
+    expect(res.success).toBe(false);
+    expect(res.message).toBe(mod.SMS_NOT_ENABLED_MESSAGE);
   });
 
   it('fails closed in production when SMS_ENABLED is missing, without leaking provider internals', async () => {
