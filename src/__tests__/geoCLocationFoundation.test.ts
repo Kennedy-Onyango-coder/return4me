@@ -44,10 +44,11 @@ describe('GEO-C (K) a GPS suggestion never silently replaces an explicit selecti
     expect(AGENT_VIEW).toContain('Using this location will replace your selection.');
   });
 
-  it('does not apply the detected geography from the detection callback itself', () => {
-    // Detection captures coordinates only. It must NOT write the county/unit.
-    expect(FINDER).not.toContain('setFoundCounty(result.location.county)');
-    expect(FINDER).not.toContain('setFoundAdministrativeUnit(result.location.subCountyId');
+  it('applies reliable Finder GPS geography immediately while keeping Agent signup manual', () => {
+    expect(FINDER).toContain("const reliableAreaReading = result.location.accuracyTier === 'strong' || result.location.accuracyTier === 'usable'");
+    expect(FINDER).toContain('if (result.location.county && reliableAreaReading)');
+    expect(FINDER).toContain('setFoundCounty(result.location.county)');
+    expect(FINDER).toContain('setFoundAdministrativeUnit(result.location.subCountyId ??');
     expect(AGENT_VIEW).not.toContain('setAgentCounty(result.location.county)');
     expect(AGENT_VIEW).not.toContain('setAgentAdministrativeUnitId(result.location.subCountyId');
   });
