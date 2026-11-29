@@ -124,6 +124,9 @@ const MOCK_UNIQUE_INDEXES: Record<string, string[][]> = {
   // one-time second-administrator provisioning duplicate/race behaviour
   // untestable.
   admin_users: [['username']],
+  // FJ-02B: one private tracking digest may belong to only one found item.
+  // NULL is skipped just like the PostgreSQL partial unique index.
+  items: [['finder_tracking_token_hash']],
   customer_claim_links: [['claim_id'], ['customer_id', 'claim_id']],
   notification_events: [['idempotency_key']],
   customers: [['email']],
@@ -1073,6 +1076,10 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS agent_assignment_distance_km NUMERIC(8,2)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS needs_manual_agent_reassignment BOOLEAN NOT NULL DEFAULT false`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_email VARCHAR(255)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_tracking_token_hash VARCHAR(64)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_tracking_expires_at TIMESTAMPTZ`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_tracking_revoked_at TIMESTAMPTZ`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS uq_items_finder_tracking_token_hash ON items (finder_tracking_token_hash) WHERE finder_tracking_token_hash IS NOT NULL`,
     `ALTER TABLE claims ADD COLUMN IF NOT EXISTS owner_id_proof_url TEXT`,
     `ALTER TABLE claims ADD COLUMN IF NOT EXISTS owner_identifying_details TEXT`,
     `ALTER TABLE claims ADD COLUMN IF NOT EXISTS owner_email VARCHAR(255)`,

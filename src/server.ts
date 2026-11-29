@@ -303,6 +303,7 @@ import { isValidImageSignature, maskName } from './services/imageSignature';
 // they can be mounted for real HTTP integration testing (server.ts calls
 // startServer() at import time and cannot be imported by a test).
 import { registerFinderReportRoutes } from './routes/finderReport';
+import { registerFinderTrackingRoutes } from './routes/finderTracking';
 // P2-A2: the public discovery search route was extracted verbatim so it can be
 // mounted for real HTTP integration testing.
 import { registerPublicSearchRoutes } from './routes/publicSearch';
@@ -3286,6 +3287,9 @@ async function createApp() {
     ocrAnalyzeLimiter,
   });
 
+  // FJ-02B — private Finder tracking uses a bearer token, not an item code,
+  // account session or agent/admin token. The route owns its own rate limit.
+  registerFinderTrackingRoutes(app, { sendServerError });
 
   // 5. OWNER SEARCH: PRIVACY-MASKED RESULTS
   //

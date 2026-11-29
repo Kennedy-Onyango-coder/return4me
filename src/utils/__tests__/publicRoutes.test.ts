@@ -200,6 +200,7 @@ describe('planPageRequest: what is indexable, and what never is', () => {
       '/agent_portal',
       '/activate-email',
       '/activate-agent-email',
+      '/found/track',
     ]);
   });
 

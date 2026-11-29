@@ -789,7 +789,12 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
       setProposedCategoryName('');
       setCategoryProposalResult(data.categoryProposal ?? null);
-      setDropoffResult(data.item);
+      setDropoffResult({
+        ...data.item,
+        trackingUrl: typeof data.trackingUrl === 'string' ? data.trackingUrl : '',
+        trackingEmailStatus: typeof data.trackingEmailStatus === 'string' ? data.trackingEmailStatus : 'unknown',
+        trackingExpiresAt: typeof data.trackingExpiresAt === 'string' ? data.trackingExpiresAt : null,
+      });
     } catch (e: any) {
       console.error(e);
       setErrorMsg(submitErrorMessage);
@@ -881,6 +886,37 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 : ('Keep this code — you\'ll need it once an agent is assigned.')}
             </p>
           </div>
+
+          {/* FJ-02B — the private link is the progress credential; the drop-off
+              code above remains an identifier for physical handover only. */}
+          {dropoffResult.trackingUrl && (
+            <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-left space-y-3" aria-labelledby="finder-tracking-heading">
+              <div className="flex items-center gap-2">
+                <CheckCircle size={18} className="text-emerald-700" aria-hidden="true" />
+                <h3 id="finder-tracking-heading" className="text-sm font-extrabold text-emerald-900">Your private progress link</h3>
+              </div>
+              <p className="text-sm text-emerald-900">
+                Use this link to check limited progress updates without creating an account. The link expires after 90 days and can be revoked from its tracking page.
+              </p>
+              <a
+                href={dropoffResult.trackingUrl}
+                referrerPolicy="no-referrer"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary-green px-5 py-3 text-sm font-bold text-white hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-green"
+              >
+                Open private tracking page
+              </a>
+              <p className="text-xs text-emerald-900" role="status" aria-live="polite">
+                {dropoffResult.trackingEmailStatus === 'sending'
+                  ? 'We are attempting to send a copy to the email address you supplied. Keep the private link below in case the email does not arrive.'
+                  : 'Email delivery could not be confirmed. Open the private link now and keep it somewhere safe.'}
+              </p>
+              {dropoffResult.trackingExpiresAt && (
+                <p className="text-xs text-emerald-900">
+                  Expires {new Date(dropoffResult.trackingExpiresAt).toLocaleDateString('en-KE', { dateStyle: 'medium', timeZone: 'Africa/Nairobi' })}.
+                </p>
+              )}
+            </section>
+          )}
 
           {/* Save-this-code warning */}
           <div className="bg-amber-50 border border-amber-300 text-amber-900 p-4 rounded-2xl text-left flex items-start space-x-3">

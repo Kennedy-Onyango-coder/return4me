@@ -72,7 +72,7 @@ import {
   // rewritten.
   intasend_webhook_deliveries as webhookDeliveriesTable,
 } from "./schema.ts";
-import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, ne, desc, asc, sql, like } from "drizzle-orm";
+import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, gt, ne, desc, asc, sql, like } from "drizzle-orm";
 import bcrypt from 'bcryptjs';
 import { isAllowedClaimTransition, TERMINAL_CLAIM_STATUSES } from "../config/claimStatuses";
 // E3A — the single source of truth for the payout submission-outcome
@@ -328,6 +328,10 @@ export interface FoundItem {
   agent_assignment_distance_km?: number | null;
   needs_manual_agent_reassignment?: boolean;
   finder_email?: string | null;
+  /** FJ-02B: hash only; never return these fields from a public API. */
+  finder_tracking_token_hash?: string | null;
+  finder_tracking_expires_at?: string | Date | null;
+  finder_tracking_revoked_at?: string | Date | null;
   created_at: string;
   locked_total_fee?: number | null;
   locked_finder_share?: number | null;
@@ -1178,6 +1182,9 @@ function parseFoundItem(row: any): FoundItem {
     agent_assignment_distance_km: row.agent_assignment_distance_km ? parseFloat(row.agent_assignment_distance_km) : null,
     needs_manual_agent_reassignment: row.needs_manual_agent_reassignment ?? false,
     finder_email: row.finder_email || null,
+    finder_tracking_token_hash: row.finder_tracking_token_hash ?? null,
+    finder_tracking_expires_at: row.finder_tracking_expires_at ? new Date(row.finder_tracking_expires_at).toISOString() : null,
+    finder_tracking_revoked_at: row.finder_tracking_revoked_at ? new Date(row.finder_tracking_revoked_at).toISOString() : null,
     created_at: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
     locked_total_fee: row.locked_total_fee ? parseFloat(row.locked_total_fee) : null,
     locked_finder_share: row.locked_finder_share ? parseFloat(row.locked_finder_share) : null,
@@ -4070,7 +4077,80 @@ class DatabaseEngine {
     }
   }
 
-  // Save new found item
+    /**
+   * FJ-02B — private Finder tracking lookup. The bearer credential is supplied
+   * only as a SHA-256 digest; expired and revoked links are indistinguishable
+   * from unknown links. This method returns an internal row for server-side
+   * projection only — never serialize FoundItem directly to the public route.
+   */
+  public async getFoundItemTrackingByTokenHash(tokenHash: string, now: Date = new Date()): Promise<FoundItem | null> {
+    try {
+      const rows = await drizzleDb
+        .select()
+        .from(itemsTable)
+        .where(and(
+          eq(itemsTable.finder_tracking_token_hash, tokenHash),
+          gt(itemsTable.finder_tracking_expires_at, now),
+          isNull(itemsTable.finder_tracking_revoked_at),
+        ))
+        .limit(1);
+      return rows.length > 0 ? parseFoundItem(rows[0]) : null;
+    } catch (error) {
+      console.error("Database query failed:", error);
+      throw new Error("Failed to resolve private Finder tracking link.", { cause: error });
+    }
+  }
+
+  /** FJ-02B — revoke a bearer link without revealing whether it existed. */
+  public async revokeFoundItemTrackingByTokenHash(tokenHash: string, revokedAt: Date = new Date()): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(itemsTable)
+        .set({ finder_tracking_revoked_at: revokedAt })
+        .where(and(
+          eq(itemsTable.finder_tracking_token_hash, tokenHash),
+          isNull(itemsTable.finder_tracking_revoked_at),
+        ))
+        .returning({ id: itemsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error("Database update failed:", error);
+      throw new Error("Failed to revoke private Finder tracking link.", { cause: error });
+    }
+  }
+
+  /**
+   * FJ-02B — minimal claim progress evidence for a private Finder timeline.
+   * Deliberately excludes claimant identity, contact, verification answers,
+   * payment references, evidence URLs and internal notes.
+   */
+  public async getFinderTrackingClaims(itemId: string): Promise<Array<{
+    status: string;
+    created_at: string | null;
+    agent_confirmed_at: string | null;
+  }>> {
+    try {
+      const rows = await drizzleDb
+        .select({
+          status: claimsTable.status,
+          created_at: claimsTable.created_at,
+          agent_confirmed_at: claimsTable.agent_confirmed_at,
+        })
+        .from(claimsTable)
+        .where(eq(claimsTable.item_id, itemId))
+        .orderBy(asc(claimsTable.created_at), asc(claimsTable.id));
+      return rows.map((row) => ({
+        status: row.status,
+        created_at: row.created_at ? new Date(row.created_at).toISOString() : null,
+        agent_confirmed_at: row.agent_confirmed_at ? new Date(row.agent_confirmed_at).toISOString() : null,
+      }));
+    } catch (error) {
+      console.error("Database query failed:", error);
+      throw new Error("Failed to read safe Finder tracking claim milestones.", { cause: error });
+    }
+  }
+
+// Save new found item
   //
   // BATCH 3 (STAGE 3B-2) — THE FIRST ASSIGNMENT IS RECORDED HERE TOO.
   //
@@ -4140,6 +4220,9 @@ class DatabaseEngine {
             agent_assignment_distance_km: item.agent_assignment_distance_km !== undefined && item.agent_assignment_distance_km !== null ? String(item.agent_assignment_distance_km) : null,
             needs_manual_agent_reassignment: item.needs_manual_agent_reassignment || false,
             finder_email: item.finder_email || null,
+            finder_tracking_token_hash: item.finder_tracking_token_hash || null,
+            finder_tracking_expires_at: item.finder_tracking_expires_at ? new Date(item.finder_tracking_expires_at) : null,
+            finder_tracking_revoked_at: item.finder_tracking_revoked_at ? new Date(item.finder_tracking_revoked_at) : null,
             declared_value: item.declared_value !== undefined && item.declared_value !== null ? String(item.declared_value) : null,
             fee_ceiling_applied: item.fee_ceiling_applied || false,
           })

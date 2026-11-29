@@ -413,6 +413,11 @@ export const items = pgTable("items", {
   agent_assignment_distance_km: numeric("agent_assignment_distance_km", { precision: 8, scale: 2 }),
   needs_manual_agent_reassignment: boolean("needs_manual_agent_reassignment").default(false).notNull(),
   finder_email: varchar("finder_email", { length: 255 }),
+  // FJ-02B — only the SHA-256 digest of the 256-bit Finder tracking bearer
+  // token is persisted. The raw token exists only in the report response/email.
+  finder_tracking_token_hash: varchar("finder_tracking_token_hash", { length: 64 }),
+  finder_tracking_expires_at: timestamp("finder_tracking_expires_at", { withTimezone: true }),
+  finder_tracking_revoked_at: timestamp("finder_tracking_revoked_at", { withTimezone: true }),
   // Optional replacement-value estimate the finder can supply at report time.
   // Used only as an input to the Recovery Fee Engine's ceiling calculation
   // (fee never exceeds ceiling_percent of this figure) — never treated as a
@@ -502,6 +507,9 @@ export const items = pgTable("items", {
     // phone reputation, and without an index this is a full table scan on
     // exactly the column that query filters on.
     idx_items_finder_phone: index("idx_items_finder_phone").on(table.finder_phone),
+    uq_items_finder_tracking_token_hash: uniqueIndex("uq_items_finder_tracking_token_hash")
+      .on(table.finder_tracking_token_hash)
+      .where(sql`${table.finder_tracking_token_hash} IS NOT NULL`),
   };
 });
 

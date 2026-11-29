@@ -151,6 +151,10 @@ CREATE TABLE items (
     agent_assignment_distance_km NUMERIC(8,2),
     needs_manual_agent_reassignment BOOLEAN NOT NULL DEFAULT FALSE,
     finder_email VARCHAR(255),
+    -- FJ-02B: persist only a SHA-256 digest of the opaque 256-bit tracking token.
+    finder_tracking_token_hash VARCHAR(64),
+    finder_tracking_expires_at TIMESTAMP WITH TIME ZONE,
+    finder_tracking_revoked_at TIMESTAMP WITH TIME ZONE,
     -- Optional, unverified finder-supplied replacement-value estimate — used
     -- only as an input to the Recovery Fee Engine's ceiling calculation.
     declared_value NUMERIC(12, 2) CHECK (declared_value IS NULL OR declared_value >= 0),
@@ -220,6 +224,7 @@ CREATE INDEX idx_item_verification_changes_item ON item_verification_changes(ite
 -- Create indexes for performance
 CREATE INDEX idx_items_doc_hash ON items(document_number_hash);
 CREATE INDEX idx_items_agent ON items(assigned_agent_id);
+CREATE UNIQUE INDEX uq_items_finder_tracking_token_hash ON items(finder_tracking_token_hash) WHERE finder_tracking_token_hash IS NOT NULL;
 
 -- 4. CLAIMS PLACED BY OWNERS ON FOUND ITEMS
 CREATE TABLE claims (

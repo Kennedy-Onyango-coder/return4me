@@ -35,7 +35,7 @@
 - Made M-Pesa phone and email mandatory in the five-stage UI and review.
 - Added client and server validation for Kenyan mobile format and email format; server normalizes the phone to E.164 and email to lowercase before persistence.
 - Report creation remains one operation; there is no account-creation side effect to fail after saving the item.
-- Private progress tracking is specified below but not yet implemented; do not claim the link is available until its token, route, email delivery and expiry/revocation tests are complete.
+- FJ-02B private tracking is implemented on `feat/finder-private-tracking-fj02b`; it remains unaccepted until the exact-head CI workflow and independent browser review pass.
 
 - OCR fallback now reports unavailable with null extracted fields rather than inventing a national-ID classification.
 - Provider output is normalized: only known document/item types are accepted, text is trimmed and bounded, confidence is clamped to 0–1, and malformed/empty provider output is treated as unavailable.
@@ -52,10 +52,22 @@
 - A Kenyan M-Pesa phone number and email address are both mandatory. The phone supports reward/payment contact only; all report confirmations, progress updates and notifications are delivered by email. Return4me sends no SMS notifications.
 - Issue a private tracking link after a successful report and make it available to the Finder and their email. Use an opaque, high-entropy bearer token stored only as a hash, with expiry/revocation and rate-limited status reads. Never use the public item ID as the secret. The tracking view must be Finder-safe and must not expose claimant identity/contact, Finder PII, sensitive OCR or internal admin notes.
 
+## Batch FJ-02B — Private Finder tracking
+
+**Status:** Implemented on `feat/finder-private-tracking-fj02b`; automated and independent acceptance pending.
+
+- Generates an opaque 256-bit base64url bearer token. Only its SHA-256 digest is stored; the digest has a partial unique index. The raw token is not persisted or logged.
+- Sets a 90-day expiry and supports revocation. The public drop-off code remains an identifier and is never accepted as an authorization credential.
+- Delivers the private link to the required Finder email through the email-only `FINDER_REPORT_TRACKING_LINK` notification event. It is marked non-retryable because the secret cannot be reconstructed from the stored digest. A mail failure does not undo a saved report; the success screen displays the private link immediately and accurately explains that email delivery is being attempted asynchronously.
+- Uses `/found/track#<token>`: the credential is in the URL fragment, not the path or query. The client reads it into a ref and sends it only in an Authorization bearer header; it is not placed in route state or browser storage. The page is noindex and token-bearing for canonical-route handling.
+- Adds a rate-limited read-only progress endpoint and a rate-limited revoke endpoint. Responses are private/no-store and set a no-referrer policy. The strict allow-list timeline includes report received, agent assigned, handover, owner claim and resolution; it excludes Finder/claimant contacts, agent identity, exact location, photos, OCR, security answers and internal notes.
+- Adds token, email-template, notification-policy, HTTP boundary, rate-limit, expiry/revocation, route/noindex and client credential-handling regression tests.
+
+**Acceptance evidence:** Pending GitHub Actions on the exact PR head. No database migration has been applied to production, no real notification provider delivery has been claimed, and no production deployment is authorised. Independent browser review remains a separate acceptance gate.
+
 ## Next batches
 
-- **FJ-02B — Private Finder tracking:** implement a high-entropy, opaque tracking token; store only a cryptographic hash; rate-limit the read-only status endpoint; add expiry and revocation; deliver the link to the mandatory Finder email and show it after report save. The page must expose only safe progress milestones (report received, agent assignment, handover, owner claim, resolution) and must never expose claimant identity/contact, Finder PII, sensitive OCR or internal admin notes. Never use the public item/drop-off ID as an authorization secret.
-- **FJ-02C — Form and interaction audit:** inspect all five stages, camera lifecycle, validation, GPS, county/sub-county dependency, mandatory phone/email contact, review/edit, keyboard/screen-reader and narrow-screen behaviour. Remove every Finder account-creation prompt; the Finder journey is anonymous and account-free. Require a valid Kenyan M-Pesa mobile number and valid email on both client and server. Deliver a private, unguessable tracking link after report persistence and send it to the supplied email; never use the public item/drop-off ID as an authorization secret. The link must reveal only Finder-safe progress and never claimant or contact PII.
+- **FJ-02C — Form and interaction audit:** inspect all five stages, camera lifecycle, validation, GPS, county/sub-county dependency, mandatory phone/email contact, review/edit, keyboard/screen-reader and narrow-screen behaviour. Remove any remaining Finder account-creation prompts. Keep the Finder journey anonymous and account-free; do not alter the FJ-02B tracking-token boundary.
 - **FJ-03 — End-to-end server and persistence audit:** exercise OCR and report routes, validation ordering, rate limiting, emergency pause, category sensitivity, photo signature validation, upload/storage failure handling, persistence, agent assignment/manual queue, notifications and response contracts. No real money movement or production side effects.
 - **FJ-04 — Regression and browser coverage:** add deterministic tests for file intake, OCR normalization/unavailable/fallback paths, category-sensitive scan gating, duplicate submissions, and real browser journey where the repository harness permits.
 - **Acceptance:** GitHub CI green on the exact PR head; independent visual review on mobile/tablet/desktop and light/dark; configured OCR smoke test with approved non-production sample images. Production release is not authorised by this roadmap.
