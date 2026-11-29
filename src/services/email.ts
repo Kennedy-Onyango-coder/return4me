@@ -1045,3 +1045,42 @@ export function renderSendLostReportSubmittedEmail(
   });
   return { subject, body: html };
 }
+
+/**
+ * FJ-02B — private, expiring progress link for an account-free Finder report.
+ * The link is a bearer credential; it is delivered once and is never placed in
+ * the durable notification event or any retry payload.
+ */
+export function renderSendFinderTrackingLinkEmail(
+  itemName: string,
+  reportReference: string,
+  trackingUrl: string,
+  expiresAt: Date,
+): { subject: string; body: string } {
+  const subject = 'Your Private Return4me Found Item Tracking Link';
+  const expiryLabel = new Date(expiresAt).toLocaleDateString('en-KE', {
+    dateStyle: 'medium',
+    timeZone: 'Africa/Nairobi',
+  });
+  const content = [
+    emailKicker('Private found-item tracking'),
+    emailHeading('Your report has a private tracking link'),
+    emailParagraph(`Your report for <strong>${escapeHtml(itemName)}</strong> has been received. Use the private link below to check safe progress updates without creating a Return4me account.`),
+    emailDetails([
+      { label: 'Drop-off reference', value: reportReference, mono: true },
+      { label: 'Tracking link expires', value: expiryLabel },
+    ]),
+    emailButton({ href: trackingUrl, label: 'View report progress', fallback: true }),
+    emailNote('This link is private. Anyone who has it can view limited progress for this report. Do not share it. You can revoke the link from the tracking page.'),
+  ].join('\\n');
+
+  const { html } = buildEmailMessage({
+    subject,
+    preheader: 'Your private Return4me found-item tracking link is ready.',
+    headerLabel: 'Private tracking link',
+    accent: EMAIL_THEME.success,
+    content,
+    footerNote: `Private tracking link expires ${escapeHtml(expiryLabel)}. Keep it confidential.`,
+  });
+  return { subject, body: html };
+}
