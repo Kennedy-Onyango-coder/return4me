@@ -165,7 +165,7 @@ describe('N9-A — retry registry', () => {
     ]);
   });
 
-  it('the catalogue agrees with the registry for all fourteen events', () => {
+  it('the catalogue agrees with the registry for all fifteen events', () => {
     const events = [
       'CUSTOMER_EMAIL_ACTIVATION', 'AGENT_EMAIL_ACTIVATION', 'PHONE_VERIFICATION_OTP',
       'CUSTOMER_LOGIN_OTP', 'AGENT_LOGIN_OTP', 'OWNER_CLAIM_VERIFICATION_CODE',
