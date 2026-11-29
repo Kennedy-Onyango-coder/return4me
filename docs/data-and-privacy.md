@@ -48,8 +48,8 @@ across restarts and for rate-limit buckets to be shared between instances.
 Some things are deliberately absent from the database rather than protected in
 it:
 
-- **Provider credentials.** API keys for Resend, Africa's Talking, IntaSend,
-  storage, OCR and social platforms are read from the environment and never
+- **Provider credentials.** API keys for Resend, IntaSend, Google Routes, storage, OCR and social
+  platforms are read from the environment and never
   written to a row.
 - **Rendered message bodies.** A notification row holds a template identifier and
   a reference to the authoritative record, not the text that was sent. This is
