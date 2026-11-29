@@ -545,6 +545,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   };
 
 
+  const useManualLocation = () => {
+    setLatitude(null);
+    setLongitude(null);
+    setDetectedLocation(null);
+    setGpsMessage('Current GPS coordinates cleared. Agent matching will use the manually entered place and its geocoded area.');
+  };
+
   const getCoordinates = async () => {
     setGpsLoading(true);
     setErrorMsg('');
@@ -1294,21 +1301,20 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
 
               {/* Location Details — LOCATION-FIRST ORDER (Phase 2).
-                  The "Turn location on" action now comes BEFORE the County and
-                  Sub-county selectors, not after them. The shared
+                  The "Use my current location" action appears before the County and
+                  Sub-county selectors. The shared
                   LocationFirstField renders: the action + why we ask for
                   permission + the live status, then an "OR ENTER MANUALLY"
                   divider, then the County and Sub-county selects (passed as
                   children, so their state, handlers and validation are
                   unchanged). Browser permission is requested only when the
                   Finder presses the action (onDetect = getCoordinates), never
-                  on mount, and detection never auto-submits or silently picks a
-                  default county. */}
+                  on mount, and a reliable reading applies its suggested county/sub-county immediately. */}
               <div className="space-y-3">
               <LocationFirstField
                 id="finder-location-first"
                 actionLabel={'Use my current location'}
-                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. This assumes you found the item where you are now; change the county, sub-county and exact place manually if the item was found elsewhere.'}
+                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. If the item was found somewhere else, choose its area manually and clear the current GPS coordinates below.'}
                 statusMessage={gpsMessage}
                 loading={gpsLoading}
                 detected={!(latitude === null || longitude === null)}
@@ -1369,7 +1375,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     Parklands"), so offering county names here was misleading. No
                     sub-county/city dataset exists and none is invented here. */}
 
-                {/* LOCATION-FIRST (Phase 2): the "Turn location on" ACTION now
+                {/* LOCATION-FIRST (Phase 2): the "Use my current location" ACTION now
                     lives at the TOP of LocationFirstField, above the County and
                     Sub-county selectors. What remains here is only the
                     post-detection CONFIRMATION — once coordinates are captured,
@@ -1390,13 +1396,22 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                         {'We saved your current location to help match your report to a nearby available Return4me Agent hub. This is where you are now, not necessarily where you found the item. The county, sub-county and exact place you set are what describe where you found it. If no Agent can be matched, our team will assign one for you.'}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={getCoordinates}
-                      className="text-caption font-bold text-emerald-800 hover:underline shrink-0"
-                    >
-                      {'Update'}
-                    </button>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={getCoordinates}
+                        className="text-caption font-bold text-emerald-800 hover:underline"
+                      >
+                        {'Update'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={useManualLocation}
+                        className="text-caption font-bold text-ink-muted hover:underline"
+                      >
+                        {'Use manual location'}
+                      </button>
+                    </div>
                   </div>
                 )}
 
