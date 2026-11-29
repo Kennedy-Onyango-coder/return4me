@@ -75,10 +75,20 @@ Complete browser-level homepage acceptance once a browser automation harness is 
 
 ### Verification
 
-- Automated verification: pending GitHub Actions for this branch.
+**GitHub Actions run #399:** [Passed](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46254861060)
+
+- `npm ci`: passed using the exact lockfile versions.
+- `npm run lint` (TypeScript): passed.
+- Full Vitest suite: **370/370 test files passed; 6,793 tests passed; 10 skipped**.
+- Frontend and server production build: passed.
+- Browser keyboard/focus acceptance using synthetic data: passed.
+- Strict responsive and route acceptance using synthetic data: passed.
+- Committed-secret guard and its self-tests: passed.
+- Official Return4me wordmark remains `/assets/logo_wordmark_transparent.png`; the existing brand assets and visual tokens were retained.
+- PR #25 merged into `main` on 2026-11-29. Merge commit: `326c724b781da5dcb063b506c1db6f6145a4b523`.
 - Local Windows verification: pending user pull and local commands.
-- Browser-rendered visual acceptance: pending.
-- Production acceptance: not performed or authorised by this batch.
+- Independent manual visual review on real devices: pending; CI browser audits use synthetic data and do not replace this review.
+- Production acceptance/deployment: not performed or authorised by this batch.
 
 ### Acceptance boundary
 
@@ -86,4 +96,4 @@ The Lost Something view intentionally does not show individual lost reports. The
 
 ### Next step
 
-Review the H-02 implementation and CI evidence, then perform local Windows verification and browser review before considering merge or production deployment.
+Pull the merged `main` branch and complete local Windows verification plus independent real-device visual review. Keep production deployment separate and unauthorised until those acceptance steps are complete.
