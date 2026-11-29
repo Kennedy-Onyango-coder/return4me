@@ -32,7 +32,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
   });
 
   it('keeps the logo on the Home destination with its accessible name', () => {
-    const start = code.indexOf('className="shrink-0 flex items-center rounded-small');
+    const start = code.indexOf('className="group shrink-0 flex items-center rounded-xl');
     expect(start).toBeGreaterThan(-1);
     const logo = code.slice(start - 120, code.indexOf('</button>', start));
     expect(logo).toContain("handleNavClick('home')");
