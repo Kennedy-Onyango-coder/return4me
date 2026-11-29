@@ -45,7 +45,7 @@ import { AgentMatchingService } from '../services/agent.ts';
 import { renderSendAdminNewReassignmentRequestEmail } from '../services/email.ts';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService.ts';
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail.ts';
-import { OcrService } from '../services/ocr.ts';
+import { OcrService, suggestItemCategory } from '../services/ocr.ts';
 import { uploadBase64Image } from '../services/storage.ts';
 import { resolveItemLockedPricing } from '../services/feeEngine.ts';
 import { hashDocument } from '../services/documentHash.ts';
@@ -92,6 +92,29 @@ export function registerFinderReportRoutes(
       sendServerError(res, e, 'UNHANDLED_ROUTE_ERROR');
     }
   });
+  // PHOTO CATEGORY SUGGESTION — classification-only, allow-listed and optional.
+  // It never extracts document identifiers or creates/activates categories.
+  // The Finder's report remains available if the model/provider is unavailable.
+  app.post('/api/items/suggest-category', ocrAnalyzeLimiter, async (req, res) => {
+    const { photoBase64 } = req.body ?? {};
+    if (!photoBase64 || typeof photoBase64 !== 'string') {
+      return res.status(400).json({ error: 'Please upload a photo to classify.' });
+    }
+    if (!isValidImageSignature(photoBase64)) {
+      return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG or WEBP image.' });
+    }
+    try {
+      const activeCategories = await db.getActiveCategories();
+      const result = await suggestItemCategory(
+        photoBase64,
+        activeCategories.map(category => ({ id: category.id, name: category.name_en })),
+      );
+      return res.json(result);
+    } catch (e: any) {
+      sendServerError(res, e, 'CATEGORY_SUGGESTION_ERROR');
+    }
+  });
+
   // 4. FINDER FLOW: REPORT / SAVE FOUND ITEM (Rate Limited)
   app.post('/api/items/report', reportLimiter, async (req, res) => {
     const {
