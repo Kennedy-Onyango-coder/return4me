@@ -43,7 +43,7 @@ export default function AdminTopBar({
           alt="Return4me"
           className="h-7 w-auto max-w-[9rem] object-contain"
         />
-        <span className="rounded-md bg-[var(--appearance-surface-muted)] px-2 py-1 text-[10px] font-extrabold tracking-[0.12em] text-[var(--appearance-text-muted)]">
+        <span className="rounded-md bg-[var(--appearance-surface-muted)] px-2 py-1 text-caption font-extrabold tracking-[0.12em] text-[var(--appearance-text-muted)]">
           ADMIN
         </span>
       </span>
