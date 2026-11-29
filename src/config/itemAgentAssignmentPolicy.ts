@@ -34,7 +34,7 @@
 //                   Nothing else is here: there is no `transferred`, no
 //                   `custody_moved` and no `revoked`, because a physical
 //                   handover is NOT implemented (see the custody policy below).
-//   methods       : gps_haversine | geocoded_text | manual_override
+//   methods       : gps_route_distance | gps_haversine | geocoded_text | manual_override
 //                   These are exactly the values services/agent.ts and the
 //                   admin review route already persist in
 //                   `items.agent_assignment_method`. `manual_required` is
@@ -62,7 +62,7 @@ export type ItemAssignmentEventType = (typeof ITEM_ASSIGNMENT_EVENT_TYPES)[numbe
  * carries in `items.agent_assignment_method`, so the event and the item can be
  * compared without a translation table.
  */
-export const ITEM_ASSIGNMENT_METHODS = ['gps_haversine', 'geocoded_text', 'manual_override'] as const;
+export const ITEM_ASSIGNMENT_METHODS = ['gps_route_distance', 'gps_haversine', 'geocoded_text', 'manual_override'] as const;
 export type ItemAssignmentMethod = (typeof ITEM_ASSIGNMENT_METHODS)[number];
 
 /** WHAT caused the assignment: the three sources that exist in the system. */
