@@ -891,6 +891,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           <button
             onClick={() => {
               setDropoffResult(null);
+    setCategoryProposalResult(null);
               setPhotoBase64(null);
               setCategoryId('');
               setCategoryManuallySet(false);
