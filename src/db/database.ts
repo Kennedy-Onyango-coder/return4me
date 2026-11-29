@@ -11244,10 +11244,12 @@ await drizzleDb.transaction(async (tx) => {
    * customer route still calls the owner-scoped method, and a cross-customer
    * reference there still yields the same 404.
    *
-   * The ONLY consumer is PATCH /api/admin/lost-reports/:id/classify, which is
-   * behind authenticateJWT + requireCurrentAdminSession + an explicit admin role
-   * check. The returned row is never handed to a client: the route extracts the
-   * previous category id and nothing else.
+   * Trusted internal consumers are the Admin classification handler (behind
+   * authenticateJWT + requireCurrentAdminSession + an explicit admin role check)
+   * and the notification retry resolver. The latter extracts only the report
+   * owner's current verified email and minimal receipt fields; it never returns
+   * this row to a customer or public route. Customer-facing reads still call the
+   * owner-scoped method and retain the same cross-customer 404 behaviour.
    */
   public async getLostReportById(id: string): Promise<LostReport | undefined> {
     try {
