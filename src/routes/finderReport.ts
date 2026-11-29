@@ -171,7 +171,7 @@ export function registerFinderReportRoutes(
     }
 
     const normalizedCategoryProposal = typeof proposedCategoryName === 'string'
-      ? proposedCategoryName.trim().replace(/\\s+/g, ' ')
+      ? proposedCategoryName.trim().replace(/\s+/g, ' ')
       : '';
     if (!categoryId && normalizedCategoryProposal.length > 100) {
       return res.status(400).json({ error: 'A suggested category name must be 100 characters or fewer.' });
