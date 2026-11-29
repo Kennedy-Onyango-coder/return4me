@@ -344,3 +344,12 @@ emails that never arrive. Verify the sender against Resend before going live.
 
 In development, with no API key configured, emails are written to a sandbox
 console rather than sent. That path does not exist in production.
+
+
+## Agent road routing
+
+| Variable | Purpose | Secret |
+|---|---|---|
+| GOOGLE_ROUTES_API_KEY | Optional server-side Google Routes key for road-network distance ranking of nearby eligible Agent hubs | Yes |
+
+Without this key, the platform still matches using the Finder's validated GPS coordinates and deterministic Haversine distance. The key is never exposed to the browser. Configure Routes API access and billing before expecting road-distance rather than straight-line ranking.
