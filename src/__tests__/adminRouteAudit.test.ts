@@ -24,7 +24,7 @@ import { normalizeCoordinateInput } from '../services/coordinates';
 // check, or an existing one whose check gets accidentally removed or
 // commented out.
 
-// Scan the server bootstrap AND every extracted route module. Keeping an
+// Scan the server bootstrap AND every extracted route module, including routes/adminClaims.ts. Keeping an
 // explicit hand-maintained list allowed newly extracted admin modules to fall
 // outside this audit (the webhook-delivery and payout-repair routes were examples).
 const routesDirectory = path.resolve(__dirname, '../routes');
