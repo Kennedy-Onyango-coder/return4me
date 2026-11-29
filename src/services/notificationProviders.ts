@@ -199,9 +199,10 @@ export const resendEmailProvider: EmailProvider = {
 /**
  * N9 — classify an SMS failure.
  *
- * Africa's Talking exposes NO message-status lookup in the installed SDK
- * (node_modules/africastalking/lib/sms.js offers `send` and nothing else) and
- * this application implements no delivery-report webhook. So a SMS outcome that
+ * The retired SMS transport has no message-status lookup and this application
+ * implements no delivery-report webhook. The compatibility adapter now calls
+ * only fixed fail-closed auth stubs, so no SMS outcome is dispatched. Historically,
+ * a SMS outcome that
  * is not an explicit acceptance can never be independently confirmed, and the
  * honest classification is:
  *
