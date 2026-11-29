@@ -367,8 +367,8 @@ const reportBody = (over: Record<string, any> = {}) => ({
   latitude: NAIROBI_LAT,
   longitude: NAIROBI_LON,
   finderPhone: FINDER_PHONE,
+  finderEmail: 'finder-e2e@example.test',
   description: 'Black phone found on a bench',
-  termsAccepted: true,
   ...over,
 });
 
