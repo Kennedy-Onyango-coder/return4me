@@ -7060,6 +7060,69 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         </div>
       )}
 
+      {/* ====================================================================
+          PROGRAMME 1 — SECTION: AUDIT LOG (WS4)
+          ====================================================================
+          The bounded, newest-first read of the administrative trail: who acted,
+          which action code was recorded, and when. READ-ONLY — the client it
+          uses exposes GET only and the table renders no control.
+
+          MISSING IS NEVER EMPTY: a failed read keeps the last window that was
+          read and says it may be out of date; a FIRST read that failed shows the
+          error and no empty statement, because "no audit entries" would be a
+          claim this console did not earn. */}
+      {activeTab === 'audit' && (
+        <div className="space-y-6">
+          <AuditLogPanel token={token} />
+        </div>
+      )}
+
+      {/* ====================================================================
+          STAGE 3C — SECTION: NOTIFICATION OUTBOX (BATCH A2 / N9)
+          ====================================================================
+          The existing panel, mounted behind the section id the registry already
+          carried. It is NOT re-implemented here: `NotificationOutboxPanel` owns
+          its own bounded read (GET /api/admin/notifications), its status / event
+          / channel filters, its client-side paging over the window the server
+          returned, its loading / empty / stale-error states, its confirmation
+          dialog and its re-read after any attempt.
+
+          MOUNTING SENDS NOTHING. A retry is a real provider operation, so it
+          exists only behind that confirmation step and only for a row the server
+          itself marked retryable; the payment, handover or claim action behind a
+          message is never replayed. Opening this section performs exactly one
+          read, and leaving it aborts that read.
+
+          ONE guarded block, like every other section: selecting another
+          destination unmounts this view, so no notification record and no retry
+          control can remain on screen under a section that does not own it. */}
+      {activeTab === 'notifications' && (
+        <div className="space-y-6">
+          <NotificationOutboxPanel token={token} />
+        </div>
+      )}
+
+      {/* Read-only payment-provider callback diagnostics. No replay or financial actions. */}
+      {activeTab === 'webhook_deliveries' && (
+        <div className="space-y-6">
+          <AdminWebhookDeliveriesPanel token={token} />
+        </div>
+      )}
+
+      {/* STAGE 3B-6B — THE STRANDED-ITEM QUEUE.
+          Items still assigned to a hub the platform will not hand work to, with
+          the ONE release this console may perform. The classification and the
+          releasability verdict are the SERVER's (GET /api/admin/stranded-items);
+          the release is the pre-existing audited POST /api/admin/items/:id/unassign,
+          one item at a time, with a reason. The panel owns its own read, its own
+          confirmation dialog and its own re-read after any attempt, so this file
+          still fetches nothing new and decides nothing about custody. */}
+      {activeTab === 'stranded_items' && (
+        <div className="space-y-6">
+          <StrandedItemsQueueSection token={token} />
+        </div>
+      )}
+
       {/* Security & Access: account 2FA and one-time administrator provisioning. */}
       {activeTab === 'security' && (
         <div className="space-y-6">
@@ -7340,69 +7403,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             the gate. It cannot mint a session for the account it
                             creates — that colleague signs in with their own credentials. */}
                         <AdministratorManagementPanel token={token} />
-        </div>
-      )}
-
-      {/* ====================================================================
-          PROGRAMME 1 — SECTION: AUDIT LOG (WS4)
-          ====================================================================
-          The bounded, newest-first read of the administrative trail: who acted,
-          which action code was recorded, and when. READ-ONLY — the client it
-          uses exposes GET only and the table renders no control.
-
-          MISSING IS NEVER EMPTY: a failed read keeps the last window that was
-          read and says it may be out of date; a FIRST read that failed shows the
-          error and no empty statement, because "no audit entries" would be a
-          claim this console did not earn. */}
-      {activeTab === 'audit' && (
-        <div className="space-y-6">
-          <AuditLogPanel token={token} />
-        </div>
-      )}
-
-      {/* ====================================================================
-          STAGE 3C — SECTION: NOTIFICATION OUTBOX (BATCH A2 / N9)
-          ====================================================================
-          The existing panel, mounted behind the section id the registry already
-          carried. It is NOT re-implemented here: `NotificationOutboxPanel` owns
-          its own bounded read (GET /api/admin/notifications), its status / event
-          / channel filters, its client-side paging over the window the server
-          returned, its loading / empty / stale-error states, its confirmation
-          dialog and its re-read after any attempt.
-
-          MOUNTING SENDS NOTHING. A retry is a real provider operation, so it
-          exists only behind that confirmation step and only for a row the server
-          itself marked retryable; the payment, handover or claim action behind a
-          message is never replayed. Opening this section performs exactly one
-          read, and leaving it aborts that read.
-
-          ONE guarded block, like every other section: selecting another
-          destination unmounts this view, so no notification record and no retry
-          control can remain on screen under a section that does not own it. */}
-      {activeTab === 'notifications' && (
-        <div className="space-y-6">
-          <NotificationOutboxPanel token={token} />
-        </div>
-      )}
-
-      {/* Read-only payment-provider callback diagnostics. No replay or financial actions. */}
-      {activeTab === 'webhook_deliveries' && (
-        <div className="space-y-6">
-          <AdminWebhookDeliveriesPanel token={token} />
-        </div>
-      )}
-
-      {/* STAGE 3B-6B — THE STRANDED-ITEM QUEUE.
-          Items still assigned to a hub the platform will not hand work to, with
-          the ONE release this console may perform. The classification and the
-          releasability verdict are the SERVER's (GET /api/admin/stranded-items);
-          the release is the pre-existing audited POST /api/admin/items/:id/unassign,
-          one item at a time, with a reason. The panel owns its own read, its own
-          confirmation dialog and its own re-read after any attempt, so this file
-          still fetches nothing new and decides nothing about custody. */}
-      {activeTab === 'stranded_items' && (
-        <div className="space-y-6">
-          <StrandedItemsQueueSection token={token} />
         </div>
       )}
 
