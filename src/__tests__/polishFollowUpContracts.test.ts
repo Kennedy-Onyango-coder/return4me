@@ -36,6 +36,7 @@ function bound(source: string, from: string, to: string, name: string): string {
 }
 
 const app = stripComments(read('src/App.tsx'));
+const footer = stripComments(read('src/components/PublicFooter.tsx'));
 const termsViewRaw = read('src/components/TermsView.tsx');
 const termsView = stripComments(termsViewRaw);
 const homeView = stripComments(read('src/components/HomeView.tsx'));
@@ -75,13 +76,16 @@ describe('M1 — the pending Terms anchor is cleared after it is applied', () =>
   it('the footer button still opens Terms, and still scrolls directly when already there', () => {
     const handler = bound(
       app,
-      "if (currentView === 'terms' && typeof document !== 'undefined')",
-      'Fee Schedule',
-      'fee-schedule footer button',
+      'onFeeSchedule={() => {',
+      '}}',
+      'fee-schedule footer callback',
     );
-    expect(handler).toContain("document.getElementById('fee-schedule')?.scrollIntoView({ block: 'start' });");
+    expect(handler).toContain("if (currentView === 'terms' && typeof document !== 'undefined')");
+    expect(handler).toContain("document.getElementById('fee-schedule')");
+    expect(handler).toContain("behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'");
     expect(handler).toContain("setTermsAnchor('fee-schedule');");
     expect(handler).toContain("setView('terms');");
+    expect(footer).toContain('onClick={onFeeSchedule}');
   });
 
   it('TermsView applies the anchor through the shared helper and reports it spent', () => {
