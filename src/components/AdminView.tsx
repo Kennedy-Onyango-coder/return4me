@@ -459,9 +459,9 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'notifications',
   'categories',
   'strikes',
+  'security',
   'audit',
   'webhook_deliveries',
-  'security',
 ];
 
 export default function AdminView({ token, setToken, onCategoriesChanged }: AdminViewProps) {
