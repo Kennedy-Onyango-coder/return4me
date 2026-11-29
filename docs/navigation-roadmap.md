@@ -126,3 +126,70 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - No quality-gate steps were failed or skipped.
 - PR #18 remains open and unmerged pending separate merge authorization; no deployment or production operation was performed.
 - Manual screen-reader/assistive-technology review remains an independent acceptance item.
+
+
+---
+
+## NAV-01 + NAV-02 + NAV-03 + NAV-04 — Premium global navigation redesign
+
+**Approved scope:** premium visual direction; retain the existing Return4me logo; mobile bottom navigation with a single More disclosure; retain Light/Dark/System preferences and App-owned persistence.
+
+**Implementation status:** implemented on `feat/premium-navbar-redesign`; PR #28 remains open and unmerged. Automated CI acceptance passed on exact PR head `118efcbfeb04ca487e2e9dcb3c0c859028d087c5`. The base is `main` at `a528bc0bfbf11f4d02ff072f5cc5b9eb502690a1`.
+
+- [x] Confirmed the current default branch and base SHA before editing.
+- [x] Confirmed no open navbar-related pull request conflicts.
+- [x] Preserved the existing wordmark asset and App-owned appearance state.
+- [x] Upgraded header chrome, spacing, desktop navigation grouping, active-state surfaces, drawer geometry and mobile bottom-bar treatment using existing semantic appearance tokens.
+- [x] Replaced the compact native appearance select with an accessible Light/Dark/System segmented control; the shared component remains stateless and uses the existing callback contract.
+- [x] Avoided duplicate mobile menu triggers: the header disclosure is tablet-only; the mobile bottom bar owns the phone-sized More disclosure.
+- [x] Kept Escape focus restoration tied to the actual trigger that opened the menu, including the bottom-bar More control.
+- [x] Raised the desktop active destination to a contrasting elevated surface inside the muted navigation capsule.
+- [x] Kept customer account-cookie state distinct from Agent/Admin token sessions; kept Admin visibility gated; did not add Agent Portal to public navigation.
+- [x] Targeted navbar, appearance, route, session and responsive source-contract tests passed in the full CI suite.
+- [x] Full typecheck, full Vitest suite, production build, browser keyboard/focus audit and strict responsive/route audit passed in CI run #437.
+- [x] Remediated the source-contract failures and corrected the phone browser audit to exercise the visible More control; exact-head CI run #437 passed.
+- [ ] Complete independent manual mobile/tablet/desktop visual and screen-reader review; automated CI is not a substitute.
+- [ ] Merge only after all required workflows pass and after separate user merge authorization.
+
+**Acceptance boundary:** implementation on the feature branch is not independent acceptance and is not production readiness. No deployment, database migration, credential change, notification change or authentication-policy change is included.
+
+
+### NAV-01–04 CI failure and corrective pass — run #433
+
+- [x] Investigated failed Actions run #433 (46298394420) on head c245d697f333dad11588e60f8de19bc1f309f08a.
+- [x] Dependency installation and TypeScript typecheck passed.
+- [x] Full test run reached 6,778 passed / 10 skipped; 2 tests failed and one suite failed during source-contract setup (373 test files total).
+- [x] Root causes isolated to stale source-contract expectations after the approved redesign: logo class ordering, legacy native-select options, prior drawer/tab-bar class anchor, obsolete 48px-vs-44px test assumptions, old utility tray/container/header class names, and the former menu-trigger ref used for Escape focus.
+- [x] Corrected implementation/test contracts to retain the actual UX requirements: native logo button, 44px minimum touch targets, stateless Light/Dark/System controls, drawer boundary, focus return to the opening trigger, and current responsive layout.
+- [ ] Fresh complete Actions rerun must pass all tests, build, Chromium keyboard/focus, responsive/route audits and secret guard before next batch is considered unblocked.
+- [ ] Manual visual and screen-reader acceptance remains outstanding.
+
+
+- [x] Kept all new navbar corner treatments on the established radius ladder (`rounded-standard` / `rounded-full`) rather than adding raw `rounded-xl` values.
+- [x] Updated active desktop-link and typography source contracts to assert the new elevated active surface and rounded navigation capsule.
+
+
+### NAV-01–04 browser acceptance correction — run #436
+
+- [x] Dependency installation, TypeScript typecheck, full Vitest suite, production build and Chromium discovery passed on head `493fe1b514e1f316444238f8e2f93884292f8150`.
+- [x] Browser keyboard/focus audit reached the real application and correctly detected that its phone test still selected the compact header's hidden `Open menu` button instead of the new phone bottom-bar `More navigation options` control. The disclosure closed, but focus could not return to a hidden trigger.
+- [x] Updated the synthetic browser audit to open, close and verify focus on the visible phone `More` control. The focus-restoration requirement is unchanged; only the test now targets the approved phone navigation affordance.
+- [x] Added a regression contract preventing the browser audit from reverting to the hidden header trigger on phone layouts.
+- [ ] Fresh complete workflow must pass browser keyboard/focus, responsive/route acceptance, evidence upload and committed-secret guard before the navbar batch is unblocked.
+
+
+### Exact-head automated acceptance — CI run #437
+
+- [x] Workflow: [#437 passed](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46300047299) on commit `118efcbfeb04ca487e2e9dcb3c0c859028d087c5`.
+- [x] Dependency installation and `npm run lint` (TypeScript) passed.
+- [x] Vitest: **373/373 test files passed; 6,806 tests passed; 10 skipped; 0 failed**.
+- [x] Frontend/server production build passed.
+- [x] Chromium keyboard/focus browser audit passed, including Escape dismissal and focus restoration to the visible phone More control.
+- [x] Strict responsive/route browser audit passed. Harness integrity was clean: no unmocked API endpoint, blank capture, or Agent queue fixture mismatch.
+- [x] Browser evidence artifact `return4me-navigation-browser-audits` uploaded successfully (20,571 bytes).
+- [x] Committed-secret guard and self-tests passed.
+- [ ] Independent human visual and screen-reader acceptance remains outstanding.
+- [ ] Local Windows verification remains pending.
+- [ ] PR #28 remains open and unmerged; no production deployment is authorised.
+
+**Automated acceptance is green; independent acceptance and production readiness are not implied.**

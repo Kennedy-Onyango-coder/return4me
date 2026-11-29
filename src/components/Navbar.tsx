@@ -63,6 +63,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // disclosure, so Tab continues past its last control into the page exactly as
   // it would for any other open disclosure.
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const lastMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // BATCH 2 (navbar) — reduced motion.
   //
@@ -87,7 +88,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
-        menuTriggerRef.current?.focus();
+        lastMenuTriggerRef.current?.focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -175,9 +176,9 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // reserved for Sign In. The underline indicator is shared via `layoutId`, so
   // the indicator walks between the links and the account entry.
   const accountLinkClass =
-    'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small px-2 text-body font-medium transition-colors cursor-pointer ' +
+    'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full px-3 text-body font-medium transition-colors cursor-pointer ' +
     (isAccountView
-      ? 'bg-[var(--appearance-surface-muted)] font-semibold text-[var(--appearance-primary)]'
+      ? 'bg-[var(--appearance-surface)] font-semibold text-[var(--appearance-primary)] shadow-raised'
       : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]');
 
   // UX-02 — ONE LADDER SIZE, AND THE ROW MOVES WHERE IT ACTUALLY FITS.
@@ -225,7 +226,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   const navLinkClass = (view: string) =>
     'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small px-2 text-body font-medium transition-colors cursor-pointer ' +
     (currentView === view
-      ? 'bg-[var(--appearance-surface-muted)] font-semibold text-[var(--appearance-primary)]'
+      ? 'bg-[var(--appearance-surface)] font-semibold text-[var(--appearance-primary)] shadow-raised'
       : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]');
 
   // BATCH 2 (navbar): the active-nav underline keeps its spring for normal
@@ -245,7 +246,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
 
   return (
     <>
-      <header className="h-18 xl:h-19 bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] sticky top-0 z-40 border-b border-[var(--appearance-border)] flex items-center shadow-raised">
+      <header className="h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 text-[var(--appearance-text-primary)] shadow-raised backdrop-blur-xl">
         {/* UX-02 — THE HEADER SHARES THE PAGE GRID, AND ITS CHROME IS TOKEN-BASED.
         
             §12 asked for two things here and they are the same fix:
@@ -266,7 +267,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             `gap-2 lg:gap-3`): the row's own breathing room comes from the
             centred nav box, which is a real distribution of space rather than a
             fixed gap, so the extra 4px bought nothing but a tighter fit. */}
-        <div className="max-w-7xl w-full mx-auto px-5 sm:px-12 flex items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12">
           {/* Brand Logo Group
               BATCH 2 (navbar): this was a `div role="button"` with a hand-rolled
               Enter/Space keydown handler. Return4me navigates by switching the
@@ -283,7 +284,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               and its responsive caps are untouched. */}
           <button
             type="button"
-            className="shrink-0 flex items-center rounded-small cursor-pointer select-none"
+            className="shrink-0 flex items-center group rounded-standard p-1.5 transition-colors hover:bg-[var(--appearance-surface-muted)] cursor-pointer select-none"
             onClick={() => handleNavClick('home')}
             aria-label={'Go to Home'}
           >
@@ -308,7 +309,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               The group renders at `xl` and up only — see `navLinkClass` above for
               the measurement behind that breakpoint. Below it, the compact menu
               carries the same four destinations. */}
-          <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-0" aria-label={'Main navigation'}>
+          <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
             {/* BATCH 2 (navbar): the active destination was only ever expressed
                 as a colour + underline, so assistive technology had no way to
                 tell where the visitor currently was. Each public destination now
@@ -362,7 +363,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   the fixed minimum only made the widest control on the bar ~20px
                   wider than it needed to be; the shared `min-w-24` floor (96px,
                   the 8-point rhythm's 24 step) keeps it from collapsing. */}
-          <div className="hidden xl:flex shrink-0 items-center gap-1 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-1.5 py-0.5">
+          <div className="hidden xl:flex shrink-0 items-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-1 shadow-raised">
             <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} minWidth="min-w-24" />
           </div>
 
@@ -453,11 +454,11 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             <button
               ref={menuTriggerRef}
               type="button"
-              onClick={() => setIsOpen(true)}
+              onClick={(event) => { lastMenuTriggerRef.current = event.currentTarget; setIsOpen(true); }}
               aria-expanded={isOpen}
               aria-controls="public-nav-menu"
               aria-label={'Open menu'}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-small text-[var(--appearance-text-primary)] hover:text-[var(--appearance-primary)] transition-colors cursor-pointer"
+              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] text-[var(--appearance-text-primary)] transition-colors hover:border-[var(--appearance-primary)] hover:text-[var(--appearance-primary)] cursor-pointer md:inline-flex"
             >
               <Menu size={ICON_SIZE.heading} aria-hidden="true" />
             </button>
@@ -503,10 +504,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
               transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', damping: 25, stiffness: 200 }}
-              className="fixed right-0 top-0 h-full w-72 sm:w-85 bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] shadow-floating z-50 flex flex-col border-l border-[var(--appearance-border)] xl:hidden"
+              className="fixed right-0 top-0 z-50 flex h-full w-[min(22rem,calc(100vw-1rem))] flex-col border-l border-[var(--appearance-border)] bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] shadow-floating xl:hidden"
             >
               {/* Drawer Header */}
-              <div className="p-5 border-b border-[var(--appearance-border)] flex items-center justify-between bg-[var(--appearance-surface-muted)]">
+              <div className="flex items-center justify-between border-b border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-5 py-4">
                 <img 
                   src="/assets/logo_wordmark_transparent.png" 
                   alt="Return4me Logo" 
@@ -524,7 +525,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               </div>
 
               {/* Drawer Links */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
                 <div className="space-y-2">
                   <p className="text-caption font-bold text-[var(--appearance-text-muted)] uppercase tracking-widest px-3 mb-2">
                     {'Main Menu'}
@@ -646,7 +647,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               </div>
 
               {/* Drawer Footer Controls */}
-              <div className="p-5 border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] space-y-4">
+              <div className="space-y-4 border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5">
                 <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} fullWidth />
 
                 {/* Account (Phase 2) — opens the customer account / dashboard.
@@ -701,12 +702,12 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
       </AnimatePresence>
 
       {/* Mobile Bottom Tab Bar Navigation (Below md) */}
-      <nav aria-label={'Mobile navigation'} className="md:hidden fixed bottom-0 left-0 right-0 bg-[var(--appearance-surface)] border-t border-[var(--appearance-border)] z-30 py-2 px-4 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex justify-around items-center">
+      <nav aria-label={'Mobile navigation'} className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-floating backdrop-blur-xl md:hidden">
         <button
           type="button"
           onClick={() => handleNavClick('home')}
           aria-current={currentView === 'home' ? 'page' : undefined}
-          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-small px-1 py-1 text-caption font-semibold transition-colors ${
+          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-standard px-1 py-1 text-caption font-semibold transition-colors ${
             currentView === 'home' ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >
@@ -756,10 +757,11 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             header trigger, so it advertises that relationship too. */}
         <button
           type="button"
-          onClick={() => setIsOpen(true)}
+          onClick={(event) => { lastMenuTriggerRef.current = event.currentTarget; setIsOpen(true); }}
           aria-expanded={isOpen}
           aria-controls="public-nav-menu"
-          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-small px-1 py-1 text-caption font-semibold transition-colors ${
+          aria-label={'More navigation options'}
+          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-standard px-1 py-1 text-caption font-semibold transition-colors ${
             isOpen ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >

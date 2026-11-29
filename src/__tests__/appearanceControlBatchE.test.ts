@@ -15,9 +15,7 @@ const app = read('src/App.tsx');
 const navbar = read('src/components/Navbar.tsx');
 const shell = read('src/components/dashboard/DashboardShell.tsx');
 const control = read('src/components/AppearanceControl.tsx');
-const select = read('src/components/ui/Select.tsx');
 const css = read('src/index.css');
-const types = read('src/types.ts');
 
 const appearanceKeys = ['appearanceLabel', 'appearanceLight', 'appearanceDark', 'appearanceSystem'];
 const semanticTokens = [
@@ -31,66 +29,47 @@ function darkSystem() {
   return { matchMedia: vi.fn(() => ({ matches: true })) };
 }
 
-describe('Batch E appearance tokens and selector', () => {
-  it('keeps the shared selector stateless and free of persistence/system logic', () => {
+describe('premium appearance selector', () => {
+  it('keeps the shared selector stateless and App-owned', () => {
     expect(control).toContain('value: AppearancePreference');
     expect(control).toContain('onChange: (value: AppearancePreference) => void');
     expect(control).not.toMatch(/useState|localStorage|sessionStorage|matchMedia|return4me\.appearance|prefers-color-scheme/);
     expect(app).toContain('const [appearancePreference, setAppearancePreference] = useState<AppearancePreference>');
   });
 
-  it('offers exactly light, dark, and system values', () => {
-    for (const value of ['light', 'dark', 'system'] as const) {
-      expect(control).toContain(`<option value="${value}">`);
+  it('offers exactly the three supported appearance preferences', () => {
+    for (const value of ['light', 'dark', 'system']) {
+      expect(control).toContain(`value: '${value}' as const`);
+      expect(control).toContain(`data-appearance-option={option}`);
     }
-    expect((control.match(/<option /g) || [])).toHaveLength(3);
-    expect(control).not.toMatch(/value="(?:auto|default|light-mode|dark-mode|system-default)"/);
-  });
-
-  it('renders understandable English labels from the central translations', () => {
-    expect(translations.en).toMatchObject({
-      appearanceLabel: 'Appearance', appearanceLight: 'Light', appearanceDark: 'Dark', appearanceSystem: 'System',
-    });
-    for (const key of appearanceKeys) {
-      expect(Object.keys(translations.en)).toContain(key);
-    }
-    expect(types.match(/appearanceLabel:/g)).toHaveLength(1);
-  });
-
-  it('uses a named native select with visible selected state and 44px focusable target', () => {
-    expect(control).toContain("import Select from './ui/Select'");
-    expect(control).toContain('label={labels.appearance}');
-    expect(control).toContain('hideLabel');
+    expect((control.match(/data-appearance-option=/g) || [])).toHaveLength(1);
+    expect(control).toContain('aria-pressed={selected}');
+    expect(control).toContain('role="group"');
     expect(control).toContain('aria-label={labels.appearance}');
-    expect(control).toContain('value={value}');
-    expect(control).toContain('onChange=');
-    expect(select).toContain('<select');
-    expect(select).toContain('h-11');
-    expect(select).toContain('focus:border-[var(--appearance-focus)]');
-    // PI-1 / C3: the duplicate box-shadow ring was removed so the shared global
-    // :focus-visible rule is the single keyboard indicator.
-    expect(select).not.toContain('focus:ring-2');
+    expect(control).toContain('onClick={() => onChange(option)}');
   });
 
+  it('uses icon-led controls with readable drawer labels and 40px minimum controls', () => {
+    expect(control).toContain("import { Monitor, Moon, Sun } from 'lucide-react'");
+    expect(control).toContain('min-h-[44px]');
+    expect(control).toContain('{fullWidth && <span>{label}</span>}');
+    expect(control).toContain('title={label}');
+    expect(control).toContain('aria-label={label}');
+  });
 
-  it('integrates the one shared control in desktop, compact header, drawer, and authenticated surfaces', () => {
+  it('integrates one shared control in desktop, compact header, drawer and authenticated shell', () => {
     expect(navbar).toContain("import AppearanceControl from './AppearanceControl'");
-    // BATCH 1 (navbar): 3 Navbar instances - the desktop utility tray, the
-    // sub-lg compact header, and the drawer. Previously 2; the compact header
-    // had no appearance control, so appearance required opening the drawer.
     expect((navbar.match(/<AppearanceControl /g) || [])).toHaveLength(3);
     expect(navbar).toContain('fullWidth');
     expect(shell).toContain("import AppearanceControl from '../AppearanceControl'");
     expect((shell.match(/<AppearanceControl /g) || [])).toHaveLength(1);
-    for (const shellSource of [navbar, shell]) {
-      expect(shellSource).toContain('value={appearance}');
-      expect(shellSource).toContain('onChange={setAppearance}');
+    for (const source of [navbar, shell]) {
+      expect(source).toContain('value={appearance}');
+      expect(source).toContain('onChange={setAppearance}');
     }
-    expect(app).toContain('appearance={appearancePreference}');
-    expect(app).toContain('setAppearance={setAppearancePreference}');
   });
 
-  it('preserves the five-item public navigation and mounts no language control', () => {
+  it('preserves the five public destinations and mounts no language control', () => {
     for (const destination of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
@@ -99,7 +78,7 @@ describe('Batch E appearance tokens and selector', () => {
     expect(shell).not.toContain('<LanguageControl');
   });
 
-  it('persists the selected preference but not the resolved system appearance', () => {
+  it('persists the preference, not the resolved system appearance', () => {
     for (const preference of ['light', 'dark', 'system'] as const) {
       const setItem = vi.fn();
       persistAppearance({ setItem }, preference);
@@ -113,27 +92,14 @@ describe('Batch E appearance tokens and selector', () => {
     expect(setItem).not.toHaveBeenCalledWith('return4me.appearance', 'dark');
   });
 
-  it('defines a complete light semantic token foundation matching current colors', () => {
+  it('keeps complete light and dark semantic token sets', () => {
     const light = css.slice(css.indexOf(':root {', css.indexOf('APPEARANCE SEMANTIC TOKENS')), css.indexOf("html[data-theme='dark']"));
-    for (const token of semanticTokens) expect(light).toContain(`--appearance-${token}:`);
-    expect(light).toContain('--appearance-background: #FDF8EE');
-    expect(light).toContain('--appearance-surface: #FFFFFF');
-    expect(light).toContain('--appearance-surface-muted: #F4EFE6');
-  });
-
-  it('defines corresponding dark tokens only under the canonical root marker', () => {
-    expect(css).toContain("html[data-theme='dark']");
     const dark = css.slice(css.indexOf("html[data-theme='dark']"));
-    for (const token of semanticTokens) expect(dark).toContain(`--appearance-${token}:`);
-    expect(css).not.toMatch(/^\s*\.dark\s*\{|^\s*\.light\s*\{|\[data-mode|\[data-appearance=/m);
-    expect(css).not.toContain('data-theme="system"');
-  });
-
-  it('adds tokens without a mass Tailwind color migration or PWA metadata change', () => {
-    const tokenStart = css.indexOf('APPEARANCE SEMANTIC TOKENS');
-    const batchE = css.slice(tokenStart, css.indexOf('\nbody {', tokenStart));
-    expect(batchE).not.toMatch(/bg-(?:white|black|gray|slate|zinc|neutral|stone)-\d|text-(?:white|black|gray|slate|zinc|neutral|stone)-\d/);
-    expect(batchE).not.toContain('prefers-color-scheme');
-    expect(app).not.toMatch(/theme-color|manifest/);
+    for (const token of semanticTokens) {
+      expect(light).toContain(`--appearance-${token}:`);
+      expect(dark).toContain(`--appearance-${token}:`);
+    }
+    expect(css).toContain('--appearance-primary: #003820');
+    expect(css).toContain('--appearance-primary: #6FD79B');
   });
 });

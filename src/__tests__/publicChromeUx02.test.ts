@@ -46,8 +46,8 @@ function bound(source: string, from: string, to: string, name: string): string {
 const header = bound(navbar, '<header', '</header>', 'header');
 const desktopNav = bound(navbar, '<nav ', '</nav>', 'desktop nav');
 const compactHeader = bound(navbar, 'flex xl:hidden items-center gap-1', '</header>', 'compact header');
-const drawer = bound(navbar, '<AnimatePresence>', 'md:hidden fixed bottom-0', 'drawer');
-const tabBar = bound(navbar, 'md:hidden fixed bottom-0', '</>', 'tab bar');
+const drawer = bound(navbar, '<AnimatePresence>', 'className="fixed bottom-0', 'drawer');
+const tabBar = bound(navbar, 'className="fixed bottom-0', '</>', 'tab bar');
 
 describe('UX-02 public navigation (locked information architecture)', () => {
   it('exposes the four public destinations on desktop and routes Sign In through the chooser', () => {
@@ -103,7 +103,7 @@ describe('UX-02 public navigation (locked information architecture)', () => {
     expect(appearanceControl).not.toMatch(/useState|localStorage|matchMedia/);
     // The option set is untouched by this batch.
     for (const value of ['light', 'dark', 'system']) {
-      expect(appearanceControl).toContain(`<option value="${value}">`);
+      expect(appearanceControl).toContain("value: '" + value + "' as const");
     }
   });
 
@@ -169,7 +169,7 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
   it('carries the active state with weight + tint + underline, not colour alone', () => {
     // Active link: tinted surface, stronger weight, semantic ink (theme-aware).
     expect(navbar).toMatch(
-      /bg-\[var\(--appearance-surface-muted\)\] font-semibold text-\[var\(--appearance-primary\)\]/
+      /bg-\[var\(--appearance-surface\)\] font-semibold text-\[var\(--appearance-primary\)\] shadow-raised/
     );
     // ...and the moving underline indicator.
     expect(navbar).toContain('layoutId="nav-underline"');
@@ -197,7 +197,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
   it('renders the full desktop row and the compact fallback on the SAME breakpoint', () => {
     // Desktop row: nav + utility tray + session cluster, all gated at `xl`.
     expect(navbar).toMatch(/hidden xl:flex min-w-0 flex-1 items-center justify-center/);
-    expect(navbar).toMatch(/hidden xl:flex shrink-0 items-center gap-1 rounded-standard border/);
+    expect(navbar).toMatch(/hidden xl:flex shrink-0 items-center gap-1 rounded-full border/);
     expect(navbar).toMatch(/hidden xl:flex shrink-0 items-center border-l[^"]*pl-2/);
     // ...and the compact header takes over exactly there.
     expect(navbar).toContain('flex xl:hidden items-center gap-1');
@@ -206,7 +206,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     expect(navbar).not.toMatch(/hidden 2xl:flex/);
     expect(navbar).not.toMatch(/2xl:hidden/);
     // The full row is text-led at ONE ladder step, with no responsive type step.
-    expect(navbar).toMatch(/rounded-small px-2 text-body font-medium/);
+    expect(navbar).toMatch(/rounded-full px-3 text-body font-medium/);
     expect(navbar).not.toMatch(/text-\[12px\]|text-\[13px\]/);
   });
 
@@ -222,7 +222,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
 
   it('sizes the header and the container from the UX-01 system, not arbitrary values', () => {
     // §12: the header shares the public page container instead of floating above it.
-    expect(navbarTsx).toContain('max-w-7xl w-full mx-auto px-5 sm:px-12');
+    expect(navbarTsx).toContain('mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12');
     expect(homeView).toContain('mx-auto max-w-7xl px-5 sm:px-12');
     // Height + elevation come from the spacing scale and the UX-01 elevation tokens.
     expect(navbarTsx).toContain('h-18 xl:h-19');
@@ -231,7 +231,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     // No arbitrary shadow survives on the chrome (the elevation tokens replace
     // them). The logo's `xl:h-[50px]` is a pinned size from Phase 8.1 and stays.
     expect(navbar).not.toMatch(/shadow-\[/);
-    expect(navbar).toContain('h-18 xl:h-19 bg-[var(--appearance-surface)]');
+    expect(navbarTsx).toContain('<header className="h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95');
   });
 });
 
@@ -265,7 +265,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     expect(navbar).toContain("event.key === 'Escape'");
     expect(navbar).toContain("document.addEventListener('keydown', onKeyDown)");
     expect(navbar).toContain("document.removeEventListener('keydown', onKeyDown)");
-    expect(navbar).toMatch(/setIsOpen\(false\);\s*\n\s*menuTriggerRef\.current\?\.focus\(\);/);
+    expect(navbar).toMatch(/setIsOpen\(false\);\s*\n\s*lastMenuTriggerRef\.current\?\.focus\(\);/);
     // The listener only exists while the panel is open.
     expect(navbar).toMatch(/if \(!isOpen\) return;/);
     // A disclosure must not silently become a modal focus trap.

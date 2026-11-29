@@ -111,11 +111,12 @@ describe('NAVBAR BATCH 1 - language + appearance control visibility', () => {
     expect(code).toMatch(/Guest/);
   });
 
-  it('does not alter the appearance option set', () => {
+  it('preserves the three appearance options in the shared segmented control', () => {
     const control = read('components/AppearanceControl.tsx');
     for (const option of ['light', 'dark', 'system']) {
-      expect(control).toContain(`<option value="${option}">`);
+      expect(control).toContain(`value: '${option}' as const`);
     }
+    expect(control).toContain('aria-pressed={selected}');
   });
 
   it('leaves translation architecture untouched', () => {
