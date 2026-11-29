@@ -1117,7 +1117,7 @@ CREATE TABLE item_agent_assignments (
     CONSTRAINT item_agent_assignments_event_type_check
         CHECK (event_type IN ('assigned', 'reassigned', 'unassigned')),
     CONSTRAINT item_agent_assignments_method_check
-        CHECK (assignment_method IN ('gps_haversine', 'geocoded_text', 'manual_override')),
+        CHECK (assignment_method IN ('gps_route_distance', 'gps_haversine', 'geocoded_text', 'manual_override')),
     CONSTRAINT item_agent_assignments_trigger_source_check
         CHECK (trigger_source IN ('finder_report', 'agent_now_operational', 'admin_manual')),
     CONSTRAINT item_agent_assignments_actor_role_check
