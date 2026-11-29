@@ -66,15 +66,17 @@ describe('the two sections exist, and the sidebar agrees with the registry', () 
   it('renders a panel for both new sections', () => {
     expect(adminView).toContain("{activeTab === 'payouts' && (");
     expect(adminView).toContain("{activeTab === 'audit' && (");
+    expect(adminView).toContain("{activeTab === 'webhook_deliveries' && (");
+    expect(adminView).toContain("{activeTab === 'security' && (");
   });
 
   it('declares exactly the registry\u2019s section ids, in the registry\u2019s order', () => {
     // One source of truth for what a console section IS. A future batch that adds
     // a registry item without a sidebar button (or the reverse) fails here.
     expect(ADMIN_SECTION_IDS).toEqual([
-      'stats', 'claims', 'ledger', 'disputes', 'payouts',
+      'stats', 'claims', 'ledger', 'disputes', 'payouts', 'webhook_deliveries',
       'agents', 'found_items', 'stranded_items', 'lost_reports', 'review',
-      'notifications', 'categories', 'strikes', 'audit',
+      'notifications', 'categories', 'strikes', 'security', 'audit',
     ]);
     // STAGE 3C removed the by-name exclusion this assertion used to carry.
     // 'notifications' had been registered by N9 while the console carried no
@@ -91,6 +93,8 @@ describe('the two sections exist, and the sidebar agrees with the registry', () 
     expect(adminView).toContain('{item.label}');
     expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'payouts')?.label).toBe('Payout Integrity');
     expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'audit')?.label).toBe('Audit Log');
+    expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items).find((item) => item.id === 'webhook_deliveries')?.label).toBe('Payment Webhooks');
+    expect(ADMIN_NAV_GROUPS.find((group) => group.id === 'security')?.label).toBe('Security & Access');
   });
 });
 
