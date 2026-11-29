@@ -16,16 +16,6 @@ if (process.env.NODE_ENV !== 'production') {
   }
 }
 
-// @ts-ignore
-import AfricaTalking from 'africastalking';
-
-function sanitizeEnvValue(val?: string): string {
-  if (!val) return '';
-  let trimmed = val.trim();
-  trimmed = trimmed.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
-  return trimmed.trim();
-}
-
 export function toE164Kenyan(phone: string): string {
   let clean = phone.replace(/\s+/g, '');
   if (clean.startsWith('07') && clean.length === 10) {
@@ -102,42 +92,6 @@ export function maskPhoneForLog(phone: string | null | undefined): string {
   const clean = phone.toString().replace(/\s+/g, '');
   if (clean.length < 7) return '***'; // too short to safely partially reveal
   return clean.slice(0, -6) + '***' + clean.slice(-3);
-}
-
-import { isPlaceholderKey } from './payments';
-
-const atApiKey = sanitizeEnvValue(process.env.AFRICASTALKING_API_KEY);
-const atUsername = sanitizeEnvValue(process.env.AFRICASTALKING_USERNAME);
-const atSenderId = sanitizeEnvValue(process.env.AFRICASTALKING_SENDER_ID);
-
-const isAtDummy = isPlaceholderKey(atApiKey) || isPlaceholderKey(atUsername);
-
-// Explicit live-SMS enable switch. Live SMS may only be sent when this is
-// explicitly "true". Missing/invalid/false => SMS is treated as DISABLED
-// (console simulation in non-production; an explicit non-delivery failure in
-// production so the caller is never led to believe an SMS was sent when it was
-// not). This makes accidental real SMS (and accidental billing) impossible:
-// presence of keys alone no longer enables live delivery, matching the rest of
-// the codebase's "production behavior must be explicit" pattern.
-// Return4me is email-only. Keep the legacy SMS adapter fail-closed even if an
-// obsolete deployment variable is accidentally set to true.
-const smsEnabled = false;
-
-let atSMSClient: any = null;
-
-if (!isAtDummy) {
-  try {
-    const at = AfricaTalking({
-      apiKey: atApiKey,
-      username: atUsername,
-    });
-    atSMSClient = at.SMS;
-    console.log(`[AFRICASTALKING] Real SMS Service initialized successfully. Username: "${atUsername}", SenderID: "${atSenderId || '(none)'}", KeyLength: ${atApiKey.length}`);
-  } catch (err) {
-    console.error('[AFRICASTALKING ERROR] Failed to initialize SDK:', err);
-  }
-} else {
-  console.log('[AFRICASTALKING] Placeholder or missing keys detected. Running in console-only fallback mode.');
 }
 
 import { Request, Response, NextFunction } from 'express';
@@ -285,13 +239,13 @@ export const SMS_NOT_ENABLED_MESSAGE =
 /**
  * The ONE predicate that answers "is live SMS switched on?".
  *
- * It reads the SAME module-level `smsEnabled` value that gates every real send
+ * It reads the SAME module-level `SMS delivery` value that gates every real send
  * below (and the identical `SMS_ENABLED === 'true'` comparison the production
  * boot guard in server.ts uses), so user-facing copy cannot be chosen from a
  * second, divergent reading of the environment.
  */
 export function isLiveSmsEnabled(): boolean {
-  return smsEnabled;
+  return false;
 }
 
 /**
@@ -300,7 +254,7 @@ export function isLiveSmsEnabled(): boolean {
  * Never a provider payload, never a provider error string.
  */
 export function smsDeliveryFailureMessage(): string {
-  return smsEnabled ? SMS_UNAVAILABLE_MESSAGE : SMS_NOT_ENABLED_MESSAGE;
+  return SMS_NOT_ENABLED_MESSAGE;
 }
 
 /**
