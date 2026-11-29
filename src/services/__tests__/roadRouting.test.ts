@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { getDrivingRouteDistanceKm } from '../roadRouting';
+import { getDrivingRouteDistancesKm } from '../roadRouting';
 
 const ORIGINAL_KEY = process.env.GOOGLE_ROUTES_API_KEY;
 
@@ -18,7 +18,7 @@ describe('Google Routes road-distance adapter', () => {
       { latitude: -1.2921, longitude: 36.8219 },
       { latitude: -1.3000, longitude: 36.8300 },
     );
-    expect(result).toBeNull();
+    expect(result).toEqual([null]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -26,28 +26,29 @@ describe('Google Routes road-distance adapter', () => {
     process.env.GOOGLE_ROUTES_API_KEY = 'test-server-key';
     const fetchMock = vi.fn().mockResolvedValue({
       ok: true,
-      json: async () => ({ routes: [{ distanceMeters: 12345 }] }),
+      json: async () => ([{ destinationIndex: 0, distanceMeters: 12345, status: { code: 0 } }]),
     });
     vi.stubGlobal('fetch', fetchMock);
     const result = await getDrivingRouteDistanceKm(
       { latitude: -1.2921, longitude: 36.8219 },
       { latitude: -1.3000, longitude: 36.8300 },
     );
-    expect(result).toBe(12.345);
+    expect(result).toEqual([12.345]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, request] = fetchMock.mock.calls[0];
-    expect(url).toContain('routes.googleapis.com');
+    expect(url).toContain('routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix');
     expect(request.headers['X-Goog-Api-Key']).toBe('test-server-key');
-    expect(request.headers['X-Goog-FieldMask']).toContain('routes.distanceMeters');
+    expect(request.headers['X-Goog-FieldMask']).toContain('distanceMeters');
+    expect(JSON.parse(request.body).destinations).toHaveLength(1);
   });
 
   it('returns null for failed or incomplete provider responses so the matcher can fall back safely', async () => {
     process.env.GOOGLE_ROUTES_API_KEY = 'test-server-key';
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ({ routes: [] }) }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ([{ destinationIndex: 0, status: { code: 3 } }]) }));
     const result = await getDrivingRouteDistanceKm(
       { latitude: -1.2921, longitude: 36.8219 },
       { latitude: -1.3000, longitude: 36.8300 },
     );
-    expect(result).toBeNull();
+    expect(result).toEqual([null]);
   });
 });
