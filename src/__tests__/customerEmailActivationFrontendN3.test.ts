@@ -125,12 +125,12 @@ describe('N3-F: registration ends in activation-pending, not a session', () => {
     expect(gate).toContain("We'll email you a link to activate your account.");
   });
 
-  it('offers no fake resend control (no such backend endpoint exists)', () => {
-    // The N3 audit found no resend endpoint. A resend button would be a control
-    // that silently does nothing, so neither surface may contain one. Asserted
-    // against the comment-stripped source so the explanatory comments that
-    // document this decision do not themselves trip the check.
-    expect(gateCode).not.toMatch(/resend/i);
+  it('resends login OTP through the existing request endpoint, not a new endpoint', () => {
+    // Registration still ends at email activation; only the login OTP step
+    // offers resend, reusing the existing rate-limited /login request.
+    expect(gateCode).toContain('const resendCode = async () =>');
+    expect(gateCode).toContain("fetch('/api/customer/login'");
+    expect(gateCode).not.toContain('/api/customer/login/resend');
     expect(activationCode).not.toMatch(/resend/i);
   });
 });

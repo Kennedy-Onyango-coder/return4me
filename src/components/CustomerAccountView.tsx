@@ -78,6 +78,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const [resendingCode, setResendingCode] = useState(false);
   const [checking, setChecking] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -174,6 +175,33 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
       setError('Network error. Please try again.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  // Passwordless account recovery: issue a fresh login code through the
+  // existing rate-limited endpoint. The server still resolves the verified
+  // destination; this form never accepts an email override.
+  const resendCode = async () => {
+    resetMessages();
+    setCode('');
+    setResendingCode(true);
+    try {
+      const res = await fetch('/api/customer/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ phone }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data?.error || 'Could not send another code. Please try again.');
+        return;
+      }
+      setNotice(data?.message || 'A new verification code has been sent to your verified email address.');
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setResendingCode(false);
     }
   };
 
@@ -370,7 +398,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
             className="mt-5"
           >
             {step === 'details' ? (
-              <form onSubmit={requestCode} className="space-y-4" noValidate aria-busy={busy || undefined}>
+              <form onSubmit={requestCode} className="space-y-4" noValidate aria-busy={busy || resendingCode || undefined}>
                 {mode === 'register' && (
                   <Input
                     id="customer-name"
@@ -425,7 +453,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                 {notice && <Banner kind="info">{notice}</Banner>}
                 {error && <Banner kind="error">{error}</Banner>}
 
-                <Button type="submit" variant="primary" size="lg" loading={busy} className="w-full">
+                <Button type="submit" variant="primary" size="lg" loading={busy} disabled={resendingCode} className="w-full">
                   {busy
                     ? (mode === 'register'
                       ? 'Creating your account…'
@@ -480,7 +508,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                 </Button>
               </div>
           ) : (
-              <form onSubmit={verifyCode} className="space-y-4" noValidate aria-busy={busy || undefined}>
+              <form onSubmit={verifyCode} className="space-y-4" noValidate aria-busy={busy || resendingCode || undefined}>
                 {notice && <Banner kind="info">{notice}</Banner>}
 
                 <Input
@@ -494,7 +522,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                   maxLength={6}
                   placeholder="123456"
                   required
-                  disabled={busy}
+                  disabled={busy || resendingCode}
                   hint={'We emailed the code to the verified address on the account for' + ' ' + formatPhoneForDisplay(phone)}
                 />
 
@@ -504,6 +532,18 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
                   {busy
                     ? 'Verifying…'
                     : 'Verify and continue'}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="md"
+                  onClick={resendCode}
+                  loading={resendingCode}
+                  disabled={busy || resendingCode}
+                  className="w-full"
+                >
+                  {'Resend verification code'}
                 </Button>
 
                 <Button

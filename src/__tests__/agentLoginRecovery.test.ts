@@ -182,8 +182,8 @@ describe('LOGIN-RECOVERY — the note stays account-agnostic and design-system c
 // 3. Tripwires: a copy change may not ride along with a protocol change.
 // -----------------------------------------------------------------------------
 
-describe('LOGIN-RECOVERY — the code surface is copy-only, the protocol is untouched', () => {
-  it('still requests the code from the same endpoint, with the same body, and no role', () => {
+describe('LOGIN-RECOVERY — resend reuses the existing rate-limited, anti-enumeration protocol', () => {
+  it('requests and resends through the same endpoint and body, without a client-selected role', () => {
     // Server-managed anti-enumeration means the client may not tell the server
     // (or reveal) which flow it is in: `role` must never enter this request.
     const REQUEST_CALL = sliceBetween(
@@ -193,7 +193,10 @@ describe('LOGIN-RECOVERY — the code surface is copy-only, the protocol is unto
     );
     expect(REQUEST_CALL).not.toBe('');
     expect(REQUEST_CALL).not.toContain('role');
-    expect(count(VIEW, /fetch\('\/api\/auth\/request-otp'/g)).toBe(1);
+    expect(count(VIEW, /fetch\('\/api\/auth\/request-otp'/g)).toBe(2);
+    expect(VIEW).toContain('const handleResendOtp = async () => {');
+    expect(VIEW).toContain("{'Resend code'}");
+    expect(VIEW).toContain('disabled={authLoading || resendingOtp}');
     expect(count(VIEW, /fetch\('\/api\/auth\/verify-otp'/g)).toBe(1);
     // The registration arm may add the email; the plain sign-in arm may not.
     expect(VIEW).toContain(

@@ -118,6 +118,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
   // else. Those failures now go to `operationError` below.
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [resendingOtp, setResendingOtp] = useState(false);
 
   // OPERATIONAL (post-sign-in) error channel — see F-1 above.
   const [isRegistering, setIsRegistering] = useState(false);
@@ -333,6 +334,31 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       setAuthError(e.message);
     } finally {
       setAuthLoading(false);
+    }
+  };
+
+  // Resend through the existing rate-limited, anti-enumeration OTP request.
+  // The server continues to resolve existing agents' verified email addresses;
+  // a request-supplied address is included only for the registration flow.
+  const handleResendOtp = async () => {
+    setAuthError('');
+    setOtp('');
+    setResendingOtp(true);
+    try {
+      const response = await fetch('/api/auth/request-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(isRegistering ? { phone, email: contactEmail.trim() } : { phone }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not request another code. Please try again.');
+      }
+      setOtp('');
+    } catch (e: any) {
+      setAuthError(e.message || 'Could not request another code. Please try again.');
+    } finally {
+      setResendingOtp(false);
     }
   };
 
@@ -897,7 +923,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
 
           {/* UX-11 · B/C — the credential step, then the one-time-code step. */}
           {showOtp ? (
-            <form onSubmit={handleOtpVerify} className="space-y-4" aria-busy={authLoading || undefined}>
+            <form onSubmit={handleOtpVerify} className="space-y-4" aria-busy={authLoading || resendingOtp || undefined}>
 
               <Input
                 id="agent-otp"
@@ -910,13 +936,24 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 maxLength={4}
                 placeholder="••••"
                 required
-                disabled={authLoading}
+                disabled={authLoading || resendingOtp}
                 hint={'The code is emailed to the verified email address on your account, not to this number.'}
               />
-              <Button type="submit" variant="primary" size="lg" loading={authLoading} className="w-full">
+              <Button type="submit" variant="primary" size="lg" loading={authLoading} disabled={resendingOtp} className="w-full">
                 {authLoading
                   ? 'Verifying…'
                   : 'Verify and continue'}
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                className="w-full"
+                onClick={handleResendOtp}
+                loading={resendingOtp}
+                disabled={authLoading || resendingOtp}
+              >
+                {'Resend code'}
               </Button>
               <Button
                 type="button"
@@ -949,9 +986,9 @@ export default function AgentView({ token, setToken, categories, refreshCategori
 
                   Why it says nothing about a link "we emailed you": for an account
                   with no address on file that would be a second false claim. The
-                  wording is chosen to be true for every account state instead, and it
-                  promises no resend — no resend endpoint, admin control or audit
-                  action exists at this commit (that is separate, approved work).
+                  wording is chosen to be true for every account state instead. The
+                  resend control above uses the same rate-limited endpoint and keeps
+                  this account-agnostic response wording unchanged.
                   It is English-only because this component has no `tr` helper yet;
                   it joins the queue for the bilingual restoration work item. */}
               <p className="text-caption leading-relaxed text-[var(--appearance-text-muted)]">

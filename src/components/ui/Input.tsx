@@ -1,5 +1,5 @@
-import React, { forwardRef, useId } from 'react';
-import { AlertCircle } from 'lucide-react';
+import React, { forwardRef, useId, useState } from 'react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { ICON_SIZE } from './iconSize';
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -14,6 +14,8 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
   hideLabel?: boolean;
   /** Wrapper div classes (layout), not the control itself. */
   className?: string;
+  /** Adds an accessible show/hide control when this is a password field. */
+  showPasswordToggle?: boolean;
 }
 
 /**
@@ -34,6 +36,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
       required,
       disabled,
       className = '',
+      showPasswordToggle = false,
       id,
       ...rest
     },
@@ -41,6 +44,8 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
   ) => {
     const autoId = useId();
     const inputId = id ?? autoId;
+    const [passwordVisible, setPasswordVisible] = useState(false);
+    const canRevealPassword = showPasswordToggle && rest.type === 'password';
     const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
 
     return (
@@ -54,20 +59,37 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             {required && <span className="text-status-danger" aria-hidden="true"> *</span>}
           </label>
         )}
-        <input
-          ref={ref}
-          id={inputId}
-          required={required}
-          disabled={disabled}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={describedBy}
-          className={`w-full h-11 border rounded-standard px-3 text-body text-[var(--appearance-text-primary)] transition-colors focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-[var(--appearance-text-muted)] ${
-            error
-              ? 'border-[var(--appearance-danger)] bg-[var(--appearance-surface)]'
-              : 'border-[var(--appearance-border)] bg-[var(--appearance-surface)]'
-          }`}
-          {...rest}
-        />
+        <div className={canRevealPassword ? 'relative' : undefined}>
+          <input
+            ref={ref}
+            id={inputId}
+            {...rest}
+            required={required}
+            disabled={disabled}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            type={canRevealPassword && passwordVisible ? 'text' : rest.type}
+            className={`w-full h-11 border rounded-standard px-3 ${canRevealPassword ? 'pr-12' : ''} text-body text-[var(--appearance-text-primary)] transition-colors focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-[var(--appearance-text-muted)] ${
+              error
+                ? 'border-[var(--appearance-danger)] bg-[var(--appearance-surface)]'
+                : 'border-[var(--appearance-border)] bg-[var(--appearance-surface)]'
+            }`}
+          />
+          {canRevealPassword && (
+            <button
+              type="button"
+              className="absolute inset-y-0 right-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-standard text-[var(--appearance-text-muted)] hover:text-[var(--appearance-text-primary)] disabled:cursor-not-allowed"
+              onClick={() => setPasswordVisible((visible) => !visible)}
+              aria-label={passwordVisible ? 'Hide password' : 'Show password'}
+              aria-pressed={passwordVisible}
+              disabled={disabled}
+            >
+              {passwordVisible
+                ? <EyeOff size={ICON_SIZE.ui} aria-hidden="true" />
+                : <Eye size={ICON_SIZE.ui} aria-hidden="true" />}
+            </button>
+          )}
+        </div>
         {error ? (
           <p
             id={`${inputId}-error`}

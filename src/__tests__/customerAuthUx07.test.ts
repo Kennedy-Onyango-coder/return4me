@@ -98,8 +98,8 @@ const SURFACES: Array<[string, string]> = [
 // The authentication contract is untouched
 // -----------------------------------------------------------------------------
 
-describe('UX-07 keeps every customer authentication path exactly as it was', () => {
-  it('calls the same customer endpoints, in the same order', () => {
+describe('UX-07 preserves customer authentication and uses the existing OTP endpoint for recovery', () => {
+  it('calls the customer endpoints in the expected order, including the resend request', () => {
     // A restyle is only safe if the request sequence is provably unchanged, and
     // the sequence is the first thing a UI rewrite is tempted to reorder.
     const endpoints = (GATE.match(/'\/api\/customer\/[a-z/]+'/g) || []).map((s) => s.slice(1, -1));
@@ -107,9 +107,18 @@ describe('UX-07 keeps every customer authentication path exactly as it was', () 
       '/api/customer/me',
       '/api/customer/register',
       '/api/customer/login',
+      '/api/customer/login',
       '/api/customer/login/verify',
       '/api/customer/logout',
     ]);
+  });
+
+  it('offers a resend action without changing the verified email destination', () => {
+    expect(GATE).toContain('const resendCode = async () => {');
+    expect(GATE).toContain("fetch('/api/customer/login'");
+    expect(GATE).toContain('body: JSON.stringify({ phone })');
+    expect(GATE).toContain("{'Resend verification code'}");
+    expect(GATE).toContain('setResendingCode(true)');
   });
 
   it('sends the same request bodies, including the email N3 requires', () => {
@@ -270,8 +279,9 @@ describe('UX-07 the account forms are real, labelled forms', () => {
     // `aria-busy` on the form plus a loading Button: the request cannot be fired
     // twice from the same field set, and the wait is announced rather than
     // merely animated.
-    expect((GATE.match(/aria-busy=\{busy \|\| undefined\}/g) || []).length).toBe(2);
-    expect((GATE.match(/disabled=\{busy\}/g) || []).length).toBe(4);
+    expect((GATE.match(/aria-busy=\{busy \|\| resendingCode \|\| undefined\}/g) || []).length).toBe(2);
+    expect((GATE.match(/disabled=\{busy\}/g) || []).length).toBe(3);
+    expect(GATE).toContain('disabled={busy || resendingCode}');
     expect((GATE.match(/loading=\{busy\}/g) || []).length).toBe(2);
   });
 
