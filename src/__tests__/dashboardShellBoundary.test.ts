@@ -29,6 +29,7 @@ const stripComments = (source: string) =>
   source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 
 const appTsx = read('src/App.tsx');
+const footerTsx = read('src/components/PublicFooter.tsx');
 const appCode = stripComments(appTsx);
 const shellTsx = read('src/components/dashboard/DashboardShell.tsx');
 const shellCode = stripComments(shellTsx);
@@ -55,7 +56,9 @@ describe('dashboard shell boundary: the public Navbar is not mounted on dashboar
   });
 
   it('the public footer likewise stays out of the authenticated branch', () => {
-    expect(publicBranch).toContain('<footer');
+    expect(publicBranch).toContain('<PublicFooter');
+    expect(footerTsx).toContain('<footer');
+    expect(dashboardBranch).not.toContain('<PublicFooter');
     expect(dashboardBranch).not.toContain('<footer');
   });
 
