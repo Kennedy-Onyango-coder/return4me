@@ -171,7 +171,6 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
       'Please choose the sub-county where you found the item.',
       'Please enter the exact place where you found the item.',
       'Please enter the phone number for your M-Pesa payout.',
-      'You must agree to the Terms of Service and Privacy Policy to create an account.',
       'Please enter a valid email address.',
     ]) {
       expect(FINDER_TSX, `missing message: ${message}`).toContain(message);
@@ -194,8 +193,10 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     expect(FINDER).toContain('if (!foundAdministrativeUnit) {');
     expect(FINDER).toContain('if (!locationDescription) {');
     expect(FINDER).toContain('if (!finderPhone) {');
-    expect(FINDER).toContain('if (createAccount && !agreedTerms) {');
-    expect(FINDER).toContain('if (finderEmail && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(finderEmail)) {');
+    expect(FINDER).toContain('if (!finderEmail.trim()) {');
+    expect(FINDER).toContain('Please enter your email address so we can send progress updates.');
+    expect(FINDER).toContain('Please enter a valid Kenyan mobile number.');
+    expect(FINDER).toContain('if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(finderEmail.trim())) {');
   });
 
   it('gates Continue on the current stage and nowhere else', () => {

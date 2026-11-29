@@ -55,6 +55,7 @@ import { resolveFoundCountyInput } from '../services/foundItemCounty.ts';
 import { resolveAdministrativeUnitId } from '../config/kenyaAdministrativeUnits.ts';
 import { normalizeCoordinateInput } from '../services/coordinates.ts';
 import { isValidImageSignature } from '../services/imageSignature.ts';
+import { toE164Kenyan } from '../services/auth.ts';
 
 export function registerFinderReportRoutes(
   app: any,
@@ -105,8 +106,6 @@ export function registerFinderReportRoutes(
       foundCounty,
       administrativeUnitId,
       finderPhone,
-      createAccount,
-      termsAccepted,
       description,
       finderEmail,
       declaredValue,
@@ -119,8 +118,16 @@ export function registerFinderReportRoutes(
     // PHASE 16.1 (BATCH 1) — the FOUND photo stays MANDATORY (a found item must
     // be photographable evidence), while the CATEGORY becomes optional: a finder
     // may hand in something without knowing which category it belongs to.
-    if (!photoBase64 || !locationDescription || !finderPhone) {
-      return res.status(400).json({ error: 'Please complete all required fields.' });
+    if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail) {
+      return res.status(400).json({ error: 'Please provide the photo, exact found location, M-Pesa phone number and email address.' });
+    }
+    const normalizedFinderPhone = toE164Kenyan(String(finderPhone).trim());
+    if (!/^\\+254(?:7|1)\\d{8}$/.test(normalizedFinderPhone)) {
+      return res.status(400).json({ error: 'Please enter a valid Kenyan mobile number.' });
+    }
+    const normalizedFinderEmail = String(finderEmail).trim().toLowerCase();
+    if (normalizedFinderEmail.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedFinderEmail)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
     // -----------------------------------------------------------------------
@@ -184,10 +191,6 @@ export function registerFinderReportRoutes(
       if (!isNaN(n) && n > 0 && n < 100_000_000) {
         parsedDeclaredValue = n;
       }
-    }
-
-    if (createAccount && !termsAccepted) {
-      return res.status(400).json({ error: 'You must accept the Terms and Conditions to create an account.' });
     }
 
     if (!isValidImageSignature(photoBase64)) {
@@ -350,7 +353,7 @@ export function registerFinderReportRoutes(
         location_source: 'user_selected',
         latitude: numericLat,
         longitude: numericLon,
-        finder_phone: finderPhone,
+        finder_phone: normalizedFinderPhone,
         // No arbitrary/fallback agent is ever assigned — assignNearestAgent
         // returns agent: null whenever it can't confidently match one, and
         // that null is preserved here rather than being papered over. The
@@ -372,7 +375,7 @@ export function registerFinderReportRoutes(
         agent_assignment_method: matchingResult.method,
         agent_assignment_distance_km: matchingResult.distanceKm,
         needs_manual_agent_reassignment: matchingResult.needsManualAgentReassignment,
-        finder_email: finderEmail || null,
+        finder_email: normalizedFinderEmail,
         declared_value: parsedDeclaredValue,
         fee_ceiling_applied: feeCeilingApplied,
       });
@@ -398,17 +401,9 @@ if (matchingResult.method === 'manual_required') {
             renderSendAdminNewReassignmentRequestEmail(
               newItem.id,
               locationDescription,
-              finderPhone
+              normalizedFinderPhone
             ),
         }).catch(err => console.error('[EMAIL NOTIFICATION ERROR] Admin reassignment email failed:', err));
-      }
-
-      if (createAccount && termsAccepted) {
-        await db.logAudit(
-          finderPhone,
-          'TERMS_ACCEPTED',
-          `Finder account terms and privacy accepted for phone ${finderPhone} during item report`
-        );
       }
 
       res.json({

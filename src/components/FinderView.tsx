@@ -241,8 +241,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // That is a bounded, per-category amount — so removing the field cannot
   // produce an unbounded or inflated fee. See the Phase 9 report for the full
   // consumer trace (feeEngine.ts, schema.sql, items.declared_value, tests).
-  const [createAccount, setCreateAccount] = useState(false);
-  const [agreedTerms, setAgreedTerms] = useState(false);
 
   // Submission results
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -613,13 +611,16 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     }
 
     if (target === 3) {
-      if (!finderPhone) {
+      if (!finderPhone.trim()) {
         return 'Please enter the phone number for your M-Pesa payout.';
       }
-      if (createAccount && !agreedTerms) {
-        return 'You must agree to the Terms of Service and Privacy Policy to create an account.';
+      if (!/^\+?254(?:7|1)\d{8}$/.test(finderPhone.replace(/[\s-]/g, '').replace(/^0/, '+254').replace(/^254/, '+254'))) {
+        return 'Please enter a valid Kenyan mobile number.';
       }
-      if (finderEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finderEmail)) {
+      if (!finderEmail.trim()) {
+        return 'Please enter your email address so we can send progress updates.';
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finderEmail.trim())) {
         return 'Please enter a valid email address.';
       }
       return null;
@@ -703,7 +704,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     // WHERE that check runs (into stepErrorFor above, so it gates the "Where"
     // stage and is re-checked before the report is sent) without changing what
     // it requires. The remaining per-field rules live there too: the exact
-    // place, the payout phone, the account terms and the email format.
+    // place, Kenyan M-Pesa phone and mandatory email address.
 
     setIsSubmitting(true);
     setErrorMsg('');
@@ -735,9 +736,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           latitude,
           longitude,
           finderPhone,
-          finderEmail,
-          createAccount,
-          termsAccepted: agreedTerms,
+          finderEmail: finderEmail.trim().toLowerCase(),
           description: !isSensitive ? description : undefined,
         }),
       });
@@ -858,8 +857,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               setFoundAdministrativeUnit('');
               setLocationDescription('');
               setFinderPhone('');
-              setCreateAccount(false);
-              setAgreedTerms(false);
+              setFinderEmail('');
             }}
             className="w-full bg-accent-strong hover:bg-accent-strong-hover text-white py-3.5 rounded-2xl font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-orange-500/10"
           >
@@ -1401,94 +1399,34 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'How can we reach you?'}
-                description={'Your phone number is how the reward reaches you. The email is optional and is used for status alerts only.'}
+                description={'No account is needed. We use these two details to contact you about the item you found and send your private progress-tracking link.'}
               />
 
-
-              {/* Phone Details */}
-              {/* Phase 8.5 — TRUTHFULNESS: this note used to state that the number
-                  is "encrypted in the ledger" and "used strictly for B2C payouts".
-                  Neither is supported by the implementation: `finder_phone` is a
-                  plain indexed varchar with no cipher code anywhere in the repo,
-                  and it is also the finder's operational contact (admin-safe view).
-                  The copy now claims only what the code can substantiate. */}
               <Input
                 id="finder-phone"
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
-                label={t.phonePayout}
+                label={'M-Pesa phone number'}
                 value={finderPhone}
                 onChange={(e) => setFinderPhone(e.target.value)}
                 placeholder={'e.g. 0712345678'}
                 required
-                hint={'Your phone number is used for your M-Pesa payout and is never shown to claimants.'}
+                hint={'Required for your M-Pesa reward and important SMS updates. Never shown to the person claiming the item.'}
               />
 
-              {/* Optional Email Details */}
               <Input
                 id="finder-email"
                 type="email"
                 inputMode="email"
                 autoComplete="email"
-                label={'Email Address (Optional)'}
+                label={'Email address'}
                 value={finderEmail}
                 onChange={(e) => setFinderEmail(e.target.value)}
-                placeholder={'e.g. finder@gmail.com'}
-                hint={'Optional email to receive status alerts about your drop-off and payout.'}
+                placeholder={'e.g. you@example.com'}
+                required
+                hint={'Required for your report confirmation, progress updates and private tracking link.'}
               />
-
-              {/* Optional Finder Account signup toggle */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center space-x-2">
-                  <input
-                    id="create-finder-account"
-                    type="checkbox"
-                    checked={createAccount}
-                    onChange={(e) => {
-                      setCreateAccount(e.target.checked);
-                      if (!e.target.checked) setAgreedTerms(false);
-                    }}
-                    className="h-5 w-5 rounded-small border border-[var(--appearance-border-strong)] accent-[var(--appearance-primary)] cursor-pointer"
-                  />
-                  <label htmlFor="create-finder-account" className="text-caption text-[var(--appearance-text-primary)] font-bold select-none cursor-pointer">
-                    {'Create a Return4me Finder Account with this phone number (to track history & payouts)'}
-                  </label>
-                </div>
-
-                {createAccount && (
-                  <div className="flex items-start space-x-2 bg-brand-beige p-3 rounded-xl border border-line-subtle fade-in">
-                    <input
-                      id="finder-agreed-terms"
-                      type="checkbox"
-                      checked={agreedTerms}
-                      onChange={(e) => setAgreedTerms(e.target.checked)}
-                      className="mt-1 h-5 w-5 rounded-small border border-[var(--appearance-border-strong)] accent-[var(--appearance-primary)] cursor-pointer"
-                      required={createAccount}
-                    />
-                    <label htmlFor="finder-agreed-terms" className="text-caption text-[var(--appearance-text-muted)] leading-tight select-none cursor-pointer">
-                      {'I have read and agree to the Return4me'}{' '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('terms')}
-                        className="text-[var(--appearance-primary)] hover:underline font-bold inline"
-                      >
-                        {'Terms of Service'}
-                      </button>{' '}
-                      {'and'}{' '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('privacy')}
-                        className="text-[var(--appearance-primary)] hover:underline font-bold inline"
-                      >
-                        {'Privacy Policy'}
-                      </button>
-                      . *
-                    </label>
-                  </div>
-                )}
-              </div>
-
             </section>
           )}
 
@@ -1563,10 +1501,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               >
                 <SummaryRow label={t.phonePayout} value={finderPhone.trim() || 'Not provided'} />
                 <SummaryRow label={'Email'} value={finderEmail.trim() || 'Not provided'} />
-                <SummaryRow
-                  label={'Finder account'}
-                  value={createAccount ? 'To be created' : 'Not requested'}
-                />
               </ReviewGroup>
 
               {/* Truthful recap only: it repeats what the backend actually does
