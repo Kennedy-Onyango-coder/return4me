@@ -505,6 +505,28 @@ export const items = pgTable("items", {
   };
 });
 
+// 3a. FINDER-SUBMITTED CATEGORY PROPOSALS
+// A proposed name is moderation data, never a category until an Admin/Owner
+// approves it and the normal category creation flow supplies pricing controls.
+export const category_proposals = pgTable("category_proposals", {
+  id: varchar("id", { length: 50 }).primaryKey(),
+  proposed_name: varchar("proposed_name", { length: 100 }).notNull(),
+  normalized_name: varchar("normalized_name", { length: 100 }).notNull(),
+  description: text("description"),
+  source_item_id: varchar("source_item_id", { length: 50 }).references(() => items.id, { onDelete: "set null" }),
+  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  submitted_at: timestamp("submitted_at", { withTimezone: true }).defaultNow().notNull(),
+  reviewed_at: timestamp("reviewed_at", { withTimezone: true }),
+  reviewed_by: varchar("reviewed_by", { length: 50 }),
+  review_note: text("review_note"),
+}, (table) => ({
+  idx_category_proposals_status: index("idx_category_proposals_status").on(table.status, table.submitted_at),
+  uq_category_proposals_active_name: uniqueIndex("uq_category_proposals_active_name")
+    .on(table.normalized_name)
+    .where(sql`${table.status} IN ('pending', 'approved')`),
+  category_proposals_status_check: check("category_proposals_status_check", sql`${table.status} IN ('pending', 'approved', 'rejected')`),
+}));
+
 // 3b. ITEM → AGENT ASSIGNMENT HISTORY (Batch 3, stage 3B-2)
 //
 // WHY A DEDICATED TABLE RATHER THAN MORE AUDIT PROSE
