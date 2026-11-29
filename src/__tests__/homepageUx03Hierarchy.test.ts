@@ -378,10 +378,10 @@ describe('UX-03 language, copy and boundaries', () => {
     expect(types).toContain("ownerBtn: 'I Lost Something'");
     expect(types).toContain("finderBtn: 'I Found Something'");
     expect(types).not.toMatch(/Nimepoteza Kitu|Nimepata Kitu/);
-    for (const copy of ['No description available', 'Photo hidden for privacy']) {
-      expect(homeViewTsx, copy).toContain(copy);
+    for (const copy of ['Open this listing to see more public details.', 'Photo hidden for privacy']) {
+      expect(marketplaceTsx, copy).toContain(copy);
     }
-    expect(homeViewTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
+    expect(marketplaceTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
   });
 
   it('uses none of the vague startup vocabulary the brief forbids', () => {

@@ -5,7 +5,7 @@
 **Current branch:** `feat/homepage-lost-found-marketplace`  
 **Base branch:** `main`  
 **Previous implementation:** H-01 / PR #13 (historical; see its original acceptance record below)  
-**Current implementation head:** recorded after the H-02 CI run
+**Current implementation head:** `48f86804c6f27e63359f0c9e3decfab7006a590d` (CI retry pending)
 
 This is the first focused homepage roadmap for this repository; no existing project roadmap file was present in `docs/` when this batch began.
 
@@ -62,7 +62,7 @@ Complete browser-level homepage acceptance once a browser automation harness is 
 
 ### Implementation scope
 
-- [x] Keep the existing official wordmark at \`/assets/logo_wordmark_transparent.png\`; do not replace it with text, a generated mark or a new logo.
+- [x] Keep the existing official wordmark at `/assets/logo_wordmark_transparent.png`; do not replace it with text, a generated mark or a new logo.
 - [x] Retain the existing Return4me photographic assets, semantic appearance tokens, typography and shared UI primitives.
 - [x] Move the live found-item discovery surface directly below the hero and trust strip.
 - [x] Replace the four-item homepage preview with the complete public, privacy-masked found-item result set; paginate cards locally in groups of nine.
