@@ -391,58 +391,13 @@ export function normalizeAtSmsResult(
  * configured), this returns failure so the caller is never told an SMS was sent
  * when it was not.
  */
-export async function sendCodeViaSms(cleanPhone: string, code: string, label: string, message: string): Promise<{ success: boolean; message: string }> {
-  // SMS is not a delivery channel on Return4me. This unconditional refusal
-  // protects the platform even if a stale route calls the legacy adapter.
+export async function sendCodeViaSms(
+  _cleanPhone: string,
+  _code: string,
+  _label: string,
+  _message: string,
+): Promise<{ success: boolean; message: string }> {
   return { success: false, message: SMS_NOT_ENABLED_MESSAGE };
-  const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
-
-  if (!canSendLive) {
-    if (!isAtDummy && atSMSClient) {
-      console.warn(`[SMS ${label} GATEWAY] Real Africa's Talking credentials are configured but SMS_ENABLED is not set to "true". ${process.env.NODE_ENV === 'production' ? 'Refusing to send live SMS in production; failing closed.' : 'Skipping live SMS (dev/sandbox).'}`);
-    }
-    if (process.env.NODE_ENV === 'production') {
-      // Production must never report a simulated/non-delivered SMS as success.
-      console.warn(`[SMS ${label} GATEWAY] SMS is not deliverable in this configuration (SMS_ENABLED missing/false, or provider not configured). Not claiming delivery.`);
-      return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-    }
-    // BATCH S1 - the code is NOT part of this line any more. The literal
-    // "SIMULATION, DEV/SANDBOX ONLY" label is retained (it is asserted by
-    // src/__tests__/smsIdempotencyRateLimitN6.test.ts) and so is the masked
-    // recipient; only the credential is gone.
-    console.log(`\n========================================\n[SMS ${label} GATEWAY - SIMULATION, DEV/SANDBOX ONLY] Simulated send to ${maskPhoneForLog(cleanPhone)} - the code is deliberately NOT logged.\n========================================\n`);
-    return { success: true, message };
-  }
-
-  console.log(`[SMS ${label} GATEWAY] Sending live SMS via Africa's Talking to ${maskPhoneForLog(cleanPhone)}`);
-  const options: any = {
-    to: [toE164Kenyan(cleanPhone)],
-    message: `Your Return4me code is ${code}. Do not share it with anyone. It expires after 5 minutes.`,
-  };
-  if (atSenderId && !atSenderId.includes('REPLACE_WITH') && atSenderId.trim() !== '') {
-    options.from = atSenderId;
-  }
-  try {
-    const response = await atSMSClient.send(options);
-    console.log(`[SMS ${label} GATEWAY] Africa's Talking response:`, JSON.stringify(response));
-    // A provider that accepted the message is NOT implied by a resolved
-    // promise — per-recipient rejections (e.g. blacklist, statusCode 406) also
-    // resolve. Inspect the recipient dispositions before reporting success.
-    const normalized = normalizeAtSmsResult(response);
-    if (!normalized.success) {
-      console.error(`[SMS ${label} GATEWAY] Africa's Talking did not accept the message (${normalized.failureReason}).`);
-      return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-    }
-    return { success: true, message };
-  } catch (error: any) {
-    console.error(`[SMS ${label} GATEWAY ERROR] Africa's Talking send failed:`, error);
-    // P1: this used to embed the raw provider error (error.message) directly
-    // into the message returned to the caller — which multiple routes then
-    // forward straight to res.json({ error: ... }), reaching the end user
-    // verbatim. The full error is already logged above for debugging; the
-    // caller-facing message stays generic.
-    return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-  }
 }
 
 /**
@@ -551,38 +506,9 @@ export const AuthService = {
   // SMS_ENABLED=true (otherwise dev/sandbox simulation, except in production
   // where non-deliverable SMS returns false), and a provider response that
   // did not accept the recipient (e.g. blacklist) is NOT reported as success.
-  async sendSms(phone: string, message: string): Promise<boolean> {
-    // Permanent email-only policy: never call Africa's Talking or simulate a send.
+  async sendSms(_phone: string, _message: string): Promise<boolean> {
     return false;
-    const cleanPhone = phone.replace(/\s+/g, '');
-    const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
-    if (!canSendLive) {
-      if (process.env.NODE_ENV === 'production') {
-        console.warn('[SMS GATEWAY] SMS is not deliverable in this configuration. Not claiming delivery.');
-        return false;
-      }
-      // BATCH S1 - the caller's message is NOT printed any more. It is a full
-      // sentence whose body can carry a live credential (the pickup code, a
-      // verification code), so logging it verbatim wrote that credential into the
-      // log. Only its SIZE is kept as context; the masked recipient and the
-      // SIMULATION label remain, so a developer can still see that a simulated
-      // send happened and to whom.
-      console.log(`\n========================================\n[SMS GATEWAY - SIMULATION] Simulated send to ${maskPhoneForLog(cleanPhone)} - message NOT logged (${String(message ?? '').length} chars).\n========================================\n`);
-      return true;
-    }
-    try {
-      const options: any = { to: [toE164Kenyan(cleanPhone)], message };
-      if (atSenderId && !atSenderId.includes('REPLACE_WITH') && atSenderId.trim() !== '') {
-        options.from = atSenderId;
-      }
-      const response = await atSMSClient.send(options);
-      console.log('[SMS GATEWAY] Africa\'s Talking response:', JSON.stringify(response));
-      return normalizeAtSmsResult(response).success;
-    } catch (error: any) {
-      console.error('[SMS GATEWAY ERROR] Africa\'s Talking send failed:', error);
-      return false;
-    }
-  },
+  }
 };
 
 // --- AUTHENTICATION MIDDLEWARES ---
