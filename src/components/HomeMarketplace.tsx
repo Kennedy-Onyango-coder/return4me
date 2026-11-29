@@ -11,7 +11,7 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { KENYA_COUNTIES } from '../config/kenyaCounties';
+import { KENYA_COUNTIES, resolveCountyName } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
@@ -77,13 +77,13 @@ export default function HomeMarketplace({
     return [...items]
       .filter((item: any) => {
         if (categoryId && item.category_id !== categoryId) return false;
-        if (county && item.found_county !== county) return false;
+        if (county && resolveCountyName(item.found_county) !== county) return false;
         if (administrativeUnitId && item.administrative_unit_id !== administrativeUnitId) return false;
 
         const publicArea = [
           item.location_description,
           item.administrative_unit_name,
-          item.found_county,
+          resolveCountyName(item.found_county) || item.found_county,
         ].filter(Boolean).join(' ').toLocaleLowerCase('en');
         if (normalizedArea && !publicArea.includes(normalizedArea)) return false;
 
