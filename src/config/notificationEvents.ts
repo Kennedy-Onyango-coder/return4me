@@ -457,9 +457,9 @@ const EVENT_DEFINITIONS: readonly NotificationEventDefinition[] = [
     priority: 'transactional',
     recipientKind: 'customer',
     templateId: 'lost_report_submitted',
-    // The first producer sends once; a future retry worker needs an explicit
-    // reconstruction handler before this can safely become reconstructable.
-    retryClass: 'not_retryable',
+    // The retry resolver rebuilds only from the report reference and the
+    // owner's current verified email; private report fields are never included.
+    retryClass: 'reconstructable',
     stage: 'B',
     origin: 'routes/lostReports.ts POST /api/lost-reports (L-02)',
   },
