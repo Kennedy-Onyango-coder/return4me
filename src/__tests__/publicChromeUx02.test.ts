@@ -47,7 +47,7 @@ const header = bound(navbar, '<header', '</header>', 'header');
 const desktopNav = bound(navbar, '<nav ', '</nav>', 'desktop nav');
 const compactHeader = bound(navbar, 'flex xl:hidden items-center gap-1', '</header>', 'compact header');
 const drawer = bound(navbar, '<AnimatePresence>', 'className="fixed bottom-0', 'drawer');
-const tabBar = bound(navbar, 'md:hidden fixed bottom-0', '</>', 'tab bar');
+const tabBar = bound(navbar, 'className="fixed bottom-0', '</>', 'tab bar');
 
 describe('UX-02 public navigation (locked information architecture)', () => {
   it('exposes the four public destinations on desktop and routes Sign In through the chooser', () => {
