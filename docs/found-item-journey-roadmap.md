@@ -49,7 +49,7 @@
 ## Product decision confirmed by owner
 
 - Finder reporting is account-free. Do not ask the Finder to register, set a password, accept account terms or activate an account.
-- A Kenyan M-Pesa phone number and email address are both mandatory. The phone supports reward/payment contact and SMS; email supports confirmation and progress updates.
+- A Kenyan M-Pesa phone number and email address are both mandatory. The phone supports reward/payment contact only; all report confirmations, progress updates and notifications are delivered by email. Return4me sends no SMS notifications.
 - Issue a private tracking link after a successful report and make it available to the Finder and their email. Use an opaque, high-entropy bearer token stored only as a hash, with expiry/revocation and rate-limited status reads. Never use the public item ID as the secret. The tracking view must be Finder-safe and must not expose claimant identity/contact, Finder PII, sensitive OCR or internal admin notes.
 
 ## Next batches
