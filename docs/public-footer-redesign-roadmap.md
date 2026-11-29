@@ -13,7 +13,8 @@
 - [x] Keep the customer lost/found journeys, agent recruitment, Help, Privacy, Terms and Fee Schedule destinations.
 - [x] Keep the two approved contact mailboxes; do not reintroduce the retired DPO mailbox.
 - [x] Preserve the fee-schedule deep-link behavior and reduced-motion preference.
-- [x] Use appearance tokens for light/dark theme compatibility, accessible 44px controls and text-only brand treatment (no emoji).
+- [x] Use the exact existing `public/assets/logo_wordmark_transparent.png` Return4me wordmark in the footer, with descriptive alt text and responsive sizing.
+- [x] Use appearance tokens for light/dark theme compatibility, accessible 44px controls and no emoji decoration.
 - [x] Keep public footer chrome out of authenticated dashboard shells.
 
 ### Verification
@@ -28,3 +29,12 @@
 - Implementation and automated verification are complete; independent human visual acceptance is still outstanding.
 - Browser audit exercised public and authenticated views at desktop and phone viewport sizes, but did not provide an explicit light/dark footer visual sign-off. Review the footer at mobile, tablet and desktop widths in both light and dark themes during local QA.
 - No deployment or production action is authorized by this roadmap. Merge to `main` was separately approved by the user in this conversation.
+
+
+## Batch FTR-02 — exact official footer logo
+
+### Implementation
+- [x] Replace the approximate map-pin plus styled text brand lockup with the repository's exact transparent Return4me wordmark asset.
+- [x] Preserve the service descriptor below the wordmark and constrain the image responsively without cropping.
+- [x] Add a regression test asserting the exact asset path, accessible alt text and removal of the text approximation.
+- [ ] GitHub Actions verification and merge — pending.
