@@ -33,6 +33,7 @@ const read = (relative: string) => fs.readFileSync(path.resolve(root, relative),
 
 const helpTs = read('src/components/HelpView.tsx');
 const appTs = read('src/App.tsx');
+const footerTs = read('src/components/PublicFooter.tsx');
 const navbarTs = read('src/components/Navbar.tsx');
 const routesTs = read('src/utils/publicRoutes.ts');
 
@@ -63,7 +64,8 @@ describe('Batch 13 public Help & FAQ: the route and the way in', () => {
     expect(appTs).toContain("const HelpView = lazy(() => import('./components/HelpView'));");
     expect(appTs).toContain("{currentView === 'help' && (");
     expect(appTs).toContain('<HelpView setView={goToView} />');
-    expect(appTs).toContain("onClick={() => goToView('help')}");
+    expect(footerTs).toContain("onNavigate('help')");
+    expect(footerTs).toContain('Help &amp; FAQ');
     expect(appTs).toContain("help: 'Help & FAQ | Return4me',");
     // The shell's view union accepts the new screen, so no `as any` was needed.
     expect(navbarTs).toContain("| 'help'");
