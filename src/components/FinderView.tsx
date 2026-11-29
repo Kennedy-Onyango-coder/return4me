@@ -148,6 +148,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
   const [proposedCategoryName, setProposedCategoryName] = useState('');
+  const [categoryProposalResult, setCategoryProposalResult] = useState<any>(null);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
   /**
@@ -780,6 +781,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       }
 
       setProposedCategoryName('');
+      setCategoryProposalResult(data.categoryProposal ?? null);
       setDropoffResult(data.item);
     } catch (e: any) {
       console.error(e);
@@ -821,6 +823,18 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             <h2 className="text-2xl font-extrabold text-primary-green mb-1">{t.successReport}</h2>
             <p className="text-ink-muted text-sm">{t.dropoffInstructions}</p>
           </div>
+          {categoryProposalResult && (
+            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left space-y-1" role="status">
+              <p className="text-sm font-bold text-primary-green">Category suggestion recorded</p>
+              <p className="text-sm text-ink-muted">
+                {categoryProposalResult.status === 'approved'
+                  ? 'This category has already been approved and is awaiting the normal category setup.'
+                  : categoryProposalResult.duplicate
+                    ? 'A matching category proposal is already under review. Your item report has been submitted.'
+                    : 'Your suggested category has been sent for Admin/Owner review. It will not appear in the category list until approved and configured.'}
+              </p>
+            </div>
+          )}
 
           {/* Assigned Agent Details — or, if manual assignment is still
               pending, an honest "we're finding the right agent" message.
