@@ -31,7 +31,7 @@ NODE_ENV=production npm start
 manager configuration and no container definition in this repository.
 
 Some behaviours below are affected by running more than one instance. The durable
-SMS rate limit and the notification retry sweep both handle that case — see
+OTP request rate limit and the notification retry sweep both handle that case — see
 [operations.md](operations.md) — but the general-purpose rate limiters use
 `express-rate-limit`'s in-process store, which is per instance.
 
@@ -133,7 +133,7 @@ send an activation email.
 | `INTASEND_WEBHOOK_CHALLENGE` | Unset means a collection webhook cannot be authenticated, and a crafted request could mark a claim as paid. The server refuses to boot in production without it. |
 | `GOOGLE_ROUTES_API_KEY` | Optional server-side key for driving-distance ranking. Without it, GPS matching falls back to Haversine. |
 
-Notifications are email-only. One-time codes and operational notifications use verified email addresses. No SMS provider credentials or SMS_ENABLED switch are supported; legacy values are ignored. Configure RESEND_API_KEY and a verified EMAIL_FROM sender for transactional delivery.
+Notifications are email-only. No one-time codes or operational notifications are delivered by SMS; all codes and notices use verified email addresses. No SMS provider credentials or SMS_ENABLED switch are supported; legacy values are ignored. Configure RESEND_API_KEY and a verified EMAIL_FROM sender for transactional delivery.
 
 `ENABLE_DEV_PAYMENT_SIMULATION` and `ALLOW_MOCK_OTP_BYPASS` must not be set. The
 `/api/dev/*` routes additionally check `NODE_ENV`, but the environment
