@@ -112,6 +112,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   const [expandedReport, setExpandedReport] = useState<string | null>(null);
   const [wizardOpen, setWizardOpen] = useState(startInWizard);
   const [createdReference, setCreatedReference] = useState<string | null>(null);
+  const [createdUnclassified, setCreatedUnclassified] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
   const mountedRef = useRef(true);
@@ -210,9 +211,10 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
 
   useEffect(() => { loadReports(); }, [loadReports]);
 
-  const handleCreated = async (reference: string) => {
+  const handleCreated = async (reference: string, unclassified = false) => {
     setWizardOpen(false);
     setCreatedReference(reference);
+    setCreatedUnclassified(unclassified);
     await loadReports({ isRefresh: true });
     await loadMatches(reference);
   };
@@ -269,7 +271,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
           <Button
             variant="primary"
             size="md"
-            onClick={() => { setCreatedReference(null); setWizardOpen(true); }}
+            onClick={() => { setCreatedReference(null); setCreatedUnclassified(false); setWizardOpen(true); }}
           >
             <Plus size={16} /> {'Report something lost'}
           </Button>
@@ -279,13 +281,15 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
       {createdReference && (
         <Banner
           kind="success"
-          onDismiss={() => setCreatedReference(null)}
+          onDismiss={() => { setCreatedReference(null); setCreatedUnclassified(false); }}
           dismissLabel={'Dismiss'}
         >
           {'Your report has been submitted.'}{' '}
           <span className="font-mono font-bold">{createdReference}</span>
           {'. '}
-          {'We will compare it with eligible found items.'}
+          {createdUnclassified
+            ? 'It is awaiting category classification. Possible matches can be checked after an administrator assigns a category.'
+            : 'We will compare it with eligible found items.'}
         </Banner>
       )}
 
