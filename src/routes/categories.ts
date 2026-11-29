@@ -70,6 +70,16 @@ export function registerPublicCategoryRoutes(app: Express, deps: PublicCategoryR
   });
 }
 
+// The product Owner is a privileged platform identity. Do not confuse it
+// with the ordinary "owner" claimant role used by people collecting an item:
+// only an admin/Owner session carrying the admin username and revocable
+// token-version claims can govern the shared category taxonomy.
+function hasCategoryGovernanceAccess(user: any): boolean {
+  return (user?.role === 'admin' || user?.role === 'owner') &&
+    typeof user?.username === 'string' && user.username.trim().length > 0 &&
+    typeof user?.tokenVersion === 'number';
+}
+
 export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRouteDeps): void {
   const { requireCurrentAdminSession, sendServerError } = deps;
 
@@ -77,7 +87,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
   // Owner may review; approval never invents fees or creates an unpriced category.
   app.get('/api/admin/category-proposals', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (!['admin', 'owner'].includes(String(req.user?.role ?? ''))) {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
       const rawStatus = String(req.query.status ?? 'pending');
