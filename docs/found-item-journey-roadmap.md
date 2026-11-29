@@ -59,3 +59,14 @@
 - **FJ-03 — End-to-end server and persistence audit:** exercise OCR and report routes, validation ordering, rate limiting, emergency pause, category sensitivity, photo signature validation, upload/storage failure handling, persistence, agent assignment/manual queue, notifications and response contracts. No real money movement or production side effects.
 - **FJ-04 — Regression and browser coverage:** add deterministic tests for file intake, OCR normalization/unavailable/fallback paths, category-sensitive scan gating, duplicate submissions, and real browser journey where the repository harness permits.
 - **Acceptance:** GitHub CI green on the exact PR head; independent visual review on mobile/tablet/desktop and light/dark; configured OCR smoke test with approved non-production sample images. Production release is not authorised by this roadmap.
+
+
+## Combined Finder location, dispatch, category and notification batch (in progress)
+
+- Finder GPS action is labelled **Use my current location**. After the browser supplies a valid location and reverse-geocoding returns a candidate, county and sub-county are applied immediately; both selectors remain manually editable. Exact found-place text is not overwritten because the device may be elsewhere than the place where the item was found. Browser-native location permission remains controlled by the browser/operating system.
+- Agent dispatch continues to require eligible, verified operational Agents and validated coordinates. When `GOOGLE_ROUTES_API_KEY` is configured, a bounded shortlist of nearby eligible hubs is ranked by Google Routes driving distance; any incomplete/failed route set falls back to the full deterministic Haversine ranking. County/sub-county remain eligibility filters, not a substitute for GPS.
+- Photograph classification is a separate optional, classification-only Gemini call. It can suggest only an existing active category; low-confidence or unavailable results do not block the report. Sensitive-document OCR remains a separate path.
+- A Finder may enter an unlisted category name. It is stored as a deduplicated pending proposal, never inserted into the live category table. Admin/Owner review is audited and one-way. Approval opens the existing category form so the fee split, sensitivity and review policy are explicitly configured before the category becomes selectable; rejection requires a reason.
+- SMS delivery is disabled at the gateway and notification boundary. All new notifications must use email; historical SMS event definitions remain only for old-row interpretation.
+
+**Acceptance remains pending** until the integrated CI, migration checks, Finder/browser acceptance and the new proposal/classification/routing/email regression tests pass. Road routing additionally requires the server-side Google Routes key to be configured to use real road distance; without it, Haversine fallback is deliberate and disclosed.
