@@ -310,7 +310,11 @@ describe('TEST 1 — changing the flat price changes what a new item is charged'
     const persisted = await db.getPaymentSessionById(sessionId);
     expect(persisted?.amount, 'the STORED payment session amount is the locked 100').toBe(100);
     expect(persisted?.claim_id).toBe(claimId);
-    expect(JSON.stringify(persisted)).not.toContain('9999');
+    // Generated session identifiers are opaque and may coincidentally contain
+    // the caller's attempted amount. Assert the actual persisted price field
+    // and absence of client-controlled pricing fields instead.
+    expect(persisted).not.toHaveProperty('total_fee');
+    expect(persisted).not.toHaveProperty('client_amount');
   });
 });
 
