@@ -422,7 +422,7 @@ export function registerFinderReportRoutes(
 
       // N8 policy: notification producers remain fire-and-forget. A slow or
       // unavailable email provider must never hold the successful report response.
-      void NotificationService.notify({
+      NotificationService.notify({
         eventType: 'FINDER_REPORT_TRACKING_LINK',
         recipient: normalizedFinderEmail,
         businessReference: newItem.id,
