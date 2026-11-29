@@ -1185,11 +1185,12 @@ function requireCurrentAdminSession(req: Request, res: Response, next: NextFunct
   if (
     !user ||
     (user.role !== 'admin' && user.role !== 'owner') ||
-    !user.username ||
-    typeof user.tokenVersion !== 'number'
+    !user.username
   ) {
-    // Claimant-owner tokens do not carry an admin username/token version and
+    // Claimant-owner tokens do not carry a privileged admin username and
     // therefore cannot cross the platform Owner/Admin governance boundary.
+    // Privileged tokens with missing/stale tokenVersion continue to the DB
+    // check below and are rejected by isAdminSessionCurrent.
     return next();
   }
   db.getAdminByUsername(user.username)
