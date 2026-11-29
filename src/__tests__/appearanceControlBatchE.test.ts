@@ -51,7 +51,7 @@ describe('premium appearance selector', () => {
 
   it('uses icon-led controls with readable drawer labels and 40px minimum controls', () => {
     expect(control).toContain("import { Monitor, Moon, Sun } from 'lucide-react'");
-    expect(control).toContain('min-h-[40px]');
+    expect(control).toContain('min-h-[44px]');
     expect(control).toContain('{fullWidth && <span>{label}</span>}');
     expect(control).toContain('title={label}');
     expect(control).toContain('aria-label={label}');

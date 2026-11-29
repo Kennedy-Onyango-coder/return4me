@@ -31,7 +31,7 @@ describe('premium global navigation redesign', () => {
     expect(appearance).toContain('onChange: (value: AppearancePreference) => void');
     expect(appearance).toContain('aria-pressed={selected}');
     expect(appearance).toContain('role="group"');
-    expect(appearance).toContain('min-h-[40px]');
+    expect(appearance).toContain('min-h-[44px]');
     for (const preference of ['light', 'dark', 'system']) {
       expect(appearance).toContain(`value: '${preference}' as const`);
     }
