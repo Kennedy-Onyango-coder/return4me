@@ -345,6 +345,7 @@ describe('GEO-E1 — assignment-confidence vocabulary & derivation', () => {
 
   it('derives a tier from the persisted method, and null for anything unrecognised', () => {
     expect(deriveAssignmentConfidence('gps_haversine')).toBe('high');
+    expect(deriveAssignmentConfidence('gps_route_distance')).toBe('high');
     expect(deriveAssignmentConfidence('geocoded_text')).toBe('medium');
     expect(deriveAssignmentConfidence('manual_required')).toBe('manual');
     expect(deriveAssignmentConfidence('manual_override')).toBe('manual');
