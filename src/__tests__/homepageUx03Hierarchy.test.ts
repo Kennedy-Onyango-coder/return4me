@@ -256,7 +256,7 @@ describe('UX-03 states - loading, empty and error stay deliberate', () => {
 
   it('never shows a browser-native or raw error string', () => {
     for (const pattern of [/e\.message/, /err\.message/, /response\.text\(\)/, /error\.toString\(\)/]) {
-      expect(homeViewTsx, String(pattern)).not.toMatch(pattern);
+      expect(marketplaceTsx, String(pattern)).not.toMatch(pattern);
     }
   });
 });
