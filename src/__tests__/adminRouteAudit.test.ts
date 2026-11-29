@@ -70,7 +70,7 @@ describe('every /api/admin route enforces an explicit admin role check', () => {
   it('discovers extracted webhook and payout-repair routes, including PATCH routes', () => {
     const routes = findAdminRoutes(serverTs);
     expect(routes.some((route) => route.route === '/api/admin/webhook-deliveries' && route.method === 'get')).toBe(true);
-    expect(routes.some((route) => route.route.includes('/api/admin/payout-repair'))).toBe(true);
+    expect(routes.some((route) => route.route.includes('/api/admin/payout-repairs'))).toBe(true);
     expect(routes.some((route) => route.method === 'patch')).toBe(true);
   });
 
