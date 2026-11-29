@@ -50,8 +50,8 @@ This differs from the product policy previously discussed for Return4me (platfor
 
 - [x] Establish separate Security & Access navigation.
 - [x] Establish a dedicated payment webhook diagnostics workspace.
-- [ ] Redesign Overview into a compact operational command centre using live, validated metrics only.
-- [ ] Remove duplicate refresh controls where scope overlaps.
+- [x] Reshape Overview into a responsive operational command centre: attention queues first, financial summary beside recent ledger activity on wide screens, with live validated figures only; remove the duplicated audit timeline.
+- [x] Remove the duplicate page-title refresh action; the contextual top bar remains the single global dashboard refresh.
 - [ ] Standardize table density, filters, empty/error/loading states and mobile overflow across operational sections.
 - [ ] Verify desktop sidebar collapse and mobile drawer remain keyboard-accessible.
 
