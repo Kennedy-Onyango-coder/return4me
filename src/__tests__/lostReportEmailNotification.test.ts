@@ -10,6 +10,7 @@ describe('L-02 lost-report submission email', () => {
       priority: 'transactional',
       recipientKind: 'customer',
       templateId: 'lost_report_submitted',
+      retryClass: 'reconstructable',
     });
   });
 
