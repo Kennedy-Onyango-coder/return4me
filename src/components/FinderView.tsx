@@ -776,6 +776,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         return;
       }
 
+      setProposedCategoryName('');
       setDropoffResult(data.item);
     } catch (e: any) {
       console.error(e);
@@ -1054,6 +1055,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       const nextCategoryId = e.target.value;
                       const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
                       setCategoryId(nextCategoryId);
+                      categoryManuallySetRef.current = true;
                       setCategoryManuallySet(true);
 
                       if (!nextCategory || nextCategory.is_sensitive_document === false) {
@@ -1111,7 +1113,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     )}
                   </select>
                 </div>
-                <div className="space-y-2">
+                {!categoryId && <div className="space-y-2">
                   <label htmlFor="finder-category-proposal" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">
                     {'Category not listed? Suggest one'}
                   </label>
@@ -1127,7 +1129,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   <p className="text-xs text-ink-muted">
                     {'Your report can still be submitted. Suggestions are checked for duplicates and reviewed by an Admin or Owner before any new category is added.'}
                   </p>
-                </div>
+                </div>}
               </div>
 
               {suggestedCategory && (
