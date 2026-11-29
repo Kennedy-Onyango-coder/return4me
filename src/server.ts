@@ -682,30 +682,8 @@ if (isRealGoogleKey && isFreshlyCloned) {
 // The only behavioural difference is that merely importing the module no longer
 // aborts the process.
 function assertBootSecrets() {
-  // AFRICA'S TALKING SMS IS AN OPTIONAL CHANNEL, NOT A BOOT DEPENDENCY.
-  //
-  // The predicate below is deliberately the EXACT expression the runtime send
-  // path uses (services/auth.ts:74), so the boot guard and the sender can never
-  // disagree about whether SMS is live:
-  //
-  //   SMS_ENABLED === 'true'  ->  SMS is ON, and the strict Africa's Talking
-  //                              credentials check further down is UNCHANGED.
-  //   anything else           ->  SMS is OFF, so Africa's Talking credentials
-  //                              and a Sender ID are NOT required to boot. This
-  //                              is the recommended initial production-launch
-  //                              posture: the platform runs on email/Resend and
-  //                              the send path already fails closed rather than
-  //                              ever claiming a delivery it cannot prove.
-  //
-  // This gates ONLY the two Africa's Talking checks below. Every other
-  // production requirement in this function (JWT_SECRET, DOC_HASH_SALT,
-  // ADMIN_PASSCODE, the dev-flag refusals, the IntaSend keys and the
-  // Resend/email rule) is unconditional and untouched.
-  // Return4me is email-only. The legacy SMS environment flag is intentionally ignored.
-  const smsEnabled = false;
-  if (!smsEnabled) {
-    console.log('[BOOT] SMS_ENABLED is not "true": Africa\'s Talking SMS is an OPTIONAL notification channel. Africa\'s Talking credentials and Sender ID are NOT required for startup, and no SMS is attempted. Email (Resend) remains the transactional notification channel. Set SMS_ENABLED="true" once valid Africa\'s Talking credentials and an approved Sender ID are available, to enable SMS later.');
-  }
+  // Platform-wide policy: all notifications are delivered by email; SMS is disabled.
+  console.log('[BOOT] SMS delivery is disabled by platform policy. All notifications use email.');
 
   // P2-A4: the production-only strict block used to run at MODULE IMPORT. It is
   // a STARTUP guard, so it now runs from the boot path like the rest of this
@@ -755,9 +733,7 @@ function assertBootSecrets() {
     if (isPlaceholderKey(process.env.INTASEND_WEBHOOK_CHALLENGE)) {
       throw new Error('FATAL: INTASEND_WEBHOOK_CHALLENGE is missing or still a placeholder value in production mode. Without it, IntaSend collection webhooks cannot be authenticated (the current IntaSend contract authenticates with the configured challenge, not an HMAC signature), and the app refuses to boot rather than accept unverified payment confirmations.');
     }
-    if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY) || isPlaceholderKey(process.env.AFRICASTALKING_USERNAME) || isPlaceholderKey(process.env.AFRICASTALKING_SENDER_ID))) {
-      throw new Error('FATAL: Africa\'s Talking configuration is missing or still placeholder values in production mode while SMS_ENABLED is "true". Without it, secret pickup codes would only ever be logged to the server console, never actually delivered to owners by SMS. Enable valid Africa\'s Talking credentials and an approved Sender ID, or set SMS_ENABLED="false" to launch on email/Resend alone. The app refuses to boot.');
-    }
+
   }
 
   // Presence checks that apply in EVERY environment (not just production), so a
@@ -784,16 +760,6 @@ function assertBootSecrets() {
     throw new Error('FATAL: INTASEND_SECRET_KEY environment variable is missing. The app refuses to boot.');
   }
 
-  // Africa's Talking presence check. Meaningful ONLY when SMS is actually
-  // enabled: when SMS_ENABLED is not 'true' the credentials are not a launch
-  // requirement, so their absence must never refuse boot. When SMS IS enabled
-  // this preserves the original guarantee — a real .env without the three SMS
-  // variables still refuses to boot.
-  if (realEnvExists && smsEnabled) {
-    if (process.env.AFRICASTALKING_API_KEY === undefined || process.env.AFRICASTALKING_USERNAME === undefined || process.env.AFRICASTALKING_SENDER_ID === undefined) {
-      throw new Error('FATAL: Africa\'s Talking configuration variables (AFRICASTALKING_API_KEY, AFRICASTALKING_USERNAME, AFRICASTALKING_SENDER_ID) are missing from .env while SMS_ENABLED is "true". The app refuses to boot.');
-    }
-  }
 
   // TRANSACTIONAL EMAIL (Resend). This is the SAME rule the sender applies,
   // called from the same boot path as the secret assertions above.
