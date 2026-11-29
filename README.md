@@ -94,7 +94,7 @@ stricter: in production the server refuses to boot without them, because each of
 those paths fails closed at runtime and a missing value would otherwise look
 healthy.
 
-Notifications are email-only. The platform does not configure or initialize an SMS provider, and legacy SMS environment variables are ignored. Every one-time-code flow — sign-in, registration, claim verification, claim linking and pickup-code resend — uses the verified email path. See See [docs/notifications.md](docs/notifications.md) for the delivery seam.
+Notifications are email-only. The platform does not configure or initialize an SMS provider, and legacy SMS environment variables are ignored. All one-time-code flows — sign-in, registration, claim verification, claim linking and pickup-code resend — uses the verified email path. See See [docs/notifications.md](docs/notifications.md) for the delivery seam.
 [docs/configuration.md](docs/configuration.md) lists every variable and which
 ones are required to boot; `PUBLIC_APP_URL` in particular must be set to the real
 public origin in production, or activation links point at localhost.
