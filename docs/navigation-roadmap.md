@@ -134,7 +134,7 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 
 **Approved scope:** premium visual direction; retain the existing Return4me logo; mobile bottom navigation with a single More disclosure; retain Light/Dark/System preferences and App-owned persistence.
 
-**Implementation status:** in progress on `feat/premium-navbar-redesign`, based on `main` at `a528bc0bfbf11f4d02ff072f5cc5b9eb502690a1`. Pull request and CI evidence will be recorded after implementation.
+**Implementation status:** implemented on `feat/premium-navbar-redesign`; PR #28 remains open and unmerged. Automated CI acceptance passed on exact PR head `118efcbfeb04ca487e2e9dcb3c0c859028d087c5`. The base is `main` at `a528bc0bfbf11f4d02ff072f5cc5b9eb502690a1`.
 
 - [x] Confirmed the current default branch and base SHA before editing.
 - [x] Confirmed no open navbar-related pull request conflicts.
@@ -145,10 +145,10 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [x] Kept Escape focus restoration tied to the actual trigger that opened the menu, including the bottom-bar More control.
 - [x] Raised the desktop active destination to a contrasting elevated surface inside the muted navigation capsule.
 - [x] Kept customer account-cookie state distinct from Agent/Admin token sessions; kept Admin visibility gated; did not add Agent Portal to public navigation.
-- [ ] Run targeted navbar, appearance, route, session and responsive source-contract tests in CI.
-- [ ] Run full typecheck, full Vitest suite, production build, browser keyboard/focus audit and strict responsive/route audit.
-- [ ] Review CI evidence and remediate every failure before declaring acceptance.
-- [ ] Complete manual mobile/tablet/desktop visual and screen-reader review; automated CI is not a substitute.
+- [x] Targeted navbar, appearance, route, session and responsive source-contract tests passed in the full CI suite.
+- [x] Full typecheck, full Vitest suite, production build, browser keyboard/focus audit and strict responsive/route audit passed in CI run #437.
+- [x] Remediated the source-contract failures and corrected the phone browser audit to exercise the visible More control; exact-head CI run #437 passed.
+- [ ] Complete independent manual mobile/tablet/desktop visual and screen-reader review; automated CI is not a substitute.
 - [ ] Merge only after all required workflows pass and after separate user merge authorization.
 
 **Acceptance boundary:** implementation on the feature branch is not independent acceptance and is not production readiness. No deployment, database migration, credential change, notification change or authentication-policy change is included.
@@ -176,3 +176,20 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [x] Updated the synthetic browser audit to open, close and verify focus on the visible phone `More` control. The focus-restoration requirement is unchanged; only the test now targets the approved phone navigation affordance.
 - [x] Added a regression contract preventing the browser audit from reverting to the hidden header trigger on phone layouts.
 - [ ] Fresh complete workflow must pass browser keyboard/focus, responsive/route acceptance, evidence upload and committed-secret guard before the navbar batch is unblocked.
+
+
+### Exact-head automated acceptance — CI run #437
+
+- [x] Workflow: [#437 passed](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46300047299) on commit `118efcbfeb04ca487e2e9dcb3c0c859028d087c5`.
+- [x] Dependency installation and `npm run lint` (TypeScript) passed.
+- [x] Vitest: **373/373 test files passed; 6,806 tests passed; 10 skipped; 0 failed**.
+- [x] Frontend/server production build passed.
+- [x] Chromium keyboard/focus browser audit passed, including Escape dismissal and focus restoration to the visible phone More control.
+- [x] Strict responsive/route browser audit passed. Harness integrity was clean: no unmocked API endpoint, blank capture, or Agent queue fixture mismatch.
+- [x] Browser evidence artifact `return4me-navigation-browser-audits` uploaded successfully (20,571 bytes).
+- [x] Committed-secret guard and self-tests passed.
+- [ ] Independent human visual and screen-reader acceptance remains outstanding.
+- [ ] Local Windows verification remains pending.
+- [ ] PR #28 remains open and unmerged; no production deployment is authorised.
+
+**Automated acceptance is green; independent acceptance and production readiness are not implied.**
