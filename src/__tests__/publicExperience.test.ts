@@ -315,10 +315,12 @@ describe('finder report flow (Phase 8.5)', () => {
     expect(finderViewTsx).toContain('<FoundItemCamera');
     expect(foundItemCameraTsx).toContain('<span>Capture</span>');
     expect(foundItemCameraTsx).toContain('<span>Cancel</span>');
-    expect(finderViewTsx).toContain("{'Terms of Service'}");
-    expect(finderViewTsx).toContain("{'Privacy Policy'}");
-    expect(finderViewTsx).toContain("{'I have read and agree to the Return4me'}");
-    expect(finderViewTsx).toContain("{'Create a Return4me Finder Account with this phone number (to track history & payouts)'}");
+    // Finder reporting is anonymous and account-free; no registration or terms gate.
+    expect(finderViewTsx).toContain('No account is needed.');
+    expect(finderViewTsx).toContain('id="finder-phone"');
+    expect(finderViewTsx).toContain('id="finder-email"');
+    expect(finderViewTsx).not.toMatch(/Finder Account|Create an account|Terms of Service|Privacy Policy/);
+    expect(finderViewTsx).not.toMatch(/SMS updates|text message updates/i);
     // No bare English text nodes survive as JSX children.
     expect(finderViewTsx).not.toMatch(/\n\s+Capture\n/);
     expect(finderViewTsx).not.toMatch(/\n\s+Cancel\n/);
