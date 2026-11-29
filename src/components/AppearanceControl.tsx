@@ -51,7 +51,7 @@ export default function AppearanceControl({
             aria-pressed={selected}
             title={label}
             data-appearance-option={option}
-            className={`inline-flex min-h-[40px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-body font-semibold transition-colors focus-visible:z-10 ${selected
+            className={`inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-body font-semibold transition-colors focus-visible:z-10 ${selected
               ? 'bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)] shadow-raised'
               : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]'}`}
           >

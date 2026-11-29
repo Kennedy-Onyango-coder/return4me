@@ -63,6 +63,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // disclosure, so Tab continues past its last control into the page exactly as
   // it would for any other open disclosure.
   const menuTriggerRef = useRef<HTMLButtonElement>(null);
+  const lastMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   // BATCH 2 (navbar) — reduced motion.
   //
@@ -87,7 +88,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsOpen(false);
-        menuTriggerRef.current?.focus();
+        lastMenuTriggerRef.current?.focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -453,7 +454,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             <button
               ref={menuTriggerRef}
               type="button"
-              onClick={() => setIsOpen(true)}
+              onClick={(event) => { lastMenuTriggerRef.current = event.currentTarget; setIsOpen(true); }}
               aria-expanded={isOpen}
               aria-controls="public-nav-menu"
               aria-label={'Open menu'}
@@ -756,7 +757,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             header trigger, so it advertises that relationship too. */}
         <button
           type="button"
-          onClick={() => { setIsOpen(true); menuTriggerRef.current?.focus(); }}
+          onClick={(event) => { lastMenuTriggerRef.current = event.currentTarget; setIsOpen(true); }}
           aria-expanded={isOpen}
           aria-controls="public-nav-menu"
           aria-label={'More navigation options'}
