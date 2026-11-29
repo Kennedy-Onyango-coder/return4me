@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, RefreshCw } from 'lucide-react';
 import { WEBHOOK_DELIVERY_EVENT_CATEGORIES, WEBHOOK_DELIVERY_STATUSES } from '../../../config/webhookDeliveries';
 import Banner from '../../ui/Banner';
