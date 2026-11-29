@@ -581,7 +581,7 @@ Return4me is email-only. Do not troubleshoot or re-enable Africa's Talking:
 legacy SMS environment variables are ignored, direct SMS adapters fail closed,
 and the durable notification service rejects SMS-channel events before saving or
 dispatching them. If a user is waiting for a one-time code or operational update,
-investigate the verified email destination, Resend configuration, sender
+investigate the verified email destination for one-time codes and other notices, Resend configuration, sender
 verification and notification event state in the preceding section. The retired
 SMS rate-limit table is historical and is not used by current producers.
 
