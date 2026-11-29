@@ -147,6 +147,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Form Fields
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
+  const [proposedCategoryName, setProposedCategoryName] = useState('');
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
   /**
@@ -749,6 +750,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           categoryId,
+          proposedCategoryName: proposedCategoryName.trim() || undefined,
           // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
@@ -1108,6 +1110,23 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       })()
                     )}
                   </select>
+                </div>
+                <div className="space-y-2">
+                  <label htmlFor="finder-category-proposal" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">
+                    {'Category not listed? Suggest one'}
+                  </label>
+                  <input
+                    id="finder-category-proposal"
+                    type="text"
+                    value={proposedCategoryName}
+                    maxLength={100}
+                    onChange={(e) => setProposedCategoryName(e.target.value)}
+                    placeholder={'e.g. Bicycle helmet'}
+                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)]"
+                  />
+                  <p className="text-xs text-ink-muted">
+                    {'Your report can still be submitted. Suggestions are checked for duplicates and reviewed by an Admin or Owner before any new category is added.'}
+                  </p>
                 </div>
               </div>
 
