@@ -36,7 +36,7 @@ const extractedRouteSources = fs.readdirSync(routesDirectory)
 const serverTs = [
   fs.readFileSync(path.resolve(__dirname, '../server.ts'), 'utf8'),
   ...extractedRouteSources,
-].join('\\n');
+].join('\n');
 
 function findAdminRoutes(source: string): Array<{ method: string; route: string; body: string }> {
   // BATCH 1 (B) — WHITESPACE TOLERANT ON BOTH SIDES OF THE PATH.
