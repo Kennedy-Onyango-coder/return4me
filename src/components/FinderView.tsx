@@ -1315,7 +1315,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <LocationFirstField
                 id="finder-location-first"
                 actionLabel={'Use my current location'}
-                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. This may not be where you found the item. If the item was found somewhere else, choose its area manually and clear the current GPS coordinates below.'}
+                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. The device location is only a matching hint; it may not be where you found the item. If the item was found somewhere else, choose its area manually and clear the current GPS coordinates below.'}
                 statusMessage={gpsMessage}
                 loading={gpsLoading}
                 detected={!(latitude === null || longitude === null)}
