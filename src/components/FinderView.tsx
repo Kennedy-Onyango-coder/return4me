@@ -584,6 +584,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               ? 'GPS coordinates captured, but the reading is not precise enough to auto-fill the area. Choose the county and sub-county manually.'
               : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
       );
+      }
     } catch {
       // Browser geolocation APIs can throw synchronously in restricted contexts.
       // Keep the report usable and direct the Finder to the manual selectors.
