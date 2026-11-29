@@ -152,3 +152,14 @@ Each implementation pair is reviewed and tested on a feature branch. Merge to `m
 - [ ] Merge only after all required workflows pass and after separate user merge authorization.
 
 **Acceptance boundary:** implementation on the feature branch is not independent acceptance and is not production readiness. No deployment, database migration, credential change, notification change or authentication-policy change is included.
+
+
+### NAV-01–04 CI failure and corrective pass — run #433
+
+- [x] Investigated failed Actions run #433 (46298394420) on head c245d697f333dad11588e60f8de19bc1f309f08a.
+- [x] Dependency installation and TypeScript typecheck passed.
+- [x] Full test run reached 6,778 passed / 10 skipped; 2 tests failed and one suite failed during source-contract setup (373 test files total).
+- [x] Root causes isolated to stale source-contract expectations after the approved redesign: logo class ordering, legacy native-select options, prior drawer/tab-bar class anchor, obsolete 48px-vs-44px test assumptions, old utility tray/container/header class names, and the former menu-trigger ref used for Escape focus.
+- [x] Corrected implementation/test contracts to retain the actual UX requirements: native logo button, 44px minimum touch targets, stateless Light/Dark/System controls, drawer boundary, focus return to the opening trigger, and current responsive layout.
+- [ ] Fresh complete Actions rerun must pass all tests, build, Chromium keyboard/focus, responsive/route audits and secret guard before next batch is considered unblocked.
+- [ ] Manual visual and screen-reader acceptance remains outstanding.

@@ -284,7 +284,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               and its responsive caps are untouched. */}
           <button
             type="button"
-            className="group shrink-0 flex items-center rounded-xl p-1.5 transition-colors hover:bg-[var(--appearance-surface-muted)] cursor-pointer select-none"
+            className="shrink-0 flex items-center group rounded-xl p-1.5 transition-colors hover:bg-[var(--appearance-surface-muted)] cursor-pointer select-none"
             onClick={() => handleNavClick('home')}
             aria-label={'Go to Home'}
           >
@@ -707,7 +707,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           type="button"
           onClick={() => handleNavClick('home')}
           aria-current={currentView === 'home' ? 'page' : undefined}
-          className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-caption font-semibold transition-colors ${
+          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-caption font-semibold transition-colors ${
             currentView === 'home' ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >
@@ -761,7 +761,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           aria-expanded={isOpen}
           aria-controls="public-nav-menu"
           aria-label={'More navigation options'}
-          className={`flex min-h-[48px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-caption font-semibold transition-colors ${
+          className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-caption font-semibold transition-colors ${
             isOpen ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >
