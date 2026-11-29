@@ -72,3 +72,46 @@ describe('normalizeOcrProviderResult', () => {
     expect(result.flaggedForReview).toBe(true);
   });
 });
+
+
+describe('OcrService provider fallback', () => {
+  it('tries Groq when Gemini is not configured', async () => {
+    const previousGemini = process.env.GEMINI_API_KEY;
+    const previousGroq = process.env.GROQ_API_KEY;
+    const previousFetch = globalThis.fetch;
+    process.env.GEMINI_API_KEY = '';
+    process.env.GROQ_API_KEY = 'test-groq-key';
+    globalThis.fetch = (async () => ({
+      ok: true,
+      json: async () => ({
+        choices: [{
+          message: {
+            content: JSON.stringify({
+              documentType: 'passport',
+              documentNumber: 'P1234567',
+              fullName: 'JANE DOE',
+              confidence: 0.93,
+              isPlausibleGenuineItem: 'true',
+            }),
+          },
+        }],
+      }),
+    })) as typeof fetch;
+
+    try {
+      const { OcrService } = await import('../ocr');
+      const photo = `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]).toString('base64')}`;
+      const result = await OcrService.extractDocumentDetails(photo);
+      expect(result.available).toBe(true);
+      expect(result.documentType).toBe('passport');
+      expect(result.documentNumber).toBe('P1234567');
+      expect(result.fullName).toBe('JANE DOE');
+    } finally {
+      globalThis.fetch = previousFetch;
+      if (previousGemini === undefined) delete process.env.GEMINI_API_KEY;
+      else process.env.GEMINI_API_KEY = previousGemini;
+      if (previousGroq === undefined) delete process.env.GROQ_API_KEY;
+      else process.env.GROQ_API_KEY = previousGroq;
+    }
+  });
+});

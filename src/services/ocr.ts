@@ -18,8 +18,7 @@ export const OcrService = {
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
-      console.warn('[OCR SERVICE] WARNING: No valid GEMINI_API_KEY configured. Falling back to sandbox heuristic parsing.');
-      return unavailableOcrResult('API key missing or placeholder');
+      console.warn('[OCR SERVICE] Gemini OCR is not configured; checking the secondary provider.');
     }
 
     const imageMimeType = detectSupportedImageMimeType(base64Image);
@@ -33,6 +32,9 @@ export const OcrService = {
     // work is not concurrency-safe and can leak state between requests.
 
     try {
+      if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+        throw new Error('Gemini OCR provider is not configured.');
+      }
       console.log('[OCR SERVICE] Attempting primary OCR provider: Gemini...');
       const ai = new GoogleGenAI({
         apiKey,
