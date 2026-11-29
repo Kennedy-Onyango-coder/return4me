@@ -34,7 +34,9 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
   });
 
   it('requires Admin or Owner authority, a rejection reason and a one-way pending decision', () => {
-    expect(adminRoutes).toContain("['admin', 'owner'].includes(String(req.user?.role ?? '')");
+    expect(adminRoutes).toContain('hasCategoryGovernanceAccess(req.user)');
+    expect(adminRoutes).toContain("user?.role === 'owner'");
+    expect(adminRoutes).toContain("typeof user?.tokenVersion === 'number'");
     expect(adminRoutes).toContain("decision === 'rejected' && !reviewNote");
     expect(database).toContain("eq(categoryProposalsTable.status, 'pending')");
     expect(database).toContain("decision: 'approved' | 'rejected'");
