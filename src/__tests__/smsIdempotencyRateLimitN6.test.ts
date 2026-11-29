@@ -56,7 +56,7 @@ describe('N6 replacement — email-only delivery and durable idempotency', () =>
       });
       expect(result.status).toBe('rejected');
       expect(result.reason).toBe('email_only_policy');
-      expect(await db.getNotificationEventByIdempotencyKey(idempotencyKey)).toBeNull();
+      expect(await db.getNotificationEventByIdempotencyKey(idempotencyKey)).toBeUndefined();
     }
     expect(smsSent).toHaveLength(0);
     expect(emailSent).toHaveLength(0);
