@@ -215,8 +215,10 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
     setWizardOpen(false);
     setCreatedReference(reference);
     setCreatedUnclassified(unclassified);
+    // loadReports preloads matches for the newest active reports (the newly
+    // created report is first in that list), so do not spend a second rate-limit
+    // slot requesting the same report again here.
     await loadReports({ isRefresh: true });
-    await loadMatches(reference);
   };
 
   // ---------------- WIZARD MODE ----------------
