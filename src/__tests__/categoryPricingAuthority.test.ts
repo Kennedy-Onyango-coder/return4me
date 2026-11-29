@@ -185,8 +185,8 @@ async function reportItem(categoryId: string) {
     foundCounty: 'Nairobi',
     administrativeUnitId: ADMIN_UNIT,
     finderPhone,
+    finderEmail: 'pricing-finder@example.test',
     description: 'Item reported by the pricing-authority suite',
-    termsAccepted: true,
   });
   expect(r.status, `report failed: ${r.text}`).toBe(200);
   const itemId = String(r.json?.item?.id || '');

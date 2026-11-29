@@ -160,8 +160,24 @@ describe('16.1 Batch 1: POST /api/items/report — item name, category, photo', 
     const handler = reportHandler();
     // Only the lost-report photo became optional. A found item must still carry
     // a photograph, and it is still part of the same required-field rejection.
-    expect(handler).toContain("if (!photoBase64 || !locationDescription || !finderPhone) {");
+    expect(handler).toContain("if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail) {");
     expect(handler).not.toMatch(/if \(!locationDescription \|\| !finderPhone\) \{/);
+  });
+
+  it('requires and validates both Finder contact channels before any side effect', () => {
+    const handler = reportHandler();
+    expect(handler).toContain('const normalizedFinderPhone = toE164Kenyan(String(finderPhone).trim());');
+    expect(handler).toContain('if (!/^\\+254(?:7|1)\\d{8}$/.test(normalizedFinderPhone)) {');
+    expect(handler).toContain('const normalizedFinderEmail = String(finderEmail).trim().toLowerCase();');
+    expect(handler).toContain('Please enter a valid email address.');
+    const phoneGuard = handler.indexOf('if (!/^\\+254(?:7|1)\\d{8}$/.test(normalizedFinderPhone)) {');
+    const emailGuard = handler.indexOf('if (normalizedFinderEmail.length > 254');
+    for (const later of ['resolveFoundCountyInput(', 'uploadBase64Image(', 'db.createItem(']) {
+      expect(handler.indexOf(later), `${later} must run after contact validation`).toBeGreaterThan(emailGuard);
+      expect(handler.indexOf(later), `${later} must run after phone validation`).toBeGreaterThan(phoneGuard);
+    }
+    expect(handler).not.toContain('createAccount');
+    expect(handler).not.toContain('termsAccepted');
   });
 
   it('stores a missing category as NULL and persists the item name', () => {
