@@ -42,6 +42,8 @@ const stripComments = (src: string) =>
 
 const homeViewTsx = read('src/components/HomeView.tsx');
 const homeCode = stripComments(homeViewTsx);
+const marketplaceTsx = read('src/components/HomeMarketplace.tsx');
+const marketplaceCode = stripComments(marketplaceTsx);
 const sectionHeadingTsx = stripComments(read('src/components/ui/SectionHeading.tsx'));
 const buttonTsx = read('src/components/ui/Button.tsx');
 const indexCss = read('src/index.css');
@@ -63,10 +65,7 @@ const SLIDES = homeCode.slice(
   homeCode.indexOf('const steps = ['),
 );
 /* The discovery section, sliced between its own anchors. */
-const DISCOVERY = homeCode.slice(
-  homeCode.indexOf('id="found-items"'),
-  homeCode.indexOf('id="how-it-works"'),
-);
+const DISCOVERY = marketplaceCode;
 
 describe('UX-03 hero - one dominant, editorial story per slide', () => {
   it('keeps the four-slide storyline and its rotation timer intact', () => {
@@ -196,8 +195,8 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]');
-    expect(HERO).toContain('pt-16 pb-20 sm:pt-20 sm:pb-24 lg:pt-28 lg:pb-28');
+    expect(HERO).toContain('min-h-[420px] sm:min-h-[460px] lg:min-h-[500px]');
+    expect(HERO).toContain('pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16');
     expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
   });
 });
@@ -207,13 +206,13 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
     // Image (or the documented privacy placeholder), category, description,
     // found location, date and reference: all REAL payload fields.
     expect(DISCOVERY).toContain('item.photo_url');
-    expect(DISCOVERY).toContain('getCategoryName(item.category_id)');
+    expect(DISCOVERY).toContain('categoryName(item.category_id)');
     expect(DISCOVERY).toContain('item.description');
     expect(DISCOVERY).toContain('item.location_description');
     expect(DISCOVERY).toContain('new Date(item.created_at).toLocaleDateString');
-    expect(DISCOVERY).toContain('item.id.substring(0, 8).toUpperCase()');
+    expect(DISCOVERY).toContain('String(item.id || '').substring(0, 8).toUpperCase()');
     // The location row only renders when the payload actually carries one.
-    expect(DISCOVERY).toContain('!isSensitive && item.location_description ? (');
+    expect(DISCOVERY).toContain('location && (');
   });
 
   it('exposes no private field and no coordinate', () => {
@@ -248,11 +247,11 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
 });
 describe('UX-03 states - loading, empty and error stay deliberate', () => {
   it('keeps all three discovery states on the shared primitives', () => {
-    expect(homeViewTsx).toContain('recentItemsLoading ? (');
-    expect(homeViewTsx).toContain('recentItemsError ? (');
-    expect(homeViewTsx).toContain('recentItems.length === 0 ? (');
-    expect(homeViewTsx).toContain('<Skeleton shape="rect"');
-    expect((homeViewTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect(marketplaceTsx).toContain('loading ? (');
+    expect(marketplaceTsx).toContain('error ? (');
+    expect(marketplaceTsx).toContain('filteredItems.length === 0 ? (');
+    expect(marketplaceTsx).toContain('<Skeleton shape="rect"');
+    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
     // The retry re-invokes the EXISTING App fetch - no second request, no
     // reload, no raw error text.
     expect(DISCOVERY).toContain('onClick={onRetryRecentItems}');
@@ -345,7 +344,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   });
 
   it('keeps the three responsive grids it already had', () => {
-    expect(DISCOVERY).toContain('grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4');
+    expect(DISCOVERY).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3');
     expect(homeCode).toContain('grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center');
     expect(homeCode).toContain('grid grid-cols-1 md:grid-cols-2 gap-5');
   });

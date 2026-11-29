@@ -28,6 +28,7 @@ const withoutComments = (src: string) =>
 const stepperTsx = read('src/components/ui/Stepper.tsx');
 const ownerViewTsx = read('src/components/OwnerView.tsx');
 const homeViewTsx = read('src/components/HomeView.tsx');
+const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const finderViewTsx = read('src/components/FinderView.tsx');
 const publicItemTsx = read('src/components/PublicItemView.tsx');
 // Phase 8.5 — the camera overlay owns the Capture/Cancel copy; FinderView only
@@ -277,13 +278,11 @@ describe('claim entry from the public item page (Phase 8.4)', () => {
 
 describe('homepage found-item discovery (Phase 8.4)', () => {
   it('renders an explicit loading, error and empty state', () => {
-    expect(homeViewTsx).toContain('recentItemsLoading ? (');
-    expect(homeViewTsx).toContain('recentItemsError ? (');
-    expect(homeViewTsx).toContain('recentItems.length === 0 ? (');
-    // Loading is skeleton-based (not a bare spinner) and the two empty
-    // branches use the shared EmptyState primitive with bilingual copy.
-    expect(homeViewTsx).toContain('<Skeleton shape="rect"');
-    expect((homeViewTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect(homeMarketplaceTsx).toContain('loading ? (');
+    expect(homeMarketplaceTsx).toContain('error ? (');
+    expect(homeMarketplaceTsx).toContain('filteredItems.length === 0 ? (');
+    expect(homeMarketplaceTsx).toContain('<Skeleton shape="rect"');
+    expect((homeMarketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
   });
 
   it('the empty state offers only the capability that actually exists', () => {
@@ -297,11 +296,11 @@ describe('homepage found-item discovery (Phase 8.4)', () => {
   it('a discovery card exposes only masked public fields', () => {
     // The card links to the public item route and renders category, masked
     // description, date and the short reference — never a private field.
-    expect(homeViewTsx).toContain('onOpenItem(item.id)');
-    expect(homeViewTsx).toContain('is_sensitive_document');
-    expect(homeViewTsx).not.toContain('document_number');
-    expect(homeViewTsx).not.toContain('contact_phone');
-    expect(homeViewTsx).not.toContain('finder_phone');
+    expect(homeMarketplaceTsx).toContain('onOpenItem(item.id)');
+    expect(homeMarketplaceTsx).toContain('is_sensitive_document');
+    expect(homeMarketplaceTsx).not.toContain('document_number');
+    expect(homeMarketplaceTsx).not.toContain('contact_phone');
+    expect(homeMarketplaceTsx).not.toContain('finder_phone');
   });
 });
 
@@ -463,10 +462,10 @@ describe('homepage batch 1 CTA and discovery contracts', () => {
     // actually done — it opens the public found-item search (OwnerView at /lost),
     // it never reported a loss. Batch 5 later relabelled the hero's own CTA
     // (MF-3) but left this discovery CTA, and this section, untouched.
-    expect(homeViewTsx).toContain("{'Browse Found Items'}");
-    expect(homeViewTsx).toContain("onClick={() => setView('owner')}");
-    expect(homeViewTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
-    expect(homeViewTsx).toContain('onOpenItem(item.id)');
+    expect(homeViewTsx).toContain('<HomeMarketplace');
+    expect(homeMarketplaceTsx).toContain('Found items across Kenya');
+    expect(homeMarketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
+    expect(homeMarketplaceTsx).toContain('onOpenItem(item.id)');
   });
 
   it('keeps the truthful empty-state capability and public DTO boundaries', () => {

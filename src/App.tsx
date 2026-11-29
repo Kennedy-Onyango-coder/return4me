@@ -620,9 +620,11 @@ export default function App() {
       if (!res.ok) throw new Error('Failed to fetch recent items');
       const data = await res.json();
       if (controller.signal.aborted) return;
-      // Sort by created_at descending (most recent first)
+      // Keep the complete privacy-masked public result set in memory. The homepage
+      // marketplace applies county/category/sub-county filters and paginates the
+      // rendered cards locally, so the public search is fetched only once per poll.
       const sorted = data.sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
-      setRecentItems(sorted.slice(0, 4));
+      setRecentItems(sorted);
       recentItemsHaveRenderedRef.current = true;
     } catch (err: any) {
       if (err?.name === 'AbortError') return; // superseded by a newer request or unmount — not a real failure

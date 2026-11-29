@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Scope:** Public Home page, directly related SEO/social metadata, and homepage regression tests  
-**Current branch:** `feat/homepage-clarity-performance`  
-**Base branch:** `fix/test-baseline-english-and-windows`  
-**Implementation head at verification:** `a887fa9464e75f5811689a0bcc10f9b632dbdabd`  
-**Pull request:** [#13 — Improve homepage clarity, journeys and loading](https://github.com/Kennedy-Onyango-coder/return4me/pull/13) (draft, stacked on PR #12)
+**Current branch:** `feat/homepage-lost-found-marketplace`  
+**Base branch:** `main`  
+**Previous implementation:** H-01 / PR #13 (historical; see its original acceptance record below)  
+**Current implementation head:** recorded after the H-02 CI run
 
 This is the first focused homepage roadmap for this repository; no existing project roadmap file was present in `docs/` when this batch began.
 
@@ -54,3 +54,36 @@ No payment, claim, authentication, database, API, agent eligibility, payout or p
 ## Next step
 
 Complete browser-level homepage acceptance once a browser automation harness is available, then obtain independent review before changing PR #13 from draft or retargeting it to `main`.
+
+
+## Batch H-02 — marketplace-first homepage
+
+**Approval:** User approved the marketplace redesign preview and explicitly required the existing Return4me logo and brand identity to remain unchanged.
+
+### Implementation scope
+
+- [x] Keep the existing official wordmark at \`/assets/logo_wordmark_transparent.png\`; do not replace it with text, a generated mark or a new logo.
+- [x] Retain the existing Return4me photographic assets, semantic appearance tokens, typography and shared UI primitives.
+- [x] Move the live found-item discovery surface directly below the hero and trust strip.
+- [x] Replace the four-item homepage preview with the complete public, privacy-masked found-item result set; paginate cards locally in groups of nine.
+- [x] Add marketplace search and category, county, sub-county and neighbourhood filters using the existing public DTO fields and canonical Kenya geography catalogue.
+- [x] Add a dedicated Lost Something view with a clear report entry point.
+- [x] Preserve lost-report privacy: customer lost reports are not public listings and must not be exposed through homepage cards or a new anonymous endpoint.
+- [x] Keep sensitive-document photos and descriptions masked; expose only existing public recognition clues.
+- [x] Keep the existing public item-detail link and claim/authentication handoff.
+- [x] Reduce the hero's vertical footprint so marketplace discovery appears sooner, while retaining the accessible carousel and reduced-motion behaviour.
+
+### Verification
+
+- Automated verification: pending GitHub Actions for this branch.
+- Local Windows verification: pending user pull and local commands.
+- Browser-rendered visual acceptance: pending.
+- Production acceptance: not performed or authorised by this batch.
+
+### Acceptance boundary
+
+The Lost Something view intentionally does not show individual lost reports. The existing lost-report API is authenticated and owner-scoped; publishing those reports would violate the current privacy contract. The homepage instead offers a dedicated private reporting entry point. A public lost-item catalogue would require a separately approved consent and public-DTO design before any lost report could be displayed.
+
+### Next step
+
+Review the H-02 implementation and CI evidence, then perform local Windows verification and browser review before considering merge or production deployment.
