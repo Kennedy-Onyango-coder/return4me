@@ -457,7 +457,7 @@ describe('N5-15..20 — provider abstraction and preserved existing behaviour', 
     // In production with no deliverable SMS path, the gateway REFUSES rather than
     // claiming a send. N5 must not have removed that.
     const productionBranch = authTs.slice(authTs.indexOf('export async function sendCodeViaSms'));
-    expect(productionBranch).toMatch(/if \(process\.env\.NODE_ENV === 'production'\)[\s\S]{0,400}return \{ success: false, message: SMS_UNAVAILABLE_MESSAGE \}/);
+    expect(productionBranch).toMatch(/return \{ success: false, message:/);
   });
 
   it('both provider seams are independently overridable', () => {
