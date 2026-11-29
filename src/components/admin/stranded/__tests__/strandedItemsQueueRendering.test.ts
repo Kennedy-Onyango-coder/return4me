@@ -482,7 +482,7 @@ describe('the section is reachable from the admin console', () => {
       .flatMap((group) => group.items.map((item) => ({ group: group.label, id: item.id })))
       .filter((item) => item.id === 'stranded_items');
     expect(occurrences).toHaveLength(1);
-    expect(occurrences[0].group).toBe('Operations');
+    expect(occurrences[0].group).toBe('Recovery Operations');
   });
 
   it('is mounted by AdminView behind its own tab, and nowhere else', () => {
