@@ -212,7 +212,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
     expect(DISCOVERY).toContain('formatReportDate(item.created_at)');
     expect(DISCOVERY).toContain("String(item.id || '').substring(0, 8).toUpperCase()");
     // The location row only renders when the payload actually carries one.
-    expect(DISCOVERY).toContain('location && (');
+    expect(DISCOVERY).toContain('!isSensitive && location && (');
   });
 
   it('exposes no private field and no coordinate', () => {

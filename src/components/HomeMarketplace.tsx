@@ -340,6 +340,8 @@ export default function HomeMarketplace({
                         const hasPhoto = Boolean(item.photo_url) && !isSensitive;
                         const title = categoryName(item.category_id);
                         const reference = String(item.id || '').substring(0, 8).toUpperCase();
+                        const statusText = item.status === 'claimed' ? 'Claimed' : item.status === 'at_agent' ? 'With approved agent' : null;
+                        const statusVariant = item.status === 'claimed' ? 'warning' : 'success';
                         const publicDescription = isSensitive
                           ? 'Details are kept private to protect document information.'
                           : (item.description || 'Open this listing to see more public details.');
@@ -378,15 +380,17 @@ export default function HomeMarketplace({
                                     <span className="text-caption font-semibold">{isSensitive ? 'Photo hidden for privacy' : 'No photo available'}</span>
                                   </div>
                                 )}
-                                <div className="absolute left-3 top-3">
-                                  <Badge variant="success" icon={ShieldCheck}>With approved agent</Badge>
-                                </div>
+                                {statusText && (
+                                  <div className="absolute left-3 top-3">
+                                    <Badge variant={statusVariant} icon={item.status === 'claimed' ? Lock : ShieldCheck}>{statusText}</Badge>
+                                  </div>
+                                )}
                               </div>
 
                               <div className="flex flex-1 flex-col p-4">
                                 <h3 className="truncate text-body-large font-semibold text-[var(--appearance-text-primary)]">{title}</h3>
                                 <p className="mt-1 line-clamp-2 text-small leading-relaxed text-[var(--appearance-text-muted)]">{publicDescription}</p>
-                                {location && (
+                                {!isSensitive && location && (
                                   <p className="mt-3 flex items-start gap-2 text-caption text-[var(--appearance-text-muted)]">
                                     <MapPin size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0" />
                                     <span className="line-clamp-2">{location}</span>
