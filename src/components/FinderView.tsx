@@ -147,6 +147,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Form Fields
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
+  const [proposedCategoryName, setProposedCategoryName] = useState('');
+  const [categoryProposalResult, setCategoryProposalResult] = useState<any>(null);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
   /**
@@ -195,6 +197,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStage('idle');
     setAnalysisError(null);
     setSuggestedCategory(null);
+    suggestCategoryFromPhoto(dataUrl);
     // A fresh image deserves a fresh analysis: only a category the Finder
     // explicitly chose survives a re-capture / re-upload.
     if (!categoryManuallySet) {
@@ -217,6 +220,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
+    categorySuggestionRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
@@ -250,6 +254,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ocrRequestRef = useRef(0);
+  const categorySuggestionRequestRef = useRef(0);
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
@@ -412,6 +417,35 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     return { applyId: null as string | null, suggestion: null as { id: string; name: string } | null, confidence: level };
   };
 
+  // Classification is separate from document OCR: ordinary objects can receive
+  // a category suggestion without sending their images through text extraction.
+  // Only an existing active category can be returned; low-confidence results
+  // never select a category and never block the report.
+  const suggestCategoryFromPhoto = async (base64Image: string) => {
+    const token = ++categorySuggestionRequestRef.current;
+    try {
+      const response = await fetch('/api/items/suggest-category', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photoBase64: base64Image }),
+      });
+      if (!response.ok) return;
+      const result = await response.json();
+      if (!isMountedRef.current || categorySuggestionRequestRef.current !== token) return;
+      const category = categories.find((entry: any) => entry.id === result?.categoryId);
+      if (!result?.available || !category) return;
+      const suggestion = { id: category.id, name: category.name_en };
+      setSuggestedCategory(suggestion);
+      // Strong suggestions preselect the existing category for convenience;
+      // the Finder can still change it and the report API validates it again.
+      if (Number(result.confidence) >= 0.8 && !categoryManuallySetRef.current) {
+        setCategoryId(category.id);
+      }
+    } catch {
+      // Classification is optional. Upload/report remains usable offline.
+    }
+  };
+
   const applyAnalysisResult = (data: any, token: number) => {
     if (!isMountedRef.current || ocrRequestRef.current !== token) return;
     const resolved = resolveOcrCategory(data.documentType, data.confidence);
@@ -511,6 +545,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   };
 
 
+  const useManualLocation = () => {
+    setLatitude(null);
+    setLongitude(null);
+    setDetectedLocation(null);
+    setGpsMessage('Current GPS coordinates cleared. Agent matching will use the manually entered place and its geocoded area.');
+  };
+
   const getCoordinates = async () => {
     setGpsLoading(true);
     setErrorMsg('');
@@ -523,30 +564,27 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setLongitude(result.location.longitude);
       setGpsAccuracy(result.location.accuracy);
       setDetectedLocation(result.location);
-      // DETECTION NEVER APPLIES GEOGRAPHY BY ITSELF — it only captures the
-      // coordinates and offers a suggestion the Finder must confirm below. The
-      // wording distinguishes a strong fix from a coarse one and never claims
-      // the area is verified.
+      // GPS is an explicit Finder action. Apply the reverse-geocoded area
+      // immediately so the Finder does not need a second in-app confirmation.
+      // County/sub-county remain editable, and the server re-validates the pair.
+      // Coordinates remain the private routing hint; they do not prove where the
+      // item was found, so the exact-place field is never overwritten here.
+      const reliableAreaReading = result.location.accuracyTier === 'strong' || result.location.accuracyTier === 'usable';
+      if (result.location.county && reliableAreaReading) {
+        setFoundCounty(result.location.county);
+        setFoundAdministrativeUnit(result.location.subCountyId ?? '');
+      }
       setGpsMessage(
-        result.location.county
-          ? (result.location.accuracyTier === 'strong'
-              ? 'Location detected. Review the suggested area below, then confirm it or keep your own selection.'
-              : 'Location detected, but the reading is not highly precise. Review the suggested area below before using it.')
-          : 'GPS coordinates captured. We could not reliably determine your county or sub-county; enter them manually.',
+        result.location.county && result.location.subCountyId && reliableAreaReading
+          ? 'Current location applied to county and sub-county. Check the area and adjust it manually if the item was found somewhere else.'
+          : result.location.county && reliableAreaReading
+            ? 'County applied. We could not reliably determine the sub-county, so please choose it manually.'
+            : result.location.county
+              ? 'GPS coordinates captured, but the reading is not precise enough to auto-fill the area. Choose the county and sub-county manually.'
+              : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
       );
     }
     setGpsLoading(false);
-  };
-
-  const useDetectedLocation = () => {
-    if (!detectedLocation?.county) return;
-    // The ONLY path that may change the Finder's geography — an explicit tap on
-    // "Use this location". Detection itself never mutates a selection, and the
-    // server re-validates the county/sub-county pairing regardless.
-    setFoundCounty(detectedLocation.county);
-    setFoundAdministrativeUnit(detectedLocation.subCountyId ?? '');
-    if (detectedLocation.place && !locationDescription.trim()) setLocationDescription(detectedLocation.place);
-    setGpsMessage(detectedLocation.subCountyId ? 'Suggested area applied. You can still edit any field.' : 'We detected your county but could not reliably determine your sub-county. Please select it manually.');
   };
 
   // =========================================================================
@@ -723,6 +761,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           categoryId,
+          proposedCategoryName: proposedCategoryName.trim() || undefined,
           // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
@@ -748,6 +787,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         return;
       }
 
+      setProposedCategoryName('');
+      setCategoryProposalResult(data.categoryProposal ?? null);
       setDropoffResult(data.item);
     } catch (e: any) {
       console.error(e);
@@ -789,6 +830,18 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             <h2 className="text-2xl font-extrabold text-primary-green mb-1">{t.successReport}</h2>
             <p className="text-ink-muted text-sm">{t.dropoffInstructions}</p>
           </div>
+          {categoryProposalResult && (
+            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left space-y-1" role="status">
+              <p className="text-sm font-bold text-primary-green">Category suggestion recorded</p>
+              <p className="text-sm text-ink-muted">
+                {categoryProposalResult.status === 'approved'
+                  ? 'This category has already been approved and is awaiting the normal category setup.'
+                  : categoryProposalResult.duplicate
+                    ? 'A matching category proposal is already under review. Your item report has been submitted.'
+                    : 'Your suggested category has been sent for Admin/Owner review. It will not appear in the category list until approved and configured.'}
+              </p>
+            </div>
+          )}
 
           {/* Assigned Agent Details — or, if manual assignment is still
               pending, an honest "we're finding the right agent" message.
@@ -845,6 +898,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           <button
             onClick={() => {
               setDropoffResult(null);
+    setCategoryProposalResult(null);
               setPhotoBase64(null);
               setCategoryId('');
               setCategoryManuallySet(false);
@@ -1026,6 +1080,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       const nextCategoryId = e.target.value;
                       const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
                       setCategoryId(nextCategoryId);
+                      categoryManuallySetRef.current = true;
                       setCategoryManuallySet(true);
 
                       if (!nextCategory || nextCategory.is_sensitive_document === false) {
@@ -1083,6 +1138,23 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     )}
                   </select>
                 </div>
+                {!categoryId && <div className="space-y-2">
+                  <label htmlFor="finder-category-proposal" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">
+                    {'Category not listed? Suggest one'}
+                  </label>
+                  <input
+                    id="finder-category-proposal"
+                    type="text"
+                    value={proposedCategoryName}
+                    maxLength={100}
+                    onChange={(e) => setProposedCategoryName(e.target.value)}
+                    placeholder={'e.g. Bicycle helmet'}
+                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)]"
+                  />
+                  <p className="text-xs text-ink-muted">
+                    {'Your report can still be submitted. Suggestions are checked for duplicates and reviewed by an Admin or Owner before any new category is added.'}
+                  </p>
+                </div>}
               </div>
 
               {suggestedCategory && (
@@ -1097,6 +1169,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       size="md"
                       onClick={() => {
                         const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
+                        categoryManuallySetRef.current = true;
                         setCategoryId(suggestedCategory.id);
                         setCategoryManuallySet(true);
                         if (suggestion?.is_sensitive_document === false) {
@@ -1229,21 +1302,20 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
 
               {/* Location Details — LOCATION-FIRST ORDER (Phase 2).
-                  The "Turn location on" action now comes BEFORE the County and
-                  Sub-county selectors, not after them. The shared
+                  The "Use my current location" action appears before the County and
+                  Sub-county selectors. The shared
                   LocationFirstField renders: the action + why we ask for
                   permission + the live status, then an "OR ENTER MANUALLY"
                   divider, then the County and Sub-county selects (passed as
                   children, so their state, handlers and validation are
                   unchanged). Browser permission is requested only when the
                   Finder presses the action (onDetect = getCoordinates), never
-                  on mount, and detection never auto-submits or silently picks a
-                  default county. */}
+                  on mount, and a reliable reading applies its suggested county/sub-county immediately. */}
               <div className="space-y-3">
               <LocationFirstField
                 id="finder-location-first"
-                actionLabel={'Turn location on'}
-                explanation={'Turning on your location helps us match your report to a nearby available Return4me Agent hub for your drop-off. This is where you are now, and it may not be where you found the item. The county, sub-county and exact place below are what describe where you found it. If no Agent can be matched, our team will assign one for you.'}
+                actionLabel={'Use my current location'}
+                explanation={'Use your device location to fill the county and sub-county automatically and help match a nearby available Return4me Agent hub. The device location is only a matching hint; it may not be where you found the item. If the item was found somewhere else, choose its area manually and clear the current GPS coordinates below.'}
                 statusMessage={gpsMessage}
                 loading={gpsLoading}
                 detected={!(latitude === null || longitude === null)}
@@ -1304,7 +1376,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     Parklands"), so offering county names here was misleading. No
                     sub-county/city dataset exists and none is invented here. */}
 
-                {/* LOCATION-FIRST (Phase 2): the "Turn location on" ACTION now
+                {/* LOCATION-FIRST (Phase 2): the "Use my current location" ACTION now
                     lives at the TOP of LocationFirstField, above the County and
                     Sub-county selectors. What remains here is only the
                     post-detection CONFIRMATION — once coordinates are captured,
@@ -1325,13 +1397,22 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                         {'We saved your current location to help match your report to a nearby available Return4me Agent hub. This is where you are now, not necessarily where you found the item. The county, sub-county and exact place you set are what describe where you found it. If no Agent can be matched, our team will assign one for you.'}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={getCoordinates}
-                      className="text-caption font-bold text-emerald-800 hover:underline shrink-0"
-                    >
-                      {'Update'}
-                    </button>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={getCoordinates}
+                        className="text-caption font-bold text-emerald-800 hover:underline"
+                      >
+                        {'Update'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={useManualLocation}
+                        className="text-caption font-bold text-ink-muted hover:underline"
+                      >
+                        {'Use manual location'}
+                      </button>
+                    </div>
                   </div>
                 )}
 
@@ -1371,7 +1452,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     {hasGeographyConflict(foundCounty, detectedLocation.county) && (
                       <p className="text-amber-700">Your selected area (<strong>{foundCounty}</strong>) differs from the detected area (<strong>{detectedLocation.county}</strong>). Using this location will replace your selection.</p>
                     )}
-                    {detectedLocation.county && <div className="flex flex-wrap gap-2"><button type="button" onClick={useDetectedLocation} className="font-bold text-primary-green underline">Use this location</button><button type="button" onClick={() => setDetectedLocation(null)} className="font-bold text-ink-muted underline">Edit</button><button type="button" onClick={() => setGpsMessage('Keep your selected county, sub-county and exact place.')} className="font-bold text-ink-muted underline">Keep my selected location</button></div>}
+                    {detectedLocation.county && <button type="button" onClick={() => setDetectedLocation(null)} className="font-bold text-ink-muted underline">Dismiss location details</button>}
                   </div>
                 )}
 

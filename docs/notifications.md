@@ -1,11 +1,11 @@
 # Notifications
 
-Return4me sends one kind of message in production: email. Since the E1 migration
+Return4me sends one kind of message in production: email. No one-time codes or operational notices are delivered by SMS. Since the E1 migration
 every one-time code — sign-in, onboarding, claim verification, claim linking,
 account deletion, phone and email change, and pickup-code resend — is delivered
-by email; the `sms` rows in the catalogue below are retired producers kept so
-that historical rows still name a known event (see "Channel availability when SMS
-is switched off"). Every message is
+by email; the `sms` rows in the catalogue below are historical event names only.
+The dispatch boundary refuses them before a new event is persisted or a provider
+is called. Every email message is
 recorded in `notification_events` before and after dispatch, and every failure is
 classified so that only messages which can be safely rebuilt are ever retried.
 
@@ -57,38 +57,22 @@ Priority describes what the recipient must do next, not how the message is
 styled. `urgent` means the human is blocked until the message arrives, which is
 why the retired SMS rows carry it.
 
-### Channel availability when SMS is switched off
+### Email-only policy
 
-`SMS_ENABLED` is a dispatch switch as well as a boot switch. When it is not
-exactly `"true"`, every `sms`-channel event in the catalogue above fails closed in
-production: the provider is never called, the notification row records a definite
-non-delivery, and the caller receives a failure. Email is unaffected, so every
-`email`-channel event is still delivered through Resend.
+SMS is permanently disabled by platform policy. The application does not read
+SMS_ENABLED or initialize an Africa's Talking client, and no deployment
+variable can enable SMS. Historical SMS event definitions remain in the
+catalogue only so older durable rows can still be interpreted. The notification
+service rejects any event whose policy channel is not email before it creates a
+new notification_events row or invokes a provider. The legacy direct SMS
+functions in services/auth.ts also fail closed and never simulate delivery.
 
-The refusal wording a user sees is deliberately not the same in both cases,
-because they are not the same situation. A transient provider refusal returns
-`SMS_UNAVAILABLE_MESSAGE` and invites a retry. A channel that is switched off
-returns `SMS_NOT_ENABLED_MESSAGE`, which states that SMS code delivery is not
-switched on for this service and does not invite a retry that cannot succeed.
-`services/auth.ts` exposes `isLiveSmsEnabled()` and
-`smsDeliveryFailureMessage()` as the single source of that choice, so a route
-cannot describe the same refusal in a second, contradictory way. The durable row
-records the gateway's own sanitised refusal in `last_error` either way — the
-distinction is a user-facing one, chosen by the route that surfaces it.
+isLiveSmsEnabled() remains as a compatibility predicate and always returns
+false. smsDeliveryFailureMessage() always returns SMS_NOT_ENABLED_MESSAGE; no
+retry is suggested for a channel that does not exist. All current OTP,
+pickup-code, activation, payment, Finder, Agent, Admin and Owner notification
+producers use email events.
 
-No one-time codes travel by SMS on this deployment. The E1 migration moved
-customer sign-in, agent sign-in and onboarding, account deletion, claim
-verification, claim linking, phone and email change, and pickup-code resend onto
-the shared email OTP seam, so every one-time code is delivered by Resend and
-recorded as its `*_EMAIL` event. Moving them did change which factor proves
-identity — that is why each flow resolves its destination server-side from the
-authoritative record and fails closed when there is none.
-
-The module also records, in `ABSENT_EVENTS`, events that were considered and
-deliberately not defined because the application does not emit them. Defining an
-event with no trigger would create vocabulary that reads as supported but can
-never fire. `FINDER_DROPOFF_CODE` is in that list because the code exists but is
-read aloud in person at the counter, not sent.
 
 ## Dispatch
 
@@ -113,9 +97,8 @@ responses do not end up verbatim in the `last_error` column.
 ### Acceptance is not delivery
 
 `sent_at` on a notification row records that the **provider accepted the
-request**. It is not a delivery receipt. Neither Africa's Talking nor Resend
-returns per-recipient delivery confirmation through this integration, so the
-system has no basis on which to claim a message reached a handset or an inbox.
+request**. It is not a delivery receipt. Resend does not return per-recipient delivery confirmation through this
+integration, so the system has no basis on which to claim a message reached an inbox.
 
 Anything downstream of the provider — a code the owner is waiting on, a payment
 confirmation — should be read as "the provider accepted this", not "the
@@ -139,16 +122,12 @@ the second loses at the database rather than in a race between two application
 instances.
 
 Recipients are referenced, not embedded. A row stores a `recipient_reference`
-pointing at the authoritative domain record, not a rendered address. Phone
-numbers are normalized to E.164 Kenyan format before use, so the same person
-cannot consume two rate-limit slots by writing their number two ways.
+pointing at the authoritative domain record, not a rendered address. The active notification producers resolve verified email destinations from
+authoritative records at dispatch time.
 
-## SMS rate limiting
+## Retired SMS rate limiting
 
-`src/services/smsRateLimit.ts` enforces a limit of **3 SMS per 10 minutes**, a
-true rolling window backed by the `sms_rate_limit_buckets` table.
-
-A table is used rather than `express-rate-limit`'s default in-process store
+The legacy sms_rate_limit_buckets table and rate-limit helper are retained only for historical compatibility. No live SMS producer calls them because SMS delivery is disabled. They must not be reactivated as a substitute for the platform's email delivery and email rate limits.
 
 ## Retry
 
@@ -375,3 +354,8 @@ rebuilt.
 The early return in step 3 is why retry is a separate code path rather than a
 call back into `notify()`. A retry through `notify()` would find the existing
 row and report a duplicate instead of sending.
+
+
+## Platform delivery policy — email only
+
+Return4me sends all customer, Finder, Agent, Admin and Owner notifications by email. SMS is not an enabled or optional channel. The legacy `SMS_ENABLED` environment variable is ignored; both direct legacy SMS gateway functions fail closed, and the durable notification boundary rejects historical SMS event types before creating a new event or invoking a provider. SMS event definitions and old SMS rows remain in place only so historical records can still be interpreted. Africa's Talking credentials are not required for application startup. Do not add new SMS producers or re-enable SMS without a separately approved product-policy change. OTP and pickup-code journeys must use their existing email equivalents.

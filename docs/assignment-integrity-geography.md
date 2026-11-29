@@ -404,3 +404,8 @@ announced at all while a retry of the *same* event stays suppressed.
 - **No notification is transactional with an assignment.** The mutation commits
   first and messaging follows; a messaging failure is logged, never surfaced as a
   failed assignment, and never rolls anything back.
+
+
+## GPS dispatch distance — road routing with safe fallback
+
+When `GOOGLE_ROUTES_API_KEY` is configured, the Finder's validated device coordinates are used to shortlist eligible Agent hubs and Google Routes driving distance ranks that shortlist. The server sends only coordinates to the routing provider; the raw device position remains private and is not exposed in public item views. The routing request is bounded by a 2.5-second timeout. If the provider is not configured, returns an incomplete set, or fails, the matcher falls back to the existing deterministic Haversine ranking over the full eligible candidate pool. County and sub-county remain eligibility/scope filters; they are not used as substitutes for coordinates. The optional routing integration requires a server-side Google Routes API key with Routes API enabled and billing configured; no browser key is used.

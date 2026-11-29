@@ -48,6 +48,7 @@ if (!realEnvExists) {
 // In-Memory Database State for Mock Mode
 const mockDatabaseState: Record<string, any[]> = {
   categories: [],
+  category_proposals: [],
   agents: [],
   items: [],
   claims: [],
@@ -1542,6 +1543,23 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // it is what makes two concurrent requests for the same event resolve to a
     // single provider invocation, which an application-level check cannot do.
     // NEVER holds an OTP, pickup code, activation token or payment secret.
+    // Finder category proposals are moderation records, not live categories.
+    // Their partial unique index deduplicates pending/approved names under races.
+    `CREATE TABLE IF NOT EXISTS category_proposals (
+      id VARCHAR(50) PRIMARY KEY,
+      proposed_name VARCHAR(100) NOT NULL,
+      normalized_name VARCHAR(100) NOT NULL,
+      description TEXT,
+      source_item_id VARCHAR(50) REFERENCES items(id) ON DELETE SET NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+      reviewed_at TIMESTAMPTZ,
+      reviewed_by VARCHAR(50),
+      review_note TEXT,
+      CONSTRAINT category_proposals_status_check CHECK (status IN ('pending', 'approved', 'rejected'))
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_category_proposals_status ON category_proposals(status, submitted_at)`,
+    `CREATE UNIQUE INDEX IF NOT EXISTS uq_category_proposals_active_name ON category_proposals(normalized_name) WHERE status IN ('pending', 'approved')`,
     `CREATE TABLE IF NOT EXISTS notification_events (
       id VARCHAR(50) PRIMARY KEY,
       event_type VARCHAR(64) NOT NULL,

@@ -40,31 +40,33 @@ describe('no route hands a raw caught-exception .message straight to the client'
   });
 });
 
-describe('sendCodeViaSms no longer embeds the raw provider error in its returned message', () => {
+describe('legacy SMS compatibility path cannot disclose provider errors or claim delivery', () => {
   const authTs = fs.readFileSync(path.resolve(__dirname, '../services/auth.ts'), 'utf8');
 
-  it('the SMS-send catch block does not interpolate error.message into the returned message string', () => {
-    const start = authTs.indexOf("[SMS ${label} GATEWAY ERROR]");
+  it('is a fixed fail-closed stub with no provider call or raw error interpolation', () => {
+    const start = authTs.indexOf('export async function sendCodeViaSms(');
     expect(start).toBeGreaterThan(-1);
-    const body = authTs.slice(start, start + 400);
-    expect(body).not.toMatch(/message: `[^`]*\$\{error\.message/);
+    const body = authTs.slice(start, start + 450);
+    expect(body).toContain('return { success: false, message: SMS_NOT_ENABLED_MESSAGE };');
+    expect(body).not.toMatch(/africastalking|send\s*\(/i);
+    expect(body).not.toMatch(/error\.message/);
   });
-});
 
-const ORIGINAL_ENV = { ...process.env };
-afterEach(() => {
-  process.env = { ...ORIGINAL_ENV };
-  vi.resetModules();
-});
-
-describe('sendCodeViaSms behavior (dev sandbox path, which does not touch the fixed catch block)', () => {
-  it('returns success in the dev/sandbox simulation path regardless of the error-message fix', async () => {
+  it('returns failure in every environment and does not log or simulate an SMS', async () => {
     vi.resetModules();
     const { sendCodeViaSms } = await import('../services/auth');
-    const result = await sendCodeViaSms('+254700000000', '1234', 'TEST', 'test message');
-    expect(result.success).toBe(true);
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    try {
+      const result = await sendCodeViaSms('+254700000000', '1234', 'TEST', 'test message');
+      expect(result.success).toBe(false);
+      expect(result.message).toContain('SMS code delivery is not switched on');
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 });
+
 
 // =============================================================================
 // PHASE 12 — GAP CLOSED IN THE TRIPWIRE ABOVE

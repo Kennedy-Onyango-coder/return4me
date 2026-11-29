@@ -682,29 +682,8 @@ if (isRealGoogleKey && isFreshlyCloned) {
 // The only behavioural difference is that merely importing the module no longer
 // aborts the process.
 function assertBootSecrets() {
-  // AFRICA'S TALKING SMS IS AN OPTIONAL CHANNEL, NOT A BOOT DEPENDENCY.
-  //
-  // The predicate below is deliberately the EXACT expression the runtime send
-  // path uses (services/auth.ts:74), so the boot guard and the sender can never
-  // disagree about whether SMS is live:
-  //
-  //   SMS_ENABLED === 'true'  ->  SMS is ON, and the strict Africa's Talking
-  //                              credentials check further down is UNCHANGED.
-  //   anything else           ->  SMS is OFF, so Africa's Talking credentials
-  //                              and a Sender ID are NOT required to boot. This
-  //                              is the recommended initial production-launch
-  //                              posture: the platform runs on email/Resend and
-  //                              the send path already fails closed rather than
-  //                              ever claiming a delivery it cannot prove.
-  //
-  // This gates ONLY the two Africa's Talking checks below. Every other
-  // production requirement in this function (JWT_SECRET, DOC_HASH_SALT,
-  // ADMIN_PASSCODE, the dev-flag refusals, the IntaSend keys and the
-  // Resend/email rule) is unconditional and untouched.
-  const smsEnabled = process.env.SMS_ENABLED === 'true';
-  if (!smsEnabled) {
-    console.log('[BOOT] SMS_ENABLED is not "true": Africa\'s Talking SMS is an OPTIONAL notification channel. Africa\'s Talking credentials and Sender ID are NOT required for startup, and no SMS is attempted. Email (Resend) remains the transactional notification channel. Set SMS_ENABLED="true" once valid Africa\'s Talking credentials and an approved Sender ID are available, to enable SMS later.');
-  }
+  // Platform-wide policy: all notifications are delivered by email; SMS is disabled.
+  console.log('[BOOT] SMS delivery is disabled by platform policy. All notifications use email.');
 
   // P2-A4: the production-only strict block used to run at MODULE IMPORT. It is
   // a STARTUP guard, so it now runs from the boot path like the rest of this
@@ -734,29 +713,15 @@ function assertBootSecrets() {
     if (process.env.ENABLE_DEV_PAYMENT_SIMULATION === 'true') {
       throw new Error('FATAL: ENABLE_DEV_PAYMENT_SIMULATION is set to true in production mode. This endpoint fabricates payment confirmation without any real transfer and is strictly forbidden in production.');
     }
-    // Without these checks, a production deployment with forgotten/placeholder
-    // IntaSend keys would boot successfully and then silently simulate every
-    // M-Pesa payment as "successful" â€” real users would see a success message,
-    // items would be released to them, and agents would be told they'd been
-    // paid, while zero real money ever moved. The same principle applies to
-    // Africa's Talking WHEN SMS IS ENABLED: a placeholder key there means
-    // pickup codes are only ever logged to the server console, never actually
-    // sent to the owner's phone. Both failure modes are invisible unless
-    // caught here at boot.
-    //
-    // The SMS check is conditional on `smsEnabled` (declared at the top of this
-    // function) because SMS is an optional channel a launch may deliberately
-    // leave off; the IntaSend checks above are unconditional because payments
-    // are never optional.
+    // IntaSend placeholder checks remain mandatory for real payment safety.
+    // Notification delivery is email-only and has no SMS provider dependency.
     if (isPlaceholderKey(process.env.INTASEND_PUBLISHABLE_KEY) || isPlaceholderKey(process.env.INTASEND_SECRET_KEY)) {
       throw new Error('FATAL: INTASEND_PUBLISHABLE_KEY / INTASEND_SECRET_KEY are missing or still placeholder values in production mode. Without real keys, all M-Pesa payments would be silently simulated as successful with no real money moving. The app refuses to boot.');
     }
     if (isPlaceholderKey(process.env.INTASEND_WEBHOOK_CHALLENGE)) {
       throw new Error('FATAL: INTASEND_WEBHOOK_CHALLENGE is missing or still a placeholder value in production mode. Without it, IntaSend collection webhooks cannot be authenticated (the current IntaSend contract authenticates with the configured challenge, not an HMAC signature), and the app refuses to boot rather than accept unverified payment confirmations.');
     }
-    if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY) || isPlaceholderKey(process.env.AFRICASTALKING_USERNAME) || isPlaceholderKey(process.env.AFRICASTALKING_SENDER_ID))) {
-      throw new Error('FATAL: Africa\'s Talking configuration is missing or still placeholder values in production mode while SMS_ENABLED is "true". Without it, secret pickup codes would only ever be logged to the server console, never actually delivered to owners by SMS. Enable valid Africa\'s Talking credentials and an approved Sender ID, or set SMS_ENABLED="false" to launch on email/Resend alone. The app refuses to boot.');
-    }
+
   }
 
   // Presence checks that apply in EVERY environment (not just production), so a
@@ -783,16 +748,6 @@ function assertBootSecrets() {
     throw new Error('FATAL: INTASEND_SECRET_KEY environment variable is missing. The app refuses to boot.');
   }
 
-  // Africa's Talking presence check. Meaningful ONLY when SMS is actually
-  // enabled: when SMS_ENABLED is not 'true' the credentials are not a launch
-  // requirement, so their absence must never refuse boot. When SMS IS enabled
-  // this preserves the original guarantee — a real .env without the three SMS
-  // variables still refuses to boot.
-  if (realEnvExists && smsEnabled) {
-    if (process.env.AFRICASTALKING_API_KEY === undefined || process.env.AFRICASTALKING_USERNAME === undefined || process.env.AFRICASTALKING_SENDER_ID === undefined) {
-      throw new Error('FATAL: Africa\'s Talking configuration variables (AFRICASTALKING_API_KEY, AFRICASTALKING_USERNAME, AFRICASTALKING_SENDER_ID) are missing from .env while SMS_ENABLED is "true". The app refuses to boot.');
-    }
-  }
 
   // TRANSACTIONAL EMAIL (Resend). This is the SAME rule the sender applies,
   // called from the same boot path as the secret assertions above.
@@ -1226,15 +1181,21 @@ declare global {
 // Mount directly after authenticateJWT on every admin route, in addition
 // to (not instead of) each route's own `role !== 'admin'` check.
 function requireCurrentAdminSession(req: Request, res: Response, next: NextFunction) {
-  if (req.user?.role !== 'admin' || !req.user.username) {
-    // Not an admin-role token at all (e.g. admin_pending_2fa, or another
-    // role entirely) â€” the route's own role check will reject it; nothing
-    // further to verify here.
+  const user = req.user;
+  if (
+    !user ||
+    (user.role !== 'admin' && user.role !== 'owner') ||
+    !user.username
+  ) {
+    // Claimant-owner tokens do not carry a privileged admin username and
+    // therefore cannot cross the platform Owner/Admin governance boundary.
+    // Privileged tokens with missing/stale tokenVersion continue to the DB
+    // check below and are rejected by isAdminSessionCurrent.
     return next();
   }
-  db.getAdminByUsername(req.user.username)
+  db.getAdminByUsername(user.username)
     .then(admin => {
-      if (!isAdminSessionCurrent(admin, req.user!.tokenVersion)) {
+      if (!isAdminSessionCurrent(admin, user.tokenVersion)) {
         return res.status(401).json({ error: 'Your admin session has been revoked. Please log in again.' });
       }
       next();
@@ -3946,17 +3907,11 @@ async function createApp() {
       }).catch(err => console.error('[EMAIL NOTIFICATION ERROR] Payment received email failed:', err));
     }
 
-    // 1b. THE PICKUP CODE NO LONGER TRAVELS BY SMS (E1).
-    //
-    // The payment-time email above (PAYMENT_RECEIVED) already carries the
-    // secret pickup code to the owner's address, and SMS is switched off for
-    // this deployment (`SMS_ENABLED=false`) — an OTP-bearing SMS path is
-    // exactly what the email OTP migration retires. An owner who did not give
-    // an address at payment time can obtain a fresh code from the signed-in
-    // customer dashboard resend (routes/customerClaims.ts -> PICKUP_CODE_EMAIL),
-    // which delivers to the account's verified email after the shared code
-    // budget is spent.
-    //
+    // 1b. Pickup-code delivery uses the verified email channel only.
+    // The payment-time email above (PAYMENT_RECEIVED) carries the secret code to
+    // the owner's address. A fresh code can also be requested from the signed-in
+    // customer dashboard resend, which delivers to the account's verified email.
+
     // This flow is triggered by the IntaSend WEBHOOK (a provider callback), not
     // by a client request, so it deliberately has NO rate limiter attached: N6
     // keys on IP/user identity and every webhook shares the provider's IP.

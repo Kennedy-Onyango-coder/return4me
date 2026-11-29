@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+
+const root = path.resolve(__dirname, '../..');
+const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+
+const finderRoute = read('src/routes/finderReport.ts');
+const adminRoutes = read('src/routes/categories.ts');
+const database = read('src/db/database.ts');
+const schema = read('src/db/schema.ts');
+const runtimeDdl = read('src/db/index.ts');
+const bootstrapSql = read('sql/schema.sql');
+const finder = read('src/components/FinderView.tsx');
+const admin = read('src/components/AdminView.tsx');
+
+describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
+  it('keeps the category optional and saves a proposed name only when no category was selected', () => {
+    expect(finderRoute).toContain('proposedCategoryName');
+    expect(finderRoute).toContain('if (!categoryId && normalizedCategoryProposal)');
+    expect(finderRoute).toContain('db.createCategoryProposal');
+    expect(finderRoute).toContain('A proposal failure must never roll back a valid found-item report.');
+    expect(finder).toContain('Category not listed? Suggest one');
+    expect(finder).toContain('proposedCategoryName: proposedCategoryName.trim() || undefined');
+  });
+
+  it('normalizes names and deduplicates pending/approved proposals under a database constraint', () => {
+    expect(database).toContain("replace(/\\s+/g, ' ')");
+    expect(database).toContain("toLocaleLowerCase('en')");
+    expect(database).toContain('inArray(categoryProposalsTable.status, [\'pending\', \'approved\'])');
+    expect(schema).toContain('uq_category_proposals_active_name');
+    expect(runtimeDdl).toContain('uq_category_proposals_active_name');
+    expect(bootstrapSql).toContain('uq_category_proposals_active_name');
+  });
+
+  it('requires Admin or Owner authority, a rejection reason and a one-way pending decision', () => {
+    expect(adminRoutes).toContain('hasCategoryGovernanceAccess(req.user)');
+    expect(adminRoutes).toContain("user?.role === 'owner'");
+    expect(adminRoutes).toContain("typeof user?.tokenVersion === 'number'");
+    expect(adminRoutes).toContain("decision === 'rejected' && !reviewNote");
+    expect(database).toContain("eq(categoryProposalsTable.status, 'pending')");
+    expect(database).toContain("decision: 'approved' | 'rejected'");
+    expect(adminRoutes).toContain('CATEGORY_PROPOSAL_APPROVED');
+    expect(adminRoutes).toContain('CATEGORY_PROPOSAL_REJECTED');
+  });
+
+  it('does not create an unpriced category on approval; it opens the existing priced category form', () => {
+    expect(adminRoutes).toContain('Create the category through Category Management');
+    expect(admin).toContain('Approve and set pricing');
+    expect(admin).toContain("resetCategoryForm('create')");
+    expect(admin).toContain('setCatFormNameEn(proposal.proposed_name)');
+    expect(admin).toContain('setShowCategoryForm(\'create\')');
+  });
+});

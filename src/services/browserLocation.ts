@@ -67,9 +67,10 @@ export type LocationDetectionResult =
  *                        `acceptLowAccuracy`). 5 km is roughly the width of a
  *                        Nairobi sub-county, so anything coarser cannot even
  *                        narrow a sub-county choice honestly.
- *   PREFILL_ACCEPT     — at or below this a detected AREA may be offered as an
- *                        advisory prefill the user confirms. 2 km is a walkable
- *                        neighbourhood.
+ *   PREFILL_ACCEPT     — at or below this a detected AREA may be applied as an
+ *                        advisory prefill after the Finder explicitly requests
+ *                        current location. The fields remain editable. 2 km is
+ *                        a walkable neighbourhood.
  *   PREFILL_CONFIDENCE — at or below this the reading is treated as `strong`.
  *                        300 m is a normal urban GPS fix.
  *

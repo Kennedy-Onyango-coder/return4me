@@ -16,6 +16,7 @@ import { isSameAdministrativeUnit, isSameCounty } from './agentGeography.ts';
 // candidate projection (services/adminAssignmentCandidates.ts). Imported for
 // this module's own use and re-exported below for existing callers.
 import { calculateHaversineDistance } from './geoDistance.ts';
+import { getDrivingRouteDistancesKm } from './roadRouting.ts';
 
 // NEAREST-AGENT MATCHING — GEO-E1 CONTRACT HARDENING.
 // ===================================================
@@ -70,7 +71,7 @@ export { calculateHaversineDistance } from './geoDistance.ts';
 // ---------------------------------------------------------------------------
 
 /** The single source of an assignment. No other evidence source is invented. */
-export type AgentAssignmentMethod = 'gps_haversine' | 'geocoded_text' | 'manual_required';
+export type AgentAssignmentMethod = 'gps_route_distance' | 'gps_haversine' | 'geocoded_text' | 'manual_required';
 
 /**
  * Internal, NON-authoritative record of what the matcher knew. `boundary_verified`
@@ -97,6 +98,8 @@ export interface AgentAssignmentResult {
 export interface AgentAssignmentDeps {
   getAgents: () => Promise<Agent[]>;
   forwardGeocode: (query: string) => Promise<{ latitude: number | null; longitude: number | null }>;
+  /** Optional server-side road-network distance provider. */
+  routeDistances?: (origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) => Promise<Array<number | null>>;
 }
 
 /**
@@ -209,6 +212,44 @@ export function selectNearestAgent(
   return nearestAgent ? { agent: nearestAgent, distanceKm: minDistance } : null;
 }
 
+/**
+ * Rank a bounded set of geographically close eligible hubs by actual driving
+ * distance. The Haversine shortlist bounds provider cost; a partial/failed route
+ * lookup is NOT treated as comparable evidence, so the caller falls back to the
+ * complete deterministic Haversine ranking instead of silently dropping hubs.
+ */
+export async function selectNearestAgentByRoadDistance(
+  originLat: number,
+  originLon: number,
+  candidates: Agent[],
+  routeDistances: NonNullable<AgentAssignmentDeps['routeDistances']>,
+): Promise<{ agent: Agent; distanceKm: number } | null> {
+  const shortlist = candidates
+    .filter(agent => isValidCoordinatePair(agent.latitude, agent.longitude))
+    .map(agent => ({
+      agent,
+      straightLineKm: calculateHaversineDistance(originLat, originLon, agent.latitude as number, agent.longitude as number),
+    }))
+    .sort((a, b) => a.straightLineKm - b.straightLineKm || a.agent.id.localeCompare(b.agent.id))
+    .slice(0, 10);
+  if (shortlist.length === 0) return null;
+
+  const distances = await routeDistances(
+    { latitude: originLat, longitude: originLon },
+    shortlist.map(candidate => ({
+      latitude: candidate.agent.latitude as number,
+      longitude: candidate.agent.longitude as number,
+    })),
+  );
+  if (!Array.isArray(distances) || distances.length !== shortlist.length ||
+      distances.some(distance => typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0)) {
+    return null;
+  }
+  return shortlist
+    .map((candidate, index) => ({ agent: candidate.agent, distanceKm: distances[index] as number }))
+    .sort((a, b) => a.distanceKm - b.distanceKm || a.agent.id.localeCompare(b.agent.id))[0] ?? null;
+}
+
 /** Builds the internal evidence object from the call's inputs. `boundary_verified` is always false. */
 export function buildAssignmentEvidence(
   itemCounty: string | null | undefined,
@@ -242,6 +283,7 @@ const defaultAssignmentDeps: AgentAssignmentDeps = {
     const geo = await geocodeAddress(query);
     return { latitude: geo.latitude, longitude: geo.longitude };
   },
+  routeDistances: getDrivingRouteDistancesKm,
 };
 
 export const AgentMatchingService = {
@@ -306,9 +348,26 @@ export const AgentMatchingService = {
     // supplied", which is the same safe outcome, made explicit.
     if (isValidCoordinatePair(lat, lon)) {
       const candidates = preferSubCountyAgents(scopedAgents, itemAdministrativeUnitId);
+      // Road distance ranks all eligible county hubs, including nearby hubs
+      // across a sub-county boundary. The legacy Haversine fallback retains the
+      // existing same-sub-county preference when no complete route set exists.
+      const roadMatch = deps.routeDistances
+        ? await selectNearestAgentByRoadDistance(lat, lon, scopedAgents, deps.routeDistances)
+        : null;
+      if (roadMatch && !exceedsAssignmentRadius(roadMatch.distanceKm)) {
+        console.log(`[AGENT ASSIGNMENT] Assigned ${roadMatch.agent.business_name} via GPS road distance: ${roadMatch.distanceKm.toFixed(2)}km`);
+        return {
+          agent: roadMatch.agent,
+          method: 'gps_route_distance',
+          distanceKm: parseFloat(roadMatch.distanceKm.toFixed(2)),
+          confidence: 'high',
+          needsManualAgentReassignment: false,
+          evidence,
+        };
+      }
       const match = selectNearestAgent(lat, lon, candidates);
       if (match && !exceedsAssignmentRadius(match.distanceKm)) {
-        console.log(`[AGENT ASSIGNMENT] Assigned ${match.agent.business_name} via GPS Haversine. Distance: ${match.distanceKm.toFixed(2)}km`);
+        console.log(`[AGENT ASSIGNMENT] Assigned ${match.agent.business_name} via GPS Haversine fallback. Distance: ${match.distanceKm.toFixed(2)}km`);
         return {
           agent: match.agent,
           method: 'gps_haversine',

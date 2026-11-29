@@ -87,7 +87,7 @@ async function withProductionNodeEnv<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 describe('the SMS switch has exactly one predicate', () => {
-  it('isLiveSmsEnabled() is true only for exactly "true", as the sender requires', async () => {
+  it('isLiveSmsEnabled() remains false even when the legacy environment flag is true', async () => {
     let mod = await import('../services/auth.ts');
     expect(mod.isLiveSmsEnabled()).toBe(false); // unset
 
@@ -107,16 +107,17 @@ describe('the SMS switch has exactly one predicate', () => {
     vi.resetModules();
     process.env.SMS_ENABLED = 'true';
     mod = await import('../services/auth.ts');
-    expect(mod.isLiveSmsEnabled()).toBe(true);
+    expect(mod.isLiveSmsEnabled()).toBe(false);
   });
 
   it('the predicate reads the same value that gates a real send', () => {
-    // Source-level: both the predicate and the send paths must use the single
-    // module-level `smsEnabled` constant, so copy and behaviour cannot diverge.
-    expect(authTs).toContain("const smsEnabled = process.env.SMS_ENABLED === 'true';");
-    expect(authTs).toContain('export function isLiveSmsEnabled(): boolean {');
-    // sendCodeViaSms + AuthService.sendSms are the only two live-send gates.
-    expect(authTs.split('smsEnabled && !isAtDummy').length - 1).toBe(2);
+    // Source-level: the compatibility API cannot be switched on and both
+    // legacy send methods refuse delivery without initializing a provider.
+    expect(authTs).toContain('export function isLiveSmsEnabled(): boolean {\n  return false;');
+    expect(authTs).toContain('return SMS_NOT_ENABLED_MESSAGE;');
+    expect(authTs).not.toContain('africastalking');
+    expect(authTs).toContain('return { success: false, message: SMS_NOT_ENABLED_MESSAGE };');
+    expect(authTs).toContain('async sendSms(_phone: string, _message: string): Promise<boolean> {\n    return false;');
   });
 });
 
@@ -128,10 +129,10 @@ describe('the failure message matches the actual reason', () => {
     expect(mod.smsDeliveryFailureMessage()).not.toBe(mod.SMS_UNAVAILABLE_MESSAGE);
   });
 
-  it('chooses the unchanged transient wording when SMS IS enabled', async () => {
+  it('continues to use the email-only notice even if the legacy flag is true', async () => {
     process.env.SMS_ENABLED = 'true';
     const mod = await import('../services/auth.ts');
-    expect(mod.smsDeliveryFailureMessage()).toBe(mod.SMS_UNAVAILABLE_MESSAGE);
+    expect(mod.smsDeliveryFailureMessage()).toBe(mod.SMS_NOT_ENABLED_MESSAGE);
   });
 
   it('the configuration notice never invites a retry that cannot succeed', async () => {
@@ -159,7 +160,7 @@ describe('the failure message matches the actual reason', () => {
     expect(notice).not.toContain('tumekutumia barua pepe');
   });
 
-  it('a transient provider failure still reads as one (the old wording is intact)', async () => {
+  it('keeps the retired transient-provider wording only for compatibility', async () => {
     const mod = await import('../services/auth.ts');
     // The provider-refusal wording is deliberately NOT reworded: a retry really
     // can help there, and the distinction is the whole point of the change.
@@ -167,7 +168,7 @@ describe('the failure message matches the actual reason', () => {
     expect(mod.SMS_UNAVAILABLE_MESSAGE.toLowerCase()).toContain('try again');
   });
 
-  it('the gateway still fails closed in production with SMS off — no send is claimed', async () => {
+  it('the legacy SMS adapter fails closed in production — no send is claimed', async () => {
     // NODE_ENV must be 'production' for BOTH the import and the call: the
     // fail-closed branch reads it at call time, so restoring it early would let
     // the dev/sandbox simulation answer instead (which is exactly the bug this
@@ -175,12 +176,12 @@ describe('the failure message matches the actual reason', () => {
     const res = await withProductionNodeEnv(async () => {
       const mod = await import('../services/auth.ts');
       const result = await mod.sendCodeViaSms('+254700000000', '1234', 'TEST', 'A test message');
-      return { result, unavailableMessage: mod.SMS_UNAVAILABLE_MESSAGE };
+      return { result, disabledMessage: mod.SMS_NOT_ENABLED_MESSAGE };
     });
     expect(res.result.success).toBe(false);
     // The transport reports a transport refusal; the user-facing choice between
     // the two messages lives in the routes.
-    expect(res.result.message).toBe(res.unavailableMessage);
+    expect(res.result.message).toBe(res.disabledMessage);
   });
 });
 
@@ -252,7 +253,7 @@ describe('the pickup-code panel tells the owner the truth', () => {
 });
 
 describe('the documentation states why the launch configuration is safe', () => {
-  it('names the email-only code flows in every document that recommends SMS_ENABLED=false', () => {
+  it('names the email-only code flows and states that SMS is disabled', () => {
     expect(readme).toContain('one-time-code flows');
     for (const [name, doc] of [
       ['.env.example', envExample],

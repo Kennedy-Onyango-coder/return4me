@@ -101,6 +101,36 @@ describe('GEO-E1 — existing matching semantics are preserved', () => {
     expect(result.agent?.id).toBe('A');
   });
 
+  it('uses road-network driving distance to rank the GPS shortlist when every route resolves', async () => {
+    const nearStraight = agent({ id: 'A', county: NAIROBI_CITY, administrative_unit_id: 'Westlands', latitude: -1.2922, longitude: 36.822 });
+    const fartherStraight = agent({ id: 'B', county: NAIROBI_CITY, administrative_unit_id: 'Kasarani', latitude: -1.2950, longitude: 36.825 });
+    const injected = {
+      ...deps([nearStraight, fartherStraight]),
+      routeDistances: async (_origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) =>
+        destinations.map(destination => destination.latitude === nearStraight.latitude ? 9 : 4),
+    };
+    const result = await AgentMatchingService.assignNearestAgent(
+      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, 'Westlands', injected,
+    );
+    expect(result.agent?.id).toBe('B');
+    expect(result.method).toBe('gps_route_distance');
+    expect(result.distanceKm).toBe(4);
+  });
+
+  it('falls back to full Haversine ranking when any road route is unavailable', async () => {
+    const near = agent({ id: 'A', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
+    const far = agent({ id: 'B', county: NAIROBI_CITY, latitude: -1.35, longitude: 36.9 });
+    const injected = {
+      ...deps([far, near]),
+      routeDistances: async (_origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) => destinations.map(() => null),
+    };
+    const result = await AgentMatchingService.assignNearestAgent(
+      NAIROBI.lat, NAIROBI.lon, '', NAIROBI_CITY, null, injected,
+    );
+    expect(result.agent?.id).toBe('A');
+    expect(result.method).toBe('gps_haversine');
+  });
+
   it('4. no active agents → manual', async () => {
     const suspended = agent({ id: 'A', status: 'suspended', county: NAIROBI_CITY, latitude: -1.2922, longitude: 36.822 });
     const result = await AgentMatchingService.assignNearestAgent(
@@ -315,6 +345,7 @@ describe('GEO-E1 — assignment-confidence vocabulary & derivation', () => {
 
   it('derives a tier from the persisted method, and null for anything unrecognised', () => {
     expect(deriveAssignmentConfidence('gps_haversine')).toBe('high');
+    expect(deriveAssignmentConfidence('gps_route_distance')).toBe('high');
     expect(deriveAssignmentConfidence('geocoded_text')).toBe('medium');
     expect(deriveAssignmentConfidence('manual_required')).toBe('manual');
     expect(deriveAssignmentConfidence('manual_override')).toBe('manual');

@@ -24,16 +24,16 @@
 //   much a part of this file as the vocabulary itself.
 // =============================================================================
 
-/** The two channels the N2 schema constrains. Not extensible without N2. */
+/** The two channels retained by the N2 schema. Historical SMS rows remain readable; live dispatch is email-only. */
 export type NotificationChannel = 'sms' | 'email';
 
 /**
  * Delivery urgency, derived from what the RECIPIENT must do next, not from how
  * the message is styled.
  *
- *   urgent        — the human is standing at a counter and blocked until this
- *                   arrives (a code they must read out). SMS only, because it
- *                   is the only channel read in seconds in the field.
+ *   urgent        — the human is blocked until a time-sensitive code arrives.
+ *                   Older definitions retain their historical SMS channel, but
+ *                   all live code producers now use the email-only event twins.
  *   transactional — asynchronous, asset-heavy, or read at a desk. Email only.
  */
 export type NotificationPriority = 'urgent' | 'transactional';
@@ -125,7 +125,7 @@ const EVENT_DEFINITIONS: readonly NotificationEventDefinition[] = [
     origin: 'server.ts POST /api/auth/verify-otp agent branch (N4)',
   },
   // ---------------------------------------------------------------------------
-  // HIGH-URGENCY COUNTER INTERACTIONS - SMS.
+  // RETIRED HIGH-URGENCY COUNTER INTERACTIONS - HISTORICAL SMS.
   //
   // EACH OF THESE SIX EVENTS IS NOW RETIRED AS A PRODUCER (E1). The email OTP
   // migration replaced every dispatch below with an `*_EMAIL` twin (see the E1

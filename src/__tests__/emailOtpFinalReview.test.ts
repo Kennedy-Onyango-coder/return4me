@@ -351,9 +351,11 @@ describe('Issue 4/6 — no production OTP flow reaches Africa\'s Talking', () =>
     expect(read('src/services/auth.ts')).toContain('export async function sendCodeViaSms(');
   });
 
-  it('the only module that loads the Africa\'s Talking SDK is the SMS transport itself', () => {
+  it('no module loads or configures an Africa\'s Talking SMS SDK', () => {
     const authTs = read('src/services/auth.ts');
-    expect(authTs).toContain("import AfricaTalking from 'africastalking'");
+    const providersTs = read('src/services/notificationProviders.ts');
+    expect(authTs).not.toContain('africastalking');
+    expect(providersTs).not.toContain('africastalking');
     for (const rel of PRODUCERS) {
       expect(read(rel), rel).not.toContain('africastalking');
     }
@@ -368,17 +370,19 @@ describe('Issue 4/6 — no production OTP flow reaches Africa\'s Talking', () =>
     expect(accountTs).not.toContain('sendEmailOtp');
   });
 
-  it('SMS_ENABLED="false" is the launch posture, and nothing else becomes optional', () => {
-    expect(read('.env.example')).toMatch(/^SMS_ENABLED="false"/m);
-    expect(read('src/services/auth.ts')).toContain(
-      "const smsEnabled = process.env.SMS_ENABLED === 'true';",
-    );
-    expect(serverTs).toContain("const smsEnabled = process.env.SMS_ENABLED === 'true';");
-    // The two Africa's Talking boot checks are gated on SMS being live...
-    expect(serverTs).toContain('if (realEnvExists && smsEnabled) {');
-    expect(serverTs).toContain('if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY)');
-    // ...and nothing else in the guard is.
-    expect(serverTs.split('smsEnabled &&').length - 1).toBe(1);
+  it('SMS has no launch switch, credentials or boot-time configuration path', () => {
+    const env = read('.env.example');
+    const authTs = read('src/services/auth.ts');
+    const providersTs = read('src/services/notificationProviders.ts');
+    expect(env).not.toMatch(/^SMS_ENABLED=/m);
+    expect(env).not.toMatch(/^AFRICASTALKING_/m);
+    expect(authTs).not.toContain('SMS_ENABLED');
+    expect(authTs).toContain('return { success: false, message: SMS_NOT_ENABLED_MESSAGE };');
+    expect(providersTs).not.toContain('africastalking');
+    expect(serverTs).not.toContain('SMS_ENABLED');
+    expect(serverTs).not.toContain('AFRICASTALKING');
+    // The remaining production guard still requires every non-SMS secret.
+    expect(serverTs).toContain('assertEmailTransportConfiguration();');
   });
 });
 

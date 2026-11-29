@@ -8,9 +8,7 @@ import path from 'path';
 // documented nowhere (.env.example), which is how an operator could configure
 // every visible credential and still get a silently broken deployment:
 //
-//   SMS_ENABLED                (F-3) — without it, zero OTPs and zero pickup
-//                                     codes are delivered, in production,
-//                                     while the credentials look complete.
+//   Email-only policy           — SMS is disabled in code and has no deployment switch.
 //   ENABLE_DEV_PAYMENT_SIMULATION (F-4) — a development-only gate that fakes an
 //                                     authoritative payment confirmation.
 //
@@ -91,7 +89,7 @@ describe('.env.example documents every variable the configuration areas read', (
   it('does not document a variable it then never reads (stale documentation)', () => {
     // Only asserted for the three flags this phase is responsible for, so the
     // check cannot fail for unrelated historical entries.
-    for (const key of ['PORT', 'SMS_ENABLED', 'ENABLE_DEV_PAYMENT_SIMULATION']) {
+    for (const key of ['PORT', 'ENABLE_DEV_PAYMENT_SIMULATION']) {
       expect(documented.has(key), `${key} must be documented`).toBe(true);
       expect(used.has(key), `${key} must actually be read by the application`).toBe(true);
     }
@@ -134,13 +132,12 @@ describe('the newly documented operational flags are explained, not just listed'
     expect(doc).toContain('3000');
   });
 
-  it('documents SMS_ENABLED, including that it gates live dispatch and fails closed', () => {
-    expect(envExample).toMatch(/^SMS_ENABLED=/m);
-    const doc = documentationBlockFor('SMS_ENABLED');
-    expect(doc.length).toBeGreaterThan(0);
-    expect(doc).toContain('true');
-    expect(doc.toLowerCase()).toContain('fail');
+  it('does not expose an SMS enable switch or provider credentials', () => {
+    expect(envExample).not.toMatch(/^SMS_ENABLED=/m);
+    expect(envExample).not.toMatch(/^AFRICASTALKING_/m);
+    expect(envExample).toContain('NOTIFICATIONS ARE EMAIL-ONLY');
   });
+
 
   it('documents ENABLE_DEV_PAYMENT_SIMULATION as development/test-only', () => {
     expect(envExample).toMatch(/^ENABLE_DEV_PAYMENT_SIMULATION=/m);
@@ -169,10 +166,9 @@ describe('the newly documented operational flags are explained, not just listed'
     expect(doc).toContain('NOT VERIFIED');
   });
 
-  it('ships both dev and payment gates disabled by default', () => {
+  it('ships development and payment gates disabled by default', () => {
     // A template that enables a money-simulating flag by default would be a
-    // hazard; all three dev gates must default to false.
-    expect(envExample).toMatch(/^SMS_ENABLED="false"/m);
+    // hazard; both development gates must default to false.
     expect(envExample).toMatch(/^ENABLE_DEV_PAYMENT_SIMULATION="false"/m);
     expect(envExample).toMatch(/^ALLOW_MOCK_OTP_BYPASS="false"/m);
   });

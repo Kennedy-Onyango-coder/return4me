@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { db as drizzleDb } from "./index.ts";
 import {
   categories as categoriesTable,
@@ -7,6 +8,7 @@ import {
   // `agents` row the settlement executor reads.
   agent_payout_destination_changes as agentPayoutDestinationChangesTable,
   items as itemsTable,
+  category_proposals as categoryProposalsTable,
   claims as claimsTable,
   disputes as disputesTable,
   dispute_evidence as disputeEvidenceTable,
@@ -2323,6 +2325,71 @@ class DatabaseEngine {
   public async getActiveCategories(): Promise<Category[]> {
     const categories = await this.getCategories();
     return categories.filter((category) => category.is_active !== false);
+  }
+
+  /** Store a Finder's proposed category without adding it to the live taxonomy. */
+  public async createCategoryProposal(input: {
+    name: string;
+    description?: string | null;
+    sourceItemId?: string | null;
+  }): Promise<{ proposal: any; duplicate: boolean }> {
+    const proposedName = String(input.name ?? '').trim().replace(/\s+/g, ' ');
+    const normalizedName = proposedName.toLocaleLowerCase('en');
+    if (!proposedName || proposedName.length > 100) {
+      throw new Error('Category proposal name must be between 1 and 100 characters.');
+    }
+    const existing = await drizzleDb.select().from(categoryProposalsTable)
+      .where(and(
+        eq(categoryProposalsTable.normalized_name, normalizedName),
+        inArray(categoryProposalsTable.status, ['pending', 'approved']),
+      )).limit(1);
+    if (existing[0]) return { proposal: existing[0], duplicate: true };
+
+    const rows = await drizzleDb.insert(categoryProposalsTable).values({
+      id: `CATPROP-${randomBytes(10).toString('hex').toUpperCase()}`,
+      proposed_name: proposedName,
+      normalized_name: normalizedName,
+      description: input.description?.trim().slice(0, 500) || null,
+      source_item_id: input.sourceItemId ?? null,
+      status: 'pending',
+    }).onConflictDoNothing().returning();
+    if (rows[0]) return { proposal: rows[0], duplicate: false };
+
+    // A concurrent equivalent proposal won the unique partial index.
+    const raced = await drizzleDb.select().from(categoryProposalsTable)
+      .where(and(
+        eq(categoryProposalsTable.normalized_name, normalizedName),
+        inArray(categoryProposalsTable.status, ['pending', 'approved']),
+      )).limit(1);
+    if (raced[0]) return { proposal: raced[0], duplicate: true };
+    throw new Error('Unable to save category proposal.');
+  }
+
+  public async getCategoryProposals(status: 'pending' | 'approved' | 'rejected' | 'all' = 'pending'): Promise<any[]> {
+    const query = drizzleDb.select().from(categoryProposalsTable);
+    const rows = status === 'all'
+      ? await query.orderBy(desc(categoryProposalsTable.submitted_at))
+      : await query.where(eq(categoryProposalsTable.status, status)).orderBy(desc(categoryProposalsTable.submitted_at));
+    return rows;
+  }
+
+  /** One-way decision: only a pending proposal may be approved or rejected. */
+  public async decideCategoryProposal(
+    id: string,
+    decision: 'approved' | 'rejected',
+    reviewedBy: string,
+    reviewNote?: string | null,
+  ): Promise<any | null> {
+    const rows = await drizzleDb.update(categoryProposalsTable).set({
+      status: decision,
+      reviewed_at: new Date(),
+      reviewed_by: reviewedBy.slice(0, 50),
+      review_note: reviewNote?.trim().slice(0, 500) || null,
+    }).where(and(
+      eq(categoryProposalsTable.id, id),
+      eq(categoryProposalsTable.status, 'pending'),
+    )).returning();
+    return rows[0] ?? null;
   }
 
   /**

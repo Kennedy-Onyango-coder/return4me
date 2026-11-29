@@ -281,6 +281,10 @@ const server = http.createServer((req, res) => {
       totals: { stranded: 0, releasable: 0, custody_review_required: 0, hubs: 0 },
       rows: [],
     });
+    // The Admin category-governance panel reads pending proposals on entry.
+    // Return an empty, contract-valid list in this synthetic read-only audit;
+    // no proposal decisions or category writes are submitted by the harness.
+    if (p === '/api/admin/category-proposals') return json(res, []);
     if (p === '/api/admin/categories') return json(res, categories);
     if (p === '/api/admin/notifications') return json(res, { notifications: [{ id: 'N-1', eventType: 'CLAIM_PAID', channel: 'email', provider: 'resend', status: 'delivered', recipientReference: 'a***@example.test', lastError: null, attemptCount: 1, retryAttemptCount: 0 }] });
     if (p === '/api/admin/settings/pause-status') return json(res, { success: true, statuses: { claimsPaused: false, socialPublishingPaused: false } });

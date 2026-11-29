@@ -575,27 +575,16 @@ notification rows are `sent` rather than failed. The test sender restricts
 delivery to the API key owner, so a deployment left on it will show successful
 sends and deliver nothing. See [configuration.md](configuration.md).
 
-### No SMS is arriving
+### SMS delivery is unavailable by policy
 
-Check `SMS_ENABLED` first. `"false"` — the recommended launch setting — is the
-most common cause: SMS is skipped by design, the server prints a `[BOOT]` notice
-saying Africa's Talking is optional, and email/Resend carries the notification
-instead. If SMS is meant to be live, `SMS_ENABLED` must be exactly `"true"` and
-the Africa's Talking credentials and sender ID must be real; with `"true"` the
-production boot guard refuses to start without them, so a running server that has
-`"true"` already holds them. In production a disabled or unconfigured SMS path
-fails closed, so the affected request reports failure rather than appearing to
-succeed.
+Return4me is email-only. Do not troubleshoot or re-enable Africa's Talking:
+legacy SMS environment variables are ignored, direct SMS adapters fail closed,
+and the durable notification service rejects SMS-channel events before saving or
+dispatching them. If a user is waiting for a one-time code or operational update,
+investigate the verified email destination for one-time codes and other notices, Resend configuration, sender
+verification and notification event state in the preceding section. The retired
+SMS rate-limit table is historical and is not used by current producers.
 
-Since the E1 migration this is a narrower class of incident than it used to be:
-no one-time codes travel by SMS any more (signing in, registering, filing a
-claim and linking a claim all deliver their code by email), so a customer
-waiting on a code is never waiting on SMS. When a code does not arrive, check
-the email path instead — the `RESEND_*` values, the verified sender, and the
-notification rows covered above.
-
-Note the durable limit: 3 SMS per 10 minutes per identity. A user testing several
-flows in quick succession will hit it, and that is expected.
 
 ### Activation links point at localhost
 

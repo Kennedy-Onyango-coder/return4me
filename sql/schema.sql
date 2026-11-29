@@ -186,6 +186,24 @@ CREATE TABLE items (
 );
 
 -- Field-level Agent-correction audit trail — see matching comment in schema.ts.
+-- Finder-submitted category proposals remain separate from active categories.
+-- Admin/Owner review is required before a category is created through the priced
+-- category-management flow.
+CREATE TABLE category_proposals (
+  id VARCHAR(50) PRIMARY KEY,
+  proposed_name VARCHAR(100) NOT NULL,
+  normalized_name VARCHAR(100) NOT NULL,
+  description TEXT,
+  source_item_id VARCHAR(50) REFERENCES items(id) ON DELETE SET NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'pending',
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  reviewed_at TIMESTAMPTZ,
+  reviewed_by VARCHAR(50),
+  review_note TEXT,
+  CONSTRAINT category_proposals_status_check CHECK (status IN ('pending', 'approved', 'rejected'))
+);
+CREATE INDEX idx_category_proposals_status ON category_proposals(status, submitted_at);
+CREATE UNIQUE INDEX uq_category_proposals_active_name ON category_proposals(normalized_name) WHERE status IN ('pending', 'approved');
 CREATE TABLE item_verification_changes (
     id VARCHAR(50) PRIMARY KEY,
     item_id VARCHAR(50) NOT NULL REFERENCES items(id) ON DELETE CASCADE,
@@ -1099,7 +1117,7 @@ CREATE TABLE item_agent_assignments (
     CONSTRAINT item_agent_assignments_event_type_check
         CHECK (event_type IN ('assigned', 'reassigned', 'unassigned')),
     CONSTRAINT item_agent_assignments_method_check
-        CHECK (assignment_method IN ('gps_haversine', 'geocoded_text', 'manual_override')),
+        CHECK (assignment_method IN ('gps_route_distance', 'gps_haversine', 'geocoded_text', 'manual_override')),
     CONSTRAINT item_agent_assignments_trigger_source_check
         CHECK (trigger_source IN ('finder_report', 'agent_now_operational', 'admin_manual')),
     CONSTRAINT item_agent_assignments_actor_role_check

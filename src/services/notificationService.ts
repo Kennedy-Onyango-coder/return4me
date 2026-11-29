@@ -5,7 +5,7 @@
 //
 //     application event → notification policy (config/notificationEvents.ts)
 //     → channel selection (this file) → durable notification_events
-//     → provider adapter (services/notificationProviders.ts) → SMS / Email
+//     → email provider adapter (services/notificationProviders.ts); historical SMS events are rejected
 //
 // WHAT CALLERS SUPPLY, AND WHY IT IS EXACTLY THIS
 //
@@ -160,9 +160,9 @@ export function recipientReferenceFor(recipient: string, channel: NotificationCh
 /**
  * Provider seams, held as overridable module state.
  *
- * They default to the real adapters. Tests replace them, which is the seam the
- * existing suites already use by mocking `EmailService.send` — this adds a
- * second, coarser seam without removing the first.
+ * Email defaults to the real Resend adapter. The legacy SMS compatibility seam
+ * points only at a fail-closed stub and is never reached for live event types.
+ * Tests can replace either seam without invoking an external provider.
  */
 let emailProvider: EmailProvider = resendEmailProvider;
 let smsProvider: SmsProvider = africaTalkingSmsProvider;
@@ -219,6 +219,9 @@ export async function notify(request: NotificationRequest): Promise<Notification
   // 1. Policy.
   const policy = getNotificationPolicy(request?.eventType);
   if (!policy) return rejected('unknown_event_type');
+  // Historical SMS event definitions remain readable for old durable rows, but
+  // no new SMS notification may be recorded or dispatched on this platform.
+  if (policy.channel !== 'email') return rejected('email_only_policy');
 
   // 2. Idempotency key. Deliberately NOT defaulted.
   const idempotencyKey = String(request?.idempotencyKey ?? '').trim();

@@ -68,6 +68,7 @@ export function isAgentAssignmentConfidence(value: unknown): value is AgentAssig
 // ---------------------------------------------------------------------------
 export function deriveAssignmentConfidence(method: unknown): AgentAssignmentConfidence | null {
   switch (method) {
+    case 'gps_route_distance':
     case 'gps_haversine':
       return 'high';
     case 'geocoded_text':

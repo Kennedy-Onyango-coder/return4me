@@ -16,16 +16,6 @@ if (process.env.NODE_ENV !== 'production') {
   }
 }
 
-// @ts-ignore
-import AfricaTalking from 'africastalking';
-
-function sanitizeEnvValue(val?: string): string {
-  if (!val) return '';
-  let trimmed = val.trim();
-  trimmed = trimmed.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '');
-  return trimmed.trim();
-}
-
 export function toE164Kenyan(phone: string): string {
   let clean = phone.replace(/\s+/g, '');
   if (clean.startsWith('07') && clean.length === 10) {
@@ -102,40 +92,6 @@ export function maskPhoneForLog(phone: string | null | undefined): string {
   const clean = phone.toString().replace(/\s+/g, '');
   if (clean.length < 7) return '***'; // too short to safely partially reveal
   return clean.slice(0, -6) + '***' + clean.slice(-3);
-}
-
-import { isPlaceholderKey } from './payments';
-
-const atApiKey = sanitizeEnvValue(process.env.AFRICASTALKING_API_KEY);
-const atUsername = sanitizeEnvValue(process.env.AFRICASTALKING_USERNAME);
-const atSenderId = sanitizeEnvValue(process.env.AFRICASTALKING_SENDER_ID);
-
-const isAtDummy = isPlaceholderKey(atApiKey) || isPlaceholderKey(atUsername);
-
-// Explicit live-SMS enable switch. Live SMS may only be sent when this is
-// explicitly "true". Missing/invalid/false => SMS is treated as DISABLED
-// (console simulation in non-production; an explicit non-delivery failure in
-// production so the caller is never led to believe an SMS was sent when it was
-// not). This makes accidental real SMS (and accidental billing) impossible:
-// presence of keys alone no longer enables live delivery, matching the rest of
-// the codebase's "production behavior must be explicit" pattern.
-const smsEnabled = process.env.SMS_ENABLED === 'true';
-
-let atSMSClient: any = null;
-
-if (!isAtDummy) {
-  try {
-    const at = AfricaTalking({
-      apiKey: atApiKey,
-      username: atUsername,
-    });
-    atSMSClient = at.SMS;
-    console.log(`[AFRICASTALKING] Real SMS Service initialized successfully. Username: "${atUsername}", SenderID: "${atSenderId || '(none)'}", KeyLength: ${atApiKey.length}`);
-  } catch (err) {
-    console.error('[AFRICASTALKING ERROR] Failed to initialize SDK:', err);
-  }
-} else {
-  console.log('[AFRICASTALKING] Placeholder or missing keys detected. Running in console-only fallback mode.');
 }
 
 import { Request, Response, NextFunction } from 'express';
@@ -253,43 +209,13 @@ export function verifyToken(token: string): SessionPayload | null {
 export const SMS_UNAVAILABLE_MESSAGE =
   'SMS delivery is temporarily unavailable. Please try again or use another method.';
 
-/**
- * EMAIL-FIRST LAUNCH — the message for the OTHER reason a code cannot be sent.
- *
- * `SMS_UNAVAILABLE_MESSAGE` above describes a TRANSIENT delivery failure, so it
- * correctly tells the reader to try again. That is the wrong thing to say when
- * SMS is not enabled on the deployment at all (`SMS_ENABLED` is not exactly
- * "true"), which is the documented initial production posture: the reader would
- * retry forever against a switch that cannot change by itself, and a deliberate
- * configuration choice would be presented as a system malfunction.
- *
- * This message states what is actually true — SMS code delivery is not switched
- * on for this service — and points at the only honest recourse. It deliberately
- * does NOT promise delivery on another channel from HERE, because this string is
- * returned by the SMS sender alone. Post-E1 that makes it reachable only from a
- * residual, non-production SMS call path: every one-time-code flow (customer and
- * agent sign-in, claim verification, claim linking, phone and email change,
- * account deletion, pickup-code resend) is dispatched through the shared EMAIL
- * OTP seam in services/emailOtp.ts, and no production caller emits an SMS event
- * any more — see docs/notifications.md.
- *
- * Choose between the two with `smsDeliveryFailureMessage()` below rather than
- * branching on the flag at each call site, so no route can drift out of step
- * with the sender's own gate.
- */
+/** Compatibility message for legacy SMS callers. The platform is email-only. */
 export const SMS_NOT_ENABLED_MESSAGE =
   'SMS code delivery is not switched on for this service, so we could not send a code. Please contact Return4me support.';
 
-/**
- * The ONE predicate that answers "is live SMS switched on?".
- *
- * It reads the SAME module-level `smsEnabled` value that gates every real send
- * below (and the identical `SMS_ENABLED === 'true'` comparison the production
- * boot guard in server.ts uses), so user-facing copy cannot be chosen from a
- * second, divergent reading of the environment.
- */
+/** Compatibility predicate: SMS is permanently disabled on this platform. */
 export function isLiveSmsEnabled(): boolean {
-  return smsEnabled;
+  return false;
 }
 
 /**
@@ -298,7 +224,7 @@ export function isLiveSmsEnabled(): boolean {
  * Never a provider payload, never a provider error string.
  */
 export function smsDeliveryFailureMessage(): string {
-  return smsEnabled ? SMS_UNAVAILABLE_MESSAGE : SMS_NOT_ENABLED_MESSAGE;
+  return SMS_NOT_ENABLED_MESSAGE;
 }
 
 /**
@@ -368,76 +294,14 @@ export function normalizeAtSmsResult(
   return { success: true, failureReason: null, retryable: false };
 }
 
-/**
- * Sends a numeric code to a Kenyan phone number via SMS — shared by both
- * phone-verification OTP (requestOTP below) and claim-specific OTP
- * (POST /api/claims/:id/request-otp in server.ts). Deliberately takes an
- * already-generated code rather than generating one itself, since the two
- * callers store it against different tables (phone number vs claim ID)
- * with different expiry/attempt semantics — this function only owns
- * actual delivery, not code generation or persistence.
- *
- * Live SMS is sent only when BOTH real credentials AND SMS_ENABLED=true are
- * configured. In simulation/dev fallback mode (no credentials, or SMS_ENABLED
- * not true and non-production), an unmistakable "SIMULATION" label is printed
- * with the MASKED recipient and NO code at all. BATCH S1 removed the code from
- * this line: it used to print a real OTP on the reasoning that a dev/sandbox
- * console is harmless, but console output is captured into whatever store
- * aggregates it (a developer's terminal history, a CI job log, a log shipper)
- * and is retained long after the 5-minute code has expired. In production, when
- * SMS cannot actually be delivered (SMS_ENABLED missing/false or no provider
- * configured), this returns failure so the caller is never told an SMS was sent
- * when it was not.
- */
-export async function sendCodeViaSms(cleanPhone: string, code: string, label: string, message: string): Promise<{ success: boolean; message: string }> {
-  const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
-
-  if (!canSendLive) {
-    if (!isAtDummy && atSMSClient) {
-      console.warn(`[SMS ${label} GATEWAY] Real Africa's Talking credentials are configured but SMS_ENABLED is not set to "true". ${process.env.NODE_ENV === 'production' ? 'Refusing to send live SMS in production; failing closed.' : 'Skipping live SMS (dev/sandbox).'}`);
-    }
-    if (process.env.NODE_ENV === 'production') {
-      // Production must never report a simulated/non-delivered SMS as success.
-      console.warn(`[SMS ${label} GATEWAY] SMS is not deliverable in this configuration (SMS_ENABLED missing/false, or provider not configured). Not claiming delivery.`);
-      return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-    }
-    // BATCH S1 - the code is NOT part of this line any more. The literal
-    // "SIMULATION, DEV/SANDBOX ONLY" label is retained (it is asserted by
-    // src/__tests__/smsIdempotencyRateLimitN6.test.ts) and so is the masked
-    // recipient; only the credential is gone.
-    console.log(`\n========================================\n[SMS ${label} GATEWAY - SIMULATION, DEV/SANDBOX ONLY] Simulated send to ${maskPhoneForLog(cleanPhone)} - the code is deliberately NOT logged.\n========================================\n`);
-    return { success: true, message };
-  }
-
-  console.log(`[SMS ${label} GATEWAY] Sending live SMS via Africa's Talking to ${maskPhoneForLog(cleanPhone)}`);
-  const options: any = {
-    to: [toE164Kenyan(cleanPhone)],
-    message: `Your Return4me code is ${code}. Do not share it with anyone. It expires after 5 minutes.`,
-  };
-  if (atSenderId && !atSenderId.includes('REPLACE_WITH') && atSenderId.trim() !== '') {
-    options.from = atSenderId;
-  }
-  try {
-    const response = await atSMSClient.send(options);
-    console.log(`[SMS ${label} GATEWAY] Africa's Talking response:`, JSON.stringify(response));
-    // A provider that accepted the message is NOT implied by a resolved
-    // promise — per-recipient rejections (e.g. blacklist, statusCode 406) also
-    // resolve. Inspect the recipient dispositions before reporting success.
-    const normalized = normalizeAtSmsResult(response);
-    if (!normalized.success) {
-      console.error(`[SMS ${label} GATEWAY] Africa's Talking did not accept the message (${normalized.failureReason}).`);
-      return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-    }
-    return { success: true, message };
-  } catch (error: any) {
-    console.error(`[SMS ${label} GATEWAY ERROR] Africa's Talking send failed:`, error);
-    // P1: this used to embed the raw provider error (error.message) directly
-    // into the message returned to the caller — which multiple routes then
-    // forward straight to res.json({ error: ... }), reaching the end user
-    // verbatim. The full error is already logged above for debugging; the
-    // caller-facing message stays generic.
-    return { success: false, message: SMS_UNAVAILABLE_MESSAGE };
-  }
+/** Legacy compatibility stub. OTP delivery uses the shared email flow only. */
+export async function sendCodeViaSms(
+  _cleanPhone: string,
+  _code: string,
+  _label: string,
+  _message: string,
+): Promise<{ success: boolean; message: string }> {
+  return { success: false, message: SMS_NOT_ENABLED_MESSAGE };
 }
 
 /**
@@ -539,43 +403,11 @@ export const AuthService = {
     return { success: true, message: 'Code successfully verified!' };
   },
 
-  // Reusable low-level SMS sender (falls back to console logging in sandbox
-  // mode) so other flows — like the claim pickup code — can send an SMS
-  // without duplicating the Africa's Talking wiring. Same live-SMS gate and
-  // recipient-level acceptance check as sendCodeViaSms: live sending requires
-  // SMS_ENABLED=true (otherwise dev/sandbox simulation, except in production
-  // where non-deliverable SMS returns false), and a provider response that
-  // did not accept the recipient (e.g. blacklist) is NOT reported as success.
-  async sendSms(phone: string, message: string): Promise<boolean> {
-    const cleanPhone = phone.replace(/\s+/g, '');
-    const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
-    if (!canSendLive) {
-      if (process.env.NODE_ENV === 'production') {
-        console.warn('[SMS GATEWAY] SMS is not deliverable in this configuration. Not claiming delivery.');
-        return false;
-      }
-      // BATCH S1 - the caller's message is NOT printed any more. It is a full
-      // sentence whose body can carry a live credential (the pickup code, a
-      // verification code), so logging it verbatim wrote that credential into the
-      // log. Only its SIZE is kept as context; the masked recipient and the
-      // SIMULATION label remain, so a developer can still see that a simulated
-      // send happened and to whom.
-      console.log(`\n========================================\n[SMS GATEWAY - SIMULATION] Simulated send to ${maskPhoneForLog(cleanPhone)} - message NOT logged (${String(message ?? '').length} chars).\n========================================\n`);
-      return true;
-    }
-    try {
-      const options: any = { to: [toE164Kenyan(cleanPhone)], message };
-      if (atSenderId && !atSenderId.includes('REPLACE_WITH') && atSenderId.trim() !== '') {
-        options.from = atSenderId;
-      }
-      const response = await atSMSClient.send(options);
-      console.log('[SMS GATEWAY] Africa\'s Talking response:', JSON.stringify(response));
-      return normalizeAtSmsResult(response).success;
-    } catch (error: any) {
-      console.error('[SMS GATEWAY ERROR] Africa\'s Talking send failed:', error);
-      return false;
-    }
-  },
+  // Retained only as a compatibility stub for old callers. It never sends or
+  // simulates SMS; notification producers must use email.
+  async sendSms(_phone: string, _message: string): Promise<boolean> {
+    return false;
+  }
 };
 
 // --- AUTHENTICATION MIDDLEWARES ---
