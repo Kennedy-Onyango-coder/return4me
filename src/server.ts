@@ -1181,17 +1181,20 @@ declare global {
 // Mount directly after authenticateJWT on every admin route, in addition
 // to (not instead of) each route's own `role !== 'admin'` check.
 function requireCurrentAdminSession(req: Request, res: Response, next: NextFunction) {
-  const hasPrivilegedAdminIdentity =
-    (req.user?.role === 'admin' || req.user?.role === 'owner') &&
-    typeof req.user.username === 'string' && req.user.username.length > 0 &&
-    typeof req.user.tokenVersion === 'number';
-  if (!hasPrivilegedAdminIdentity) {
+  const user = req.user;
+  if (
+    !user ||
+    (user.role !== 'admin' && user.role !== 'owner') ||
+    !user.username ||
+    typeof user.tokenVersion !== 'number'
+  ) {
     // Claimant-owner tokens do not carry an admin username/token version and
     // therefore cannot cross the platform Owner/Admin governance boundary.
     return next();
-  }  db.getAdminByUsername(req.user.username)
+  }
+  db.getAdminByUsername(user.username)
     .then(admin => {
-      if (!isAdminSessionCurrent(admin, req.user!.tokenVersion)) {
+      if (!isAdminSessionCurrent(admin, user.tokenVersion)) {
         return res.status(401).json({ error: 'Your admin session has been revoked. Please log in again.' });
       }
       next();
