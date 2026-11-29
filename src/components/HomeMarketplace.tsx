@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   CalendarDays,
   ChevronLeft,
@@ -60,9 +61,10 @@ export default function HomeMarketplace({
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(1);
 
-  const categoryName = (id: string) => {
-    const category = categories.find((entry: any) => entry.id === id);
-    return category?.name_en || 'Other item';
+  const getCategoryName = (categoryId: string) => {
+    const category = categories.find((c: any) => c.id === categoryId);
+    if (category) return category.name_en;
+    return categoryId;
   };
 
   const administrativeUnits = useMemo(
@@ -89,7 +91,7 @@ export default function HomeMarketplace({
 
         if (normalizedQuery) {
           const publicText = [
-            categoryName(item.category_id),
+            getCategoryName(item.category_id),
             item.description,
             item.location_description,
             item.administrative_unit_name,
@@ -352,7 +354,8 @@ export default function HomeMarketplace({
                         ].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
 
                         return (
-                          <article key={item.id} className="min-w-0">
+                          <motion.div key={item.id} whileHover={{ y: -4 }} whileTap={{ scale: 0.98 }} className="relative h-full">
+                          <article className="min-w-0">
                             <a
                               href={`/item/${encodeURIComponent(item.id)}`}
                               onClick={(event) => {
@@ -360,8 +363,8 @@ export default function HomeMarketplace({
                                 event.preventDefault();
                                 onOpenItem(item.id);
                               }}
-                              aria-label={`View found item: ${title}`}
-                              className="group flex h-full flex-col overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] transition-shadow hover:shadow-floating motion-reduce:transition-none"
+                              className="group relative flex h-full flex-col overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] transition-shadow hover:shadow-floating motion-reduce:transition-none"
+                              aria-label={`Open found item details: ${title}`}
                             >
                               <div className="relative aspect-[4/3] overflow-hidden bg-[var(--appearance-surface-muted)]">
                                 {hasPhoto ? (
@@ -406,6 +409,7 @@ export default function HomeMarketplace({
                               </div>
                             </a>
                           </article>
+                          </motion.div>
                         );
                       })}
                     </div>

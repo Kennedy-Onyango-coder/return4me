@@ -625,6 +625,7 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
 
 describe('CAT-10 / CAT-11 — no misleading non-canonical category vocabulary remains', () => {
   const HOME = stripComments(read('src/components/HomeView.tsx'));
+  const HOME_MARKETPLACE = stripComments(read('src/components/HomeMarketplace.tsx'));
   const FINDER = stripComments(read('src/components/FinderView.tsx'));
 
   it('the dead, drifted homepage category-icon map is gone', () => {
@@ -633,8 +634,10 @@ describe('CAT-10 / CAT-11 — no misleading non-canonical category vocabulary re
     for (const icon of ['PhoneCall', 'Luggage', 'Laptop', 'Gem']) {
       expect(HOME, `${icon} should no longer be imported`).not.toContain(icon);
     }
-    // ...while the icons the live homepage still renders are untouched.
-    for (const icon of ['Package', 'ShieldCheck', 'Smartphone', 'Search']) {
+    // The marketplace discovery now owns its package-search empty-state icon;
+    // the other existing homepage icons remain in HomeView.
+    expect(HOME_MARKETPLACE).toContain('PackageSearch');
+    for (const icon of ['ShieldCheck', 'Smartphone', 'Search']) {
       expect(HOME, `${icon} is still used by the live homepage`).toContain(icon);
     }
   });

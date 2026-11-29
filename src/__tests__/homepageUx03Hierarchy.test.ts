@@ -206,7 +206,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
     // Image (or the documented privacy placeholder), category, description,
     // found location, date and reference: all REAL payload fields.
     expect(DISCOVERY).toContain('item.photo_url');
-    expect(DISCOVERY).toContain('categoryName(item.category_id)');
+    expect(DISCOVERY).toContain('getCategoryName(item.category_id)');
     expect(DISCOVERY).toContain('item.description');
     expect(DISCOVERY).toContain('item.location_description');
     expect(DISCOVERY).toContain('formatReportDate(item.created_at)');
