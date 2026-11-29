@@ -222,16 +222,18 @@ describe('N5-5..11 — durable event, idempotency and provider delegation', () =
     expect(sent[0].to).toBe('mixed.case@example.com');
   });
 
-  it('normalizes the recipient: SMS uses the app\'s existing E.164 canonicalizer', async () => {
-    await NotificationService.notify({
+  it('rejects historical SMS events before recording or dispatching them', async () => {
+    const k = key('email-only-sms');
+    const result = await NotificationService.notify({
       eventType: 'PICKUP_CODE',
-      recipient: '0712345678',
-      idempotencyKey: key('norm-sms'),
-      render: () => ({ body: 'your code' }),
+      recipient: '+254712345678',
+      idempotencyKey: k,
+      render: () => ({ body: 'code' }),
     });
-    // toE164Kenyan, the SAME canonicalizer the OTP stores use, so a notification
-    // row and an OTP row cannot disagree about who the recipient is.
-    expect(sent[0].to).toBe('+254712345678');
+    expect(result.status).toBe('rejected');
+    expect(result.reason).toBe('email_only_policy');
+    expect(sent).toHaveLength(0);
+    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeNull();
   });
 
   it('stores only an OPAQUE, MASKED recipient reference', async () => {
@@ -249,17 +251,16 @@ describe('N5-5..11 — durable event, idempotency and provider delegation', () =
     expect(JSON.stringify(row)).not.toContain('real.person@example.com');
   });
 
-  it('masks an SMS recipient with the app\'s existing masker', async () => {
+  it('does not persist a phone recipient for a retired SMS event', async () => {
     const k = key('masked-sms');
-    await NotificationService.notify({
+    const result = await NotificationService.notify({
       eventType: 'PICKUP_CODE',
       recipient: '+254712345678',
       idempotencyKey: k,
       render: () => ({ body: 'code' }),
     });
-    const row = await db.getNotificationEventByIdempotencyKey(k);
-    expect(row.recipient_reference).toBe('+254712***678');
-    expect(row.recipient_reference).not.toBe('+254712345678');
+    expect(result.reason).toBe('email_only_policy');
+    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeNull();
   });
 
   it('is IDEMPOTENT: a duplicate key is recorded once and NOT re-sent', async () => {
