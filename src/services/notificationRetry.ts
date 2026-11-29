@@ -259,7 +259,7 @@ async function resolveAdminReassignment(businessReference: string): Promise<Reco
 }
 
 /**
- * THE CLOSED REGISTRY. Five entries, statically named. No generic callback
+ * THE CLOSED REGISTRY. Six entries, statically named. No generic callback
  * escape hatch and nothing serialized: neither an operator nor a corrupted row
  * can cause arbitrary code to run.
  */
