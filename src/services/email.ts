@@ -1012,3 +1012,36 @@ export const EmailService = {
     return this.send(adminEmail, rendered.subject, rendered.body);
   },
 };
+
+/**
+ * Confirmation that a customer lost-item report was accepted. This message
+ * contains only the item label and report reference: no exact location,
+ * private description, protected identifier, contact detail or match claim.
+ */
+export function renderSendLostReportSubmittedEmail(
+  itemName: string,
+  reportReference: string,
+): { subject: string; body: string } {
+  const subject = 'Your Lost Item Report Was Received - Return4me';
+  const content = [
+    emailKicker('Lost item report received'),
+    emailHeading('We have received your report'),
+    emailParagraph(`Your report for <strong>${escapeHtml(itemName)}</strong> has been saved to your Return4me account.`),
+    emailDetails([
+      { label: 'Report reference', value: reportReference, mono: true },
+      { label: 'Item', value: itemName },
+    ]),
+    emailParagraph('We will compare your report with eligible found-item reports. If something looks similar, you can review it as a possible match from your account. A possible match does not confirm ownership or guarantee recovery.'),
+    emailNote('Your lost report is private. Keep this reference for your records and sign in to Return4me to review your report and any possible matches.'),
+  ].join('\\n');
+
+  const { html } = buildEmailMessage({
+    subject,
+    preheader: `Your lost-item report ${reportReference} has been received.`,
+    headerLabel: 'Report received',
+    accent: EMAIL_THEME.success,
+    content,
+    footerNote: `Report reference ${escapeHtml(reportReference)}. This confirmation does not mean the item has been found.`,
+  });
+  return { subject, body: html };
+}

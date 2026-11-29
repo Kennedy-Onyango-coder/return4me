@@ -124,10 +124,44 @@ describe('UX-04 the journey is still the same four-step machine', () => {
     expect(WIZARD).toContain('aria-busy={submitting}');
   });
 
-  it('hands the new reference to its host instead of navigating itself', () => {
-    expect(WIZARD).toContain('onCreated(result.data.reference);');
+  it('hands the new reference and classification state to its host', () => {
+    expect(WIZARD).toContain('onCreated(result.data.reference, !form.categoryId);');
     expect(WIZARD).not.toContain('navigate(');
     expect(WIZARD).not.toContain('localStorage');
+  });
+});
+
+describe('L-02 safe draft recovery and one-tap location prefill', () => {
+  it('stores only a small allow-list of non-sensitive fields in tab-scoped session storage', () => {
+    expect(WIZARD).toContain('window.sessionStorage.setItem(LOST_REPORT_DRAFT_KEY');
+    expect(WIZARD).toContain('LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000');
+    const persistence = WIZARD.slice(
+      WIZARD.indexOf('function persistSafeLostReportDraft'),
+      WIZARD.indexOf('function clearSafeLostReportDraft'),
+    );
+    for (const field of ['itemName', 'categoryId', 'brand', 'model', 'colour', 'material', 'county', 'administrativeUnitId']) {
+      expect(persistence).toContain(field);
+    }
+    for (const privateField of ['documentNumber', 'description', 'distinctiveMarks', 'locationArea', 'locationLandmark', 'lostAtFrom', 'lostAtTo', 'latitude', 'longitude']) {
+      expect(persistence).not.toContain(privateField);
+    }
+    expect(WIZARD).not.toContain('localStorage');
+  });
+
+  it('applies a validated county/sub-county suggestion after the one explicit location action', () => {
+    expect(WIZARD).toContain('const result = await detectBrowserLocation();');
+    expect(WIZARD).toContain('county: detectedCounty,');
+    expect(WIZARD).toContain('administrativeUnitId: prev.administrativeUnitId || suggestedUnit');
+    expect(WIZARD).not.toContain('applyDetectedLocation');
+    expect(WIZARD).not.toContain('Use this location</Button>');
+    expect(WIZARD).not.toContain('latitude');
+    expect(WIZARD).not.toContain('longitude');
+  });
+
+  it('uses broad area guidance and warns against home or unit addresses', () => {
+    expect(WIZARD).toContain("label={'Area or neighbourhood'}");
+    expect(WIZARD).toContain('Do not enter a home address, apartment or unit number.');
+    expect(WIZARD).toContain("label={'Public landmark (optional)'}");
   });
 });
 
@@ -219,7 +253,7 @@ describe('UX-04 a failure is reported at the field it belongs to', () => {
     // Advancing past a valid step clears the previous failure...
     expect(WIZARD).toContain('if (error) { setStepError(error); return; }\n    setStepError(null);');
     // ...and so do Back, the review's edit jumps, and a new submission.
-    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { onCancel(); return; }');
+    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }');
     expect(WIZARD).toContain('setStepError(null);\n    setSubmitError(null);');
     expect(WIZARD).toMatch(/setSubmitError\(null\);\s*for \(let s = 0; s <= 2; s\+\+\) \{/);
   });
@@ -323,9 +357,9 @@ describe('UX-04 one submit action, and nothing that can submit early', () => {
   });
 
   it('makes Continue and every review edit a plain button', () => {
-    // Back, Continue, the review's edit button and the two compact controls in
-    // the location-first affordance — never a second way to submit.
-    expect((WIZARD.match(/type="button"/g) || []).length).toBe(5);
+    // Back, Continue and the review edit primitive are plain buttons. The
+    // location-first action is owned by its shared component, not duplicated here.
+    expect((WIZARD.match(/type="button"/g) || []).length).toBe(3);
     expect(FOOTER).toContain(copy('Continue'));
     expect(FOOTER).toContain('onClick={goNext}');
     expect(PRIMITIVES).toContain('type="button"');
@@ -401,8 +435,8 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       // Field labels for where and when it was lost.
       'County',
       'Sub-county',
-      'Exact place',
-      'Landmark (optional)',
+      'Area or neighbourhood',
+      'Public landmark (optional)',
       'Lost from',
       'Lost until (optional)',
       // Empty states and option copy.
@@ -414,7 +448,7 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       // Hints.
       'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.',
       'Select county first, then choose its sub-county.',
-      'Enter the street, estate, building or nearby place you know.',
+      'Use a general area or neighbourhood. Do not enter a home address, apartment or unit number.',
       'Roughly when you last had it.',
       'Leave blank if you are not sure.',
       // Placeholders.
@@ -479,22 +513,20 @@ describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
     expect(WIZARD).toContain('rounded-standard');
     expect(WIZARD).toContain('rounded-panel');
     expect(WIZARD).not.toMatch(/\brounded-(?:sm|md|lg|xl|2xl|3xl|full|none)\b/);
-    // Four icons, all sized from the shared ladder, all decorative.
-    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(4);
+    // Five icons, all sized from the shared ladder, all decorative.
+    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(5);
     expect(WIZARD).not.toMatch(/size=\{\d+\}/);
-    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon)\b/g) || []).length).toBe(4);
-    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(4);
+    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon)\b/g) || []).length).toBe(5);
+    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(5);
     // Every control the journey itself owns clears the 44px floor: submit is lg
     // (52px), Back/Continue and each review edit are md (44px). The compact size
     // UX-04 removed from those is gone.
     expect(WIZARD).not.toMatch(/size="xs"/);
     expect((WIZARD.match(/size="(?:md|lg)"/g) || []).length).toBe(4);
-    // The only compact controls left are the two inside the location-first
-    // affordance added after this batch (Button sm = 36px). They are pinned BY
-    // COUNT rather than whitewashed, so a third compact control — or a compact
-    // size on any journey control — still fails this test.
-    expect((WIZARD.match(/size="sm"/g) || []).length).toBe(2);
-    expect(WIZARD).toContain('size="sm" onClick={applyDetectedLocation}>Use this location</Button>');
+    // Location detection is a single explicit action. The wizard no longer
+    // asks for a second confirmation after the browser returns a usable area.
+    expect((WIZARD.match(/size="sm"/g) || []).length).toBe(0);
+    expect(WIZARD).toContain('County and sub-county filled from your current location. Please review them; both fields remain editable.');
   });
 
   it('takes every colour from an appearance token, so both themes keep working', () => {

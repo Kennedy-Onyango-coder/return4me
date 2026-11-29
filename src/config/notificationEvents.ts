@@ -452,6 +452,18 @@ const EVENT_DEFINITIONS: readonly NotificationEventDefinition[] = [
     origin: 'services/agentAssignmentNotifications.ts (finder, admin manual unassignment)',
   },
   {
+    eventType: 'LOST_REPORT_SUBMITTED',
+    channel: 'email',
+    priority: 'transactional',
+    recipientKind: 'customer',
+    templateId: 'lost_report_submitted',
+    // The first producer sends once; a future retry worker needs an explicit
+    // reconstruction handler before this can safely become reconstructable.
+    retryClass: 'not_retryable',
+    stage: 'B',
+    origin: 'routes/lostReports.ts POST /api/lost-reports (L-02)',
+  },
+  {
     eventType: 'CLAIMANT_AGENT_UNASSIGNED',
     channel: 'email',
     priority: 'transactional',
