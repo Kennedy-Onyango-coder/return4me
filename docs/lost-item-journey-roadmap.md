@@ -137,3 +137,48 @@ At L-01 audit creation, no application source, database schema, migration, notif
 ### Verification boundary
 
 The GitHub CI run above is still in progress. Focused test source has been added, but no passing test/build result is claimed yet. No local Windows test has been run by the user. No production environment, storage bucket, email provider or other external service was changed or called by this implementation.
+
+
+---
+
+## L-02 — final implementation and merge record (2026-11-29)
+
+**Status:** Source implementation merged to `main`; independent/manual acceptance remains pending.  
+**Implementation PR:** [#26](https://github.com/Kennedy-Onyango-coder/return4me/pull/26) — merged by squash.  
+**Implementation head tested:** `f99f03c3315b08f64740040b1a8f66cee263e472`  
+**Merge commit on main:** `7af171f015be9ddd3eace28c50357b2e53ad115c`  
+**CI:** [Run #420](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46291629299) — completed successfully against the exact PR head.
+
+### Acceptance evidence — CI run #420
+
+- [x] Dependency installation from lockfile completed.
+- [x] TypeScript check (`npm run lint`) passed.
+- [x] Vitest: **371 test files passed; 6,800 tests passed; 10 skipped; 0 failed**.
+- [x] Frontend and server production build passed.
+- [x] Headless Chromium keyboard/focus acceptance passed.
+- [x] Responsive and route acceptance passed.
+- [x] Browser audit evidence uploaded by workflow.
+- [x] Secret guard passed.
+- [x] PR #26 marked ready for review and merged into `main` only after CI success.
+
+### Delivered scope
+
+- [x] One-tap browser location action applies validated county/sub-county suggestions immediately; users can still edit or manually select the values.
+- [x] Privacy-safe “Area or neighbourhood” wording and guidance against home/apartment/unit addresses.
+- [x] Four-hour tab-scoped draft recovery with an explicit allow-list of basic item fields; sensitive details, exact location and GPS are excluded.
+- [x] Clear explanation of unclassified-report limitations in the reporting and confirmation flow.
+- [x] Idempotent email-only lost-report submission confirmation to the authenticated account's verified email; no SMS producer; email failure does not undo report creation.
+- [x] Focused wizard, email template and notification tests.
+
+### Remaining risks / pending work
+
+- [ ] **Draft account isolation hardening:** current recovery is tab-scoped and TTL-limited, but it is not yet bound to an authenticated customer identity. Clear the draft on logout/account switch or scope it to the authenticated account before treating recovery as fully accepted.
+- [ ] **Optional lost-report photos remain disabled.** No integrated malware scanner or complete owner-authorized private preview/deletion lifecycle is configured. Do not enable photo uploads until scanning, metadata stripping, private object storage, expiring owner-authorized preview and deletion/orphan cleanup are implemented and tested.
+- [ ] Real Resend delivery verification with a controlled verified test account; CI uses capture adapters and does not establish live provider delivery.
+- [ ] Local Windows pull/test/build verification by the user.
+- [ ] Real-device GPS permission, denied/unavailable, responsive and accessibility acceptance.
+- [ ] Independent product/security acceptance.
+
+### Release boundary
+
+This was a GitHub source merge only. No Render service, Backblaze bucket, email provider, database production migration or production deployment was changed or verified. A passing CI run is not independent acceptance and does not establish production readiness.
