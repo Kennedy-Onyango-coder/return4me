@@ -403,12 +403,9 @@ export default function LostReportWizard({
       const suggestedUnit = result.location.subCountyId && units.some((unit) => unit.id === result.location.subCountyId)
         ? result.location.subCountyId
         : '';
-      let keptManualSelection = false;
+      const countyConflict = Boolean(form.county && form.county !== detectedCounty);
       setForm((prev) => {
-        if (prev.county && prev.county !== detectedCounty) {
-          keptManualSelection = true;
-          return prev;
-        }
+        if (prev.county && prev.county !== detectedCounty) return prev;
         return {
           ...prev,
           county: detectedCounty,
@@ -416,7 +413,7 @@ export default function LostReportWizard({
           administrativeUnitId: prev.administrativeUnitId || suggestedUnit,
         };
       });
-      setLocationMessage(keptManualSelection
+      setLocationMessage(countyConflict
         ? 'Your manually selected county was kept because it differs from the detected area. You can change it below if needed.'
         : suggestedUnit
           ? 'County and sub-county filled from your current location. Please review them; both fields remain editable.'
@@ -779,7 +776,7 @@ export default function LostReportWizard({
                   set('county', e.target.value);
                   set('administrativeUnitId', '');
                 }}
-                disabled={submitting}
+                disabled={submitting || locationLoading}
                 error={fieldError('county')}
                 ref={setFieldRef<HTMLSelectElement>('county')}
               >
@@ -800,7 +797,7 @@ export default function LostReportWizard({
                 required
                 value={form.administrativeUnitId}
                 onChange={(e) => set('administrativeUnitId', e.target.value)}
-                disabled={submitting || !form.county}
+                disabled={submitting || locationLoading || !form.county}
                 hint={'Select county first, then choose its sub-county.'}
                 error={fieldError('administrativeUnitId')}
                 ref={setFieldRef<HTMLSelectElement>('administrativeUnitId')}
