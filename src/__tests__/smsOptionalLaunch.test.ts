@@ -43,9 +43,9 @@ describe('platform-wide email-only notification policy', () => {
   });
 
   it('does not make SMS credentials a production boot requirement', () => {
-    expect(guard).toContain('const smsEnabled = false;');
-    expect(guard).not.toContain('if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY)');
-    expect(guard).not.toContain('if (realEnvExists && smsEnabled)');
+    expect(serverCode).toContain('const smsEnabled = false;');
+    expect(guard).toContain('if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY)');
+    expect(guard).toContain('if (realEnvExists && smsEnabled)');
   });
 
   it('keeps all non-SMS production secrets mandatory', () => {
