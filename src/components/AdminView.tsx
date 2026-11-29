@@ -1138,7 +1138,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     if (!token) return;
     setCategoryProposalsLoading(true);
     try {
-      const response = await fetch('/api/admin/category-proposals?status=pending', {
+      const response = await fetch('/api/admin/category-proposals?status=all', {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
@@ -1149,6 +1149,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     } finally {
       setCategoryProposalsLoading(false);
     }
+  };
+
+  const openApprovedCategoryProposal = (proposal: any) => {
+    const id = String(proposal.proposed_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+    resetCategoryForm('create');
+    setCatFormId(id);
+    setCatFormNameEn(proposal.proposed_name);
+    setShowCategoryForm('create');
   };
 
   const handleCategoryProposalDecision = async (proposal: any, decision: 'approved' | 'rejected') => {
@@ -1172,13 +1180,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       await fetchCategoryProposals();
       if (decision === 'approved') {
         // Approval does not invent pricing. Open the existing category form with
-        // the reviewed name prefilled so an administrator must configure and
-        // save the normal fee split before the category becomes selectable.
-        const id = String(proposal.proposed_name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
-        resetCategoryForm('create');
-        setCatFormId(id);
-        setCatFormNameEn(proposal.proposed_name);
-        setShowCategoryForm('create');
+        // the reviewed name prefilled; the approved proposal remains available
+        // here until an administrator actually creates the live category.
+        openApprovedCategoryProposal(proposal);
       }
     } catch (error: any) {
       setActionWarning(error?.message || 'Category proposal review failed.');
@@ -6268,15 +6272,15 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <h3 id="category-proposals-heading" className="text-sm font-extrabold text-[var(--appearance-text-primary)]">Finder category proposals</h3>
                     <p className="text-caption text-[var(--appearance-text-muted)]">New suggestions stay out of the live category list until reviewed. Approval opens the normal priced-category form.</p>
                   </div>
-                  <Badge variant="neutral">{categoryProposals.length} pending</Badge>
+                  <Badge variant="neutral">{categoryProposals.filter((proposal: any) => proposal.status === 'pending').length} pending</Badge>
                 </div>
                 {categoryProposalsLoading ? (
                   <p className="text-caption text-[var(--appearance-text-muted)]">Loading proposals...</p>
-                ) : categoryProposals.length === 0 ? (
+                ) : !categoryProposals.some((proposal: any) => proposal.status === 'pending' || proposal.status === 'approved') ? (
                   <p className="text-caption text-[var(--appearance-text-muted)]">No pending category proposals.</p>
                 ) : (
                   <div className="space-y-3">
-                    {categoryProposals.map((proposal: any) => (
+                    {categoryProposals.filter((proposal: any) => proposal.status === 'pending' || proposal.status === 'approved').map((proposal: any) => (
                       <div key={proposal.id} className="rounded-xl border border-[var(--appearance-border)] p-3 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <p className="font-bold text-sm text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
@@ -6284,20 +6288,36 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         </div>
                         {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
                         {proposal.source_item_id && <p className="text-caption text-[var(--appearance-text-muted)]">Related report: {proposal.source_item_id}</p>}
-                        <label className="block text-caption font-semibold text-[var(--appearance-text-muted)]" htmlFor={`category-proposal-note-${proposal.id}`}>Review note (required for rejection)</label>
-                        <textarea
-                          id={`category-proposal-note-${proposal.id}`}
-                          value={categoryProposalNotes[proposal.id] || ''}
-                          onChange={event => setCategoryProposalNotes(current => ({ ...current, [proposal.id]: event.target.value.slice(0, 500) }))}
-                          rows={2}
-                          maxLength={500}
-                          className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-sm"
-                          placeholder="Optional approval note or required rejection reason"
-                        />
-                        <div className="flex flex-wrap gap-2">
-                          <Button type="button" size="sm" variant="primary" onClick={() => handleCategoryProposalDecision(proposal, 'approved')}>Approve and set pricing</Button>
-                          <Button type="button" size="sm" variant="outline" onClick={() => handleCategoryProposalDecision(proposal, 'rejected')}>Reject proposal</Button>
-                        </div>
+                        {proposal.status === 'pending' ? (
+                          <>
+                            <label className="block text-caption font-semibold text-[var(--appearance-text-muted)]" htmlFor={`category-proposal-note-${proposal.id}`}>Review note (required for rejection)</label>
+                            <textarea
+                              id={`category-proposal-note-${proposal.id}`}
+                              value={categoryProposalNotes[proposal.id] || ''}
+                              onChange={event => setCategoryProposalNotes(current => ({ ...current, [proposal.id]: event.target.value.slice(0, 500) }))}
+                              rows={2}
+                              maxLength={500}
+                              className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-sm"
+                              placeholder="Optional approval note or required rejection reason"
+                            />
+                            <div className="flex flex-wrap gap-2">
+                              <Button type="button" size="sm" variant="primary" onClick={() => handleCategoryProposalDecision(proposal, 'approved')}>Approve and set pricing</Button>
+                              <Button type="button" size="sm" variant="outline" onClick={() => handleCategoryProposalDecision(proposal, 'rejected')}>Reject proposal</Button>
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="success">Approved</Badge>
+                            {adminCategories.some((category: any) =>
+                              String(category.name_en || '').trim().toLowerCase().replace(/\\s+/g, ' ') ===
+                              String(proposal.proposed_name || '').trim().toLowerCase().replace(/\\s+/g, ' ')
+                            ) ? (
+                              <span className="text-caption text-[var(--appearance-text-muted)]">This category is already in the live taxonomy.</span>
+                            ) : (
+                              <Button type="button" size="sm" variant="primary" onClick={() => openApprovedCategoryProposal(proposal)}>Create category and set pricing</Button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
