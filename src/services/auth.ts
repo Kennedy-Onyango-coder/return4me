@@ -119,7 +119,9 @@ const isAtDummy = isPlaceholderKey(atApiKey) || isPlaceholderKey(atUsername);
 // not). This makes accidental real SMS (and accidental billing) impossible:
 // presence of keys alone no longer enables live delivery, matching the rest of
 // the codebase's "production behavior must be explicit" pattern.
-const smsEnabled = process.env.SMS_ENABLED === 'true';
+// Return4me is email-only. Keep the legacy SMS adapter fail-closed even if an
+// obsolete deployment variable is accidentally set to true.
+const smsEnabled = false;
 
 let atSMSClient: any = null;
 
