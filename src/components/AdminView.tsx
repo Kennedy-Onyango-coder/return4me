@@ -450,18 +450,17 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'ledger',
   'disputes',
   'payouts',
+  'webhook_deliveries',
   'agents',
   'found_items',
   'stranded_items',
   'lost_reports',
   'review',
-  // STAGE 3C — the section N9 registered, now backed by a mounted panel.
   'notifications',
   'categories',
   'strikes',
   'security',
   'audit',
-  'webhook_deliveries',
 ];
 
 export default function AdminView({ token, setToken, onCategoriesChanged }: AdminViewProps) {
