@@ -792,7 +792,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setDropoffResult({
         ...data.item,
         trackingUrl: typeof data.trackingUrl === 'string' ? data.trackingUrl : '',
-        trackingEmailAccepted: data.trackingEmailAccepted === true,
+        trackingEmailStatus: typeof data.trackingEmailStatus === 'string' ? data.trackingEmailStatus : 'unknown',
         trackingExpiresAt: typeof data.trackingExpiresAt === 'string' ? data.trackingExpiresAt : null,
       });
     } catch (e: any) {
@@ -906,8 +906,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 Open private tracking page
               </a>
               <p className="text-xs text-emerald-900" role="status" aria-live="polite">
-                {dropoffResult.trackingEmailAccepted
-                  ? 'A copy of the private link was accepted for email delivery to the address you supplied.'
+                {dropoffResult.trackingEmailStatus === 'sending'
+                  ? 'We are attempting to send a copy to the email address you supplied. Keep the private link below in case the email does not arrive.'
                   : 'Email delivery could not be confirmed. Open the private link now and keep it somewhere safe.'}
               </p>
               {dropoffResult.trackingExpiresAt && (

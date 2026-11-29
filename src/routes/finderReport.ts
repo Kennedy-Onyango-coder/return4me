@@ -420,27 +420,26 @@ export function registerFinderReportRoutes(
         fee_ceiling_applied: feeCeilingApplied,
       });
 
-      let trackingEmailAccepted = false;
-      try {
-        const delivery = await NotificationService.notify({
-          eventType: 'FINDER_REPORT_TRACKING_LINK',
-          recipient: normalizedFinderEmail,
-          businessReference: newItem.id,
-          idempotencyKey: buildNotificationIdempotencyKey('FINDER_REPORT_TRACKING_LINK', newItem.id),
-          render: () => renderSendFinderTrackingLinkEmail(
-            itemName,
-            newItem.id,
-            finderTrackingUrl,
-            finderTrackingToken.expiresAt,
-          ),
-        });
-        trackingEmailAccepted = delivery.accepted;
+      // N8 policy: notification producers remain fire-and-forget. A slow or
+      // unavailable email provider must never hold the successful report response.
+      void NotificationService.notify({
+        eventType: 'FINDER_REPORT_TRACKING_LINK',
+        recipient: normalizedFinderEmail,
+        businessReference: newItem.id,
+        idempotencyKey: buildNotificationIdempotencyKey('FINDER_REPORT_TRACKING_LINK', newItem.id),
+        render: () => renderSendFinderTrackingLinkEmail(
+          itemName,
+          newItem.id,
+          finderTrackingUrl,
+          finderTrackingToken.expiresAt,
+        ),
+      }).then((delivery) => {
         if (!delivery.accepted) {
           console.warn('[FINDER_TRACKING_EMAIL] Private tracking link email was not accepted; report remains saved.', delivery.reason || 'delivery_not_accepted');
         }
-      } catch (notificationError) {
+      }).catch((notificationError) => {
         console.error('[FINDER_TRACKING_EMAIL] Private tracking link email could not be processed; report remains saved.', notificationError);
-      }
+      });
 
       let categoryProposal: { id: string; status: string; duplicate: boolean } | null = null;
       if (!categoryId && normalizedCategoryProposal) {
@@ -499,7 +498,7 @@ export function registerFinderReportRoutes(
         },
         categoryProposal,
         trackingUrl: finderTrackingUrl,
-        trackingEmailAccepted,
+        trackingEmailStatus: 'sending',
         trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'

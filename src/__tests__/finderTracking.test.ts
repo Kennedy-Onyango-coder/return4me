@@ -259,8 +259,8 @@ describe('FJ-02B — tracking page credential handling', () => {
   it('shows the private link after report save and distinguishes provider acceptance from delivery', () => {
     expect(finderForm).toContain("trackingUrl: typeof data.trackingUrl === 'string'");
     expect(finderForm).toContain('Open private tracking page');
-    expect(finderForm).toContain('trackingEmailAccepted');
-    expect(finderForm).toContain('accepted for email delivery');
+    expect(finderForm).toContain('trackingEmailStatus');
+    expect(finderForm).toContain('attempting to send a copy');
     expect(finderForm).toContain('Email delivery could not be confirmed');
     expect(finderForm).toContain('referrerPolicy="no-referrer"');
   });
