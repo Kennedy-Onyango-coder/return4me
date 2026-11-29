@@ -392,6 +392,9 @@ export function normalizeAtSmsResult(
  * when it was not.
  */
 export async function sendCodeViaSms(cleanPhone: string, code: string, label: string, message: string): Promise<{ success: boolean; message: string }> {
+  // SMS is not a delivery channel on Return4me. This unconditional refusal
+  // protects the platform even if a stale route calls the legacy adapter.
+  return { success: false, message: SMS_NOT_ENABLED_MESSAGE };
   const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
 
   if (!canSendLive) {
@@ -549,6 +552,8 @@ export const AuthService = {
   // where non-deliverable SMS returns false), and a provider response that
   // did not accept the recipient (e.g. blacklist) is NOT reported as success.
   async sendSms(phone: string, message: string): Promise<boolean> {
+    // Permanent email-only policy: never call Africa's Talking or simulate a send.
+    return false;
     const cleanPhone = phone.replace(/\s+/g, '');
     const canSendLive = smsEnabled && !isAtDummy && !!atSMSClient;
     if (!canSendLive) {
