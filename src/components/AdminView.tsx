@@ -6309,8 +6309,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="success">Approved</Badge>
                             {adminCategories.some((category: any) =>
-                              String(category.name_en || '').trim().toLowerCase().replace(/\\s+/g, ' ') ===
-                              String(proposal.proposed_name || '').trim().toLowerCase().replace(/\\s+/g, ' ')
+                              String(category.name_en || '').trim().toLowerCase().replace(/\s+/g, ' ') ===
+                              String(proposal.proposed_name || '').trim().toLowerCase().replace(/\s+/g, ' ')
                             ) ? (
                               <span className="text-caption text-[var(--appearance-text-muted)]">This category is already in the live taxonomy.</span>
                             ) : (
