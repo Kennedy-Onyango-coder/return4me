@@ -87,7 +87,7 @@ async function withProductionNodeEnv<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 describe('the SMS switch has exactly one predicate', () => {
-  it('isLiveSmsEnabled() is true only for exactly "true", as the sender requires', async () => {
+  it('isLiveSmsEnabled() remains false even when the legacy environment flag is true', async () => {
     let mod = await import('../services/auth.ts');
     expect(mod.isLiveSmsEnabled()).toBe(false); // unset
 
@@ -107,16 +107,17 @@ describe('the SMS switch has exactly one predicate', () => {
     vi.resetModules();
     process.env.SMS_ENABLED = 'true';
     mod = await import('../services/auth.ts');
-    expect(mod.isLiveSmsEnabled()).toBe(true);
+    expect(mod.isLiveSmsEnabled()).toBe(false);
   });
 
   it('the predicate reads the same value that gates a real send', () => {
     // Source-level: both the predicate and the send paths must use the single
     // module-level `smsEnabled` constant, so copy and behaviour cannot diverge.
-    expect(authTs).toContain("const smsEnabled = process.env.SMS_ENABLED === 'true';");
+    expect(authTs).toContain('const smsEnabled = false;');
+    expect(authTs).not.toContain("process.env.SMS_ENABLED === 'true'");
     expect(authTs).toContain('export function isLiveSmsEnabled(): boolean {');
-    // sendCodeViaSms + AuthService.sendSms are the only two live-send gates.
-    expect(authTs.split('smsEnabled && !isAtDummy').length - 1).toBe(2);
+    expect(authTs).toContain('return { success: false, message: SMS_NOT_ENABLED_MESSAGE };');
+    expect(authTs).toContain('async sendSms(_phone: string, _message: string): Promise<boolean> {\n    return false;');
   });
 });
 
@@ -128,10 +129,10 @@ describe('the failure message matches the actual reason', () => {
     expect(mod.smsDeliveryFailureMessage()).not.toBe(mod.SMS_UNAVAILABLE_MESSAGE);
   });
 
-  it('chooses the unchanged transient wording when SMS IS enabled', async () => {
+  it('continues to use the email-only notice even if the legacy flag is true', async () => {
     process.env.SMS_ENABLED = 'true';
     const mod = await import('../services/auth.ts');
-    expect(mod.smsDeliveryFailureMessage()).toBe(mod.SMS_UNAVAILABLE_MESSAGE);
+    expect(mod.smsDeliveryFailureMessage()).toBe(mod.SMS_NOT_ENABLED_MESSAGE);
   });
 
   it('the configuration notice never invites a retry that cannot succeed', async () => {
