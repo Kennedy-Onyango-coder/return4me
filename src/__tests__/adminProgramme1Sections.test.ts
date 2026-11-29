@@ -188,7 +188,7 @@ describe('WS2/WS5 — a figure the payload did not carry is never rendered as 0'
 });
 
 describe('WS4 — the Audit Log section mounts one read-only panel', () => {
-  const section = sliceBetween(adminView, "{activeTab === 'audit' && (", '{/* Custom Confirmation Modal */}');
+  const section = sliceBetween(adminView, "{activeTab === 'audit' && (", "{activeTab === 'notifications' && (");
 
   it('mounts the panel exactly once, from the audit section\u2019s own component', () => {
     expect(adminView).toContain("import AuditLogPanel from './admin/audit/AuditLogPanel'");
