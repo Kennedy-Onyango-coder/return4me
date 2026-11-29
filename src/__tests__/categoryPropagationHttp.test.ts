@@ -90,7 +90,7 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => { server = app.listen(0, '127.0.0.1', () => resolve()); });
   baseUrl = `http://127.0.0.1:${server.address().port}`;
   adminToken = generateToken(
-    { userId: `TEST-B1A-ADMIN-${testRunId}`, phone: '+254700000000', role: 'admin', username: 'b1a-admin' } as any,
+    { userId: `TEST-B1A-ADMIN-${testRunId}`, phone: '+254700000000', role: 'admin', username: 'b1a-admin', tokenVersion: 1 } as any,
     '1h',
   );
 });
