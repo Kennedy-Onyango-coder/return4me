@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Check, MapPin, Package, Pencil, type LucideIcon } from 'lucide-react';
 import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';
 import { ICON_SIZE } from '../ui/iconSize';
-import { countiesByUxGroup } from '../../config/kenyaCounties';
+import { countiesByUxGroup, resolveCountyName } from '../../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../../config/kenyaAdministrativeUnits';
 // LOCATION-FIRST (Phase 2) — the same shared GPS/reverse-geocoding contract
 // the Finder and Agent forms use, so the lost-report form can offer a location
@@ -395,9 +395,9 @@ export default function LostReportWizard({
     }
 
     setDetectedLocation(result.location);
-    const detectedCounty = result.location.county;
+    const detectedCounty = result.location.county ? resolveCountyName(result.location.county) : null;
     if (!detectedCounty) {
-      setLocationMessage('Your location was detected, but we could not reliably determine the county and sub-county. Please choose them manually.');
+      setLocationMessage('Your location was detected, but we could not reliably determine a recognised county and sub-county. Please choose them manually.');
     } else {
       const units = administrativeUnitsForCounty(detectedCounty);
       const suggestedUnit = result.location.subCountyId && units.some((unit) => unit.id === result.location.subCountyId)
