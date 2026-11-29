@@ -23,6 +23,7 @@ import {
   type LostReportCreatePayload,
   type LostReportsApiErrorKind,
 } from '../../services/lostReportsApi';
+import { getAuthenticatedCustomerId } from '../../services/customerSessionApi';
 
 // ===========================================================================
 // LOST-REPORT WIZARD (Phase 9C · UX-04 presentation pass)
@@ -406,11 +407,7 @@ export default function LostReportWizard({
       const requestEpoch = sessionEpoch;
       const requestId = ++identityRequestId;
       try {
-        const response = await fetch('/api/customer/me', { credentials: 'same-origin' });
-        const data = response.ok ? await response.json().catch(() => null) : null;
-        const nextCustomerId = typeof data?.customer?.id === 'string' && data.customer.id.trim()
-          ? data.customer.id.trim()
-          : null;
+        const nextCustomerId = await getAuthenticatedCustomerId();
         if (!active || requestEpoch !== sessionEpoch || requestId !== identityRequestId) return;
         const previousCustomerId = draftCustomerIdRef.current;
         if (previousCustomerId && previousCustomerId !== nextCustomerId) {
