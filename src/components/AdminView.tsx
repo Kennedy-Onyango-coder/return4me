@@ -186,6 +186,7 @@ import AuditLogPanel from './admin/audit/AuditLogPanel';
 // its filters, its confirmation dialog and its post-attempt re-read. Mounting it
 // sends nothing: a delivery is retried only after an operator confirms one row.
 import NotificationOutboxPanel from './admin/notifications/NotificationOutboxPanel';
+import AdminWebhookDeliveriesPanel from './admin/payments/AdminWebhookDeliveriesPanel';
 import StrandedItemsQueueSection from './admin/stranded/StrandedItemsQueueSection';
 import AgentPayoutDestinationChangesPanel from './admin/payouts/AgentPayoutDestinationChangesPanel';
 import {
@@ -459,6 +460,8 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'categories',
   'strikes',
   'audit',
+  'webhook_deliveries',
+  'security',
 ];
 
 export default function AdminView({ token, setToken, onCategoriesChanged }: AdminViewProps) {
@@ -568,6 +571,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // but must be manually reconciled by an admin against the provider.
   const [refundReconcileItems, setRefundReconcileItems] = useState<any[] | null>(null);
   const [refundReconcileLoading, setRefundReconcileLoading] = useState(false);
+  const [refundReconcileError, setRefundReconcileError] = useState<string | null>(null);
   const [refundReconcileProcessing, setRefundReconcileProcessing] = useState<string | null>(null);
 
   // BATCH 2 — whether the unresolved-payout reconciliation panel is disclosed.
@@ -2318,9 +2322,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       if (!response.ok) {
         throw new Error(data.error || 'Failed to fetch refund reconciliation.');
       }
-      setRefundReconcileItems(Array.isArray(data.items) ? data.items : []);
+      if (!Array.isArray(data.items)) throw new Error('The refund reconciliation response was invalid.');
+      setRefundReconcileItems(data.items);
+      setRefundReconcileError(null);
     } catch (e: any) {
-      setRefundReconcileItems((prev) => prev ?? []);
+      setRefundReconcileError(e instanceof Error ? e.message : 'Refund reconciliation could not be read.');
     } finally {
       setRefundReconcileLoading(false);
     }
@@ -3955,284 +3961,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 onOpenLedger={() => setActiveTab('ledger')}
               />
 
-              {/* Admin 2FA / Security */}
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
-                    <ShieldCheck size={ICON_SIZE.ui} aria-hidden="true" />
-                    {'Two-factor authentication (2FA)'}
-                  </h3>
-                  <Badge variant={adminTotpEnabled ? 'success' : 'neutral'}>
-                    {adminTotpEnabled ? ('Enabled') : ('Not enabled')}
-                  </Badge>
-                </div>
-
-                {twoFaError && <Banner kind="error">{twoFaError}</Banner>}
-                {twoFaMessage && <Banner kind="success">{twoFaMessage}</Banner>}
-
-                {/* Idle state — nothing staged and no codes awaiting
-                    acknowledgement. This is also where the two entry points
-                    (enable, or re-enroll) and the disable control live. */}
-                {!twoFaSetupData && !twoFaRecoveryCodes && !twoFaShowEnrollForm && (
-                  <div className="space-y-3">
-                    <p className="text-body text-[var(--appearance-text-muted)]">
-                      {adminTotpEnabled
-                        ? ('Your administrator account is protected by an authenticator app. You can configure a replacement authenticator at any time — the current one keeps working until the new one is confirmed.')
-                        : ('This admin account does not have 2FA enabled. Given this account controls dispute resolution, agent approval, and the full financial ledger, we strongly recommend enabling it.')}
-                    </p>
-
-                    {!twoFaShowDisableForm && (
-                      <div className="flex flex-wrap items-center gap-4">
-                        {adminTotpEnabled ? (
-                          <>
-                            <Button type="button" variant="secondary" onClick={openTwoFaEnrollForm}>
-                              {'Re-enroll authenticator'}
-                            </Button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setTwoFaError('');
-                                setTwoFaMessage('');
-                                setTwoFaShowDisableForm(true);
-                              }}
-                              className="self-start text-caption font-bold text-status-danger underline hover:no-underline cursor-pointer rounded"
-                            >
-                              {'Disable 2FA'}
-                            </button>
-                          </>
-                        ) : (
-                          <Button type="button" variant="primary" onClick={openTwoFaEnrollForm} className="self-start">
-                            {'Enable 2FA'}
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Enrollment / re-enrollment. The staged secret exists ONLY in
-                    component state (`twoFaSetupData`) for exactly as long as this
-                    panel is on screen: never logged, never stored, never in the
-                    URL. */}
-                {twoFaSetupData && (
-                  <div className="space-y-4 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4">
-                    <h4 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                      {adminTotpEnabled
-                        ? ('Set up your replacement authenticator')
-                        : ('Set up two-factor authentication')}
-                    </h4>
-                    {adminTotpEnabled && (
-                      <Banner kind="info">
-                        {'Your current authenticator stays active until you confirm a code from the new one — nothing is switched off while you set this up.'}
-                      </Banner>
-                    )}
-                    <div className="space-y-2">
-                      <p className="text-body font-bold text-[var(--appearance-text-primary)]">
-                        {'1. Scan this QR code with your authenticator app'}
-                      </p>
-                      <div className="inline-block rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
-                        <QRCodeSVG
-                          value={twoFaSetupData.otpauthUrl}
-                          size={TWO_FA_QR_SIZE}
-                          marginSize={TWO_FA_QR_MARGIN}
-                          level="M"
-                          role="img"
-                          aria-label={'QR code that adds this Return4me administrator account to an authenticator app'}
-                          title={'Two-factor authentication setup QR code'}
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <p className="text-body font-bold text-[var(--appearance-text-primary)]">
-                        {'2. Or enter this setup key manually'}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <code className="font-mono text-caption bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-lg px-3 py-2 break-all select-all text-[var(--appearance-text-primary)]">
-                          {twoFaSetupData.secret}
-                        </code>
-                        <Button type="button" variant="secondary" size="sm" onClick={copyTwoFaSecret}>
-                          <Copy size={ICON_SIZE.metadata} aria-hidden="true" />
-                          {'Copy setup key'}
-                        </Button>
-                      </div>
-                      {twoFaCopied === 'secret' && (
-                        <p role="status" className="text-caption font-bold text-status-success">
-                          {'Setup key copied.'}
-                        </p>
-                      )}
-                      {twoFaCopyError && (
-                        <p role="alert" className="text-caption font-bold text-status-danger">{twoFaCopyError}</p>
-                      )}
-                    </div>
-                    <form onSubmit={handleTwoFaConfirm} className="space-y-2">
-                      <p className="text-body font-bold text-[var(--appearance-text-primary)]">
-                        {'3. Enter the 6-digit code your app shows'}
-                      </p>
-                      <div className="flex flex-wrap gap-2 items-end">
-                        <div className="space-y-1">
-                          <label htmlFor="twofa-confirm-code" className="block text-caption font-bold text-[var(--appearance-text-primary)]">
-                            {'Verification code'}
-                          </label>
-                          <input
-                            id="twofa-confirm-code"
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            value={twoFaConfirmCode}
-                            onChange={handleTwoFaCodeChange}
-                            placeholder="123456"
-                            className="w-full h-11 border border-[var(--appearance-border)] rounded-xl px-3 text-body font-mono text-center tracking-widest focus:border-[var(--appearance-focus)]"
-                            required
-                          />
-                        </div>
-                        <Button type="submit" variant="primary" loading={twoFaProcessing} disabled={twoFaConfirmCode.length !== 6}>
-                          {adminTotpEnabled
-                            ? ('Confirm and replace')
-                            : ('Confirm and enable')}
-                        </Button>
-                      </div>
-                    </form>
-                    <button
-                      type="button"
-                      onClick={cancelTwoFaEnrollForm}
-                      className="text-caption font-bold text-[var(--appearance-text-muted)] underline hover:no-underline cursor-pointer rounded"
-                    >
-                      {'Cancel setup'}
-                    </button>
-                  </div>
-                )}
-
-                {/* Password re-entry: the server verifies the current password
-                    before it issues a secret, so a stolen session token alone
-                    cannot (re)enroll an authenticator. */}
-                {!twoFaSetupData && !twoFaRecoveryCodes && twoFaShowEnrollForm && (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      void handleTwoFaStartSetup();
-                    }}
-                    className="space-y-2 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4"
-                  >
-                    <p className="text-body text-[var(--appearance-text-muted)]">
-                      {adminTotpEnabled
-                        ? ('Confirm your password to stage a replacement authenticator. Your current authenticator stays active until you confirm a code from the new one.')
-                        : ('Confirm your password to begin. A stolen session on its own can never turn 2FA on or replace it.')}
-                    </p>
-                    <div className="space-y-1">
-                      <Input
-                        id="twofa-start-password"
-                        label={'Confirm your password'}
-                        type="password"
-                        showPasswordToggle
-                        autoComplete="current-password"
-                        value={twoFaStartPassword}
-                        onChange={(e) => setTwoFaStartPassword(e.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button type="submit" variant="primary" loading={twoFaProcessing} disabled={!twoFaStartPassword}>
-                        {adminTotpEnabled
-                          ? ('Generate new QR code')
-                          : ('Continue')}
-                      </Button>
-                      <Button type="button" variant="ghost" onClick={cancelTwoFaEnrollForm}>
-                        {'Cancel'}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-
-                {/* Recovery codes — shown ONCE, immediately after a successful
-                    /confirm, and never hidden behind a timer. The list lives in
-                    component state only and is cleared when acknowledged. */}
-                {twoFaRecoveryCodes && (
-                  <div className="space-y-4 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4">
-                    <h4 className="text-heading font-extrabold text-[var(--appearance-text-primary)] flex items-center gap-2">
-                      <ShieldAlert size={ICON_SIZE.ui} aria-hidden="true" />
-                      {'Save your recovery codes'}
-                    </h4>
-                    <Banner kind="warning">
-                      {'These codes are your backup way in. Each one works a single time, and none of them will be shown again. Save them somewhere safe before you leave this screen.'}
-                    </Banner>
-                    <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {twoFaRecoveryCodes.map((code) => (
-                        <li
-                          key={code}
-                          className="font-mono text-body tracking-widest text-center break-all bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-lg px-3 py-2 text-[var(--appearance-text-primary)] select-all"
-                        >
-                          {code}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button type="button" variant="secondary" size="sm" onClick={copyTwoFaRecoveryCodes}>
-                        <Copy size={ICON_SIZE.metadata} aria-hidden="true" />
-                        {'Copy all codes'}
-                      </Button>
-                      <Button type="button" variant="primary" onClick={finishTwoFaEnrollment}>
-                        {'Done, I have saved them'}
-                      </Button>
-                    </div>
-                    {twoFaCopied === 'codes' && (
-                      <p role="status" className="text-caption font-bold text-status-success">
-                        {'Recovery codes copied.'}
-                      </p>
-                    )}
-                    {twoFaCopyError && (
-                      <p role="alert" className="text-caption font-bold text-status-danger">{twoFaCopyError}</p>
-                    )}
-                  </div>
-                )}
-
-                {adminTotpEnabled && twoFaShowDisableForm && (
-                  <form
-                    onSubmit={handleTwoFaDisable}
-                    className="flex flex-wrap gap-2 items-end bg-status-danger-surface border border-status-danger-border rounded-2xl p-4"
-                  >
-                    <div className="flex-1 space-y-1">
-                      <Input
-                        id="twofa-disable-password"
-                        label={'Confirm password to disable 2FA'}
-                        type="password"
-                        showPasswordToggle
-                        autoComplete="current-password"
-                        value={twoFaDisablePassword}
-                        onChange={(e) => setTwoFaDisablePassword(e.target.value)}
-                        required
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Button type="submit" variant="danger" loading={twoFaProcessing}>
-                        {'Disable'}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        onClick={() => {
-                          setTwoFaDisablePassword('');
-                          setTwoFaShowDisableForm(false);
-                          setTwoFaError('');
-                        }}
-                      >
-                        {'Cancel'}
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </div>
-
-              {/* Administrator Management — the ONE-TIME second-admin
-                  provisioning form (POST /api/admin/provision-admin). A
-                  self-contained card in the console's Security area, beside
-                  2FA: it reads the session token as a prop, posts the exact
-                  backend contract through services/adminProvisionAdminApi.ts,
-                  and disables itself when the server authoritatively closes
-                  the gate. It cannot mint a session for the account it
-                  creates — that colleague signs in with their own credentials. */}
-              <AdministratorManagementPanel token={token} />
-
               {/* Audit logs timeline */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
                 <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest">Real-time Platform Audit Logs</h3>
@@ -5230,11 +4958,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </Button>
                 </div>
 
-                {refundReconcileLoading ? (
+                {refundReconcileError && (
+                  <Banner kind="error">
+                    {refundReconcileError}
+                    {refundReconcileItems ? ' Previously loaded records remain visible; refresh to try again.' : ' The queue cannot be declared empty until the read succeeds.'}
+                  </Banner>
+                )}
+                {refundReconcileLoading && !refundReconcileItems ? (
                   <p className="text-caption text-[var(--appearance-text-muted)] py-3" aria-busy="true">Loading&hellip;</p>
-                ) : !refundReconcileItems || refundReconcileItems.length === 0 ? (
+                ) : refundReconcileItems && refundReconcileItems.length === 0 && !refundReconcileError ? (
                   <p className="text-caption text-[var(--appearance-text-muted)] py-2">No refunds currently require reconciliation.</p>
-                ) : (
+                ) : refundReconcileItems && refundReconcileItems.length > 0 ? (
                   <div className="space-y-2">
                     {refundReconcileItems.map((item: any) => (
                       <div key={item.claimId} className="border border-[var(--appearance-border)] rounded-xl p-3 space-y-2">
@@ -7327,6 +7061,289 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         </div>
       )}
 
+      {/* Security & Access: account 2FA and one-time administrator provisioning. */}
+      {activeTab === 'security' && (
+        <div className="space-y-6">
+                        {/* Admin 2FA / Security */}
+                        <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
+                              <ShieldCheck size={ICON_SIZE.ui} aria-hidden="true" />
+                              {'Two-factor authentication (2FA)'}
+                            </h3>
+                            <Badge variant={adminTotpEnabled ? 'success' : 'neutral'}>
+                              {adminTotpEnabled ? ('Enabled') : ('Not enabled')}
+                            </Badge>
+                          </div>
+          
+                          {twoFaError && <Banner kind="error">{twoFaError}</Banner>}
+                          {twoFaMessage && <Banner kind="success">{twoFaMessage}</Banner>}
+          
+                          {/* Idle state — nothing staged and no codes awaiting
+                              acknowledgement. This is also where the two entry points
+                              (enable, or re-enroll) and the disable control live. */}
+                          {!twoFaSetupData && !twoFaRecoveryCodes && !twoFaShowEnrollForm && (
+                            <div className="space-y-3">
+                              <p className="text-body text-[var(--appearance-text-muted)]">
+                                {adminTotpEnabled
+                                  ? ('Your administrator account is protected by an authenticator app. You can configure a replacement authenticator at any time — the current one keeps working until the new one is confirmed.')
+                                  : ('This admin account does not have 2FA enabled. Given this account controls dispute resolution, agent approval, and the full financial ledger, we strongly recommend enabling it.')}
+                              </p>
+          
+                              {!twoFaShowDisableForm && (
+                                <div className="flex flex-wrap items-center gap-4">
+                                  {adminTotpEnabled ? (
+                                    <>
+                                      <Button type="button" variant="secondary" onClick={openTwoFaEnrollForm}>
+                                        {'Re-enroll authenticator'}
+                                      </Button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          setTwoFaError('');
+                                          setTwoFaMessage('');
+                                          setTwoFaShowDisableForm(true);
+                                        }}
+                                        className="self-start text-caption font-bold text-status-danger underline hover:no-underline cursor-pointer rounded"
+                                      >
+                                        {'Disable 2FA'}
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <Button type="button" variant="primary" onClick={openTwoFaEnrollForm} className="self-start">
+                                      {'Enable 2FA'}
+                                    </Button>
+                                  )}
+                                </div>
+                              )}
+                            </div>
+                          )}
+          
+                          {/* Enrollment / re-enrollment. The staged secret exists ONLY in
+                              component state (`twoFaSetupData`) for exactly as long as this
+                              panel is on screen: never logged, never stored, never in the
+                              URL. */}
+                          {twoFaSetupData && (
+                            <div className="space-y-4 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4">
+                              <h4 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
+                                {adminTotpEnabled
+                                  ? ('Set up your replacement authenticator')
+                                  : ('Set up two-factor authentication')}
+                              </h4>
+                              {adminTotpEnabled && (
+                                <Banner kind="info">
+                                  {'Your current authenticator stays active until you confirm a code from the new one — nothing is switched off while you set this up.'}
+                                </Banner>
+                              )}
+                              <div className="space-y-2">
+                                <p className="text-body font-bold text-[var(--appearance-text-primary)]">
+                                  {'1. Scan this QR code with your authenticator app'}
+                                </p>
+                                <div className="inline-block rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                                  <QRCodeSVG
+                                    value={twoFaSetupData.otpauthUrl}
+                                    size={TWO_FA_QR_SIZE}
+                                    marginSize={TWO_FA_QR_MARGIN}
+                                    level="M"
+                                    role="img"
+                                    aria-label={'QR code that adds this Return4me administrator account to an authenticator app'}
+                                    title={'Two-factor authentication setup QR code'}
+                                  />
+                                </div>
+                              </div>
+                              <div className="space-y-2">
+                                <p className="text-body font-bold text-[var(--appearance-text-primary)]">
+                                  {'2. Or enter this setup key manually'}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <code className="font-mono text-caption bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-lg px-3 py-2 break-all select-all text-[var(--appearance-text-primary)]">
+                                    {twoFaSetupData.secret}
+                                  </code>
+                                  <Button type="button" variant="secondary" size="sm" onClick={copyTwoFaSecret}>
+                                    <Copy size={ICON_SIZE.metadata} aria-hidden="true" />
+                                    {'Copy setup key'}
+                                  </Button>
+                                </div>
+                                {twoFaCopied === 'secret' && (
+                                  <p role="status" className="text-caption font-bold text-status-success">
+                                    {'Setup key copied.'}
+                                  </p>
+                                )}
+                                {twoFaCopyError && (
+                                  <p role="alert" className="text-caption font-bold text-status-danger">{twoFaCopyError}</p>
+                                )}
+                              </div>
+                              <form onSubmit={handleTwoFaConfirm} className="space-y-2">
+                                <p className="text-body font-bold text-[var(--appearance-text-primary)]">
+                                  {'3. Enter the 6-digit code your app shows'}
+                                </p>
+                                <div className="flex flex-wrap gap-2 items-end">
+                                  <div className="space-y-1">
+                                    <label htmlFor="twofa-confirm-code" className="block text-caption font-bold text-[var(--appearance-text-primary)]">
+                                      {'Verification code'}
+                                    </label>
+                                    <input
+                                      id="twofa-confirm-code"
+                                      type="text"
+                                      inputMode="numeric"
+                                      autoComplete="one-time-code"
+                                      maxLength={6}
+                                      value={twoFaConfirmCode}
+                                      onChange={handleTwoFaCodeChange}
+                                      placeholder="123456"
+                                      className="w-full h-11 border border-[var(--appearance-border)] rounded-xl px-3 text-body font-mono text-center tracking-widest focus:border-[var(--appearance-focus)]"
+                                      required
+                                    />
+                                  </div>
+                                  <Button type="submit" variant="primary" loading={twoFaProcessing} disabled={twoFaConfirmCode.length !== 6}>
+                                    {adminTotpEnabled
+                                      ? ('Confirm and replace')
+                                      : ('Confirm and enable')}
+                                  </Button>
+                                </div>
+                              </form>
+                              <button
+                                type="button"
+                                onClick={cancelTwoFaEnrollForm}
+                                className="text-caption font-bold text-[var(--appearance-text-muted)] underline hover:no-underline cursor-pointer rounded"
+                              >
+                                {'Cancel setup'}
+                              </button>
+                            </div>
+                          )}
+          
+                          {/* Password re-entry: the server verifies the current password
+                              before it issues a secret, so a stolen session token alone
+                              cannot (re)enroll an authenticator. */}
+                          {!twoFaSetupData && !twoFaRecoveryCodes && twoFaShowEnrollForm && (
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();
+                                void handleTwoFaStartSetup();
+                              }}
+                              className="space-y-2 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4"
+                            >
+                              <p className="text-body text-[var(--appearance-text-muted)]">
+                                {adminTotpEnabled
+                                  ? ('Confirm your password to stage a replacement authenticator. Your current authenticator stays active until you confirm a code from the new one.')
+                                  : ('Confirm your password to begin. A stolen session on its own can never turn 2FA on or replace it.')}
+                              </p>
+                              <div className="space-y-1">
+                                <Input
+                                  id="twofa-start-password"
+                                  label={'Confirm your password'}
+                                  type="password"
+                                  showPasswordToggle
+                                  autoComplete="current-password"
+                                  value={twoFaStartPassword}
+                                  onChange={(e) => setTwoFaStartPassword(e.target.value)}
+                                  required
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Button type="submit" variant="primary" loading={twoFaProcessing} disabled={!twoFaStartPassword}>
+                                  {adminTotpEnabled
+                                    ? ('Generate new QR code')
+                                    : ('Continue')}
+                                </Button>
+                                <Button type="button" variant="ghost" onClick={cancelTwoFaEnrollForm}>
+                                  {'Cancel'}
+                                </Button>
+                              </div>
+                            </form>
+                          )}
+          
+                          {/* Recovery codes — shown ONCE, immediately after a successful
+                              /confirm, and never hidden behind a timer. The list lives in
+                              component state only and is cleared when acknowledged. */}
+                          {twoFaRecoveryCodes && (
+                            <div className="space-y-4 bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-2xl p-4">
+                              <h4 className="text-heading font-extrabold text-[var(--appearance-text-primary)] flex items-center gap-2">
+                                <ShieldAlert size={ICON_SIZE.ui} aria-hidden="true" />
+                                {'Save your recovery codes'}
+                              </h4>
+                              <Banner kind="warning">
+                                {'These codes are your backup way in. Each one works a single time, and none of them will be shown again. Save them somewhere safe before you leave this screen.'}
+                              </Banner>
+                              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                {twoFaRecoveryCodes.map((code) => (
+                                  <li
+                                    key={code}
+                                    className="font-mono text-body tracking-widest text-center break-all bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-lg px-3 py-2 text-[var(--appearance-text-primary)] select-all"
+                                  >
+                                    {code}
+                                  </li>
+                                ))}
+                              </ul>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Button type="button" variant="secondary" size="sm" onClick={copyTwoFaRecoveryCodes}>
+                                  <Copy size={ICON_SIZE.metadata} aria-hidden="true" />
+                                  {'Copy all codes'}
+                                </Button>
+                                <Button type="button" variant="primary" onClick={finishTwoFaEnrollment}>
+                                  {'Done, I have saved them'}
+                                </Button>
+                              </div>
+                              {twoFaCopied === 'codes' && (
+                                <p role="status" className="text-caption font-bold text-status-success">
+                                  {'Recovery codes copied.'}
+                                </p>
+                              )}
+                              {twoFaCopyError && (
+                                <p role="alert" className="text-caption font-bold text-status-danger">{twoFaCopyError}</p>
+                              )}
+                            </div>
+                          )}
+          
+                          {adminTotpEnabled && twoFaShowDisableForm && (
+                            <form
+                              onSubmit={handleTwoFaDisable}
+                              className="flex flex-wrap gap-2 items-end bg-status-danger-surface border border-status-danger-border rounded-2xl p-4"
+                            >
+                              <div className="flex-1 space-y-1">
+                                <Input
+                                  id="twofa-disable-password"
+                                  label={'Confirm password to disable 2FA'}
+                                  type="password"
+                                  showPasswordToggle
+                                  autoComplete="current-password"
+                                  value={twoFaDisablePassword}
+                                  onChange={(e) => setTwoFaDisablePassword(e.target.value)}
+                                  required
+                                />
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Button type="submit" variant="danger" loading={twoFaProcessing}>
+                                  {'Disable'}
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  onClick={() => {
+                                    setTwoFaDisablePassword('');
+                                    setTwoFaShowDisableForm(false);
+                                    setTwoFaError('');
+                                  }}
+                                >
+                                  {'Cancel'}
+                                </Button>
+                              </div>
+                            </form>
+                          )}
+                        </div>
+          
+                        {/* Administrator Management — the ONE-TIME second-admin
+                            provisioning form (POST /api/admin/provision-admin). A
+                            self-contained card in the console's Security area, beside
+                            2FA: it reads the session token as a prop, posts the exact
+                            backend contract through services/adminProvisionAdminApi.ts,
+                            and disables itself when the server authoritatively closes
+                            the gate. It cannot mint a session for the account it
+                            creates — that colleague signs in with their own credentials. */}
+                        <AdministratorManagementPanel token={token} />
+        </div>
+      )}
+
       {/* ====================================================================
           PROGRAMME 1 — SECTION: AUDIT LOG (WS4)
           ====================================================================
@@ -7366,6 +7383,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       {activeTab === 'notifications' && (
         <div className="space-y-6">
           <NotificationOutboxPanel token={token} />
+        </div>
+      )}
+
+      {/* Read-only payment-provider callback diagnostics. No replay or financial actions. */}
+      {activeTab === 'webhook_deliveries' && (
+        <div className="space-y-6">
+          <AdminWebhookDeliveriesPanel token={token} />
         </div>
       )}
 
