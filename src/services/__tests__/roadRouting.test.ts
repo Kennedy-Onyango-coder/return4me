@@ -31,7 +31,7 @@ describe('Google Routes road-distance adapter', () => {
     vi.stubGlobal('fetch', fetchMock);
     const result = await getDrivingRouteDistancesKm(
       { latitude: -1.2921, longitude: 36.8219 },
-      { latitude: -1.3000, longitude: 36.8300 },
+      [{ latitude: -1.3000, longitude: 36.8300 }],
     );
     expect(result).toEqual([12.345]);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -47,7 +47,7 @@ describe('Google Routes road-distance adapter', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => ([{ destinationIndex: 0, status: { code: 3 } }]) }));
     const result = await getDrivingRouteDistancesKm(
       { latitude: -1.2921, longitude: 36.8219 },
-      { latitude: -1.3000, longitude: 36.8300 },
+      [{ latitude: -1.3000, longitude: 36.8300 }],
     );
     expect(result).toEqual([null]);
   });
