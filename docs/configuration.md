@@ -56,41 +56,15 @@ administrator exists yet. After the first administrator is created they are
 ignored, so rotating them does not change any existing credential. Change the
 password in the application, not in the environment.
 
-## SMS
+## Notifications
 
-| Variable | Purpose | Secret |
-|---|---|---|
-| `SMS_ENABLED` | Master switch for SMS sending | No |
-| `AFRICASTALKING_API_KEY` | Provider API key | Yes |
-| `AFRICASTALKING_USERNAME` | Provider account username | Yes |
-| `AFRICASTALKING_SENDER_ID` | Sender identifier shown to recipients | No |
+All notifications use email through Resend. SMS is disabled by platform policy;
+there are no supported SMS environment variables. Legacy SMS_ENABLED and
+AFRICASTALKING_* variables are ignored and must not be configured. The direct
+legacy SMS adapters fail closed, and the notification service rejects historical
+SMS event types before persistence or provider dispatch. See
+[notifications.md](notifications.md).
 
-### Boot behaviour
-
-SMS is an optional channel, not a boot dependency. `SMS_ENABLED="false"` is the
-recommended initial production-launch configuration: the server boots without
-`AFRICASTALKING_API_KEY`, `AFRICASTALKING_USERNAME` and
-`AFRICASTALKING_SENDER_ID`, and email (Resend) remains the transactional
-notification channel. No SMS is attempted in that state.
-
-Set `SMS_ENABLED="true"` once valid Africa's Talking credentials and an approved
-Sender ID are available. From that point the production boot guard is strict
-again: a missing or placeholder `AFRICASTALKING_API_KEY`,
-`AFRICASTALKING_USERNAME` or `AFRICASTALKING_SENDER_ID` refuses to boot, exactly
-as it did before SMS was made optional. Enabling SMS changes nothing else — the
-JWT, admin, IntaSend, storage and Resend requirements are unaffected.
-
-With `SMS_ENABLED` off, the application fails closed in production rather than
-silently skipping a message. A user waiting on a one-time code is told the send
-did not happen, which is the correct outcome: silence would leave them waiting.
-
-That refusal is now the rare edge rather than the normal path. Since the E1
-migration no one-time codes are delivered by SMS at all — signing in,
-registering, filing a claim and linking a claim each send their code by email —
-so switching SMS off cannot withhold a code from anybody. The delivery seam and
-its two refusal messages are described in [notifications.md](notifications.md).
-
-Africa's Talking is the only SMS provider. There is no fallback provider.
 
 ## Email
 
