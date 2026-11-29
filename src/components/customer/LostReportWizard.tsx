@@ -401,15 +401,17 @@ export default function LostReportWizard({
   useEffect(() => {
     let active = true;
     let sessionEpoch = 0;
+    let identityRequestId = 0;
     const resolveDraftOwner = async () => {
       const requestEpoch = sessionEpoch;
+      const requestId = ++identityRequestId;
       try {
         const response = await fetch('/api/customer/me', { credentials: 'same-origin' });
         const data = response.ok ? await response.json().catch(() => null) : null;
         const nextCustomerId = typeof data?.customer?.id === 'string' && data.customer.id.trim()
           ? data.customer.id.trim()
           : null;
-        if (!active || requestEpoch !== sessionEpoch) return;
+        if (!active || requestEpoch !== sessionEpoch || requestId !== identityRequestId) return;
         const previousCustomerId = draftCustomerIdRef.current;
         if (previousCustomerId && previousCustomerId !== nextCustomerId) {
           clearSafeLostReportDraft(previousCustomerId);
@@ -428,7 +430,7 @@ export default function LostReportWizard({
           });
         }
       } catch {
-        if (!active || requestEpoch !== sessionEpoch) return;
+        if (!active || requestEpoch !== sessionEpoch || requestId !== identityRequestId) return;
         const previousCustomerId = draftCustomerIdRef.current;
         if (previousCustomerId) clearSafeLostReportDraft(previousCustomerId);
         draftCustomerIdRef.current = null;
@@ -440,6 +442,7 @@ export default function LostReportWizard({
       // Invalidate an in-flight identity lookup so a late response cannot
       // restore a draft after logout has already cleared it.
       sessionEpoch += 1;
+      identityRequestId += 1;
       const currentCustomerId = draftCustomerIdRef.current;
       if (currentCustomerId) clearSafeLostReportDraft(currentCustomerId);
       draftCustomerIdRef.current = null;
