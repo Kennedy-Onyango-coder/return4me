@@ -289,7 +289,7 @@ describe('UX-05 the report data path is untouched', () => {
       'foundCounty,',
       'administrativeUnitId: foundAdministrativeUnit,',
       'finderPhone,',
-      'finderEmail,',
+      'finderEmail: finderEmail.trim().toLowerCase()',
       'description: !isSensitive ? description : undefined,',
     ]) {
       expect(PAYLOAD, `payload key ${key} is missing`).toContain(key);
