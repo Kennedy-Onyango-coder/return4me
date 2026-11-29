@@ -1,0 +1,77 @@
+# Admin Console unified redesign roadmap
+
+**Repository:** `Kennedy-Onyango-coder/return4me`  
+**Base:** `main` at `d1821c073c8c2476b157255563a7e4ab9a56dcd6`  
+**Feature branch:** `feat/admin-console-unified-redesign`  
+**Scope:** Consolidated implementation of the Admin Console audit and redesign  
+**Release status:** In progress; not merged; not production-ready.
+
+## Delivery approach
+
+The original six batches are consolidated into three phases on one branch and one PR:
+
+1. **Foundation and financial safety:** refund read-state integrity, exhaustive route audit, payment webhook diagnostics, and an explicit privileged-role policy review.
+2. **Unified console redesign:** grouped navigation, a dedicated Security & Access workspace, and a clean operational dashboard with consistent responsive patterns.
+3. **Integration and acceptance:** modularization where safe, role-by-role and browser acceptance, accessibility, CI evidence, and local verification instructions.
+
+## Findings confirmed during source audit
+
+- The console had 14 wired sections. Payment webhook-delivery records had a backend read endpoint and a named Admin read permission but no visible section.
+- Refund reconciliation converted a failed first read into an empty array. The UI could consequently claim there were no refunds awaiting reconciliation when the server had not successfully answered.
+- The Admin route audit used a manually maintained list of extracted route modules and omitted `PATCH` from its method matcher. This could allow a new extracted endpoint to escape the static audit.
+- Administrator 2FA and one-time second-administrator provisioning were embedded in the Overview rather than a dedicated security workspace.
+- The top bar already provides a global dashboard refresh; redundant page-level refresh controls should be removed only after their distinct loading and data scopes are verified.
+- `AdminView.tsx` is a large integration component. It should be decomposed incrementally after the section contracts are pinned, not rewritten in one pass.
+
+## Privileged-role policy discrepancy — do not widen access implicitly
+
+The archived `docs/archive/ROLE_SEPARATION_PLAN.md` describes a flat `admin` privilege model and explicitly says the `owner` role in the session model is not a platform SuperAdmin tier. The current authorization service grants no Admin permissions to a principal whose role is `owner`, and sensitive endpoints retain explicit `role === 'admin'` checks.
+
+This differs from the product policy previously discussed for Return4me (platform Owner as final authority). No endpoint grants or role checks are being widened in this implementation until the intended platform Owner identity is reconciled with the current database/session model and the route-to-role matrix is explicitly captured. In particular, payout-repair proposal/confirmation permissions remain deliberately ungranted to every role.
+
+## Implementation evidence
+
+### Phase 1 — foundation and financial safety
+
+- [x] Created a dedicated feature branch from the recorded `main` baseline.
+- [x] Added a read-only Payment Webhook Deliveries panel over `GET /api/admin/webhook-deliveries`.
+- [x] Added Payment Webhooks to the Finance navigation and mounted the panel as its own section.
+- [x] Moved administrator 2FA and one-time administrator provisioning out of Overview into Security & Access.
+- [x] Moved Audit Log navigation into Security & Access.
+- [x] Changed refund reconciliation to retain the last successful rows and expose read failures; empty-state copy now requires a successful read.
+- [x] Expanded the static admin route audit to read every `src/routes/*.ts` module and recognize GET, POST, PUT, PATCH and DELETE routes.
+- [x] Added regression tests for refund reconciliation error states and the read-only webhook panel.
+- [x] Updated section-set and registry parity tests for the new destinations.
+- [ ] Verify all extracted route modules pass the expanded authorization scanner.
+- [ ] Run full TypeScript, automated test, build and browser acceptance on the exact PR head.
+- [ ] Review the role discrepancy and obtain explicit approval for any platform Owner elevation or role migration.
+
+### Phase 2 — unified console redesign
+
+- [x] Establish separate Security & Access navigation.
+- [x] Establish a dedicated payment webhook diagnostics workspace.
+- [ ] Redesign Overview into a compact operational command centre using live, validated metrics only.
+- [ ] Remove duplicate refresh controls where scope overlaps.
+- [ ] Standardize table density, filters, empty/error/loading states and mobile overflow across operational sections.
+- [ ] Verify desktop sidebar collapse and mobile drawer remain keyboard-accessible.
+
+### Phase 3 — integration and acceptance
+
+- [ ] Split the integration responsibilities in `AdminView.tsx` into smaller section components/hooks without changing API contracts.
+- [ ] Add role-by-role endpoint and UI acceptance once the Owner/Admin role model is resolved.
+- [ ] Run Chromium keyboard/focus and responsive/route audits with synthetic data.
+- [ ] Confirm no payment-provider calls, payout actions, refunds, or other money movement were introduced by the diagnostics UI.
+- [ ] Update this roadmap with exact workflow run, test counts, changed files and acceptance evidence.
+- [ ] Open one PR; do not merge until CI passes and the user explicitly approves.
+
+## Safety constraints
+
+- Webhook diagnostics are read-only. No replay, retry, mark-resolved or payment mutation is exposed.
+- Refund reconciliation never auto-retries or moves money on a read failure.
+- Existing payout-repair permissions remain denied by default.
+- Existing authentication, session-revocation, audit-trail and financial controls must be preserved.
+- No deployment, production migration, provider operation or merge is authorized by this roadmap.
+
+## Verification record
+
+No local Windows run has been performed from this environment. GitHub Actions must be checked against the final branch head before reporting tests as passed. Passing CI is necessary but does not establish independent product acceptance or production readiness.
