@@ -58,7 +58,7 @@ password in the application, not in the environment.
 
 ## Notifications
 
-All notifications use email through Resend. SMS is disabled by platform policy;
+All notifications use email through Resend. All one-time codes are delivered by email. SMS is disabled by platform policy;
 there are no supported SMS environment variables. Legacy SMS_ENABLED and
 AFRICASTALKING_* variables are ignored and must not be configured. The direct
 legacy SMS adapters fail closed, and the notification service rejects historical
