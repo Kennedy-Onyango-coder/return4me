@@ -1412,7 +1412,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 onChange={(e) => setFinderPhone(e.target.value)}
                 placeholder={'e.g. 0712345678'}
                 required
-                hint={'Required for your M-Pesa reward and important SMS updates. Never shown to the person claiming the item.'}
+                hint={'Required for your M-Pesa reward and payout-related contact. Never shown to the person claiming the item.'}
               />
 
               <Input
