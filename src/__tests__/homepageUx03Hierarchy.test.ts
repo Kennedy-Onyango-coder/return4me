@@ -385,7 +385,7 @@ describe('UX-03 language, copy and boundaries', () => {
   });
 
   it('uses none of the vague startup vocabulary the brief forbids', () => {
-    const copy = stripComments(homeViewTsx);
+    const copy = stripComments(homeViewTsx + marketplaceTsx);
     for (const banned of [
       'revolutioniz', 'next-generation', 'seamless ecosystem', 'ai-powered',
       'AI powered', 'artificial intelligence', 'unlock possibilities',

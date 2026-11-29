@@ -69,6 +69,7 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
     expect(marketplace).toContain("import { KENYA_COUNTIES, resolveCountyName } from '../config/kenyaCounties';");
     expect(marketplace).toContain('administrativeUnitsForCounty(county)');
     expect(marketplace).toContain('resolveCountyName(item.found_county) !== county');
+    expect(marketplace).toContain('resolveCountyName(item.found_county) || item.found_county');
     expect(marketplace).toContain('item.administrative_unit_id !== administrativeUnitId');
     expect(marketplace).toContain("setAdministrativeUnitId('')");
     expect(marketplace).toContain('disabled={!county}');

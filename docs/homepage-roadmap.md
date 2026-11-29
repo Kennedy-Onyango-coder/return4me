@@ -5,7 +5,7 @@
 **Current branch:** `feat/homepage-lost-found-marketplace`  
 **Base branch:** `main`  
 **Previous implementation:** H-01 / PR #13 (historical; see its original acceptance record below)  
-**Current implementation head:** `48f86804c6f27e63359f0c9e3decfab7006a590d` (CI retry pending)
+**Current implementation head:** pending final H-02 verification commit
 
 This is the first focused homepage roadmap for this repository; no existing project roadmap file was present in `docs/` when this batch began.
 

@@ -93,7 +93,7 @@ export default function HomeMarketplace({
             item.description,
             item.location_description,
             item.administrative_unit_name,
-            item.found_county,
+            resolveCountyName(item.found_county) || item.found_county,
           ].filter(Boolean).join(' ').toLocaleLowerCase('en');
           if (!publicText.includes(normalizedQuery)) return false;
         }
@@ -346,7 +346,7 @@ export default function HomeMarketplace({
                         const location = [
                           item.location_description,
                           item.administrative_unit_name,
-                          item.found_county,
+                          resolveCountyName(item.found_county) || item.found_county,
                         ].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
 
                         return (
