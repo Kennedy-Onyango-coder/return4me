@@ -51,7 +51,8 @@
 
 ## Acceptance and release
 
-- **AUTH-01/AUTH-02 first implementation slice CI evidence:** run `46142302963` passed in full on 2026-11-28; 364/364 test files passed, build passed, browser keyboard/focus audit passed, responsive/route audit passed, synthetic API harness integrity was clean, and committed-secret guard passed.
+- **AUTH-01/AUTH-02 CI evidence:** final PR-head run `46143189757` passed in full on 2026-11-28; dependency install, TypeScript, all 364 test files, production build, Chromium discovery, browser keyboard/focus audit, responsive/route audit, browser evidence upload and committed-secret guard all passed. The earlier full run `46142302963` also passed.
+- **Merge:** PR #19 was squash-merged into `main` as `4eb4902ac44bfd6818df9b4c342f1ad48431f63a` after the green PR-head run. This merge does not complete AUTH-03 or the remaining AUTH-02 signup/activation coverage.
 - Source implementation is not independent acceptance.
 - All required GitHub Actions gates must pass on the feature branch.
 - Browser checks must cover customer, agent and administrator entry points, including direct routes, keyboard use, mobile widths, OTP and activation states.
