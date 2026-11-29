@@ -346,12 +346,12 @@ export const AgentMatchingService = {
     // distance is computed: an invalid pair is treated as "no coordinates
     // supplied", which is the same safe outcome, made explicit.
     if (isValidCoordinatePair(lat, lon)) {
-      const candidates = scopedAgents;
-      // Prefer road-network travel distance when a routing provider is configured
-      // and every shortlisted route resolves. Otherwise compare the full eligible
-      // pool by Haversine, never by county centroid or arbitrary first match.
+      const candidates = preferSubCountyAgents(scopedAgents, itemAdministrativeUnitId);
+      // Road distance ranks all eligible county hubs, including nearby hubs
+      // across a sub-county boundary. The legacy Haversine fallback retains the
+      // existing same-sub-county preference when no complete route set exists.
       const roadMatch = deps.routeDistance
-        ? await selectNearestAgentByRoadDistance(lat, lon, candidates, deps.routeDistance)
+        ? await selectNearestAgentByRoadDistance(lat, lon, scopedAgents, deps.routeDistance)
         : null;
       if (roadMatch && !exceedsAssignmentRadius(roadMatch.distanceKm)) {
         console.log(`[AGENT ASSIGNMENT] Assigned ${roadMatch.agent.business_name} via GPS road distance: ${roadMatch.distanceKm.toFixed(2)}km`);
