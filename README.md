@@ -55,7 +55,7 @@ waits for administrator approval. Approved agents are assigned a location. See
 | React 19, Vite | Frontend |
 | Drizzle ORM, PostgreSQL | Persistence |
 | Resend | Email delivery |
-| Africa's Talking | SMS delivery |
+| Google Routes | Optional road-distance ranking for Agent dispatch |
 | IntaSend | Mobile payment (M-Pesa STK push and disbursements) |
 | Google GenAI SDK | Document OCR and analysis |
 | AWS S3 | Object storage for images and documents |
@@ -86,24 +86,15 @@ cp .env.example .env
 ```
 
 `.env.example` lists every supported environment variable with commentary. The
-minimum needed to start is `DATABASE_URL` and `JWT_SECRET`. SMS, storage, OCR and
-geocoding each fail closed or degrade when their own configuration is absent, so
-an incomplete `.env` produces a running server with reduced capability rather
-than a startup error. Payments, the email transport and the admin secrets are
+minimum needed to start is `DATABASE_URL` and `JWT_SECRET`. Storage, OCR, road
+routing and geocoding each fail closed or degrade when their own configuration is
+absent, so an incomplete `.env` produces a running server with reduced capability
+rather than a startup error. Payments, the email transport and the admin secrets are
 stricter: in production the server refuses to boot without them, because each of
 those paths fails closed at runtime and a missing value would otherwise look
 healthy.
 
-SMS is deliberately optional. `SMS_ENABLED="false"` is the recommended initial
-production-launch configuration: Africa's Talking credentials and a Sender ID are
-not required to boot, no SMS is attempted, and transactional notifications are
-carried by email (Resend). Set `SMS_ENABLED="true"` later — once valid Africa's
-Talking credentials and an approved Sender ID exist — to activate SMS, at which
-point a missing or placeholder SMS value fails the production boot guard again.
-Either way the launch path needs no SMS: since the E1 migration all
-one-time-code flows are carried by email — signing in, registering, filing a
-claim and linking a claim — so no code is withheld while `SMS_ENABLED="false"`.
-See [docs/notifications.md](docs/notifications.md) for the delivery seam.
+Notifications are email-only. The platform does not configure or initialize an SMS provider, and legacy SMS environment variables are ignored. Every one-time-code flow — sign-in, registration, claim verification, claim linking and pickup-code resend — uses the verified email path. See See [docs/notifications.md](docs/notifications.md) for the delivery seam.
 [docs/configuration.md](docs/configuration.md) lists every variable and which
 ones are required to boot; `PUBLIC_APP_URL` in particular must be set to the real
 public origin in production, or activation links point at localhost.
