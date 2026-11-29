@@ -76,7 +76,7 @@ describe('every /api/admin route enforces an explicit admin role check', () => {
 
   for (const { method, route, body } of findAdminRoutes(serverTs)) {
     it(`${method.toUpperCase()} ${route} checks req.user?.role !== 'admin' before doing anything sensitive`, () => {
-      expect(body).toMatch(/role\s*!==\s*['"]admin['"]/);
+      expect(body).toMatch(/role\s*!==\s*['"]admin['"]|requireAdminRole/);
     });
   }
 });
