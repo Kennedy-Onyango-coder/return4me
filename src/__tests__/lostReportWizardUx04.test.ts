@@ -357,9 +357,9 @@ describe('UX-04 one submit action, and nothing that can submit early', () => {
   });
 
   it('makes Continue and every review edit a plain button', () => {
-    // Back, Continue, the review's edit button and the two compact controls in
-    // the location-first affordance — never a second way to submit.
-    expect((WIZARD.match(/type="button"/g) || []).length).toBe(5);
+    // Back, Continue and the review edit primitive are plain buttons. The
+    // location-first action is owned by its shared component, not duplicated here.
+    expect((WIZARD.match(/type="button"/g) || []).length).toBe(3);
     expect(FOOTER).toContain(copy('Continue'));
     expect(FOOTER).toContain('onClick={goNext}');
     expect(PRIMITIVES).toContain('type="button"');
@@ -513,11 +513,11 @@ describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
     expect(WIZARD).toContain('rounded-standard');
     expect(WIZARD).toContain('rounded-panel');
     expect(WIZARD).not.toMatch(/\brounded-(?:sm|md|lg|xl|2xl|3xl|full|none)\b/);
-    // Four icons, all sized from the shared ladder, all decorative.
-    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(4);
+    // Five icons, all sized from the shared ladder, all decorative.
+    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(5);
     expect(WIZARD).not.toMatch(/size=\{\d+\}/);
-    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon)\b/g) || []).length).toBe(4);
-    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(4);
+    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon)\b/g) || []).length).toBe(5);
+    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(5);
     // Every control the journey itself owns clears the 44px floor: submit is lg
     // (52px), Back/Continue and each review edit are md (44px). The compact size
     // UX-04 removed from those is gone.
