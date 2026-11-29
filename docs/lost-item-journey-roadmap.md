@@ -215,3 +215,13 @@ This was a GitHub source merge only. No Render service, Backblaze bucket, email 
 ### Safety boundary
 
 No SMS event or producer is introduced. No production service, database migration, Backblaze bucket, email provider or deployment is changed. CI success will establish automated checks only, not live email delivery or independent production acceptance.
+
+
+### L-03 CI correction log
+
+- [x] CI run [#426](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46294406587) reached the full suite: **370 files passed, 1 failed; 6,800 tests passed, 10 skipped**. Typecheck passed. The sole failure was an existing architecture guard requiring the wizard component itself not to call `fetch()`.
+- [x] Corrected the architecture boundary by moving `GET /api/customer/me` into the React-free `src/services/customerSessionApi.ts` helper; the wizard now consumes only `getAuthenticatedCustomerId()`.
+- [x] Added unit coverage for valid identity, unauthenticated response, malformed response and network failure.
+- [x] Added a stale-request sequence guard so overlapping focus/initial identity checks cannot let an older response overwrite the latest session identity.
+- [x] Updated the database method documentation to reflect its trusted notification-retry consumer; customer-facing routes remain owner-scoped.
+- [ ] Rerun full CI against the latest PR head; no passing result is claimed yet.
