@@ -122,11 +122,11 @@ export function registerFinderReportRoutes(
       return res.status(400).json({ error: 'Please provide the photo, exact found location, M-Pesa phone number and email address.' });
     }
     const normalizedFinderPhone = toE164Kenyan(String(finderPhone).trim());
-    if (!/^\\+254(?:7|1)\\d{8}$/.test(normalizedFinderPhone)) {
+    if (!/^\+254(?:7|1)\d{8}$/.test(normalizedFinderPhone)) {
       return res.status(400).json({ error: 'Please enter a valid Kenyan mobile number.' });
     }
     const normalizedFinderEmail = String(finderEmail).trim().toLowerCase();
-    if (normalizedFinderEmail.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedFinderEmail)) {
+    if (normalizedFinderEmail.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedFinderEmail)) {
       return res.status(400).json({ error: 'Please enter a valid email address.' });
     }
 
