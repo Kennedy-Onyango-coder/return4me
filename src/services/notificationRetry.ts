@@ -226,10 +226,9 @@ async function resolveAdminTransactionLog(businessReference: string): Promise<Re
 }
 
 /**
- * Reconstructed purely from the item: its own id is the drop-off code shown in
- * the subject, and both the location description and the finder phone are NOT
- * NULL columns persisted from the very same variables the live call site renders.
- * Nothing here is a secret.
+ * Rebuild the submission receipt from the report reference and the owner's
+ * current verified email. The email template intentionally contains no private
+ * location, notes, identifiers or contact details.
  */
 async function resolveLostReportSubmitted(businessReference: string): Promise<ReconstructedNotification | null> {
   const report = await db.getLostReportById(businessReference);
@@ -244,6 +243,12 @@ async function resolveLostReportSubmitted(businessReference: string): Promise<Re
   return { recipient, subject: rendered.subject, body: rendered.body };
 }
 
+/**
+ * Reconstructed purely from the item: its own id is the drop-off code shown in
+ * the subject, and both the location description and the finder phone are NOT
+ * NULL columns persisted from the very same variables the live call site renders.
+ * Nothing here is a secret.
+ */
 async function resolveAdminReassignment(businessReference: string): Promise<ReconstructedNotification | null> {
   const recipient = getAdminNotificationEmail();
   if (!recipient) return null;
