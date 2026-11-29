@@ -978,7 +978,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 <div
                   className="rounded-xl border border-line-subtle bg-white p-4 flex items-center gap-3"
                   role="status"
-                  aria-live="polite"
                 >
                   <Loader2 className="animate-spin text-primary-green shrink-0" size={22} />
                   <div>
@@ -996,14 +995,14 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     <p className="text-xs text-amber-800 mt-1">{'Automatic reading is optional. Check every detail before continuing.'}</p>
                   </div>
                   <Button type="button" variant="secondary" size="md" onClick={retryAnalysis}>
-                    <RefreshCw size={ICON_SIZE.button} aria-hidden="true" />
+                    <RefreshCw size={ICON_SIZE.ui} aria-hidden="true" />
                     <span>{'Try reading again'}</span>
                   </Button>
                 </div>
               )}
 
               {!isAnalyzing && photoBase64 && analysisStage === 'empty' && analysisStatus && (
-                <div className="rounded-xl border border-line-subtle bg-white p-4 text-sm text-ink-muted" role="status" aria-live="polite">
+                <div className="rounded-xl border border-line-subtle bg-white p-4 text-sm text-ink-muted" role="status">
                   {analysisStatus}
                 </div>
               )}
