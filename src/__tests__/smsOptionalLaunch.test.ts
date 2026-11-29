@@ -25,10 +25,10 @@ const guard = stripComments(bootGuardSource());
 
 describe('platform-wide email-only notification policy', () => {
   it('cannot be enabled by an obsolete SMS_ENABLED environment variable', () => {
-    expect(authCode).toContain('const smsEnabled = false;');
-    expect(serverCode).toContain('const smsEnabled = false;');
-    expect(authCode).not.toContain("process.env.SMS_ENABLED === 'true'");
-    expect(serverCode).not.toContain("process.env.SMS_ENABLED === 'true'");
+    expect(authCode).not.toContain('SMS_ENABLED');
+    expect(serverCode).not.toContain('SMS_ENABLED');
+    expect(authCode).not.toContain('AFRICASTALKING');
+    expect(serverCode).not.toContain('AFRICASTALKING');
   });
 
   it('refuses both legacy direct SMS send methods without simulation or provider calls', () => {
@@ -43,9 +43,9 @@ describe('platform-wide email-only notification policy', () => {
   });
 
   it('does not make SMS credentials a production boot requirement', () => {
-    expect(serverCode).toContain('const smsEnabled = false;');
-    expect(guard).toContain('if (smsEnabled && (isPlaceholderKey(process.env.AFRICASTALKING_API_KEY)');
-    expect(guard).toContain('if (realEnvExists && smsEnabled)');
+    expect(serverCode).toContain('SMS delivery is disabled by platform policy. All notifications use email.');
+    expect(guard).not.toContain('AFRICASTALKING');
+    expect(guard).not.toContain('SMS_ENABLED');
   });
 
   it('keeps all non-SMS production secrets mandatory', () => {
