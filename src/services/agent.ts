@@ -16,7 +16,7 @@ import { isSameAdministrativeUnit, isSameCounty } from './agentGeography.ts';
 // candidate projection (services/adminAssignmentCandidates.ts). Imported for
 // this module's own use and re-exported below for existing callers.
 import { calculateHaversineDistance } from './geoDistance.ts';
-import { getDrivingRouteDistanceKm } from './roadRouting.ts';
+import { getDrivingRouteDistancesKm } from './roadRouting.ts';
 
 // NEAREST-AGENT MATCHING — GEO-E1 CONTRACT HARDENING.
 // ===================================================
@@ -99,7 +99,7 @@ export interface AgentAssignmentDeps {
   getAgents: () => Promise<Agent[]>;
   forwardGeocode: (query: string) => Promise<{ latitude: number | null; longitude: number | null }>;
   /** Optional server-side road-network distance provider. */
-  routeDistance?: (origin: { latitude: number; longitude: number }, destination: { latitude: number; longitude: number }) => Promise<number | null>;
+  routeDistances?: (origin: { latitude: number; longitude: number }, destinations: Array<{ latitude: number; longitude: number }>) => Promise<Array<number | null>>;
 }
 
 /**
@@ -222,7 +222,7 @@ export async function selectNearestAgentByRoadDistance(
   originLat: number,
   originLon: number,
   candidates: Agent[],
-  routeDistance: NonNullable<AgentAssignmentDeps['routeDistance']>,
+  routeDistances: NonNullable<AgentAssignmentDeps['routeDistances']>,
 ): Promise<{ agent: Agent; distanceKm: number } | null> {
   const shortlist = candidates
     .filter(agent => isValidCoordinatePair(agent.latitude, agent.longitude))
@@ -234,19 +234,20 @@ export async function selectNearestAgentByRoadDistance(
     .slice(0, 10);
   if (shortlist.length === 0) return null;
 
-  const routed = await Promise.all(shortlist.map(async candidate => ({
-    agent: candidate.agent,
-    distanceKm: await routeDistance(
-      { latitude: originLat, longitude: originLon },
-      { latitude: candidate.agent.latitude as number, longitude: candidate.agent.longitude as number },
-    ),
-  })));
-  if (routed.some(result => typeof result.distanceKm !== 'number' || !Number.isFinite(result.distanceKm) || result.distanceKm < 0)) {
+  const distances = await routeDistances(
+    { latitude: originLat, longitude: originLon },
+    shortlist.map(candidate => ({
+      latitude: candidate.agent.latitude as number,
+      longitude: candidate.agent.longitude as number,
+    })),
+  );
+  if (!Array.isArray(distances) || distances.length !== shortlist.length ||
+      distances.some(distance => typeof distance !== 'number' || !Number.isFinite(distance) || distance < 0)) {
     return null;
   }
-  return routed
-    .sort((a, b) => (a.distanceKm as number) - (b.distanceKm as number) || a.agent.id.localeCompare(b.agent.id))
-    .map(result => ({ agent: result.agent, distanceKm: result.distanceKm as number }))[0] ?? null;
+  return shortlist
+    .map((candidate, index) => ({ agent: candidate.agent, distanceKm: distances[index] as number }))
+    .sort((a, b) => a.distanceKm - b.distanceKm || a.agent.id.localeCompare(b.agent.id))[0] ?? null;
 }
 
 /** Builds the internal evidence object from the call's inputs. `boundary_verified` is always false. */
@@ -282,7 +283,7 @@ const defaultAssignmentDeps: AgentAssignmentDeps = {
     const geo = await geocodeAddress(query);
     return { latitude: geo.latitude, longitude: geo.longitude };
   },
-  routeDistance: getDrivingRouteDistanceKm,
+  routeDistances: getDrivingRouteDistancesKm,
 };
 
 export const AgentMatchingService = {
@@ -350,8 +351,8 @@ export const AgentMatchingService = {
       // Road distance ranks all eligible county hubs, including nearby hubs
       // across a sub-county boundary. The legacy Haversine fallback retains the
       // existing same-sub-county preference when no complete route set exists.
-      const roadMatch = deps.routeDistance
-        ? await selectNearestAgentByRoadDistance(lat, lon, scopedAgents, deps.routeDistance)
+      const roadMatch = deps.routeDistances
+        ? await selectNearestAgentByRoadDistance(lat, lon, scopedAgents, deps.routeDistances)
         : null;
       if (roadMatch && !exceedsAssignmentRadius(roadMatch.distanceKm)) {
         console.log(`[AGENT ASSIGNMENT] Assigned ${roadMatch.agent.business_name} via GPS road distance: ${roadMatch.distanceKm.toFixed(2)}km`);
