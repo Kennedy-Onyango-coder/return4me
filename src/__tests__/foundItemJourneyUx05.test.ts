@@ -266,7 +266,10 @@ describe('UX-05 the report data path is untouched', () => {
   it('keeps the location handling, the explicit null GPS check and the canonical sources', () => {
     expect(FINDER).toContain('latitude === null || longitude === null');
     expect(FINDER).toContain('const getCoordinates = async () => {');
-    expect(FINDER).toContain('const useDetectedLocation = () => {');
+    expect(FINDER).toContain("actionLabel={'Use my current location'}");
+    expect(FINDER).toContain('setFoundCounty(result.location.county)');
+    expect(FINDER).toContain('setFoundAdministrativeUnit(result.location.subCountyId ?? \'\')');
+    expect(FINDER).not.toContain('const useDetectedLocation = () => {');
     expect(FINDER).toContain('COUNTY_GROUPS.map((group) => (');
     expect(FINDER).toContain('administrativeUnitsForCounty(foundCounty)');
     // The exact place is still the Finder's own words, required and free text.
@@ -280,6 +283,7 @@ describe('UX-05 the report data path is untouched', () => {
   it('sends the same payload keys, in the same shape', () => {
     for (const key of [
       'categoryId,',
+      'proposedCategoryName: proposedCategoryName.trim() || undefined,',
       // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
       'itemName: itemName.trim(),',
       'photoBase64,',
