@@ -111,11 +111,11 @@ describe('the SMS switch has exactly one predicate', () => {
   });
 
   it('the predicate reads the same value that gates a real send', () => {
-    // Source-level: both the predicate and the send paths must use the single
-    // module-level `smsEnabled` constant, so copy and behaviour cannot diverge.
-    expect(authTs).toContain('const smsEnabled = false;');
-    expect(authTs).not.toContain("process.env.SMS_ENABLED === 'true'");
-    expect(authTs).toContain('export function isLiveSmsEnabled(): boolean {');
+    // Source-level: the compatibility API cannot be switched on and both
+    // legacy send methods refuse delivery without initializing a provider.
+    expect(authTs).toContain('export function isLiveSmsEnabled(): boolean {\n  return false;');
+    expect(authTs).toContain('return SMS_NOT_ENABLED_MESSAGE;');
+    expect(authTs).not.toContain('africastalking');
     expect(authTs).toContain('return { success: false, message: SMS_NOT_ENABLED_MESSAGE };');
     expect(authTs).toContain('async sendSms(_phone: string, _message: string): Promise<boolean> {\n    return false;');
   });
@@ -253,7 +253,7 @@ describe('the pickup-code panel tells the owner the truth', () => {
 });
 
 describe('the documentation states why the launch configuration is safe', () => {
-  it('names the email-only code flows in every document that recommends SMS_ENABLED=false', () => {
+  it('names the email-only code flows and states that SMS is disabled', () => {
     expect(readme).toContain('one-time-code flows');
     for (const [name, doc] of [
       ['.env.example', envExample],
