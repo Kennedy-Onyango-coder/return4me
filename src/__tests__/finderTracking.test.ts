@@ -237,7 +237,10 @@ describe('FJ-02B — private Finder tracking HTTP boundary', () => {
     }));
     expect((await request('/api/finder/tracking')).status).toBe(200);
     expect((await request('/api/finder/tracking')).status).toBe(200);
-    expect((await request('/api/finder/tracking')).status).toBe(429);
+    const limited = await request('/api/finder/tracking');
+    expect(limited.status).toBe(429);
+    expect(limited.headers.get('cache-control')).toContain('no-store');
+    expect(limited.headers.get('referrer-policy')).toBe('no-referrer');
   });
 });
 

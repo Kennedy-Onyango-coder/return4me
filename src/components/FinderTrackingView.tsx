@@ -70,6 +70,7 @@ export default function FinderTrackingView() {
       }
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.tracking) {
+        setTracking(null);
         setError(INVALID_LINK_MESSAGE);
         return;
       }

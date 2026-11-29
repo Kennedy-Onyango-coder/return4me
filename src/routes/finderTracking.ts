@@ -30,8 +30,12 @@ export function registerFinderTrackingRoutes(app: any, deps: {
     message: { error: 'Too many tracking attempts. Please try again later.' },
   });
 
-  app.get('/api/finder/tracking', trackingLimiter, async (req: any, res: any) => {
+  const privateHeaders = (_req: any, res: any, next: any) => {
     setPrivateResponseHeaders(res);
+    next();
+  };
+
+  app.get('/api/finder/tracking', privateHeaders, trackingLimiter, async (req: any, res: any) => {
     const token = bearerToken(req);
     const tokenHash = token ? hashFinderTrackingToken(token) : null;
     if (!tokenHash) return res.status(404).json({ error: INVALID_LINK_MESSAGE });
@@ -49,8 +53,7 @@ export function registerFinderTrackingRoutes(app: any, deps: {
     }
   });
 
-  app.post('/api/finder/tracking/revoke', trackingLimiter, async (req: any, res: any) => {
-    setPrivateResponseHeaders(res);
+  app.post('/api/finder/tracking/revoke', privateHeaders, trackingLimiter, async (req: any, res: any) => {
     const token = bearerToken(req);
     const tokenHash = token ? hashFinderTrackingToken(token) : null;
     if (!tokenHash) return res.status(404).json({ error: INVALID_LINK_MESSAGE });
