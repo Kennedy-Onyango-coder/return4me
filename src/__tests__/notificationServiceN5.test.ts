@@ -233,7 +233,7 @@ describe('N5-5..11 — durable event, idempotency and provider delegation', () =
     expect(result.status).toBe('rejected');
     expect(result.reason).toBe('email_only_policy');
     expect(sent).toHaveLength(0);
-    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeNull();
+    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeUndefined();
   });
 
   it('stores only an OPAQUE, MASKED recipient reference', async () => {
@@ -260,7 +260,7 @@ describe('N5-5..11 — durable event, idempotency and provider delegation', () =
       render: () => ({ body: 'code' }),
     });
     expect(result.reason).toBe('email_only_policy');
-    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeNull();
+    expect(await db.getNotificationEventByIdempotencyKey(k)).toBeUndefined();
   });
 
   it('is IDEMPOTENT: a duplicate key is recorded once and NOT re-sent', async () => {
