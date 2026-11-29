@@ -103,7 +103,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: 'money',
-    label: 'Money',
+    label: 'Finance & Payments',
     items: [
       {
         id: 'claims',
@@ -144,7 +144,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: 'operations',
-    label: 'Operations',
+    label: 'Recovery Operations',
     items: [
       {
         id: 'agents',
@@ -210,7 +210,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: 'configuration',
-    label: 'Configuration',
+    label: 'Platform Settings',
     items: [
       {
         id: 'categories',
