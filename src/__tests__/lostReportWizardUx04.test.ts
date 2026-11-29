@@ -124,8 +124,8 @@ describe('UX-04 the journey is still the same four-step machine', () => {
     expect(WIZARD).toContain('aria-busy={submitting}');
   });
 
-  it('hands the new reference to its host instead of navigating itself', () => {
-    expect(WIZARD).toContain('onCreated(result.data.reference);');
+  it('hands the new reference and classification state to its host', () => {
+    expect(WIZARD).toContain('onCreated(result.data.reference, !form.categoryId);');
     expect(WIZARD).not.toContain('navigate(');
     expect(WIZARD).not.toContain('localStorage');
   });
@@ -219,7 +219,7 @@ describe('UX-04 a failure is reported at the field it belongs to', () => {
     // Advancing past a valid step clears the previous failure...
     expect(WIZARD).toContain('if (error) { setStepError(error); return; }\n    setStepError(null);');
     // ...and so do Back, the review's edit jumps, and a new submission.
-    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { onCancel(); return; }');
+    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }');
     expect(WIZARD).toContain('setStepError(null);\n    setSubmitError(null);');
     expect(WIZARD).toMatch(/setSubmitError\(null\);\s*for \(let s = 0; s <= 2; s\+\+\) \{/);
   });
@@ -401,8 +401,8 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       // Field labels for where and when it was lost.
       'County',
       'Sub-county',
-      'Exact place',
-      'Landmark (optional)',
+      'Area or neighbourhood',
+      'Public landmark (optional)',
       'Lost from',
       'Lost until (optional)',
       // Empty states and option copy.
@@ -414,7 +414,7 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       // Hints.
       'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.',
       'Select county first, then choose its sub-county.',
-      'Enter the street, estate, building or nearby place you know.',
+      'Use a general area or neighbourhood. Do not enter a home address, apartment or unit number.',
       'Roughly when you last had it.',
       'Leave blank if you are not sure.',
       // Placeholders.
@@ -489,12 +489,10 @@ describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
     // UX-04 removed from those is gone.
     expect(WIZARD).not.toMatch(/size="xs"/);
     expect((WIZARD.match(/size="(?:md|lg)"/g) || []).length).toBe(4);
-    // The only compact controls left are the two inside the location-first
-    // affordance added after this batch (Button sm = 36px). They are pinned BY
-    // COUNT rather than whitewashed, so a third compact control — or a compact
-    // size on any journey control — still fails this test.
-    expect((WIZARD.match(/size="sm"/g) || []).length).toBe(2);
-    expect(WIZARD).toContain('size="sm" onClick={applyDetectedLocation}>Use this location</Button>');
+    // Location detection is a single explicit action. The wizard no longer
+    // asks for a second confirmation after the browser returns a usable area.
+    expect((WIZARD.match(/size="sm"/g) || []).length).toBe(0);
+    expect(WIZARD).toContain('County and sub-county filled from your current location. Please review them; both fields remain editable.');
   });
 
   it('takes every colour from an appearance token, so both themes keep working', () => {
