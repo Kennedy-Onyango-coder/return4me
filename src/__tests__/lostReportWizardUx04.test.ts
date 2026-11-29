@@ -257,7 +257,7 @@ describe('UX-04 a failure is reported at the field it belongs to', () => {
     // Advancing past a valid step clears the previous failure...
     expect(WIZARD).toContain('if (error) { setStepError(error); return; }\n    setStepError(null);');
     // ...and so do Back, the review's edit jumps, and a new submission.
-    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(); onCancel(); return; }');
+    expect(WIZARD).toContain('setStepError(null);\n    if (step === 0) { clearSafeLostReportDraft(draftCustomerId); onCancel(); return; }');
     expect(WIZARD).toContain('setStepError(null);\n    setSubmitError(null);');
     expect(WIZARD).toMatch(/setSubmitError\(null\);\s*for \(let s = 0; s <= 2; s\+\+\) \{/);
   });
