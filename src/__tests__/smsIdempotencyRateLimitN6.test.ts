@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import {
   NotificationService,
   __setEmailProvider,
@@ -29,7 +29,6 @@ const smsProvider = {
 };
 
 beforeEach(async () => {
-  vi.resetModules();
   emailSent.length = 0;
   smsSent.length = 0;
   sequence = 0;
@@ -47,7 +46,7 @@ describe('N6 replacement — email-only delivery and durable idempotency', () =>
   });
 
   it('refuses every historical SMS event before creating a durable event or calling a provider', async () => {
-    for (const eventType of ['PICKUP_CODE', 'CUSTOMER_LOGIN_OTP', 'PHONE_VERIFICATION_OTP']) {
+    for (const eventType of ['PICKUP_CODE', 'CUSTOMER_LOGIN_OTP', 'PHONE_VERIFICATION_OTP'] as const) {
       const idempotencyKey = key(eventType);
       const result = await NotificationService.notify({
         eventType,
@@ -66,7 +65,7 @@ describe('N6 replacement — email-only delivery and durable idempotency', () =>
   it('continues to deliver transactional email through the durable notification boundary', async () => {
     const idempotencyKey = key('email');
     const result = await NotificationService.notify({
-      eventType: 'CUSTOMER_EMAIL_ACTIVATION',
+      eventType: 'CUSTOMER_EMAIL_ACTIVATION' as const,
       recipient: 'Owner@Example.com',
       idempotencyKey,
       render: () => ({ subject: 'Activate account', body: '<p>Use your email link</p>' }),
