@@ -453,13 +453,8 @@ export const AuthService = {
     return { success: true, message: 'Code successfully verified!' };
   },
 
-  // Reusable low-level SMS sender (falls back to console logging in sandbox
-  // mode) so other flows — like the claim pickup code — can send an SMS
-  // without duplicating the Africa's Talking wiring. Same live-SMS gate and
-  // recipient-level acceptance check as sendCodeViaSms: live sending requires
-  // SMS_ENABLED=true (otherwise dev/sandbox simulation, except in production
-  // where non-deliverable SMS returns false), and a provider response that
-  // did not accept the recipient (e.g. blacklist) is NOT reported as success.
+  // Retained only as a compatibility stub for old callers. It never sends or
+  // simulates SMS; notification producers must use email.
   async sendSms(_phone: string, _message: string): Promise<boolean> {
     return false;
   }
