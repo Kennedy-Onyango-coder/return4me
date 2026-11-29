@@ -3934,44 +3934,23 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   AMOUNT and the escrow COUNT stay two separate cards under two
                   labels, and the in-flight figures stay three separately labelled
                   facts: nothing here is summed into an "available funds" number. */}
-              <OverviewMoneyZone
-                dashboardData={dashboardData}
-                totalRevenueLabel={t.totalRev}
-                amountLabel={inFlightAmountLabel}
-              />
-
-              {/* Z3 -- RECENT PLATFORM ACTIVITY. The five newest of the newest 100
-                  ledger entries, with the control that opens the Ledger section
-                  where the full list, its filters and its action live, and the rows
-                  are keyed by their own ledger id. */}
-              <OverviewActivityZone
-                dashboardData={dashboardData}
-                onOpenLedger={() => setActiveTab('ledger')}
-              />
-
-              {/* Audit logs timeline */}
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
-                <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest">Real-time Platform Audit Logs</h3>
-                {dashboardData.auditLogs.length === 0 ? (
-                  <EmptyState
-                    icon={ClipboardList}
-                    title={'No audit activity yet'}
-                    description={'Platform actions appear here as they are recorded.'}
+              <div className="grid grid-cols-1 2xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)] gap-5 items-start">
+                <div className="min-w-0 space-y-5">
+                  <OverviewMoneyZone
+                    dashboardData={dashboardData}
+                    totalRevenueLabel={t.totalRev}
+                    amountLabel={inFlightAmountLabel}
                   />
-                ) : (
-                  <div className="h-60 overflow-y-auto border border-[var(--appearance-border)] rounded-xl font-mono text-caption p-4 bg-[var(--appearance-surface-muted)] space-y-2 leading-relaxed">
-                    {dashboardData.auditLogs.map((log: any) => (
-                      <div key={log.id} className="text-[var(--appearance-text-muted)] border-b border-[var(--appearance-border)]/60 pb-1.5 flex justify-between items-start gap-3">
-                        <div className="min-w-0">
-                          <span className="text-[var(--appearance-primary)] font-bold mr-2">[{log.action.toUpperCase()}]</span>
-                          <span>{log.details}</span>
-                        </div>
-                        <span className="text-[var(--appearance-text-muted)] shrink-0 ml-3">{new Date(log.created_at).toLocaleString()}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                </div>
+                <div className="min-w-0">
+                  {/* Recent ledger activity stays beside the financial summary on wide screens. */}
+                  <OverviewActivityZone
+                    dashboardData={dashboardData}
+                    onOpenLedger={() => setActiveTab('ledger')}
+                  />
+                </div>
               </div>
+
             </div>
           )}
 
