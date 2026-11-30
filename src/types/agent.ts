@@ -55,6 +55,8 @@ export interface AgentQueueSelf {
   location_address: string;
   payout_method_type: string;
   mpesa_till_or_paybill: string;
+  /** Owner-only display URL for the business/shop photo; never an ID proof or raw storage key. */
+  shop_photo_url: string | null;
 }
 
 export interface AgentQueueResponse {
