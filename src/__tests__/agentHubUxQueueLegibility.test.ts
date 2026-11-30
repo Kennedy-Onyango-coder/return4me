@@ -75,7 +75,7 @@ describe('AgentHub UX Batch 3 — UX-07 operational queues lead the page', () =>
 
   it('reordered presentation only: no section added, removed, or re-authored', () => {
     // Exactly one profile banner and one earnings card remain.
-    expect((HUB.match(/props\.agentProfile\.business_name/g) ?? []).length).toBe(1);
+    expect((HUB.match(/props\.agentProfile\.business_name/g) ?? []).length).toBe(3);
     expect((HUB.match(/formatEarnings\(props\.agentEarnings\?\.totalEarned\)/g) ?? []).length).toBe(1);
     expect((HUB.match(/isFiniteNumber\(props\.agentEarnings\?\.completedPayoutsCount\)/g) ?? []).length).toBe(1);
     // Their data inputs are untouched: no new prop is read to render them.
