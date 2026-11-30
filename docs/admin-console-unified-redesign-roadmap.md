@@ -150,3 +150,22 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - Added focused regression coverage for dashboard hierarchy, shortcuts, financial truthfulness and the read-only boundary.
 - No API, schema, migration, authentication, authorization, role, payout, provider, payment, notification or production behavior changes.
 - Acceptance: **implementation in progress; exact-head CI, full tests, build, keyboard/focus, responsive/route audit and secret guard are pending**. Do not merge this batch until all required checks pass.
+
+
+## Admin Overview modernization — PR #33 accepted — 2026-11-30
+
+- PR [#33](https://github.com/Kennedy-Onyango-coder/return4me/pull/33) was squash-merged after the user confirmed its workflow passed and exact-head verification was rechecked.
+- Exact-head CI [#46369765647](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46369765647) completed **success** on `4cbc148a7287ae00319455bf9ea55b7f6fd27ef9`.
+- Merge commit: `39cc0209738e3c182e9c7d96c33bd9c74fa354b2`.
+- Dashboard command header, existing-section shortcuts, attention-zone hierarchy, financial-position clarity, responsive recent activity and focused regression tests are now on main.
+- This presentation-only batch did not change APIs, database schema, permissions, payments, payouts, notifications or provider behavior.
+
+## Next batch — shared Admin workspace table foundation — 2026-11-30
+
+- Branch: `feat/admin-workspace-table-foundation`, created from the post-PR #33 `main`.
+- Introduced `AdminTableFrame`, a shared presentation-only wrapper for dense operational tables. It standardizes the surface, responsive horizontal scrolling, named keyboard-reachable region and visible keyboard focus.
+- Migrated the Claims, Audit Log, Notification Outbox, Payment Webhooks and Payout Reconciliation tables to the shared frame.
+- Preserved native table semantics, all existing columns/values, existing row actions (where already present), filtering and pagination. Added minimum table widths where needed so narrow screens scroll rather than squeeze or hide columns.
+- Added regression tests for shared-frame accessibility, all five integrations, retained native table semantics, mobile column preservation and non-mutation boundaries.
+- No API, schema, migration, auth, authorization, role, payout, settlement, refund, notification delivery or provider behavior changes. Webhook diagnostics remain read-only; notification retry remains governed by the existing panel and server flags.
+- Acceptance: **implementation in progress; exact-head CI, TypeScript, full test suite, build, keyboard/focus and responsive/route browser audits, and secret guard pending**. Do not merge until all checks pass.
