@@ -169,3 +169,12 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - Added regression tests for shared-frame accessibility, all five integrations, retained native table semantics, mobile column preservation and non-mutation boundaries.
 - No API, schema, migration, auth, authorization, role, payout, settlement, refund, notification delivery or provider behavior changes. Webhook diagnostics remain read-only; notification retry remains governed by the existing panel and server flags.
 - Acceptance: **implementation in progress; exact-head CI, TypeScript, full test suite, build, keyboard/focus and responsive/route browser audits, and secret guard pending**. Do not merge until all checks pass.
+
+
+## CI failure follow-up — shared table wrapper contract — 2026-11-30
+
+- Exact PR #34 workflow [#46406447268](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46406447268), merge-test SHA `48f8f45060bf6c1ccf8d098d1f6fbcab101b040f` (PR head `be81c5060089d89795ac25f7ae2c6762b75f0a0e`), completed with failure.
+- TypeScript passed. The automated suite reported **6,861 passed, 10 skipped, 1 failed** across 380 files. The sole failure was the existing `responsiveUxBatchC.test.ts` assertion that required `r4m-scroll-x`, `role="region"` and `tabIndex={0}` to appear directly in `ClaimsTable.tsx`.
+- The new shared `AdminTableFrame` intentionally owns those wrapper/accessibility attributes, so the old assertion was coupled to the pre-refactor markup rather than the rendered contract. Updated the regression test to inspect the shared frame alongside the Claims table consumer; it still verifies the consumer's accessible region name and requires the shared implementation to supply the scroll class, region role and keyboard tab stop.
+- No application behavior, permissions, table data, or operational actions were changed by this test-only correction.
+- Acceptance: correction committed; rerun full exact-head CI is required. Do not merge until the full test suite, build, browser acceptance and secret guard pass.
