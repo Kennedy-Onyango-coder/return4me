@@ -96,7 +96,7 @@ export default function AuditLogWindowTable({
 
       {windowData.rows.length > 0 && (
         <AdminTableFrame label="Audit entries">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead className="bg-[var(--appearance-surface-muted)]">
               <tr>
                 <th scope="col" className={TH_CLASS}>{'Recorded'}</th>
