@@ -216,3 +216,21 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - Test-only correction commit: `eac496a3a3af31980b581879f7e84670d8378b79`.
 - No application behavior, endpoint, role, authorization, payment, payout, notification, provider or production configuration was changed.
 - Acceptance: correction committed; a fresh exact-head CI run is required. Build, browser acceptance and secret guard remain pending until that run completes successfully. Do not merge PR #35 on the basis of the failed run.
+
+
+## Admin workspace consistency and Agent Directory refinement — PR #35 accepted — 2026-11-30
+
+- PR [#35](https://github.com/Kennedy-Onyango-coder/return4me/pull/35) was squash-merged after the corrected exact-head CI completed successfully.
+- Initial exact-head workflow [#46411789317](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46411789317) exposed one stale static regression assertion after the filter extraction. The test was corrected to assert the extracted helper contract, preserving dashboard freshness and in-flight deduplication coverage.
+- Corrected exact-head CI workflow [#46415327849](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46415327849) completed **success** on PR head `58745bf7d0183d723f13a50b8d465b31e227fb2c`.
+- All workflow steps passed: dependency install, TypeScript/lint, full test suite, production frontend/server build, Chromium keyboard/focus acceptance, responsive/route acceptance, browser evidence upload and committed-secret guard.
+- Squash merge commit: `8753742fd227279891d3bc1c8c2267748df2ea73`.
+- Included Agent Directory filter extraction and unit tests, distinct true-empty/filtered-empty feedback, live result count and clear-filters actions, responsive appearance refinements, and shared Claims appearance-token refinements.
+- No API/schema/migration/auth/authorization/role/payment/payout/settlement/refund/notification/provider or production behavior changes.
+- CI acceptance is recorded for the exact merged head. Independent local Windows verification, independent visual review and production readiness remain separate.
+
+## Current roadmap position after PR #35
+
+- Completed and merged: PR #34 shared Admin workspace table foundation; PR #35 Agent Directory filter contract and Admin/Claims workspace consistency.
+- Next: audit remaining Admin operational surfaces for consistent loading, stale-data, error, empty, filtered-empty and retry states; continue safe, contract-tested decomposition of `AdminView.tsx`.
+- Guardrails: do not move session/token ownership, privileged actions, authorization decisions, API request lifecycles or payment/settlement state without separate contract tests. Owner/Admin role reconciliation remains a separate policy decision.
