@@ -16,6 +16,7 @@ import path from 'path';
 // nothing" symptom. Fix: refetch on entering the Agents tab, deduplicated by an
 // in-flight guard so a tab entry never spawns a second concurrent request.
 const adminViewTs = fs.readFileSync(path.resolve(__dirname, '../components/AdminView.tsx'), 'utf8');
+const agentDirectoryTs = fs.readFileSync(path.resolve(__dirname, '../components/admin/agents/agentDirectory.ts'), 'utf8');
 
 describe('Admin Agents tab data freshness', () => {
   it('refetches the dashboard when the admin enters the Agents tab (a just-registered agent must not be hidden by a stale list)', () => {
@@ -30,9 +31,10 @@ describe('Admin Agents tab data freshness', () => {
     expect(adminViewTs).toMatch(/dashboardFetchInFlightRef\.current = false;/);
   });
 
-  it('renders pending agents by default (status filter defaults to "all", which includes "pending")', () => {
-    // The Agents directory must not silently exclude pending applications —
-    // /api/admin/dashboard returns them and the tab must surface them.
-    expect(adminViewTs).toMatch(/agentStatusFilter === 'all' \|\| a\.status === agentStatusFilter/);
+  it('renders pending agents by default through the extracted all-status filter contract', () => {
+    // AdminView delegates to the pure helper. The helper's "all" branch must
+    // include every status, including pending applications.
+    expect(adminViewTs).toMatch(/filterAdminAgents\(dashboardData\.agents/);
+    expect(agentDirectoryTs).toMatch(/filters\.status === 'all' \|\| agent\.status === filters\.status/);
   });
 });

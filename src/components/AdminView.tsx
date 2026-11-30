@@ -64,6 +64,7 @@ import { trapModalFocus } from '../utils/modalFocus';
 // integration/navigation only. The Claims surface is read-only and talks to the
 // 6E API through that module; it never imports the database or the DTO layer.
 import ClaimsAdministration from './admin/claims/ClaimsAdministration';
+import { filterAdminAgents } from './admin/agents/agentDirectory';
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
 // BATCH 2 — the rows BEHIND this overview's "Unresolved Payouts" figure. A
@@ -3965,7 +3966,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {activeTab === 'agents' && (
             <div className="space-y-6">
               {/* Search & Filters */}
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row gap-3 sm:items-end">
+              <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3 sm:items-end">
                 <Input
                   label={'Search agents'}
                   hideLabel
@@ -3991,32 +3992,48 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
               {/* Agent List */}
               {(() => {
-                const filteredAgents = dashboardData.agents.filter((a: any) => {
-                  const query = agentSearch.toLowerCase().trim();
-                  const matchesSearch = !query || 
-                    (a.business_name && a.business_name.toLowerCase().includes(query)) ||
-                    (a.contact_phone && a.contact_phone.toLowerCase().includes(query)) ||
-                    (a.contact_email && a.contact_email.toLowerCase().includes(query)) ||
-                    (a.mpesa_till_or_paybill && a.mpesa_till_or_paybill.toLowerCase().includes(query)) ||
-                    (a.location_address && a.location_address.toLowerCase().includes(query)) ||
-                    (a.id && a.id.toLowerCase().includes(query));
-                  
-                  const matchesFilter = agentStatusFilter === 'all' || a.status === agentStatusFilter;
-                  return matchesSearch && matchesFilter;
+                const filteredAgents = filterAdminAgents(dashboardData.agents, {
+                  search: agentSearch,
+                  status: agentStatusFilter,
                 });
 
                 if (filteredAgents.length === 0) {
                   return (
                     <EmptyState
                       icon={Users}
-                      title={'No agents found'}
-                      description={'No registered agents match the current search or status filter.'}
+                      title={dashboardData.agents.length === 0 ? 'No agents registered yet' : 'No agents match these filters'}
+                      description={dashboardData.agents.length === 0
+                        ? 'When an agent registers, their application will appear in this directory.'
+                        : 'Try another search term or status, or clear the current filters.'}
+                      action={(agentSearch.trim() || agentStatusFilter !== 'all') ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => { setAgentSearch(''); setAgentStatusFilter('all'); }}
+                        >
+                          {'Clear filters'}
+                        </Button>
+                      ) : undefined}
                     />
                   );
                 }
 
                 return (
                   <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                      <p className="text-caption text-[var(--appearance-text-muted)]" aria-live="polite">
+                        {'Showing ' + filteredAgents.length + ' of ' + dashboardData.agents.length + ' agents'}
+                      </p>
+                      {(agentSearch.trim() || agentStatusFilter !== 'all') && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => { setAgentSearch(''); setAgentStatusFilter('all'); }}
+                        >
+                          {'Clear filters'}
+                        </Button>
+                      )}
+                    </div>
                     {filteredAgents.map((agent: any) => {
                       const isExpanded = expandedAgentId === agent.id;
                       // PROGRAMME 1 / WS1 + WS5 — this hub's payout verdict and

@@ -178,3 +178,41 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - The new shared `AdminTableFrame` intentionally owns those wrapper/accessibility attributes, so the old assertion was coupled to the pre-refactor markup rather than the rendered contract. Updated the regression test to inspect the shared frame alongside the Claims table consumer; it still verifies the consumer's accessible region name and requires the shared implementation to supply the scroll class, region role and keyboard tab stop.
 - No application behavior, permissions, table data, or operational actions were changed by this test-only correction.
 - Acceptance: correction committed; rerun full exact-head CI is required. Do not merge until the full test suite, build, browser acceptance and secret guard pass.
+
+
+## Shared Admin workspace table foundation — PR #34 accepted — 2026-11-30
+
+- PR [#34](https://github.com/Kennedy-Onyango-coder/return4me/pull/34) was squash-merged after the user confirmed its workflow passed and the exact PR head was independently rechecked.
+- Exact-head workflow [#46409406525](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46409406525) completed **success** on `e5d50311772eca1576b8b1d7235808f0a09f3e82`.
+- TypeScript, the complete automated test step, production build, Chromium keyboard/focus acceptance, responsive/route acceptance, browser evidence upload and secret guard all completed successfully.
+- Merge commit: `6d9863f68d7bac74e0952ecd9524273572481884`.
+- The shared `AdminTableFrame` now wraps Claims, Audit Log, Notification Outbox, Payment Webhooks and Payout Reconciliation tables. Native table semantics, values, existing actions, filters and pagination were preserved.
+- CI success is recorded for this exact head; independent local Windows verification and production readiness remain separate.
+
+## Next combined batch — Admin workspace consistency and Agent Directory refinement — 2026-11-30
+
+- Branch: `feat/admin-workspace-consistency`, created from merge commit `6d9863f68d7bac74e0952ecd9524273572481884`.
+- Extract the Agent Directory's client-side filtering into a pure, independently tested helper. It retains the existing searchable fields (business name, phone, email, till/paybill, address and agent ID) and status semantics, while safely ignoring optional values that are not strings.
+- Improve Agent Directory result feedback: distinguish a genuinely empty directory from filters with no matches, report the visible result count, and provide a clear-filters action when a search/status filter is active.
+- Align the Agent Directory filter surface and Claims filter, loading, and pagination surfaces with the shared appearance tokens and responsive container conventions.
+- Preserve Claims server-side search semantics, debounce, filter application, pagination window (no fabricated total), stale/error handling, request cancellation and read-only boundary.
+- Keep all Agent Directory expansion, verification-document on-demand loading, geography, assignment, payout eligibility and existing operational actions intact.
+- Add unit regression coverage for search fields, status composition, whitespace, non-string optional values and source-array immutability.
+- No API, schema, migration, authentication, authorization, role, payment, payout, settlement, refund, notification, provider or production behavior changes.
+- Acceptance: implementation in progress; exact-head TypeScript, full tests, production build, Chromium keyboard/focus and responsive/route audits, and secret guard are pending.
+
+### Deferred within the wider Admin Console roadmap
+
+- Continue splitting `AdminView.tsx` by extracting cohesive presentational/derived responsibilities only after the Agent Directory filtering contract is pinned by tests. Do not move session/token ownership, privileged actions, API request lifecycles, authorization decisions, or payment/settlement state without separate contract tests.
+- Audit other operational sections for missing loading, stale-data, error, empty, filtered-empty and retry distinctions; Claims and Audit Log already implement several of these states, so avoid duplicating their existing capabilities.
+- Any Owner/Admin role-model reconciliation remains a separate explicit policy decision. No role widening is included in this batch.
+
+
+## CI failure correction — Agent Directory filter contract — 2026-11-30
+
+- PR #35 exact-head workflow [#46411789317](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46411789317) failed after TypeScript passed. The automated suite reported **380 test files passed, 1 failed; 6,865 tests passed, 10 skipped**. Build and browser acceptance were skipped because the test step failed.
+- Sole failure: `src/__tests__/adminAgentTabFreshness.test.ts` asserted that the status predicate remained inline in `AdminView.tsx`. PR #35 deliberately extracted that predicate into `src/components/admin/agents/agentDirectory.ts`; the assertion was stale and did not indicate a regression in the status behavior.
+- Corrected the regression test to verify that `AdminView.tsx` delegates to `filterAdminAgents` and that the helper's `all` status branch includes every agent status, including pending applications. Dashboard refetch and in-flight deduplication assertions remain intact.
+- Test-only correction commit: `eac496a3a3af31980b581879f7e84670d8378b79`.
+- No application behavior, endpoint, role, authorization, payment, payout, notification, provider or production configuration was changed.
+- Acceptance: correction committed; a fresh exact-head CI run is required. Build, browser acceptance and secret guard remain pending until that run completes successfully. Do not merge PR #35 on the basis of the failed run.

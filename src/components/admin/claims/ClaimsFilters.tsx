@@ -83,7 +83,7 @@ export default function ClaimsFilters({
   const active = hasActiveClaimFilters(value);
 
   return (
-    <div className="bg-white border border-brand-border rounded-2xl p-4 space-y-3">
+    <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm space-y-3">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-1 sm:col-span-2">
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -115,7 +115,7 @@ export default function ClaimsFilters({
               onChange={(e) => set({ search: e.target.value })}
             />
           </div>
-          <p className="text-caption text-brand-muted-text">
+          <p className="text-caption text-[var(--appearance-text-muted)]">
             {'Search runs on the server, not in the browser.'}
           </p>
         </div>
