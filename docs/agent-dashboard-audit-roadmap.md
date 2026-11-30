@@ -1,10 +1,10 @@
 # Agent Dashboard audit and redesign roadmap
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
-**Base:** `main` at `d37ee5371835141305976643d4e332e11a43d56b`  
+**Base:** `main` at `2b81fa8785a2cf98cbad084351f834fa7f4903c4`  
 **Feature branch:** `feat/agent-dashboard-audit-profile-media`  
 **Scope:** Agent Dashboard frontend/backend contract audit, signup-photo delivery repair, workspace profile presentation, navigation and operational coverage  
-**Status:** Implementation committed on feature branch; exact-head CI and browser acceptance pending. Not merged or production-ready.
+**Status:** Batch 1 merged as PR #36 (`2b81fa8785a2cf98cbad084351f834fa7f4903c4`). Batch 2 operational audit in progress on `feat/agent-dashboard-operational-audit`; exact-head CI pending.
 
 ## Audit findings
 
@@ -46,16 +46,21 @@
 - [x] Implement owner-scoped business-photo URL projection and dashboard profile presentation.
 - [x] Correct the HEIC frontend/backend/storage capability mismatch for Agent signup.
 - [x] Add focused regression coverage.
-- [ ] Run exact PR-head TypeScript/lint, full automated tests and production build.
-- [ ] Run Chromium keyboard/focus and responsive/route browser acceptance; verify no broken profile image, no missing dashboard anchor, no clipping and no console errors.
+- [x] PR #36 exact-head CI #46447252634 passed; PR #36 squash-merged.
+- [ ] Batch 2: run exact PR-head TypeScript/lint, full automated tests and production build.
+- [x] PR #36 Chromium keyboard/focus and responsive/route acceptance passed as part of exact-head CI.
+- [ ] Batch 2: run Chromium keyboard/focus and responsive/route browser acceptance; verify handover evidence validation feedback.
 - [ ] Review CI artifact and record exact test counts/workflow SHA.
 - [ ] Provide PowerShell pull and local verification commands.
-- [ ] Merge only after exact-head CI passes and the user authorizes the merge.
+- [x] PR #36 merged after exact-head CI passed and user authorization.
+- [ ] Merge Batch 2 only after exact-head CI passes and user authorization.
 
 ## Remaining audit work / guardrails
 
 - Verify image display with an actual private Backblaze B2 object in a non-production test environment; CI mocks cannot prove the user's bucket credentials, object existence, bucket CORS or deployment environment variables.
 - Confirm the deployed app has `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_KEY` and `STORAGE_SECRET` configured consistently with the bucket where signup objects are written. Never request or print secret values in chat.
 - Signed photo URLs expire after one hour. The Agent's existing manual queue refresh requests a fresh URL; long-lived dashboard sessions may need a focused refresh-on-expiry enhancement if browser acceptance demonstrates it.
-- Inspect remaining Agent surfaces (verification evidence, rejection, handover camera/photo, payout settings, loading/error/empty states) for any route/action mismatch in subsequent slices. Do not introduce SMS, direct finder/claimant contact, public ID documents, agent self-approval or new payout/settlement actions.
+- [x] Audit remaining verification, rejection, handover camera/photo, payout settings and queue loading/error/empty states.
+- [x] Found handover evidence picker accepted `image/*`, while backend storage accepts JPEG/PNG/GIF/WEBP only and rejects decoded files over 8MB; frontend had no early validation or FileReader error handling.
+- [ ] Continue checking camera capture size, signed-photo expiry refresh and cross-device/browser rendering in a dedicated follow-up. Do not introduce SMS, direct finder/claimant contact, public ID documents, agent self-approval or new payout/settlement actions.
 - Passing CI proves source/test acceptance for the exact branch head, not that the deployed Backblaze bucket or production secrets are configured correctly. Production readiness remains unaccepted until the private-object smoke test is completed.
