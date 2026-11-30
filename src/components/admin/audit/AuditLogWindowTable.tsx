@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminTableFrame from '../shared/AdminTableFrame';
 import Badge from '../../ui/Badge';
 import type { AdminAuditLogWindow } from '../../../services/adminAuditLogApi';
 
@@ -94,13 +95,8 @@ export default function AuditLogWindowTable({
       </p>
 
       {windowData.rows.length > 0 && (
-        <div
-          className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised"
-          role="region"
-          aria-label={'Audit entries'}
-          tabIndex={0}
-        >
-          <table className="w-full text-left border-collapse">
+        <AdminTableFrame label="Audit entries">
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead className="bg-[var(--appearance-surface-muted)]">
               <tr>
                 <th scope="col" className={TH_CLASS}>{'Recorded'}</th>
@@ -154,7 +150,7 @@ export default function AuditLogWindowTable({
               ))}
             </tbody>
           </table>
-        </div>
+        </AdminTableFrame>
       )}
     </div>
   );

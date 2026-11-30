@@ -260,10 +260,16 @@ describe('Batch C: every scrolling table is a labelled, focusable region', () =>
   it('declares the shared scroll class, a region role, a name and a tab stop', () => {
     for (const [file, label] of SCROLL_REGIONS) {
       const source = code(file);
-      expect(source, `${file} must use the one shared scroll affordance`).toContain('r4m-scroll-x');
+      // ClaimsTable now delegates its scroll region to AdminTableFrame. Check
+      // the shared implementation alongside the consumer instead of requiring
+      // duplicated wrapper classes and accessibility attributes in each table.
+      const contractSource = file === 'src/components/admin/claims/ClaimsTable.tsx'
+        ? `${source}\n${code('src/components/admin/shared/AdminTableFrame.tsx')}`
+        : source;
+      expect(contractSource, `${file} must use the one shared scroll affordance`).toContain('r4m-scroll-x');
       expect(source, `${file} must name the "${label}" region`).toContain(label);
-      expect(source, `${file} must expose the region role`).toMatch(/role="region"/);
-      expect(source, `${file} must be reachable by keyboard`).toMatch(/tabIndex=\{0\}/);
+      expect(contractSource, `${file} must expose the region role`).toMatch(/role="region"/);
+      expect(contractSource, `${file} must be reachable by keyboard`).toMatch(/tabIndex=\{0\}/);
     }
   });
 

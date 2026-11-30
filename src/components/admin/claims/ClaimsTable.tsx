@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminTableFrame from '../shared/AdminTableFrame';
 import { ChevronRight, Flag, ShieldAlert } from 'lucide-react';
 import Badge from '../../ui/Badge';
 import ClaimStatusBadge from './ClaimStatusBadge';
@@ -35,11 +36,11 @@ export default function ClaimsTable({
   disabled: boolean;
 }) {
   return (
-    <div className="bg-[var(--appearance-surface)] border border-brand-border rounded-2xl overflow-hidden">
+    <AdminTableFrame label="Claims table">
       {/* Nine columns cannot fit a phone. The table keeps every column and
           scrolls inside a labelled, keyboard-reachable region, so no value is
           hidden and the overflow is discoverable rather than a guess. */}
-      <div className="r4m-scroll-x" role="region" aria-label={'Claims table'} tabIndex={0}>
+
         <table className="w-full text-left text-sm border-collapse min-w-[54rem]">
           <caption className="sr-only">
             {'Claims matching the current search and filters'}
@@ -71,8 +72,7 @@ export default function ClaimsTable({
             ))}
           </tbody>
         </table>
-      </div>
-    </div>
+    </AdminTableFrame>
   );
 }
 

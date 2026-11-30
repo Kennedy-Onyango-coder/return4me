@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminTableFrame from '../shared/AdminTableFrame';
 import Badge from '../../ui/Badge';
 import type { PayoutReconciliationRow } from '../../../services/adminPayoutReconciliationApi';
 
@@ -65,13 +66,8 @@ export default function PayoutReconciliationTable({
   rows: readonly PayoutReconciliationRow[];
 }) {
   return (
-    <div
-      className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-sm r4m-scroll-x"
-      role="region"
-      aria-label={'Unresolved payouts table'}
-      tabIndex={0}
-    >
-      <table className="min-w-full">
+    <AdminTableFrame label="Unresolved payouts table">
+      <table className="w-full min-w-[760px]">
         <caption className="sr-only">
           {'Unresolved finder and agent payouts, oldest recorded first'}
         </caption>
@@ -152,6 +148,6 @@ export default function PayoutReconciliationTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </AdminTableFrame>
   );
 }

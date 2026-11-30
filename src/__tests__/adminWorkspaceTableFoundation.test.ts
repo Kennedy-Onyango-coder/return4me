@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'fs';
+import path from 'path';
+
+const root = path.resolve(import.meta.dirname, '..', '..');
+const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+
+const frame = read('src/components/admin/shared/AdminTableFrame.tsx');
+const tables = [
+  ['Claims', 'src/components/admin/claims/ClaimsTable.tsx', 'Claims table'],
+  ['Audit log', 'src/components/admin/audit/AuditLogWindowTable.tsx', 'Audit entries'],
+  ['Notification outbox', 'src/components/admin/notifications/NotificationOutboxTable.tsx', 'Notification delivery failures'],
+  ['Payout reconciliation', 'src/components/admin/payouts/PayoutReconciliationTable.tsx', 'Unresolved payouts table'],
+  ['Payment webhooks', 'src/components/admin/payments/AdminWebhookDeliveriesPanel.tsx', 'Payment webhook deliveries'],
+] as const;
+
+describe('Admin workspace table foundation', () => {
+  it('provides one keyboard-reachable, named, responsive frame with visible focus', () => {
+    expect(frame).toContain('r4m-scroll-x');
+    expect(frame).toContain('min-w-0');
+    expect(frame).toContain('role="region"');
+    expect(frame).toContain('aria-label={label}');
+    expect(frame).toContain('tabIndex={0}');
+    expect(frame).toContain('focus-visible:outline');
+    expect(frame).not.toMatch(/fetch\s*\(|axios\.|\.post\(|\.patch\(|\.delete\(/);
+  });
+
+  it.each(tables)('%s uses the shared frame and retains native table semantics', (_name, file, label) => {
+    const source = read(file);
+    expect(source).toContain("from '../shared/AdminTableFrame'");
+    expect(source).toContain(`<AdminTableFrame label="${label}">`);
+    expect(source).toContain('</AdminTableFrame>');
+    expect(source).toContain('<table');
+    expect(source).toContain('<thead');
+    expect(source).toContain('<tbody');
+    expect(source).toContain('scope="col"');
+  });
+
+  it('keeps dense data readable without dropping columns on narrow screens', () => {
+    expect(read('src/components/admin/claims/ClaimsTable.tsx')).toContain('min-w-[54rem]');
+    expect(read('src/components/admin/audit/AuditLogWindowTable.tsx')).toContain('min-w-[760px]');
+    expect(read('src/components/admin/notifications/NotificationOutboxTable.tsx')).toContain('min-w-[56rem]');
+    expect(read('src/components/admin/payments/AdminWebhookDeliveriesPanel.tsx')).toContain('min-w-[980px]');
+    expect(read('src/components/admin/payouts/PayoutReconciliationTable.tsx')).toContain('min-w-[760px]');
+  });
+
+  it('does not add financial, notification, claim or webhook mutation paths', () => {
+    const webhook = read('src/components/admin/payments/AdminWebhookDeliveriesPanel.tsx');
+    const claims = read('src/components/admin/claims/ClaimsTable.tsx');
+    const payouts = read('src/components/admin/payouts/PayoutReconciliationTable.tsx');
+    expect(webhook).not.toMatch(/fetch\([^)]*,\s*\{[^}]*method\s*:/s);
+    expect(claims).not.toMatch(/on(?:Approve|Reject|Refund|Settle)|\/api\/admin\/(?:claims\/.*(?:approve|reject|refund|settle))/i);
+    expect(payouts).not.toMatch(/<button\\s|<input\\s|<select\\s|<form\\s|onClick=/);
+  });
+});
