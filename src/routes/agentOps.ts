@@ -53,12 +53,12 @@ import { SocialService } from '../services/social';
 import { toAgentVerificationEvidence } from '../services/verificationValidation';
 import { resolveCategoryId } from '../services/categoryValidation';
 import { toAgentQueueSelf } from '../services/agentQueueProjection';
-import { getSignedPhotoUrl } from '../services/storage';
+
 // P2-A3.4B: confirm-handover. uploadBase64Image stores the handover evidence
 // photo; EmailService sends the owner / finder / admin notifications that
 // already exist for this event (NOT a new notification architecture â€” N5 owns
 // that, and this batch only preserves today's behaviour).
-import { uploadBase64Image } from '../services/storage';
+import { getSignedPhotoUrl, uploadBase64Image } from '../services/storage';
 import {
   renderSendItemHandedOverEmail,
   renderSendFinderItemCollectedEmail,
