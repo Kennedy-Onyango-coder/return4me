@@ -1442,7 +1442,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               <input
                 ref={handoverPhotoInputRef}
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/gif,image/webp"
                 onChange={handleHandoverPhotoCapture}
                 aria-label={'Photo of claimant with the item'}
                 className="hidden"
