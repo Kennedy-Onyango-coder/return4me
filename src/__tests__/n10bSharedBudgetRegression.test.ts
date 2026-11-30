@@ -39,6 +39,8 @@ import { hashCode } from '../services/auth';
 import { CUSTOMER_SESSION_COOKIE } from '../services/customerAuth';
 import { registerCustomerAccountRoutes } from '../routes/customerAccount';
 import { registerCustomerClaimRoutes } from '../routes/customerClaims';
+// Match emailOtp.ts's explicit .ts specifier so the test replaces the exact
+// NotificationService singleton used by the real OTP dispatch path.
 import { recipientReferenceFor, __setEmailProvider } from '../services/notificationService.ts';
 import { sendEmailOtp, newEmailOtpIssuanceId } from '../services/emailOtp.ts';
 
