@@ -84,3 +84,12 @@ No local Windows run has been performed from this environment. GitHub Actions mu
 - Sole failure: `src/__tests__/adminConsoleUx15.test.ts` compared the live `ADMIN_SECTION_IDS` against the static `ADMIN_TABS` list in `scripts/audit-responsive.mjs`; the latter omitted `webhook_deliveries` and `security`.
 - Correction committed: `a11ae6030ef98feb40013d96e0479203eebf07ea` updates the responsive browser audit's tab list to the exact 16-section registry order. No route authorization, payment, payout, database, or production behaviour was weakened or changed.
 - Acceptance status: source correction committed; exact-head CI rerun pending. Build and browser acceptance are not yet accepted until that run completes successfully.
+
+
+## CI failure follow-up — second rerun — 2026-11-30
+
+- Exact-head workflow [#46361290921](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46361290921), head `33770873fad44475769b63ba81ecb57577b0329a`, completed with failure. Typecheck passed; tests reported 6,843 passed, 10 skipped and 1 failed across 377 files. Build and browser acceptance were skipped.
+- The responsive-audit section mismatch was no longer failing. The new sole failure was `src/__tests__/n10bSharedBudgetRegression.test.ts`: an admitted email identity-change request returned 202 (delivery not accepted) rather than 200.
+- Source tracing confirmed the test configured its capture adapter through an extensionless `notificationService` import while `emailOtp.ts` imports `notificationService.ts`. The test fixture now imports both notification modules using the same explicit `.ts` specifiers, counts actual capture-adapter calls, and asserts exactly three provider calls for the three admitted requests. The rate-limit policy, route response semantics, and production notification code were not weakened or changed.
+- Test correction commit: `1e00694b3b0a0ccb8dc2c1284d6b3020045d2720`.
+- Acceptance status: this is a targeted test-fixture correction based on the module wiring found in source; it is **not yet verified**. A fresh exact-head CI run must pass before build/browser acceptance or PR merge can be considered.
