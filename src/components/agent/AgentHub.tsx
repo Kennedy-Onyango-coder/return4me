@@ -221,6 +221,44 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               {t.agentWorkspaceIntro}
             </p>
 
+            <section
+              aria-label="Business profile"
+              className="mt-4 flex min-w-0 items-center gap-4 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-raised"
+            >
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] text-heading font-extrabold text-[var(--appearance-primary)]">
+                <span aria-hidden="true">
+                  {(props.agentProfile.business_name || 'Agent')
+                    .trim()
+                    .split(/\\s+/)
+                    .slice(0, 2)
+                    .map((part: string) => part.charAt(0))
+                    .join('')
+                    .toUpperCase()}
+                </span>
+                {props.agentProfile.shop_photo_url && (
+                  <img
+                    src={props.agentProfile.shop_photo_url}
+                    alt={`${props.agentProfile.business_name} business`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => { event.currentTarget.hidden = true; }}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
+                  Business profile
+                </p>
+                <h2 className="break-words text-heading font-extrabold text-[var(--appearance-text-primary)]">
+                  {props.agentProfile.business_name}
+                </h2>
+                <p className="break-words text-small text-[var(--appearance-text-secondary)]">
+                  {props.agentProfile.location_address}
+                </p>
+              </div>
+            </section>
+
             {/* AGENT DASHBOARD BATCH 1 — "WHAT DO I DO FIRST?".
                 The tiles below COUNT the work; this strip names the FIRST thing
                 to open, so an agent who is not a power user does not have to
