@@ -75,7 +75,7 @@ function OverviewQueueCard({ label, count, description, actionLabel, onOpen }: O
         {actionLabel}
         <ArrowRight size={ICON_SIZE.metadata} aria-hidden="true" />
       </Button>
-    </section>
+    </div>
   );
 }
 
@@ -187,6 +187,6 @@ export default function OverviewAttentionZone({
           </Button>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
