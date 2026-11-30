@@ -67,7 +67,7 @@ export default function PayoutReconciliationTable({
 }) {
   return (
     <AdminTableFrame label="Unresolved payouts table">
-      <table className="min-w-full">
+      <table className="w-full min-w-[760px]">
         <caption className="sr-only">
           {'Unresolved finder and agent payouts, oldest recorded first'}
         </caption>
