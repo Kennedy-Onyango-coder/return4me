@@ -39,8 +39,10 @@ import { hashCode } from '../services/auth';
 import { CUSTOMER_SESSION_COOKIE } from '../services/customerAuth';
 import { registerCustomerAccountRoutes } from '../routes/customerAccount';
 import { registerCustomerClaimRoutes } from '../routes/customerClaims';
-import { recipientReferenceFor, __setEmailProvider } from '../services/notificationService';
-import { sendEmailOtp, newEmailOtpIssuanceId } from '../services/emailOtp';
+// Match emailOtp.ts's explicit .ts specifier so the test replaces the exact
+// NotificationService singleton used by the real OTP dispatch path.
+import { recipientReferenceFor, __setEmailProvider } from '../services/notificationService.ts';
+import { sendEmailOtp, newEmailOtpIssuanceId } from '../services/emailOtp.ts';
 
 const RUN = Math.floor(100000 + Math.random() * 899999).toString(36).toUpperCase();
 
@@ -80,6 +82,7 @@ const emailFor = (who: { id: string }) => `${who.id.toLowerCase()}@example.test`
 
 let server: any;
 let baseUrl = '';
+let capturedEmailProviderCalls = 0;
 
 /** Every status the lifecycle CHECK admits, so nothing dispatched can hide. */
 const ALL_STATUSES = [
@@ -152,6 +155,7 @@ beforeAll(async () => {
   __setEmailProvider({
     name: 'capture-n10b',
     async send() {
+      capturedEmailProviderCalls += 1;
       return { accepted: true, providerMessageId: null, error: null };
     },
   });
@@ -288,6 +292,7 @@ describe('N10-B — the shared budget spans real producers, and a refusal dispat
     // distinction: none of these requests touched the shared code budget, which
     // is proven at the end of the test rather than asserted from memory.
     const ip = '10.70.0.3';
+    const providerCallsBefore = capturedEmailProviderCalls;
     const targets = [0, 1, 2, 3].map((i) => `n10b-${RUN}-${i}@example.test`);
     const statuses: number[] = [];
 
@@ -313,6 +318,9 @@ describe('N10-B — the shared budget spans real producers, and a refusal dispat
     // and, crucially, the refused one is refused no matter which address it
     // named, because the ACCOUNT dimension is charged on every request.
     expect(statuses).toEqual([200, 200, 200, 429]);
+    // Prove the capture adapter wired into the same NotificationService module
+    // used by emailOtp.ts handled exactly the three admitted requests.
+    expect(capturedEmailProviderCalls - providerCallsBefore).toBe(3);
 
     // The shared code budget was never charged by any of the four: this phone
     // change draws on it and is still admitted (its allowance is three, so four

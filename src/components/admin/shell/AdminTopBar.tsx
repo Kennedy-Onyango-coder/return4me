@@ -12,7 +12,7 @@
 // string is lost — 'Refresh', 'Stale data' and 'Return4me Admin' were English
 // at every render). The bar's headings stay registry-driven.
 import React from 'react';
-import { RefreshCw, ShieldCheck } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import Button from '../../ui/Button';
 import Badge from '../../ui/Badge';
 import { ICON_SIZE } from '../../ui';
@@ -37,9 +37,15 @@ export default function AdminTopBar({
   const groupLabel = described?.groupLabel ?? '';
   return (
     <div className="r4m-admin-topbar flex flex-wrap items-center gap-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3 shadow-[var(--shadow-raised)]">
-      <span className="inline-flex items-center gap-2 text-body font-extrabold text-[var(--appearance-text-primary)]">
-        <ShieldCheck size={ICON_SIZE.ui} aria-hidden="true" className="text-primary-green" />
-        {'Return4me Admin'}
+      <span className="inline-flex min-w-0 items-center gap-3 text-body font-extrabold text-[var(--appearance-text-primary)]">
+        <img
+          src="/assets/logo_wordmark_transparent.png"
+          alt="Return4me"
+          className="h-7 w-auto max-w-[9rem] object-contain"
+        />
+        <span className="rounded-md bg-[var(--appearance-surface-muted)] px-2 py-1 text-caption font-extrabold tracking-[0.12em] text-[var(--appearance-text-muted)]">
+          ADMIN
+        </span>
       </span>
       <span aria-hidden="true" className="text-[var(--appearance-text-muted)]">/</span>
       {/* Deliberately a paragraph, not a heading: the console keeps its ONE h1

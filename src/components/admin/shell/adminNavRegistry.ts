@@ -34,6 +34,7 @@ import {
   FileCheck,
   ShieldCheck,
   AlertTriangle,
+  Activity,
   Banknote,
   ScrollText,
   BellRing,
@@ -54,7 +55,9 @@ export type AdminSectionId =
   | 'strikes'
   | 'payouts'
   | 'audit'
-  | 'notifications';
+  | 'notifications'
+  | 'webhook_deliveries'
+  | 'security';
 
 /** The console's page-level heading copy for one section. */
 export interface AdminSectionCopy {
@@ -100,7 +103,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: 'money',
-    label: 'Money',
+    label: 'Finance & Payments',
     items: [
       {
         id: 'claims',
@@ -130,11 +133,18 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Payout Integrity',
         description: 'Reconcile unresolved payouts, review hubs that cannot be paid, and review agent payout destination changes.',
       },
+      {
+        id: 'webhook_deliveries',
+        label: 'Payment Webhooks',
+        icon: Activity,
+        title: 'Payment Webhook Deliveries',
+        description: 'Inspect inbound payment-provider callbacks, refusals and later session resolution without replaying payments.',
+      },
     ],
   },
   {
     id: 'operations',
-    label: 'Operations',
+    label: 'Recovery Operations',
     items: [
       {
         id: 'agents',
@@ -200,7 +210,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   },
   {
     id: 'configuration',
-    label: 'Configuration',
+    label: 'Platform Settings',
     items: [
       {
         id: 'categories',
@@ -222,6 +232,19 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         // heading are unchanged, so no route, permission check or test that
         // pins 'Payment Strikes' moves with this wording fix.
         description: 'Review claimant payment-failure strikes and the restrictions they trigger.',
+      },
+    ],
+  },
+  {
+    id: 'security',
+    label: 'Security & Access',
+    items: [
+      {
+        id: 'security',
+        label: 'Account Security',
+        icon: ShieldCheck,
+        title: 'Security & Access',
+        description: 'Manage administrator two-factor authentication and the controlled provisioning of additional administrator access.',
       },
       {
         id: 'audit',

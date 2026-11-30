@@ -49,12 +49,12 @@ const CLIENT_TS = read('src/services/adminProvisionAdminApi.ts');
 const PANEL_CODE = stripComments(PANEL_TSX);
 const CLIENT_CODE = stripComments(CLIENT_TS);
 /** The AdminView integration point: the panel sits in the Overview tab's
- *  Security area, between the 2FA card and the audit timeline. */
+ *  Security & Access workspace. */
 const INTEGRATION = stripComments(
   (() => {
-    const start = ADMIN_VIEW_TSX.indexOf('{/* Admin 2FA / Security */}');
-    const end = ADMIN_VIEW_TSX.indexOf('{/* Audit logs timeline */}');
-    if (start === -1 || end === -1 || end < start) throw new Error('AdminView Security-area markers moved');
+    const start = ADMIN_VIEW_TSX.indexOf("{activeTab === 'security' && (");
+    const end = ADMIN_VIEW_TSX.indexOf('{/* Custom Confirmation Modal */}', start);
+    if (start === -1 || end === -1 || end < start) throw new Error('AdminView Security & Access section markers moved');
     return ADMIN_VIEW_TSX.slice(start, end);
   })(),
 );

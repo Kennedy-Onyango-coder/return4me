@@ -38,7 +38,7 @@ describe('the notification outbox is a registered console section', () => {
       .flatMap((group) => group.items.map((item) => ({ group: group.label, id: item.id })))
       .filter((item) => item.id === 'notifications');
     expect(occurrences).toHaveLength(1);
-    expect(occurrences[0].group).toBe('Operations');
+    expect(occurrences[0].group).toBe('Recovery Operations');
   });
 
   it('is registered in the flat id list the shell renders from', () => {
@@ -52,7 +52,7 @@ describe('the notification outbox is a registered console section', () => {
     // The nav label and the heading title are deliberately separate fields.
     const described = describeAdminSection('notifications');
     expect(described?.item.label).toBe('Notification Outbox');
-    expect(described?.groupLabel).toBe('Operations');
+    expect(described?.groupLabel).toBe('Recovery Operations');
   });
 });
 
@@ -153,7 +153,7 @@ describe('STAGE 3C: the wired list, the nav buttons and the mount guards are one
 describe('STAGE 3C: the mobile drawer offers the destination', () => {
   it('lists Notification Outbox in the Operations group, from the registry', () => {
     const groups = visibleAdminNavGroups(WIRED_SECTIONS);
-    const operations = groups.find((group) => group.label === 'Operations');
+    const operations = groups.find((group) => group.label === 'Recovery Operations');
     expect(operations).toBeDefined();
     const item = operations?.items.find((entry) => entry.id === 'notifications');
     expect(item?.label).toBe('Notification Outbox');
@@ -166,7 +166,7 @@ describe('STAGE 3C: the mobile drawer offers the destination', () => {
     const groups = visibleAdminNavGroups(ADMIN_SECTION_IDS);
     const flat = groups.flatMap((group) => group.items.map((item) => item.id));
     expect(flat.filter((id) => id === 'notifications')).toHaveLength(1);
-    const operations = groups.find((group) => group.label === 'Operations');
+    const operations = groups.find((group) => group.label === 'Recovery Operations');
     expect(operations?.items[operations.items.length - 1].id).toBe('notifications');
   });
 

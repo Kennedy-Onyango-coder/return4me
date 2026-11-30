@@ -50,7 +50,7 @@ function sliceBetween(source: string, from: string, to: string): string {
 /** The whole file, comments removed (for whole-file invariants). */
 const CODE = stripComments(ADMIN_VIEW_TSX);
 /** The Admin 2FA / Security card. */
-const CARD = sliceBetween(ADMIN_VIEW_TSX, '{/* Admin 2FA / Security */}', '{/* Audit logs timeline */}');
+const CARD = sliceBetween(ADMIN_VIEW_TSX, '{/* Admin 2FA / Security */}', '<AdministratorManagementPanel token={token} />');
 const CARD_CODE = stripComments(CARD);
 /** The batch's handlers + helpers, from their banner to the next unrelated one. */
 const ENROLL = sliceBetween(ADMIN_VIEW_TSX, 'ADMIN 2FA ENROLLMENT UX (QR code', '// Fetch the expanded agent');

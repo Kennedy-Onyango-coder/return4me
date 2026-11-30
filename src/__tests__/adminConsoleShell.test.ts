@@ -45,9 +45,10 @@ const indexCss = read('src/index.css');
 const REAL_SECTIONS = [
   'stats', 'agents', 'found_items', 'disputes', 'claims', 'ledger', 'review', 'categories', 'strikes',
   'lost_reports',
-  'payouts', 'audit',
+  'payouts', 'webhook_deliveries',
   'stranded_items',
   'notifications',
+  'security', 'audit',
 ] as const;
 
 describe('admin sidebar (Request 05 / §11)', () => {
