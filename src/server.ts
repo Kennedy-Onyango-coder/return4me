@@ -298,7 +298,7 @@ import { normalizeCoordinateInput } from './services/coordinates';
 // P2-A1: isValidImageSignature and maskName moved here from module-local
 // definitions in this file, so the extracted Finder report routes and the
 // routes that still use them inline share ONE implementation.
-import { isValidImageSignature, maskName } from './services/imageSignature';
+import { isValidImageSignature, isBrowserDisplayableImageSignature, maskName } from './services/imageSignature';
 // P2-A1: the Finder report / photo-analyze routes were extracted verbatim so
 // they can be mounted for real HTTP integration testing (server.ts calls
 // startServer() at import time and cannot be imported by a test).
@@ -2641,15 +2641,15 @@ async function createApp() {
           let idPhotoUrl: string | null = null;
 
           if (shopPhotoBase64) {
-            if (!isValidImageSignature(shopPhotoBase64)) {
-              return res.status(400).json({ error: 'Unsupported shop photo type. Please upload a JPEG, PNG, WEBP or HEIC image.' });
+            if (!isBrowserDisplayableImageSignature(shopPhotoBase64)) {
+              return res.status(400).json({ error: 'Unsupported shop photo type. Please upload a JPEG, PNG or WEBP image.' });
             }
             shopPhotoUrl = await uploadBase64Image(shopPhotoBase64, 'agent-shops');
           }
 
           if (idDocumentPhotoBase64) {
-            if (!isValidImageSignature(idDocumentPhotoBase64)) {
-              return res.status(400).json({ error: 'Unsupported agent ID image type. Please upload a JPEG, PNG, WEBP or HEIC image.' });
+            if (!isBrowserDisplayableImageSignature(idDocumentPhotoBase64)) {
+              return res.status(400).json({ error: 'Unsupported agent ID image type. Please upload a JPEG, PNG or WEBP image.' });
             }
             idPhotoUrl = await uploadBase64Image(idDocumentPhotoBase64, 'agent-ids');
           }
