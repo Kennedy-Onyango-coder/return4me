@@ -38,17 +38,17 @@ export default function OverviewDashboardHeader({ onOpenSection }: OverviewDashb
         </div>
 
         <nav aria-label="Overview shortcuts" className="flex flex-wrap gap-2">
-          <Button variant="secondary" size="sm" onClick={() => onOpenSection('agents')}>
+          <Button variant="secondary" size="md" onClick={() => onOpenSection('agents')}>
             <Users size={ICON_SIZE.metadata} aria-hidden="true" />
             {'Review agents'}
             <ArrowRight size={ICON_SIZE.metadata} aria-hidden="true" />
           </Button>
-          <Button variant="secondary" size="sm" onClick={() => onOpenSection('claims')}>
+          <Button variant="secondary" size="md" onClick={() => onOpenSection('claims')}>
             <ClipboardList size={ICON_SIZE.metadata} aria-hidden="true" />
             {'Open claims'}
             <ArrowRight size={ICON_SIZE.metadata} aria-hidden="true" />
           </Button>
-          <Button variant="ghost" size="sm" onClick={() => onOpenSection('ledger')}>
+          <Button variant="ghost" size="md" onClick={() => onOpenSection('ledger')}>
             <Wallet size={ICON_SIZE.metadata} aria-hidden="true" />
             {'View ledger'}
           </Button>
