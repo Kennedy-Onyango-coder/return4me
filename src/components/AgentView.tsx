@@ -714,7 +714,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-shop-photo"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/heic"
+              accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) {
@@ -746,7 +746,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-id-document-photo"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/heic"
+              accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
                 if (file) {

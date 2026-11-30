@@ -53,11 +53,12 @@ import { SocialService } from '../services/social';
 import { toAgentVerificationEvidence } from '../services/verificationValidation';
 import { resolveCategoryId } from '../services/categoryValidation';
 import { toAgentQueueSelf } from '../services/agentQueueProjection';
+
 // P2-A3.4B: confirm-handover. uploadBase64Image stores the handover evidence
 // photo; EmailService sends the owner / finder / admin notifications that
 // already exist for this event (NOT a new notification architecture â€” N5 owns
 // that, and this batch only preserves today's behaviour).
-import { uploadBase64Image } from '../services/storage';
+import { getSignedPhotoUrl, uploadBase64Image } from '../services/storage';
 import {
   renderSendItemHandedOverEmail,
   renderSendFinderItemCollectedEmail,
@@ -136,8 +137,32 @@ export function registerAgentOperationalRoutes(
 
       const earnings = await db.getAgentEarnings(agentId);
 
+      // The bucket stores private object keys, not browser-ready URLs. Resolve
+      // only the agent's own business photo into a short-lived signed URL. A
+      // missing/unavailable photo must not take the operational queues offline.
+      // ID-document media is deliberately never included in the self DTO.
+      let shopPhotoUrl: string | null = null;
+      const storedShopPhoto = req.activeAgent?.shop_photo_url;
+      if (typeof storedShopPhoto === 'string' && storedShopPhoto) {
+        if (storedShopPhoto.startsWith('data:') || /^https?:\/\//i.test(storedShopPhoto)) {
+          shopPhotoUrl = storedShopPhoto;
+        } else {
+          try {
+            const signedUrl = await getSignedPhotoUrl(storedShopPhoto);
+            // getSignedPhotoUrl can return the raw key when storage is
+            // unavailable, or an unsigned fallback when signing fails. Neither
+            // is a usable private-bucket browser URL, so use the safe avatar.
+            if (signedUrl !== storedShopPhoto && signedUrl.includes('X-Amz-Signature=')) {
+              shopPhotoUrl = signedUrl;
+            }
+          } catch (photoError) {
+            console.warn('[AGENT QUEUE] Shop photo could not be signed; using initials fallback.', photoError);
+          }
+        }
+      }
+
       res.json({
-        agent: toAgentQueueSelf(req.activeAgent),
+        agent: toAgentQueueSelf(req.activeAgent, shopPhotoUrl),
         earnings,
         pendingDropoffs: items.filter(i => i.status === 'awaiting_dropoff'),
         holdingItems: items.filter(i => i.status === 'at_agent').map(item => {

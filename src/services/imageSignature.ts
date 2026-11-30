@@ -51,6 +51,25 @@ export function isValidImageSignature(base64Str: string): boolean {
 }
 
 /**
+ * Agent signup photos are displayed directly in ordinary browsers. HEIC is
+ * valid image data but is not consistently decodable by browser image
+ * elements, and the S3 upload helper intentionally supports JPEG/PNG/WEBP
+ * only. Keep the signup contract aligned with those actual capabilities.
+ */
+export function isBrowserDisplayableImageSignature(base64Str: string): boolean {
+  try {
+    if (!isValidImageSignature(base64Str)) return false;
+    const base64Data = base64Str.includes(';base64,') ? base64Str.split(';base64,')[1] : base64Str;
+    const buffer = Buffer.from(base64Data, 'base64');
+    const isHeic = buffer.length >= 12 && buffer.toString('ascii', 4, 8) === 'ftyp' &&
+      /^(hei|hev|mif|msf)/i.test(buffer.toString('ascii', 8, 12));
+    return !isHeic;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Masks each word of a name, keeping the first and last character of words
  * longer than two characters.
  */

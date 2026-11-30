@@ -75,6 +75,26 @@ const NEW_KEYS = [
 // -----------------------------------------------------------------------------
 
 describe('UX-13 — workspace header and operational summary', () => {
+  it('renders the agent-owned business photo with a resilient initials fallback', () => {
+    expect(HUB).toContain('aria-label="Business profile"');
+    expect(HUB).toContain('props.agentProfile.shop_photo_url');
+    expect(HUB).toContain('alt={`${props.agentProfile.business_name} business`}');
+    expect(HUB).toContain('onError={(event) => { event.currentTarget.hidden = true; }}');
+    expect(HUB).toContain('.slice(0, 2)');
+    expect(HUB).not.toContain('id_document_photo_url');
+  });
+
+  it('keeps every in-dashboard section shortcut connected to a real target', () => {
+    const navStart = HUB.indexOf('<nav aria-label="Agent workspace sections"');
+    const navEnd = HUB.indexOf('</nav>', navStart);
+    const nav = HUB.slice(navStart, navEnd);
+    const targets = [...nav.matchAll(/\['([^']+)',\s*'[^']+'\]/g)].map((match) => match[1]);
+    expect(targets).toEqual(['agent-work-queue', 'agent-handovers', 'agent-earnings', 'agent-payout-settings']);
+    for (const target of targets) {
+      expect(`${HUB}\n${VIEW}`).toContain(`id="${target}"`);
+    }
+  });
+
   it('opens with a workspace header that adds context, not identity', () => {
     for (const key of ['agentWorkspaceEyebrow', 'agentWorkspaceTitle', 'agentWorkspaceIntro']) {
       expect(HUB).toContain(`t.${key}`);
@@ -84,7 +104,7 @@ describe('UX-13 — workspace header and operational summary', () => {
       /<h1 className="text-section font-extrabold[^"]*text-\[var\(--appearance-text-primary\)\]">/,
     );
     // It repeats no signed-in identity — DashboardShell's header owns that.
-    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, '{t.agentNeedsAttention}'));
+    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, '<nav aria-label="Agent workspace sections"'));
     expect(header.length).toBeGreaterThan(0);
     expect(header).not.toContain('agentProfile.business_name');
     expect(header).not.toContain('mpesa_till_or_paybill');

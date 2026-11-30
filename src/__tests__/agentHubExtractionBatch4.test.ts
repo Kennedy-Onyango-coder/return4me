@@ -94,7 +94,7 @@ describe('B4-structure: AgentView owns state, AgentHub renders the Hub once', ()
     expect(count(HUB_SURFACE, 't.agentHandoversEmpty')).toBe(1);
     // The Hub reads its data from props, never from a lingering local.
     expect(AGENTHUB).toContain('props.agentProfile.business_name');
-    expect(count(HUB_SURFACE, 'agentProfile.business_name')).toBe(1);
+    expect(count(HUB_SURFACE, 'agentProfile.business_name')).toBe(3);
     expect(count(HUB_SURFACE, 'expectedDropoffs.map(')).toBe(1);
     expect(count(HUB_SURFACE, 'holdingPickups.map(')).toBe(1);
   });

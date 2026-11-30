@@ -40,22 +40,26 @@ const fullAgent: Agent = {
 };
 
 describe('B2 — AgentQueueSelf projection', () => {
-  it('maps only the four dashboard-required fields', () => {
-    expect(Object.keys(toAgentQueueSelf(fullAgent)).sort()).toEqual([
+  it('maps the four operational fields and only the resolved shop-photo URL', () => {
+    const signedPhotoUrl = 'https://storage.example.test/shop.jpg?X-Amz-Signature=test';
+    expect(Object.keys(toAgentQueueSelf(fullAgent, signedPhotoUrl)).sort()).toEqual([
       'business_name',
       'location_address',
       'mpesa_till_or_paybill',
       'payout_method_type',
+      'shop_photo_url',
     ]);
-  });
-
-  it('preserves the required dashboard values', () => {
-    expect(toAgentQueueSelf(fullAgent)).toEqual({
+    expect(toAgentQueueSelf(fullAgent, signedPhotoUrl)).toEqual({
       business_name: 'Umoja Handover Hub 1 Ltd',
       location_address: 'Moi Avenue, Nairobi CBD',
       payout_method_type: 'Personal M-Pesa',
       mpesa_till_or_paybill: '1234567',
+      shop_photo_url: signedPhotoUrl,
     });
+  });
+
+  it('uses a null photo when no browser-safe URL was resolved', () => {
+    expect(toAgentQueueSelf(fullAgent).shop_photo_url).toBeNull();
   });
 
   it('never exposes sensitive or unrelated fields', () => {
@@ -64,7 +68,7 @@ describe('B2 — AgentQueueSelf projection', () => {
       'id', 'national_id_hash', 'contact_phone', 'contact_email',
       'latitude', 'longitude', 'county', 'administrative_unit_id',
       'location_accuracy', 'location_source', 'coordinate_source',
-      'shop_photo_url', 'id_document_photo_url', 'email_verified_at',
+      'id_document_photo_url', 'email_verified_at',
       'refundable_deposit', 'rating', 'rating_count', 'warning_count',
       'last_warning_reason', 'last_warning_at', 'terms_accepted_at',
       'created_at', 'needs_manual_geocoding', 'status',
@@ -78,7 +82,9 @@ describe('B2 — queue route wires the projection (source contract)', () => {
   const routeSrc = read('src/routes/agentOps.ts');
 
   it('projects the agent through toAgentQueueSelf, not a spread or the raw record', () => {
-    expect(routeSrc).toContain('agent: toAgentQueueSelf(req.activeAgent)');
+    expect(routeSrc).toContain('agent: toAgentQueueSelf(req.activeAgent, shopPhotoUrl)');
+    expect(routeSrc).toContain('getSignedPhotoUrl(storedShopPhoto)');
+    expect(routeSrc).toContain("signedUrl.includes('X-Amz-Signature=')");
     expect(routeSrc).not.toContain('agent: req.activeAgent');
     expect(routeSrc).not.toMatch(/agent:\s*\{\s*\.\.\.req\.activeAgent/);
   });
