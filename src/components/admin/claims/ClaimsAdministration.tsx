@@ -263,7 +263,7 @@ export default function ClaimsAdministration({
         onNext={() => setOffset((o) => o + ADMIN_CLAIMS_PAGE_SIZE)}
       />
 
-      <p className="text-caption text-brand-muted-text">
+      <p className="text-caption text-[var(--appearance-text-muted)]">
         {'Opening a claim records a server-side audit event against your admin account.'}
       </p>
 
@@ -311,7 +311,7 @@ function ListBody({
   if (loading) {
     return (
       <div
-        className="bg-white border border-brand-border rounded-2xl p-4 space-y-3"
+        className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 space-y-3"
         role="status"
         aria-live="polite"
       >
