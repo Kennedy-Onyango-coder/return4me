@@ -221,44 +221,6 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               {t.agentWorkspaceIntro}
             </p>
 
-            <section
-              aria-label="Business profile"
-              className="mt-4 flex min-w-0 items-center gap-4 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-raised"
-            >
-              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] text-heading font-extrabold text-[var(--appearance-primary)]">
-                <span aria-hidden="true">
-                  {(props.agentProfile.business_name || 'Agent')
-                    .trim()
-                    .split(/\s+/)
-                    .slice(0, 2)
-                    .map((part: string) => part.charAt(0))
-                    .join('')
-                    .toUpperCase()}
-                </span>
-                {props.agentProfile.shop_photo_url && (
-                  <img
-                    src={props.agentProfile.shop_photo_url}
-                    alt={`${props.agentProfile.business_name} business`}
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                    onError={(event) => { event.currentTarget.hidden = true; }}
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                )}
-              </div>
-              <div className="min-w-0 space-y-1">
-                <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-                  Business profile
-                </p>
-                <h2 className="break-words text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                  {props.agentProfile.business_name}
-                </h2>
-                <p className="break-words text-small text-[var(--appearance-text-secondary)]">
-                  {props.agentProfile.location_address}
-                </p>
-              </div>
-            </section>
-
             {/* AGENT DASHBOARD BATCH 1 — "WHAT DO I DO FIRST?".
                 The tiles below COUNT the work; this strip names the FIRST thing
                 to open, so an agent who is not a power user does not have to
@@ -794,27 +756,48 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               </p>
             </div>
 
-          {/* Hub Profile Banner */}
-          <div className="bg-primary-green text-white p-6 rounded-panel flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div>
-              <span className="bg-emerald-900/60 text-accent-orange border border-emerald-700 text-caption font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2">
-                Verified Return4me Partner Point
-              </span>
-              <h3 className="text-subsection font-extrabold">{props.agentProfile.business_name}</h3>
-              <p className="text-white/70 text-small mt-0.5">{props.agentProfile.location_address}</p>
+          {/* Hub Profile Banner — business photo uses the same owner-only,
+              expiring URL as the self DTO. The work queues remain above this
+              identity/compensation block, preserving the established priority. */}
+          <section
+            aria-label="Business profile"
+            className="bg-primary-green text-white p-6 rounded-panel flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+          >
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="relative flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-standard border border-white/20 bg-white/10 text-heading font-extrabold text-white">
+                <span aria-hidden="true">
+                  {(props.agentProfile.business_name || 'Agent')
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map((part: string) => part.charAt(0))
+                    .join('')
+                    .toUpperCase()}
+                </span>
+                {props.agentProfile.shop_photo_url && (
+                  <img
+                    src={props.agentProfile.shop_photo_url}
+                    alt={`${props.agentProfile.business_name} business`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    onError={(event) => { event.currentTarget.hidden = true; }}
+                    className="absolute inset-0 h-full w-full object-cover"
+                  />
+                )}
+              </div>
+              <div className="min-w-0">
+                <span className="bg-emerald-900/60 text-accent-orange border border-emerald-700 text-caption font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block mb-2">
+                  Verified Return4me Partner Point
+                </span>
+                <h3 className="break-words text-subsection font-extrabold">{props.agentProfile.business_name}</h3>
+                <p className="break-words text-white/70 text-small mt-0.5">{props.agentProfile.location_address}</p>
+              </div>
             </div>
             <div className="bg-white/10 p-4 rounded-standard border border-white/10 text-right font-mono">
               <span className="text-caption text-white/70 block uppercase font-sans font-bold">Payout via {props.agentProfile.payout_method_type || "Till Number"}</span>
-              {/* SEC-002 / AGT-006 — MASKED. This banner is on the agent's
-                  landing screen, readable by anyone standing at the counter and
-                  captured by any screenshot. The agent does not need the full
-                  number to recognise their own destination, and the payout
-                  settings card is the place where a change is proposed (and
-                  shows the masked value too). The server keeps the canonical
-                  value; only this render is masked. */}
               <span className="text-body-large font-extrabold text-accent-orange">{maskPayoutDestinationForLog(props.agentProfile.mpesa_till_or_paybill)}</span>
             </div>
-          </div>
+          </section>
 
           {/* Total Earnings Card — your commission share after each escrow release.
               Issue B: this card shows the TWO settlement states separately, because
