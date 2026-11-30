@@ -38,9 +38,9 @@ export default function ClaimPagination({
   return (
     <nav
       aria-label={'Claims pages'}
-      className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-brand-border"
+      className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[var(--appearance-border)]"
     >
-      <p className="text-xs text-brand-muted-text" aria-live="polite">
+      <p className="text-xs text-[var(--appearance-text-muted)]" aria-live="polite">
         {describePageRange(offset, shown)}
         <span className="mx-1.5" aria-hidden="true">
           ·
