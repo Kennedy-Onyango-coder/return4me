@@ -75,6 +75,15 @@ const NEW_KEYS = [
 // -----------------------------------------------------------------------------
 
 describe('UX-13 — workspace header and operational summary', () => {
+  it('renders the agent-owned business photo with a resilient initials fallback', () => {
+    expect(HUB).toContain('aria-label="Business profile"');
+    expect(HUB).toContain('props.agentProfile.shop_photo_url');
+    expect(HUB).toContain('alt={`${props.agentProfile.business_name} business`}');
+    expect(HUB).toContain('onError={(event) => { event.currentTarget.hidden = true; }}');
+    expect(HUB).toContain('.slice(0, 2)');
+    expect(HUB).not.toContain('id_document_photo_url');
+  });
+
   it('opens with a workspace header that adds context, not identity', () => {
     for (const key of ['agentWorkspaceEyebrow', 'agentWorkspaceTitle', 'agentWorkspaceIntro']) {
       expect(HUB).toContain(`t.${key}`);
