@@ -88,6 +88,7 @@ import {
 // and sequence-number guard), the stale/retry behaviour, the dashboard data
 // state, the active-tab routing and every permission check.
 import OverviewStatusStrip from './admin/dashboard/OverviewStatusStrip';
+import OverviewDashboardHeader from './admin/dashboard/OverviewDashboardHeader';
 import OverviewAttentionZone from './admin/dashboard/OverviewAttentionZone';
 import OverviewMoneyZone from './admin/dashboard/OverviewMoneyZone';
 import OverviewActivityZone from './admin/dashboard/OverviewActivityZone';
@@ -3912,6 +3913,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 dashboardStale={dashboardStale}
                 dashboardLoading={dashboardLoading}
               />
+
+              {/* The command header provides a deliberate entry point into the
+                  three highest-use workspaces. It is navigation only: every
+                  shortcut targets an existing section and the queue/finance
+                  figures below remain the authoritative operational readout. */}
+              <OverviewDashboardHeader onOpenSection={setActiveTab} />
 
               {/* Z1 — NEEDS ATTENTION (B1/B2/B3/B4/B5). The Overview is opened to
                   decide what to do next, so the queues an administrator can act on

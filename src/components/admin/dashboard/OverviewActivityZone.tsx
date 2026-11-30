@@ -33,9 +33,9 @@ export default function OverviewActivityZone({
   onOpenLedger,
 }: OverviewActivityZoneProps) {
   return (
-    <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
+    <section aria-labelledby="admin-overview-activity-title" className="min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-raised sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
+        <h3 id="admin-overview-activity-title" className="font-extrabold text-caption text-[var(--appearance-text-primary)] uppercase tracking-widest flex items-center gap-2">
           <ClipboardList size={ICON_SIZE.ui} aria-hidden="true" />
           {'Recent platform activity'}
         </h3>
@@ -52,7 +52,8 @@ export default function OverviewActivityZone({
         />
       ) : (
         <div className="r4m-scroll-x" role="region" aria-label={'Latest ledger entries'} tabIndex={0}>
-          <table className="w-full text-left border-collapse">
+          <table className="w-full min-w-[620px] text-left border-collapse">
+            <caption className="sr-only">The five most recent platform ledger entries</caption>
             <thead>
               <tr className="bg-[var(--appearance-surface-muted)] text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-widest border-b border-[var(--appearance-border)]">
                 <th scope="col" className="px-5 py-3 font-bold">{'Time'}</th>
@@ -97,6 +98,6 @@ export default function OverviewActivityZone({
           </table>
         </div>
       )}
-    </div>
+    </section>
   );
 }

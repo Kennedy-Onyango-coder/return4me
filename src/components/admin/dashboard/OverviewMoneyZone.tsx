@@ -47,6 +47,10 @@ export default function OverviewMoneyZone({
 }: OverviewMoneyZoneProps) {
   return (
     <>
+      <div className="space-y-1">
+        <h3 className="text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--appearance-text-primary)]">Financial position</h3>
+        <p className="text-caption text-[var(--appearance-text-muted)]">Confirmed balances and in-flight claim funds are shown separately; these figures are not an available-wallet balance.</p>
+      </div>
       <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           icon={Package}
