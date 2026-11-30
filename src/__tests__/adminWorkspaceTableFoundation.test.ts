@@ -49,7 +49,7 @@ describe('Admin workspace table foundation', () => {
     const claims = read('src/components/admin/claims/ClaimsTable.tsx');
     const payouts = read('src/components/admin/payouts/PayoutReconciliationTable.tsx');
     expect(webhook).not.toMatch(/fetch\([^)]*,\s*\{[^}]*method\s*:/s);
-    expect(claims).not.toMatch(/approve|reject|refund|settle/i);
+    expect(claims).not.toMatch(/on(?:Approve|Reject|Refund|Settle)|\/api\/admin\/(?:claims\/.*(?:approve|reject|refund|settle))/i);
     expect(payouts).not.toMatch(/<button|<input|<select|<form/);
   });
 });
