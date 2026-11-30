@@ -102,3 +102,28 @@ No local Windows run has been performed from this environment. GitHub Actions mu
 - Corrected `scripts/audit-responsive.mjs` in commit `c6830cf2332154d0f78e7ede9b030213d4b8904f` with a read-only, synthetic, contract-valid webhook delivery fixture. The fixture contains no real provider payload, phone number, or live payment data and allows the audit to measure the populated Payment Webhooks table rather than a 501 error state.
 - The browser audit's small-target and clipping findings remain separate UX findings; they were not the explicit cause of this run's non-zero exit. They must remain visible in the evidence and be addressed in the responsive consistency phase where appropriate.
 - Acceptance status: **corrected in source, not yet verified**. Rerun full CI against the new exact head. Do not merge until the responsive/route acceptance and all other required checks pass. No production API, database, permission, payout, or payment behavior was changed.
+
+
+## Phase 3 acceptance — PR #31 merged — 2026-11-30
+
+- PR [#31](https://github.com/Kennedy-Onyango-coder/return4me/pull/31) was explicitly approved, marked ready for review, and squash-merged to `main`.
+- Merge commit: `0de2231333629c46e1cdd456b5c72edc5c05e031`.
+- Exact PR-head CI: [workflow #46365634885](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46365634885), PR head `573a70d5815c7eca33f5f28b6856db355f9ab74b`; completed **success**.
+- TypeScript `npm run lint`: passed.
+- Automated tests: **377 test files passed; 6,844 tests passed; 10 skipped; 0 failed**.
+- Production build `npm run build`: passed (Vite frontend and bundled server).
+- Browser acceptance: keyboard/focus acceptance passed; responsive/route acceptance passed across **292 screen/viewport captures**. Harness integrity was clean: every API call mocked, no blank captures, Agent queue fixture contract matched.
+- Secret guard passed; no committed credential literals were found.
+- Evidence artifact: [return4me-navigation-browser-audits](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46365634885/artifacts/15352174345).
+- Responsive evidence still reports **4 content-clipping findings**, all on expanded Admin Agent Directory cards at phone widths, and **547 controls below the 44px recommended target size**. These were non-blocking in this workflow: no target below 24px, page-level horizontal overflow, or table-cut-without-scroll finding. The clipping cases and highest-frequency compact controls are carried into the next responsive consistency batch.
+- No Owner/Admin privilege elevation, role migration, payout permission expansion, provider operation, money movement, production migration, or deployment was included. The existing role discrepancy remains open; access is unchanged.
+
+## Next batch — Admin Console responsive consistency
+
+1. Fix the four verified mobile clipping cases in the expanded Agent Directory card without hiding information or removing keyboard-accessible expand/collapse.
+2. Standardize operational table containers, density, headers, row spacing, keyboard-scroll regions, and narrow-screen behavior. Preserve all columns and values.
+3. Review compact controls surfaced by the audit, prioritizing high-frequency Admin Console controls. Distinguish the 44px design recommendation from the 24px WCAG 2.2 AA minimum; do not indiscriminately inflate dense data controls.
+4. Verify loading, stale-data, error, empty, filtered-empty and retry states remain truthful and consistent without changing API or authorization semantics.
+5. Add focused regression tests, run TypeScript, full tests, production build, keyboard/focus and responsive/route acceptance, then record exact evidence.
+
+Acceptance remains incremental. Reconcile the role model before any role-based permission changes; do not widen financial or privileged access in this UI batch.
