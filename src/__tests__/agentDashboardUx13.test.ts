@@ -85,7 +85,10 @@ describe('UX-13 — workspace header and operational summary', () => {
   });
 
   it('keeps every in-dashboard section shortcut connected to a real target', () => {
-    const targets = [...HUB.matchAll(/href={`#([^\`]+)`}/g)].map((match) => match[1]);
+    const navStart = HUB.indexOf('<nav aria-label="Agent workspace sections"');
+    const navEnd = HUB.indexOf('</nav>', navStart);
+    const nav = HUB.slice(navStart, navEnd);
+    const targets = [...nav.matchAll(/\['([^']+)',\s*'[^']+'\]/g)].map((match) => match[1]);
     expect(targets).toEqual(['agent-work-queue', 'agent-handovers', 'agent-earnings', 'agent-payout-settings']);
     for (const target of targets) {
       expect(`${HUB}\n${VIEW}`).toContain(`id="${target}"`);
@@ -101,7 +104,7 @@ describe('UX-13 — workspace header and operational summary', () => {
       /<h1 className="text-section font-extrabold[^"]*text-\[var\(--appearance-text-primary\)\]">/,
     );
     // It repeats no signed-in identity — DashboardShell's header owns that.
-    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, 'aria-label="Business profile"'));
+    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, '<nav aria-label="Agent workspace sections"'));
     expect(header.length).toBeGreaterThan(0);
     expect(header).not.toContain('agentProfile.business_name');
     expect(header).not.toContain('mpesa_till_or_paybill');
