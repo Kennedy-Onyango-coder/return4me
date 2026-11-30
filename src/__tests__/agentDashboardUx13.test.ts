@@ -84,6 +84,14 @@ describe('UX-13 — workspace header and operational summary', () => {
     expect(HUB).not.toContain('id_document_photo_url');
   });
 
+  it('keeps every in-dashboard section shortcut connected to a real target', () => {
+    const targets = [...HUB.matchAll(/href={`#([^\`]+)`}/g)].map((match) => match[1]);
+    expect(targets).toEqual(['agent-work-queue', 'agent-handovers', 'agent-earnings', 'agent-payout-settings']);
+    for (const target of targets) {
+      expect(`${HUB}\n${VIEW}`).toContain(`id="${target}"`);
+    }
+  });
+
   it('opens with a workspace header that adds context, not identity', () => {
     for (const key of ['agentWorkspaceEyebrow', 'agentWorkspaceTitle', 'agentWorkspaceIntro']) {
       expect(HUB).toContain(`t.${key}`);
