@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import AdminTableFrame from '../shared/AdminTableFrame';
 import { Activity, RefreshCw } from 'lucide-react';
 import { WEBHOOK_DELIVERY_EVENT_CATEGORIES, WEBHOOK_DELIVERY_STATUSES } from '../../../config/webhookDeliveries';
 import Banner from '../../ui/Banner';
@@ -172,7 +173,7 @@ export default function AdminWebhookDeliveriesPanel({ token }: { token: string |
 
       {rows && rows.length > 0 && (
         <>
-          <div className="r4m-scroll-x rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)]">
+          <AdminTableFrame label="Payment webhook deliveries">
             <table className="w-full min-w-[980px] text-left text-caption">
               <thead className="bg-[var(--appearance-surface-muted)] text-[var(--appearance-text-secondary)]">
                 <tr>
@@ -212,7 +213,7 @@ export default function AdminWebhookDeliveriesPanel({ token }: { token: string |
                 ))}
               </tbody>
             </table>
-          </div>
+          </AdminTableFrame>
           <div className="flex flex-wrap items-center justify-between gap-3 text-caption text-[var(--appearance-text-muted)]">
             <span>Showing {offset + 1}–{offset + rows.length} records · page size {PAGE_SIZE}</span>
             <div className="flex gap-2">
