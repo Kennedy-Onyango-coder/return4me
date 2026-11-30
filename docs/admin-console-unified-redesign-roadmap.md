@@ -206,3 +206,13 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - Continue splitting `AdminView.tsx` by extracting cohesive presentational/derived responsibilities only after the Agent Directory filtering contract is pinned by tests. Do not move session/token ownership, privileged actions, API request lifecycles, authorization decisions, or payment/settlement state without separate contract tests.
 - Audit other operational sections for missing loading, stale-data, error, empty, filtered-empty and retry distinctions; Claims and Audit Log already implement several of these states, so avoid duplicating their existing capabilities.
 - Any Owner/Admin role-model reconciliation remains a separate explicit policy decision. No role widening is included in this batch.
+
+
+## CI failure correction — Agent Directory filter contract — 2026-11-30
+
+- PR #35 exact-head workflow [#46411789317](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46411789317) failed after TypeScript passed. The automated suite reported **380 test files passed, 1 failed; 6,865 tests passed, 10 skipped**. Build and browser acceptance were skipped because the test step failed.
+- Sole failure: `src/__tests__/adminAgentTabFreshness.test.ts` asserted that the status predicate remained inline in `AdminView.tsx`. PR #35 deliberately extracted that predicate into `src/components/admin/agents/agentDirectory.ts`; the assertion was stale and did not indicate a regression in the status behavior.
+- Corrected the regression test to verify that `AdminView.tsx` delegates to `filterAdminAgents` and that the helper's `all` status branch includes every agent status, including pending applications. Dashboard refetch and in-flight deduplication assertions remain intact.
+- Test-only correction commit: `eac496a3a3af31980b581879f7e84670d8378b79`.
+- No application behavior, endpoint, role, authorization, payment, payout, notification, provider or production configuration was changed.
+- Acceptance: correction committed; a fresh exact-head CI run is required. Build, browser acceptance and secret guard remain pending until that run completes successfully. Do not merge PR #35 on the basis of the failed run.
