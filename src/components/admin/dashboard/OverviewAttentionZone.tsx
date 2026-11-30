@@ -65,7 +65,7 @@ interface OverviewQueueCardProps {
 
 function OverviewQueueCard({ label, count, description, actionLabel, onOpen }: OverviewQueueCardProps) {
   return (
-    <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel p-4 sm:p-5 shadow-raised flex flex-col gap-3">
+    <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] border-l-4 border-l-[var(--appearance-primary)] bg-[var(--appearance-surface)] p-4 shadow-raised transition-shadow hover:shadow-[var(--shadow-raised)] sm:p-5 flex flex-col gap-3">
       <div className="space-y-1 min-w-0">
         <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">{label}</p>
         <p className="text-section font-extrabold text-[var(--appearance-text-primary)] tabular-nums tracking-tight leading-tight">{count}</p>
@@ -75,7 +75,7 @@ function OverviewQueueCard({ label, count, description, actionLabel, onOpen }: O
         {actionLabel}
         <ArrowRight size={ICON_SIZE.metadata} aria-hidden="true" />
       </Button>
-    </div>
+    </section>
   );
 }
 
@@ -99,9 +99,9 @@ export default function OverviewAttentionZone({
   const settlementQueue = classifySettlementQueue(dashboardData.pendingSettlements);
 
   return (
-    <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+    <section aria-labelledby="admin-overview-attention-title" className="min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/40 p-4 shadow-sm sm:p-6 space-y-4">
       <div className="space-y-1">
-        <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
+        <h3 id="admin-overview-attention-title" className="font-extrabold text-caption text-[var(--appearance-text-primary)] uppercase tracking-widest flex items-center gap-2">
           <AlertTriangle size={ICON_SIZE.ui} aria-hidden="true" />
           {'Needs attention'}
         </h3>
