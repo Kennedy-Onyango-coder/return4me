@@ -127,3 +127,13 @@ No local Windows run has been performed from this environment. GitHub Actions mu
 5. Add focused regression tests, run TypeScript, full tests, production build, keyboard/focus and responsive/route acceptance, then record exact evidence.
 
 Acceptance remains incremental. Reconcile the role model before any role-based permission changes; do not widen financial or privileged access in this UI batch.
+
+
+### Responsive consistency batch — first implementation slice — 2026-11-30
+
+- Created branch `fix/admin-console-responsive-consistency` from main after the PR #31 acceptance record.
+- Corrected the expanded Agent Directory card's narrow-screen layout: the expanded panel and its grid/columns can shrink; contact identifiers and long addresses wrap; location selects and map links are constrained to the available width; mobile padding is reduced without removing content.
+- Preserved the existing agent location, service-geography, stranded-item and other operational controls. No endpoint, request, permission, payout or financial behavior changed.
+- Added `src/__tests__/adminAgentDirectoryResponsive.test.ts` to pin the mobile wrapping constraints and preserve operational controls.
+- Source commits: `c90e4c493cbcf58a5d8edf25ec8566ad5fa136d1`, `ba21183f1f0a816460f354194023afb0c370d8b8`, and test-scope refinement `d533c0151a1ff3a00f0fd044f567187243988481`.
+- Acceptance: **implementation committed; not yet verified**. Full CI and browser responsive acceptance must confirm that the four Agent Directory clipping findings are gone before this slice is accepted.

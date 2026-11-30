@@ -4108,14 +4108,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                           {/* Expanded Details Body */}
                           {isExpanded && (
-                            <div className="border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/60 p-5 space-y-4 fade-in text-caption text-[var(--appearance-text-muted)]">
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="min-w-0 max-w-full border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/60 p-4 sm:p-5 space-y-4 fade-in text-caption text-[var(--appearance-text-muted)]">
+                              <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-3">
                                 {/* Column 1: Verification / Details */}
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2 break-words">
                                   <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Agent Contact Details</span>
-                                  <p><b>Business Name:</b> {agent.business_name}</p>
-                                  <p><b>Contact Phone:</b> {agent.contact_phone}</p>
-                                  <p><b>Contact Email:</b> {agent.contact_email || 'Not Provided'}</p>
+                                  <p className="break-words"><b>Business Name:</b> {agent.business_name}</p>
+                                  <p className="break-all"><b>Contact Phone:</b> {agent.contact_phone}</p>
+                                  <p className="break-all"><b>Contact Email:</b> {agent.contact_email || 'Not Provided'}</p>
                                   {/* PROGRAMME 1 / WS5 — the same rule as the row
                                       header above: a figure this server build did
                                       not report is stated as unrecorded, never as
@@ -4139,9 +4139,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 </div>
 
                                 {/* Column 2: Location and Map */}
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2 break-words">
                                   <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Physical Coordinates</span>
-                                  <p><b>Full Address:</b> {agent.location_address}</p>
+                                  <p className="break-words"><b>Full Address:</b> {agent.location_address}</p>
                                   {agent.latitude && agent.longitude ? (
                                     <>
                                       <p><b>Latitude:</b> {parseFloat(agent.latitude).toFixed(6)}</p>
@@ -4150,13 +4150,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         href={`https://www.google.com/maps/search/?api=1&query=${agent.latitude},${agent.longitude}`}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="text-[var(--appearance-primary)] hover:underline font-bold inline-flex items-center space-x-1"
+                                        className="max-w-full break-words text-[var(--appearance-primary)] hover:underline font-bold inline-flex flex-wrap items-center gap-1"
                                       >
                                         <span>View on Google Maps</span>
                                       </a>
                                     </>
                                   ) : (
-                                    <div className="space-y-2">
+                                    <div className="min-w-0 space-y-2 break-words">
                                       <p className="text-[var(--appearance-danger)] font-bold">GPS coordinates unavailable — this agent cannot receive GPS-matched items until fixed</p>
                                       {locationFormAgentId === agent.id ? (
                                         <div className="flex flex-wrap items-end gap-2 p-2 bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-xl">
@@ -4231,7 +4231,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                                 setGeoFormUnitId('');
                                                 setGeoFormError('');
                                               }}
-                                              className="border border-[var(--appearance-border)] rounded-lg px-2 py-1 text-caption"
+                                              className="max-w-full border border-[var(--appearance-border)] rounded-lg px-2 py-1 text-caption"
                                             >
                                               <option value="">-- Select County --</option>
                                               {countiesByUxGroup().map((group) => (
@@ -4253,7 +4253,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                                 setGeoFormUnitId(e.target.value);
                                                 setGeoFormError('');
                                               }}
-                                              className="border border-[var(--appearance-border)] rounded-lg px-2 py-1 text-caption"
+                                              className="max-w-full border border-[var(--appearance-border)] rounded-lg px-2 py-1 text-caption"
                                             >
                                               <option value="">-- Select Sub-county --</option>
                                               {administrativeUnitsForCounty(geoFormCounty).map((unit) => (
@@ -4304,7 +4304,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                       strandedLoading && !strandedData ? (
                                         <p className="text-caption">Checking the items this hub is holding…</p>
                                       ) : strandedData ? (
-                                        <div className="space-y-2">
+                                        <div className="min-w-0 space-y-2 break-words">
                                           <p className="font-bold">{strandedData.headline}</p>
                                           {(strandedData.stranded?.releasable?.length ?? 0) > 0 && (
                                             <>
@@ -4373,7 +4373,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 </div>
 
                                 {/* Column 3: Performance, Finance & Warnings */}
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2 break-words">
                                   <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Financials, Rating & Warnings</span>
                                   <p><b>Payout Method:</b> {agent.payout_method_type || 'Till Number'}</p>
                                   <p><b>M-Pesa Target:</b> {agent.mpesa_till_or_paybill}</p>
@@ -4936,7 +4936,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 ) : refundReconcileItems && refundReconcileItems.length === 0 && !refundReconcileError ? (
                   <p className="text-caption text-[var(--appearance-text-muted)] py-2">No refunds currently require reconciliation.</p>
                 ) : refundReconcileItems && refundReconcileItems.length > 0 ? (
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2 break-words">
                     {refundReconcileItems.map((item: any) => (
                       <div key={item.claimId} className="border border-[var(--appearance-border)] rounded-xl p-3 space-y-2">
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-caption">
@@ -5136,7 +5136,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 {(!dashboardData.pendingSettlements || dashboardData.pendingSettlements.length === 0) ? (
                   <p className="text-center text-[var(--appearance-text-muted)] text-caption py-4">No claims currently in the dispute window.</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2 break-words">
                     {dashboardData.pendingSettlements.map((ps: any) => {
                       const settleAtDate = ps.settleAt ? new Date(ps.settleAt) : null;
                       // A missing or unparseable settle_at is NOT due — both read
@@ -5565,7 +5565,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Left: Finder Photo */}
-                    <div className="space-y-2">
+                    <div className="min-w-0 space-y-2 break-words">
                       <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-widest block">Uploaded Photo</span>
                       <div className="border border-[var(--appearance-border)] rounded-2xl overflow-hidden bg-[var(--appearance-surface-muted)] aspect-[4/3] flex items-center justify-center">
                         <img
@@ -7165,7 +7165,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   {'Your current authenticator stays active until you confirm a code from the new one — nothing is switched off while you set this up.'}
                                 </Banner>
                               )}
-                              <div className="space-y-2">
+                              <div className="min-w-0 space-y-2 break-words">
                                 <p className="text-body font-bold text-[var(--appearance-text-primary)]">
                                   {'1. Scan this QR code with your authenticator app'}
                                 </p>
@@ -7181,7 +7181,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   />
                                 </div>
                               </div>
-                              <div className="space-y-2">
+                              <div className="min-w-0 space-y-2 break-words">
                                 <p className="text-body font-bold text-[var(--appearance-text-primary)]">
                                   {'2. Or enter this setup key manually'}
                                 </p>
