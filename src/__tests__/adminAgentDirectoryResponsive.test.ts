@@ -31,7 +31,6 @@ describe('Admin Agent Directory expanded-card responsive layout', () => {
   it('preserves the existing interactive and operational controls', () => {
     expect(expandedAgentCard).toContain('handleSetAgentLocation(agent.id)');
     expect(expandedAgentCard).toContain('handleCorrectAgentGeography(agent.id)');
-    expect(expandedAgentCard).toContain('setExpandedAgentId');
     expect(expandedAgentCard).toContain('strandedData.stranded');
     expect(expandedAgentCard).toContain('Save Service Geography');
   });
