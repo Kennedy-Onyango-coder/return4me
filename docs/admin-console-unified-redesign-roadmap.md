@@ -137,3 +137,16 @@ Acceptance remains incremental. Reconcile the role model before any role-based p
 - Added `src/__tests__/adminAgentDirectoryResponsive.test.ts` to pin the mobile wrapping constraints and preserve operational controls.
 - Source commits: `c90e4c493cbcf58a5d8edf25ec8566ad5fa136d1`, `ba21183f1f0a816460f354194023afb0c370d8b8`, and test-scope refinement `d533c0151a1ff3a00f0fd044f567187243988481`.
 - Acceptance: **implementation committed; not yet verified**. Full CI and browser responsive acceptance must confirm that the four Agent Directory clipping findings are gone before this slice is accepted.
+
+
+## Admin dashboard modernization — combined batch — 2026-11-30
+
+- Previous responsive consistency PR [#32](https://github.com/Kennedy-Onyango-coder/return4me/pull/32) was marked ready and squash-merged after exact-head CI run [#46367394379](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46367394379) completed successfully on head `3802b1b9636ac75e89e39b789fd445828f545a11`. Merge commit: `e840e2db07c64cdb47f2fd76f4a9b5b35a559a5a`.
+- New combined implementation branch: `feat/admin-dashboard-modernization`, based on that merge.
+- Added a command-centre header with a clear operational hierarchy and direct shortcuts to the existing Agents, Claims and Ledger sections. It is presentation/navigation only and does not fetch or mutate data.
+- Refined the attention queue cards and section hierarchy while preserving the server-reported figures, truthful unknown-value rendering and existing navigation callbacks.
+- Clarified the financial summary heading and explicitly reinforced that confirmed/held and in-flight figures are separate; no wallet-balance or available-funds figure is invented.
+- Improved the recent activity table's narrow-screen scroll contract and accessible caption while retaining its five-row bound and existing ledger values.
+- Added focused regression coverage for dashboard hierarchy, shortcuts, financial truthfulness and the read-only boundary.
+- No API, schema, migration, authentication, authorization, role, payout, provider, payment, notification or production behavior changes.
+- Acceptance: **implementation in progress; exact-head CI, full tests, build, keyboard/focus, responsive/route audit and secret guard are pending**. Do not merge this batch until all required checks pass.
