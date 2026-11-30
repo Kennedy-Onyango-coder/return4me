@@ -756,9 +756,9 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               </p>
             </div>
 
-          {/* Hub Profile Banner — business photo uses the same owner-only,
-              expiring URL as the self DTO. The work queues remain above this
-              identity/compensation block, preserving the established priority. */}
+          {/* Hub Profile Banner */}
+          {/* Business photo uses the same owner-only, expiring URL as the self
+              DTO. The work queues remain above this identity/compensation block. */}
           <section
             aria-label="Business profile"
             className="bg-primary-green text-white p-6 rounded-panel flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
