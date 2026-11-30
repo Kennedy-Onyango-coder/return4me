@@ -1,0 +1,61 @@
+# Agent Dashboard audit and redesign roadmap
+
+**Repository:** `Kennedy-Onyango-coder/return4me`  
+**Base:** `main` at `d37ee5371835141305976643d4e332e11a43d56b`  
+**Feature branch:** `feat/agent-dashboard-audit-profile-media`  
+**Scope:** Agent Dashboard frontend/backend contract audit, signup-photo delivery repair, workspace profile presentation, navigation and operational coverage  
+**Status:** Implementation committed on feature branch; exact-head CI and browser acceptance pending. Not merged or production-ready.
+
+## Audit findings
+
+### Signup image delivery — confirmed root cause
+
+1. The signup form reads the business/shop photo and ID-document photo as Data URLs and submits them to `POST /api/auth/verify-otp`.
+2. The backend validates the signatures and calls `uploadBase64Image` with the `agent-shops` and `agent-ids` prefixes.
+3. With Backblaze/S3 storage configured, `uploadBase64Image` returns the S3 object key (for example, `agent-shops/...`), not a public browser URL. The bucket is expected to remain private.
+4. The database correctly persists separate `shop_photo_url` and `id_document_photo_url` fields.
+5. The authenticated `GET /api/agents/queue` response used `toAgentQueueSelf`, whose explicit allowlist excluded both photo fields. The frontend therefore had no browser-ready business-photo URL to display.
+6. A signed URL helper already exists, but the Agent queue projection did not call it. Returning the raw key to an `img src` would resolve against the web application's own origin and fail; exposing the ID-document URL would also violate the KYC privacy boundary.
+
+**Root cause:** the upload/database path stored a private object key correctly, but the Agent self-profile read path neither generated nor returned a short-lived signed URL for the business photo, and the dashboard had no business-profile photo presentation. This was a missing backend-to-frontend media contract, not evidence that Backblaze upload itself failed.
+
+### Other confirmed mismatches and coverage
+
+- The signup file inputs advertised HEIC, and the general signature validator accepted it, but the storage upload helper supports JPEG, PNG, GIF and WEBP only; ordinary browsers also do not consistently display HEIC. This could turn a seemingly accepted selection into a server upload error or a non-rendering image.
+- The ID-document image is correctly stored separately and must remain private. It must not be included in the Agent queue DTO or dashboard image.
+- Existing Agent workspace navigation shortcuts point to the Work Queue, Handovers, Earnings and Payout Settings targets. The Payout Settings target is mounted by `AgentView` after the Hub, rather than inside `AgentHub`; the combined rendered page is the correct scope for link validation.
+- The current operational UI has controls for assigned drop-off review/verification/rejection, handover viewing/confirmation, earnings display and payout destination settings. These correspond to existing authenticated backend routes; no new authority or financial action is needed for this redesign.
+- Backend-only agent fields include KYC references/hash, contact details, precise coordinates/provenance, email-activation timestamp, warnings, rating aggregates and service geography. They are not automatically suitable for the dashboard. Sensitive KYC, raw payout destinations and precise coordinates remain excluded. Ratings should not be displayed until the rating source/meaning and zero-review state are independently validated.
+- There is no self-service backend contract for editing business identity/service geography in the inspected Agent API. Do not add frontend edit controls that cannot persist through an authorized server route.
+
+## Implementation on this branch
+
+- Extended the Agent queue self DTO with exactly one media field: `shop_photo_url`, supplied only as a separately resolved browser-safe URL.
+- Resolved the signed URL for the authenticated agent's own shop photo in `GET /api/agents/queue`. A missing/unavailable photo degrades to a null URL and does not block operational queues.
+- Explicitly kept `id_document_photo_url`, national-ID hash, contact details, coordinates, warnings and other unrelated fields out of the self DTO.
+- Added a premium compact Business Profile card to the Agent Hub, showing the shop photo, business name and location. Initials remain visible as the resilient fallback when the photo is missing or fails to load.
+- Limited signup image input to JPEG, PNG and WEBP. Added an Agent-signup-specific signature guard so HEIC is rejected with a clear 400 response instead of reaching an uploader that cannot store it or producing a browser image that cannot be displayed consistently.
+- Added regression tests for the safe profile projection, signed-photo URL wiring, private ID-document exclusion, browser-supported signup image formats, profile fallback and all four workspace navigation targets.
+- No database schema/migration, authentication, role/authorization, item custody, agent assignment, payment, payout, settlement, notification, provider or production configuration changes.
+
+## Acceptance checklist
+
+- [x] Inspect current `main`, the Agent signup flow, database schema, S3 storage helper, Agent queue route/DTO, Agent API client, dashboard component and existing tests.
+- [x] Trace signup image from Data URL through object upload and database persistence.
+- [x] Identify the missing signed-photo response contract and preserve private ID-document handling.
+- [x] Implement owner-scoped business-photo URL projection and dashboard profile presentation.
+- [x] Correct the HEIC frontend/backend/storage capability mismatch for Agent signup.
+- [x] Add focused regression coverage.
+- [ ] Run exact PR-head TypeScript/lint, full automated tests and production build.
+- [ ] Run Chromium keyboard/focus and responsive/route browser acceptance; verify no broken profile image, no missing dashboard anchor, no clipping and no console errors.
+- [ ] Review CI artifact and record exact test counts/workflow SHA.
+- [ ] Provide PowerShell pull and local verification commands.
+- [ ] Merge only after exact-head CI passes and the user authorizes the merge.
+
+## Remaining audit work / guardrails
+
+- Verify image display with an actual private Backblaze B2 object in a non-production test environment; CI mocks cannot prove the user's bucket credentials, object existence, bucket CORS or deployment environment variables.
+- Confirm the deployed app has `STORAGE_ENDPOINT`, `STORAGE_BUCKET`, `STORAGE_KEY` and `STORAGE_SECRET` configured consistently with the bucket where signup objects are written. Never request or print secret values in chat.
+- Signed photo URLs expire after one hour. The Agent's existing manual queue refresh requests a fresh URL; long-lived dashboard sessions may need a focused refresh-on-expiry enhancement if browser acceptance demonstrates it.
+- Inspect remaining Agent surfaces (verification evidence, rejection, handover camera/photo, payout settings, loading/error/empty states) for any route/action mismatch in subsequent slices. Do not introduce SMS, direct finder/claimant contact, public ID documents, agent self-approval or new payout/settlement actions.
+- Passing CI proves source/test acceptance for the exact branch head, not that the deployed Backblaze bucket or production secrets are configured correctly. Production readiness remains unaccepted until the private-object smoke test is completed.
