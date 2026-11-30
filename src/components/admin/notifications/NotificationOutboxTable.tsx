@@ -1,4 +1,5 @@
 import React from 'react';
+import AdminTableFrame from '../shared/AdminTableFrame';
 import Badge, { type BadgeVariant } from '../../ui/Badge';
 import Button from '../../ui/Button';
 import type { AdminNotificationRow } from '../../../services/adminNotificationsApi';
@@ -65,12 +66,7 @@ export default function NotificationOutboxTable({
   if (rows.length === 0) return null;
 
   return (
-    <div
-      className="r4m-scroll-x rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)]"
-      role="region"
-      aria-label="Notification delivery failures"
-      tabIndex={0}
-    >
+    <AdminTableFrame label="Notification delivery failures">
       <table className="w-full min-w-[56rem] border-collapse text-left">
         <caption className="sr-only">
           {'Notification delivery failures. Each row shows the event type, channel, delivery status, the masked recipient reference, the recorded error, the attempt history and whether the server can re-send it.'}
@@ -171,6 +167,6 @@ export default function NotificationOutboxTable({
           })}
         </tbody>
       </table>
-    </div>
+    </AdminTableFrame>
   );
 }
