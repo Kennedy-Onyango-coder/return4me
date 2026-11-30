@@ -272,6 +272,43 @@ const server = http.createServer((req, res) => {
       count: 0,
       items: [],
     });
+
+    // Read-only synthetic webhook-delivery row. This mirrors the exact
+    // { success, data, pagination } envelope returned by
+    // src/routes/adminWebhookDeliveries.ts. The fixture is deliberately
+    // synthetic and contains no provider payload, phone number or live payment
+    // data; it exists so the Payment Webhooks screen is measured with its
+    // populated table rather than an unmocked 501/error state.
+    if (p === '/api/admin/webhook-deliveries') {
+      const limit = Math.min(100, Math.max(1, Number(url.searchParams.get('limit')) || 25));
+      const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+      const rows = [{
+        id: 'WHD-AUDIT-1',
+        provider: 'intasend',
+        eventTopic: 'collection_event',
+        eventCategory: 'collection_complete',
+        authenticated: true,
+        status: 'reconciled',
+        outcomeCode: null,
+        retryable: null,
+        httpStatus: 200,
+        claimId: 'CLAIM-AUDIT-1',
+        paymentSessionId: 'PS-AUDIT-1',
+        providerInvoiceId: 'INV-AUDIT-1',
+        providerReference: 'REF-AUDIT-1',
+        payloadFingerprint: null,
+        diagnostic: null,
+        receivedAt: '2026-02-11T10:00:00.000Z',
+        processedAt: '2026-02-11T10:00:01.000Z',
+        incomplete: false,
+        sessionResolution: 'resolved_by_this_delivery',
+      }];
+      return json(res, {
+        success: true,
+        data: rows.slice(offset, offset + limit),
+        pagination: { limit, offset, hasMore: false },
+      });
+    }
     // Contract-valid, read-only synthetic queue fixtures. The audit never submits
     // attestations, approvals, item releases, payouts or provider operations.
     if (p === '/api/admin/agent-payout-destination-changes') return json(res, { requests: [], has_more: false });
