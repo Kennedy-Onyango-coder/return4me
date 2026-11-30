@@ -93,7 +93,7 @@ describe('UX-13 — workspace header and operational summary', () => {
       /<h1 className="text-section font-extrabold[^"]*text-\[var\(--appearance-text-primary\)\]">/,
     );
     // It repeats no signed-in identity — DashboardShell's header owns that.
-    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, '{t.agentNeedsAttention}'));
+    const header = HUB.slice(at(HUB, '<h1 className="text-section'), at(HUB, 'aria-label="Business profile"'));
     expect(header.length).toBeGreaterThan(0);
     expect(header).not.toContain('agentProfile.business_name');
     expect(header).not.toContain('mpesa_till_or_paybill');
