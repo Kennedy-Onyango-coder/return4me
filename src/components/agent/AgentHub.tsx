@@ -229,7 +229,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                 <span aria-hidden="true">
                   {(props.agentProfile.business_name || 'Agent')
                     .trim()
-                    .split(/\\s+/)
+                    .split(/\s+/)
                     .slice(0, 2)
                     .map((part: string) => part.charAt(0))
                     .join('')
