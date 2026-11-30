@@ -22,7 +22,7 @@ export default function AdminTableFrame({
 }: AdminTableFrameProps) {
   return (
     <div
-      className={`r4m-scroll-x min-w-0 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-sm ${className}`.trim()}
+      className={`r4m-scroll-x min-w-0 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--appearance-primary)] ${className}`.trim()}
       role="region"
       aria-label={label}
       tabIndex={0}
