@@ -93,3 +93,12 @@ No local Windows run has been performed from this environment. GitHub Actions mu
 - Source tracing confirmed the test configured its capture adapter through an extensionless `notificationService` import while `emailOtp.ts` imports `notificationService.ts`. The test fixture now imports both notification modules using the same explicit `.ts` specifiers, counts actual capture-adapter calls, and asserts exactly three provider calls for the three admitted requests. The rate-limit policy, route response semantics, and production notification code were not weakened or changed.
 - Test correction commit: `1e00694b3b0a0ccb8dc2c1284d6b3020045d2720`.
 - Acceptance status: this is a targeted test-fixture correction based on the module wiring found in source; it is **not yet verified**. A fresh exact-head CI run must pass before build/browser acceptance or PR merge can be considered.
+
+
+## CI failure follow-up — responsive audit harness — 2026-11-30
+
+- Exact-head workflow [#46362035513](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46362035513) completed with failure after TypeScript, all automated tests, frontend/server build, and browser keyboard/focus acceptance passed.
+- The only failing step was responsive/route acceptance. The audit recorded nine calls to `GET /api/admin/webhook-deliveries` as `unmocked-api-endpoint` and returned exit code 1. This was a harness fixture gap, not a failed application route: the route exists and its documented response envelope is `{ success: true, data, pagination: { limit, offset, hasMore } }`.
+- Corrected `scripts/audit-responsive.mjs` in commit `c6830cf2332154d0f78e7ede9b030213d4b8904f` with a read-only, synthetic, contract-valid webhook delivery fixture. The fixture contains no real provider payload, phone number, or live payment data and allows the audit to measure the populated Payment Webhooks table rather than a 501 error state.
+- The browser audit's small-target and clipping findings remain separate UX findings; they were not the explicit cause of this run's non-zero exit. They must remain visible in the evidence and be addressed in the responsive consistency phase where appropriate.
+- Acceptance status: **corrected in source, not yet verified**. Rerun full CI against the new exact head. Do not merge until the responsive/route acceptance and all other required checks pass. No production API, database, permission, payout, or payment behavior was changed.
