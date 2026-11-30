@@ -75,3 +75,12 @@ This differs from the product policy previously discussed for Return4me (platfor
 ## Verification record
 
 No local Windows run has been performed from this environment. GitHub Actions must be checked against the final branch head before reporting tests as passed. Passing CI is necessary but does not establish independent product acceptance or production readiness.
+
+
+## CI failure follow-up — 2026-11-30
+
+- Latest completed CI run before this correction: [#46315175977](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46315175977), head `68d3542b07d8b3fc5acedab44be7102d22a1e08d`.
+- Dependency installation and TypeScript typecheck passed. Test result: 6,843 passed, 10 skipped, 1 failed across 377 test files.
+- Sole failure: `src/__tests__/adminConsoleUx15.test.ts` compared the live `ADMIN_SECTION_IDS` against the static `ADMIN_TABS` list in `scripts/audit-responsive.mjs`; the latter omitted `webhook_deliveries` and `security`.
+- Correction committed: `a11ae6030ef98feb40013d96e0479203eebf07ea` updates the responsive browser audit's tab list to the exact 16-section registry order. No route authorization, payment, payout, database, or production behaviour was weakened or changed.
+- Acceptance status: source correction committed; exact-head CI rerun pending. Build and browser acceptance are not yet accepted until that run completes successfully.
