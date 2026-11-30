@@ -600,7 +600,7 @@ try {
   // states that matter, plus each Admin console section by its nav index.
   // Keep this order identical to ADMIN_SECTION_IDS in adminNavRegistry.ts.
   // Stale indices silently measured the wrong panel while labelling it as Claims, Ledger, etc.
-  const ADMIN_TABS = ['stats', 'claims', 'ledger', 'disputes', 'payouts', 'agents', 'found_items', 'stranded_items', 'lost_reports', 'review', 'notifications', 'categories', 'strikes', 'audit'];
+  const ADMIN_TABS = ['stats', 'claims', 'ledger', 'disputes', 'payouts', 'webhook_deliveries', 'agents', 'found_items', 'stranded_items', 'lost_reports', 'review', 'notifications', 'categories', 'strikes', 'security', 'audit'];
   // A syntactically valid (unverified, display-only) admin session, so the
   // console's identity chip renders exactly as it does for a real session.
   const ADMIN_JWT = (() => {
