@@ -243,7 +243,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
           </section>
 
-          <nav aria-label="Agent workspace sections" className="flex w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain border-b border-[var(--appearance-border)] pb-4 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:border-b-0 lg:border-r lg:pb-1 lg:pr-3">
+          <nav aria-label="Agent workspace sections" className="r4m-agent-nav flex w-full flex-nowrap gap-2 border-b border-[var(--appearance-border)] pb-4 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2 lg:flex-col lg:items-stretch lg:gap-1 lg:border-b-0 lg:border-r lg:pb-1 lg:pr-3">
             {[
               ['agent-work-queue', 'Work Queue'],
               ['agent-handovers', 'Handovers'],
