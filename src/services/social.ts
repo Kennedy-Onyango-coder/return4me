@@ -2,9 +2,9 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { db } from '../db/database';
 import { buildSafePublicClues } from './publicRecognition';
-// D-2B-C SOCIAL REDESIGN — Facebook and Telegram posts are now two renderings
+// D-2B-C SOCIAL REDESIGN — Facebook, Telegram and X posts are renderings
 // of ONE canonical set of privacy-transformed facts. buildPostFacts assembles
-// the facts ONCE; formatFacebookPost / formatTelegramPost render each platform
+// the facts ONCE; the three formatters render each platform
 // from those same facts, so the two can never drift on labels, content, the
 // timestamp, the shop name or the claim link. The masking, verification
 // fail-closed gate and location generalisation that decide WHICH values are
