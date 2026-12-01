@@ -346,12 +346,14 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
     ]) {
       expect(REVIEW, `the recap no longer reads ${live}`).toContain(live);
     }
-    // The recap names the live category from its canonical English name.
+    // Finder does not select or classify the category. The recap makes that
+    // boundary explicit and does not expose category sensitivity or pricing.
     expect(FINDER).toContain("value={'Confirmed by the assigned Agent after inspection'}");
     expect(FINDER).not.toContain('selectedCategoryLabel');
-    // The sensitivity split is the same single rule the fields use.
-    expect(FINDER).toContain('const isSensitiveCategory = isSelectedCategorySensitive();');
-    expect(REVIEW).toContain('{isSensitiveCategory ? (');
+    expect(FINDER).not.toContain('id="finder-category"');
+    expect(REVIEW).not.toContain('isSensitiveCategory');
+    expect(REVIEW).not.toContain('isSelectedCategorySensitive');
+    expect(REVIEW).not.toMatch(/(?:recovery_fee|total_fee|finder_share|agent_share|platform_share)/i);
   });
 
   it('states what happens next with only what the backend actually does', () => {
