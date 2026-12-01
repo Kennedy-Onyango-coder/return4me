@@ -39,8 +39,8 @@ describe('Phase 16.1 Batch 4B-1 Agent Hub comprehension', () => {
     expect(view).toMatch(/setProcessingItemId\(claimId\)/);
     expect(hub).toMatch(/const isItemBusy = \(id: string \| null \| undefined\) =>\s*Boolean\(id\) && props\.processingItemId === id/);
     // BATCH B: the drop-off action button moved into AgentVerificationPanel.
-    expect(hubRender).toMatch(/disabled=\{isItemBusy\(item\.id\)\}[\s\S]{0,100}aria-busy=\{isItemBusy\(item\.id\)\}/);
-    expect(hub).toMatch(/disabled=\{isItemBusy\(item\.associatedClaim\.id\)\}[\s\S]{0,100}aria-busy=\{isItemBusy\(item\.associatedClaim\.id\)\}/);
+    expect(hubRender).toMatch(/disabled=\{isItemBusy\(item\.id\)[\s\S]{0,180}aria-busy=\{isItemBusy\(item\.id\)\}/);
+    expect(hub).toMatch(/disabled=\{isItemBusy\(item\.associatedClaim\.id\)[\s\S]{0,180}aria-busy=\{isItemBusy\(item\.associatedClaim\.id\)\}/);
     // The global operation flag remains available for the lookup/modal UX and Batch 3 contracts.
     expect(view).toContain('const [actionProcessing, setActionProcessing] = useState(false);');
     expect(view).toContain('if (modalBusy) return;');

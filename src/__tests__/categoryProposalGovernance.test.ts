@@ -12,16 +12,30 @@ const schema = read('src/db/schema.ts');
 const runtimeDdl = read('src/db/index.ts');
 const bootstrapSql = read('sql/schema.sql');
 const finder = read('src/components/FinderView.tsx');
+const agentRoute = read('src/routes/agentOps.ts');
+const agentPanel = read('src/components/agent/AgentVerificationPanel.tsx');
 const admin = read('src/components/AdminView.tsx');
 
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
-  it('keeps the category optional and saves a proposed name only when no category was selected', () => {
+  it('keeps category selection optional and saves a Finder proposal independently of photo classification', () => {
     expect(finderRoute).toContain('proposedCategoryName');
-    expect(finderRoute).toContain('if (!categoryId && normalizedCategoryProposal)');
+    expect(finderRoute).toContain('if (normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
+    expect(finderRoute).toContain("sourceRole: 'finder'");
+    expect(finderRoute).toContain('A Finder\'s optional category suggestion is independent of the item report.');
     expect(finderRoute).toContain('A proposal failure must never roll back a valid found-item report.');
     expect(finder).toContain('Category not listed? Suggest one');
     expect(finder).toContain('proposedCategoryName: proposedCategoryName.trim() || undefined');
+  });
+
+  it('allows the assigned Agent to propose a missing category without setting price or activating it', () => {
+    expect(agentRoute).toContain("app.post('/api/agents/category-proposals'");
+    expect(agentRoute).toContain("sourceRole: 'agent'");
+    expect(agentRoute).toContain("item.assigned_agent_id !== req.user.agentId");
+    expect(agentRoute).toContain("item.status !== 'awaiting_dropoff'");
+    expect(agentPanel).toContain('Category not listed? Propose it for Admin/Owner review');
+    expect(agentPanel).toContain('Your category selection cannot set or change the price.');
+    expect(admin).toContain('Finder and Agent category proposals');
   });
 
   it('normalizes names and deduplicates pending/approved proposals under a database constraint', () => {

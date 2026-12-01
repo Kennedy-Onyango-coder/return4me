@@ -400,9 +400,15 @@ describe('stage 1 â€” finder reports a found item over HTTP', () => {
     expect(r.status).toBe(400);
   });
 
-  it('rejects an unknown category', async () => {
+  it('ignores a legacy unknown Finder category and saves the report unclassified', async () => {
     const r = await http('/api/items/report', { body: reportBody({ categoryId: 'no-such-category' }) });
-    expect(r.status).toBe(400);
+    expect(r.status).toBe(200);
+    const reportedId = String(r.body?.itemId || r.body?.item?.id || '');
+    expect(reportedId).toBeTruthy();
+    const reported = await db.getItem(reportedId);
+    expect(reported).toBeTruthy();
+    expect(reported!.category_id).toBeNull();
+    expect(reported!.verified_category_id).toBeNull();
   });
 
   it('rejects a non-image payload (image validation NOT weakened)', async () => {

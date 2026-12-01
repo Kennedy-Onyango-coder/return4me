@@ -122,7 +122,7 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
     expect(served, 'the newly created ACTIVE category must be publicly listed').toBeDefined();
     expect(served.name_en).toBe('Batch 1A Propagation Fixture');
     expect(served).not.toHaveProperty('name_sw');
-    expect(served.total_fee).toBe(500);
+    expect(served).not.toHaveProperty('total_fee');
     expect(served.is_sensitive_document).toBe(false);
     expect(served.sort_order).toBeGreaterThan(0);
   });

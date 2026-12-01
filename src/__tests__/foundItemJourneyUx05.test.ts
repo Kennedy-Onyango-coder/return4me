@@ -58,6 +58,7 @@ const stripComments = (src: string) =>
     .replace(/\r\n/g, '\n');
 
 const FINDER_TSX = read('src/components/FinderView.tsx');
+const FINDER_REPORT = read('src/routes/finderReport.ts');
 const FINDER = stripComments(FINDER_TSX);
 const STEPPER_TSX = read('src/components/ui/Stepper.tsx');
 const BUTTON_TSX = read('src/components/ui/Button.tsx');
@@ -94,7 +95,7 @@ const PAYLOAD = FINDER.slice(
 /* The two legacy stone-* shades publicExperience pins as evidence that
    meaningful dark-surface colour was not flattened. Nothing else may use the
    raw stone palette, and these two must survive until UX-16 migrates them. */
-const LEGACY_STONE_LITERALS = ['bg-stone-800 text-white', 'disabled:text-stone-400'];
+const LEGACY_STONE_LITERALS = ['bg-stone-800 text-white'];
 
 describe('UX-05 the slices this suite asserts against are real', () => {
   it('cuts every slice on a rendered anchor, in order and non-empty', () => {
@@ -246,18 +247,24 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('reader.onabort = () => {');
     expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
     expect(FINDER).toContain('data.available === false');
-    expect(FINDER).toContain('Suggested category from the photo');
-    expect(FINDER).toContain('Use suggested category');
+    expect(FINDER).toContain('No category selection is needed.');
+    expect(FINDER).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(FINDER).not.toContain('Use suggested category');
     expect(FINDER).toContain("analysisStage === 'failed'");
     expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
     expect(FINDER).toContain('onClick={retryAnalysis}');
-    // The scan is still offered exactly when the live category is sensitive,
-    // from the one rule, on both the camera and the upload path.
-    expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(1);
+    // Finder no longer chooses a category or runs document OCR. The report
+    // endpoint classifies the required photograph against active categories;
+    // the Agent remains the authority for the final category.
+    const imageHandler = FINDER.slice(FINDER.indexOf('const handleImageSelected'), FINDER.indexOf('const cancelPendingOcr'));
+    expect(imageHandler).toContain('shouldRunDocumentOcr()');
+    expect(imageHandler).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(FINDER_REPORT).toContain("app.post('/api/items/suggest-category'");
+    expect(FINDER_REPORT).toContain('suggestItemCategory(');
+    expect(FINDER_REPORT).toContain('suggested_category_id: suggestedCategory?.id ?? null');
     expect(FINDER).toContain('ocrAbortRef.current?.abort();');
+    expect(FINDER).toContain('No category selection is needed.');
     expect(FINDER).toContain('shouldRunDocumentOcr()');
-    expect(FINDER).toContain('Choose a document category to enable automatic reading, or enter the details manually.');
-    expect(FINDER).toContain('Automatic reading is not needed for this item.');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
     expect(FINDER_TSX).toContain('correct anything the scan got wrong');
@@ -285,19 +292,17 @@ describe('UX-05 the report data path is untouched', () => {
 
   it('sends the same payload keys, in the same shape', () => {
     for (const key of [
-      'categoryId,',
       'proposedCategoryName: proposedCategoryName.trim() || undefined,',
       // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
       'itemName: itemName.trim(),',
       'photoBase64,',
-      'extractedNumber: isSensitive ? extractedNumber : undefined,',
-      'extractedName,',
       'locationDescription,',
       'foundCounty,',
       'administrativeUnitId: foundAdministrativeUnit,',
       'finderPhone,',
       'finderEmail: finderEmail.trim().toLowerCase()',
-      'description: !isSensitive ? description : undefined,',
+      'description: description.trim() || undefined,',
+      'proposedCategoryName: proposedCategoryName.trim() || undefined,',
     ]) {
       expect(PAYLOAD, `payload key ${key} is missing`).toContain(key);
     }
@@ -330,9 +335,7 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
   it('reads every value from the live report, not from a fixed template', () => {
     for (const live of [
       'photoBase64 ?',
-      'selectedCategoryLabel ||',
-      'extractedNumber.trim() ||',
-      'extractedName.trim() ||',
+      'itemName.trim() ||',
       'description.trim() ||',
       'locationDescription.trim()',
       'foundAdministrativeUnitName',
@@ -343,12 +346,14 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
     ]) {
       expect(REVIEW, `the recap no longer reads ${live}`).toContain(live);
     }
-    // The recap names the live category from its canonical English name.
-    expect(FINDER).toContain('const selectedCategoryLabel = selectedCategory');
-    expect(FINDER).toContain('selectedCategory.name_en || categoryId');
-    // The sensitivity split is the same single rule the fields use.
-    expect(FINDER).toContain('const isSensitiveCategory = isSelectedCategorySensitive();');
-    expect(REVIEW).toContain('{isSensitiveCategory ? (');
+    // Finder does not select or classify the category. The recap makes that
+    // boundary explicit and does not expose category sensitivity or pricing.
+    expect(FINDER).toContain("value={'Confirmed by the assigned Agent after inspection'}");
+    expect(FINDER).not.toContain('selectedCategoryLabel');
+    expect(FINDER).not.toContain('id="finder-category"');
+    expect(REVIEW).not.toContain('isSensitiveCategory');
+    expect(REVIEW).not.toContain('isSelectedCategorySensitive');
+    expect(REVIEW).not.toMatch(/(?:recovery_fee|total_fee|finder_share|agent_share|platform_share)/i);
   });
 
   it('states what happens next with only what the backend actually does', () => {
@@ -451,8 +456,7 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
       'How we reach you',
       'Photograph attached',
       'No photograph yet',
-      'Not chosen',
-      'Item title',
+      'Item name',
       'Description',
       'Not provided',
       'Place',
@@ -529,7 +533,7 @@ describe('UX-05 the chrome sits on the UX-01 ladders and the shared primitives',
     expect(BUTTON_TSX).toContain("lg: 'h-13 px-6 text-body-large rounded-standard'");
   });
 
-  it('keeps the two documented legacy carve-outs pinned by publicExperience', () => {
+  it('keeps the remaining documented legacy shade pinned by publicExperience', () => {
     for (const literal of LEGACY_STONE_LITERALS) {
       expect(FINDER, `pinned shade ${literal} disappeared`).toContain(literal);
     }
@@ -575,12 +579,9 @@ describe('16.1 Batch 1: the Finder collects an item name and makes the category 
     expect(FINDER).toContain('if (!photoBase64) {');
     // ...and the category select is not natively required either, so the
     // browser cannot block a submission the product allows.
-    const categorySelect = FINDER.slice(
-      FINDER.indexOf('id="finder-category"'),
-      FINDER.indexOf('id="finder-category"') + 700,
-    );
-    expect(categorySelect).not.toMatch(/(?:^|\s)required(?:\s|$|\n)/);
-    expect(FINDER_TSX).toContain("'(optional)'");
+    expect(FINDER).not.toContain('id="finder-category"');
+    expect(FINDER_TSX).toContain('Category not listed? Suggest one (optional)');
+    expect(FINDER_TSX).toContain('you can submit your report without suggesting one');
   });
 
   it('shows the item name in the review recap', () => {

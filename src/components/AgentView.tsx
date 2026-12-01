@@ -203,14 +203,15 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber,
     verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea,
     verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason,
-    verifyReasonDetail, setVerifyReasonDetail, verifyError, rejectingItemId, setRejectingItemId,
+    verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal,
+    rejectingItemId, setRejectingItemId,
     rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal,
     setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera,
     handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue,
     openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff,
     handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera,
     stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing,
-  } = useAgentOperations({ token, refreshCategories });
+  } = useAgentOperations({ token, refreshCategories, categories });
 
   // PHASE 16.1 BATCH 3 (H-1 / M-6) — the private category list and its
   // mount-only fetch were REMOVED here.
@@ -1305,6 +1306,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           verifyReasonDetail={verifyReasonDetail}
           setVerifyReasonDetail={setVerifyReasonDetail}
           verifyError={verifyError}
+          categoryProposalName={categoryProposalName}
+          setCategoryProposalName={setCategoryProposalName}
+          categoryProposalBusy={categoryProposalBusy}
+          categoryProposalMessage={categoryProposalMessage}
+          submitAgentCategoryProposal={submitAgentCategoryProposal}
           hasCorrections={hasCorrections}
           handleSubmitVerification={handleSubmitVerification}
           rejectingItemId={rejectingItemId}

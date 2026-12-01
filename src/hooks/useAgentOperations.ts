@@ -9,9 +9,10 @@ export function buildRejectionPayload(reason: string, customText: string) {
   return { reason: reason === 'Other' ? `Other: ${customText}` : reason };
 }
 
-export function useAgentOperations({ token, refreshCategories }: {
+export function useAgentOperations({ token, refreshCategories, categories = [] }: {
   token: string | null;
   refreshCategories?: () => void;
+  categories?: any[];
 }) {
   const queueRequestSequenceRef = useRef(0);
   const activeTokenRef = useRef(token);
@@ -43,6 +44,9 @@ export function useAgentOperations({ token, refreshCategories }: {
   const [verifyReason, setVerifyReason] = useState('Finder entered wrong information');
   const [verifyReasonDetail, setVerifyReasonDetail] = useState('');
   const [verifyError, setVerifyError] = useState('');
+  const [categoryProposalName, setCategoryProposalName] = useState('');
+  const [categoryProposalBusy, setCategoryProposalBusy] = useState(false);
+  const [categoryProposalMessage, setCategoryProposalMessage] = useState('');
 
   const [rejectingItemId, setRejectingItemId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState('Not a real item');
@@ -110,12 +114,36 @@ export function useAgentOperations({ token, refreshCategories }: {
   }, [token]);
 
   const openVerificationPanel = (item: any) => {
-    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.category_id || '');
+    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.suggested_category_id || item.verified_category_id || item.category_id || '');
     setVerifyName(item.ocr_extracted_name || ''); setVerifyDocNumber(item.ocr_extracted_number || '');
     setVerifyDescription(item.description || ''); setVerifyFoundArea(item.location_description || '');
-    setVerifyPhysicallyChecked(false); setVerifyReason('Finder entered wrong information');
+    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.verified_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
   };
+  const submitAgentCategoryProposal = async (item: any) => {
+    const proposedName = categoryProposalName.trim();
+    if (!item?.id || !proposedName) {
+      setCategoryProposalMessage('Enter the missing category name first.');
+      return;
+    }
+    setCategoryProposalBusy(true);
+    setCategoryProposalMessage('');
+    try {
+      const result = await agentApi.proposeCategory(token!, {
+        dropoffCode: item.id,
+        proposedName,
+        description: item.description || '',
+      });
+      setCategoryProposalName('');
+      setCategoryProposalMessage(result.message || 'Category proposal submitted for Admin/Owner review.');
+      void fetchQueues();
+    } catch (error: any) {
+      setCategoryProposalMessage(error?.message || 'Could not submit the category proposal.');
+    } finally {
+      setCategoryProposalBusy(false);
+    }
+  };
+
   const hasCorrections = (item: any) => Boolean(item) && (verifyCategoryId !== (item.category_id || '') || verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '') || verifyDescription !== (item.description || '') || verifyFoundArea !== (item.location_description || ''));
 
   const handleSubmitVerification = async (item: any, outcome: 'confirmed' | 'corrected') => {
@@ -123,8 +151,19 @@ export function useAgentOperations({ token, refreshCategories }: {
     const changed = hasCorrections(item);
     if (outcome === 'corrected' && !changed) { setVerifyError('No fields were actually changed — use "Confirm As Reported" instead, or edit a field first.'); finishProcessing(); return; }
     try {
-      await agentApi.verifyItem(token!, { dropoffCode: item.id, categoryId: verifyCategoryId, name: item.is_sensitive_document ? (verifyName || null) : null, documentNumber: item.is_sensitive_document ? (verifyDocNumber || null) : null, description: verifyDescription || null, foundArea: verifyFoundArea, reason: changed ? verifyReason : '', reasonDetail: changed ? (verifyReasonDetail || null) : null, physicallyVerified: verifyPhysicallyChecked });
-      if (!verifyPhysicallyChecked) { setActionSuccessMsg('Saved. Physically inspect the item, then check the box and confirm to approve it.'); setVerifyingItemId(null); void fetchQueues(); return; }
+      const selectedCategory = categories.find((category: any) => category.id === verifyCategoryId);
+      const selectedCategoryIsSensitive = selectedCategory ? selectedCategory.is_sensitive_document !== false : true;
+      await agentApi.verifyItem(token!, {
+        dropoffCode: item.id,
+        categoryId: verifyCategoryId,
+        name: selectedCategoryIsSensitive ? (verifyName.trim() || null) : null,
+        documentNumber: selectedCategoryIsSensitive ? (verifyDocNumber.trim() || null) : null,
+        description: verifyDescription.trim() || null,
+        foundArea: verifyFoundArea.trim(),
+        reason: changed ? verifyReason : '',
+        reasonDetail: changed ? (verifyReasonDetail || null) : null,
+        physicallyVerified: verifyPhysicallyChecked,
+      });
       const approveData = await agentApi.confirmDropoff(token!, { dropoffCode: item.id });
       setActionSuccessMsg(approveData.message); setVerifyingItemId(null); void fetchQueues();
     } catch (e: any) { setVerifyError(e.message); } finally { finishProcessing(); }
@@ -267,5 +306,5 @@ export function useAgentOperations({ token, refreshCategories }: {
     };
   }, [anyModalOpen, modalBusy]);
 
-  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
+  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
 }

@@ -72,6 +72,11 @@ export interface AgentHubVerificationProps {
   verifyReasonDetail: string;
   setVerifyReasonDetail: (v: string) => void;
   verifyError: string;
+  categoryProposalName?: string;
+  setCategoryProposalName?: (value: string) => void;
+  categoryProposalBusy?: boolean;
+  categoryProposalMessage?: string;
+  submitAgentCategoryProposal?: (item: any) => void;
   hasCorrections: (item: any) => boolean;
   handleSubmitVerification: (item: any, outcome: 'confirmed' | 'corrected') => void;
   categories: any[];
@@ -551,7 +556,12 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                             verifyReasonDetail={props.verifyReasonDetail}
                             setVerifyReasonDetail={props.setVerifyReasonDetail}
                             verifyError={props.verifyError}
-                            setVerifyingItemId={props.setVerifyingItemId}
+                             categoryProposalName={props.categoryProposalName}
+                             setCategoryProposalName={props.setCategoryProposalName}
+                             categoryProposalBusy={props.categoryProposalBusy}
+                             categoryProposalMessage={props.categoryProposalMessage}
+                             submitAgentCategoryProposal={props.submitAgentCategoryProposal}
+                             setVerifyingItemId={props.setVerifyingItemId}
                             hasCorrections={props.hasCorrections}
                             handleSubmitVerification={props.handleSubmitVerification}
                             isItemBusy={isItemBusy}

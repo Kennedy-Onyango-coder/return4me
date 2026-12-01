@@ -2,19 +2,20 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { db } from '../db/database';
 import { buildSafePublicClues } from './publicRecognition';
-// D-2B-C SOCIAL REDESIGN — Facebook and Telegram posts are now two renderings
+// D-2B-C SOCIAL REDESIGN — Facebook, Telegram and X posts are renderings
 // of ONE canonical set of privacy-transformed facts. buildPostFacts assembles
-// the facts ONCE; formatFacebookPost / formatTelegramPost render each platform
+// the facts ONCE; the three formatters render each platform
 // from those same facts, so the two can never drift on labels, content, the
 // timestamp, the shop name or the claim link. The masking, verification
 // fail-closed gate and location generalisation that decide WHICH values are
 // safe still live in publicRecognition.ts — this module only formats what is
-// already safe. Twitter/X and the reunited notice keep their own text for now
-// (they are out of scope for this redesign and are unchanged here).
+// already safe. All three public notice platforms now share these canonical facts;
+// the reunited notice remains a separate event.
 import {
   buildPostFacts,
   formatFacebookPost,
   formatTelegramPost,
+  formatTwitterPost,
   type SocialPostStatus,
 } from './socialPostContent';
 
@@ -134,6 +135,8 @@ function buildOAuth1Header(
 export interface SocialItem {
   id: string;
   category_id: string | null;
+  verified_category_id?: string | null;
+  flaggedForReview?: boolean;
   ocr_extracted_number?: string | null;
   ocr_extracted_name?: string | null;
   location_description: string;
@@ -172,8 +175,9 @@ export interface SocialAgent {
 export interface SocialCategory {
   id: string;
   name_en: string;
-  name_sw: string;
-  total_fee: string | number;
+  /** Legacy storage field retained for compatibility; public copy remains English-only. */
+  name_sw?: string;
+  total_fee?: string | number;
   is_sensitive_document: boolean;
   public_clue_style?: string;
 }
@@ -181,11 +185,10 @@ export interface SocialCategory {
 /**
  * Category label used in customer-facing social posts.
  *
- * Public copy is English-only. The legacy name_sw column remains in storage for
- * compatibility, but it is deliberately ignored here until a separate,
- * explicitly approved data migration is completed.
+ * Public copy is English-only. The legacy name_sw column remains in storage
+ * for compatibility but is not read or serialized by social publication.
  */
-export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Lost Item'): string {
+export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Verified item category'): string {
   if (!category) return fallback;
   const englishName = typeof category.name_en === 'string' ? category.name_en.trim() : '';
   return englishName || fallback;
@@ -302,7 +305,7 @@ export const SocialService = {
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
     const categoryName = buildCategoryLabel(category);
-    const fee = item.locked_total_fee || (category ? category.total_fee : '200');
+
 
     // P0 FAIL-CLOSED GUARANTEE: called unconditionally, for BOTH sensitive
     // and non-sensitive items — this used to only run inside the
@@ -459,7 +462,7 @@ export const SocialService = {
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
     const categoryName = buildCategoryLabel(category);
-    const fee = item.locked_total_fee || (category ? category.total_fee : '200');
+
 
     // P0 FAIL-CLOSED GUARANTEE: see the matching comment in postToTelegram
     // above — same fix, same reasoning. Called unconditionally for both
@@ -591,12 +594,10 @@ export const SocialService = {
     const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
-    const categoryName = category ? category.name_en : 'Lost Item';
-    const claimLink = `https://return4me.co.ke/?claim=${item.id}`;
+    const categoryName = category?.name_en || 'Verified item category';
 
-    // P0 FAIL-CLOSED GUARANTEE: see the matching comment in postToTelegram
-    // above — same fix, same reasoning. Called unconditionally for both
-    // sensitive and non-sensitive items.
+    // X uses the same privacy-transformed facts as Facebook and Telegram, with
+    // a compact formatter that preserves the secure claim link within 280 chars.
     let clues;
     try {
       clues = buildSafePublicClues(item, category || { public_clue_style: 'generic' });
@@ -604,22 +605,20 @@ export const SocialService = {
       console.error('[SOCIAL SERVICE] Refusing to post to Twitter/X — public recognition fail-closed check failed:', e);
       return 'permanent_failure';
     }
-
-    // X/Twitter has a strict character limit, so this is a deliberately
-    // compact variant of the same notice posted to Telegram/Facebook — full
-    // detail lives on the claim page behind the link, not in the tweet itself.
-    let text = '';
-    if (isSensitive) {
-      const nameLine = clues.nameClue ? ` (${sanitizeSocialText(clues.nameClue)})` : '';
-      text = `FOUND: ${categoryName}${nameLine} near ${sanitizeSocialText(clues.location)}. Verified by a Return4me Agent. Think it's yours? Verify securely:\n${claimLink}`;
-    } else {
-      const safeLocation = sanitizeSocialText(clues.location);
-      text = `FOUND: ${categoryName} near ${safeLocation}, verified at a Return4me agent hub` +
-             `${agent ? ' (' + agent.business_name + ')' : ''}. Claim it here:\n${claimLink}`;
-    }
-    if (text.length > 280) {
-      text = text.slice(0, 277) + '\u2026';
-    }
+    const facts = buildPostFacts({
+      status: 'FOUND' as SocialPostStatus,
+      categoryLabel: categoryName,
+      isSensitive,
+      description: clues.description,
+      nameClue: clues.nameClue,
+      documentNumberClue: clues.documentNumberClue,
+      location: clues.location,
+      createdAtIso: item.created_at ?? null,
+      shopName: agent?.business_name ?? null,
+      agentAddress: agent?.location_address ?? null,
+      itemId: item.id,
+    });
+    const text = formatTwitterPost(facts);
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — never
     // attach a photo for a sensitive document, no matter what is passed in.
@@ -779,7 +778,20 @@ export const SocialService = {
       return 'permanent_failure';
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
-    const category = await db.getCategory(item.category_id);
+    if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price.' });
+      return 'permanent_failure';
+    }
+    const verifiedCategoryId = item.verified_category_id;
+    if (!verifiedCategoryId) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item has no Agent-verified category.' });
+      return 'permanent_failure';
+    }
+    const category = await db.getCategory(verifiedCategoryId);
+    if (!category || category.id !== verifiedCategoryId) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Agent-verified category is unavailable.' });
+      return 'permanent_failure';
+    }
 
     let outcome: PublicationOutcome;
     if (platform === 'telegram') {
@@ -819,6 +831,18 @@ export const SocialService = {
       return;
     }
 
+    if (!item.verified_category_id || !category || category.id !== item.verified_category_id) {
+      console.error(`[SOCIAL SERVICE] Refusing to publish item ${item.id} — Agent-verified category is unavailable or mismatched.`);
+      return;
+    }
+    if (!Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
+      console.error(`[SOCIAL SERVICE] Refusing to publish item ${item.id} — verified category or Admin-configured recovery price is missing.`);
+      return;
+    }
+    if (item.flaggedForReview) {
+      console.log(`[SOCIAL SERVICE] Skipping item ${item.id} — additional Admin review is required.`);
+      return;
+    }
     console.log(`[SOCIAL SERVICE] Initiating social media broadcast for item ID: ${item.id}`);
 
     // Each platform post is individually claimed via the idempotency table

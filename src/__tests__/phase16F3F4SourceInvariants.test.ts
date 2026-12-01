@@ -144,15 +144,15 @@ describe('S4-C: the public search category filter matches items.category_id only
 
     // The current contract: ?categoryId= is matched against the finder-reported
     // classification.
-    expect(body).toContain('item.category_id === categoryId');
-    // The verified classification must NOT be part of the filter — adding it
-    // here would silently change which items a category search returns.
-    expect(body).not.toContain('verified_category_id');
+    expect(body).toContain('(item.verified_category_id || item.category_id) === categoryId');
+    // New reports are discoverable only after Agent verification; legacy rows
+    // retain their original category as a compatibility fallback.
+    expect(body).toContain('verified_category_id || item.category_id');
   });
 
   it('the filter is applied to the item rows themselves, not to a merged/effective value', () => {
     const body = routeBody("app.get('/api/items/search'");
-    const filterIdx = body.indexOf('item.category_id === categoryId');
+    const filterIdx = body.indexOf('(item.verified_category_id || item.category_id) === categoryId');
     expect(filterIdx).toBeGreaterThan(-1);
     // No effective-category helper is consulted anywhere in the search route.
     expect(body).not.toContain('effectiveItemCategoryId');
@@ -184,15 +184,16 @@ describe('S3: the two claimant-facing money routes resolve the fee through one h
     // eight extracted handlers), so the slice is taken from whichever file owns it.
     const feeSrc = CLAIM_PAYMENTS_TS.indexOf('function resolveAuthoritativePaymentFee(') >= 0 ? CLAIM_PAYMENTS_TS : SERVER_RAW;
     const start = feeSrc.indexOf('function resolveAuthoritativePaymentFee(');
-    const end = feeSrc.indexOf('return fee;', start);
+    const end = feeSrc.indexOf('\n    app.post(', start);
     expect(start, 'resolveAuthoritativePaymentFee not found').toBeGreaterThan(-1);
     expect(end, 'the helper body could not be located').toBeGreaterThan(start);
     const body = stripComments(feeSrc.slice(start, end));
-    expect(body).toContain('category.total_fee');
-    // ...then the locked value overrides it when present and > 0.
+    expect(body).toContain('category?.total_fee');
+    // A present immutable snapshot takes precedence; invalid snapshots fail closed.
     expect(body).toContain('locked_total_fee');
-    expect(body).toMatch(/lockedVal > 0/);
-    // The reported category is the only category consulted.
+    expect(body).toContain('Number.isFinite(lockedFee) && lockedFee > 0 ? lockedFee : 0');
+    expect(body).toContain('Number.isFinite(configuredFee) && configuredFee > 0 ? configuredFee : 0');
+    // The category is supplied by the route's verified-category lookup.
     expect(body).not.toContain('verified_category_id');
   });
 

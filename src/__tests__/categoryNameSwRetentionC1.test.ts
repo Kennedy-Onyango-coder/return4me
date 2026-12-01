@@ -89,7 +89,6 @@ function selectorPredicate(relPath: string, list: string): (cat: unknown) => boo
 
 /** `[file, the list the control filters, what the control is for]` — the C1-A set. */
 const C1_SELECTORS: Array<[string, string, string]> = [
-  ['src/components/FinderView.tsx', 'categories', 'FinderView category select'],
   ['src/components/OwnerView.tsx', 'categories', 'OwnerView category filter'],
   ['src/components/AdminView.tsx', 'adminCategories', 'AdminView review-panel category select'],
 ];
@@ -130,7 +129,7 @@ describe('C1-A — a category is selectable on its ENGLISH name alone', () => {
     });
   }
 
-  it('every one of the three selectors labels its options with the English name it filtered on', () => {
+  it('both remaining selectors label their options with the English name it filtered on', () => {
     for (const [file] of C1_SELECTORS) {
       expect(collapse(read(file)), `${file} must render {cat.name_en} as the option label`).toContain('{cat.name_en}');
     }
@@ -147,6 +146,14 @@ const category = (over: Partial<SocialCategory> = {}): SocialCategory => ({
   ...over,
 });
 
+  it('Finder reporting does not expose a category selector or require a category choice', () => {
+    const finder = read('src/components/FinderView.tsx');
+    expect(finder).not.toContain('id="finder-category"');
+    expect(finder).toContain('No category selection is needed.');
+    expect(finder).toContain('Category not listed? Suggest one (optional)');
+    expect(finder).toContain('Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.');
+  });
+
 describe('C1-B — buildCategoryLabel always publishes the English category name', () => {
   it('uses the English name even when a legacy Swahili value is stored', () => {
     expect(buildCategoryLabel(category())).toBe('National ID');
@@ -159,8 +166,8 @@ describe('C1-B — buildCategoryLabel always publishes the English category name
   });
 
   it("uses the default 'Lost Item' fallback when no category exists", () => {
-    expect(buildCategoryLabel()).toBe('Lost Item');
-    expect(buildCategoryLabel(undefined)).toBe('Lost Item');
+    expect(buildCategoryLabel()).toBe('Verified item category');
+    expect(buildCategoryLabel(undefined)).toBe('Verified item category');
   });
 
   it("uses the explicit 'Item' fallback only when no category exists", () => {

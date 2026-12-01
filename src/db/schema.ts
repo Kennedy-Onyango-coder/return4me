@@ -322,6 +322,10 @@ export const agent_payout_destination_changes = pgTable(
 export const items = pgTable("items", {
   id: varchar("id", { length: 50 }).primaryKey(),
   category_id: varchar("category_id", { length: 50 }).references(() => categories.id),
+  // Model output is an untrusted suggestion only. It is never authoritative
+  // for claimability, pricing, matching or publication before Agent review.
+  suggested_category_id: varchar("suggested_category_id", { length: 50 }).references(() => categories.id),
+  category_suggestion_confidence: numeric("category_suggestion_confidence", { precision: 4, scale: 3 }),
   // PHASE 16.1 (BATCH 1) — the name the FINDER typed. Required by the API
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
@@ -522,6 +526,7 @@ export const category_proposals = pgTable("category_proposals", {
   normalized_name: varchar("normalized_name", { length: 100 }).notNull(),
   description: text("description"),
   source_item_id: varchar("source_item_id", { length: 50 }).references(() => items.id, { onDelete: "set null" }),
+  source_role: varchar("source_role", { length: 20 }).default("finder").notNull(),
   status: varchar("status", { length: 20 }).default("pending").notNull(),
   submitted_at: timestamp("submitted_at", { withTimezone: true }).defaultNow().notNull(),
   reviewed_at: timestamp("reviewed_at", { withTimezone: true }),
@@ -533,6 +538,7 @@ export const category_proposals = pgTable("category_proposals", {
     .on(table.normalized_name)
     .where(sql`${table.status} IN ('pending', 'approved')`),
   category_proposals_status_check: check("category_proposals_status_check", sql`${table.status} IN ('pending', 'approved', 'rejected')`),
+  category_proposals_source_role_check: check("category_proposals_source_role_check", sql`${table.source_role} IN ('finder', 'agent')`),
 }));
 
 // 3b. ITEM → AGENT ASSIGNMENT HISTORY (Batch 3, stage 3B-2)

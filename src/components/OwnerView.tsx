@@ -442,6 +442,9 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   // the claimant-facing fee block below must never show a fabricated 0 in its
   // place.
   const [paymentSessionAmount, setPaymentSessionAmount] = useState<number | null>(null);
+  const [paymentAuthToken, setPaymentAuthToken] = useState('');
+  const [paymentPreviewReady, setPaymentPreviewReady] = useState(false);
+  const [paymentSessionPayerPhone, setPaymentSessionPayerPhone] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
 
@@ -463,6 +466,16 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   const [isPaying, setIsPaying] = useState(false);
   const [paidClaim, setPaidClaim] = useState<any | null>(null);
   const [strikeWarning, setStrikeWarning] = useState<string | null>(null);
+
+  // A fee preview belongs to one verified claim only. Clear its short-lived
+  // authorization token and amount whenever the active claim changes.
+  useEffect(() => {
+    setPaymentSessionId('');
+    setPaymentSessionAmount(null);
+    setPaymentAuthToken('');
+    setPaymentPreviewReady(false);
+    setPaymentSessionPayerPhone('');
+  }, [paidClaim?.id]);
   const [pollingStatus, setPollingStatus] = useState<'pending' | 'success' | 'failed' | 'timeout'>('pending');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const pollingIntervalRef = useRef<any>(null);
@@ -966,46 +979,54 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
     setErrorMsg('');
 
     try {
-      const authResponse = await fetch(`/api/claims/${paidClaim.id}/payment-auth`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: ownerPhone }),
-      });
-      const authData = await authResponse.json();
-      if (!authResponse.ok) {
-        throw new Error(authData.error || 'Payment authorization failed');
+      // First request creates (or reuses) a server-priced session and shows the
+      // exact KES amount to the claimant. No provider/STK call happens until the
+      // claimant explicitly confirms that amount with a second action.
+      if (!paymentPreviewReady || !paymentSessionId || !paymentAuthToken) {
+        const authResponse = await fetch(`/api/claims/${paidClaim.id}/payment-auth`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: ownerPhone }),
+        });
+        const authData = await authResponse.json();
+        if (!authResponse.ok) throw new Error(authData.error || 'Payment authorization failed');
+
+        const createResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: ownerPhone, payerPhone: payerPhone.trim() || ownerPhone }),
+        });
+        const createData = await createResponse.json();
+        if (!createResponse.ok) throw new Error(createData.error || 'Failed to create the payment session');
+
+        const sessionId = createData.paymentSession?.id;
+        const sessionAmount = Number(createData.paymentSession?.amount);
+        if (!sessionId || !Number.isFinite(sessionAmount) || sessionAmount <= 0) {
+          throw new Error('The verified recovery price is not available. Please contact Return4me support before paying.');
+        }
+        if (!authData.paymentAuthToken) {
+          throw new Error('Payment authorization could not be completed. Please try again.');
+        }
+        setPaymentSessionId(sessionId);
+        setPaymentSessionAmount(sessionAmount);
+        setPaymentSessionPayerPhone(String(createData.paymentSession?.payer_phone || payerPhone.trim() || ownerPhone));
+        setPaymentAuthToken(String(authData.paymentAuthToken));
+        setPaymentPreviewReady(true);
+        return;
       }
 
-      const createResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session`, {
+      // Second action: the claimant has seen the authoritative, locked amount
+      // and explicitly confirms before the server initiates the M-Pesa prompt.
+      const initiateResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session/${paymentSessionId}/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: ownerPhone, payerPhone: payerPhone.trim() || ownerPhone }),
-      });
-      const createData = await createResponse.json();
-      if (!createResponse.ok) {
-        throw new Error(createData.error || 'Failed to create the payment session');
-      }
-      const sessionId = createData.paymentSession?.id;
-      if (!sessionId) {
-        throw new Error('Payment session was not created');
-      }
-      setPaymentSessionId(sessionId);
-      // P14A (P14-03) — record the authoritative amount the server computed for
-      // this session (it also covers the `reused: true` case, where the server
-      // returned an already-open session rather than creating a new one).
-      if (createData.paymentSession?.amount !== undefined && createData.paymentSession?.amount !== null) {
-        const sessionAmount = Number(createData.paymentSession.amount);
-        if (Number.isFinite(sessionAmount)) setPaymentSessionAmount(sessionAmount);
-      }
-
-      const initiateResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session/${sessionId}/initiate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentAuthToken: authData.paymentAuthToken }),
+        body: JSON.stringify({ paymentAuthToken }),
       });
       const initiateData = await initiateResponse.json();
       if (!initiateResponse.ok) {
-        throw new Error(initiateData.error || 'Payment initiation failed');
+        setPaymentPreviewReady(false);
+        setPaymentAuthToken('');
+        throw new Error(initiateData.error || 'Payment initiation failed. Review the recovery fee again before retrying.');
       }
 
       setVerificationStep('payment_polling');
@@ -1665,6 +1686,15 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           <div>
             <h2 className="text-xl font-extrabold text-primary-green mb-1">{'Complete Payment to Continue'}</h2>
             <p className="text-ink-muted text-xs">{t.paymentSubtitle}</p>
+            <p className="text-ink-muted text-xs">
+
+              {paymentPreviewReady
+
+                ? 'This amount is locked to the Agent-verified category and was configured by Admin/Owner. Confirm it before the M-Pesa prompt is sent.'
+
+                : 'You will see the exact Admin-configured recovery fee before any M-Pesa payment prompt is sent.'}
+
+            </p>
           </div>
 
           {strikeWarning && (
@@ -1733,57 +1763,31 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
 
           {/* Escrow Fee breakdown details */}
           {(() => {
-            // P14A (P14-03) — THIS BLOCK MUST NEVER FABRICATE A FIGURE.
-            //   * The TOTAL prefers the authoritative amount the SERVER pinned to
-            //     this claim's payment session (the same value the payer is
-            //     actually charged). Only when no session exists yet does it fall
-            //     back to the live category's published fee.
-            //   * The per-party split is shown ONLY when the live category record
-            //     is available, because the server does not return that split to
-            //     this surface. Previously a missing category silently produced
-            //     "KES 0" for all four lines while the server charged the locked
-            //     amount — a fabricated financial figure.
-            //   * Anything that cannot be resolved is labelled unavailable, and a
-            //     genuine server value of 0 still renders as "KES 0".
-            const catRecord = categories.find(c => c.id === selectedItem?.category_id);
-            const authoritativeTotal = paymentSessionAmount !== null && Number.isFinite(paymentSessionAmount)
+            const totalFee = paymentSessionAmount !== null && Number.isFinite(paymentSessionAmount)
               ? Math.round(paymentSessionAmount)
-              : null;
-            const totalFee = authoritativeTotal !== null
-              ? authoritativeTotal
-              : (catRecord ? Math.round(Number(catRecord.total_fee)) : null);
-            const finderShare = catRecord ? Math.round(Number(catRecord.finder_share)) : null;
-            const agentShare = catRecord ? Math.round(Number(catRecord.agent_share)) : null;
-            const platformShare = catRecord ? Math.round(Number(catRecord.platform_share)) : null;
-            const money = (value: number | null) =>
-              value === null
-                ? ('Unavailable')
-                : `KES ${value}`;
+              : (selectedItem?.recovery_fee != null && Number.isFinite(Number(selectedItem.recovery_fee))
+                ? Math.round(Number(selectedItem.recovery_fee))
+                : null);
+            const categoryId = selectedItem?.category_id;
+            const categoryName = categories.find((category: any) => category.id === categoryId)?.name_en
+              || selectedItem?.category_name
+              || 'Agent-verified category';
+            const amount = totalFee === null ? 'Shown before payment prompt' : `KES ${totalFee.toLocaleString('en-KE')}`;
 
             return (
-              <div className="bg-brand-beige rounded-2xl border border-line-subtle p-5 text-left space-y-3">
-                <div className="flex justify-between items-center text-xs font-bold text-ink-muted uppercase tracking-wider">
-                  <span>{'Fee breakdown'}</span>
-                  <span>{'Amount'}</span>
+              <div className="rounded-2xl border border-line-subtle bg-brand-beige p-5 text-left space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Verified item category</span>
+                  <span className="text-sm font-bold text-primary-green text-right">{categoryName}</span>
                 </div>
                 <div className="h-px bg-line-subtle" />
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Finder Honorarium (Reward)'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(finderShare)}</span>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-semibold text-ink-muted">Admin-configured recovery fee</span>
+                  <span className="font-mono text-lg font-extrabold text-primary-green">{amount}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Physical Agent Hub Handling'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(agentShare)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Return4me platform fee'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(platformShare)}</span>
-                </div>
-                <div className="h-px bg-line-subtle" />
-                <div className="flex justify-between text-base font-extrabold text-primary-green">
-                  <span>{t.releaseFee}</span>
-                  <span className="font-mono text-primary-green">{money(totalFee)}</span>
-                </div>
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  This fee is locked to the category verified by the assigned Agent and configured by Admin/Owner. The Finder and Agent cannot set or change the price. You will review the exact amount before an M-Pesa prompt is sent.
+                </p>
               </div>
             );
           })()}
@@ -1805,8 +1809,9 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel"
-                value={payerPhone || ownerPhone}
+                value={paymentPreviewReady && paymentSessionPayerPhone ? paymentSessionPayerPhone : (payerPhone || ownerPhone)}
                 onChange={(e) => setPayerPhone(e.target.value)}
+                disabled={paymentPreviewReady || isPaying}
                 placeholder="e.g. 0712 345 678"
                 className="w-full border border-line-subtle rounded-xl px-3 py-3 text-base font-mono bg-white focus:border-[var(--appearance-focus)]"
                 aria-invalid={(payerPhone || ownerPhone).trim() !== '' && !isValidKenyanPhoneForPayer(payerPhone || ownerPhone)}
@@ -1815,7 +1820,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 {'Enter the Safaricom number that should receive the payment prompt. You may use a different M-Pesa number than the one registered on the claim — your payment stays securely linked to this claim.'}
               </p>
               {(() => {
-                const candidate = (payerPhone || ownerPhone).trim();
+                const candidate = (paymentPreviewReady && paymentSessionPayerPhone ? paymentSessionPayerPhone : (payerPhone || ownerPhone)).trim();
                 if (candidate === '') {
                   return (
                     <p className="text-ink-muted text-xs">
@@ -1861,7 +1866,9 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
               loadingLabel={'Sending the payment prompt'}
               className="w-full"
             >
-              {'Send M-Pesa STK Push'}
+              {paymentPreviewReady && paymentSessionAmount !== null
+                ? `Confirm KES ${Math.round(paymentSessionAmount).toLocaleString('en-KE')} and send prompt`
+                : 'Review Admin-set recovery fee'}
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
           </div>

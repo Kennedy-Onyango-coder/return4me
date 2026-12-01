@@ -52,6 +52,7 @@ import { authenticateJWT, hashCode, timingSafeEqualHex } from '../services/auth'
 import { SocialService } from '../services/social';
 import { toAgentVerificationEvidence } from '../services/verificationValidation';
 import { resolveCategoryId } from '../services/categoryValidation';
+import { resolveItemLockedPricing } from '../services/feeEngine';
 import { toAgentQueueSelf } from '../services/agentQueueProjection';
 
 // P2-A3.4B: confirm-handover. uploadBase64Image stores the handover evidence
@@ -137,6 +138,22 @@ export function registerAgentOperationalRoutes(
 
       const earnings = await db.getAgentEarnings(agentId);
 
+      // Agent operations never need financial configuration. Strip every
+      // category price, payout split and declared-value field from the queue DTO;
+      // the server alone resolves and locks Admin/Owner pricing at verification.
+      const toAgentOperationalItem = (item: any) => {
+        const {
+          locked_total_fee,
+          locked_finder_share,
+          locked_agent_share,
+          locked_platform_share,
+          declared_value,
+          fee_ceiling_applied,
+          ...operationalItem
+        } = item;
+        return operationalItem;
+      };
+
       // The bucket stores private object keys, not browser-ready URLs. Resolve
       // only the agent's own business photo into a short-lived signed URL. A
       // missing/unavailable photo must not take the operational queues offline.
@@ -164,7 +181,7 @@ export function registerAgentOperationalRoutes(
       res.json({
         agent: toAgentQueueSelf(req.activeAgent, shopPhotoUrl),
         earnings,
-        pendingDropoffs: items.filter(i => i.status === 'awaiting_dropoff'),
+        pendingDropoffs: items.filter(i => i.status === 'awaiting_dropoff').map(toAgentOperationalItem),
         holdingItems: items.filter(i => i.status === 'at_agent').map(item => {
           const associatedClaim = claims.find(c => c.item_id === item.id && (
             c.status === 'escrow_held' || 
@@ -174,7 +191,7 @@ export function registerAgentOperationalRoutes(
             c.status === 'pending_payment'
           ));
           return {
-            ...item,
+            ...toAgentOperationalItem(item),
             associatedClaim: associatedClaim ? {
               id: associatedClaim.id,
               status: associatedClaim.status,
@@ -182,7 +199,7 @@ export function registerAgentOperationalRoutes(
               // Operational evidence only: the subset the assigned agent needs to
               // physically compare against the item, never the raw claim row.
               owner_identifying_details: associatedClaim.owner_identifying_details || null,
-              security_answers: toAgentVerificationEvidence(item.category_id || 'other-item', associatedClaim.security_answers),
+              security_answers: toAgentVerificationEvidence(item.verified_category_id || item.category_id || 'other-item', associatedClaim.security_answers),
             } : undefined,
           };
         }),
@@ -201,6 +218,42 @@ export function registerAgentOperationalRoutes(
    * recordItemVerification in database.ts for the full data-integrity
    * and sensitive-document rules this enforces.
    */
+  // Agents may request a missing category, but cannot activate it or price it.
+  // Admin/Owner review and the existing priced-category creation flow remain mandatory.
+  app.post('/api/agents/category-proposals', authenticateJWT, requireActiveAgent, async (req, res) => {
+    const dropoffCode = String(req.body?.dropoffCode || '').trim();
+    const proposedName = String(req.body?.proposedName || '').trim().replace(/\s+/g, ' ');
+    const description = typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 500) : '';
+    if (!dropoffCode || !proposedName || proposedName.length > 100) {
+      return res.status(400).json({ error: 'Enter a category name between 1 and 100 characters.' });
+    }
+    try {
+      const item = await db.getItem(dropoffCode);
+      if (!item) return res.status(404).json({ error: 'The drop-off code is not correct.' });
+      if (item.assigned_agent_id !== req.user.agentId) return res.status(403).json({ error: 'This item is not assigned to your hub.' });
+      if (item.status !== 'awaiting_dropoff') return res.status(409).json({ error: 'Category proposals are only accepted before the item is approved into the hub.' });
+      const result = await db.createCategoryProposal({
+        name: proposedName,
+        description: description || item.description || null,
+        sourceItemId: item.id,
+        sourceRole: 'agent',
+      });
+      await db.logAudit(req.user.username || req.user.userId || req.user.agentId,
+        'AGENT_CATEGORY_PROPOSED',
+        `Agent proposed category "${proposedName}" for item ${item.id}; duplicate=${result.duplicate}.`);
+      return res.status(201).json({
+        success: true,
+        duplicate: result.duplicate,
+        proposal: { id: result.proposal.id, status: result.proposal.status, proposed_name: result.proposal.proposed_name },
+        message: result.duplicate
+          ? 'A matching category proposal is already awaiting Admin/Owner review.'
+          : 'Category proposal sent to Admin/Owner review. The item remains on hold until an approved category with pricing is available.',
+      });
+    } catch (e: any) {
+      return sendServerError(res, e, 'AGENT_CATEGORY_PROPOSAL_ERROR');
+    }
+  });
+
   app.post('/api/agents/verify-item', authenticateJWT, requireActiveAgent, async (req, res) => {
     const { dropoffCode, categoryId, name, documentNumber, description, foundArea, reason, reasonDetail, physicallyVerified } = req.body;
 
@@ -216,6 +269,9 @@ export function registerAgentOperationalRoutes(
 
       if (item.status !== 'awaiting_dropoff') {
         return res.status(400).json({ error: `This item has already been handled. Current status: ${item.status}` });
+      }
+      if (physicallyVerified !== true) {
+        return res.status(400).json({ error: 'Physically inspect the item and confirm the inspection before submitting its verified category.' });
       }
 
       if (!categoryId || !foundArea) {
@@ -239,11 +295,33 @@ export function registerAgentOperationalRoutes(
       // deactivated category can no longer be chosen as a NEW verification
       // classification. This ordering guarantee is unchanged â€” it still runs
       // before the item update, the verification row and the audit row.
-      const resolvedCategory = resolveCategoryId(categoryId, await db.getActiveCategories());
+      const activeCategories = await db.getActiveCategories();
+      const resolvedCategory = resolveCategoryId(categoryId, activeCategories);
       if (!resolvedCategory.ok) {
         return res.status(400).json({ error: resolvedCategory.error });
       }
 
+      const verifiedCategory = activeCategories.find(category => category.id === resolvedCategory.id);
+      if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
+      const hasExistingPriceLock = [
+        item.locked_total_fee,
+        item.locked_finder_share,
+        item.locked_agent_share,
+        item.locked_platform_share,
+      ].some(value => value !== null && value !== undefined);
+      if (hasExistingPriceLock) {
+        const existingPricedCategoryId = item.verified_category_id || item.category_id;
+        if (!existingPricedCategoryId || existingPricedCategoryId !== resolvedCategory.id) {
+          return res.status(409).json({ error: 'This item already has a locked category price. Request Admin review before changing its classification.' });
+        }
+      }
+      const pricing = resolveItemLockedPricing(verifiedCategory as any, null);
+      if (!Number.isFinite(pricing.totalFee) || pricing.totalFee <= 0) {
+        return res.status(409).json({ error: 'This category has no valid recovery price. Ask Admin to configure pricing before approving this item.' });
+      }
+      const effectiveReason = reason || (!item.category_id && !item.verified_category_id
+        ? 'Agent classification of an unclassified found item'
+        : '');
       const result = await db.recordItemVerification(
         dropoffCode,
         req.user.agentId,
@@ -254,9 +332,17 @@ export function registerAgentOperationalRoutes(
           description: description ?? null,
           found_area: foundArea,
         },
-        reason || '',
+        effectiveReason,
         reasonDetail || null,
-        !!physicallyVerified
+        !!physicallyVerified,
+        {
+          totalFee: pricing.totalFee,
+          finderShare: pricing.finderShare,
+          agentShare: pricing.agentShare,
+          platformShare: pricing.platformShare,
+          isSensitiveDocument: verifiedCategory.is_sensitive_document !== false,
+          requiresAdminReview: Boolean(verifiedCategory.elevated_review),
+        }
       );
 
       if (!result.success) {
@@ -305,7 +391,8 @@ export function registerAgentOperationalRoutes(
       try {
         const fullItem = await db.getItem(dropoffCode);
         if (fullItem) {
-          const category = fullItem.category_id ? await db.getCategory(fullItem.category_id) : undefined;
+          const verifiedCategoryId = fullItem.verified_category_id || fullItem.category_id;
+          const category = verifiedCategoryId ? await db.getCategory(verifiedCategoryId) : undefined;
           const agent = fullItem.assigned_agent_id ? await db.getAgent(fullItem.assigned_agent_id) : undefined;
 
           const socialPaused = await isSocialPublishingPaused();
@@ -324,8 +411,6 @@ export function registerAgentOperationalRoutes(
               category ? {
                 id: category.id,
                 name_en: category.name_en,
-                name_sw: category.name_sw,
-                total_fee: category.total_fee,
                 is_sensitive_document: category.is_sensitive_document
               } : undefined
             ).catch(socialErr => {
@@ -475,7 +560,7 @@ export function registerAgentOperationalRoutes(
         return res.status(403).json({ error: 'This code does not belong to your hub.' });
       }
 
-      const category = await db.getCategory(item.category_id);
+      const category = await db.getCategory(item.verified_category_id || item.category_id);
       if (!category) {
         return res.status(404).json({ error: 'The category fee could not be found.' });
       }
@@ -606,7 +691,6 @@ export function registerAgentOperationalRoutes(
           category ? {
             id: category.id,
             name_en: category.name_en,
-            name_sw: category.name_sw,
             total_fee: category.total_fee,
             is_sensitive_document: category.is_sensitive_document
           } : undefined

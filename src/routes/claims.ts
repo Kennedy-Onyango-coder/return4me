@@ -290,7 +290,7 @@ export function registerClaimRoutes(
       // the item's SERVER-KNOWN category, never a category supplied by the
       // claimant. Unknown keys, wrong types, oversized/forbidden values and
       // missing required fields are rejected before anything is stored.
-      const categoryId = item.category_id || 'other-item';
+      const categoryId = item.verified_category_id || item.category_id || 'other-item';
       const validation = validateVerificationAnswers(categoryId, securityAnswers);
       if (isAnswerValidationFailure(validation)) {
         return res.status(400).json({

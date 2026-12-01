@@ -190,7 +190,7 @@ describe('UX-09 keeps every claim behaviour exactly as it was', () => {
       '/api/claims/${claimId}/status',
       '/api/claims/${paidClaim.id}/payment-auth',
       '/api/claims/${paidClaim.id}/payment-session',
-      '/api/claims/${paidClaim.id}/payment-session/${sessionId}/initiate',
+      '/api/claims/${paidClaim.id}/payment-session/${paymentSessionId}/initiate',
       '/api/claims/${paidClaim.id}/payment-session/${paymentSessionId}/status',
       '/api/dev/simulate-payment/${paidClaim.id}',
       '/api/claims/${paidClaim.id}/rate',
@@ -420,7 +420,8 @@ describe('UX-09 gives every stage one dominant action, on the shared Button', ()
   it('labels each dominant action in English', () => {
     expect(confidenceGate).toContain("{'Proceed to Claim'}");
     expect(tier2Otp).toContain("{'Verify code'}");
-    expect(payment).toContain("{'Send M-Pesa STK Push'}");
+    expect(payment).toContain("'Review Admin-set recovery fee'");
+    expect(payment).toContain('Confirm KES');
     expect(paymentPolling).toContain("{'Check payment status'}");
   });
 
@@ -537,7 +538,7 @@ describe('UX-09 answers "what now / who next" without touching the claim itself'
     expect(RAIL_AND_GUIDE).toContain('claimStageGuide');
     // And the whole component still declares exactly the state it declared
     // before: the UX-09 diff adds zero `useState` calls.
-    expect(count(OWNER_VIEW, /useState[<(]/g)).toBe(37);
+    expect(count(OWNER_VIEW, /useState[<(]/g)).toBe(40);
   });
 });
 

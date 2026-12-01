@@ -273,11 +273,10 @@ export interface Agent {
 
 export interface FoundItem {
   id: string; // Drop-off code like "7K2-941"
-  // PHASE 16.1 (BATCH 1) — OPTIONAL on the found side too: a finder may hand in
-  // something without saying which category it belongs to, and an administrator
-  // can classify it later. `null` therefore means "unclassified", never
-  // "unknown because the row is broken".
+  // Finder category selection is intentionally absent in the new flow.
   category_id: string | null;
+  suggested_category_id?: string | null;
+  category_suggestion_confidence?: number | string | null;
   /**
    * PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item.
    *
@@ -2339,6 +2338,7 @@ class DatabaseEngine {
     name: string;
     description?: string | null;
     sourceItemId?: string | null;
+    sourceRole?: 'finder' | 'agent';
   }): Promise<{ proposal: any; duplicate: boolean }> {
     const proposedName = String(input.name ?? '').trim().replace(/\s+/g, ' ');
     const normalizedName = proposedName.toLocaleLowerCase('en');
@@ -2358,6 +2358,7 @@ class DatabaseEngine {
       normalized_name: normalizedName,
       description: input.description?.trim().slice(0, 500) || null,
       source_item_id: input.sourceItemId ?? null,
+      source_role: input.sourceRole === 'agent' ? 'agent' : 'finder',
       status: 'pending',
     }).onConflictDoNothing().returning();
     if (rows[0]) return { proposal: rows[0], duplicate: false };
@@ -4181,6 +4182,10 @@ class DatabaseEngine {
             // string would violate the category FK and would also make an
             // unclassified item indistinguishable from a broken one.
             category_id: item.category_id || null,
+            suggested_category_id: item.suggested_category_id || null,
+            category_suggestion_confidence: item.category_suggestion_confidence !== undefined && item.category_suggestion_confidence !== null
+              ? String(item.category_suggestion_confidence)
+              : null,
             item_name: item.item_name ?? null,
             photo_url: item.photo_url,
             ocr_extracted_number: item.ocr_extracted_number,
@@ -6247,13 +6252,61 @@ class DatabaseEngine {
     },
     reason: string,
     reasonDetail: string | null,
-    physicallyVerified: boolean
+    physicallyVerified: boolean,
+    pricingSnapshot?: {
+      totalFee: number;
+      finderShare: number;
+      agentShare: number;
+      platformShare: number;
+      isSensitiveDocument: boolean;
+      requiresAdminReview?: boolean;
+    },
   ): Promise<{ success: boolean; message: string }> {
     try {
       return await drizzleDb.transaction(async (tx) => {
-        const itemRows = await tx.select().from(itemsTable).where(eq(itemsTable.id, itemId));
+        const itemRows = await tx.select().from(itemsTable).where(eq(itemsTable.id, itemId)).for('update');
         if (itemRows.length === 0) return { success: false, message: "Item not found." };
         const item = itemRows[0];
+
+        if (pricingSnapshot && !physicallyVerified) {
+          return { success: false, message: 'Physical inspection is required before the verified category and recovery price can be locked.' };
+        }
+
+        const lockedPriceValues = [
+          item.locked_total_fee,
+          item.locked_finder_share,
+          item.locked_agent_share,
+          item.locked_platform_share,
+        ];
+        const hasExistingPriceLock = lockedPriceValues.some(value => value !== null && value !== undefined);
+        if (hasExistingPriceLock) {
+          const previouslyPricedCategoryId = item.verified_category_id || item.category_id;
+          const allLockedValuesPresent = lockedPriceValues.every(value => value !== null && value !== undefined && String(value).trim() !== '');
+          const lockedAmounts = lockedPriceValues.map(value => Number(value));
+          const lockedTotal = lockedAmounts[0];
+          const lockedSharesValid = allLockedValuesPresent && lockedAmounts.slice(1).every(value => Number.isFinite(value) && value >= 0);
+          const lockedSharesMatchTotal = lockedSharesValid &&
+            Math.abs(lockedAmounts.slice(1).reduce((sum, value) => sum + value, 0) - lockedTotal) <= 0.01;
+          if (
+            !previouslyPricedCategoryId ||
+            previouslyPricedCategoryId !== verifiedFields.category_id ||
+            !Number.isFinite(lockedTotal) ||
+            lockedTotal <= 0 ||
+            !lockedSharesMatchTotal
+          ) {
+            return { success: false, message: 'This item has an incomplete, invalid or differently classified recovery price lock. Ask Admin to review it before verification.' };
+          }
+        }
+
+        if (pricingSnapshot) {
+          const feeParts = [pricingSnapshot.finderShare, pricingSnapshot.agentShare, pricingSnapshot.platformShare];
+          const validParts = feeParts.every(part => Number.isFinite(part) && part >= 0);
+          const sharesMatchTotal = validParts &&
+            Math.abs(feeParts.reduce((sum, part) => sum + part, 0) - pricingSnapshot.totalFee) <= 0.01;
+          if (!Number.isFinite(pricingSnapshot.totalFee) || pricingSnapshot.totalFee <= 0 || !sharesMatchTotal) {
+            return { success: false, message: 'This category has no valid configured recovery price and fee split. Ask Admin to review its pricing.' };
+          }
+        }
 
         const originalValues: Record<string, string | null> = {
           category_id: item.category_id,
@@ -6275,7 +6328,7 @@ class DatabaseEngine {
           f => (originalValues[f] ?? null) !== (newValues[f] ?? null)
         );
 
-        if (item.is_sensitive_document && !physicallyVerified) {
+        if ((pricingSnapshot?.isSensitiveDocument ?? item.is_sensitive_document) && !physicallyVerified) {
           const touchesIdentity = changedFields.includes('name') || changedFields.includes('document_number');
           if (touchesIdentity) {
             return {
@@ -6311,7 +6364,7 @@ class DatabaseEngine {
           // `verified_category_id` permanently identical. The two columns answer
           // different questions and must stay distinct:
           //
-          //   category_id          = what was REPORTED (the finder's choice)
+          //   category_id          = the original reported category (NULL in the photo-first Finder flow)
           //   verified_category_id = what the agent VERIFIED it to be
           //
           // Only the verified column is written here. The correction is still
@@ -6329,6 +6382,16 @@ class DatabaseEngine {
           verified_found_area: newValues.found_area,
           verification_status: changedFields.length > 0 ? 'corrected' : 'confirmed_as_reported',
           physically_verified_at: physicallyVerified ? new Date() : item.physically_verified_at,
+          ...(pricingSnapshot ? {
+            is_sensitive_document: pricingSnapshot.isSensitiveDocument,
+            isDescriptionOnly: !pricingSnapshot.isSensitiveDocument,
+            locked_total_fee: item.locked_total_fee ?? String(pricingSnapshot.totalFee),
+            locked_finder_share: item.locked_finder_share ?? String(pricingSnapshot.finderShare),
+            locked_agent_share: item.locked_agent_share ?? String(pricingSnapshot.agentShare),
+            locked_platform_share: item.locked_platform_share ?? String(pricingSnapshot.platformShare),
+            fee_ceiling_applied: item.locked_total_fee == null ? false : item.fee_ceiling_applied,
+            flaggedForReview: Boolean(item.flaggedForReview || pricingSnapshot.requiresAdminReview),
+          } : {}),
         }).where(eq(itemsTable.id, itemId));
 
         await tx.insert(auditLogTable).values({
@@ -6876,7 +6939,13 @@ class DatabaseEngine {
           };
         }
 
-        const categoryRows = await tx.select().from(categoriesTable).where(eq(categoriesTable.id, item.category_id || ""));
+        // Historical rows may have a reported category and an Agent-corrected
+        // category but no immutable fee snapshot. Preserve their established
+        // financial fallback on category_id. New reports intentionally keep
+        // category_id NULL until Agent verification, so they resolve through
+        // verified_category_id after the Agent has locked the approved price.
+        const settlementCategoryId = item.category_id || item.verified_category_id;
+        const categoryRows = await tx.select().from(categoriesTable).where(eq(categoriesTable.id, settlementCategoryId || ""));
         if (categoryRows.length === 0) return { success: false, code: "category_not_found" as const, message: "Category not found." };
         const category = categoryRows[0];
 
@@ -11117,7 +11186,9 @@ await drizzleDb.transaction(async (tx) => {
     item: {
       id: string;
       category_id: string | null;
-      document_name_fuzzy: string | null;
+       category_name: string | null;
+       recovery_fee: number | null;
+       document_name_fuzzy: string | null;
       is_sensitive_document: boolean;
       isDescriptionOnly: boolean;
       photo_url: string | null;
@@ -11156,7 +11227,11 @@ await drizzleDb.transaction(async (tx) => {
         ? await drizzleDb.select().from(itemsTable).where(inArray(itemsTable.id, itemIds))
         : [];
       const itemById = new Map<string, any>(items.map((i: any) => [i.id, i]));
-
+      const categoryIds = Array.from(new Set(items.map((item: any) => item.verified_category_id || item.category_id).filter(Boolean)));
+      const categoryRows = categoryIds.length
+        ? await drizzleDb.select().from(categoriesTable).where(inArray(categoriesTable.id, categoryIds))
+        : [];
+      const categoryById = new Map<string, any>(categoryRows.map((category: any) => [category.id, category]));
       const agentIds = Array.from(new Set(items.map((i: any) => i.assigned_agent_id).filter(Boolean)));
       const agents = agentIds.length
         ? await drizzleDb.select().from(agentsTable).where(inArray(agentsTable.id, agentIds))
@@ -11175,7 +11250,11 @@ await drizzleDb.transaction(async (tx) => {
           settle_at: claim.settle_at,
           item: item ? {
             id: item.id,
-            category_id: item.category_id,
+            category_id: item.verified_category_id || item.category_id,
+            category_name: categoryById.get(item.verified_category_id || item.category_id)?.name_en || null,
+            recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
+              ? Number(item.locked_total_fee)
+              : null,
             document_name_fuzzy: item.document_name_fuzzy,
             is_sensitive_document: item.is_sensitive_document,
             isDescriptionOnly: item.isDescriptionOnly,

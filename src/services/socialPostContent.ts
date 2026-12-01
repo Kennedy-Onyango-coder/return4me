@@ -1,12 +1,12 @@
 // SOCIAL POST CONTENT — THE ONE CANONICAL SOURCE OF PUBLIC POST FACTS AND THE
 // TWO PLATFORM FORMATTERS (PHASE 1, D-2B-C SOCIAL REDESIGN)
 // ============================================================================
-// Facebook and Telegram posts must be two renderings of ONE set of privacy-
+// Facebook, Telegram and X posts are renderings of ONE set of privacy-
 // transformed facts. Before this module, each postTo* function assembled its
-// own text inline inside social.ts, with the two platforms drifting on labels,
+// own text inline inside social.ts, with platforms drifting on labels,
 // content and the claim link. Everything a public post may contain is now
-// decided once in buildPostFacts() and rendered by formatFacebookPost() /
-// formatTelegramPost().
+// decided once in buildPostFacts() and rendered by formatFacebookPost(), formatTelegramPost()
+// and formatTwitterPost().
 //
 // WHAT LIVES HERE
 //   * sanitizeSocialText / escapeTelegramHtml — moved VERBATIM from social.ts
@@ -26,7 +26,7 @@
 //   * buildPostFacts — status, category, description, masked clues, location
 //     label, timestamp, verified shop name and claim link. Phone numbers and
 //     claimant data are not representable in this structure.
-//   * formatFacebookPost / formatTelegramPost — the two platform renderings,
+//   * formatFacebookPost / formatTelegramPost / formatTwitterPost — the three platform renderings,
 //     emoji-free by construction, each inside its platform's documented
 //     length bound.
 //
@@ -196,7 +196,7 @@ export function escapeTelegramHtml(raw: string | null | undefined): string {
 /** Everything a public post may contain. Built ONCE per broadcast. */
 export interface SocialPostFacts {
   status: SocialPostStatus;
-  /** Bilingual category label ("English / Kiswahili"), admin-controlled. */
+  /** English category label, sourced from the Agent-verified Admin category. */
   categoryLabel: string;
   /** True when the item is a sensitive document (server-classified). */
   isSensitive: boolean;
@@ -289,43 +289,28 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const lines: string[] = [];
 
-  lines.push(`RETURN4ME — ${statusHeading(facts.status, kind)}`);
+  lines.push(`RETURN4ME  |  ${statusHeading(facts.status, kind)}`);
   lines.push('');
-  lines.push(`CATEGORY: ${sanitizeSocialText(facts.categoryLabel)}`);
-
-  if (facts.nameClue) {
-    lines.push(`NAME: ${sanitizeSocialText(facts.nameClue)}`);
-  }
-  if (facts.documentNumberClue) {
-    lines.push(`DOCUMENT NUMBER: ${sanitizeSocialText(facts.documentNumberClue)}`);
-  }
+  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push('');
+  lines.push(`ITEM CATEGORY  ${sanitizeSocialText(facts.categoryLabel)}`);
+  if (facts.nameClue) lines.push(`RECOGNITION CLUE  ${sanitizeSocialText(facts.nameClue)}`);
+  if (facts.documentNumberClue) lines.push(`DOCUMENT CLUE  ${sanitizeSocialText(facts.documentNumberClue)}`);
   if (facts.description) {
     lines.push('');
-    lines.push(`DESCRIPTION: ${sanitizeSocialText(facts.description)}`);
+    lines.push(`ITEM DETAILS  ${sanitizeSocialText(facts.description)}`);
   }
-
   lines.push('');
-  lines.push(`${locationLabelFor(facts.status).toUpperCase()}: ${sanitizeSocialText(facts.location)}`);
-  if (facts.reportedAt) {
-    lines.push(`REPORTED: ${facts.reportedAt} (Kenya time)`);
-  }
-  lines.push(`COLLECTION POINT: ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
-  lines.push('');
-  lines.push('Physically verified by an authorized Return4me agent hub.');
+  lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
+  if (facts.reportedAt) lines.push(`REPORTED  ${facts.reportedAt} (Kenya time, EAT)`);
+  lines.push(`AUTHORIZED HUB  ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(privacyNote(facts));
   lines.push('');
-  if (facts.claimUrl) {
-    // The claim URL is FIRST-PARTY and server-constructed from the canonical
-    // base URL plus a validated item id (see buildReportLink) — it is NOT
-    // untrusted Finder free text, so it must NOT pass through
-    // sanitizeSocialText, which would strip the very "https://" link it is our
-    // job to publish (it reduced this line to "CLAIM LINK: [link removed]").
-    // It is safe to print verbatim.
-    lines.push(`CLAIM LINK: ${facts.claimUrl}`);
-  } else {
-    lines.push('To start a claim, visit return4me.co.ke and search for this report — no other link is ever needed.');
-  }
+  if (facts.claimUrl) lines.push(`SECURE CLAIM PAGE  ${facts.claimUrl}`);
+  else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
+  lines.push('');
+  lines.push('Please do not post personal details or ownership documents in comments.');
 
   const text = lines.join('\n');
   return text.length > FACEBOOK_POST_MAX_LENGTH ? `${text.slice(0, FACEBOOK_POST_MAX_LENGTH - 1)}…` : text;
@@ -341,45 +326,81 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const esc = escapeTelegramHtml;
   const safe = (raw: string) => escapeTelegramHtml(sanitizeSocialText(raw));
-
   const lines: string[] = [];
 
-  lines.push(`<b>RETURN4ME — ${esc(statusHeading(facts.status, kind))}</b>`);
+  lines.push(`<b>RETURN4ME  |  ${esc(statusHeading(facts.status, kind))}</b>`);
   lines.push('');
-  lines.push(`<b>Category:</b> ${esc(sanitizeSocialText(facts.categoryLabel))}`);
-
-  if (facts.nameClue) {
-    lines.push(`<b>Name:</b> <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
-  }
-  if (facts.documentNumberClue) {
-    lines.push(`<b>Document number:</b> <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
-  }
+  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push('');
+  lines.push(`<b>Item category</b>  ${esc(sanitizeSocialText(facts.categoryLabel))}`);
+  if (facts.nameClue) lines.push(`<b>Recognition clue</b>  <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
+  if (facts.documentNumberClue) lines.push(`<b>Document clue</b>  <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
   if (facts.description) {
     lines.push('');
-    // sanitizeSocialText removes unsafe URLs/PII; safe() then performs
-    // the single HTML-escaping pass required by Telegram parse_mode.
-    lines.push(`<b>Description:</b> ${safe(facts.description)}`);
+    lines.push(`<b>Item details</b>  ${safe(facts.description)}`);
   }
-
   lines.push('');
-  lines.push(`<b>${esc(locationLabelFor(facts.status))}:</b> ${safe(facts.location)}`);
-  if (facts.reportedAt) {
-    lines.push(`<b>Reported:</b> ${esc(facts.reportedAt)} (Kenya time)`);
-  }
-  lines.push(`<b>Collection point:</b> ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
-  lines.push('');
-  lines.push('Physically verified by an authorized Return4me agent hub.');
+  lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
+  if (facts.reportedAt) lines.push(`<b>Reported</b>  ${esc(facts.reportedAt)} (Kenya time, EAT)`);
+  lines.push(`<b>Authorized hub</b>  ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(esc(privacyNote(facts)));
   lines.push('');
-  if (facts.claimUrl) {
-    lines.push(`<b>Claim link:</b> <a href="${esc(facts.claimUrl)}">${esc(facts.claimUrl)}</a>`);
-  } else {
-    lines.push('To start a claim, visit return4me.co.ke and search for this report — no other link is ever needed.');
-  }
+  if (facts.claimUrl) lines.push(`<b>Secure claim page</b>  <a href="${esc(facts.claimUrl)}">Open Return4me</a>`);
+  else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
+  lines.push('');
+  lines.push('Please do not post personal details or ownership documents in comments.');
 
   const text = lines.join('\n');
   return text.length > TELEGRAM_POST_MAX_LENGTH ? `${text.slice(0, TELEGRAM_POST_MAX_LENGTH - 1)}…` : text;
+}
+
+/** X/Twitter has a strict 280-character limit; keep the claim link intact. */
+export const TWITTER_POST_MAX_LENGTH = 280;
+
+/**
+ * X/Twitter — the concise rendering of the same privacy-transformed facts.
+ * The secure claim URL and privacy statement are reserved before optional clues
+ * are shortened, so a long category/location can never cut the claim route off.
+ */
+export function formatTwitterPost(facts: SocialPostFacts): string {
+  const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
+  const heading = `RETURN4ME | ${statusHeading(facts.status, kind)}`;
+  const category = sanitizeSocialText(facts.categoryLabel);
+  const location = sanitizeSocialText(facts.location);
+  const locationLabel = locationLabelFor(facts.status).toUpperCase();
+  const privacy = facts.isSensitive
+    ? 'Sensitive details withheld. Verify privately.'
+    : 'Ownership is verified privately through Return4me.';
+  const claim = facts.claimUrl
+    ? `CLAIM SECURELY: ${facts.claimUrl}`
+    : 'Visit return4me.co.ke and search for this report.';
+
+  let categoryLine = `CATEGORY: ${category}`;
+  let locationLine = `${locationLabel}: ${location}`;
+  let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
+  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\n');
+
+  if (text.length > TWITTER_POST_MAX_LENGTH) {
+    clueLine = '';
+    const fixedLength = heading.length + privacy.length + claim.length + 3;
+    const labelLength = 'CATEGORY: '.length + locationLabel.length + 2;
+    const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
+    const categoryBudget = Math.min(category.length, Math.ceil(contentBudget * 0.58));
+    const locationBudget = Math.max(0, contentBudget - categoryBudget);
+    categoryLine = `CATEGORY: ${category.slice(0, categoryBudget)}`;
+    locationLine = `${locationLabel}: ${location.slice(0, locationBudget)}`;
+    text = [heading, categoryLine, locationLine, privacy, claim].join('\n');
+  }
+
+  if (text.length > TWITTER_POST_MAX_LENGTH) {
+    const suffix = `\n${privacy}\n${claim}`;
+    const prefix = `${heading}\nCATEGORY: `;
+    const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
+    text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
+  }
+
+  return text;
 }
 
 /** One facts object, rendered as the privacy note both platforms share. */

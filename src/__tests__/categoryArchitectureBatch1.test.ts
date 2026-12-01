@@ -400,7 +400,8 @@ describe('CAT-01 — every category WRITE validates the id before it touches the
     // ACTIVE one, so a deactivated category cannot be chosen as a new
     // verification classification. The Batch 1 property under test — resolution
     // against the live category source, before any write — is unchanged.
-    expect(body).toContain('resolveCategoryId(categoryId, await db.getActiveCategories())');
+    expect(body).toContain('const activeCategories = await db.getActiveCategories()');
+    expect(body).toContain('resolveCategoryId(categoryId, activeCategories)');
     expect(body).toMatch(/res\.status\(400\)/);
     // The value that gets stored is the resolved id, never the raw body field.
     expect(body).toContain('category_id: resolvedCategory.id as string');
@@ -475,7 +476,7 @@ describe('CAT-07 — GET /api/items/search refuses an invalid category instead o
     // The two lines below are pinned by the pre-existing geography suite
     // (countyAwareSearchAndSurfacing.test.ts) and are deliberately unchanged.
     expect(body).toMatch(/const \{ q, categoryId, area, county(?:,\s*administrativeUnitId)? \} = req\.query;/);
-    expect(body).toContain('item.category_id === categoryId');
+    expect(body).toContain('(item.verified_category_id || item.category_id) === categoryId');
     // ...so the boundary must reject anything that is not byte-identical to a
     // live canonical id, otherwise the filter would compare a padded/variant
     // value and silently return nothing.
@@ -497,7 +498,7 @@ describe('CAT-07 — GET /api/items/search refuses an invalid category instead o
     // infers the other, and both are applied after the visibility filter.
     const claimability = body.indexOf('claimabilityChecks.filter');
     expect(claimability).toBeGreaterThan(-1);
-    const categoryFilter = body.indexOf('item.category_id === categoryId');
+    const categoryFilter = body.indexOf('(item.verified_category_id || item.category_id) === categoryId');
     const countyFilter = body.indexOf('itemMatchesCanonicalCounty');
     expect(categoryFilter).toBeGreaterThan(claimability);
     expect(countyFilter).toBeGreaterThan(claimability);
@@ -534,8 +535,7 @@ describe('CAT-08 — GET /api/categories contract', () => {
     expect(served).toBeTruthy();
 
     for (const field of [
-      'id', 'name_en', 'total_fee', 'finder_share', 'agent_share',
-      'platform_share', 'is_sensitive_document', 'sort_order',
+      'id', 'name_en', 'is_sensitive_document', 'sort_order',
     ]) {
       expect(Object.keys(served), `public field ${field} missing`).toContain(field);
     }
@@ -572,7 +572,10 @@ describe('CAT-08 — GET /api/categories contract', () => {
     const served = toPublicCategoryView((await db.getCategories()).find((c) => c.id === id)) as any;
     expect(served).toBeDefined();
     expect(served.name_en).toBe('Batch 1 Contract Fixture');
-    expect(served.total_fee).toBe(500);
+    expect(served).not.toHaveProperty('total_fee');
+    expect(served).not.toHaveProperty('finder_share');
+    expect(served).not.toHaveProperty('agent_share');
+    expect(served).not.toHaveProperty('platform_share');
     expect(served.sort_order).toBeGreaterThan(0);
   });
 });

@@ -3,6 +3,9 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { db } from '../db/database';
+import { db as drizzleDb } from '../db/index';
+import { items } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { testRunId } from '../db/__tests__/ensureTestCategory';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
 import { resolveCountyName } from '../config/kenyaCounties';
@@ -27,9 +30,9 @@ import {
 //
 // WHY IT HAPPENED
 //   The category was in the RECOVERY FEE ENGINE mode (is_admin_modified === false).
-//   In that mode the four flat fields (total_fee / finder_share / agent_share /
-//   platform_share) are stored but are NOT what prices anything: the Finder report
-//   route prices each new item with computeRecoveryFee(base + complexity + delay).
+//   In that mode the four flat fields are stored but do not price the item: the
+//   assigned Agent's verification route resolves the Admin-configured engine
+//   snapshot and locks the resulting total and payout split.
 //   The administrator had edited the one field that mode ignores — and because the
 //   console presented that flat Total Fee as if it were authoritative, nothing
 //   said so.
@@ -39,10 +42,10 @@ import {
 //   to the administrator; the server refuses an ambiguous request; and a change to
 //   an already-locked fee is impossible.
 //
-// These are REAL HTTP tests: the Finder report route and the claim payment-session
-// route are mounted as the real handlers around the real middleware, so the item's
-// locked values and the payment session amount are produced by the production code
-// path — not by the test re-implementing it.
+// These tests mount the real Finder report and claim payment-session handlers.
+// The fixture applies the same fee-engine resolver after the report to represent
+// completed Agent verification; source-contract and database tests separately pin
+// the real Agent route and transactional price-lock behavior.
 // =============================================================================
 
 const repoRoot = path.resolve(__dirname, '../..');
@@ -50,6 +53,12 @@ const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8
 const SERVER_RAW = read('src/server.ts');
 const ADMIN_VIEW = read('src/components/AdminView.tsx');
 const FINDER_REPORT = read('src/routes/finderReport.ts');
+const AGENT_OPS = read('src/routes/agentOps.ts');
+const AGENT_QUEUE_UI = read('src/components/agent/AgentVerificationPanel.tsx');
+const PUBLIC_CATEGORY_VIEW = read('src/services/categoryPublicView.ts');
+const OWNER_VIEW = read('src/components/OwnerView.tsx');
+const SOCIAL_SERVICE = read('src/services/social.ts');
+const CLAIM_PAYMENTS = read('src/routes/claimPayments.ts');
 
 const RUN = testRunId;
 const COUNTY = resolveCountyName('Nairobi') ?? 'Nairobi City';
@@ -173,12 +182,17 @@ async function updateCategory(
   });
 }
 
-/** Reports a found item through the REAL route and returns the persisted item. */
+/**
+ * Reports through the REAL Finder route, then applies the same category-price
+ * resolver used by the Agent verification route to simulate the completed,
+ * physically inspected handoff. The Finder report itself must remain unpriced.
+ * The real Agent route's use of this resolver is pinned below by source contract.
+ */
 async function reportItem(categoryId: string) {
   const finderPhone = nextFinderPhone();
   const r = await http('/api/items/report', {
+    // A legacy client may still send categoryId; the new Finder flow ignores it.
     categoryId,
-    // PHASE 16.1 (BATCH 1) — the found-item route now REQUIRES an item name.
     itemName: 'Pricing-authority fixture item',
     photoBase64: PNG_B64,
     locationDescription: 'Kenyatta Avenue, Nairobi',
@@ -191,8 +205,29 @@ async function reportItem(categoryId: string) {
   expect(r.status, `report failed: ${r.text}`).toBe(200);
   const itemId = String(r.json?.item?.id || '');
   expect(itemId).toBeTruthy();
+  const reported = await db.getItem(itemId);
+  expect(reported, 'the reported item must be persisted').toBeTruthy();
+  expect(reported?.category_id, 'Finder cannot assign the authoritative category').toBeNull();
+  expect(reported?.locked_total_fee, 'Finder reports must not lock a price').toBeNull();
+
+  const category = await db.getCategory(categoryId);
+  expect(category, 'the Admin-configured category must exist').toBeTruthy();
+  const pricing = resolveItemLockedPricing(category as any, null);
+  await drizzleDb.update(items).set({
+    verified_category_id: categoryId,
+    verification_status: 'confirmed_as_reported',
+    physically_verified_at: new Date(),
+    is_sensitive_document: category!.is_sensitive_document !== false,
+    locked_total_fee: String(pricing.totalFee),
+    locked_finder_share: String(pricing.finderShare),
+    locked_agent_share: String(pricing.agentShare),
+    locked_platform_share: String(pricing.platformShare),
+  }).where(eq(items.id, itemId));
+  await db.updateItemStatus(itemId, 'at_agent');
+
   const item = await db.getItem(itemId);
-  expect(item, 'the reported item must be persisted').toBeTruthy();
+  expect(item?.verified_category_id).toBe(categoryId);
+  expect(item?.locked_total_fee).toBe(pricing.totalFee);
   return { item: item!, finderPhone };
 }
 
@@ -242,9 +277,11 @@ describe('the pricing-mode contract has exactly two modes', () => {
     expect(locked.platformShare).toBe(80);
   });
 
-  it('the Finder report route prices new items through this ONE resolver', () => {
-    expect(FINDER_REPORT).toContain('resolveItemLockedPricing(cat, parsedDeclaredValue)');
-    expect(FINDER_REPORT).toContain("from '../services/feeEngine.ts'");
+  it('the Agent verification route resolves the Admin-configured price through the shared resolver', () => {
+    expect(AGENT_OPS).toContain('resolveItemLockedPricing(verifiedCategory as any, null)');
+    expect(AGENT_OPS).toContain('totalFee: pricing.totalFee');
+    expect(FINDER_REPORT).toContain('locked_total_fee: null');
+    expect(FINDER_REPORT).toContain('category_id: null');
   });
 });
 
@@ -501,3 +538,53 @@ describe('the admin console states the mode and refuses to save an ignored flat 
     expect(ADMIN_VIEW).toContain('Use flat fee override');
   });
 });
+
+// ===========================================================================
+// THE CATEGORY / PRICE AUTHORITY BOUNDARIES — Finder and Agent cannot price
+// ===========================================================================
+describe('the category verification workflow keeps pricing on the Admin side', () => {
+  it('does not expose category fee or payout fields through the public category API DTO', () => {
+    for (const field of [
+      'total_fee', 'finder_share', 'agent_share', 'platform_share',
+      'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
+      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap',
+    ]) {
+      expect(PUBLIC_CATEGORY_VIEW, `${field} must not appear in the public category DTO`).not.toContain(`${field}:`);
+    }
+  });
+
+  it('strips all price and declared-value fields from the Agent queue response', () => {
+    expect(AGENT_OPS).toContain('const toAgentOperationalItem');
+    expect(AGENT_OPS).toContain('pendingDropoffs: items.filter(i => i.status === \'awaiting_dropoff\').map(toAgentOperationalItem)');
+    expect(AGENT_OPS).toContain('...toAgentOperationalItem(item)');
+    for (const field of ['locked_total_fee', 'locked_finder_share', 'locked_agent_share', 'locked_platform_share', 'declared_value', 'fee_ceiling_applied']) {
+      expect(AGENT_OPS).toContain(field);
+      expect(AGENT_QUEUE_UI).not.toContain(field);
+    }
+  });
+
+  it('shows the verified category and exact server-locked fee before the claimant confirms an M-Pesa prompt', () => {
+    expect(OWNER_VIEW).toContain('Review Admin-set recovery fee');
+    expect(OWNER_VIEW).toContain('Confirm KES');
+    expect(OWNER_VIEW).toContain('paymentPreviewReady');
+    expect(OWNER_VIEW).toContain('You will see the exact Admin-configured recovery fee before any M-Pesa payment prompt is sent.');
+    const preview = OWNER_VIEW.indexOf('setPaymentPreviewReady(true);');
+    const initiate = OWNER_VIEW.indexOf('payment-session/\u0024{paymentSessionId}/initiate');
+    expect(preview).toBeGreaterThan(-1);
+    expect(initiate).toBeGreaterThan(preview);
+  });
+
+  it('never falls back to the current category price when an existing item price lock is invalid', () => {
+    expect(CLAIM_PAYMENTS).toContain('const hasLockedFee = item?.locked_total_fee !== undefined && item?.locked_total_fee !== null');
+    expect(CLAIM_PAYMENTS).toContain('return Number.isFinite(lockedFee) && lockedFee > 0 ? lockedFee : 0');
+    expect(CLAIM_PAYMENTS).toContain('if (!Number.isFinite(resolvedFee) || resolvedFee <= 0)');
+    expect(CLAIM_PAYMENTS).toContain('This item does not have a valid Admin-configured recovery price.');
+  });
+
+  it('refuses social publication unless the item has an Agent-verified category and locked positive price', () => {
+    expect(SOCIAL_SERVICE).toContain('!item.verified_category_id');
+    expect(SOCIAL_SERVICE).toContain('Number(item.locked_total_fee) <= 0');
+    expect(SOCIAL_SERVICE).toContain('Admin-configured recovery price is missing');
+  });
+});
+

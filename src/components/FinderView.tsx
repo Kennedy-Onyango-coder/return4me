@@ -147,8 +147,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Form Fields
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
-  const [proposedCategoryName, setProposedCategoryName] = useState('');
-  const [categoryProposalResult, setCategoryProposalResult] = useState<any>(null);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
   /**
@@ -166,8 +164,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // drive the review/correct UI and the stale-response guards.
   const [analysisStage, setAnalysisStage] = useState<'idle' | 'analysing' | 'success' | 'failed' | 'empty'>('idle');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const [suggestedCategory, setSuggestedCategory] = useState<{ id: string; name: string } | null>(null);
   const [description, setDescription] = useState('');
+  const [proposedCategoryName, setProposedCategoryName] = useState('');
   const [locationDescription, setLocationDescription] = useState('');
   // PHASE 9D — the Finder's EXPLICIT county. Required, and kept separate from
   // both `locationDescription` (their own wording, preserved verbatim) and the
@@ -196,8 +194,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setErrorMsg('');
     setAnalysisStage('idle');
     setAnalysisError(null);
-    setSuggestedCategory(null);
-    suggestCategoryFromPhoto(dataUrl);
     // A fresh image deserves a fresh analysis: only a category the Finder
     // explicitly chose survives a re-capture / re-upload.
     if (!categoryManuallySet) {
@@ -211,16 +207,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       analyzeImage(dataUrl);
     } else {
       setAnalysisStage('empty');
-      setAnalysisStatus(categoryId
-        ? 'Automatic reading is not needed for this item. You can continue with the item details.'
-        : 'Choose a document category to enable automatic reading, or enter the details manually.');
+      setAnalysisStatus('Photo received. The assigned Agent will verify the item category.');
     }
   };
 
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
-    categorySuggestionRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
@@ -231,7 +224,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setErrorMsg('');
     setAnalysisStage('idle');
     setAnalysisError(null);
-    setSuggestedCategory(null);
     if (!categoryManuallySet) {
       setCategoryId('');
     }
@@ -254,7 +246,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ocrRequestRef = useRef(0);
-  const categorySuggestionRequestRef = useRef(0);
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
@@ -417,42 +408,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     return { applyId: null as string | null, suggestion: null as { id: string; name: string } | null, confidence: level };
   };
 
-  // Classification is separate from document OCR: ordinary objects can receive
-  // a category suggestion without sending their images through text extraction.
-  // Only an existing active category can be returned; low-confidence results
-  // never select a category and never block the report.
-  const suggestCategoryFromPhoto = async (base64Image: string) => {
-    const token = ++categorySuggestionRequestRef.current;
-    try {
-      const response = await fetch('/api/items/suggest-category', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photoBase64: base64Image }),
-      });
-      if (!response.ok) return;
-      const result = await response.json();
-      if (!isMountedRef.current || categorySuggestionRequestRef.current !== token) return;
-      const category = categories.find((entry: any) => entry.id === result?.categoryId);
-      if (!result?.available || !category) return;
-      const suggestion = { id: category.id, name: category.name_en };
-      setSuggestedCategory(suggestion);
-      // Strong suggestions preselect the existing category for convenience;
-      // the Finder can still change it and the report API validates it again.
-      if (Number(result.confidence) >= 0.8 && !categoryManuallySetRef.current) {
-        setCategoryId(category.id);
-      }
-    } catch {
-      // Classification is optional. Upload/report remains usable offline.
-    }
-  };
-
   const applyAnalysisResult = (data: any, token: number) => {
     if (!isMountedRef.current || ocrRequestRef.current !== token) return;
     const resolved = resolveOcrCategory(data.documentType, data.confidence);
-    if (resolved.applyId && !categoryManuallySetRef.current) {
-      setCategoryId(resolved.applyId);
-    }
-    setSuggestedCategory(resolved.suggestion);
+    // OCR output never assigns a category. The Agent makes the final decision.
     setExtractedNumber(typeof data.documentNumber === 'string' ? data.documentNumber : (data.documentNumber || ''));
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
     const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentNumber || data.fullName);
@@ -479,7 +438,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStage('analysing');
     setAnalysisError(null);
     setAnalysisStatus('Analysing your image…');
-    setSuggestedCategory(null);
 
     ocrAbortRef.current?.abort();
     const controller = new AbortController();
@@ -513,8 +471,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (data.available === false) {
         setExtractedNumber('');
         setExtractedName('');
-        setSuggestedCategory(null);
-        setAnalysisStage('empty');
+            setAnalysisStage('empty');
         setAnalysisStatus('Automatic reading is temporarily unavailable. Your photo is still attached; please enter the details manually.');
         return;
       }
@@ -694,11 +651,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
   // Review-stage values, read from the live category list and the canonical
   // county datasets exactly as the fields themselves read them.
-  const selectedCategory = categories.find((c: any) => c.id === categoryId);
-  const selectedCategoryLabel = selectedCategory
-    ? ((selectedCategory.name_en) || selectedCategory.name_en || categoryId)
-    : '';
-  const isSensitiveCategory = isSelectedCategorySensitive();
   const foundAdministrativeUnitName = foundAdministrativeUnits.find((unit) => unit.id === foundAdministrativeUnit)?.name ?? '';
   const stepperSteps = FINDER_STEPS.map((s) => ({ label: s.en }));
   const currentStepLabel = stepperSteps[Math.max(0, Math.min(step, stepperSteps.length - 1))].label;
@@ -760,15 +712,11 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          categoryId,
-          proposedCategoryName: proposedCategoryName.trim() || undefined,
           // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
           photoBase64,
-          extractedNumber: isSensitive ? extractedNumber : undefined,
-          extractedName,
           locationDescription,
           foundCounty,
           administrativeUnitId: foundAdministrativeUnit,
@@ -776,7 +724,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           longitude,
           finderPhone,
           finderEmail: finderEmail.trim().toLowerCase(),
-          description: !isSensitive ? description : undefined,
+          description: description.trim() || undefined,
+          proposedCategoryName: proposedCategoryName.trim() || undefined,
         }),
       });
 
@@ -787,8 +736,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         return;
       }
 
-      setProposedCategoryName('');
-      setCategoryProposalResult(data.categoryProposal ?? null);
       setDropoffResult({
         ...data.item,
         trackingUrl: typeof data.trackingUrl === 'string' ? data.trackingUrl : '',
@@ -835,19 +782,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             <h2 className="text-2xl font-extrabold text-primary-green mb-1">{t.successReport}</h2>
             <p className="text-ink-muted text-sm">{t.dropoffInstructions}</p>
           </div>
-          {categoryProposalResult && (
-            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left space-y-1" role="status">
-              <p className="text-sm font-bold text-primary-green">Category suggestion recorded</p>
-              <p className="text-sm text-ink-muted">
-                {categoryProposalResult.status === 'approved'
-                  ? 'This category has already been approved and is awaiting the normal category setup.'
-                  : categoryProposalResult.duplicate
-                    ? 'A matching category proposal is already under review. Your item report has been submitted.'
-                    : 'Your suggested category has been sent for Admin/Owner review. It will not appear in the category list until approved and configured.'}
-              </p>
-            </div>
-          )}
-
           {/* Assigned Agent Details — or, if manual assignment is still
               pending, an honest "we're finding the right agent" message.
               assignedAgent is null whenever automatic matching couldn't
@@ -871,6 +805,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <p className="text-amber-900 text-sm font-medium">
                 {"We couldn't confidently match a nearby Return4me agent automatically. Our team is finding the right one for your location and will notify you with drop-off details shortly."}
               </p>
+            </div>
+          )}
+
+          {dropoffResult.categoryProposalStatus && dropoffResult.categoryProposalStatus !== 'not_requested' && (
+            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left" role="status">
+              {dropoffResult.categoryProposalStatus === 'submitted' && <p className="text-sm text-primary-green font-semibold">Your category suggestion has been sent to Admin/Owner for review. The Agent will still verify the item before it is approved.</p>}
+              {dropoffResult.categoryProposalStatus === 'already_pending' && <p className="text-sm text-primary-green font-semibold">A similar category suggestion is already awaiting Admin/Owner review. Your report is saved.</p>}
+              {dropoffResult.categoryProposalStatus === 'already_available' && <p className="text-sm text-primary-green font-semibold">That category is already available. The assigned Agent will confirm the correct category.</p>}
+              {dropoffResult.categoryProposalStatus === 'not_submitted' && <p className="text-sm text-ink-muted">Your report is saved, but the category suggestion could not be sent. The Agent can submit it for review from their dashboard.</p>}
             </div>
           )}
 
@@ -934,7 +877,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           <button
             onClick={() => {
               setDropoffResult(null);
-    setCategoryProposalResult(null);
               setPhotoBase64(null);
               setCategoryId('');
               setCategoryManuallySet(false);
@@ -943,6 +885,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               // PHASE 16.1 (BATCH 1) — a fresh report starts with no item name.
               setItemName('');
               setDescription('');
+              setProposedCategoryName('');
               setFoundCounty('');
               setFoundAdministrativeUnit('');
               setLocationDescription('');
@@ -981,7 +924,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'What did you find?'}
-                description={'Start with a photograph and the closest category. Both are how your report is lined up with a lost item of the same kind.'}
+                description={'Take or upload a clear photo. You do not need to know the category; our system suggests an item type and an Agent verifies it.'}
               />
 
 
@@ -1105,121 +1048,26 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 </div>
               )}
 
-              {/* Form Fields: Category Selector */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="finder-category" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">{t.categoryLabel} <span className="normal-case font-semibold text-ink-muted">{'(optional)'}</span></label>
-                  <select
-                    id="finder-category"
-                    value={categoryId}
-                    onChange={(e) => {
-                      const nextCategoryId = e.target.value;
-                      const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
-                      setCategoryId(nextCategoryId);
-                      categoryManuallySetRef.current = true;
-                      setCategoryManuallySet(true);
-
-                      if (!nextCategory || nextCategory.is_sensitive_document === false) {
-                        // Stop an in-flight document scan and discard extracted
-                        // personal data when the category is absent or ordinary.
-                        ocrRequestRef.current += 1;
-                        ocrAbortRef.current?.abort();
-                        ocrAbortRef.current = null;
-                        setIsAnalyzing(false);
-                        setExtractedNumber('');
-                        setExtractedName('');
-                        setSuggestedCategory(null);
-                        setAnalysisStage('empty');
-                        setAnalysisError(null);
-                        setAnalysisStatus(nextCategory
-                          ? 'Automatic reading is not needed for this item. Add its title and description instead.'
-                          : 'Choose a document category to enable automatic reading, or enter the details manually.');
-                      } else if (photoBase64) {
-                        analyzeImage(photoBase64);
-                      }
-                    }}
-                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)] disabled:bg-stone-50 disabled:text-stone-400"
-                    /* PHASE 16.1 (BATCH 1) — NOT `required`. A finder may hand in
-                       something without knowing what it is; the server stores the
-                       item as unclassified and an administrator classifies it.
-                       Leaving `required` here would make the browser block the
-                       submit for a field the product no longer requires. */
-                    disabled={categoriesLoading || categoriesError}
-                  >
-                    {categoriesLoading ? (
-                      <option value="">{'Loading categories...'}</option>
-                    ) : categoriesError ? (
-                      <option value="">{'Categories unavailable — please refresh'}</option>
-                    ) : (
-                      (() => {
-                        // C1-A — availability follows what this control actually
-                        // renders: the English name. `name_sw` is retained bilingual
-                        // data that no customer surface reads (see the C1 audit), so
-                        // an absent/empty Swahili name must not hide an otherwise
-                        // usable category from the Finder.
-                        const validCategories = categories.filter(cat => cat.name_en);
-                        const invalidCount = categories.length - validCategories.length;
-                        if (invalidCount > 0) {
-                          console.warn(`[FinderView] Filtered out ${invalidCount} categories with no English name from rendering.`);
-                        }
-                        return [
-                          <option key="select-category" value="">{'-- Select Category --'}</option>,
-                          ...validCategories.map(cat => (
-                            <option key={cat.id} value={cat.id}>
-                              {cat.name_en} (Fee: KES {cat.total_fee})
-                            </option>
-                          ))
-                        ];
-                      })()
-                    )}
-                  </select>
-                </div>
-                {!categoryId && <div className="space-y-2">
-                  <label htmlFor="finder-category-proposal" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">
-                    {'Category not listed? Suggest one'}
-                  </label>
+              <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item classification</p>
+                <p className="text-sm text-ink-muted">No category selection is needed. The system analyzes the required photo when you submit the report; an assigned Agent then confirms or corrects the suggestion after inspecting the item.</p>
+                <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
+                <div className="space-y-1 pt-2">
+                  <label htmlFor="finder-category-proposal" className="block text-sm font-semibold text-primary-green">Category not listed? Suggest one (optional)</label>
                   <input
                     id="finder-category-proposal"
                     type="text"
                     value={proposedCategoryName}
+                    onChange={(event) => setProposedCategoryName(event.target.value.slice(0, 100))}
                     maxLength={100}
-                    onChange={(e) => setProposedCategoryName(e.target.value)}
-                    placeholder={'e.g. Bicycle helmet'}
-                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)]"
+                    placeholder="e.g. musical instrument, umbrella, bicycle"
+                    className="w-full rounded-xl border border-line-subtle bg-white px-3 py-2.5 text-sm text-ink"
+                    disabled={isSubmitting}
                   />
-                  <p className="text-xs text-ink-muted">
-                    {'Your report can still be submitted. Suggestions are checked for duplicates and reviewed by an Admin or Owner before any new category is added.'}
-                  </p>
-                </div>}
+                  <p className="text-xs text-ink-muted">Your suggestion goes to Admin/Owner review. It does not create a category or set a price, and you can submit your report without suggesting one.</p>
+                </div>
               </div>
 
-              {suggestedCategory && (
-                <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
-                  <p className="text-xs font-semibold text-ink-muted">{'Suggested category from the photo'}</p>
-                  <p className="text-sm font-bold text-primary-green">{suggestedCategory.name}</p>
-                  <p className="text-xs text-ink-muted">{'This is a reading suggestion, not a verification. Check the category before continuing.'}</p>
-                  {suggestedCategory.id !== categoryId && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="md"
-                      onClick={() => {
-                        const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
-                        categoryManuallySetRef.current = true;
-                        setCategoryId(suggestedCategory.id);
-                        setCategoryManuallySet(true);
-                        if (suggestion?.is_sensitive_document === false) {
-                          setExtractedNumber('');
-                          setExtractedName('');
-                          setAnalysisStatus('Automatic reading is not needed for this item. Add its title and description instead.');
-                        }
-                      }}
-                    >
-                      {'Use suggested category'}
-                    </Button>
-                  )}
-                </div>
-              )}
             </section>
           )}
 
@@ -1250,70 +1098,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 required
               />
 
-              {(() => {
-                // CAT-11: the sensitivity decision comes from the live category
-                // record alone — see isSelectedCategorySensitive() above.
-                const isSensitive = isSelectedCategorySensitive();
-                if (isSelectedCategorySensitive()) {
-                  // CAT-11: the former inner `if (categoryId !== 'other')` wrapper
-                  // was removed. 'other' is not a canonical category id, so the
-                  // test was always true and its `else` branch was unreachable
-                  // dead code. The reachable behaviour is unchanged: a sensitive
-                  // document asks for its document number.
-                  return (
-                      <Input
-                        id="finder-doc-number"
-                        label={t.docNumberLabel}
-                        type="text"
-                        value={extractedNumber}
-                        onChange={(e) => setExtractedNumber(e.target.value)}
-                        placeholder={'e.g. 32904812'}
-                      />
-                    );
-                } else {
-                  return (
-                    <Input
-                      id="finder-description"
-                      label={'Item Description'}
-                      type="text"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder={'e.g. Black leather with silver ring'}
-                      required
-                    />
-                  );
-                }
-              })()}
-
-              {(() => {
-                // CAT-11: sensitivity comes from the live category record alone.
-                const isSensitive = isSelectedCategorySensitive();
-                if (!isSensitive) {
-                  return (
-                    <Input
-                      id="finder-item-name"
-                      label={'Item Title (e.g. Keychain, Phone)'}
-                      type="text"
-                      value={extractedName}
-                      onChange={(e) => setExtractedName(e.target.value)}
-                      placeholder={'e.g. Black Keychain'}
-                      required
-                    />
-                  );
-                } else {
-                  return (
-                    <Input
-                      id="finder-item-name"
-                      label={t.docNameLabel}
-                      type="text"
-                      value={extractedName}
-                      onChange={(e) => setExtractedName(e.target.value)}
-                      placeholder={'e.g. MWANGI KAMAU'}
-                      className="uppercase"
-                    />
-                  );
-                }
-              })()}
+              <Input
+                id="finder-description"
+                label={'Item description (optional)'}
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={'e.g. Black leather wallet with a silver zip'}
+                maxLength={2000}
+              />
 
               {/* Analysis results are pre-fill suggestions the finder can correct.
                   The scan reads the image; it does not verify ownership, identity
@@ -1569,7 +1362,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 />
                 <SummaryRow
                   label={t.categoryLabel}
-                  value={selectedCategoryLabel || 'Not chosen'}
+                  value={'Confirmed by the assigned Agent after inspection'}
                 />
               </ReviewGroup>
 
@@ -1581,17 +1374,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 {/* PHASE 16.1 (BATCH 1) — the finder's own name for the item,
                     shown first in this group because it is the required one. */}
                 <SummaryRow label={'Item name'} value={itemName.trim() || 'Not provided'} />
-                {isSensitiveCategory ? (
-                  <>
-                    <SummaryRow label={t.docNumberLabel} value={extractedNumber.trim() || 'Not provided'} />
-                    <SummaryRow label={t.docNameLabel} value={extractedName.trim() || 'Not provided'} />
-                  </>
-                ) : (
-                  <>
-                    <SummaryRow label={'Item title'} value={extractedName.trim() || 'Not provided'} />
-                    <SummaryRow label={'Description'} value={description.trim() || 'Not provided'} />
-                  </>
-                )}
+                <SummaryRow label={'Description'} value={description.trim() || 'Not provided'} />
               </ReviewGroup>
 
               <ReviewGroup

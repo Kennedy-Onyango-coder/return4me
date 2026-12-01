@@ -14,17 +14,14 @@
 // a raw row, so a future column cannot leak by simply existing.
 //
 // WHAT IS PUBLIC, AND WHY (traced from the real consumers of this endpoint):
-//   id, name_en, name_sw  — every selector and every category label
+//   id, name_en             — every selector and category label
 //                           (Finder, Owner, lost reports, Agent, homepage).
-//   is_sensitive_document — the Finder's own form depends on it: it decides
-//                           whether the document-number/name fields are shown and
-//                           whether a photo is auto-scanned.
-//   total_fee + the three shares
-//                         — the OWNER'S PUBLISHED PRICE. OwnerView renders the
-//                           escrow fee breakdown from exactly these four fields
-//                           ("Finder Honorarium", "Physical Agent Hub Handling",
-//                           "Return4me Escrow & Platform", total). This is a
-//                           deliberately public figure, not an internal one.
+//   is_sensitive_document — Agent verification, claimant ownership checks and
+//                           public recognition use it to apply sensitive-document
+//                           handling after the item category is verified.
+//   Pricing and payout shares are deliberately absent. Finder and Agent
+//   category lists contain labels and handling metadata only; the claimant
+//   receives the final item-specific recovery fee after verification.
 //   sort_order            — the canonical display order (CAT-03), so a client
 //                           can preserve it.
 //
@@ -41,10 +38,6 @@
 export interface PublicCategoryView {
   id: string;
   name_en: string;
-  total_fee: number;
-  finder_share: number;
-  agent_share: number;
-  platform_share: number;
   is_sensitive_document: boolean;
   sort_order: number;
 }
@@ -61,10 +54,6 @@ export function toPublicCategoryView(category: any): PublicCategoryView | null {
   return {
     id: String(category.id),
     name_en: category.name_en ?? '',
-    total_fee: Number(category.total_fee) || 0,
-    finder_share: Number(category.finder_share) || 0,
-    agent_share: Number(category.agent_share) || 0,
-    platform_share: Number(category.platform_share) || 0,
     is_sensitive_document: category.is_sensitive_document !== false,
     sort_order: Number(category.sort_order) || 0,
   };

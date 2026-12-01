@@ -3,6 +3,7 @@ import {
   buildPostFacts,
   formatFacebookPost,
   formatTelegramPost,
+  formatTwitterPost,
   buildReportLink,
   resolvePublicBaseUrl,
   formatReportTimestampKenya,
@@ -12,12 +13,13 @@ import {
   SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET,
   FACEBOOK_POST_MAX_LENGTH,
   TELEGRAM_POST_MAX_LENGTH,
+  TWITTER_POST_MAX_LENGTH,
 } from '../socialPostContent';
 
 // =============================================================================
-// D-2B-C SOCIAL REDESIGN — the ONE canonical post-facts source and its two
-// platform renderers. These are the public-facing words and links that go to
-// Facebook and Telegram, so every privacy rule is asserted here directly:
+// D-2B-C SOCIAL REDESIGN — one canonical post-facts source and three platform
+// renderers. These are the public-facing words and links that go to Facebook,
+// Telegram and X, so every privacy rule is asserted here directly:
 // found-vs-lost wording and location labels, the report's OWN timestamp in
 // Kenya time, verified shop name (never a phone number), masked names and
 // document numbers, the sensitive-document placeholder, no emoji, the canonical
@@ -36,7 +38,7 @@ const REPORTED_AT = '2026-01-01T09:15:00.000Z'; // -> 12:15 Africa/Nairobi (EAT,
 function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> = {}) {
   return buildPostFacts({
     status: 'FOUND',
-    categoryLabel: 'National ID Card / Kitambulisho',
+    categoryLabel: 'National ID Card',
     isSensitive: true,
     description: null,
     nameClue: 'K****** O*****',
@@ -53,7 +55,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
 function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> = {}) {
   return buildPostFacts({
     status: 'FOUND',
-    categoryLabel: 'Backpack / Mkeka',
+    categoryLabel: 'Backpack',
     isSensitive: false,
     description: 'Black backpack with a red zipper.',
     nameClue: null,
@@ -163,6 +165,7 @@ describe('sensitive-document placeholder selection', () => {
     expect(url).toBe(`https://return4me.co.ke${SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET}`);
     expect(url).not.toContain('localhost');
   });
+});
 
 describe('canonical base URL and a valid report/claim destination', () => {
   it('builds the claim link from the canonical base URL and a validated item id', () => {
@@ -237,7 +240,35 @@ describe('no emoji in generated post copy', () => {
     for (const facts of variants) {
       expect(EMOJI.test(formatFacebookPost(facts))).toBe(false);
       expect(EMOJI.test(formatTelegramPost(facts))).toBe(false);
+      expect(EMOJI.test(formatTwitterPost(facts))).toBe(false);
     }
+  });
+});
+
+describe('X/Twitter uses the same privacy-safe verified post facts', () => {
+  it('includes the verified category, coarse location and secure claim link within 280 characters', () => {
+    const text = formatTwitterPost(ordinaryFacts());
+    expect(text).toContain('CATEGORY: Backpack');
+    expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
+    expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
+    expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
+  });
+
+  it('withholds sensitive details and never publishes phone numbers or embedded links', () => {
+    const text = formatTwitterPost(sensitiveFacts({ nameClue: 'K****** O*****' }));
+    expect(text).toContain('Sensitive details withheld.');
+    expect(text).toContain('K****** O*****');
+    expect(text).not.toContain('Kennedy');
+    expect(text).not.toContain('5678');
+    expect(text).not.toMatch(/\+?254\d{7,}|\b0[71]\d{8}\b/);
+    expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
+  });
+
+  it('preserves the secure claim destination when category and location strings are unusually long', () => {
+    const facts = ordinaryFacts({ categoryLabel: 'A'.repeat(300), location: 'B'.repeat(300), nameClue: 'C'.repeat(100) });
+    const text = formatTwitterPost(facts);
+    expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
+    expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
   });
 });
 
@@ -257,12 +288,11 @@ describe('Facebook and Telegram parity of privacy rules', () => {
   });
 });
 
-  it('a sensitive facts object never carries the raw document image — only clues', () => {
+describe('sensitive facts never carry raw document media', () => {
+  it('a sensitive facts object contains only masked clues', () => {
     const facts = sensitiveFacts();
     expect(Object.keys(facts)).not.toContain('photoUrl');
     expect(Object.keys(facts)).not.toContain('imageUrl');
     expect(facts.description).toBeNull();
   });
 });
-
-
