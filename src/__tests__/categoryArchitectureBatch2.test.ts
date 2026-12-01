@@ -413,8 +413,7 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
     });
 
     expect(Object.keys(view!).sort()).toEqual([
-      'agent_share', 'finder_share', 'id', 'is_sensitive_document',
-      'name_en', 'platform_share', 'sort_order', 'total_fee',
+      'id', 'is_sensitive_document', 'name_en', 'sort_order',
     ]);
   });
 

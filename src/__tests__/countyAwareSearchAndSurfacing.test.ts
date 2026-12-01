@@ -212,7 +212,7 @@ describe('GEO-16-01 — GET /api/items/search is wired to the structured county 
 
   it('keeps q, categoryId and area working exactly as before (no silent reinterpretation)', () => {
     const body = searchRouteBody();
-    expect(body).toContain("item.category_id === categoryId");
+    expect(body).toContain("(item.verified_category_id || item.category_id) === categoryId");
     expect(body).toContain('item.location_description.toLowerCase().includes(areaLower)');
     expect(body).toMatch(/if \(q\) \{/);
     expect(body).toContain('toPublicItemView(item, rawAgent)');
