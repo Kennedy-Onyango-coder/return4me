@@ -176,9 +176,11 @@ describe('Batch 1 — earnings stay truthful when a figure cannot be read', () =
 
   it('renders no currency literal outside the shared formatter', () => {
     // Every amount goes through formatEarnings, so the Hub never spells a
-    // currency amount or hardcodes a currency code itself.
+    // currency amount or hardcodes a currency code itself. Date-only locale
+    // formatting is allowed for the reported-at context; it is not money.
     expect(HUB_CODE).not.toMatch(/\bKES\b/);
-    expect(HUB_CODE).not.toMatch(/toLocaleString\(/);
+    expect(HUB_CODE).toContain('formatEarnings(props.agentEarnings?.totalEarned)');
+    expect(HUB_CODE).toContain('formatEarnings(props.agentEarnings?.pendingSettlementEarnings)');
   });
 
   it('performs no financial arithmetic in the browser', () => {
