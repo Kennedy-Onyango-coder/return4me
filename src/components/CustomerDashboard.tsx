@@ -679,7 +679,7 @@ export default function CustomerDashboard({
           </Button>
         </div>
 
-        {loadError && (
+        {loadError && claims !== null && (
           <div
             role="alert"
             className="mt-3 flex flex-col gap-2 rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface-muted)] p-3 text-small text-[var(--appearance-danger)] sm:flex-row sm:items-center sm:justify-between"
