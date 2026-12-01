@@ -389,30 +389,6 @@ export function registerFinderReportRoutes(
         fee_ceiling_applied: false,
       });
 
-      // The Finder's optional category suggestion is independent of the item report.
-      // A proposal failure must never roll back a valid found-item report.
-      // The item is already persisted; a proposal failure must never discard the
-      // report or prevent the assigned Agent from continuing manual verification.
-      if (!suggestedCategory && normalizedCategoryProposal) {
-        const normalizedName = normalizedCategoryProposal.toLocaleLowerCase('en');
-        if (categories.some(category => String(category.name_en || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en') === normalizedName)) {
-          categoryProposalStatus = 'already_available';
-        } else {
-          try {
-            const proposal = await db.createCategoryProposal({
-              name: normalizedCategoryProposal,
-              description: typeof description === 'string' ? description.trim().slice(0, 500) : null,
-              sourceItemId: newItem.id,
-              sourceRole: 'finder',
-            });
-            categoryProposalStatus = proposal.duplicate ? 'already_pending' : 'submitted';
-          } catch (proposalError) {
-            categoryProposalStatus = 'not_submitted';
-            console.warn('[CATEGORY PROPOSAL] Finder report saved, but optional category proposal could not be saved.', proposalError);
-          }
-        }
-      }
-
       // N8 policy: notification producers remain fire-and-forget. A slow or
       // unavailable email provider must never hold the successful report response.
       NotificationService.notify({
