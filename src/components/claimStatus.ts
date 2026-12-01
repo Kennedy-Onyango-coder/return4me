@@ -69,7 +69,7 @@ const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
 export function getClaimStatusDisplay(status: string): ClaimStatusDisplay {
   const entry = CLAIM_STATUS_MAP[status];
   if (!entry) {
-    return { label: status, className: 'bg-stone-100 text-stone-800', variant: 'neutral', description: 'The current claim status is not recognised. Contact Return4me support if you need help.' };
+    return { label: status, className: 'bg-stone-100 text-stone-800', variant: 'neutral', description: 'The current claim status is not recognised. Refresh your claims to check again.' };
   }
   return {
     label: entry.en,
