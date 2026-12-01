@@ -243,7 +243,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
           </section>
 
-          <nav aria-label="Agent workspace sections" className="flex flex-wrap gap-2 border-b border-[var(--appearance-border)] pb-4 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2 lg:flex-col lg:items-stretch lg:gap-1 lg:border-b-0 lg:border-r lg:pb-1 lg:pr-3">
+          <nav aria-label="Agent workspace sections" className="flex w-full flex-nowrap gap-2 overflow-x-auto overscroll-x-contain border-b border-[var(--appearance-border)] pb-4 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:border-b-0 lg:border-r lg:pb-1 lg:pr-3">
             {[
               ['agent-work-queue', 'Work Queue'],
               ['agent-handovers', 'Handovers'],
@@ -253,7 +253,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               <a
                 key={target}
                 href={`#${target}`}
-                className="inline-flex min-h-[44px] items-center rounded-small border border-[var(--appearance-border)] px-3 text-body font-semibold text-[var(--appearance-text-secondary)] transition-colors hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--appearance-focus)] lg:w-full lg:justify-start"
+                className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small border border-[var(--appearance-border)] px-3 text-body font-semibold text-[var(--appearance-text-secondary)] transition-colors hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--appearance-focus)] lg:w-full lg:justify-start"
               >
                 {label}
               </a>
