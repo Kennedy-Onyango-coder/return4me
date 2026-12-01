@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `67a29673ad65f9bf20160ccb567b8f375b2b1995`  
-**Feature branch:** `feat/claimant-notification-recovery-batch-4`  
+**Base commit:** `5126ecff4734fe4fd9c53c5afb828365cba8401c`  
+**Feature branch:** `feat/lost-reports-recovery-batch-5`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Shared dashboard foundation, Claimant Account & Security / Agent camera reliability, and Claimant session-boundary / Agent queue identity hardening are merged. Combined Claimant claims/notification recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
+**Status:** Shared dashboard foundation and Claimant/Agent batches through Batch 4 are merged. Combined Claimant lost-report loading recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -306,3 +306,35 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Current feature branch:** `feat/claimant-notification-recovery-batch-4`.
 - **Source commits:** `52b521649ba8484690c7ccc9419940388d69ee65` (claims recovery), `1d7933c7f0b4ec9f0b1f477eba2924e084db130b` (notification retry/accessibility), `fa08e8ca52e6232cb077da1bb6b03d06b7393315` (regression tests), `80bc724043a3518ab38f9da0aad321598eedc5e3` and `525639ceb15567548fe49256f7320cd4732d0148` (single initial-load error announcement and regression assertion).
 - **Acceptance:** exact-head CI, full tests, TypeScript, build and browser/responsive checks are pending. Do not merge until all required checks pass.
+
+
+## Merge acceptance — Combined Batch 4 Claimant claims and notification recovery (2026-12-01)
+
+- **PR:** #42 — [Improve Claimant claims and notification recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/42).
+- **Merged:** squash merge commit `5126ecff4734fe4fd9c53c5afb828365cba8401c` on `main`.
+- **Exact-head CI:** workflow #? — the user confirmed the exact-head workflow passed; run `46643245474` passed for PR head `373b1b70ffaac3ebd7725205cfa44b70876b70f3`. TypeScript, full test suite, build, browser keyboard/focus, responsive/route, evidence upload and secret guard were successful.
+- **Accepted scope:** visible claimant claims-read recovery; notification active/history retry; no false empty state on failed initial reads; no nested duplicate alert.
+- Source/CI acceptance does not imply deployment or production readiness.
+
+## Combined Batch 5 — Claimant lost-report list recovery and match retry audit (2026-12-01)
+
+### Confirmed defects and implementation
+
+- **Initial lost-report list failure was misrepresented as an empty account.** `loadReports` set `reports=[]` for any failed list request, after which the view rendered “You haven't reported a lost item yet”. That was inaccurate: a failed read is not evidence that the customer has no reports.
+- The failed-read path now preserves `reports === null` on the initial load, suppressing the empty-account state until a successful response establishes a real empty list.
+- **Refresh failure discarded previously loaded reports.** The same unconditional reset also erased the last successful list when a later refresh failed. The failure path now leaves the prior list untouched while showing an error and retry action.
+- The report-list error banner reuses the existing `loadReports({ isRefresh: true })` path and presents an explicit retry action. No new endpoint or parallel request path was added.
+- Audited per-report possible-match failure states: the existing component already distinguishes authentication, forbidden, not-found, rate-limited and transient failures; retry is exposed only for retryable cases, while auth returns to sign-in. No duplicate retry or bypass of the customer rate limiter was introduced.
+
+### Preserved boundaries
+
+- No report creation, report lifecycle, matching/scoring, claim, ownership, item disclosure, Agent contact, geography, rate-limit, API, database, migration, role, permission, session, notification, payment, payout or provider behaviour changed.
+- Existing candidate language remains “possible match”; the normal claim/ownership verification remains the only path to establish ownership.
+- Agent queue ordering and action eligibility remain server-owned and unchanged.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/lostReportsRecoveryBatch5.test.ts` covering initial-load empty-state accuracy, explicit list retry, preservation of last successful data after refresh failure, match error retry policy, and existing claim-navigation boundaries.
+- **Feature branch:** `feat/lost-reports-recovery-batch-5`.
+- **Source commits:** `276600b596140e85e10d4fc921660d9acbaf86c3` (list recovery and stale-data preservation), `df71a7908371d9cca5f3fb477362d971e6582a49` (regression tests).
+- **Acceptance:** exact-head CI, TypeScript, full tests, build and browser/responsive checks pending. Do not merge until all required checks pass.
