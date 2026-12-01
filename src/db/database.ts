@@ -6939,11 +6939,12 @@ class DatabaseEngine {
           };
         }
 
-        // New reports deliberately keep category_id NULL until an Agent
-        // physically verifies the item. From that point onward the verified
-        // category is authoritative for fee resolution and settlement. Retain
-        // category_id only as the compatibility fallback for historical rows.
-        const settlementCategoryId = item.verified_category_id || item.category_id;
+        // Historical rows may have a reported category and an Agent-corrected
+        // category but no immutable fee snapshot. Preserve their established
+        // financial fallback on category_id. New reports intentionally keep
+        // category_id NULL until Agent verification, so they resolve through
+        // verified_category_id after the Agent has locked the approved price.
+        const settlementCategoryId = item.category_id || item.verified_category_id;
         const categoryRows = await tx.select().from(categoriesTable).where(eq(categoriesTable.id, settlementCategoryId || ""));
         if (categoryRows.length === 0) return { success: false, code: "category_not_found" as const, message: "Category not found." };
         const category = categoryRows[0];
