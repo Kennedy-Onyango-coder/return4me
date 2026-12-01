@@ -384,9 +384,7 @@ describe('B3 - idempotency (no notification-layer dedupe)', () => {
 // 5. PREFERENCES, STATE CORRECTNESS, GROUPING, SECRETS
 describe('B3 - preferences', () => {
   it('an essential in-app record is written even with every outbound channel off', async () => {
-    await setCustomerPreference(CUST_A, 'claim_status', 'sms', false);
     await setCustomerPreference(CUST_A, 'claim_status', 'email', false);
-    await setCustomerPreference(CUST_A, 'payment_status', 'sms', false);
     await setCustomerPreference(CUST_A, 'payment_status', 'email', false);
 
     const claimId = nextId('CLM');
@@ -400,9 +398,9 @@ describe('B3 - preferences', () => {
   });
 
   it('an essential category cannot even be switched off (server-side refusal)', async () => {
-    const res = await setCustomerPreference(CUST_A, 'claim_status', 'sms', false);
+    const res = await setCustomerPreference(CUST_A, 'claim_status', 'email', false);
     expect(res.applied).toBe(false);
-    expect(await applyPreference(CUST_A, 'claim_status', 'sms')).toBe(true);
+    expect(await applyPreference(CUST_A, 'claim_status', 'email')).toBe(true);
   });
 });
 

@@ -87,8 +87,9 @@ describe('Phase 16.1 Batch 4B-1 Agent Hub comprehension', () => {
 
   it('B22 omits unavailable context honestly and provides English labels', () => {
     expect(hub).toContain('t.agentItemContextUnavailable');
-    expect(hub).toContain('item.created_at ? <p>');
-    expect(hub).toContain('new Date(item.created_at).toLocaleDateString()');
+    expect(hub).toContain('formatAgentReportedAt(item.created_at)');
+    expect(hub).toContain('<time dateTime={String(item.created_at)}>');
+    expect(hub).toContain("hour: '2-digit'");
     for (const key of [
       'agentItemContextItem', 'agentItemContextCategory', 'agentItemContextLocation',
       'agentItemContextReported', 'agentItemContextUnavailable',

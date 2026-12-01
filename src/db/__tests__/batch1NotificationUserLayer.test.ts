@@ -882,11 +882,11 @@ describe('Batch 1 F — notification preferences', () => {
   }
 
   it('F1. an ESSENTIAL notification cannot be disabled', async () => {
-    const result = await setCustomerPreference(CUST, 'payment_status', 'sms', false);
+    const result = await setCustomerPreference(CUST, 'payment_status', 'email', false);
     expect(result.applied).toBe(false);
     expect(result.enabled).toBe(true);
     const prefs = await getCustomerPreferences(CUST);
-    expect(channelFor(prefs, 'payment_status', 'sms').enabled).toBe(true);
+    expect(channelFor(prefs, 'payment_status', 'email').enabled).toBe(true);
   });
 
   it('F2. an OPTIONAL notification CAN be disabled', async () => {
@@ -897,13 +897,13 @@ describe('Batch 1 F — notification preferences', () => {
   });
 
   it('F3. preferences PERSIST server-side', async () => {
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
     const rows = await drizzleDb.select().from(prefsTable);
     expect(rows).toHaveLength(1);
     expect(rows[0].disabled).toBe(true);
     expect(rows[0].customer_id).toBe(CUST);
     const prefs = await getCustomerPreferences(CUST);
-    expect(channelFor(prefs, 'lost_report', 'sms').enabled).toBe(false);
+    expect(channelFor(prefs, 'lost_report', 'email').enabled).toBe(false);
   });
 
   it('F4. an absent row means ENABLED (the safe default)', async () => {
@@ -923,19 +923,34 @@ describe('Batch 1 F — notification preferences', () => {
       title: 'We are still looking',
       createdAt: NOW,
     });
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
     const history = await listCustomerNotificationHistory(CUST, { now: NOW });
     expect(history).toHaveLength(1);
     expect(history[0].title).toBe('We are still looking');
   });
 
   it('F6. a required notification is NOT suppressed by a preference change', async () => {
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
-    expect(await applyPreference(CUST, 'lost_report', 'sms')).toBe(false);
-    expect(await applyPreference(CUST, 'payment_status', 'sms')).toBe(true);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
+    expect(await applyPreference(CUST, 'lost_report', 'email')).toBe(false);
+    expect(await applyPreference(CUST, 'payment_status', 'email')).toBe(true);
   });
 
-  it('F7. a CORRUPTED preference row still cannot suppress an essential channel', async () => {
+  it('F7. a legacy SMS preference row is ignored by the live channel policy', async () => {
+    await drizzleDb.insert(prefsTable).values({
+      id: 'CNP-LEGACY-SMS',
+      customer_id: CUST,
+      category: 'lost_report',
+      channel: 'sms',
+      disabled: true,
+      created_at: NOW,
+      updated_at: NOW,
+    });
+    expect(await applyPreference(CUST, 'lost_report', 'sms')).toBe(true);
+    const current = await getCustomerPreferences(CUST);
+    expect(current.every((entry) => entry.channels.every((channel) => channel.channel !== 'sms'))).toBe(true);
+  });
+
+  it('F7b. a CORRUPTED preference row still cannot suppress an essential channel', async () => {
     // Second, independent guard: even if a disabled row somehow exists for an
     // essential category, applyPreference refuses to honour it.
     await drizzleDb.insert(prefsTable).values({
@@ -953,27 +968,30 @@ describe('Batch 1 F — notification preferences', () => {
 it('F8. an essential category has no configurable outbound channel', async () => {
     for (const category of ['claim_status', 'payment_status', 'document_verification', 'account_security', 'terms_service']) {
       expect(isEssentialCategory(category)).toBe(true);
-      expect(isChannelConfigurable(category, 'sms')).toBe(false);
       expect(isChannelConfigurable(category, 'email')).toBe(false);
       expect(isChannelConfigurable(category, 'in_app')).toBe(true); // durable record survives
     }
   });
 
   it('F9. only channels the system ACTUALLY supports are offered', async () => {
-    expect([...CUSTOMER_NOTIFICATION_CHANNELS].sort()).toEqual(['email', 'in_app', 'sms']);
+    expect([...CUSTOMER_NOTIFICATION_CHANNELS].sort()).toEqual(['email', 'in_app']);
     await expect(setCustomerPreference(CUST, 'lost_report', 'carrier_pigeon', false)).rejects.toThrow();
   });
 
+  it('F9b. a retired SMS preference cannot be written', async () => {
+    await expect(setCustomerPreference(CUST, 'lost_report', 'sms', false)).rejects.toThrow();
+  });
+
   it('F10. an unknown category is refused', async () => {
-    await expect(setCustomerPreference(CUST, 'not_a_category', 'sms', false)).rejects.toThrow();
+    await expect(setCustomerPreference(CUST, 'not_a_category', 'email', false)).rejects.toThrow();
   });
 
   it('F11. a preference change is AUDITED', async () => {
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
     const audit = await listCustomerPreferenceAudit(CUST);
     expect(audit).toHaveLength(1);
     expect(audit[0].category).toBe('lost_report');
-    expect(audit[0].channel).toBe('sms');
+    expect(audit[0].channel).toBe('email');
     expect(audit[0].new_disabled).toBe(true);
     expect(audit[0].applied).toBe(true);
     expect(audit[0].previous_disabled).toBeNull(); // there was no prior choice
@@ -995,15 +1013,15 @@ it('F8. an essential category has no configurable outbound channel', async () =>
     await seedClaim({ claimId: 'CLM-PREF-ACT', ownerPhone: '+254711000006', status: 'pending_payment' });
     await linkClaim(CUST, 'CLM-PREF-ACT');
     await A(CUST, { category: 'payment_status', businessReference: 'CLM-PREF-ACT', createdAt: NOW });
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
     const [n] = await listActiveCustomerNotifications(CUST, { now: NOW });
     expect(n.state).toBe('action_required');
     expect(n.actionAvailable).toBe(true);
   });
 
   it('F14. the audit trail is append-only and records the before-value', async () => {
-    await setCustomerPreference(CUST, 'lost_report', 'sms', false);
-    await setCustomerPreference(CUST, 'lost_report', 'sms', true);
+    await setCustomerPreference(CUST, 'lost_report', 'email', false);
+    await setCustomerPreference(CUST, 'lost_report', 'email', true);
     const audit = await listCustomerPreferenceAudit(CUST);
     // TWO rows, not one: the earlier choice is preserved rather than overwritten.
     // Deliberately asserted as a set rather than by index — both writes can land
@@ -1079,13 +1097,13 @@ describe('Batch 1 G — customer isolation and authorization', () => {
   });
 
   it('G4. a customer cannot change another customer PREFERENCES', async () => {
-    await setCustomerPreference(THEIRS, 'lost_report', 'sms', false);
+    await setCustomerPreference(THEIRS, 'lost_report', 'email', false);
     const myPrefs = await getCustomerPreferences(MINE);
     const entry = myPrefs.find((p) => p.category === 'lost_report');
-    expect(entry.channels.find((c: any) => c.channel === 'sms').enabled).toBe(true);
+    expect(entry.channels.find((c: any) => c.channel === 'email').enabled).toBe(true);
     const theirPrefs = await getCustomerPreferences(THEIRS);
     const theirEntry = theirPrefs.find((p) => p.category === 'lost_report');
-    expect(theirEntry.channels.find((c: any) => c.channel === 'sms').enabled).toBe(false);
+    expect(theirEntry.channels.find((c: any) => c.channel === 'email').enabled).toBe(false);
   });
 
   it('G5. the unread badge and the audit trail are per-customer', async () => {
@@ -1094,7 +1112,7 @@ describe('Batch 1 G — customer isolation and authorization', () => {
     await A(THEIRS, { createdAt: NOW });
     expect(await countUnreadActive(MINE, NOW)).toBe(1);
     expect(await countUnreadActive(THEIRS, NOW)).toBe(2);
-    await setCustomerPreference(MINE, 'lost_report', 'sms', false);
+    await setCustomerPreference(MINE, 'lost_report', 'email', false);
     expect(await listCustomerPreferenceAudit(MINE)).toHaveLength(1);
     expect(await listCustomerPreferenceAudit(THEIRS)).toHaveLength(0);
   });
