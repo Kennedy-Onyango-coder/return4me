@@ -174,13 +174,6 @@ describe('UX-13 — the action queue', () => {
     expect(HUB).not.toContain('dueAt');
   });
 
-  it('shows a valid reported timestamp without inventing queue deadlines', () => {
-    expect(HUB).toContain('formatAgentReportedAt(item.created_at)');
-    expect(HUB).toContain('<time dateTime={String(item.created_at)}>');
-    expect(HUB).toContain("hour: '2-digit'");
-    expect(HUB).not.toContain('dueAt');
-  });
-
   it('keeps the per-item busy identity and the per-queue counts', () => {
     expect(HUB).toContain('props.processingItemId === id');
     expect(HUB).toContain('t.expectedDropoffs} ({props.expectedDropoffs.length})');
