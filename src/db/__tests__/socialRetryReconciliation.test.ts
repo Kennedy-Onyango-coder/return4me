@@ -153,14 +153,27 @@ describe('socialRetrySweep only retries retryable_failure, never unknown or perm
   });
 });
 
-describe('retryFoundNoticePost is scoped to found_notice only', () => {
-  it('explicitly rejects reunited_notice with permanent_failure rather than guessing at a re-implementation', () => {
-    const start = socialTs.indexOf('SCOPE NOTE');
-    expect(start, 'SCOPE NOTE comment not found above retryFoundNoticePost').toBeGreaterThan(-1);
-    const functionStart = socialTs.indexOf('async retryFoundNoticePost');
-    expect(functionStart).toBeGreaterThan(-1);
-    // The comment must actually precede the function it documents.
-    expect(start).toBeLessThan(functionStart);
+describe('social retry covers found and reunited publication types', () => {
+  it('exposes a single dispatcher for both supported publication types', () => {
+    expect(socialTs).toContain("if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);");
+    expect(socialTs).toContain("if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform);");
+  });
+
+  it('reuses the original reunited notice transport and existing publication slot', () => {
+    expect(socialTs).toContain('async retryReunitedNoticePost(itemId: string, platform: string)');
+    expect(socialTs).toContain('this.broadcastItemReunited(item, category ?? undefined, true, platform)');
+    expect(socialTs).toContain('async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string)');
+    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
+    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'facebook\', \'reunited_notice\'');
+    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+  });
+
+  it('applies the emergency publishing pause to retry execution', () => {
+    expect(socialTs).toContain('if (await this._isPublishingPaused()) return \'retryable_failure\';');
+    const sweepStart = serverTs.indexOf('async function socialRetrySweep()');
+    const sweepBody = serverTs.slice(sweepStart, sweepStart + 1600);
+    expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) return;');
+    expect(sweepBody).toContain('SocialService.retryPublication(row.item_id, row.platform, row.publication_type)');
   });
 });
 
@@ -173,10 +186,12 @@ describe('the admin manual-retry route enforces admin auth and rejects unsupport
     expect(body).toMatch(/role\s*!==\s*['"]admin['"]/);
   });
 
-  it("the route rejects a non-'found_notice' publication_type with a clear error instead of attempting it", () => {
+  it('the route supports found_notice and reunited_notice while rejecting other types', () => {
     const start = serverTs.indexOf("app.post('/api/admin/social/:id/retry'");
     expect(start).toBeGreaterThan(-1);
-    const body = serverTs.slice(start, start + 1200);
-    expect(body).toMatch(/publication_type !== 'found_notice'/);
+    const body = serverTs.slice(start, start + 1800);
+    expect(body).toContain("publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice'");
+    expect(body).toContain('SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type)');
+    expect(body).toContain("if (await SocialService._isPublishingPaused())");
   });
 });
