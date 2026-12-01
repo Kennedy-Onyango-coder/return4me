@@ -5,9 +5,9 @@
  * indexable (`INDEXABLE_PAGE_PATHS`), so a route cannot be added to the planner
  * and silently left out of the sitemap (or vice versa).
  *
- * Only public, unauthenticated pages belong here. Private, authenticated,
- * activation and item-detail pages are deliberately excluded: they are served
- * `noindex, nofollow` and must never be advertised as crawlable URLs.
+ * Only public content pages belong here. Authentication entry points, private,
+ * activation and item-detail pages are deliberately excluded: they remain
+ * reachable where required but are not search landing pages.
  *
  * `public/sitemap.xml` is the checked-in artifact consumed by crawlers;
  * `buildSitemapXml()` reproduces it byte-for-byte and the test suite asserts
