@@ -89,7 +89,7 @@ describe('Combined dashboard Batch 8 — Admin 16-section operations centre', ()
   });
 
   it('does not describe an independently loaded section as refreshed by the dashboard snapshot', () => {
-    expect(freshness.replace(/\s+/g, ' ')).toContain('It never claims to refresh independently loaded section panels');
+    expect(freshness).toMatch(/It never claims to refresh\s+\*?\s*independently loaded section panels/);
     expect(adminView).toContain('<ClaimsAdministration');
     expect(adminView).toContain('<LostReportsAdministration token={token} />');
     expect(adminView).toContain('<AuditLogPanel token={token} />');
