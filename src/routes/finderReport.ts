@@ -249,8 +249,7 @@ export function registerFinderReportRoutes(
       const suggestedCategory = photoSuggestion?.available
         ? categories.find(category => category.id === photoSuggestion.categoryId) ?? null
         : null;
-      const cat: any = null;
-      const isSensitive = true;
+
 
       // 1. Assign nearest physical Return4me agent
       //
