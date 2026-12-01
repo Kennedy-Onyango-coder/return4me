@@ -276,7 +276,7 @@ export interface FoundItem {
   // Finder category selection is intentionally absent in the new flow.
   category_id: string | null;
   suggested_category_id?: string | null;
-  category_suggestion_confidence?: number | null;
+  category_suggestion_confidence?: number | string | null;
   /**
    * PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item.
    *
