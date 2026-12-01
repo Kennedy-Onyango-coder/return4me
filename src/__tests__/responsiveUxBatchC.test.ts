@@ -488,8 +488,8 @@ describe('Batch C: social publication monitor has a contract-valid synthetic fix
   it('keeps the fixture synthetic and excludes provider payloads and publication identifiers', () => {
     const start = audit.indexOf("if (p === '/api/admin/social-publications')");
     const route = audit.slice(start, audit.indexOf("if (p === '/api/admin/audit-logs')", start));
-    // The privacy explanation intentionally sits immediately before the route, not inside it.
-    expect(audit).toContain('No provider IDs, errors, or live publication data are fabricated.');
+    // The privacy explanation is a wrapped two-line comment; allow its newline.
+    expect(audit).toMatch(/false 501 harness failure\. No\\s*\\/\\/ provider IDs, errors, or live publication data are fabricated\./);
     expect(route).not.toContain('provider_post_id');
     expect(route).not.toContain('last_error');
   });
