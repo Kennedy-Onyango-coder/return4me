@@ -136,6 +136,37 @@ describe('automatic retry claims are single-winner across concurrent sweep worke
   });
 });
 
+describe('expired retry leases become manual-reconciliation unknown outcomes', () => {
+  it('never auto-resends a row left retrying after its worker lease expires', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
+    try {
+      const itemId = await makeTestItem();
+      await db.claimSocialPublicationSlot(itemId, 'facebook', 'reunited_notice');
+      await db.recordSocialPublicationResult(itemId, 'facebook', 'reunited_notice', {
+        status: 'unknown',
+        lastError: 'simulated timeout',
+      });
+      const publicationId = await db.getSocialPublicationId(itemId, 'facebook', 'reunited_notice');
+      expect(publicationId).not.toBeNull();
+      const claimed = await db.resetSocialPublicationForManualRetry(
+        publicationId!,
+        ['found_notice', 'reunited_notice'],
+        ['telegram', 'facebook', 'twitter'],
+      );
+      expect(claimed).not.toBeNull();
+
+      vi.advanceTimersByTime(31 * 60 * 1000);
+      expect(await db.markStaleSocialPublicationAttemptsUnknown(new Date())).toBe(1);
+      const recent = await db.getRecentSocialPublications(100);
+      expect(recent.find((row) => row.id === publicationId)?.status).toBe('unknown');
+      expect((await db.getSocialPublicationsDueForRetry()).find((row) => row.id === publicationId)).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe('resetSocialPublicationForManualRetry', () => {
   it('atomically claims an eligible row as retrying and returns its item/platform/type', async () => {
     const itemId = await makeTestItem();
