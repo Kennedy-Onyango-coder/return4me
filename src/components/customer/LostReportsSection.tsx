@@ -375,6 +375,9 @@ function ReportCard({
   const status = getLostReportStatusDisplay(report.status);
   const summary = lostReportSummary(report);
   const category = categoryLabel(categories, report.category_id);
+  const itemHeading = report.item_name?.trim() || 'Lost item';
+  const reportedDate = formatDate(report.created_at);
+  const updatedDate = formatDate(report.updated_at);
   const window = formatWindow(report.lost_at_from, report.lost_at_to);
   const place = [report.administrative_unit_name, report.location_area, report.county].filter(Boolean).join(', ');
 
@@ -382,7 +385,9 @@ function ReportCard({
   // honestly ("Not checked yet") instead of implying there are none.
   let availability: { variant: 'success' | 'neutral' | 'warning'; icon: any; label: string; spin?: boolean } | null = null;
   if (status.searching) {
-    if (matchesState.status === 'loading') {
+    if (matchesState.status === 'idle') {
+      availability = { variant: 'neutral', icon: Search, label: 'Not checked yet' };
+    } else if (matchesState.status === 'loading') {
       availability = { variant: 'neutral', icon: Loader2, label: 'Checking…', spin: true };
     } else if (matchesState.status === 'error') {
       availability = { variant: 'warning', icon: AlertTriangle, label: 'Could not check' };
@@ -406,12 +411,12 @@ function ReportCard({
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={status.variant}>{status.label}</Badge>
           <Badge variant="code">{report.id}</Badge>
+          <Badge variant={report.category_id ? 'neutral' : 'warning'}>{category}</Badge>
         </div>
 
-        {/* Item identity leads the card. The reference code above is the
-            machine identifier and the badge is the report's state; neither is
-            the headline. */}
-        <p className="text-sm sm:text-base font-extrabold text-brand-dark-text break-words">{category}</p>
+        {/* Show the reporter's own item name first. Older reports may not have
+            that field, so the neutral fallback never invents an item identity. */}
+        <p className="text-sm sm:text-base font-extrabold text-brand-dark-text break-words">{itemHeading}</p>
 
         {summary && (
           <p className="text-xs text-brand-muted-text leading-relaxed break-words">{summary}</p>
@@ -434,11 +439,18 @@ function ReportCard({
               <dd>{'Lost'}: {window}</dd>
             </div>
           )}
-          {report.created_at && (
+          {reportedDate && (
             <div className="flex items-center gap-1.5">
               <dt className="sr-only">{'When it was reported'}</dt>
               <Clock size={13} aria-hidden="true" className="shrink-0 text-accent-orange" />
-              <dd>{'Reported'} {formatDate(report.created_at)}</dd>
+              <dd>{'Reported'} {reportedDate}</dd>
+            </div>
+          )}
+          {updatedDate && updatedDate !== reportedDate && (
+            <div className="flex items-center gap-1.5">
+              <dt className="sr-only">{'When this report was last updated'}</dt>
+              <RefreshCw size={13} aria-hidden="true" className="shrink-0 text-accent-orange" />
+              <dd>{'Last updated'} {updatedDate}</dd>
             </div>
           )}
         </dl>
