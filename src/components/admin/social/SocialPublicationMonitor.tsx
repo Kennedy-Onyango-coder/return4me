@@ -1,0 +1,173 @@
+import React, { useCallback, useEffect, useState } from 'react';
+
+type Publication = {
+  id: string;
+  item_id: string;
+  platform: string;
+  publication_type: string;
+  status: string;
+  attempt_count: number;
+  next_attempt_at: string | null;
+  created_at: string | null;
+  completed_at: string | null;
+  has_error: boolean;
+};
+
+function dateLabel(value: string | null): string {
+  if (!value) return '—';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : date.toLocaleString('en-KE', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Africa/Nairobi' });
+}
+
+function statusLabel(value: string): string {
+  return value.replace(/_/g, ' ');
+}
+
+/**
+ * Bounded, read-only social publication operations view. It intentionally
+ * exposes neither raw provider errors nor provider post IDs. Manual retry is
+ * available only through the Admin-authorized server endpoint.
+ */
+export default function SocialPublicationMonitor({ token }: { token: string }): React.JSX.Element {
+  const [rows, setRows] = useState<Publication[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [retrying, setRetrying] = useState<string | null>(null);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await fetch('/api/admin/social-publications?limit=50', {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'Could not load social publication records.');
+      setRows(Array.isArray(data?.publications) ? data.publications : []);
+    } catch (cause: any) {
+      setError(cause?.message || 'Could not load social publication records.');
+    } finally {
+      setLoading(false);
+    }
+  }, [token]);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const retry = async (row: Publication) => {
+    const uncertain = row.status === 'unknown';
+    const message = uncertain
+      ? 'The provider outcome is unknown. The original post may already exist, so retrying can create a duplicate. Have you reconciled the provider account and confirmed a retry is appropriate?'
+      : 'Retry this social publication now?';
+    if (!window.confirm(message)) return;
+
+    setRetrying(row.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/retry`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The social publication could not be retried.');
+      setNotice(`Retry completed with outcome: ${statusLabel(String(data?.outcome || 'unknown'))}.`);
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The social publication could not be retried.');
+    } finally {
+      setRetrying(null);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="social-publication-monitor-title"
+      className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-sm space-y-3"
+      data-testid="social-publication-monitor"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h3 id="social-publication-monitor-title" className="text-body font-bold text-[var(--appearance-text-primary)]">
+            Publication activity
+          </h3>
+          <p className="text-caption text-[var(--appearance-text-muted)]">
+            Latest 50 Facebook, Telegram and X publication attempts. Provider error details are hidden.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          className="min-h-11 rounded-xl border border-[var(--appearance-border)] px-4 py-2 text-sm font-semibold text-[var(--appearance-text-primary)] disabled:opacity-60"
+        >
+          {loading ? 'Refreshing…' : 'Refresh activity'}
+        </button>
+      </div>
+
+      {error && <p role="alert" className="rounded-lg bg-[var(--appearance-danger-soft)] px-3 py-2 text-sm text-[var(--appearance-danger)]">{error}</p>}
+      {notice && <p role="status" className="rounded-lg bg-[var(--appearance-success-soft)] px-3 py-2 text-sm text-[var(--appearance-text-primary)]">{notice}</p>}
+
+      {loading && rows.length === 0 ? (
+        <p className="py-4 text-sm text-[var(--appearance-text-muted)]" role="status">Loading publication activity…</p>
+      ) : rows.length === 0 ? (
+        <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication attempts have been recorded.</p>
+      ) : (
+        <div className="overflow-x-auto rounded-xl border border-[var(--appearance-border)]" tabIndex={0} role="region" aria-label="Social publication activity table">
+          <table className="w-full min-w-[760px] text-left text-sm">
+            <thead className="bg-[var(--appearance-surface-muted)] text-xs uppercase tracking-wide text-[var(--appearance-text-muted)]">
+              <tr>
+                <th scope="col" className="px-3 py-3">Platform / notice</th>
+                <th scope="col" className="px-3 py-3">Item</th>
+                <th scope="col" className="px-3 py-3">Status</th>
+                <th scope="col" className="px-3 py-3">Attempts</th>
+                <th scope="col" className="px-3 py-3">Recorded</th>
+                <th scope="col" className="px-3 py-3">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const canRetry = ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
+                return (
+                  <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
+                    <td className="px-3 py-3">
+                      <div className="font-semibold capitalize text-[var(--appearance-text-primary)]">{row.platform}</div>
+                      <div className="text-xs text-[var(--appearance-text-muted)]">{statusLabel(row.publication_type)}</div>
+                    </td>
+                    <td className="px-3 py-3 font-mono text-xs text-[var(--appearance-text-secondary)]">{row.item_id}</td>
+                    <td className="px-3 py-3">
+                      <span className="inline-flex rounded-full border border-[var(--appearance-border)] px-2.5 py-1 text-xs font-semibold capitalize">
+                        {statusLabel(row.status)}
+                      </span>
+                      {row.has_error && <div className="mt-1 text-xs text-[var(--appearance-text-muted)]">Provider error recorded</div>}
+                    </td>
+                    <td className="px-3 py-3 tabular-nums">{row.attempt_count}</td>
+                    <td className="px-3 py-3 text-xs text-[var(--appearance-text-muted)]">{dateLabel(row.created_at)}</td>
+                    <td className="px-3 py-3">
+                      {canRetry ? (
+                        <button
+                          type="button"
+                          onClick={() => void retry(row)}
+                          disabled={retrying !== null || loading}
+                          className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50"
+                        >
+                          {retrying === row.id ? 'Retrying…' : 'Review / retry'}
+                        </button>
+                      ) : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="text-xs text-[var(--appearance-text-muted)]">
+        Unknown outcomes are never retried automatically. Confirm the provider account before retrying an uncertain post.
+      </p>
+    </section>
+  );
+}
