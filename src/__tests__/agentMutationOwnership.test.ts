@@ -76,9 +76,9 @@ describe('P2-A3.4: all six Agent lifecycle routes are owned by routes/agentOps.t
     }
   });
 
-  it('the module holds exactly six registrations and never boots the app', () => {
+  it('the module holds seven registrations and never boots the app', () => {
     const registrations = agentOpsTs.match(/app\.(get|post|put|delete)\(/g) || [];
-    expect(registrations).toHaveLength(6);
+    expect(registrations).toHaveLength(7);
     expect(agentOpsTs).not.toContain('startServer(');
     expect(agentOpsTs).not.toMatch(/from\s+['"].*server['"]/);
   });
@@ -88,12 +88,12 @@ describe('P2-A3.4: all six Agent lifecycle routes are owned by routes/agentOps.t
     expect(serverTs.split('registerAgentOperationalRoutes(app, {').length - 1).toBe(1);
   });
 
-  it('the IDOR assignment guard travelled with the code (5 occurrences)', () => {
+  it('the IDOR assignment guard travelled with the code (6 occurrences)', () => {
     // verify-item, confirm-dropoff, reject-dropoff, confirm-viewing and
     // confirm-handover each re-scope to the assigned agent. If a future edit
     // drops one, this fails. Checked against comment-stripped code so the
     // module header's own explanation of the guard is not counted twice.
-    expect(stripComments(agentOpsTs).split(ASSIGNED_OWNERSHIP).length - 1).toBe(5);
+    expect(stripComments(agentOpsTs).split(ASSIGNED_OWNERSHIP).length - 1).toBe(6);
   });
 
   it('P2-A3.4B: confirm-viewing keeps its SEC-2B-02 explicit output projection', () => {

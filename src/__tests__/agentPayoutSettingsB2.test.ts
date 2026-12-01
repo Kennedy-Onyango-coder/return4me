@@ -997,9 +997,9 @@ describe('B2 static integrity', () => {
   const hubTs = read('components/agent/AgentHub.tsx');
   const cardTs = read('components/agent/PayoutSettingsCard.tsx');
 
-  it('leaves agentOps.ts with exactly its six registrations', () => {
+  it('leaves agentOps.ts with exactly its seven registrations', () => {
     const registrations = agentOpsTs.match(/app\.(get|post|put|delete)\(/g) || [];
-    expect(registrations).toHaveLength(6);
+    expect(registrations).toHaveLength(7);
     expect(agentOpsTs).not.toContain('/api/agents/payout-settings');
   });
 

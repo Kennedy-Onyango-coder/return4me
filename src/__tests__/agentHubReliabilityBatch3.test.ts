@@ -484,7 +484,7 @@ describe('B3-invariants: server authorization, ordering and projection are intac
       ...(SERVER.match(pattern) ?? []),
       ...(AGENT_OPS.match(pattern) ?? []),
     ];
-    expect(guarded).toHaveLength(6);
+    expect(guarded).toHaveLength(7);
     // The middleware still re-loads the agent and requires it to be actionable.
     expect(SERVER).toContain('function requireActiveAgent(req: Request, res: Response, next: NextFunction) {');
     expect(SERVER).toContain("if (req.user?.role !== 'agent' || !req.user.agentId) {");
@@ -573,7 +573,7 @@ describe('B3-invariants: server authorization, ordering and projection are intac
   });
 
   it('the agent queue still projects associatedClaim field-by-field, category-filtered', () => {
-    expect(AGENT_OPS).toContain('security_answers: toAgentVerificationEvidence(item.category_id');
+    expect(AGENT_OPS).toContain('security_answers: toAgentVerificationEvidence(item.verified_category_id || item.category_id || 'other-item'');
     expect(AGENT_OPS).toContain('owner_identifying_details: associatedClaim.owner_identifying_details || null,');
     // The claim-status filter the UI depends on is unchanged.
     for (const status of ["'escrow_held'", "'released'", "'disputed'", "'awaiting_agent_confirmation'", "'pending_payment'"]) {

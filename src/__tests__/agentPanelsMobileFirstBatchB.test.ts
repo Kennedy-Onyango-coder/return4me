@@ -244,7 +244,7 @@ describe('Batch B: every pre-existing panel contract is re-pinned', () => {
   });
 
   it('keeps the per-item busy pair adjacent and the shared handlers', () => {
-    expect(VERIFY).toMatch(/disabled=\{isItemBusy\(item\.id\)\}[\s\S]{0,100}aria-busy=\{isItemBusy\(item\.id\)\}/);
+    expect(VERIFY).toMatch(/disabled=\{isItemBusy\(item\.id\)[\s\S]{0,180}aria-busy=\{isItemBusy\(item\.id\)\}/);
     expect(VERIFY).toContain('handleSubmitVerification');
     expect(VERIFY).toContain("hasCorrections(item) ? 'corrected' : 'confirmed'");
     expect(REJECT).toContain('rejectionCustomText.trim() === ""');
