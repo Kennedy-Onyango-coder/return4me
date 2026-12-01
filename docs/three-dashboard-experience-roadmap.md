@@ -5,7 +5,7 @@
 **Base commit:** `0c611ed876f36569f4508fa342bd0456bca4a4de`  
 **Feature branch:** `feat/dashboard-cross-surface-batch-8`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Combined Batch 7 (Claimant notification interaction recovery + Admin refresh clarity) is merged to `main`. Combined Batch 8 implementation is present on PR #46. Its first exact-head workflow #542 failed in three brittle source-contract assertions after dependency installation and TypeScript/lint passed. Test-only corrections are being applied; the corrected PR head must pass a fresh exact-head workflow before merge. Not production-ready.
+**Status:** Combined Batch 7 (Claimant notification interaction recovery + Admin refresh clarity) is merged to `main`. Combined Batch 8 implementation is present on PR #46. Its first exact-head workflow #542 failed in three brittle source-contract assertions after dependency installation and TypeScript/lint passed. Test-only corrections were pushed to the feature branch; the corrected PR head must pass a fresh exact-head workflow before merge. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
