@@ -430,12 +430,15 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
     }
   });
 
-  it('the published price IS public (the Owner fee breakdown depends on it)', () => {
-    const view = toPublicCategoryView({ id: 'x', name_en: 'a', name_sw: 'b', total_fee: 700, finder_share: 280, agent_share: 224, platform_share: 196 })!;
-    expect(view.total_fee).toBe(700);
-    expect(view.finder_share).toBe(280);
-    expect(view.agent_share).toBe(224);
-    expect(view.platform_share).toBe(196);
+  it('category pricing and payout shares are private to Admin/Owner surfaces', () => {
+    const view: any = toPublicCategoryView({
+      id: 'x', name_en: 'a', name_sw: 'b',
+      total_fee: 700, finder_share: 280, agent_share: 224, platform_share: 196,
+    })!;
+    expect(view).not.toHaveProperty('total_fee');
+    expect(view).not.toHaveProperty('finder_share');
+    expect(view).not.toHaveProperty('agent_share');
+    expect(view).not.toHaveProperty('platform_share');
   });
 
   it('fails closed on a missing sensitivity flag (a document is never treated as generic)', () => {
