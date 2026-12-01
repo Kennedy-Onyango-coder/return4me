@@ -71,6 +71,20 @@ export default function NotificationCentre({  }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [showPreferences, setShowPreferences] = useState(false);
   const [prefs, setPrefs] = useState<any[]>([]);
+  const [prefsLoading, setPrefsLoading] = useState(false);
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+
+  const loadPreferences = useCallback(async () => {
+    setPrefsLoading(true);
+    setPrefsError(null);
+    try {
+      setPrefs(await getMyPreferences());
+    } catch {
+      setPrefsError("We couldn't load your notification preferences. Please try again.");
+    } finally {
+      setPrefsLoading(false);
+    }
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -123,20 +137,15 @@ export default function NotificationCentre({  }: Props) {
 
   useEffect(() => {
     if (!showPreferences) return;
-    void (async () => {
-      try {
-        setPrefs(await getMyPreferences());
-      } catch {
-        setPrefs([]);
-      }
-    })();
-  }, [showPreferences]);
+    void loadPreferences();
+  }, [showPreferences, loadPreferences]);
 
   const changePref = useCallback(
     async (category: string, channel: string, enabled: boolean) => {
       try {
         const result = await setMyPreference(category, channel, enabled);
         setPrefs(result.preferences);
+        setPrefsError(null);
         // A refusal is confirmed to the customer rather than silently swallowed:
         // the server decided this from the category, and the customer is told.
         setNotice(
@@ -224,6 +233,7 @@ export default function NotificationCentre({  }: Props) {
           }
         >
           <Bell aria-hidden="true" />
+          <span>{'Notification preferences'}</span>
           {unread > 0 ? <span className="ml-1">{unread}</span> : null}
         </Button>
       </div>
@@ -244,9 +254,30 @@ export default function NotificationCentre({  }: Props) {
 
       {showPreferences ? (
         <div className="rounded-lg border border-slate-200 p-4 space-y-3">
-          <h3 className="font-medium text-slate-900">
-            {'Notification preferences'}
-          </h3>
+          <div className="space-y-1">
+            <h3 className="font-medium text-slate-900">
+              {'Notification preferences'}
+            </h3>
+            <p className="text-sm text-slate-600">
+              {'Choose which optional email updates you receive. Your in-app notification history remains available here.'}
+            </p>
+          </div>
+          {prefsError ? (
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between" role="alert">
+              <p className="text-sm text-red-700">{prefsError}</p>
+              <Button size="sm" variant="secondary" onClick={() => void loadPreferences()} disabled={prefsLoading}>
+                {'Try again'}
+              </Button>
+            </div>
+          ) : null}
+          {prefsLoading && prefs.length === 0 ? (
+            <p className="text-sm text-slate-600" role="status" aria-live="polite">
+              {'Loading preferences…'}
+            </p>
+          ) : !prefsError && prefs.length === 0 ? (
+            <p className="text-sm text-slate-600">{'No notification preferences are available.'}</p>
+          ) : null}
+          {prefs.length > 0 ? (
           <ul className="space-y-2">
             {prefs.map((p) => (
               <li key={p.category} className="flex items-center justify-between gap-3">
@@ -271,15 +302,14 @@ export default function NotificationCentre({  }: Props) {
                       aria-label={categoryLabel(p.category) + ' - ' + c.channel}
                       onClick={() => void changePref(p.category, c.channel, !c.enabled)}
                     >
-                      {c.channel === 'in_app'
-                        ? 'In app'
-                        : c.channel.toUpperCase()}
+                      {c.channel === 'in_app' ? 'In app' : 'Email'}
                     </Button>
                   ))}
                 </div>
               </li>
             ))}
           </ul>
+          ) : null}
         </div>
       ) : null}
 
