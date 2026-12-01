@@ -334,13 +334,21 @@ export function toAdminSafeAuditLogWindow(window: { limit?: number; action?: str
 // bulk-shipping these two URLs to every console load; it exists because an
 // administrator reviewing a pending agent application genuinely needs to see
 // the uploaded national ID document and the shop photo before approving them.
-export function toAdminSafeAgentDocumentsView(agent: any): any {
+export function toAdminSafeAgentDocumentsView(
+  agent: any,
+  evidence?: {
+    shop_photo_url?: string | null;
+    id_document_photo_url?: string | null;
+  },
+): any {
   if (!agent) return null;
+  // Only caller-resolved browser URLs are accepted here. Raw database object
+  // keys are never copied into an admin response by this projection.
   return {
     id: agent.id,
     business_name: agent.business_name,
-    shop_photo_url: agent.shop_photo_url ?? null,
-    id_document_photo_url: agent.id_document_photo_url ?? null,
+    shop_photo_url: evidence?.shop_photo_url ?? null,
+    id_document_photo_url: evidence?.id_document_photo_url ?? null,
   };
 }
 
