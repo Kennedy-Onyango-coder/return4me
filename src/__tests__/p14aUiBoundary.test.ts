@@ -62,28 +62,25 @@ describe('P14-03 — claimant fee display never fabricates a figure', () => {
     expect(OWNER_VIEW).toMatch(/setPaymentSessionAmount\(/);
   });
 
-  it('prefers the authoritative amount over the client-side category fee', () => {
-    const authoritativeFirst = OWNER_VIEW.indexOf('authoritativeTotal !== null');
-    const categoryFallback = OWNER_VIEW.indexOf('catRecord ? Math.round(Number(catRecord.total_fee))');
-    expect(authoritativeFirst, 'expected an authoritative-total check').toBeGreaterThan(-1);
-    expect(categoryFallback, 'expected a category fallback for the total').toBeGreaterThan(-1);
+  it('prefers the authoritative amount over any stale client-side fee', () => {
+    const authoritativeFirst = OWNER_VIEW.indexOf('paymentSessionAmount !== null');
+    const categoryFallback = OWNER_VIEW.indexOf('selectedItem?.recovery_fee != null');
+    expect(authoritativeFirst, 'expected the payment-session amount to lead').toBeGreaterThan(-1);
+    expect(categoryFallback, 'expected only the verified item fee fallback').toBeGreaterThan(-1);
     expect(categoryFallback).toBeGreaterThan(authoritativeFirst);
   });
 
   it('labels an unresolvable figure instead of printing a number', () => {
-    expect(OWNER_VIEW).toContain('Unavailable');
-    expect(OWNER_VIEW).toMatch(/value === null/);
+    expect(OWNER_VIEW).toContain('Shown before payment prompt');
+    expect(OWNER_VIEW).toMatch(/totalFee === null/);
   });
 
-  it('routes all four figures through the null-safe formatter', () => {
-    for (const expr of ['{money(finderShare)}', '{money(agentShare)}', '{money(platformShare)}', '{money(totalFee)}']) {
-      expect(OWNER_VIEW, `expected ${expr} in the fee breakdown`).toContain(expr);
+  it('shows only the authoritative total and never exposes internal payout shares', () => {
+    expect(OWNER_VIEW).toContain('Admin-configured recovery fee');
+    expect(OWNER_VIEW).toContain('{amount}');
+    for (const internal of ['finderShare', 'agentShare', 'platformShare', 'finder_share', 'agent_share', 'platform_share']) {
+      expect(OWNER_VIEW, `${internal} is an internal split`).not.toContain(internal);
     }
-    // …and no raw interpolation of a possibly-null figure survives.
-    expect(OWNER_VIEW).not.toMatch(/KES \{finderShare\}/);
-    expect(OWNER_VIEW).not.toMatch(/KES \{agentShare\}/);
-    expect(OWNER_VIEW).not.toMatch(/KES \{platformShare\}/);
-    expect(OWNER_VIEW).not.toMatch(/KES \{totalFee\}/);
   });
 });
 
