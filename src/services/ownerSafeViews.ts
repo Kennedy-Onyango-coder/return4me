@@ -55,6 +55,7 @@ export function toOwnerSafeItemView(item: any): any {
   return {
     id: item.id,
     category_id: item.verified_category_id || item.category_id,
+    category_name: item.category_name || null,
     recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
       ? Number(item.locked_total_fee)
       : null,
