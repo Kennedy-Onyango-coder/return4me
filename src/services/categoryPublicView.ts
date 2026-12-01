@@ -19,12 +19,9 @@
 //   is_sensitive_document — the Finder's own form depends on it: it decides
 //                           whether the document-number/name fields are shown and
 //                           whether a photo is auto-scanned.
-//   total_fee + the three shares
-//                         — the OWNER'S PUBLISHED PRICE. OwnerView renders the
-//                           escrow fee breakdown from exactly these four fields
-//                           ("Finder Honorarium", "Physical Agent Hub Handling",
-//                           "Return4me Escrow & Platform", total). This is a
-//                           deliberately public figure, not an internal one.
+//   Pricing and payout shares are deliberately absent. Finder and Agent
+//   category lists contain labels and handling metadata only; the claimant
+//   receives the final item-specific recovery fee after verification.
 //   sort_order            — the canonical display order (CAT-03), so a client
 //                           can preserve it.
 //
