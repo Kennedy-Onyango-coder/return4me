@@ -64,7 +64,7 @@ describe('AGENTHUB UX BATCH 4 - verification form precision', () => {
 
   it('preserves busy semantics and the shared submit handler', () => {
     expect(PANEL).toContain('aria-busy={isItemBusy(item.id)}');
-    expect(PANEL).toContain('disabled={isItemBusy(item.id)}');
+    expect(PANEL).toMatch(/disabled=\{isItemBusy\(item\.id\)\s*\|\|/);
     expect(PANEL).toContain('handleSubmitVerification');
   });
 

@@ -512,7 +512,8 @@ describe('B3-invariants: server authorization, ordering and projection are intac
     expect(OP).toContain("if (item.verification_status === 'pending') {");
     expect(OP).toContain('if (!item.physically_verified_at) {');
     // ΓÇªand the verification route still validates the category against the ACTIVE list.
-    expect(OP).toContain('const resolvedCategory = resolveCategoryId(categoryId, await db.getActiveCategories());');
+    expect(OP).toContain('const activeCategories = await db.getActiveCategories();');
+    expect(OP).toContain('const resolvedCategory = resolveCategoryId(categoryId, activeCategories);');
     // The category guard runs BEFORE the write.
     expect(OP.indexOf('const resolvedCategory = resolveCategoryId')).toBeLessThan(
       OP.indexOf('await db.recordItemVerification(')
@@ -573,7 +574,7 @@ describe('B3-invariants: server authorization, ordering and projection are intac
   });
 
   it('the agent queue still projects associatedClaim field-by-field, category-filtered', () => {
-    expect(AGENT_OPS).toContain('security_answers: toAgentVerificationEvidence(item.verified_category_id || item.category_id || 'other-item'');
+    expect(AGENT_OPS).toContain("security_answers: toAgentVerificationEvidence(item.verified_category_id || item.category_id || 'other-item', associatedClaim.security_answers)");
     expect(AGENT_OPS).toContain('owner_identifying_details: associatedClaim.owner_identifying_details || null,');
     // The claim-status filter the UI depends on is unchanged.
     for (const status of ["'escrow_held'", "'released'", "'disputed'", "'awaiting_agent_confirmation'", "'pending_payment'"]) {

@@ -334,9 +334,12 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
     ]) {
       expect(declaredProps.map((p) => p.name)).toContain(required);
     }
-    // Batch A removed the only optional prop, so the Hub contract is now
-    // entirely required. Grouping must not have silently made anything optional.
-    expect(declaredProps.filter((p) => p.optional).map((p) => p.name)).toEqual([]);
+    // Category proposals are optional Agent workflow enhancements; the core
+    // verification fields remain required. Keep this exact optional surface bounded.
+    expect(declaredProps.filter((p) => p.optional).map((p) => p.name).sort()).toEqual([
+      'categoryProposalBusy', 'categoryProposalMessage', 'categoryProposalName',
+      'setCategoryProposalName', 'submitAgentCategoryProposal',
+    ].sort());
     // The dead prop must not reappear through any of the four domains.
     expect(declaredProps.map((p) => p.name)).not.toContain('refreshCategories');
   });
@@ -437,7 +440,7 @@ describe('B4-structure: AgentHubProps is fully wired from AgentView', () => {
     expect(AGENTVIEW).not.toMatch(/<AgentHub[\s\S]*?refreshCategories=/);
     // ...and it must still exist where operational logic genuinely needs it.
     expect(AGENT_OPERATIONS).toMatch(/refreshCategories\?\.\(\);/);
-    expect(AGENTVIEW).toMatch(/useAgentOperations\(\{ token, refreshCategories \}\)/);
+    expect(AGENTVIEW).toMatch(/useAgentOperations\(\{\s*token,\s*refreshCategories\b/);
   });
 });
 
