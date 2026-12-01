@@ -312,7 +312,7 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 
 - **PR:** #42 — [Improve Claimant claims and notification recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/42).
 - **Merged:** squash merge commit `5126ecff4734fe4fd9c53c5afb828365cba8401c` on `main`.
-- **Exact-head CI:** workflow #? — the user confirmed the exact-head workflow passed; run `46643245474` passed for PR head `373b1b70ffaac3ebd7725205cfa44b70876b70f3`. TypeScript, full test suite, build, browser keyboard/focus, responsive/route, evidence upload and secret guard were successful.
+- **Exact-head CI:** workflow #519 — the exact-head workflow passed; run `46643245474` passed for PR head `373b1b70ffaac3ebd7725205cfa44b70876b70f3`. TypeScript, full test suite, build, browser keyboard/focus, responsive/route, evidence upload and secret guard were successful.
 - **Accepted scope:** visible claimant claims-read recovery; notification active/history retry; no false empty state on failed initial reads; no nested duplicate alert.
 - Source/CI acceptance does not imply deployment or production readiness.
 
