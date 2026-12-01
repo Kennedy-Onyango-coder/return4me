@@ -148,6 +148,7 @@ import {
 // to keep in a second table of its own.
 import AdminTopBar from './admin/shell/AdminTopBar';
 import AdminSnapshotFreshness from './admin/shared/AdminSnapshotFreshness';
+import SocialPublicationMonitor from './admin/social/SocialPublicationMonitor';
 import AdminNavGroupLabel from './admin/shell/AdminNavGroupLabel';
 import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS, describeAdminSectionCopy } from './admin/shell/adminNavRegistry';
 // STAGE 3B — the shared admin shell surfaces. `AdminSidebar` is the desktop
@@ -3684,6 +3685,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               {dashboardData.socialPublishingPaused ? 'Resume Publishing' : 'Pause All Publishing'}
             </Button>
           </div>
+
+          <SocialPublicationMonitor token={token} />
 
           {/* The other five emergency pause scopes — reports, claims,
               payments, payouts, handovers. Same server-enforced, fail-safe
