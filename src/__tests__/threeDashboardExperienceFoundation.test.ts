@@ -40,13 +40,14 @@ describe('three-dashboard experience foundation', () => {
   });
 
   it('keeps the Admin navigation registry as the single source of truth for all 16 sections', () => {
-    const ids = [...admin.matchAll(/^\s+id: '([a-z_]+)',/gm)].map((match) => match[1]);
-    expect(new Set(ids).size).toBe(16);
-    for (const id of [
+    const sectionIds = [
       'stats', 'claims', 'ledger', 'disputes', 'payouts', 'webhook_deliveries',
       'agents', 'found_items', 'stranded_items', 'lost_reports', 'review',
       'notifications', 'categories', 'strikes', 'audit', 'security',
-    ]) {
+    ];
+    for (const id of sectionIds) {
+      const declaration = new RegExp(`^\\\\s{8}id: '${id}',`, 'gm');
+      expect(admin.match(declaration)).toHaveLength(1);
     }
   });
 
