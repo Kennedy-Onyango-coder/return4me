@@ -9,7 +9,7 @@
 // literal 'en', so every `lang === 'en' ? ... : ...` ternary here could only
 // ever take its first branch. The prop decided nothing, and this bar's copy is
 // fixed-English like the rest of the console's older strings (no NEW bilingual
-// string is lost — 'Refresh overview', 'Stale data' and 'Return4me Admin' are explicit
+// string is lost — 'Refresh overview', 'Stale data' and 'Return4me Admin' are English at every render
 // at every render). The bar's headings stay registry-driven.
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
