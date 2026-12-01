@@ -164,7 +164,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // drive the review/correct UI and the stale-response guards.
   const [analysisStage, setAnalysisStage] = useState<'idle' | 'analysing' | 'success' | 'failed' | 'empty'>('idle');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
-  const [suggestedCategory, setSuggestedCategory] = useState<{ id: string; name: string } | null>(null);
   const [description, setDescription] = useState('');
   const [locationDescription, setLocationDescription] = useState('');
   // PHASE 9D — the Finder's EXPLICIT county. Required, and kept separate from
@@ -194,7 +193,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setErrorMsg('');
     setAnalysisStage('idle');
     setAnalysisError(null);
-    setSuggestedCategory(null);
     // A fresh image deserves a fresh analysis: only a category the Finder
     // explicitly chose survives a re-capture / re-upload.
     if (!categoryManuallySet) {
@@ -215,7 +213,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
-    categorySuggestionRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
@@ -226,7 +223,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setErrorMsg('');
     setAnalysisStage('idle');
     setAnalysisError(null);
-    setSuggestedCategory(null);
     if (!categoryManuallySet) {
       setCategoryId('');
     }
@@ -415,7 +411,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     if (!isMountedRef.current || ocrRequestRef.current !== token) return;
     const resolved = resolveOcrCategory(data.documentType, data.confidence);
     // OCR output never assigns a category. The Agent makes the final decision.
-    setSuggestedCategory(resolved.suggestion);
     setExtractedNumber(typeof data.documentNumber === 'string' ? data.documentNumber : (data.documentNumber || ''));
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
     const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentNumber || data.fullName);
@@ -442,7 +437,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStage('analysing');
     setAnalysisError(null);
     setAnalysisStatus('Analysing your image…');
-    setSuggestedCategory(null);
 
     ocrAbortRef.current?.abort();
     const controller = new AbortController();
@@ -476,8 +470,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (data.available === false) {
         setExtractedNumber('');
         setExtractedName('');
-        setSuggestedCategory(null);
-        setAnalysisStage('empty');
+            setAnalysisStage('empty');
         setAnalysisStatus('Automatic reading is temporarily unavailable. Your photo is still attached; please enter the details manually.');
         return;
       }
