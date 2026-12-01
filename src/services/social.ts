@@ -778,6 +778,10 @@ export const SocialService = {
       return 'permanent_failure';
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
+    if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price.' });
+      return 'permanent_failure';
+    }
     const verifiedCategoryId = item.verified_category_id;
     if (!verifiedCategoryId) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item has no Agent-verified category.' });
