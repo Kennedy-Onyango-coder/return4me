@@ -196,7 +196,7 @@ export function escapeTelegramHtml(raw: string | null | undefined): string {
 /** Everything a public post may contain. Built ONCE per broadcast. */
 export interface SocialPostFacts {
   status: SocialPostStatus;
-  /** Bilingual category label ("English / Kiswahili"), admin-controlled. */
+  /** English category label, sourced from the Agent-verified Admin category. */
   categoryLabel: string;
   /** True when the item is a sensitive document (server-classified). */
   isSensitive: boolean;
