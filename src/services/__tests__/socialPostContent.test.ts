@@ -17,9 +17,9 @@ import {
 } from '../socialPostContent';
 
 // =============================================================================
-// D-2B-C SOCIAL REDESIGN — the ONE canonical post-facts source and its two
-// platform renderers. These are the public-facing words and links that go to
-// Facebook and Telegram, so every privacy rule is asserted here directly:
+// D-2B-C SOCIAL REDESIGN — one canonical post-facts source and three platform
+// renderers. These are the public-facing words and links that go to Facebook,
+// Telegram and X, so every privacy rule is asserted here directly:
 // found-vs-lost wording and location labels, the report's OWN timestamp in
 // Kenya time, verified shop name (never a phone number), masked names and
 // document numbers, the sensitive-document placeholder, no emoji, the canonical
@@ -165,6 +165,7 @@ describe('sensitive-document placeholder selection', () => {
     expect(url).toBe(`https://return4me.co.ke${SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET}`);
     expect(url).not.toContain('localhost');
   });
+});
 
 describe('canonical base URL and a valid report/claim destination', () => {
   it('builds the claim link from the canonical base URL and a validated item id', () => {
@@ -239,6 +240,7 @@ describe('no emoji in generated post copy', () => {
     for (const facts of variants) {
       expect(EMOJI.test(formatFacebookPost(facts))).toBe(false);
       expect(EMOJI.test(formatTelegramPost(facts))).toBe(false);
+      expect(EMOJI.test(formatTwitterPost(facts))).toBe(false);
     }
   });
 });
@@ -284,7 +286,6 @@ describe('Facebook and Telegram parity of privacy rules', () => {
       expect(tg).not.toContain(forbidden);
     }
   });
-});
 });
 
 describe('sensitive facts never carry raw document media', () => {
