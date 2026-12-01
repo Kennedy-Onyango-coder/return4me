@@ -341,8 +341,15 @@ export default function CustomerDashboard({
     }
   };
 
-  const activeClaims = (claims || []).filter((c: any) => c.is_active);
-  const historyClaims = (claims || []).filter((c: any) => !c.is_active);
+  // Keep both lifecycle lists newest-first. The API owns claim state; this
+  // ordering is presentation only and uses the server's existing timestamps.
+  const newestFirst = (a: any, b: any) => {
+    const aTime = new Date(a.created_at || 0).getTime();
+    const bTime = new Date(b.created_at || 0).getTime();
+    return (Number.isFinite(bTime) ? bTime : 0) - (Number.isFinite(aTime) ? aTime : 0);
+  };
+  const activeClaims = (claims || []).filter((c: any) => c.is_active).sort(newestFirst);
+  const historyClaims = (claims || []).filter((c: any) => !c.is_active).sort(newestFirst);
   const linkFields = getVerificationFields(linkCategory);
 
   // Copy for the active section (navigation label, page title, description).
@@ -383,6 +390,9 @@ export default function CustomerDashboard({
               <Badge variant={disp.variant}>{disp.label}</Badge>
               <Badge variant="code">{claim.id}</Badge>
             </div>
+            <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
+              {disp.description}
+            </p>
 
             {claim.item && (
               <p className="text-body font-extrabold text-[var(--appearance-text-primary)] break-words">
