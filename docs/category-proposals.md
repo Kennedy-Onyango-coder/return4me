@@ -8,7 +8,7 @@ A found-item report must never depend on the Finder knowing the correct category
 
 - The Finder uploads the mandatory found-item photo and describes the item; there is no required category dropdown and no recovery-fee field.
 - The server may attach a suggested category ID and confidence from the photo classifier. It accepts only an ID from the active category allow-list. Classification failure or low confidence does not block the report.
-- If no suitable category is suggested, the Finder may optionally enter a short missing-category proposal (maximum 100 characters). Leaving it blank never blocks reporting.
+- If the Finder believes the active list or the photo suggestion does not fit, they may optionally enter a short missing-category proposal (maximum 100 characters). The proposal is still accepted when the photo classifier suggests a category; exact matches to active categories are recognized as already available. Leaving it blank never blocks reporting.
 - The item is saved first. Proposal persistence is best-effort and cannot roll back a valid found-item report.
 - The Finder receives no category fee, payout split, declared-value control or locked-price field through the reporting or public category surfaces.
 
