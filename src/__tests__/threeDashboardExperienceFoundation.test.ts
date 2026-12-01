@@ -9,6 +9,7 @@ describe('three-dashboard experience foundation', () => {
   const shell = read('src/components/dashboard/DashboardShell.tsx');
   const claimant = read('src/components/CustomerDashboard.tsx');
   const agent = read('src/components/agent/AgentHub.tsx');
+  const agentView = read('src/components/AgentView.tsx');
   const admin = read('src/components/admin/shell/adminNavRegistry.ts');
   const css = read('src/index.css');
 
@@ -35,7 +36,7 @@ describe('three-dashboard experience foundation', () => {
     expect(agent).toContain('overflow-x-auto');
     for (const target of ['agent-work-queue', 'agent-handovers', 'agent-earnings', 'agent-payout-settings']) {
       expect(agent).toContain(`target: '${target}'`);
-      expect(agent).toContain(`id="${target}"`);
+      expect(target === 'agent-payout-settings' ? agentView : agent).toContain(`id="${target}"`);
     }
   });
 
