@@ -821,7 +821,7 @@ export const SocialService = {
       return;
     }
 
-    if (!(item.verified_category_id || item.category_id) || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
+    if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
       console.error(`[SOCIAL SERVICE] Refusing to publish item ${item.id} — verified category or Admin-configured recovery price is missing.`);
       return;
     }
