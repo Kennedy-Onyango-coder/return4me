@@ -14,7 +14,7 @@
 // a raw row, so a future column cannot leak by simply existing.
 //
 // WHAT IS PUBLIC, AND WHY (traced from the real consumers of this endpoint):
-//   id, name_en, name_sw  — every selector and every category label
+//   id, name_en             — every selector and category label
 //                           (Finder, Owner, lost reports, Agent, homepage).
 //   is_sensitive_document — the Finder's own form depends on it: it decides
 //                           whether the document-number/name fields are shown and
