@@ -561,7 +561,7 @@ export function registerAgentOperationalRoutes(
         return res.status(403).json({ error: 'This code does not belong to your hub.' });
       }
 
-      const category = await db.getCategory(item.category_id);
+      const category = await db.getCategory(item.verified_category_id || item.category_id);
       if (!category) {
         return res.status(404).json({ error: 'The category fee could not be found.' });
       }
