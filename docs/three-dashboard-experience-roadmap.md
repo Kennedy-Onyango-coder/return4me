@@ -336,5 +336,8 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 
 - Added `src/__tests__/lostReportsRecoveryBatch5.test.ts` covering initial-load empty-state accuracy, explicit list retry, preservation of last successful data after refresh failure, match error retry policy, and existing claim-navigation boundaries.
 - **Feature branch:** `feat/lost-reports-recovery-batch-5`.
-- **Source commits:** `276600b596140e85e10d4fc921660d9acbaf86c3` (list recovery and stale-data preservation), `df71a7908371d9cca5f3fb477362d971e6582a49` (regression tests).
-- **Acceptance:** exact-head CI, TypeScript, full tests, build and browser/responsive checks pending. Do not merge until all required checks pass.
+- **Source commits:** `276600b596140e85e10d4fc921660d9acbaf86c3` (list recovery and stale-data preservation), `df71a7908371d9cca5f3fb477362d971e6582a49` (initial regression tests), `4d3ba9a3cc68c0e895f03a67874f9a8a69883d1f` (correct failure-branch test boundary).
+- **Failed exact-head workflow:** #521 (`46646701548`) at initial PR head `a15cc3ae2f1dc03484da8696011c3c44156fbba5`. TypeScript passed; Vitest reported 6,902 passed, 10 skipped, and one failure in this new test file.
+- **Root cause:** the preservation test sliced the component from the failed-result `if` through the later `// Newest first` comment. That range unintentionally included the subsequent successful-result path, where `setReports(list)` is correct. The source failure branch itself did not clear the prior list.
+- **Correction:** the test now ends its inspected slice immediately before the successful-result path. It continues to assert that the failure branch does not call `setReports(...)`, sets the error, and clears the refresh indicator. No production component logic was changed for this test-only correction.
+- **Acceptance:** corrective exact-head CI is pending. TypeScript, full tests, build and browser/responsive checks must all pass on the new head before merge. Do not merge until all required checks pass.
