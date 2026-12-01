@@ -17,7 +17,7 @@ const agentPanel = read('src/components/agent/AgentVerificationPanel.tsx');
 const admin = read('src/components/AdminView.tsx');
 
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
-  it('keeps category selection optional and saves a proposal only when photo classification has no fit', () => {
+  it('keeps category selection optional and saves a Finder proposal independently of photo classification', () => {
     expect(finderRoute).toContain('proposedCategoryName');
     expect(finderRoute).toContain('if (normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
