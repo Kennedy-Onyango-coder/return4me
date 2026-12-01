@@ -83,7 +83,7 @@ describe('owner-safe claim/item DTOs exist and are hand-built (not spread)', () 
   it('defines toOwnerSafeItemView that hides photos/OCR details for sensitive documents', () => {
     const start = ownerSafeViewsTs.indexOf('export function toOwnerSafeItemView');
     expect(start).toBeGreaterThan(-1);
-    const body = ownerSafeViewsTs.slice(start, start + 600);
+    const body = ownerSafeViewsTs.slice(start, start + 1000);
     expect(body).toMatch(/function toOwnerSafeItemView/);
     expect(body).not.toMatch(/\.\.\.item/);
     // Sensitive-document rows never expose a photo or OCR-derived identity fields.
@@ -280,7 +280,7 @@ describe('server-side verification validation is enforced on submit', () => {
     const submit = routeBody('post', '/api/claims/submit');
     // The category used for validation is read off the item the server just
     // fetched by id — a claimant-supplied category cannot steer validation.
-    expect(submit).toMatch(/const categoryId = item\.category_id \|\| 'other-item';/);
+    expect(submit).toMatch(/const categoryId = item\.verified_category_id \|\| item\.category_id \|\| 'other-item';/);
     expect(submit).not.toMatch(/categoryId\s*[:=][^;]*req\.body/);
     // The destructured claim body must not include a claimant-controlled category.
     // P2-A3.1: read from whichever file owns the route (see CLAIMS_ROUTE_TS).
