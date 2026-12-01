@@ -1,10 +1,10 @@
 # Agent Dashboard audit and redesign roadmap
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
-**Base:** `main` at `2b81fa8785a2cf98cbad084351f834fa7f4903c4`  
+**Base:** `main` at `ff48e25dd45e711835786d7cd6e24ec2e8cd1893`  
 **Feature branch:** `feat/agent-dashboard-audit-profile-media`  
 **Scope:** Agent Dashboard frontend/backend contract audit, signup-photo delivery repair, workspace profile presentation, navigation and operational coverage  
-**Status:** Batch 1 merged as PR #36 (`2b81fa8785a2cf98cbad084351f834fa7f4903c4`). Batch 2 operational audit in progress on `feat/agent-dashboard-operational-audit`; exact-head CI pending.
+**Status:** Batch 1 (PR #36) and Batch 2 (PR #37) are merged. Batch 3 Admin Agents private-photo delivery is open as PR #38; exact-head CI is running.
 
 ## Audit findings
 
@@ -47,13 +47,14 @@
 - [x] Correct the HEIC frontend/backend/storage capability mismatch for Agent signup.
 - [x] Add focused regression coverage.
 - [x] PR #36 exact-head CI #46447252634 passed; PR #36 squash-merged.
-- [ ] Batch 2: run exact PR-head TypeScript/lint, full automated tests and production build.
+- [x] Batch 2 PR #37 exact-head CI #46450303407 passed (lint/typecheck, tests, build, Chromium keyboard/focus and responsive/route acceptance).
 - [x] PR #36 Chromium keyboard/focus and responsive/route acceptance passed as part of exact-head CI.
-- [ ] Batch 2: run Chromium keyboard/focus and responsive/route browser acceptance; verify handover evidence validation feedback.
+- [x] Batch 2 Chromium keyboard/focus and responsive/route browser acceptance passed; handover evidence validation regression is covered.
 - [ ] Review CI artifact and record exact test counts/workflow SHA.
 - [ ] Provide PowerShell pull and local verification commands.
 - [x] PR #36 merged after exact-head CI passed and user authorization.
-- [ ] Merge Batch 2 only after exact-head CI passes and user authorization.
+- [x] Batch 2 PR #37 squash-merged as `ff48e25dd45e711835786d7cd6e24ec2e8cd1893` after exact-head CI passed and user authorization.
+- [ ] Batch 3 PR #38: merge only after exact-head CI and browser acceptance pass.
 
 ## Remaining audit work / guardrails
 
@@ -64,3 +65,29 @@
 - [x] Found handover evidence picker accepted `image/*`, while backend storage accepts JPEG/PNG/GIF/WEBP only and rejects decoded files over 8MB; frontend had no early validation or FileReader error handling.
 - [ ] Continue checking camera capture size, signed-photo expiry refresh and cross-device/browser rendering in a dedicated follow-up. Do not introduce SMS, direct finder/claimant contact, public ID documents, agent self-approval or new payout/settlement actions.
 - Passing CI proves source/test acceptance for the exact branch head, not that the deployed Backblaze bucket or production secrets are configured correctly. Production readiness remains unaccepted until the private-object smoke test is completed.
+
+
+## Batch 3 — Admin Agents verification-photo delivery (PR in progress)
+
+**Branch:** `fix/admin-agent-private-photo-delivery`  
+**Base:** `main` at `ff48e25dd45e711835786d7cd6e24ec2e8cd1893`
+
+### Confirmed Admin Dashboard root cause
+- The Admin Agents UI correctly fetches verification evidence on demand from `GET /api/admin/agents/:id/documents`; the bulk dashboard intentionally excludes these fields.
+- The route passed raw database values through `toAdminSafeAgentDocumentsView`. With private Backblaze/S3 storage those values are object keys, not browser URLs, so both shop-front and ID-document images render as broken links.
+- The Admin Agent Documents DTO therefore repeated the same storage-key/browser-URL contract error that was repaired for the Agent self-profile in PR #36.
+- The Admin route already has the current-admin-session and admin-role gates; these remain unchanged.
+
+### Batch 3 changes
+- Resolve the shop photo and ID-document photo independently into one-hour presigned URLs only when an authorized admin expands one agent.
+- Keep the images out of the bulk dashboard response; no cross-agent or all-agent media prefetch.
+- Reject raw-key and unsigned storage fallback values rather than returning a broken or potentially public URL.
+- Preserve legacy data URIs and explicitly stored HTTP(S) values for development/backward compatibility.
+- Change the explicit DTO to accept only resolved media URLs; it no longer copies database object keys.
+- Add regression tests for signed-URL projection, raw-key exclusion, and the admin route's signing/authorization contract.
+
+### Safety and acceptance
+- ID-document evidence remains private and is exposed only through the existing admin-only on-demand route.
+- No database migration, role/permission change, public bucket setting, storage configuration change, notification, assignment, claim, payout or settlement behavior change.
+- Exact-head CI, browser acceptance and PR merge are pending.
+- A successful CI run does not prove deployed Backblaze credentials/object existence; a private-object smoke test remains a separate deployment acceptance item.

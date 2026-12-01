@@ -157,11 +157,22 @@ describe('admin dashboard bulk payload — agent DTO', () => {
     expect(view.completed_payouts_count).toBe(3);
   });
 
-  it('serves the vetting documents through a separate, explicitly-scoped DTO', () => {
-    const docs = toAdminSafeAgentDocumentsView(fullAgentRow());
-    expect(docs.shop_photo_url).toBe(S.shopPhotoUrl);
-    expect(docs.id_document_photo_url).toBe(S.idDocumentPhotoUrl);
-    // ...and still never the hash.
+  it('serves only caller-resolved browser URLs through the on-demand vetting DTO', () => {
+    const signedShopUrl = 'https://private.example/shop?X-Amz-Signature=signed-shop';
+    const signedIdUrl = 'https://private.example/id?X-Amz-Signature=signed-id';
+    const docs = toAdminSafeAgentDocumentsView(fullAgentRow(), {
+      shop_photo_url: signedShopUrl,
+      id_document_photo_url: signedIdUrl,
+    });
+    expect(docs.shop_photo_url).toBe(signedShopUrl);
+    expect(docs.id_document_photo_url).toBe(signedIdUrl);
+    // Raw stored keys are never copied through, even if a caller omits the
+    // resolved media projection.
+    const unresolved = toAdminSafeAgentDocumentsView(fullAgentRow());
+    expect(unresolved.shop_photo_url).toBeNull();
+    expect(unresolved.id_document_photo_url).toBeNull();
+    expect(JSON.stringify(docs)).not.toContain(S.shopPhotoUrl);
+    expect(JSON.stringify(docs)).not.toContain(S.idDocumentPhotoUrl);
     expect('national_id_hash' in docs).toBe(false);
     expect(JSON.stringify(docs)).not.toContain(S.nationalIdHash);
   });
@@ -280,9 +291,17 @@ describe('admin dashboard source: no raw row spreading in the bulk payload', () 
   it('the on-demand agent documents route keeps the full admin authorization stack', () => {
     const start = serverTs.indexOf("app.get('/api/admin/agents/:id/documents'");
     expect(start).toBeGreaterThan(-1);
-    const body = serverTs.slice(start, start + 1200);
+    const body = serverTs.slice(start, start + 4000);
     expect(body).toMatch(/authenticateJWT,\s*requireCurrentAdminSession/);
     expect(body).toMatch(/role\s*!==\s*['"]admin['"]/);
+    // Private S3 keys must be presigned independently for both vetting
+    // photos; unsigned/raw-key fallbacks are omitted rather than rendered.
+    expect(body).toContain('getSignedPhotoUrl(storedValue)');
+    expect(body).toContain("signedUrl.includes('X-Amz-Signature=')");
+    expect(body).toContain('resolvePrivateEvidenceUrl(agent.shop_photo_url)');
+    expect(body).toContain('resolvePrivateEvidenceUrl(agent.id_document_photo_url)');
+    expect(body).toContain('shop_photo_url: shopPhotoUrl');
+    expect(body).toContain('id_document_photo_url: idDocumentPhotoUrl');
     // ...and must not re-introduce the national-ID hash.
     expect(body).not.toContain('national_id_hash');
   });
