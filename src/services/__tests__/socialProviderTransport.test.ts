@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SocialService } from '../social';
+
+const originalEnv = { ...process.env };
+
+const verifiedItem = {
+  id: 'TEST-SOCIAL-PROVIDER-TRANSPORT',
+  category_id: 'backpack',
+  verified_category_id: 'backpack',
+  location_description: 'Private finder address must not be used',
+  description: 'Unverified description must not be used',
+  is_sensitive_document: false,
+  verification_status: 'confirmed_as_reported',
+  verified_found_area: 'Westlands, Nairobi',
+  verified_description: 'Black backpack with a red zipper.',
+  verified_name: null,
+  verified_document_number: null,
+  created_at: '2026-01-01T09:15:00.000Z',
+  locked_total_fee: 500,
+};
+
+const providers = [
+  ['telegram', () => SocialService.postToTelegram(verifiedItem as any)],
+  ['facebook', () => SocialService.postToFacebook(verifiedItem as any)],
+  ['twitter', () => SocialService.postToTwitter(verifiedItem as any)],
+] as const;
+
+function response(status: number, body: Record<string, unknown> = {}) {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    json: async () => body,
+  };
+}
+
+beforeEach(() => {
+  process.env.NODE_ENV = 'production';
+  process.env.TELEGRAM_BOT_TOKEN = 'test-telegram-token';
+  process.env.TELEGRAM_CHANNEL_ID = '-1001234567890';
+  process.env.FACEBOOK_PAGE_ID = 'test-page-id';
+  process.env.FACEBOOK_PAGE_ACCESS_TOKEN = 'test-page-token';
+  process.env.TWITTER_API_KEY = 'test-twitter-key';
+  process.env.TWITTER_API_SECRET = 'test-twitter-secret';
+  process.env.TWITTER_ACCESS_TOKEN = 'test-twitter-access';
+  process.env.TWITTER_ACCESS_TOKEN_SECRET = 'test-twitter-access-secret';
+});
+
+afterEach(() => {
+  process.env = { ...originalEnv };
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('Facebook, Telegram and X provider transport outcomes', () => {
+  it.each(providers)('%s reports a confirmed provider acceptance as published', async (_name, publish) => {
+    const fetchMock = vi.fn(async () => response(200, { id: 'provider-post-123', message_id: 123 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(publish()).resolves.toBe('published');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(providers)('%s classifies an explicit 429 response as retryable', async (_name, publish) => {
+    const fetchMock = vi.fn(async () => response(429, { error: 'rate limited' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(publish()).resolves.toBe('retryable_failure');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(providers)('%s classifies revoked credentials (401) as permanent', async (_name, publish) => {
+    const fetchMock = vi.fn(async () => response(401, { error: 'unauthorized' }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(publish()).resolves.toBe('permanent_failure');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(providers)('%s treats a network timeout as unknown, never as a safe automatic retry', async (_name, publish) => {
+    const fetchMock = vi.fn(async () => { throw new Error('simulated network timeout'); });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(publish()).resolves.toBe('unknown');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
