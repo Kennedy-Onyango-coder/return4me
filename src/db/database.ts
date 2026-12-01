@@ -6277,9 +6277,10 @@ class DatabaseEngine {
         const hasExistingPriceLock = lockedPriceValues.some(value => value !== null && value !== undefined);
         if (hasExistingPriceLock) {
           const previouslyPricedCategoryId = item.verified_category_id || item.category_id;
+          const allLockedValuesPresent = lockedPriceValues.every(value => value !== null && value !== undefined && String(value).trim() !== '');
           const lockedAmounts = lockedPriceValues.map(value => Number(value));
           const lockedTotal = lockedAmounts[0];
-          const lockedSharesValid = lockedAmounts.slice(1).every(value => Number.isFinite(value) && value >= 0);
+          const lockedSharesValid = allLockedValuesPresent && lockedAmounts.slice(1).every(value => Number.isFinite(value) && value >= 0);
           const lockedSharesMatchTotal = lockedSharesValid &&
             Math.abs(lockedAmounts.slice(1).reduce((sum, value) => sum + value, 0) - lockedTotal) <= 0.01;
           if (
