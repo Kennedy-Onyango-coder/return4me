@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 // UX-08: ArrowRight left this import list with the Overview's section-link
 // cards, which were a second copy of the navigation already beside them.
-import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, type LucideIcon } from 'lucide-react';
+import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Badge, Button, EmptyState, Input, OTPInput, Banner, StatCard, Skeleton, ICON_SIZE } from './ui';
 import { getClaimStatusDisplay } from './claimStatus';
 import { getVerificationFields } from '../config/verificationProfiles';
@@ -12,6 +12,7 @@ import LostReportsSection from './customer/LostReportsSection';
 // state, preferences). Reads only the customer-facing API - it never imports the
 // delivery ledger, so no provider or retry concept can reach this view.
 import NotificationCentre from './customer/NotificationCentre';
+import CustomerAccountSecurity from './customer/CustomerAccountSecurity';
 // The payment action for a claim that is awaiting payment. It is a CHILD
 // component on purpose: the private dashboard keeps its own fetch list and its
 // status vocabulary untouched — this child owns the M-Pesa flow and self-gates
@@ -21,7 +22,8 @@ import ClaimPaymentAction from './customer/ClaimPaymentAction';
 import { isSafeReturnPath } from '../utils/publicRoutes';
 
 interface Props {
-  customer: { id: string; full_name: string; phone: string; status: string };
+  customer: { id: string; full_name: string; phone: string; email?: string | null; emailVerified?: boolean; status: string };
+  onCustomerUpdated: (customer: { id: string; full_name: string; phone: string; email?: string | null; emailVerified?: boolean; status: string }) => void;
   onSignOut: () => void;
   signingOut?: boolean;
   /**
@@ -87,12 +89,12 @@ interface AccountSectionCopy {
   hint?: string;
 }
 
-type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications';
+type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications' | 'security';
 
 // BATCH 1: 'notifications' joins the existing three. It is ordered last because
 // it is a passive surface - the customer comes to it deliberately, whereas the
 // others carry work in progress.
-const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications'];
+const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications', 'security'];
 
 const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER);
 
@@ -107,6 +109,13 @@ function readAccountSectionFromLocation(): AccountSectionKey {
 const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: LucideIcon }> = {
   // BATCH 1 - the customer notification user layer. The wording stays in plain
   // service language and names no transport, provider or internal concept.
+  security: {
+    icon: ShieldCheck,
+    label: 'Account & Security',
+    title: 'Account & Security',
+    description: 'Manage your profile details, signed-in devices, verified contact details and personal data export.',
+    hint: 'Review your account and security settings.',
+  },
   notifications: {
     icon: Bell,
     label: 'Notifications',
@@ -137,7 +146,7 @@ const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: L
 };
 
 export default function CustomerDashboard({
-  customer, onSignOut, signingOut = false, onOpenItem, onSessionExpired,
+  customer, onSignOut, signingOut = false, onOpenItem, onSessionExpired, onCustomerUpdated,
 }: Props) {
 
 
@@ -612,6 +621,12 @@ export default function CustomerDashboard({
                 onSessionExpired={onSessionExpired}
                 hideHeading
               />
+            </section>
+          )}
+
+          {tab === 'security' && (
+            <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
+              <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
             </section>
           )}
 

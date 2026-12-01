@@ -190,7 +190,8 @@ describe('UX-08 keeps every dashboard behaviour exactly as it was', () => {
     // The lost-report section owns its own reads, so it owns its own 401
     // handling; the dashboard only forwards the callback through. And the
     // customer session stays the server's httpOnly cookie — no second copy.
-    expect(count(DASHBOARD, /onSessionExpired=\{onSessionExpired\}/g)).toBe(1);
+    // The existing Lost Reports surface and the new Account & Security surface each own authenticated reads.
+    expect(count(DASHBOARD, /onSessionExpired=\{onSessionExpired\}/g)).toBe(2);
     expect(DASHBOARD).not.toMatch(/localStorage|sessionStorage|document\.cookie|indexedDB/);
     expect(DASHBOARD).not.toMatch(/bearer/i);
     expect(DASHBOARD).not.toMatch(/customer_token|admin_token|agent_token/);
@@ -274,9 +275,9 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
     expect(count(DASHBOARD, /ACCOUNT_SECTION_ORDER\.map\(/g)).toBe(1);
     expect(DASHBOARD).not.toMatch(/ArrowRight/);
     expect(DASHBOARD).not.toMatch(/<div[^>]*onClick=/);
-    // All four destinations stay one labelled click away.
+    // All five destinations stay one labelled click away.
     expect(DASHBOARD).toContain(
-      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications'];",
+      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications', 'security'];",
     );
   });
 
@@ -296,11 +297,11 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
 // -----------------------------------------------------------------------------
 
 describe('UX-08 keeps the account workspace operable and accessible', () => {
-  it('presents the four sections as a labelled navigation of real buttons', () => {
+  it('presents the five sections as a labelled navigation of real buttons', () => {
     expect(DASHBOARD).toContain('<nav');
     expect(DASHBOARD).toContain("aria-label={'Account sections'}");
     // The navigation is the ONLY hand-rolled <button> in the surface, and it is
-    // rendered from the section order — so all four destinations exist.
+    // rendered from the section order — so all five destinations exist.
     expect(count(DASHBOARD, /<button\s/g)).toBe(1);
     expect(DASHBOARD).toContain('{ACCOUNT_SECTION_ORDER.map((key) => {');
     expect(DASHBOARD).toContain('type="button"');
@@ -336,8 +337,8 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
   it('gives the workspace ONE page-level heading, shared by every section', () => {
     expect(count(DASHBOARD, /<h1/g)).toBe(1);
     expect(DASHBOARD).toContain('id="account-section-heading"');
-    // All four rendered sections point at that single heading.
-    expect(count(DASHBOARD, /aria-labelledby="account-section-heading"/g)).toBe(4);
+    // All five rendered sections point at that single heading.
+    expect(count(DASHBOARD, /aria-labelledby="account-section-heading"/g)).toBe(5);
     // ...and its title/description still come from the section table.
     expect(DASHBOARD).toContain('{sectionCopy.title}');
     expect(DASHBOARD).toContain('{sectionCopy.description}');

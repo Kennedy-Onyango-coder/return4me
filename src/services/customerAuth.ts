@@ -189,6 +189,8 @@ export function toSafeCustomer(customer: any): any {
     id: customer.id,
     full_name: customer.full_name,
     phone: customer.phone,
+    email: customer.email ?? null,
+    emailVerified: customer.email_verified_at != null,
     status: customer.status,
     created_at: customer.created_at ? new Date(customer.created_at).toISOString() : null,
     updated_at: customer.updated_at ? new Date(customer.updated_at).toISOString() : null,
