@@ -1808,6 +1808,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 autoComplete="tel"
                 value={payerPhone || ownerPhone}
                 onChange={(e) => setPayerPhone(e.target.value)}
+                disabled={paymentPreviewReady || isPaying}
                 placeholder="e.g. 0712 345 678"
                 className="w-full border border-line-subtle rounded-xl px-3 py-3 text-base font-mono bg-white focus:border-[var(--appearance-focus)]"
                 aria-invalid={(payerPhone || ownerPhone).trim() !== '' && !isValidKenyanPhoneForPayer(payerPhone || ownerPhone)}
