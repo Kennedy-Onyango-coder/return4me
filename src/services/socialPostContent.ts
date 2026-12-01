@@ -379,7 +379,7 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
   let categoryLine = `CATEGORY: ${category}`;
   let locationLine = `${locationLabel}: ${location}`;
   let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
-  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\\n');
+  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\n');
 
   if (text.length > TWITTER_POST_MAX_LENGTH) {
     clueLine = '';
@@ -390,12 +390,12 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     const locationBudget = Math.max(0, contentBudget - categoryBudget);
     categoryLine = `CATEGORY: ${category.slice(0, categoryBudget)}`;
     locationLine = `${locationLabel}: ${location.slice(0, locationBudget)}`;
-    text = [heading, categoryLine, locationLine, privacy, claim].join('\\n');
+    text = [heading, categoryLine, locationLine, privacy, claim].join('\n');
   }
 
   if (text.length > TWITTER_POST_MAX_LENGTH) {
-    const suffix = `\\n${privacy}\\n${claim}`;
-    const prefix = `${heading}\\nCATEGORY: `;
+    const suffix = `\n${privacy}\n${claim}`;
+    const prefix = `${heading}\nCATEGORY: `;
     const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
     text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
   }
