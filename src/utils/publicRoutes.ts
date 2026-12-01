@@ -465,6 +465,7 @@ export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
  * visitor is inside (or entering) a private, privileged or credential-bearing
  * surface:
  *   /sign-in               authentication entry point (crawlable, noindex)
+ *   /sign-in               authentication entry point (crawlable, noindex)
  *   /account               the authentication boundary and customer surface
  *   /console               the admin console
  *   /agent_portal          the agent workspace
@@ -483,6 +484,7 @@ export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
  * is for pages that may be crawled but must not be kept.
  */
 export const NOINDEX_PAGE_PATHS: ReadonlyArray<string> = [
+  SIGNIN_PATH,
   SIGNIN_PATH,
   ACCOUNT_PATH,
   CONSOLE_PATH,
