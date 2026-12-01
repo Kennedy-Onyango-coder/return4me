@@ -265,3 +265,12 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Correction:** changed the regression test to locate the effect from its request-sequence invalidation statement, retaining checks for clearing queue/profile/earnings, resetting status, and loading the new token's queue.
 - **Corrective commits:** `e2b3f69b862b3aa156ca44baf05015181451c570` (hook file retained with no behavioral change) and `22f371e36d7f03d71f88a02f6e5daadfba9af5a7` (test locator correction).
 - **Acceptance status:** source/test correction committed to the PR branch; a new exact-head workflow must pass before this batch is accepted. No merge or deployment is authorized by this correction.
+
+
+### Second CI failure correction — Batch 2B + 3B (2026-12-01)
+
+- **Failed exact-head run:** #512 (`46630140476`) for head `fe0ce9b895d5a28ec9efece5321ce83a11f69afc`. Dependency installation and TypeScript passed; Vitest reported 6,889 passed, 3 failed, 10 skipped.
+- **Root cause:** three pre-existing Agent source-contract tests encoded the former queue effect (`useEffect(() => { void fetchQueues(); }, [token])`) and prohibited `setAgentStatus('pending')` anywhere in the composed Agent source. Batch 3 intentionally moved queue loading into a token-boundary effect that invalidates in-flight requests, clears previous-agent state, resets the view to pending for a new identity, and loads the new token's queue. The failure-path test's blanket prohibition did not distinguish that safe identity reset from the original defect (setting pending because a queue request failed).
+- **Correction:** updated both queue-effect assertions to verify request invalidation, conditional fetch for the current token, and the `[token]` boundary. Updated the status regression to require the pending reset inside the identity effect while explicitly prohibiting it in the queue request's catch/failure path.
+- **Corrective test commits:** `51c246a3ed69d2136c44713a1f23e9b648fc6cd3`, `7348f69eb42098f38ad94613c4cad2c4c593e520`, `744d9e844335e7249ca8232f62a3177387a97e03`.
+- **Acceptance status:** test corrections committed to the PR branch. Await a fresh exact-head workflow; no merge or deployment until all required checks pass.
