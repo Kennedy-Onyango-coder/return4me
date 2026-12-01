@@ -190,7 +190,9 @@ describe('Batch 1 HTTP - preferences are honoured and enforced server-side', () 
   it('rejects the retired SMS preference channel', async () => {
     const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'sms', enabled: false });
     expect(res.status).toBe(400);
-    const body = await (await get('/api/customer/notifications/preferences', TOKEN_A)).json();
+    const preferencesResponse = await get('/api/customer/notifications/preferences', TOKEN_A);
+    expect(preferencesResponse.status).toBe(200);
+    const body = await preferencesResponse.json();
     expect(body.channels).toEqual(['in_app', 'email']);
     expect(body.preferences.every((entry: any) => entry.channels.every((channel: any) => channel.channel !== 'sms'))).toBe(true);
   });
