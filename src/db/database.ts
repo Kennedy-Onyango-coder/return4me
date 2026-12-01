@@ -11144,7 +11144,9 @@ await drizzleDb.transaction(async (tx) => {
     item: {
       id: string;
       category_id: string | null;
-      document_name_fuzzy: string | null;
+       category_name: string | null;
+       recovery_fee: number | null;
+       document_name_fuzzy: string | null;
       is_sensitive_document: boolean;
       isDescriptionOnly: boolean;
       photo_url: string | null;
@@ -11183,7 +11185,11 @@ await drizzleDb.transaction(async (tx) => {
         ? await drizzleDb.select().from(itemsTable).where(inArray(itemsTable.id, itemIds))
         : [];
       const itemById = new Map<string, any>(items.map((i: any) => [i.id, i]));
-
+      const categoryIds = Array.from(new Set(items.map((item: any) => item.verified_category_id || item.category_id).filter(Boolean)));
+      const categoryRows = categoryIds.length
+        ? await drizzleDb.select().from(categoriesTable).where(inArray(categoriesTable.id, categoryIds))
+        : [];
+      const categoryById = new Map<string, any>(categoryRows.map((category: any) => [category.id, category]));
       const agentIds = Array.from(new Set(items.map((i: any) => i.assigned_agent_id).filter(Boolean)));
       const agents = agentIds.length
         ? await drizzleDb.select().from(agentsTable).where(inArray(agentsTable.id, agentIds))
@@ -11202,7 +11208,11 @@ await drizzleDb.transaction(async (tx) => {
           settle_at: claim.settle_at,
           item: item ? {
             id: item.id,
-            category_id: item.category_id,
+            category_id: item.verified_category_id || item.category_id,
+            category_name: categoryById.get(item.verified_category_id || item.category_id)?.name_en || null,
+            recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
+              ? Number(item.locked_total_fee)
+              : null,
             document_name_fuzzy: item.document_name_fuzzy,
             is_sensitive_document: item.is_sensitive_document,
             isDescriptionOnly: item.isDescriptionOnly,
