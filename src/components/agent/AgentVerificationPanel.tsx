@@ -319,7 +319,7 @@ export default function AgentVerificationPanel({
       type="button"
       variant="primary"
       size="md"
-      disabled={isItemBusy(item.id)}
+      disabled={isItemBusy(item.id) || !verifyPhysicallyChecked || !verifyCategoryId}
       aria-busy={isItemBusy(item.id)}
       loading={isItemBusy(item.id)}
       onClick={() => handleSubmitVerification(item, hasCorrections(item) ? 'corrected' : 'confirmed')}
