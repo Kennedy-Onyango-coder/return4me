@@ -43,6 +43,9 @@ export function useAgentOperations({ token, refreshCategories }: {
   const [verifyReason, setVerifyReason] = useState('Finder entered wrong information');
   const [verifyReasonDetail, setVerifyReasonDetail] = useState('');
   const [verifyError, setVerifyError] = useState('');
+  const [categoryProposalName, setCategoryProposalName] = useState('');
+  const [categoryProposalBusy, setCategoryProposalBusy] = useState(false);
+  const [categoryProposalMessage, setCategoryProposalMessage] = useState('');
 
   const [rejectingItemId, setRejectingItemId] = useState<string | null>(null);
   const [rejectionReason, setRejectionReason] = useState('Not a real item');
@@ -116,6 +119,30 @@ export function useAgentOperations({ token, refreshCategories }: {
     setVerifyPhysicallyChecked(false); setVerifyReason('Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
   };
+  const submitAgentCategoryProposal = async (item: any) => {
+    const proposedName = categoryProposalName.trim();
+    if (!item?.id || !proposedName) {
+      setCategoryProposalMessage('Enter the missing category name first.');
+      return;
+    }
+    setCategoryProposalBusy(true);
+    setCategoryProposalMessage('');
+    try {
+      const result = await agentApi.proposeCategory(token!, {
+        dropoffCode: item.id,
+        proposedName,
+        description: item.description || '',
+      });
+      setCategoryProposalName('');
+      setCategoryProposalMessage(result.message || 'Category proposal submitted for Admin/Owner review.');
+      void fetchQueues();
+    } catch (error: any) {
+      setCategoryProposalMessage(error?.message || 'Could not submit the category proposal.');
+    } finally {
+      setCategoryProposalBusy(false);
+    }
+  };
+
   const hasCorrections = (item: any) => Boolean(item) && (verifyCategoryId !== (item.category_id || '') || verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '') || verifyDescription !== (item.description || '') || verifyFoundArea !== (item.location_description || ''));
 
   const handleSubmitVerification = async (item: any, outcome: 'confirmed' | 'corrected') => {
@@ -267,5 +294,5 @@ export function useAgentOperations({ token, refreshCategories }: {
     };
   }, [anyModalOpen, modalBusy]);
 
-  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
+  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
 }
