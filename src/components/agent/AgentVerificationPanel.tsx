@@ -46,6 +46,11 @@ export interface AgentVerificationPanelProps {
   verifyReasonDetail: string;
   setVerifyReasonDetail: (v: string) => void;
   verifyError: string;
+  categoryProposalName: string;
+  setCategoryProposalName: (value: string) => void;
+  categoryProposalBusy: boolean;
+  categoryProposalMessage: string;
+  submitAgentCategoryProposal: (item: any) => void;
   setVerifyingItemId: (id: string | null) => void;
   hasCorrections: (item: any) => boolean;
   handleSubmitVerification: (item: any, outcome: 'confirmed' | 'corrected') => void;
@@ -74,6 +79,11 @@ export default function AgentVerificationPanel({
   verifyReasonDetail,
   setVerifyReasonDetail,
   verifyError,
+  categoryProposalName,
+  setCategoryProposalName,
+  categoryProposalBusy,
+  categoryProposalMessage,
+  submitAgentCategoryProposal,
   setVerifyingItemId,
   hasCorrections,
   handleSubmitVerification,
@@ -103,8 +113,21 @@ export default function AgentVerificationPanel({
       panel renders for at most ONE item at a time
       (verifyingItemId === item.id), the same reasoning
       the P14C-5B fix below already relies on. */}
+  {item.suggested_category_id && (
+    <div className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" role="status">
+      <p className="text-caption font-bold text-[var(--appearance-text-muted)]">Photo classification suggestion — not verified</p>
+      <p className="text-body font-semibold text-[var(--appearance-text-primary)]">
+        {categories.find((category: any) => category.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
+      </p>
+      <p className="text-caption text-[var(--appearance-text-muted)]">
+        {item.category_suggestion_confidence != null
+          ? `Model confidence: ${Math.round(Number(item.category_suggestion_confidence) * 100)}%. Inspect the item and confirm or change the category.`
+          : 'Inspect the item and choose the correct category.'}
+      </p>
+    </div>
+  )}
   <div className="space-y-1">
-    <label htmlFor="agent-verify-category" className={FIELD_LABEL_CLASS}>{'Category'}</label>
+    <label htmlFor="agent-verify-category" className={FIELD_LABEL_CLASS}>{'Agent-verified category'}</label>
     <select
       id="agent-verify-category"
       value={verifyCategoryId}
@@ -115,9 +138,22 @@ export default function AgentVerificationPanel({
         <option key={c.id} value={c.id}>{c.name_en}</option>
       ))}
     </select>
-    {verifyCategoryId !== (item.category_id || '') && (
-      <p className={FINDER_NOTE_CLASS}>Finder: {item.category_id}</p>
+    {item.category_id && verifyCategoryId !== item.category_id && (
+      <p className={FINDER_NOTE_CLASS}>Previously reported category: {item.category_id}</p>
     )}
+    <p className="text-caption text-[var(--appearance-text-muted)]">Recovery pricing is configured by Admin/Owner. Your category selection cannot set or change the price.</p>
+  </div>
+
+  <div className="space-y-2 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+    <label htmlFor="agent-category-proposal" className={FIELD_LABEL_CLASS}>Category not listed? Propose it for Admin/Owner review</label>
+    <div className="flex flex-col gap-2 sm:flex-row">
+      <input id="agent-category-proposal" value={categoryProposalName} onChange={(event) => setCategoryProposalName(event.target.value.slice(0, 100))} maxLength={100} className={FIELD_CLASS} placeholder="Describe the missing item category" />
+      <Button type="button" variant="secondary" size="md" disabled={categoryProposalBusy || !categoryProposalName.trim()} onClick={() => submitAgentCategoryProposal(item)}>
+        {categoryProposalBusy ? 'Sending…' : 'Submit proposal'}
+      </Button>
+    </div>
+    {categoryProposalMessage && <p className="text-caption text-[var(--appearance-text-muted)]" role="status">{categoryProposalMessage}</p>}
+    <p className="text-caption text-[var(--appearance-text-muted)]">A proposal does not activate a category or set a fee. Admin/Owner must approve it and configure the recovery price before this item can be approved.</p>
   </div>
 
   {item.is_sensitive_document && (
