@@ -93,16 +93,14 @@ export function isEssentialCategory(category: string): boolean {
 }
 
 /**
- * Channels the CUSTOMER can control. These are the channels the system really
- * has today — 'sms' and 'email' (both enforced by
- * notification_events_channel_check) plus 'in_app' (this layer itself). No
- * channel is offered that cannot actually deliver.
+ * Channels the CUSTOMER can control. Live customer notifications use email
+ * and the durable in-app inbox. SMS is retired for live notification delivery;
+ * historical SMS delivery records remain readable in the separate ledger.
  */
-export type CustomerNotificationChannel = 'sms' | 'email' | 'in_app';
+export type CustomerNotificationChannel = 'email' | 'in_app';
 
 export const CUSTOMER_NOTIFICATION_CHANNELS: readonly CustomerNotificationChannel[] = [
   'in_app',
-  'sms',
   'email',
 ];
 
