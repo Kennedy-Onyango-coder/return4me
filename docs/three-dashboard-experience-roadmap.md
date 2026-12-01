@@ -343,3 +343,12 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Second correction failed:** workflow #522 (`46647720917`) at head `1b2c8c67eb65d647e3cccc014a15757e9851c4aa`. TypeScript passed; Vitest again reported 6,902 passed, 10 skipped, and one failure in the same preservation test. The attempted comment-based delimiter was removed by the test's `stripComments` helper, so the delimiter search returned `-1` and the slice included the success path. This was a test-harness defect, not a lost-report component regression.
 - **Further correction:** commit `8915e4352aaa6c22a3eabaf29864ae24d48a304c` now bounds the assertion using the explicit `return;` inside the failed-response branch and asserts that both boundary markers were found before inspecting it. This keeps the assertion limited to the actual failure branch and protects against another silent `slice(start, -1)`.
 - **Acceptance:** latest exact-head workflow is pending; do not merge until TypeScript, the full test suite, build and browser/responsive checks pass on that exact head.
+
+
+## Batch 5 acceptance update — Claimant lost-report recovery (2026-12-01)
+
+- **PR:** #43 — [Fix Claimant lost-report loading and refresh recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/43).
+- **Exact-head workflow:** #523, run [46648790630](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46648790630), completed successfully for head `9f1197553e1b6e4eda55e5d3176bb396505e24fe`. The required `Lint, test, build` job completed with success.
+- This successful run validates the current PR head before this roadmap-only acceptance update. The roadmap update itself creates a new PR head and must receive its own exact-head CI before merge.
+- **Status:** implementation and prior exact-head CI passed; PR remains open and unmerged. No deployment or production-readiness claim is made.
+- **Next dashboard work:** continue the Claimant experience audit with claims-progress presentation, found-item match discovery/navigation, notification discoverability/read states, and mobile list/error/empty-state usability. Then complete Agent work-queue context and handover evidence review before the 16-section Admin dashboard audit. Preserve all existing API, authorization, ownership, claim, custody, payment and payout boundaries.
