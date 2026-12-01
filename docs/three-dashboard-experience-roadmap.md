@@ -92,6 +92,12 @@ Audit / candidate improvements:
 - Clarify profile completeness/verification state only from authoritative fields; do not add unsupported profile-edit or rating claims.
 - Check whether agents need a safe work-history/support/help path; add only if a current backend read/action contract exists, otherwise record as a separate product/API proposal.
 
+### Agent dashboard
+
+**Confirmed product/API gap — agent business-profile self-service.** The active Agent self read model provides the current business name, location, signed shop-photo URL and payout summary, but the inspected Agent API exposes operational queue/verification/handover routes and payout-destination change routes only. There is no supported self-service mutation contract for changing business identity, service geography, address or shop photo. The redesign must not add fake edit buttons or write directly to the database. Record profile/service-area editing, if required, as a separately scoped API/product change with owner/admin approval, audit history and impact review on dispatch eligibility.
+
+**Preserved Agent contracts:** `GET /api/agents/queue`; operational POSTs for verify item, confirm/reject drop-off, confirm viewing and confirm handover; `GET /api/agents/payout-settings`; agent-scoped payout change request/read/phone-attestation endpoints. Admin-only payout destination attestation/approval/rejection routes remain in Admin surfaces and are not exposed to Agents. The Agent Hub stays presentation-only; payout settings remains a separately mounted, self-contained component.
+
 ### Admin dashboard
 
 Preserve all 16 registered sections, section access, Admin role gates, 2FA and provisioning, audit log immutability, financial lifecycle semantics, read-only webhook diagnostics, notification retry semantics, payout repair safeguards, manual-review governance, and all existing destructive confirmations.
@@ -104,6 +110,8 @@ Audit / candidate improvements:
 - Make destructive, financial and privileged actions explicit, reasoned, confirmable, auditable and role-gated.
 - Review Admin vs Owner policy discrepancy against current server authorization. Do not widen access: current documented route policy is Admin-only and product Owner authority must be reconciled before any authorization changes.
 - Verify all 16 sections are wired and accessible from desktop/mobile navigation, with no duplicate or inert navigation.
+
+**Confirmed governance constraint — Owner authority must not be inferred from the dashboard design.** Existing Admin API routes and the current role/session policy are Admin-gated. The earlier role-separation roadmap records a mismatch with the desired Owner-final-authority product policy. Do not expose Owner-only controls, promote Owner sessions to Admin, or widen payout/security/financial permissions as part of a UI redesign. Resolve the role model and route-to-permission matrix as a separate explicit governance change.
 
 ### Shared dashboard shell and design foundation
 
