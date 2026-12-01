@@ -489,7 +489,7 @@ describe('Batch C: social publication monitor has a contract-valid synthetic fix
     const start = audit.indexOf("if (p === '/api/admin/social-publications')");
     const route = audit.slice(start, audit.indexOf("if (p === '/api/admin/audit-logs')", start));
     // The privacy explanation is a wrapped two-line comment; allow its newline.
-    expect(audit).toMatch(/false 501 harness failure\. No\\s*\\/\\/ provider IDs, errors, or live publication data are fabricated\./);
+    expect(audit).toMatch(/false 501 harness failure\. No\s*\/\/ provider IDs, errors, or live publication data are fabricated\./);
     expect(route).not.toContain('provider_post_id');
     expect(route).not.toContain('last_error');
   });
