@@ -48,9 +48,6 @@ import { NotificationService, buildNotificationIdempotencyKey } from '../service
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail.ts';
 import { OcrService, suggestItemCategory } from '../services/ocr.ts';
 import { uploadBase64Image } from '../services/storage.ts';
-import { resolveItemLockedPricing } from '../services/feeEngine.ts';
-import { hashDocument } from '../services/documentHash.ts';
-import { maskName } from '../services/social.ts';
 import { resolveFoundCountyInput } from '../services/foundItemCounty.ts';
 import { resolveAdministrativeUnitId } from '../config/kenyaAdministrativeUnits.ts';
 import { normalizeCoordinateInput } from '../services/coordinates.ts';
@@ -119,10 +116,7 @@ export function registerFinderReportRoutes(
   // 4. FINDER FLOW: REPORT / SAVE FOUND ITEM (Rate Limited)
   app.post('/api/items/report', reportLimiter, async (req, res) => {
     const {
-      categoryId,
       photoBase64,
-      extractedNumber,
-      extractedName,
       locationDescription,
       latitude,
       longitude,
@@ -131,8 +125,6 @@ export function registerFinderReportRoutes(
       finderPhone,
       description,
       finderEmail,
-      proposedCategoryName,
-      declaredValue,
     } = req.body;
 
     if (await isPlatformOperationPaused(pauseSettingKey('reports'))) {
@@ -171,13 +163,6 @@ export function registerFinderReportRoutes(
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
     }
 
-    const normalizedCategoryProposal = typeof proposedCategoryName === 'string'
-      ? proposedCategoryName.trim().replace(/\s+/g, ' ')
-      : '';
-    if (!categoryId && normalizedCategoryProposal.length > 100) {
-      return res.status(400).json({ error: 'A suggested category name must be 100 characters or fewer.' });
-    }
-
     // -----------------------------------------------------------------------
     // PHASE 9D — FOUND-ITEM COUNTY (required, canonical, user-declared)
     // -----------------------------------------------------------------------
@@ -208,20 +193,6 @@ export function registerFinderReportRoutes(
     const canonicalFoundAdministrativeUnit = resolveAdministrativeUnitId(canonicalFoundCounty, administrativeUnitId);
     if (!canonicalFoundAdministrativeUnit) {
       return res.status(400).json({ error: 'Please choose a sub-county belonging to the selected county.' });
-    }
-
-    // Declared value is an OPTIONAL, unverified estimate the finder can give
-    // of what the item would cost to replace. It is never treated as fact —
-    // it only ever feeds the Recovery Fee Engine's ceiling calculation
-    // (src/services/feeEngine.ts), and the ceiling only ever pulls the fee
-    // DOWN, never up. Silently ignore anything that isn't a sane positive
-    // number rather than rejecting the whole report over it.
-    let parsedDeclaredValue: number | null = null;
-    if (declaredValue !== undefined && declaredValue !== null && declaredValue !== '') {
-      const n = parseFloat(declaredValue);
-      if (!isNaN(n) && n > 0 && n < 100_000_000) {
-        parsedDeclaredValue = n;
-      }
     }
 
     if (!isValidImageSignature(photoBase64)) {
@@ -266,14 +237,20 @@ export function registerFinderReportRoutes(
       // exists to ask, sensitivity FAILS CLOSED (true) — an unclassified item is
       // treated as a potential document until someone says otherwise, which is
       // the privacy-safe direction.
-      let cat: any = null;
-      if (categoryId) {
-        cat = categories.find(c => c.id === categoryId);
-        if (!cat) {
-          return res.status(400).json({ error: 'That item category is not valid.' });
-        }
+      let photoSuggestion: any = { available: false, categoryId: null, confidence: null };
+      try {
+        photoSuggestion = await suggestItemCategory(
+          photoBase64,
+          categories.map(category => ({ id: category.id, name: category.name_en })),
+        );
+      } catch (classificationError) {
+        console.warn('[CATEGORY SUGGESTION] Photo classification unavailable; Agent will classify manually.', classificationError);
       }
-      const isSensitive = cat ? cat.is_sensitive_document !== false : true;
+      const suggestedCategory = photoSuggestion?.available
+        ? categories.find(category => category.id === photoSuggestion.categoryId) ?? null
+        : null;
+      const cat: any = null;
+      const isSensitive = true;
 
       // 1. Assign nearest physical Return4me agent
       //
@@ -306,17 +283,16 @@ export function registerFinderReportRoutes(
 
       // 3. Create document hashes for privacy-safe exact matching via secure HMAC-SHA256
       // Skip OCR and salted hashing entirely for non-sensitive items
-      const saltedHash = (isSensitive && extractedNumber) ? hashDocument(extractedNumber) : null;
-      const fuzzyMaskedName = (isSensitive && extractedName) ? maskName(extractedName) : (isSensitive ? null : (extractedName || (cat ? cat.name_en : 'Found Item')));
+      const saltedHash = null;
+      const fuzzyMaskedName = null;
 
       // Get finder phone reputation
       const reputation = await db.getPhoneReputation(normalizedFinderPhone);
 
       // Determine flagged status - default to true if key details are missing (only for sensitive docs), category requires elevated review (cash/children's-property), agent assignment could not be made with any real confidence, or client specifies, or reputation auto-flags
-      const isFlagged = reputation.autoFlag || 
-                        (cat ? cat.elevated_review : false) ||
+      const isFlagged = reputation.autoFlag ||
                         matchingResult.needsManualAgentReassignment ||
-                        (req.body.flaggedForReview !== undefined ? !!req.body.flaggedForReview : (isSensitive ? (!extractedNumber || !extractedName) : false));
+                        req.body.flaggedForReview === true;
 
       // -----------------------------------------------------------------------
       // NEW-ITEM PRICING — the TWO pricing modes, resolved by ONE shared
@@ -344,19 +320,8 @@ export function registerFinderReportRoutes(
       // against, so pricing is DEFERRED (all locked amounts stay NULL) rather
       // than resolved from a guessed category. `resolveItemLockedPricing` must
       // only ever be asked about a real category record.
-      let lockedTotalFee: number | null = null;
-      let lockedFinderShare: number | null = null;
-      let lockedAgentShare: number | null = null;
-      let lockedPlatformShare: number | null = null;
-      let feeCeilingApplied = false;
-      if (cat) {
-        const lockedPricing = resolveItemLockedPricing(cat, parsedDeclaredValue);
-        lockedTotalFee = lockedPricing.totalFee;
-        lockedFinderShare = lockedPricing.finderShare;
-        lockedAgentShare = lockedPricing.agentShare;
-        lockedPlatformShare = lockedPricing.platformShare;
-        feeCeilingApplied = lockedPricing.ceilingApplied;
-      }
+      // Pricing is deferred until Agent verification. The server resolves and
+      // snapshots the Admin/Owner-configured fee from the verified category.
 
       // FJ-02B: mint the private link before persistence so its SHA-256 digest
       // and expiry are stored atomically with the found-item row. The raw token
@@ -368,13 +333,17 @@ export function registerFinderReportRoutes(
       const newItem = await db.createItem({
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
-        category_id: categoryId || null,
+        category_id: null,
+        suggested_category_id: suggestedCategory?.id ?? null,
+        category_suggestion_confidence: suggestedCategory && Number.isFinite(Number(photoSuggestion.confidence))
+          ? Number(photoSuggestion.confidence)
+          : null,
         // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed
         // above and validated before any side effect.
         item_name: itemName,
         photo_url: photoUrl,
-        ocr_extracted_number: isSensitive ? (extractedNumber || null) : null,
-        ocr_extracted_name: isSensitive ? (extractedName ? extractedName.toUpperCase() : null) : null,
+        ocr_extracted_number: null,
+        ocr_extracted_name: null,
         document_number_hash: saltedHash,
         document_name_fuzzy: fuzzyMaskedName,
         location_description: locationDescription,
@@ -402,22 +371,23 @@ export function registerFinderReportRoutes(
         assigned_agent_id: assignedAgent ? assignedAgent.id : null,
         status: 'awaiting_dropoff',
         flaggedForReview: isFlagged,
-        isDescriptionOnly: !isSensitive,
-        description: (!isSensitive) ? (description || extractedName || (cat ? cat.name_en : 'Found item')) : null,
-        is_sensitive_document: isSensitive,
+        isDescriptionOnly: false,
+        // Private report context until the Agent confirms item sensitivity.
+        description: typeof description === 'string' ? description.trim().slice(0, 2000) || null : null,
+        is_sensitive_document: true,
         rejection_reason: null,
-        locked_total_fee: lockedTotalFee,
-        locked_finder_share: lockedFinderShare,
-        locked_agent_share: lockedAgentShare,
-        locked_platform_share: lockedPlatformShare,
+        locked_total_fee: null,
+        locked_finder_share: null,
+        locked_agent_share: null,
+        locked_platform_share: null,
         agent_assignment_method: matchingResult.method,
         agent_assignment_distance_km: matchingResult.distanceKm,
         needs_manual_agent_reassignment: matchingResult.needsManualAgentReassignment,
         finder_email: normalizedFinderEmail,
         finder_tracking_token_hash: finderTrackingToken.tokenHash,
         finder_tracking_expires_at: finderTrackingToken.expiresAt,
-        declared_value: parsedDeclaredValue,
-        fee_ceiling_applied: feeCeilingApplied,
+        declared_value: null,
+        fee_ceiling_applied: false,
       });
 
       // N8 policy: notification producers remain fire-and-forget. A slow or
@@ -440,25 +410,6 @@ export function registerFinderReportRoutes(
       }).catch((notificationError) => {
         console.error('[FINDER_TRACKING_EMAIL] Private tracking link email could not be processed; report remains saved.', notificationError);
       });
-
-      let categoryProposal: { id: string; status: string; duplicate: boolean } | null = null;
-      if (!categoryId && normalizedCategoryProposal) {
-        try {
-          const proposalResult = await db.createCategoryProposal({
-            name: normalizedCategoryProposal,
-            description: typeof description === 'string' ? description : null,
-            sourceItemId: newItem.id,
-          });
-          categoryProposal = {
-            id: proposalResult.proposal.id,
-            status: proposalResult.proposal.status,
-            duplicate: proposalResult.duplicate,
-          };
-        } catch (proposalError) {
-          // A proposal failure must never roll back a valid found-item report.
-          console.error('[CATEGORY PROPOSAL] Could not save Finder category suggestion:', proposalError);
-        }
-      }
 
       if (matchingResult.method === 'manual_required') {
         // N8: routed through the notification boundary. The admin recipient is
@@ -496,7 +447,6 @@ export function registerFinderReportRoutes(
           // than assuming an agent object is always present.
           assignedAgent,
         },
-        categoryProposal,
         trackingUrl: finderTrackingUrl,
         trackingEmailStatus: 'sending',
         trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
