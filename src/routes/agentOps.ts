@@ -183,7 +183,7 @@ export function registerAgentOperationalRoutes(
               // Operational evidence only: the subset the assigned agent needs to
               // physically compare against the item, never the raw claim row.
               owner_identifying_details: associatedClaim.owner_identifying_details || null,
-              security_answers: toAgentVerificationEvidence(item.category_id || 'other-item', associatedClaim.security_answers),
+              security_answers: toAgentVerificationEvidence(item.verified_category_id || item.category_id || 'other-item', associatedClaim.security_answers),
             } : undefined,
           };
         }),
