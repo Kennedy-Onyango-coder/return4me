@@ -202,6 +202,42 @@ export function registerAgentOperationalRoutes(
    * recordItemVerification in database.ts for the full data-integrity
    * and sensitive-document rules this enforces.
    */
+  // Agents may request a missing category, but cannot activate it or price it.
+  // Admin/Owner review and the existing priced-category creation flow remain mandatory.
+  app.post('/api/agents/category-proposals', authenticateJWT, requireActiveAgent, async (req, res) => {
+    const dropoffCode = String(req.body?.dropoffCode || '').trim();
+    const proposedName = String(req.body?.proposedName || '').trim().replace(/\\s+/g, ' ');
+    const description = typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 500) : '';
+    if (!dropoffCode || !proposedName || proposedName.length > 100) {
+      return res.status(400).json({ error: 'Enter a category name between 1 and 100 characters.' });
+    }
+    try {
+      const item = await db.getItem(dropoffCode);
+      if (!item) return res.status(404).json({ error: 'The drop-off code is not correct.' });
+      if (item.assigned_agent_id !== req.user.agentId) return res.status(403).json({ error: 'This item is not assigned to your hub.' });
+      if (item.status !== 'awaiting_dropoff') return res.status(409).json({ error: 'Category proposals are only accepted before the item is approved into the hub.' });
+      const result = await db.createCategoryProposal({
+        name: proposedName,
+        description: description || item.description || null,
+        sourceItemId: item.id,
+        sourceRole: 'agent',
+      });
+      await db.logAudit(req.user.username || req.user.userId || req.user.agentId,
+        'AGENT_CATEGORY_PROPOSED',
+        `Agent proposed category "${proposedName}" for item ${item.id}; duplicate=${result.duplicate}.`);
+      return res.status(201).json({
+        success: true,
+        duplicate: result.duplicate,
+        proposal: { id: result.proposal.id, status: result.proposal.status, proposed_name: result.proposal.proposed_name },
+        message: result.duplicate
+          ? 'A matching category proposal is already awaiting Admin/Owner review.'
+          : 'Category proposal sent to Admin/Owner review. The item remains on hold until an approved category with pricing is available.',
+      });
+    } catch (e: any) {
+      return sendServerError(res, e, 'AGENT_CATEGORY_PROPOSAL_ERROR');
+    }
+  });
+
   app.post('/api/agents/verify-item', authenticateJWT, requireActiveAgent, async (req, res) => {
     const { dropoffCode, categoryId, name, documentNumber, description, foundArea, reason, reasonDetail, physicallyVerified } = req.body;
 
