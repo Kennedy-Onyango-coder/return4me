@@ -474,7 +474,7 @@ function executeMockQuery(sql: any, params: any[] = []): { rows: any[] } {
   // predicate parser treats "FOR UPDATE" as part of the comparison and
   // falsely reports existing rows as missing. Production PostgreSQL SQL is
   // unchanged — this only normalizes queries inside executeMockQuery().
-  cleanSql = cleanSql.replace(/\\s+FOR\\s+(?:NO KEY\\s+)?UPDATE(?:\\s+OF\\s+[\\w, ]+)?(?:\\s+(?:NOWAIT|SKIP LOCKED))?$/i, '').trim();
+  cleanSql = cleanSql.replace(/\s+FOR\s+(?:NO KEY\s+)?UPDATE(?:\s+OF\s+[\w, ]+)?(?:\s+(?:NOWAIT|SKIP LOCKED))?$/i, '').trim();
   const returningIdx = cleanSql.toUpperCase().indexOf(' RETURNING ');
   if (returningIdx !== -1) {
     cleanSql = cleanSql.substring(0, returningIdx).trim();
