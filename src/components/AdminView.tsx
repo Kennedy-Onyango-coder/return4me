@@ -5999,7 +5999,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               <section className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5 space-y-3" aria-labelledby="category-proposals-heading">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div>
-                    <h3 id="category-proposals-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Finder category proposals</h3>
+                    <h3 id="category-proposals-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Finder and Agent category proposals</h3>
                     <p className="text-caption text-[var(--appearance-text-muted)]">New suggestions stay out of the live category list until reviewed. Approval opens the normal priced-category form.</p>
                   </div>
                   <Badge variant="neutral">{categoryProposals.filter((proposal: any) => proposal.status === 'pending').length} pending</Badge>
@@ -6016,7 +6016,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           <p className="font-bold text-body text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
                           <span className="text-caption text-[var(--appearance-text-muted)]">{new Date(proposal.submitted_at).toLocaleString()}</span>
                         </div>
-                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
+                        <p className="text-caption text-[var(--appearance-text-muted)]">Submitted by: {proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'}</p>
+                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}}
                         {proposal.source_item_id && <p className="text-caption text-[var(--appearance-text-muted)]">Related report: {proposal.source_item_id}</p>}
                         {proposal.status === 'pending' ? (
                           <>
