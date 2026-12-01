@@ -1745,16 +1745,14 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
             //     amount — a fabricated financial figure.
             //   * Anything that cannot be resolved is labelled unavailable, and a
             //     genuine server value of 0 still renders as "KES 0".
-            const catRecord = categories.find(c => c.id === selectedItem?.category_id);
-            const authoritativeTotal = paymentSessionAmount !== null && Number.isFinite(paymentSessionAmount)
+            // Use the immutable item snapshot, never live category pricing.
+            // Admin changes affect future reports only, not an existing item.
+            const totalFee = paymentSessionAmount !== null && Number.isFinite(paymentSessionAmount)
               ? Math.round(paymentSessionAmount)
-              : null;
-            const totalFee = authoritativeTotal !== null
-              ? authoritativeTotal
-              : (catRecord ? Math.round(Number(catRecord.total_fee)) : null);
-            const finderShare = catRecord ? Math.round(Number(catRecord.finder_share)) : null;
-            const agentShare = catRecord ? Math.round(Number(catRecord.agent_share)) : null;
-            const platformShare = catRecord ? Math.round(Number(catRecord.platform_share)) : null;
+              : (selectedItem?.recovery_fee != null ? Math.round(Number(selectedItem.recovery_fee)) : null);
+            const finderShare = selectedItem?.recovery_fee_finder_share != null ? Math.round(Number(selectedItem.recovery_fee_finder_share)) : null;
+            const agentShare = selectedItem?.recovery_fee_agent_share != null ? Math.round(Number(selectedItem.recovery_fee_agent_share)) : null;
+            const platformShare = selectedItem?.recovery_fee_platform_share != null ? Math.round(Number(selectedItem.recovery_fee_platform_share)) : null;
             const money = (value: number | null) =>
               value === null
                 ? ('Unavailable')
