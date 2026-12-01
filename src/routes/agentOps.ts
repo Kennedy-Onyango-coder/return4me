@@ -52,6 +52,7 @@ import { authenticateJWT, hashCode, timingSafeEqualHex } from '../services/auth'
 import { SocialService } from '../services/social';
 import { toAgentVerificationEvidence } from '../services/verificationValidation';
 import { resolveCategoryId } from '../services/categoryValidation';
+import { resolveItemLockedPricing } from '../services/feeEngine';
 import { toAgentQueueSelf } from '../services/agentQueueProjection';
 
 // P2-A3.4B: confirm-handover. uploadBase64Image stores the handover evidence
@@ -244,6 +245,15 @@ export function registerAgentOperationalRoutes(
         return res.status(400).json({ error: resolvedCategory.error });
       }
 
+      const verifiedCategory = (await db.getActiveCategories()).find(category => category.id === resolvedCategory.id);
+      if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
+      const pricing = resolveItemLockedPricing(verifiedCategory as any, null);
+      if (!Number.isFinite(pricing.totalFee) || pricing.totalFee <= 0) {
+        return res.status(409).json({ error: 'This category has no valid recovery price. Ask Admin to configure pricing before approving this item.' });
+      }
+      const effectiveReason = reason || (!item.category_id && !item.verified_category_id
+        ? 'Agent classification of an unclassified found item'
+        : '');
       const result = await db.recordItemVerification(
         dropoffCode,
         req.user.agentId,
@@ -254,9 +264,17 @@ export function registerAgentOperationalRoutes(
           description: description ?? null,
           found_area: foundArea,
         },
-        reason || '',
+        effectiveReason,
         reasonDetail || null,
-        !!physicallyVerified
+        !!physicallyVerified,
+        {
+          totalFee: pricing.totalFee,
+          finderShare: pricing.finderShare,
+          agentShare: pricing.agentShare,
+          platformShare: pricing.platformShare,
+          isSensitiveDocument: verifiedCategory.is_sensitive_document !== false,
+          requiresAdminReview: Boolean(verifiedCategory.elevated_review),
+        }
       );
 
       if (!result.success) {
@@ -305,7 +323,8 @@ export function registerAgentOperationalRoutes(
       try {
         const fullItem = await db.getItem(dropoffCode);
         if (fullItem) {
-          const category = fullItem.category_id ? await db.getCategory(fullItem.category_id) : undefined;
+          const verifiedCategoryId = fullItem.verified_category_id || fullItem.category_id;
+          const category = verifiedCategoryId ? await db.getCategory(verifiedCategoryId) : undefined;
           const agent = fullItem.assigned_agent_id ? await db.getAgent(fullItem.assigned_agent_id) : undefined;
 
           const socialPaused = await isSocialPublishingPaused();
@@ -325,7 +344,6 @@ export function registerAgentOperationalRoutes(
                 id: category.id,
                 name_en: category.name_en,
                 name_sw: category.name_sw,
-                total_fee: category.total_fee,
                 is_sensitive_document: category.is_sensitive_document
               } : undefined
             ).catch(socialErr => {
