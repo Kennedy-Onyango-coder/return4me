@@ -1477,30 +1477,40 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                   </div>
                 </div>
               ) : pickupCodeModal.photoBase64 ? (
-                <div className="relative rounded-standard overflow-hidden border border-[var(--appearance-border)] group">
-                  <img
-                    src={pickupCodeModal.photoBase64}
-                    alt="Handover evidence"
-                    className="w-full h-40 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition space-x-3">
+                <div className="space-y-2">
+                  <div className="rounded-standard overflow-hidden border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
+                    <img
+                      src={pickupCodeModal.photoBase64}
+                      alt="Handover evidence preview"
+                      className="w-full max-h-48 object-contain"
+                    />
+                  </div>
+                  <p className="text-caption text-[var(--appearance-text-muted)]" role="status">
+                    {'Photo attached. It will be included with the handover confirmation.'}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={startHandoverCamera}
-                      className="rounded-full bg-[var(--appearance-surface)] p-2.5 text-[var(--appearance-primary)] hover:opacity-90 shadow-raised transition"
-                      title={'Retake with camera'}
-                      aria-label={'Retake with camera'}
+                      className="min-h-11 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-caption font-bold text-[var(--appearance-text-primary)] hover:opacity-90 transition inline-flex items-center gap-1.5"
                     >
-                      <Camera size={ICON_SIZE.ui} aria-hidden={true} />
+                      <Camera size={ICON_SIZE.metadata} aria-hidden={true} />
+                      {'Retake photo'}
                     </button>
                     <button
                       type="button"
                       onClick={() => handoverPhotoInputRef.current?.click()}
-                      className="rounded-full bg-[var(--appearance-surface)] p-2.5 text-[var(--appearance-primary)] hover:opacity-90 shadow-raised transition"
-                      title={'Upload a different photo'}
-                      aria-label={'Upload a different photo'}
+                      className="min-h-11 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-caption font-bold text-[var(--appearance-text-primary)] hover:opacity-90 transition inline-flex items-center gap-1.5"
                     >
-                      <Upload size={ICON_SIZE.ui} aria-hidden={true} />
+                      <Upload size={ICON_SIZE.metadata} aria-hidden={true} />
+                      {'Choose another'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => { setPickupCodeModal((current) => current ? { ...current, photoBase64: null } : current); setOperationError(''); }}
+                      className="min-h-11 rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface)] px-3 text-caption font-bold text-[var(--appearance-danger)] hover:opacity-90 transition"
+                    >
+                      {'Remove photo'}
                     </button>
                   </div>
                 </div>
