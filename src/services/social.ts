@@ -768,31 +768,17 @@ export const SocialService = {
     }
   },
 
-  // Re-attempts an existing 'found_notice' publication row — used by both
-  // the automatic retry sweep (socialRetrySweep in server.ts, for
-  // 'retryable_failure' rows past their next_attempt_at) and the admin
-  // manual-retry endpoint (for 'unknown'/'permanent_failure' rows an admin
-  // has decided to retry anyway). Deliberately bypasses
-  // claimSocialPublicationSlot/_runIdempotentPost's claim step: that slot
-  // was already claimed the first time this (item, platform, type) was
-  // attempted, and re-claiming an existing row is exactly what the unique
-  // constraint is there to prevent — this calls recordSocialPublicationResult
-  // directly on the existing row instead.
-  //
-  // SCOPE NOTE: only 'found_notice' is supported here. The 'reunited_notice'
-  // post logic (in broadcastItemReunited) is not factored into standalone,
-  // independently-callable functions the way postToTelegram/Facebook/
-  // Twitter are for found_notice — it's inline closures over a
-  // pre-computed `text` string. Retrying a reunited_notice would mean
-  // either duplicating that text-generation logic here or refactoring
-  // broadcastItemReunited to expose it, neither of which this pass
-  // attempts. Calling this for a 'reunited_notice' row returns
-  // 'permanent_failure' with a clear last_error rather than silently doing
-  // nothing or guessing at a re-implementation.
+  // Re-attempts an existing found/reunited publication row without claiming
+  // a second idempotency slot. The original row is the durable identity for
+  // (item, platform, publication type); retry writes its outcome to that row.
+  // Unknown outcomes remain manual-only because the provider may already have
+  // accepted the original request. The reunited flow reuses its original
+  // formatter and transport closures via _runOrRetryPost.
   async retryFoundNoticePost(itemId: string, platform: string): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
+    if (await this._isPublishingPaused()) return 'retryable_failure';
     const item = await db.getItem(itemId);
     if (!item) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item no longer exists.' });
@@ -843,7 +829,7 @@ export const SocialService = {
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
     const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform);
-    return outcome || 'permanent_failure';
+    return outcome || 'retryable_failure';
   },
 
   async retryPublication(itemId: string, platform: string, publicationType: string): Promise<PublicationOutcome> {
