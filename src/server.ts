@@ -6059,6 +6059,30 @@ async function createApp() {
     }
   });
 
+  app.get('/api/admin/social-publications', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ error: 'Administrator access required.' });
+      }
+      const rawLimit = req.query.limit;
+      let limit = 50;
+      if (rawLimit !== undefined) {
+        if (typeof rawLimit !== 'string' || !/^\\d+$/.test(rawLimit)) {
+          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
+        }
+        limit = Number(rawLimit);
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
+        }
+      }
+      const publications = await db.getRecentSocialPublications(limit);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ publications });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATIONS_READ_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/retry', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
