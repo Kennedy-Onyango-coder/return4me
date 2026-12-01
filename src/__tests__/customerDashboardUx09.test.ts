@@ -420,7 +420,8 @@ describe('UX-09 gives every stage one dominant action, on the shared Button', ()
   it('labels each dominant action in English', () => {
     expect(confidenceGate).toContain("{'Proceed to Claim'}");
     expect(tier2Otp).toContain("{'Verify code'}");
-    expect(payment).toContain("{'Send M-Pesa STK Push'}");
+    expect(payment).toContain("'Review Admin-set recovery fee'");
+    expect(payment).toContain('Confirm KES');
     expect(paymentPolling).toContain("{'Check payment status'}");
   });
 

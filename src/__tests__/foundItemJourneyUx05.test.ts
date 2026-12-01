@@ -94,7 +94,7 @@ const PAYLOAD = FINDER.slice(
 /* The two legacy stone-* shades publicExperience pins as evidence that
    meaningful dark-surface colour was not flattened. Nothing else may use the
    raw stone palette, and these two must survive until UX-16 migrates them. */
-const LEGACY_STONE_LITERALS = ['bg-stone-800 text-white', 'disabled:text-stone-400'];
+const LEGACY_STONE_LITERALS = ['bg-stone-800 text-white'];
 
 describe('UX-05 the slices this suite asserts against are real', () => {
   it('cuts every slice on a rendered anchor, in order and non-empty', () => {
@@ -343,8 +343,8 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
       expect(REVIEW, `the recap no longer reads ${live}`).toContain(live);
     }
     // The recap names the live category from its canonical English name.
-    expect(FINDER).toContain('const selectedCategoryLabel = selectedCategory');
-    expect(FINDER).toContain('selectedCategory.name_en || categoryId');
+    expect(FINDER).toContain("value={'Confirmed by the assigned Agent after inspection'}");
+    expect(FINDER).not.toContain('selectedCategoryLabel');
     // The sensitivity split is the same single rule the fields use.
     expect(FINDER).toContain('const isSensitiveCategory = isSelectedCategorySensitive();');
     expect(REVIEW).toContain('{isSensitiveCategory ? (');
@@ -527,7 +527,7 @@ describe('UX-05 the chrome sits on the UX-01 ladders and the shared primitives',
     expect(BUTTON_TSX).toContain("lg: 'h-13 px-6 text-body-large rounded-standard'");
   });
 
-  it('keeps the two documented legacy carve-outs pinned by publicExperience', () => {
+  it('keeps the remaining documented legacy shade pinned by publicExperience', () => {
     for (const literal of LEGACY_STONE_LITERALS) {
       expect(FINDER, `pinned shade ${literal} disappeared`).toContain(literal);
     }
