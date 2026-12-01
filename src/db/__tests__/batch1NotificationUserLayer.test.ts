@@ -969,7 +969,6 @@ it('F8. an essential category has no configurable outbound channel', async () =>
     for (const category of ['claim_status', 'payment_status', 'document_verification', 'account_security', 'terms_service']) {
       expect(isEssentialCategory(category)).toBe(true);
       expect(isChannelConfigurable(category, 'email')).toBe(false);
-      expect(isChannelConfigurable(category, 'email')).toBe(false);
       expect(isChannelConfigurable(category, 'in_app')).toBe(true); // durable record survives
     }
   });
@@ -984,7 +983,7 @@ it('F8. an essential category has no configurable outbound channel', async () =>
   });
 
   it('F10. an unknown category is refused', async () => {
-    await expect(setCustomerPreference(CUST, 'not_a_category', 'sms', false)).rejects.toThrow();
+    await expect(setCustomerPreference(CUST, 'not_a_category', 'email', false)).rejects.toThrow();
   });
 
   it('F11. a preference change is AUDITED', async () => {
@@ -1101,10 +1100,10 @@ describe('Batch 1 G — customer isolation and authorization', () => {
     await setCustomerPreference(THEIRS, 'lost_report', 'email', false);
     const myPrefs = await getCustomerPreferences(MINE);
     const entry = myPrefs.find((p) => p.category === 'lost_report');
-    expect(entry.channels.find((c: any) => c.channel === 'sms').enabled).toBe(true);
+    expect(entry.channels.find((c: any) => c.channel === 'email').enabled).toBe(true);
     const theirPrefs = await getCustomerPreferences(THEIRS);
     const theirEntry = theirPrefs.find((p) => p.category === 'lost_report');
-    expect(theirEntry.channels.find((c: any) => c.channel === 'sms').enabled).toBe(false);
+    expect(theirEntry.channels.find((c: any) => c.channel === 'email').enabled).toBe(false);
   });
 
   it('G5. the unread badge and the audit trail are per-customer', async () => {
