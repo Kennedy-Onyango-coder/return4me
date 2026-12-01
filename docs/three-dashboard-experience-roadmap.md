@@ -167,3 +167,13 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Correction:** commit `a274d30ee33b8a24308f4006c5ed8562430aab57` changes the mobile navigation to a non-wrapping, horizontally scrollable row with non-shrinking, non-wrapping links; desktop retains its vertical operations rail and visible overflow.
 - **Scope:** presentation-only. No data, API, session, role, permission, custody, payout, or payment behaviour changed.
 - **Verification:** exact-head CI is pending; keep PR #39 open and do not merge or advance to the next dashboard batch until all required CI checks pass. Independent visual review and local Windows verification remain separate acceptance items.
+
+
+## Follow-up CI correction — Agent navigation contract alignment (2026-12-01)
+
+- **Failed run:** CI #500 (`46610412582`) at commit `8c00ea85bfa1ea5a950abd01cfe189f2b77194e3`.
+- **Findings:** TypeScript passed; Vitest reported 3 failing test files (6,875 passed, 10 skipped). The failures exposed two mismatches: the responsive audit prohibited raw `overflow-x-auto` utility classes on the AgentHub source, while the dashboard foundation test expected a `target:` object contract that the implementation does not use (it uses an array of section IDs and hash anchors). A third assertion in the Agent UX suite treated any horizontal scrolling as page overflow.
+- **Implementation correction:** Agent navigation now uses the scoped `.r4m-agent-nav` CSS class. Its rail scrolls horizontally on narrow screens and switches to visible overflow at the desktop breakpoint; the navigation links remain non-shrinking, readable, keyboard-focusable anchors. No fixed/minimum viewport width was introduced.
+- **Test corrections:** contracts now assert the actual array/hash-anchor structure; the Agent UX viewport test distinguishes the intentional section rail from fixed-width page overflow. The shared responsive audit continues to reject unlabelled scrolling containers.
+- **Commits:** `33e863269f077c6b588ef5bc3d5920efb454f136`, `833558cdae3a48479f3692b376f54ce125531065`, `da28fd2bba5ed0afa0df491a09a104fa285504ac`, `dd686dc8ed62de7b6558b161a1ce56c35c862d23`.
+- **Verification:** awaiting exact-head CI. PR #39 remains open; do not merge or start another dashboard batch until all required checks pass.
