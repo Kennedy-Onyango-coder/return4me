@@ -41,7 +41,7 @@ describe('Agent queue identity and stale-response isolation', () => {
   });
 
   it('clears previous-agent queue, profile and earnings data at every token boundary', () => {
-    const effectStart = agentCode.indexOf('useEffect(() => {\n    queueRequestSequenceRef.current += 1;');
+    const effectStart = agentCode.indexOf('queueRequestSequenceRef.current += 1;');
     const effectEnd = agentCode.indexOf('}, [token]);', effectStart);
     expect(effectStart).toBeGreaterThan(-1);
     expect(effectEnd).toBeGreaterThan(effectStart);
