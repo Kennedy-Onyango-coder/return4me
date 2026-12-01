@@ -58,6 +58,7 @@ const AGENT_QUEUE_UI = read('src/components/agent/AgentVerificationPanel.tsx');
 const PUBLIC_CATEGORY_VIEW = read('src/services/categoryPublicView.ts');
 const OWNER_VIEW = read('src/components/OwnerView.tsx');
 const SOCIAL_SERVICE = read('src/services/social.ts');
+const CLAIM_PAYMENTS = read('src/routes/claimPayments.ts');
 
 const RUN = testRunId;
 const COUNTY = resolveCountyName('Nairobi') ?? 'Nairobi City';
@@ -571,6 +572,13 @@ describe('the category verification workflow keeps pricing on the Admin side', (
     const initiate = OWNER_VIEW.indexOf('payment-session/\u0024{paymentSessionId}/initiate');
     expect(preview).toBeGreaterThan(-1);
     expect(initiate).toBeGreaterThan(preview);
+  });
+
+  it('never falls back to the current category price when an existing item price lock is invalid', () => {
+    expect(CLAIM_PAYMENTS).toContain('const hasLockedFee = item?.locked_total_fee !== undefined && item?.locked_total_fee !== null');
+    expect(CLAIM_PAYMENTS).toContain('return Number.isFinite(lockedFee) && lockedFee > 0 ? lockedFee : 0');
+    expect(CLAIM_PAYMENTS).toContain('if (!Number.isFinite(resolvedFee) || resolvedFee <= 0)');
+    expect(CLAIM_PAYMENTS).toContain('This item does not have a valid Admin-configured recovery price.');
   });
 
   it('refuses social publication unless the item has an Agent-verified category and locked positive price', () => {
