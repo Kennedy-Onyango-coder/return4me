@@ -3,7 +3,7 @@
 // ============================================================================
 // Facebook, Telegram and X posts are renderings of ONE set of privacy-
 // transformed facts. Before this module, each postTo* function assembled its
-// own text inline inside social.ts, with the two platforms drifting on labels,
+// own text inline inside social.ts, with platforms drifting on labels,
 // content and the claim link. Everything a public post may contain is now
 // decided once in buildPostFacts() and rendered by formatFacebookPost(), formatTelegramPost()
 // and formatTwitterPost().
