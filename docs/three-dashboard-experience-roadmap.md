@@ -543,3 +543,26 @@ The existing five navigation groups and all 16 registered destinations were revi
 - **Counts:** 2 failed test files / 2 failed tests; 389 passed test files; 6,924 passed tests; 10 skipped.
 - **Scope:** update only regression assertions to accurately describe implemented sorting and wrapped documentation. Do not alter product behaviour or weaken permissions, privacy, financial controls or notification boundaries.
 - **Next acceptance:** run full workflow on the corrected exact head; require all tests, build, browser keyboard/focus, responsive/route, evidence and secret checks to pass before merge.
+
+
+## Category verification and Admin-owned pricing rebuild — implementation checkpoint
+
+**Approved design:** Finder submits a mandatory photo and item details without selecting a category or seeing category/item pricing. Server-side photo analysis may suggest only an active category. The assigned Agent physically inspects the item, confirms or changes the category, and may propose a missing category. Admin/Owner approve proposals, create the active category and configure its recovery price. Agent requests cannot set prices.
+
+### Source changes implemented
+- [x] Added separate untrusted photo suggestion ID and confidence fields, with runtime migration and SQL bootstrap parity.
+- [x] Finder report ignores client category, proposal and declared-value inputs; persists no category and no report-time price. Photo classification is performed server-side once and saved separately.
+- [x] Removed Finder category selector and fee presentation; Finder can report with item name, mandatory photo and optional private description.
+- [x] Removed category fees and payout shares from the public category DTO used by Finder/Agent.
+- [x] Agent verification pre-fills the photo suggestion, allows correction, requires physical inspection, and calculates the fee only from the active Admin/Owner category configuration.
+- [x] First verified category/price snapshot is stored with the item; historical locks are preserved. Sensitive-document handling follows the Agent-selected category.
+- [x] Added assigned-Agent category proposals; Admin/Owner review and existing category-creation/pricing controls remain the only activation path.
+- [x] Claim creation and payment use the verified category; new unclassified reports cannot become claimable without a positive locked fee.
+- [x] Claimant-safe views expose the verified category label and item-specific locked fee/splits; the Finder report and public category list do not expose category pricing.
+- [x] Social publication now requires an Agent-verified category, positive locked fee and no outstanding Admin review. Facebook/Telegram templates use a modern verified-item layout and omit prices/payout shares.
+
+### Acceptance still pending
+- [ ] TypeScript/lint, full unit/integration suite, migration checks, production build and browser workflows on the exact PR head.
+- [ ] Regression coverage for unclassified report, photo suggestion unavailable, Agent correction, Agent proposal, Admin approval/category pricing, price lock immutability, claimant fee display, social fail-closed and social privacy.
+- [ ] Verify the 47-county report workflow, photo privacy/Backblaze storage, existing payment reconciliation and historical claims remain unchanged.
+- [ ] Independent acceptance and production release authorization remain separate; no production actions are authorized by this implementation.
