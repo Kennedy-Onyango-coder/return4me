@@ -400,7 +400,8 @@ describe('CAT-01 — every category WRITE validates the id before it touches the
     // ACTIVE one, so a deactivated category cannot be chosen as a new
     // verification classification. The Batch 1 property under test — resolution
     // against the live category source, before any write — is unchanged.
-    expect(body).toContain('resolveCategoryId(categoryId, await db.getActiveCategories())');
+    expect(body).toContain('const activeCategories = await db.getActiveCategories()');
+    expect(body).toContain('resolveCategoryId(categoryId, activeCategories)');
     expect(body).toMatch(/res\.status\(400\)/);
     // The value that gets stored is the resolved id, never the raw body field.
     expect(body).toContain('category_id: resolvedCategory.id as string');
