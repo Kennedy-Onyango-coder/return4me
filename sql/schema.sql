@@ -100,6 +100,8 @@ CREATE UNIQUE INDEX uq_agents_email ON agents(contact_email) WHERE contact_email
 CREATE TABLE items (
     id VARCHAR(50) PRIMARY KEY, -- Generates human-friendly drop-off codes, e.g. "7K2-941"
     category_id VARCHAR(50) REFERENCES categories(id),
+    suggested_category_id VARCHAR(50) REFERENCES categories(id),
+    category_suggestion_confidence NUMERIC(4,3),
     -- PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item they found.
     -- Required at the API boundary (trimmed, 1..200 characters) but NULLABLE
     -- here so every pre-Batch-1 row stays readable: historical items were named
@@ -199,6 +201,7 @@ CREATE TABLE category_proposals (
   normalized_name VARCHAR(100) NOT NULL,
   description TEXT,
   source_item_id VARCHAR(50) REFERENCES items(id) ON DELETE SET NULL,
+  source_role VARCHAR(20) NOT NULL DEFAULT 'finder' CHECK (source_role IN ('finder', 'agent')),
   status VARCHAR(20) NOT NULL DEFAULT 'pending',
   submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   reviewed_at TIMESTAMPTZ,
