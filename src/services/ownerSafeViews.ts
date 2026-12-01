@@ -56,9 +56,11 @@ export function toOwnerSafeItemView(item: any): any {
     id: item.id,
     category_id: item.verified_category_id || item.category_id,
     category_name: item.category_name || null,
-    recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
-      ? Number(item.locked_total_fee)
-      : null,
+    recovery_fee: item.recovery_fee !== null && item.recovery_fee !== undefined
+      ? Number(item.recovery_fee)
+      : item.locked_total_fee !== null && item.locked_total_fee !== undefined
+        ? Number(item.locked_total_fee)
+        : null,
     is_sensitive_document: isSensitive,
     photo_url: isSensitive ? null : item.photo_url,
     document_name_fuzzy: item.isDescriptionOnly
