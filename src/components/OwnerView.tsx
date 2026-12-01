@@ -444,6 +444,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   const [paymentSessionAmount, setPaymentSessionAmount] = useState<number | null>(null);
   const [paymentAuthToken, setPaymentAuthToken] = useState('');
   const [paymentPreviewReady, setPaymentPreviewReady] = useState(false);
+  const [paymentSessionPayerPhone, setPaymentSessionPayerPhone] = useState('');
   const [ownerEmail, setOwnerEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
 
@@ -473,6 +474,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
     setPaymentSessionAmount(null);
     setPaymentAuthToken('');
     setPaymentPreviewReady(false);
+    setPaymentSessionPayerPhone('');
   }, [paidClaim?.id]);
   const [pollingStatus, setPollingStatus] = useState<'pending' | 'success' | 'failed' | 'timeout'>('pending');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
@@ -1007,6 +1009,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
         }
         setPaymentSessionId(sessionId);
         setPaymentSessionAmount(sessionAmount);
+        setPaymentSessionPayerPhone(String(createData.paymentSession?.payer_phone || payerPhone.trim() || ownerPhone));
         setPaymentAuthToken(String(authData.paymentAuthToken));
         setPaymentPreviewReady(true);
         return;
@@ -1806,7 +1809,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 type="tel"
                 inputMode="numeric"
                 autoComplete="tel"
-                value={payerPhone || ownerPhone}
+                value={paymentPreviewReady && paymentSessionPayerPhone ? paymentSessionPayerPhone : (payerPhone || ownerPhone)}
                 onChange={(e) => setPayerPhone(e.target.value)}
                 disabled={paymentPreviewReady || isPaying}
                 placeholder="e.g. 0712 345 678"
@@ -1817,7 +1820,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 {'Enter the Safaricom number that should receive the payment prompt. You may use a different M-Pesa number than the one registered on the claim — your payment stays securely linked to this claim.'}
               </p>
               {(() => {
-                const candidate = (payerPhone || ownerPhone).trim();
+                const candidate = (paymentPreviewReady && paymentSessionPayerPhone ? paymentSessionPayerPhone : (payerPhone || ownerPhone)).trim();
                 if (candidate === '') {
                   return (
                     <p className="text-ink-muted text-xs">
