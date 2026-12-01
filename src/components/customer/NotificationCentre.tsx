@@ -74,6 +74,7 @@ export default function NotificationCentre({  }: Props) {
   const [notice, setNotice] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
+  const [failedNotification, setFailedNotification] = useState<CustomerNotification | null>(null);
   const [showPreferences, setShowPreferences] = useState(false);
   const [prefs, setPrefs] = useState<any[]>([]);
   const [prefsLoading, setPrefsLoading] = useState(false);
@@ -129,6 +130,7 @@ export default function NotificationCentre({  }: Props) {
       if (openingId) return;
       setOpeningId(notification.id);
       setOpenError(null);
+      setFailedNotification(null);
       try {
         const opened = await openMyNotification(notification.id);
         if (opened.actionPath) {
@@ -139,6 +141,7 @@ export default function NotificationCentre({  }: Props) {
         // The request may have reached the server even if its response was lost.
         // Re-read the server state, but tell the customer the open action failed.
         setOpenError("We couldn't open this notification. Please try again.");
+        setFailedNotification(notification);
       } finally {
         setOpeningId(null);
       }
@@ -256,8 +259,15 @@ export default function NotificationCentre({  }: Props) {
         </Banner>
       ) : null}
       {openError ? (
-        <Banner kind="error" onDismiss={() => setOpenError(null)}>
-          {openError}
+        <Banner kind="error" onDismiss={() => { setOpenError(null); setFailedNotification(null); }}>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <span>{openError}</span>
+            {failedNotification ? (
+              <Button size="sm" variant="secondary" disabled={openingId !== null} onClick={() => void open(failedNotification)}>
+                {'Try again'}
+              </Button>
+            ) : null}
+          </div>
         </Banner>
       ) : null}
       {error ? (
