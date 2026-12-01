@@ -390,8 +390,10 @@ export function registerFinderReportRoutes(
       });
 
       // A Finder's optional category suggestion is independent of the item report.
+      // A Finder's optional category suggestion is independent of the item report.
+      // A proposal failure must never roll back a valid found-item report.
       // Persist it only after the report exists, so proposal storage can never
-      // prevent or roll back a valid found-item report.
+      // prevent a valid found-item report from being saved.
       let categoryProposalStatus: 'submitted' | 'already_pending' | 'not_submitted' | 'not_provided' = 'not_provided';
       const normalizedCategoryProposal = typeof req.body.proposedCategoryName === 'string'
         ? req.body.proposedCategoryName.trim().replace(/\\s+/g, ' ')
@@ -475,6 +477,7 @@ export function registerFinderReportRoutes(
         trackingUrl: finderTrackingUrl,
         trackingEmailStatus: 'sending',
         trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
+        categoryProposalStatus,
 
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'
