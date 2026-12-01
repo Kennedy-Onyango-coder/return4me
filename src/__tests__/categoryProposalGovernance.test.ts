@@ -17,8 +17,10 @@ const admin = read('src/components/AdminView.tsx');
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
   it('keeps the category optional and saves a proposed name only when no category was selected', () => {
     expect(finderRoute).toContain('proposedCategoryName');
-    expect(finderRoute).toContain('if (!categoryId && normalizedCategoryProposal)');
+    expect(finderRoute).toContain('if (!suggestedCategory && normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
+    expect(finderRoute).toContain("sourceRole: 'finder'");
+    expect(finderRoute).toContain('A Finder\'s optional category suggestion is independent of the item report.');
     expect(finderRoute).toContain('A proposal failure must never roll back a valid found-item report.');
     expect(finder).toContain('Category not listed? Suggest one');
     expect(finder).toContain('proposedCategoryName: proposedCategoryName.trim() || undefined');
