@@ -9,7 +9,7 @@
 // literal 'en', so every `lang === 'en' ? ... : ...` ternary here could only
 // ever take its first branch. The prop decided nothing, and this bar's copy is
 // fixed-English like the rest of the console's older strings (no NEW bilingual
-// string is lost — 'Refresh', 'Stale data' and 'Return4me Admin' were English
+// string is lost — 'Refresh overview', 'Stale data' and 'Return4me Admin' are explicit
 // at every render). The bar's headings stay registry-driven.
 import React from 'react';
 import { RefreshCw } from 'lucide-react';
@@ -62,11 +62,11 @@ export default function AdminTopBar({
         variant="secondary"
         size="sm"
         loading={dashboardLoading}
-        loadingLabel="Refreshing dashboard"
+        loadingLabel="Refreshing overview data"
         onClick={onRefresh}
       >
         <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />
-        {'Refresh'}
+        {'Refresh overview'}
       </Button>
     </div>
   );
