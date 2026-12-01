@@ -194,7 +194,13 @@ describe('Batch 1 HTTP - preferences are honoured and enforced server-side', () 
     expect(preferencesResponse.status).toBe(200);
     const body = await preferencesResponse.json();
     expect(body.channels).toEqual(['in_app', 'email']);
-    expect(body.preferences.every((entry: any) => entry.channels.every((channel: any) => channel.channel !== 'sms'))).toBe(true);
+    expect(body.preferences.length).toBeGreaterThan(0);
+    expect(body.preferences.every((entry: any) =>
+      entry.channels.map((channel: any) => channel.channel).join(',') === 'in_app,email'
+    )).toBe(true);
+    expect(body.preferences.every((entry: any) =>
+      entry.channels.every((channel: any) => channel.channel !== 'sms')
+    )).toBe(true);
   });
 });
 
