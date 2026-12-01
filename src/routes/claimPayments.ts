@@ -114,13 +114,18 @@ export function registerClaimPaymentRoutes(
   // the same rule /pay uses: the item's locked_total_fee when present and valid,
   // otherwise the category's total_fee. The payer/browser never supplies this.
   function resolveAuthoritativePaymentFee(item: any, category: any): number {
-    let fee = Number(category ? category.total_fee : 0);
-    if (Number.isNaN(fee)) fee = 0;
-    if (item && item.locked_total_fee !== undefined && item.locked_total_fee !== null) {
-      const lockedVal = typeof item.locked_total_fee === 'string' ? parseFloat(item.locked_total_fee) : Number(item.locked_total_fee);
-      if (!Number.isNaN(lockedVal) && lockedVal > 0) fee = lockedVal;
+    const hasLockedFee = item?.locked_total_fee !== undefined && item?.locked_total_fee !== null;
+    if (hasLockedFee) {
+      const lockedFee = Number(item.locked_total_fee);
+      // A present-but-invalid lock is a data-integrity failure, never permission
+      // to fall back to today's category price and silently charge a new amount.
+      return Number.isFinite(lockedFee) && lockedFee > 0 ? lockedFee : 0;
     }
-    return fee;
+
+    // Legacy items without a snapshot may use their verified category's
+    // configured fee. All newly Agent-verified items must have a positive lock.
+    const configuredFee = Number(category?.total_fee);
+    return Number.isFinite(configuredFee) && configuredFee > 0 ? configuredFee : 0;
   }
 
     app.post('/api/claims/:id/payment-auth', claimGuessLimiter, async (req, res) => {
@@ -235,6 +240,9 @@ export function registerClaimPaymentRoutes(
 
         // Authoritative server-side amount — never taken from the client.
         const resolvedFee = resolveAuthoritativePaymentFee(item, category);
+        if (!Number.isFinite(resolvedFee) || resolvedFee <= 0) {
+          return res.status(409).json({ error: 'This item does not have a valid Admin-configured recovery price. Contact Return4me support before paying.' });
+        }
 
         // Reuse an existing active (non-terminal AND not-yet-expired) session for
         // this claim so a refresh or tab-reopen never spawns duplicate concurrent
@@ -635,6 +643,9 @@ export function registerClaimPaymentRoutes(
         // category.total_fee. Sharing one implementation keeps the two
         // claimant-facing money routes from drifting apart.
         const resolvedFee = resolveAuthoritativePaymentFee(item, category);
+        if (!Number.isFinite(resolvedFee) || resolvedFee <= 0) {
+          return res.status(409).json({ error: 'This item does not have a valid Admin-configured recovery price. Contact Return4me support before paying.' });
+        }
 
         // Trigger IntaSend M-Pesa STK Push
         const paymentResult = await PaymentService.triggerMpesaStkPush(phone || claim.owner_phone, resolvedFee, claimId);
