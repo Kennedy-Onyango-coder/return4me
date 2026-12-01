@@ -164,7 +164,6 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
         reasonDetail: changed ? (verifyReasonDetail || null) : null,
         physicallyVerified: verifyPhysicallyChecked,
       });
-      if (!verifyPhysicallyChecked) { setActionSuccessMsg('Saved. Physically inspect the item, then check the box and confirm to approve it.'); setVerifyingItemId(null); void fetchQueues(); return; }
       const approveData = await agentApi.confirmDropoff(token!, { dropoffCode: item.id });
       setActionSuccessMsg(approveData.message); setVerifyingItemId(null); void fetchQueues();
     } catch (e: any) { setVerifyError(e.message); } finally { finishProcessing(); }
