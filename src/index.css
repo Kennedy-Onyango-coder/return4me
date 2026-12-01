@@ -395,6 +395,18 @@ body {
   background-attachment: local, local, scroll, scroll;
 }
 
+.r4m-agent-nav {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 1024px) {
+  .r4m-agent-nav {
+    overflow-x: visible;
+  }
+}
+
 .r4m-scroll-x-on-white {
   --r4m-scroll-veil: #FFFFFF;
 }
