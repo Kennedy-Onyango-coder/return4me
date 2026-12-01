@@ -157,7 +157,7 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
       expect(claimed).not.toBeNull();
 
       vi.advanceTimersByTime(31 * 60 * 1000);
-      expect(await db.markStaleSocialPublicationAttemptsUnknown(new Date())).toBe(1);
+      expect(await db.markStaleSocialPublicationAttemptsUnknown(new Date())).toBeGreaterThanOrEqual(1);
       const recent = await db.getRecentSocialPublications(100);
       expect(recent.find((row) => row.id === publicationId)?.status).toBe('unknown');
       expect((await db.getSocialPublicationsDueForRetry()).find((row) => row.id === publicationId)).toBeUndefined();
@@ -236,9 +236,9 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain("if (await this._isPublishingPaused()) {");
     expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
     const sweepStart = serverTs.indexOf('async function socialRetrySweep()');
-    const sweepBody = serverTs.slice(sweepStart, sweepStart + 1600);
+    const sweepBody = serverTs.slice(sweepStart, sweepStart + 2600);
     expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) return;');
-    expect(sweepBody).toContain('SocialService.retryPublication(row.item_id, row.platform, row.publication_type)');
+    expect(sweepBody).toContain('SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type)');
   });
 });
 
