@@ -212,6 +212,7 @@ describe('socialRetrySweep only retries retryable_failure, never unknown or perm
     const body = serverTs.slice(start, start + 1200);
     expect(body).toMatch(/getSocialPublicationsDueForRetry/);
     expect(serverTs.slice(start, start + 1800)).toContain('claimSocialPublicationForRetry(row.id)');
+    expect(serverTs.slice(start, start + 1800)).toContain('markStaleSocialPublicationAttemptsUnknown');
     expect(serverTs).toContain('SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type)');
   });
 });
