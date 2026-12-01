@@ -188,7 +188,7 @@ export interface SocialCategory {
  * compatibility, but it is deliberately ignored here until a separate,
  * explicitly approved data migration is completed.
  */
-export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Lost Item'): string {
+export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Verified item category'): string {
   if (!category) return fallback;
   const englishName = typeof category.name_en === 'string' ? category.name_en.trim() : '';
   return englishName || fallback;
@@ -778,7 +778,16 @@ export const SocialService = {
       return 'permanent_failure';
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
-    const category = await db.getCategory(item.verified_category_id || item.category_id);
+    const verifiedCategoryId = item.verified_category_id;
+    if (!verifiedCategoryId) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item has no Agent-verified category.' });
+      return 'permanent_failure';
+    }
+    const category = await db.getCategory(verifiedCategoryId);
+    if (!category || category.id !== verifiedCategoryId) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Agent-verified category is unavailable.' });
+      return 'permanent_failure';
+    }
 
     let outcome: PublicationOutcome;
     if (platform === 'telegram') {
@@ -818,7 +827,11 @@ export const SocialService = {
       return;
     }
 
-    if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
+    if (!item.verified_category_id || !category || category.id !== item.verified_category_id) {
+      console.error(`[SOCIAL SERVICE] Refusing to publish item ${item.id} — Agent-verified category is unavailable or mismatched.`);
+      return;
+    }
+    if (!Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
       console.error(`[SOCIAL SERVICE] Refusing to publish item ${item.id} — verified category or Admin-configured recovery price is missing.`);
       return;
     }
