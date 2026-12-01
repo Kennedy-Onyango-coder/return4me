@@ -43,6 +43,8 @@ interface Customer {
   status: string;
   created_at: string | null;
   updated_at: string | null;
+  email?: string | null;
+  emailVerified?: boolean;
 }
 
 // Mirrors the server's own normalization (services/auth.ts toE164Kenyan):
@@ -302,6 +304,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
         signingOut={busy}
         onOpenItem={onOpenItem}
         onSessionExpired={handleSessionExpired}
+        onCustomerUpdated={(updated) => setCustomer((current) => current ? { ...current, ...updated } : current)}
       />
     );
   }
