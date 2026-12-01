@@ -186,3 +186,12 @@ Run #626 (`46730235996`) reached the test stage after dependency installation an
 - Added monitoring security and UI wiring regression tests.
 
 **Release rule:** keep this PR unmerged until the exact final head passes the required workflow and the category, privacy, social and browser acceptance evidence has been independently reviewed.
+
+
+### Run #628 failure diagnosis and correction — 1 December 2026
+
+Run #628 (`46731439253`) checked out the PR merge ref at head `1b3c774b50da9f9583a0fdc4513e86f2888d51a7`. Dependency installation and TypeScript passed. The full suite reported 6,958 passed, 10 skipped and one failed. The failing assertion again concerned the social-publications synthetic fixture: it searched for the privacy explanation inside the route slice, but the explanation is intentionally placed immediately before the route. The endpoint response, bounded limit and privacy exclusions themselves were correct.
+
+**Correction:** the test now checks the explanatory privacy comment in the complete audit-harness source, while retaining route-local assertions for the synthetic empty response, bounded limit, and absence of `provider_post_id` and `last_error`. This tests the real source layout instead of requiring comments to be inside a particular code block.
+
+**Status:** correction committed; a fresh CI run is required. Run #627 was cancelled; run #628 failed at the single test above. Build and browser acceptance were skipped because the test command failed. PR remains open and unmerged; no deployment, production migration or live social post.
