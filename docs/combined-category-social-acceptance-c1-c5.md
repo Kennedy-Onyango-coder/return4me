@@ -143,6 +143,15 @@ The exact-head workflow run `46727653884` (PR #48 head before this remediation: 
 
 **Status:** source remediation committed; exact-head CI and responsive browser acceptance pending. No merge, deployment, production migration or live social publication.
 
+
+### Follow-up regression-test correction — 1 December 2026
+
+Run #626 (`46730235996`) reached the test stage after dependency installation and TypeScript passed. The suite reported 6,958 passed, 10 skipped and one failed. The only failure was in the newly added fixture privacy assertion: its 700-character source slice ended before the explanatory privacy comment, although the endpoint fixture and bounded limit were present.
+
+**Correction committed:** `3f0cd8d0d952a1956cefe10bbf29e08d4248f8a5`. Both fixture assertions now inspect the complete endpoint block, ending at the next Admin route. The checks still require the synthetic empty response, bounded 1–100 limit, and absence of provider post IDs/raw error fields; no audit thresholds or application behavior were weakened.
+
+**Status:** corrected test committed; exact-head workflow rerun pending. Build and browser audits were skipped in run #626 because the test stage failed. No merge or production action.
+
 ## Protected boundaries
 
 - Original Return4me logo, colors and visual identity remain.
