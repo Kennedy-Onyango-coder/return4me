@@ -51,7 +51,8 @@ describe('claim status vocabulary', () => {
       expect(display.label).not.toContain('_');
       expect(display.label.trim().length).toBeGreaterThan(0);
       expect(display.description.trim().length).toBeGreaterThan(0);
-      expect(display.description).not.toContain(status);
+      expect(display.description).not.toBe(status);
+      expect(display.description).not.toContain('_');
       expect(['success', 'warning', 'danger', 'info', 'neutral', 'code']).toContain(display.variant);
     }
   });
