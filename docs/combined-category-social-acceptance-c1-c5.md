@@ -218,3 +218,14 @@ Run #630 (`46733761869`) failed before Vitest: `npm run lint` reported TS1127 in
 **Correction:** removed the fragile regex entirely and assert the stable privacy-comment text after the line break (`provider IDs, errors, or live publication data are fabricated.`). The endpoint route assertions continue to check the actual synthetic response, bounded limit and absence of provider identifiers/raw errors. This avoids regex escaping and does not weaken application or CI behavior.
 
 **Status:** corrected source committed; fresh exact-head workflow required. No merge or production action.
+
+
+### Run #632 committed-secret guard failure and correction — 1 December 2026
+
+Run #632 (46734042697) checked out the PR merge ref containing feature head 6c9ca6e46e1d79f3e2d160efbe388c09dc5407a2. TypeScript passed, the full Vitest suite passed, the production build passed, and both Chromium keyboard/focus and responsive/route acceptance passed. The responsive audit recorded 543 controls below the 44px recommended target and four content-clipping observations; these are follow-up UX findings, not the workflow failure. The harness integrity check was clean.
+
+The sole failed step was scripts/guard-committed-secrets.py. It correctly flagged four test-only environment literals in socialProviderTransport.test.ts because their values looked like credential strings, even though they were synthetic mocks.
+
+**Correction:** changed only the four mocked secret values to explicit MY_TEST_ONLY_... placeholders, matching the scanner's documented placeholder convention. The secret guard remains enabled and unchanged; no credential checks, thresholds or application behavior were weakened.
+
+**Status:** correction committed as 53820b02d4ffdd423e26e38a828b0c0352d31a96. Roadmap updated; exact-head CI rerun required. PR #48 remains open and unmerged until that run passes and independent acceptance is reviewed. No production migration, deployment, payment movement or live social publication.
