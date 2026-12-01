@@ -329,12 +329,6 @@ export function registerFinderReportRoutes(
       const finderTrackingToken = issueFinderTrackingToken();
       const finderTrackingUrl = buildFinderTrackingUrl(finderTrackingToken.token);
 
-      const rawCategoryProposal = typeof proposedCategoryName === 'string'
-        ? proposedCategoryName.trim().replace(/\s+/g, ' ')
-        : '';
-      const normalizedCategoryProposal = rawCategoryProposal.length <= 100 ? rawCategoryProposal : '';
-      let categoryProposalStatus: 'not_requested' | 'submitted' | 'already_pending' | 'already_available' | 'not_submitted' = 'not_requested';
-
       const newItem = await db.createItem({
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
@@ -479,7 +473,7 @@ export function registerFinderReportRoutes(
         trackingUrl: finderTrackingUrl,
         trackingEmailStatus: 'sending',
         trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
-        categoryProposalStatus,
+
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'
           : 'Your report has been received! We\'re finding the right Agent near you and will notify you shortly.',
