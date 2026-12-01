@@ -533,3 +533,13 @@ The existing five navigation groups and all 16 registered destinations were revi
 - **Failure 3:** the same cross-surface test expected a documentation sentence on one line. The component comment wraps the sentence across lines; the corrected assertion normalizes whitespace before matching it.
 - **Correction scope:** test assertions only. No application component, API, database, role, permission, claim/custody, payment, payout or notification behaviour was changed to silence the failures.
 - **Acceptance:** corrected PR head must pass lint/typecheck, the full test suite, build, Chromium keyboard/focus, responsive/route, evidence and secret checks on that same exact SHA. Do not merge before all required checks pass.
+
+
+## Batch 8 workflow #544 follow-up — 2026-12-01
+
+- **Run:** #544 (`46666246269`), exact head `ebed757719a7f6f0def6e19457ac001cc68e998a` — failed in Vitest; dependency installation and TypeScript/lint passed. Build, Chromium and responsive acceptance were skipped.
+- **Failure 1:** legacy `customerDashboardUx08.test.ts` still asserted the old unsorted `activeClaims` and `historyClaims` expressions. The implementation intentionally sorts both lists newest-first; update the stale assertions to require `.sort(newestFirst)`.
+- **Failure 2:** the Batch 8 freshness assertion attempted whitespace normalization with an incorrectly escaped regular expression, so the line break in the component comment remained. Replace it with a regex that explicitly accepts whitespace and the comment-line `*` separator.
+- **Counts:** 2 failed test files / 2 failed tests; 389 passed test files; 6,924 passed tests; 10 skipped.
+- **Scope:** update only regression assertions to accurately describe implemented sorting and wrapped documentation. Do not alter product behaviour or weaken permissions, privacy, financial controls or notification boundaries.
+- **Next acceptance:** run full workflow on the corrected exact head; require all tests, build, browser keyboard/focus, responsive/route, evidence and secret checks to pass before merge.
