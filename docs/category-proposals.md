@@ -1,23 +1,41 @@
-# Finder category proposals
+# Category suggestions, verification and pricing authority
 
-## Policy
+## Core policy
 
-A Finder must be able to submit a found-item report even when the current category list has no suitable option. The category field remains optional. A proposed category name is moderation data and never becomes a live category automatically.
+A found-item report must never depend on the Finder knowing the correct category. The required photo is analyzed against the active category allow-list, but the result is only a suggestion. The assigned Agent physically inspects the item and confirms or corrects its category. A model suggestion, Finder suggestion or Agent selection never creates a category or sets a fee.
 
 ## Finder flow
 
-- The Finder may enter a short proposed name (maximum 100 characters) while reporting an item without a selected category.
-- The found-item report is saved independently of proposal persistence. A proposal-write failure must not discard a valid report.
-- Proposal names are whitespace-normalized and case-folded for deduplication. Pending and approved proposals with the same normalized name are reused rather than duplicated.
-- The proposal stores only its proposed name, optional description, source item reference and review state. It does not store Finder phone/email or any OTP/payment secret.
+- The Finder uploads the mandatory found-item photo and describes the item; there is no required category dropdown and no recovery-fee field.
+- The server may attach a suggested category ID and confidence from the photo classifier. It accepts only an ID from the active category allow-list. Classification failure or low confidence does not block the report.
+- If no suitable category is suggested, the Finder may optionally enter a short missing-category proposal (maximum 100 characters). Leaving it blank never blocks reporting.
+- The item is saved first. Proposal persistence is best-effort and cannot roll back a valid found-item report.
+- The Finder receives no category fee, payout split, declared-value control or locked-price field through the reporting or public category surfaces.
 
-## Review flow
+## Agent verification
 
-- Admin and Owner may view pending proposals and approve or reject them.
-- Rejection requires a reason. Decisions are one-way from pending and are recorded in the audit log.
-- Approval does not create a category with guessed or zero pricing. It opens the existing category-creation form with the reviewed name and a suggested slug prefilled. The reviewer must configure the existing fee/split, sensitive-document and elevated-review controls before saving.
-- Only the existing category-creation endpoint inserts into the active taxonomy. Existing category lifecycle and pricing protections remain authoritative.
+- The assigned active Agent sees the photo suggestion as unverified context and must physically inspect the item.
+- The Agent confirms or changes the category using the active category list. The Agent may submit a missing-category proposal for Admin/Owner review.
+- The Agent cannot set, edit or submit any price or payout split. The Agent queue API strips all locked fee and declared-value fields.
+- If the selected category has no valid Admin-configured price and fee split, verification is refused. The item remains unapproved until Admin/Owner configures an active category and price.
+- The backend resolves the selected category's authoritative pricing mode and locks the total and split in the same verification transaction. The transaction locks the item row and rejects a category change that would mismatch an existing price lock.
+- The verified category is stored separately from any legacy reported category. Claim security checks, claimant category display and social publication use the Agent-verified category.
+
+## Admin/Owner governance
+
+- Admin and Owner can review pending Finder and Agent proposals.
+- Rejection requires a reason. Proposal decisions are one-way from pending and are audited.
+- Approval does not activate a category and does not invent a price. It opens the existing category-creation workflow with the reviewed name prefilled.
+- Admin/Owner must create the category, select its sensitivity/elevated-review settings and configure a valid recovery price and payout split before the category becomes available to Agents.
+- Public category DTOs contain labels and sensitivity metadata only. Full pricing configuration remains on Admin/Owner surfaces.
+
+## Claimant and publication rules
+
+- A claimant sees the Agent-verified category and the exact server-locked recovery fee after the in-person Agent verification and before the M-Pesa prompt is initiated.
+- The claimant must explicitly confirm the displayed amount before the STK prompt is sent. The payment session amount is computed by the server; no client-supplied amount is trusted.
+- Social publication is blocked unless the item has an Agent-verified category and a positive locked Admin-configured fee. Sensitive-document privacy rules and human review flags continue to apply.
+- Public social templates show safe item recognition details and the secure claim route; they do not disclose private claimant/Finder details or the internal fee split.
 
 ## Photo suggestions
 
-Photo classification is a separate, optional request. The model receives an allow-list of active category IDs and may return only one of those IDs. It extracts no document number or name. The Finder can override the suggestion; unavailable, ambiguous or low-confidence classification has no effect on report submission.
+The photo classifier receives an allow-list of active category IDs and returns only one of those IDs or no suggestion. It does not determine pricing, claimability or publication eligibility, and it does not extract document numbers or names. Low-confidence, unknown or unavailable results are ignored; the Agent remains the final classification authority.
