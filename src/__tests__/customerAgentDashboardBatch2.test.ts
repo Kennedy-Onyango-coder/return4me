@@ -65,7 +65,7 @@ describe('Agent handover camera resource lifecycle', () => {
     expect(cleanupStart).toBeGreaterThan(-1);
     expect(cleanupEnd).toBeGreaterThan(cleanupStart);
     const cleanup = agentOps.slice(cleanupStart, cleanupEnd);
-    expect(cleanup).toContain('return () =>');
+    expect(cleanup).toContain('useEffect(() => () => {');
     expect(cleanup).toContain('stream.getTracks().forEach((track) => track.stop())');
   });
 
