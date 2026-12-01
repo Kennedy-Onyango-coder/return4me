@@ -26,6 +26,8 @@ export interface ClaimStatusDisplay {
   className: string;
   /** Semantic variant for the shared <Badge> primitive (ui/Badge.tsx). */
   variant: ClaimStatusBadgeVariant;
+  /** Customer-safe explanation of the current lifecycle stage. */
+  description: string;
 }
 
 // The canonical status list lives in src/config/claimStatuses.ts so the
@@ -33,27 +35,27 @@ export interface ClaimStatusDisplay {
 // module. Re-exported here so UI code has one import site.
 export { CLAIM_STATUS_VALUES } from '../config/claimStatuses';
 
-type StatusEntry = { en: string; className: string; variant: ClaimStatusBadgeVariant };
+type StatusEntry = { en: string; className: string; variant: ClaimStatusBadgeVariant; description: string };
 
 const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
-  pending_verification: { en: 'Pending Verification', className: 'bg-amber-100 text-amber-800', variant: 'warning' },
-  awaiting_agent_confirmation: { en: 'Awaiting Agent Confirmation', className: 'bg-amber-100 text-amber-800', variant: 'warning' },
-  pending_payment: { en: 'Payment Pending', className: 'bg-amber-100 text-amber-800', variant: 'warning' },
-  payment_window_expired: { en: 'Payment Window Expired', className: 'bg-red-100 text-red-800', variant: 'danger' },
-  escrow_held: { en: 'Payment Confirmed', className: 'bg-emerald-100 text-emerald-800', variant: 'success' },
+  pending_verification: { en: 'Pending Verification', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Your claim is being checked before it can move to the next stage.' },
+  awaiting_agent_confirmation: { en: 'Awaiting Agent Confirmation', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Visit the assigned agent station so the agent can verify the item with you.' },
+  pending_payment: { en: 'Payment Pending', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Complete the payment within the displayed payment window to continue.' },
+  payment_window_expired: { en: 'Payment Window Expired', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'The payment window has expired. This claim is no longer awaiting payment.' },
+  escrow_held: { en: 'Payment Confirmed', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your payment is confirmed. Arrange the in-person handover with the assigned agent.' },
   // Handover is physically complete and the payout split is booked, but the
   // real disbursement waits out the dispute window (settle_at). Sits directly
   // after escrow_held in the lifecycle, so it reads as a success-family state
   // rather than an amber "action required" one — nothing is required of the
   // customer here.
-  pending_settlement: { en: 'Awaiting Payout Release', className: 'bg-emerald-100 text-emerald-800', variant: 'success' },
+  pending_settlement: { en: 'Awaiting Payout Release', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The handover is recorded. Return4me is completing the settlement process.' },
   // Brief in-flight window while the disbursement is actually being sent.
-  releasing: { en: 'Payout In Progress', className: 'bg-emerald-100 text-emerald-800', variant: 'success' },
-  released: { en: 'Item Collected', className: 'bg-emerald-100 text-emerald-800', variant: 'success' },
-  disputed: { en: 'Under Dispute Review', className: 'bg-orange-100 text-orange-800', variant: 'warning' },
-  rejected: { en: 'Claim Rejected', className: 'bg-red-100 text-red-800', variant: 'danger' },
-  refunding: { en: 'Refund In Progress', className: 'bg-amber-100 text-amber-800', variant: 'warning' },
-  refunded: { en: 'Refunded to M-Pesa', className: 'bg-sky-100 text-sky-800', variant: 'info' },
+  releasing: { en: 'Payout In Progress', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The settlement is being processed. No further action is needed from you right now.' },
+  released: { en: 'Item Collected', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The item has been collected and this claim is complete.' },
+  disputed: { en: 'Under Dispute Review', className: 'bg-orange-100 text-orange-800', variant: 'warning', description: 'This claim is under dispute review. Return4me will provide updates when available.' },
+  rejected: { en: 'Claim Rejected', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'This claim was rejected and will not proceed to handover.' },
+  refunding: { en: 'Refund In Progress', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'A refund is being processed. Allow time for the payment provider to complete it.' },
+  refunded: { en: 'Refunded to M-Pesa', className: 'bg-sky-100 text-sky-800', variant: 'info', description: 'The refund has been recorded as returned to M-Pesa.' },
 };
 
 /**
@@ -67,12 +69,13 @@ const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
 export function getClaimStatusDisplay(status: string): ClaimStatusDisplay {
   const entry = CLAIM_STATUS_MAP[status];
   if (!entry) {
-    return { label: status, className: 'bg-stone-100 text-stone-800', variant: 'neutral' };
+    return { label: status, className: 'bg-stone-100 text-stone-800', variant: 'neutral', description: 'The current claim status is not recognised. Contact Return4me support if you need help.' };
   }
   return {
     label: entry.en,
     className: entry.className,
     variant: entry.variant,
+    description: entry.description,
   };
 }
 
