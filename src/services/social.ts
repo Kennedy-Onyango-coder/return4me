@@ -778,7 +778,10 @@ export const SocialService = {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
-    if (await this._isPublishingPaused()) return 'retryable_failure';
+    if (await this._isPublishingPaused()) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Social publishing is paused; retry deferred.' });
+      return 'retryable_failure';
+    }
     const item = await db.getItem(itemId);
     if (!item) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item no longer exists.' });
@@ -817,7 +820,10 @@ export const SocialService = {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
-    if (await this._isPublishingPaused()) return 'retryable_failure';
+    if (await this._isPublishingPaused()) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing is paused; retry deferred.' });
+      return 'retryable_failure';
+    }
     const item = await db.getItem(itemId);
     if (!item) {
       await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', {
@@ -829,7 +835,11 @@ export const SocialService = {
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
     const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform);
-    return outcome || 'retryable_failure';
+    if (!outcome) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing was paused before the provider request.' });
+      return 'retryable_failure';
+    }
+    return outcome;
   },
 
   async retryPublication(itemId: string, platform: string, publicationType: string): Promise<PublicationOutcome> {
