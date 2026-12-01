@@ -7723,6 +7723,10 @@ async function socialRetrySweep() {
   try {
     // Emergency pause applies to automatic retries as well as new broadcasts.
     if (await SocialService._isPublishingPaused()) return;
+    // A crashed worker may have sent the provider request before disappearing.
+    // Expired retry leases become 'unknown' for human reconciliation, never an
+    // automatic resend that could duplicate a post.
+    await db.markStaleSocialPublicationAttemptsUnknown(new Date(Date.now() - 30 * 60 * 1000));
     const due = await db.getSocialPublicationsDueForRetry();
     for (const row of due) {
       // Re-check between rows so an operator pause takes effect during a long sweep.
