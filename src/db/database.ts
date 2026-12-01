@@ -6587,6 +6587,54 @@ class DatabaseEngine {
     }
   }
 
+  /**
+   * Read-only, bounded operational view for the Admin social-publication monitor.
+   * Provider error text and provider post IDs are deliberately omitted: error
+   * bodies can echo credential-bearing request URLs and provider IDs are not
+   * needed to decide whether an operator should reconcile a row.
+   */
+  public async getRecentSocialPublications(limit = 50): Promise<Array<{
+    id: string;
+    item_id: string;
+    platform: string;
+    publication_type: string;
+    status: string;
+    attempt_count: number;
+    next_attempt_at: string | null;
+    created_at: string | null;
+    completed_at: string | null;
+    has_error: boolean;
+  }>> {
+    try {
+      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
+      const rows = await drizzleDb
+        .select()
+        .from(socialPublicationsTable)
+        .orderBy(desc(socialPublicationsTable.created_at))
+        .limit(boundedLimit);
+      const iso = (value: any): string | null => {
+        if (!value) return null;
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? null : date.toISOString();
+      };
+      return rows.map((row) => ({
+        id: row.id,
+        item_id: row.item_id,
+        platform: row.platform,
+        publication_type: row.publication_type,
+        status: row.status,
+        attempt_count: row.attempt_count ?? 1,
+        next_attempt_at: iso(row.next_attempt_at),
+        created_at: iso(row.created_at),
+        completed_at: iso(row.completed_at),
+        has_error: Boolean(row.last_error),
+      }));
+    } catch (error) {
+      console.error('Failed to list recent social publications:', error);
+      throw new Error('Failed to list recent social publications.');
+    }
+  }
+
   public async getSocialPublicationsDueForRetry(): Promise<Array<{ id: string; item_id: string; platform: string; publication_type: string; attempt_count: number }>> {
     try {
       const rows = await drizzleDb
