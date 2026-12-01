@@ -175,7 +175,6 @@ export interface SocialAgent {
 export interface SocialCategory {
   id: string;
   name_en: string;
-  name_sw: string;
   total_fee?: string | number;
   is_sensitive_document: boolean;
   public_clue_style?: string;
@@ -184,9 +183,8 @@ export interface SocialCategory {
 /**
  * Category label used in customer-facing social posts.
  *
- * Public copy is English-only. The legacy name_sw column remains in storage for
- * compatibility, but it is deliberately ignored here until a separate,
- * explicitly approved data migration is completed.
+ * Public copy is English-only. The legacy name_sw column remains in storage
+ * for compatibility but is not read or serialized by social publication.
  */
 export function buildCategoryLabel(category?: SocialCategory, fallback: string = 'Verified item category'): string {
   if (!category) return fallback;
