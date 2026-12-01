@@ -6067,7 +6067,7 @@ async function createApp() {
       const rawLimit = req.query.limit;
       let limit = 50;
       if (rawLimit !== undefined) {
-        if (typeof rawLimit !== 'string' || !/^\\d+$/.test(rawLimit)) {
+        if (typeof rawLimit !== 'string' || !/^\d+$/.test(rawLimit)) {
           return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
         }
         limit = Number(rawLimit);
@@ -6093,7 +6093,7 @@ async function createApp() {
         return res.status(409).json({ error: 'Social publishing is paused. Resume publishing before requesting a retry.' });
       }
       const publicationId = req.params.id;
-      const reset = await db.resetSocialPublicationForManualRetry(publicationId);
+      const reset = await db.resetSocialPublicationForManualRetry(publicationId, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
       if (!reset) {
         return res.status(404).json({ error: 'Social publication record not found.' });
       }
@@ -7734,11 +7734,16 @@ async function socialRetrySweep() {
         console.log(`[SOCIAL RETRY SWEEP] Skipping unsupported ${row.platform} ${row.publication_type} for item ${row.item_id}; no automatic retry handler is registered.`);
         continue;
       }
-      console.log(`[SOCIAL RETRY SWEEP] Retrying ${row.platform} ${row.publication_type} for item ${row.item_id} (attempt ${row.attempt_count + 1}).`);
+      const claimed = await db.claimSocialPublicationForRetry(row.id);
+      if (!claimed) {
+        console.log(`[SOCIAL RETRY SWEEP] Another worker claimed ${row.platform} ${row.publication_type} for item ${row.item_id}; skipping this duplicate sweep candidate.`);
+        continue;
+      }
+      console.log(`[SOCIAL RETRY SWEEP] Retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id} (attempt ${claimed.attempt_count + 1}).`);
       try {
-        await SocialService.retryPublication(row.item_id, row.platform, row.publication_type);
+        await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type);
       } catch (err) {
-        console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${row.platform} ${row.publication_type} for item ${row.item_id}:`, err);
+        console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);
       }
     }
   } catch (err) {
