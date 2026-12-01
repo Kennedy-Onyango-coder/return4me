@@ -6360,7 +6360,7 @@ class DatabaseEngine {
           // `verified_category_id` permanently identical. The two columns answer
           // different questions and must stay distinct:
           //
-          //   category_id          = what was REPORTED (the finder's choice)
+          //   category_id          = the original reported category (NULL in the photo-first Finder flow)
           //   verified_category_id = what the agent VERIFIED it to be
           //
           // Only the verified column is written here. The correction is still
