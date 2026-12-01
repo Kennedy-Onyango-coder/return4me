@@ -158,3 +158,12 @@ Each finding will be marked:
 ## Acceptance evidence
 
 This roadmap is updated per batch. A source-level pass is not reported as live browser acceptance. A successful CI run is not reported as proof of deployed Backblaze/S3 credentials, private-object existence, email delivery, M-Pesa provider operation or production readiness.
+
+
+## CI correction — mobile Agent workspace navigation (2026-12-01)
+
+- **Failed run:** CI #498 (`46609144016`) at commit `3cf92561f49487718140fc6283aeb1198abd34b6`.
+- **Failure:** `src/__tests__/threeDashboardExperienceFoundation.test.ts` expected the Agent section navigation to provide horizontal overflow, but `AgentHub.tsx` used `flex-wrap`. This was a real responsive implementation gap, not a reason to weaken the test.
+- **Correction:** commit `a274d30ee33b8a24308f4006c5ed8562430aab57` changes the mobile navigation to a non-wrapping, horizontally scrollable row with non-shrinking, non-wrapping links; desktop retains its vertical operations rail and visible overflow.
+- **Scope:** presentation-only. No data, API, session, role, permission, custody, payout, or payment behaviour changed.
+- **Verification:** exact-head CI is pending; keep PR #39 open and do not merge or advance to the next dashboard batch until all required CI checks pass. Independent visual review and local Windows verification remain separate acceptance items.
