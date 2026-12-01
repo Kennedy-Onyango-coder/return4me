@@ -122,7 +122,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
       ) : rows.length === 0 ? (
         <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication attempts have been recorded.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-[var(--appearance-border)]" tabIndex={0} role="region" aria-label="Social publication activity table">
+        <div className="r4m-scroll-x rounded-xl border border-[var(--appearance-border)]" tabIndex={0} role="region" aria-label="Social publication activity table">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead className="bg-[var(--appearance-surface-muted)] text-xs uppercase tracking-wide text-[var(--appearance-text-muted)]">
               <tr>
