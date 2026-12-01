@@ -11188,9 +11188,6 @@ await drizzleDb.transaction(async (tx) => {
       category_id: string | null;
        category_name: string | null;
        recovery_fee: number | null;
-       recovery_fee_finder_share: number | null;
-       recovery_fee_agent_share: number | null;
-       recovery_fee_platform_share: number | null;
        document_name_fuzzy: string | null;
       is_sensitive_document: boolean;
       isDescriptionOnly: boolean;
@@ -11258,9 +11255,6 @@ await drizzleDb.transaction(async (tx) => {
             recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
               ? Number(item.locked_total_fee)
               : null,
-            recovery_fee_finder_share: item.locked_finder_share !== null && item.locked_finder_share !== undefined ? Number(item.locked_finder_share) : null,
-            recovery_fee_agent_share: item.locked_agent_share !== null && item.locked_agent_share !== undefined ? Number(item.locked_agent_share) : null,
-            recovery_fee_platform_share: item.locked_platform_share !== null && item.locked_platform_share !== undefined ? Number(item.locked_platform_share) : null,
             document_name_fuzzy: item.document_name_fuzzy,
             is_sensitive_document: item.is_sensitive_document,
             isDescriptionOnly: item.isDescriptionOnly,
