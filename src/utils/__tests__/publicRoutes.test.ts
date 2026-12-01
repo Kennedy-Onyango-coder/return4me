@@ -180,7 +180,6 @@ describe('planPageRequest: what is indexable, and what never is', () => {
       '/lost',
       '/found',
       '/become-an-agent',
-      '/sign-in',
       '/help',
       '/privacy',
       '/terms',
@@ -195,6 +194,7 @@ describe('planPageRequest: what is indexable, and what never is', () => {
 
   it('the noindex bucket is exactly the private and credential-bearing surfaces', () => {
     expect([...NOINDEX_PAGE_PATHS]).toEqual([
+      '/sign-in',
       '/account',
       '/console',
       '/agent_portal',

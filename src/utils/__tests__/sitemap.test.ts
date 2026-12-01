@@ -32,7 +32,7 @@ describe('sitemap.xml', () => {
   });
 
   it('excludes private, authenticated, activation and admin routes', () => {
-    for (const forbidden of ['/console', '/agent_portal', '/account', '/activate-email', '/activate-agent-email', '/api']) {
+    for (const forbidden of ['/sign-in', '/console', '/agent_portal', '/account', '/activate-email', '/activate-agent-email', '/found/track', '/api']) {
       expect(file).not.toContain(forbidden);
     }
   });
