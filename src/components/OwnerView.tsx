@@ -442,6 +442,8 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   // the claimant-facing fee block below must never show a fabricated 0 in its
   // place.
   const [paymentSessionAmount, setPaymentSessionAmount] = useState<number | null>(null);
+  const [paymentAuthToken, setPaymentAuthToken] = useState('');
+  const [paymentPreviewReady, setPaymentPreviewReady] = useState(false);
   const [ownerEmail, setOwnerEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
 
@@ -463,6 +465,15 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   const [isPaying, setIsPaying] = useState(false);
   const [paidClaim, setPaidClaim] = useState<any | null>(null);
   const [strikeWarning, setStrikeWarning] = useState<string | null>(null);
+
+  // A fee preview belongs to one verified claim only. Clear its short-lived
+  // authorization token and amount whenever the active claim changes.
+  useEffect(() => {
+    setPaymentSessionId('');
+    setPaymentSessionAmount(null);
+    setPaymentAuthToken('');
+    setPaymentPreviewReady(false);
+  }, [paidClaim?.id]);
   const [pollingStatus, setPollingStatus] = useState<'pending' | 'success' | 'failed' | 'timeout'>('pending');
   const [timeLeft, setTimeLeft] = useState<number | null>(null);
   const pollingIntervalRef = useRef<any>(null);
@@ -966,46 +977,53 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
     setErrorMsg('');
 
     try {
-      const authResponse = await fetch(`/api/claims/${paidClaim.id}/payment-auth`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: ownerPhone }),
-      });
-      const authData = await authResponse.json();
-      if (!authResponse.ok) {
-        throw new Error(authData.error || 'Payment authorization failed');
+      // First request creates (or reuses) a server-priced session and shows the
+      // exact KES amount to the claimant. No provider/STK call happens until the
+      // claimant explicitly confirms that amount with a second action.
+      if (!paymentPreviewReady || !paymentSessionId || !paymentAuthToken) {
+        const authResponse = await fetch(`/api/claims/${paidClaim.id}/payment-auth`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: ownerPhone }),
+        });
+        const authData = await authResponse.json();
+        if (!authResponse.ok) throw new Error(authData.error || 'Payment authorization failed');
+
+        const createResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone: ownerPhone, payerPhone: payerPhone.trim() || ownerPhone }),
+        });
+        const createData = await createResponse.json();
+        if (!createResponse.ok) throw new Error(createData.error || 'Failed to create the payment session');
+
+        const sessionId = createData.paymentSession?.id;
+        const sessionAmount = Number(createData.paymentSession?.amount);
+        if (!sessionId || !Number.isFinite(sessionAmount) || sessionAmount <= 0) {
+          throw new Error('The verified recovery price is not available. Please contact Return4me support before paying.');
+        }
+        if (!authData.paymentAuthToken) {
+          throw new Error('Payment authorization could not be completed. Please try again.');
+        }
+        setPaymentSessionId(sessionId);
+        setPaymentSessionAmount(sessionAmount);
+        setPaymentAuthToken(String(authData.paymentAuthToken));
+        setPaymentPreviewReady(true);
+        return;
       }
 
-      const createResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session`, {
+      // Second action: the claimant has seen the authoritative, locked amount
+      // and explicitly confirms before the server initiates the M-Pesa prompt.
+      const initiateResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session/${paymentSessionId}/initiate`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone: ownerPhone, payerPhone: payerPhone.trim() || ownerPhone }),
-      });
-      const createData = await createResponse.json();
-      if (!createResponse.ok) {
-        throw new Error(createData.error || 'Failed to create the payment session');
-      }
-      const sessionId = createData.paymentSession?.id;
-      if (!sessionId) {
-        throw new Error('Payment session was not created');
-      }
-      setPaymentSessionId(sessionId);
-      // P14A (P14-03) — record the authoritative amount the server computed for
-      // this session (it also covers the `reused: true` case, where the server
-      // returned an already-open session rather than creating a new one).
-      if (createData.paymentSession?.amount !== undefined && createData.paymentSession?.amount !== null) {
-        const sessionAmount = Number(createData.paymentSession.amount);
-        if (Number.isFinite(sessionAmount)) setPaymentSessionAmount(sessionAmount);
-      }
-
-      const initiateResponse = await fetch(`/api/claims/${paidClaim.id}/payment-session/${sessionId}/initiate`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ paymentAuthToken: authData.paymentAuthToken }),
+        body: JSON.stringify({ paymentAuthToken }),
       });
       const initiateData = await initiateResponse.json();
       if (!initiateResponse.ok) {
-        throw new Error(initiateData.error || 'Payment initiation failed');
+        setPaymentPreviewReady(false);
+        setPaymentAuthToken('');
+        throw new Error(initiateData.error || 'Payment initiation failed. Review the recovery fee again before retrying.');
       }
 
       setVerificationStep('payment_polling');
@@ -1665,6 +1683,15 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           <div>
             <h2 className="text-xl font-extrabold text-primary-green mb-1">{'Complete Payment to Continue'}</h2>
             <p className="text-ink-muted text-xs">{t.paymentSubtitle}</p>
+            <p className="text-ink-muted text-xs">
+
+              {paymentPreviewReady
+
+                ? 'This amount is locked to the Agent-verified category and was configured by Admin/Owner. Confirm it before the M-Pesa prompt is sent.'
+
+                : 'You will see the exact Admin-configured recovery fee before any M-Pesa payment prompt is sent.'}
+
+            </p>
           </div>
 
           {strikeWarning && (
@@ -1859,7 +1886,9 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
               loadingLabel={'Sending the payment prompt'}
               className="w-full"
             >
-              {'Send M-Pesa STK Push'}
+              {paymentPreviewReady && paymentSessionAmount !== null
+                ? `Confirm KES ${Math.round(paymentSessionAmount).toLocaleString('en-KE')} and send prompt`
+                : 'Review Admin-set recovery fee'}
               <ArrowRight size={18} aria-hidden="true" />
             </Button>
           </div>
