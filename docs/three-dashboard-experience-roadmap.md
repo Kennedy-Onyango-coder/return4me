@@ -393,3 +393,16 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 2. Complete the Agent queue/handover evidence and support/work-history contract review.
 3. Audit and redesign all 16 Admin sections, preserving Admin/Owner authorization boundaries.
 4. Run cross-dashboard regression and independent acceptance. Production readiness remains unapproved.
+
+
+### Batch 6 CI failure investigation and corrections (2026-12-01)
+
+- **Failed run:** [workflow 46654421529](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46654421529), PR head `27e854044a5cf290971713783abed361760580ff`.
+- **Result:** TypeScript passed; test suite reported 5 failed files / 6 failed tests, with 6,906 passing and 10 skipped.
+- **Confirmed root cause 1 — real HTTP route-order defect:** the generic GET route `/api/customer/notifications/:id` was registered before the static `/api/customer/notifications/preferences` route. Express therefore treated the word `preferences` as a notification ID and returned the 404 response. The preference route is now registered before the dynamic ID route; the HTTP regression test explicitly asserts status 200 before checking the email/in-app channel contract.
+- **Confirmed root cause 2 — stale Agent source-contract tests:** three existing tests asserted the previous date-only JSX and incorrectly prohibited all `toLocaleString` calls. Batch 6 intentionally adds a date-and-time `<time>` element; tests now assert the semantic time element and hour/minute context. The earnings test continues to ensure monetary values use the shared formatter and no currency literal is introduced.
+- **Confirmed root cause 3 — old notification tests still wrote SMS preferences:** two legacy producer tests called `setCustomerPreference(..., 'sms', ...)` even though Batch 6 correctly rejects retired channels. They now exercise the existing essential-category protection through the supported email channel; the dedicated legacy-SMS rejection and compatibility tests remain.
+- **No weakening of product safeguards:** no SMS delivery was re-enabled, no historical rows were deleted, no essential notification can be suppressed, and no Agent queue or payment behaviour was changed.
+- **Corrections pushed:** route-order fix `12e1ee3a`; HTTP regression assertion `47f9eba2`; Agent source-contract test corrections and producer-test channel updates also pushed to this feature branch.
+- **Current acceptance:** rerun on the latest PR head is required. Do not merge until TypeScript, all tests, build, browser keyboard/focus, responsive/route, evidence and secret checks pass on the exact same head.
+
