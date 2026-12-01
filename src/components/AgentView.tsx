@@ -211,7 +211,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff,
     handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera,
     stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing,
-  } = useAgentOperations({ token, refreshCategories });
+  } = useAgentOperations({ token, refreshCategories, categories });
 
   // PHASE 16.1 BATCH 3 (H-1 / M-6) — the private category list and its
   // mount-only fetch were REMOVED here.
