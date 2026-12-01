@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `67a29673ad65f9bf20160ccb567b8f375b2b1995`  
-**Feature branch:** `feat/claimant-notification-recovery-batch-4`  
+**Base commit:** `5126ecff4734fe4fd9c53c5afb828365cba8401c`  
+**Feature branch:** `feat/lost-reports-recovery-batch-5`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Shared dashboard foundation, Claimant Account & Security / Agent camera reliability, and Claimant session-boundary / Agent queue identity hardening are merged. Combined Claimant claims/notification recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
+**Status:** Shared dashboard foundation and Claimant/Agent batches through Batch 4 are merged. Combined Claimant lost-report loading recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -306,3 +306,49 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Current feature branch:** `feat/claimant-notification-recovery-batch-4`.
 - **Source commits:** `52b521649ba8484690c7ccc9419940388d69ee65` (claims recovery), `1d7933c7f0b4ec9f0b1f477eba2924e084db130b` (notification retry/accessibility), `fa08e8ca52e6232cb077da1bb6b03d06b7393315` (regression tests), `80bc724043a3518ab38f9da0aad321598eedc5e3` and `525639ceb15567548fe49256f7320cd4732d0148` (single initial-load error announcement and regression assertion).
 - **Acceptance:** exact-head CI, full tests, TypeScript, build and browser/responsive checks are pending. Do not merge until all required checks pass.
+
+
+## Merge acceptance — Combined Batch 4 Claimant claims and notification recovery (2026-12-01)
+
+- **PR:** #42 — [Improve Claimant claims and notification recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/42).
+- **Merged:** squash merge commit `5126ecff4734fe4fd9c53c5afb828365cba8401c` on `main`.
+- **Exact-head CI:** workflow #519 — the exact-head workflow passed; run `46643245474` passed for PR head `373b1b70ffaac3ebd7725205cfa44b70876b70f3`. TypeScript, full test suite, build, browser keyboard/focus, responsive/route, evidence upload and secret guard were successful.
+- **Accepted scope:** visible claimant claims-read recovery; notification active/history retry; no false empty state on failed initial reads; no nested duplicate alert.
+- Source/CI acceptance does not imply deployment or production readiness.
+
+## Combined Batch 5 — Claimant lost-report list recovery and match retry audit (2026-12-01)
+
+### Confirmed defects and implementation
+
+- **Initial lost-report list failure was misrepresented as an empty account.** `loadReports` set `reports=[]` for any failed list request, after which the view rendered “You haven't reported a lost item yet”. That was inaccurate: a failed read is not evidence that the customer has no reports.
+- The failed-read path now preserves `reports === null` on the initial load, suppressing the empty-account state until a successful response establishes a real empty list.
+- **Refresh failure discarded previously loaded reports.** The same unconditional reset also erased the last successful list when a later refresh failed. The failure path now leaves the prior list untouched while showing an error and retry action.
+- The report-list error banner reuses the existing `loadReports({ isRefresh: true })` path and presents an explicit retry action. No new endpoint or parallel request path was added.
+- Audited per-report possible-match failure states: the existing component already distinguishes authentication, forbidden, not-found, rate-limited and transient failures; retry is exposed only for retryable cases, while auth returns to sign-in. No duplicate retry or bypass of the customer rate limiter was introduced.
+
+### Preserved boundaries
+
+- No report creation, report lifecycle, matching/scoring, claim, ownership, item disclosure, Agent contact, geography, rate-limit, API, database, migration, role, permission, session, notification, payment, payout or provider behaviour changed.
+- Existing candidate language remains “possible match”; the normal claim/ownership verification remains the only path to establish ownership.
+- Agent queue ordering and action eligibility remain server-owned and unchanged.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/lostReportsRecoveryBatch5.test.ts` covering initial-load empty-state accuracy, explicit list retry, preservation of last successful data after refresh failure, match error retry policy, and existing claim-navigation boundaries.
+- **Feature branch:** `feat/lost-reports-recovery-batch-5`.
+- **Source commits:** `276600b596140e85e10d4fc921660d9acbaf86c3` (list recovery and stale-data preservation), `df71a7908371d9cca5f3fb477362d971e6582a49` (initial regression tests), `4d3ba9a3cc68c0e895f03a67874f9a8a69883d1f` (correct failure-branch test boundary).
+- **Failed exact-head workflow:** #521 (`46646701548`) at initial PR head `a15cc3ae2f1dc03484da8696011c3c44156fbba5`. TypeScript passed; Vitest reported 6,902 passed, 10 skipped, and one failure in this new test file.
+- **Root cause:** the preservation test sliced the component from the failed-result `if` through the later `// Newest first` comment. That range unintentionally included the subsequent successful-result path, where `setReports(list)` is correct. The source failure branch itself did not clear the prior list.
+- **Correction:** the test now ends its inspected slice immediately before the successful-result path. It continues to assert that the failure branch does not call `setReports(...)`, sets the error, and clears the refresh indicator. No production component logic was changed for this test-only correction.
+- **Second correction failed:** workflow #522 (`46647720917`) at head `1b2c8c67eb65d647e3cccc014a15757e9851c4aa`. TypeScript passed; Vitest again reported 6,902 passed, 10 skipped, and one failure in the same preservation test. The attempted comment-based delimiter was removed by the test's `stripComments` helper, so the delimiter search returned `-1` and the slice included the success path. This was a test-harness defect, not a lost-report component regression.
+- **Further correction:** commit `8915e4352aaa6c22a3eabaf29864ae24d48a304c` now bounds the assertion using the explicit `return;` inside the failed-response branch and asserts that both boundary markers were found before inspecting it. This keeps the assertion limited to the actual failure branch and protects against another silent `slice(start, -1)`.
+- **Acceptance:** latest exact-head workflow is pending; do not merge until TypeScript, the full test suite, build and browser/responsive checks pass on that exact head.
+
+
+## Batch 5 acceptance update — Claimant lost-report recovery (2026-12-01)
+
+- **PR:** #43 — [Fix Claimant lost-report loading and refresh recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/43).
+- **Exact-head workflow:** #523, run [46648790630](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46648790630), completed successfully for head `9f1197553e1b6e4eda55e5d3176bb396505e24fe`. The required `Lint, test, build` job completed with success.
+- This successful run validates the current PR head before this roadmap-only acceptance update. The roadmap update itself creates a new PR head and must receive its own exact-head CI before merge.
+- **Status:** implementation and prior exact-head CI passed; PR remains open and unmerged. No deployment or production-readiness claim is made.
+- **Next dashboard work:** continue the Claimant experience audit with claims-progress presentation, found-item match discovery/navigation, notification discoverability/read states, and mobile list/error/empty-state usability. Then complete Agent work-queue context and handover evidence review before the 16-section Admin dashboard audit. Preserve all existing API, authorization, ownership, claim, custody, payment and payout boundaries.
