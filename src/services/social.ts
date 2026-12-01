@@ -175,6 +175,8 @@ export interface SocialAgent {
 export interface SocialCategory {
   id: string;
   name_en: string;
+  /** Legacy storage field retained for compatibility; public copy remains English-only. */
+  name_sw?: string;
   total_fee?: string | number;
   is_sensitive_document: boolean;
   public_clue_style?: string;
