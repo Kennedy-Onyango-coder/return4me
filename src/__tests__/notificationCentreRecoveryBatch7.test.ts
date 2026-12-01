@@ -17,7 +17,9 @@ describe('Batch 7 — notification interaction recovery', () => {
   it('reports a failed open instead of silently swallowing it', () => {
     expect(source).toContain('const [openError, setOpenError] = useState<string | null>(null)');
     expect(source).toContain("We couldn't open this notification. Please try again.");
-    expect(source).toContain('<Banner kind="error" onDismiss={() => setOpenError(null)}>');
+    expect(source).toContain('<Banner kind="error" onDismiss={() => { setOpenError(null); setFailedNotification(null); }}>');
+    expect(source).toContain('open(failedNotification)');
+    expect(source).toContain("{'Try again'}");
   });
 
   it('prevents duplicate notification-open requests while one is in flight', () => {
