@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `5126ecff4734fe4fd9c53c5afb828365cba8401c`  
-**Feature branch:** `feat/lost-reports-recovery-batch-5`  
+**Base commit:** `6780f9b23e7bd0770ab855d82acc073e54c9abab`  
+**Feature branch:** `feat/claimant-agent-ux-batch-6`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Shared dashboard foundation and Claimant/Agent batches through Batch 4 are merged. Combined Claimant lost-report loading recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
+**Status:** Shared dashboard foundation and Claimant/Agent batches through Batch 5 are merged. Combined Batch 6 (Claimant notification preference reliability and email/in-app policy consistency, claim-link copy correction, and Agent queue timestamp context) is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -352,3 +352,44 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - This successful run validates the current PR head before this roadmap-only acceptance update. The roadmap update itself creates a new PR head and must receive its own exact-head CI before merge.
 - **Status:** implementation and prior exact-head CI passed; PR remains open and unmerged. No deployment or production-readiness claim is made.
 - **Next dashboard work:** continue the Claimant experience audit with claims-progress presentation, found-item match discovery/navigation, notification discoverability/read states, and mobile list/error/empty-state usability. Then complete Agent work-queue context and handover evidence review before the 16-section Admin dashboard audit. Preserve all existing API, authorization, ownership, claim, custody, payment and payout boundaries.
+
+
+## Merge acceptance — Combined Batch 5 Claimant lost-report recovery (2026-12-01)
+
+- **PR:** #43 — [Fix Claimant lost-report loading and refresh recovery](https://github.com/Kennedy-Onyango-coder/return4me/pull/43).
+- **Merged:** squash merge commit `6780f9b23e7bd0770ab855d82acc073e54c9abab` on `main`.
+- **Exact-head CI:** workflow #524, run [46650999658](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46650999658), passed for roadmap-update head `a4e4c9cecb4d298faf9dd8410d924fc2a7c3270f`. The required `Lint, test, build` job completed successfully.
+- **Accepted scope:** initial lost-report load failures no longer masquerade as an empty account; failed refreshes preserve the last successful list; retry reuses the existing list loader.
+- Source/CI acceptance is not deployment or production-readiness evidence.
+
+## Combined Batch 6 — Claimant notification settings and Agent queue context (2026-12-01)
+
+### Confirmed issues and changes
+
+- **Customer notification preferences exposed a retired SMS option.** The customer preference contract now exposes only `email` and `in_app`. Historical SMS delivery rows and old SMS preference records are retained as historical data; they are not shown as current customer settings, and attempts to create a new SMS preference are rejected. The existing notification dispatcher already rejects historical SMS event definitions for live dispatch; no provider call or database migration was added.
+- **Preference loading failures were indistinguishable from a genuinely empty preference list.** The Notification Centre now has explicit loading/error/retry feedback, preserves the last successful preferences on refresh failure, and exposes a visible “Notification preferences” label instead of an icon-only entry point.
+- **Claim-link copy contradicted the actual route.** The dashboard said a code would be texted to a phone number, while the route sends the claim-link OTP to the signed-in customer's verified email. The copy now accurately describes verified-email delivery.
+- **Agent queue reported-date context was too coarse and browser-locale dependent.** Existing `created_at` data is now presented as a semantic `time` element with an en-GB date and time. Invalid/missing values are omitted. No deadlines, queue priorities, sorting, or eligibility are inferred.
+
+### Preserved boundaries
+
+- No database migration, API route, delivery provider call, SMS provider activation, claim/ownership/custody transition, Agent queue ordering, payout/payment action, permission, role or private-data disclosure was added or changed.
+- Email and in-app remain the only current customer notification preference channels. Historical SMS ledger rows are not rewritten or deleted.
+- The Agent Hub remains presentation-only; it reads only the existing server-provided `created_at` field. No new fetch, local queue ranking, fabricated due date or timer was added.
+- Original Return4me branding, English-only UI, low-bandwidth and small-screen constraints remain in force.
+
+### Regression coverage and acceptance
+
+- Updated `src/__tests__/batch1NotificationRoutesHttp.test.ts` and `src/db/__tests__/batch1NotificationUserLayer.test.ts` to assert email-only outbound preferences, rejection of new SMS preference writes, and harmless handling of legacy SMS preference rows.
+- Added `src/__tests__/claimantAgentUxBatch6.test.ts` for notification channel policy, preferences recovery, verified-email claim-link copy, and truthful Agent timestamp presentation.
+- Extended `src/__tests__/agentDashboardUx13.test.ts` to guard the reported timestamp presentation.
+- **Feature branch:** `feat/claimant-agent-ux-batch-6`.
+- **Base:** `main` at `6780f9b23e7bd0770ab855d82acc073e54c9abab`.
+- **Acceptance:** exact-head workflow, TypeScript, full tests, build and available browser/responsive checks pending. Do not merge until all required checks pass.
+
+### Remaining work after Batch 6
+
+1. Complete the remaining Claimant lifecycle, found-match discoverability, notification read-state and mobile usability audit.
+2. Complete the Agent queue/handover evidence and support/work-history contract review.
+3. Audit and redesign all 16 Admin sections, preserving Admin/Owner authorization boundaries.
+4. Run cross-dashboard regression and independent acceptance. Production readiness remains unapproved.
