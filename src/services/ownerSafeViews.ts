@@ -61,9 +61,6 @@ export function toOwnerSafeItemView(item: any): any {
       : item.locked_total_fee !== null && item.locked_total_fee !== undefined
         ? Number(item.locked_total_fee)
         : null,
-    recovery_fee_finder_share: item.locked_finder_share !== null && item.locked_finder_share !== undefined ? Number(item.locked_finder_share) : null,
-    recovery_fee_agent_share: item.locked_agent_share !== null && item.locked_agent_share !== undefined ? Number(item.locked_agent_share) : null,
-    recovery_fee_platform_share: item.locked_platform_share !== null && item.locked_platform_share !== undefined ? Number(item.locked_platform_share) : null,
     is_sensitive_document: isSensitive,
     photo_url: isSensitive ? null : item.photo_url,
     document_name_fuzzy: item.isDescriptionOnly
