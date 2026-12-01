@@ -127,12 +127,13 @@ Each finding will be marked:
 - [x] Confirm main CI run #492 passed for SHA `55a65c40bc5b39112ba7108131772575b265835c`.
 - [x] Inspect dashboard composition roots, shared shell, design-system documentation, Admin navigation registry and existing regression-test inventory.
 - [x] Create feature branch from the verified main SHA.
-- [ ] Complete endpoint/action/permission mapping for every claimant section.
-- [ ] Complete endpoint/action/permission mapping for every Agent section.
-- [ ] Complete endpoint/action/permission mapping for all 16 Admin sections.
+- [ ] Complete endpoint/action/permission mapping for every claimant section. (Initial composition-root review complete; route-level matrix pending.)
+- [ ] Complete endpoint/action/permission mapping for every Agent section. (Initial composition-root and operational hook ownership review complete; full endpoint/permission matrix pending.)
+- [ ] Complete endpoint/action/permission mapping for all 16 Admin sections. (Registry confirms 16 sections; per-section contract matrix pending.)
 - [ ] Complete current responsive/accessibility/browser baseline and record exact findings.
-- [ ] Implement shared foundation and role-specific layouts.
-- [ ] Implement Claimant, Agent and Admin redesign batches.
+- [x] Implement first Agent workspace foundation slice: persistent desktop operations rail with the same four existing anchor destinations; mobile retains horizontal scrolling navigation. No new navigation destination, state, request or handler.
+- [ ] Complete Claimant and Admin feature-by-feature audit before their redesign batches.
+- [ ] Implement remaining Claimant, Agent and Admin redesign batches.
 - [ ] Extend tests and run all relevant checks.
 - [ ] Open PR; exact-head CI/browser acceptance; merge only after pass.
 
