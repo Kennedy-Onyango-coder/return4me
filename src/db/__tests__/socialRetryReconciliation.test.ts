@@ -108,7 +108,7 @@ describe('recordSocialPublicationResult schedules retry only for retryable_failu
 });
 
 describe('resetSocialPublicationForManualRetry', () => {
-  it('resets an existing row to retryable_failure with an immediate next_attempt_at, and returns its item/platform/type', async () => {
+  it('atomically claims an eligible row as retrying and returns its item/platform/type', async () => {
     const itemId = await makeTestItem();
     await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
     await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', { status: 'unknown', lastError: 'simulated timeout' });
@@ -123,11 +123,12 @@ describe('resetSocialPublicationForManualRetry', () => {
     const reset = await db.resetSocialPublicationForManualRetry(publicationId!);
     expect(reset).toEqual({ item_id: itemId, platform: 'telegram', publication_type: 'found_notice' });
 
-    // After the reset, it's status='retryable_failure' with next_attempt_at
-    // in the past/now, so it now IS due — proving the reset actually took
-    // effect at the DB level, not just returned a success-shaped object.
+    // A claimed row is 'retrying', not due. A second Admin cannot win the
+    // same compare-and-swap and therefore cannot send a duplicate post.
     const afterReset = await db.getSocialPublicationsDueForRetry();
-    expect(afterReset.find(r => r.item_id === itemId)).toBeDefined();
+    expect(afterReset.find(r => r.item_id === itemId)).toBeUndefined();
+    const secondReset = await db.resetSocialPublicationForManualRetry(publicationId!);
+    expect(secondReset).toBeNull();
   });
 
   it('returns null for a publication id that does not exist', async () => {
@@ -191,6 +192,7 @@ describe('the admin manual-retry route enforces admin auth and rejects unsupport
     expect(start).toBeGreaterThan(-1);
     const body = serverTs.slice(start, start + 1800);
     expect(body).toContain("publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice'");
+    expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter'])");
     expect(body).toContain('SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type)');
     expect(body).toContain("if (await SocialService._isPublishingPaused())");
   });
