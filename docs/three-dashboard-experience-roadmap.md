@@ -5,7 +5,7 @@
 **Base commit:** `0c611ed876f36569f4508fa342bd0456bca4a4de`  
 **Feature branch:** `feat/dashboard-cross-surface-batch-8`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Combined Batch 7 (Claimant notification interaction recovery + Admin refresh clarity) is merged to `main`. Combined Batch 8 is implementing Claimant lifecycle/match discovery improvements, Agent handover evidence usability and a documented API contract audit, plus cross-section freshness context and a 16-section Admin audit. Exact-head CI is pending. Not production-ready.
+**Status:** Combined Batch 7 (Claimant notification interaction recovery + Admin refresh clarity) is merged to `main`. Combined Batch 8 implementation is present on PR #46. Its first exact-head workflow #542 failed in three brittle source-contract assertions after dependency installation and TypeScript/lint passed. Test-only corrections are being applied; the corrected PR head must pass a fresh exact-head workflow before merge. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -522,3 +522,14 @@ The existing five navigation groups and all 16 registered destinations were revi
 1. Define a separate, approved Agent support/work-history API and UI contract (if required), including ownership, safe fields, pagination, retention and email/in-app notification behaviour.
 2. Continue Admin operational testing against synthetic data and verify each section's real endpoint freshness and permission boundaries.
 3. Conduct independent end-to-end acceptance of the three dashboards, then a separate production-readiness review.
+
+## Batch 8 CI failure investigation and correction — 2026-12-01
+
+- **PR:** #46, branch `feat/dashboard-cross-surface-batch-8`.
+- **Failed exact-head run:** workflow #542, run `46664515120`, head `ef6a9231a313e47e9f0c9c8108c6ea4bc374a558`.
+- **Result:** dependency installation passed; `npm run lint` / TypeScript passed; Vitest reported 3 failed test files / 3 failed tests, 388 passed files, 6,923 passed tests and 10 skipped. Build and browser/responsive/secret checks were skipped because the test step failed.
+- **Failure 1:** `claimStatusVocabulary.test.ts` rejected the ordinary English word `rejected` when it appeared in the valid customer-facing explanation for the `rejected` status. The assertion now rejects raw status equality and snake-case tokens rather than legitimate English wording.
+- **Failure 2:** `dashboardCrossSurfaceBatch8.test.ts` had a brittle exact-string assertion for active/historical claim ordering. The corrected assertion normalizes whitespace and checks that both lists use `.sort(newestFirst)`.
+- **Failure 3:** the same cross-surface test expected a documentation sentence on one line. The component comment wraps the sentence across lines; the corrected assertion normalizes whitespace before matching it.
+- **Correction scope:** test assertions only. No application component, API, database, role, permission, claim/custody, payment, payout or notification behaviour was changed to silence the failures.
+- **Acceptance:** corrected PR head must pass lint/typecheck, the full test suite, build, Chromium keyboard/focus, responsive/route, evidence and secret checks on that same exact SHA. Do not merge before all required checks pass.
