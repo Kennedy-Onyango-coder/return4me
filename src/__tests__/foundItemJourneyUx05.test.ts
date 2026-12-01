@@ -246,8 +246,9 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('reader.onabort = () => {');
     expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
     expect(FINDER).toContain('data.available === false');
-    expect(FINDER).toContain('Suggested category from the photo');
-    expect(FINDER).toContain('Use suggested category');
+    expect(FINDER).toContain('No category selection is needed.');
+    expect(FINDER).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(FINDER).not.toContain('Use suggested category');
     expect(FINDER).toContain("analysisStage === 'failed'");
     expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
     expect(FINDER).toContain('onClick={retryAnalysis}');
@@ -256,8 +257,8 @@ describe('UX-05 the report data path is untouched', () => {
     expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(1);
     expect(FINDER).toContain('ocrAbortRef.current?.abort();');
     expect(FINDER).toContain('shouldRunDocumentOcr()');
-    expect(FINDER).toContain('Choose a document category to enable automatic reading, or enter the details manually.');
-    expect(FINDER).toContain('Automatic reading is not needed for this item.');
+    expect(FINDER).toContain('No category selection is needed.');
+    expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
     expect(FINDER_TSX).toContain('correct anything the scan got wrong');
@@ -285,7 +286,6 @@ describe('UX-05 the report data path is untouched', () => {
 
   it('sends the same payload keys, in the same shape', () => {
     for (const key of [
-      'categoryId,',
       'proposedCategoryName: proposedCategoryName.trim() || undefined,',
       // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
       'itemName: itemName.trim(),',
@@ -330,7 +330,6 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
   it('reads every value from the live report, not from a fixed template', () => {
     for (const live of [
       'photoBase64 ?',
-      'selectedCategoryLabel ||',
       'extractedNumber.trim() ||',
       'extractedName.trim() ||',
       'description.trim() ||',
@@ -451,7 +450,6 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
       'How we reach you',
       'Photograph attached',
       'No photograph yet',
-      'Not chosen',
       'Item title',
       'Description',
       'Not provided',
@@ -575,12 +573,9 @@ describe('16.1 Batch 1: the Finder collects an item name and makes the category 
     expect(FINDER).toContain('if (!photoBase64) {');
     // ...and the category select is not natively required either, so the
     // browser cannot block a submission the product allows.
-    const categorySelect = FINDER.slice(
-      FINDER.indexOf('id="finder-category"'),
-      FINDER.indexOf('id="finder-category"') + 700,
-    );
-    expect(categorySelect).not.toMatch(/(?:^|\s)required(?:\s|$|\n)/);
-    expect(FINDER_TSX).toContain("'(optional)'");
+    expect(FINDER).not.toContain('id="finder-category"');
+    expect(FINDER_TSX).toContain('Category not listed? Suggest one (optional)');
+    expect(FINDER_TSX).toContain('you can submit your report without suggesting one');
   });
 
   it('shows the item name in the review recap', () => {
