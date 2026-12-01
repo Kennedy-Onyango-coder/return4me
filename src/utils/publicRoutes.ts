@@ -450,22 +450,21 @@ export function isRestorableView(value: unknown): value is PublicViewName {
  * VIEW_PATHS joins the indexable set automatically, so this bucket cannot drift
  * from the paths the app actually serves.
  *
- * '/sign-in' is in that list and is therefore indexable here: it is a public,
- * unauthenticated destination a visitor legitimately searches for by name. If
- * the owner would rather the sign-in chooser stayed out of search results,
- * moving '/sign-in' into NOINDEX_PAGE_PATHS is a one-line change — the decision
- * is deliberately visible here instead of buried in a <meta> tag.
+ * The sign-in chooser is intentionally excluded: authentication entry points
+ * are useful navigation destinations, not search landing pages. It remains
+ * crawlable so crawlers can see its noindex directive, but is not indexed.
  */
 export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
   '/',
   REPORT_LOST_PATH,
-  ...VIEW_PATHS.map((entry) => entry.path),
+  ...VIEW_PATHS.filter((entry) => entry.path !== SIGNIN_PATH).map((entry) => entry.path),
 ];
 
 /**
  * Addressable pages that must never be indexed, because reaching one means the
  * visitor is inside (or entering) a private, privileged or credential-bearing
  * surface:
+ *   /sign-in               authentication entry point (crawlable, noindex)
  *   /account               the authentication boundary and customer surface
  *   /console               the admin console
  *   /agent_portal          the agent workspace
@@ -484,6 +483,7 @@ export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
  * is for pages that may be crawled but must not be kept.
  */
 export const NOINDEX_PAGE_PATHS: ReadonlyArray<string> = [
+  SIGNIN_PATH,
   ACCOUNT_PATH,
   CONSOLE_PATH,
   AGENT_PATH,
