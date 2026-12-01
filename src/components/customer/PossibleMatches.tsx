@@ -59,9 +59,10 @@ function formatFoundDate(value: string | null): string {
 }
 
 /** Category name from the live list; falls back to the raw id so a card is never blank. */
-export function categoryLabel(categories: any[], categoryId: string): string {
+export function categoryLabel(categories: any[], categoryId: string | null | undefined): string {
+  if (!categoryId) return 'Awaiting classification';
   const match = (categories || []).find((c: any) => c && c.id === categoryId);
-  if (!match) return categoryId || '';
+  if (!match) return categoryId;
   return (match.name_en) || match.name_en || categoryId;
 }
 

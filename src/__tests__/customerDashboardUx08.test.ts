@@ -177,10 +177,10 @@ describe('UX-08 keeps every dashboard behaviour exactly as it was', () => {
     // Active vs History is the server's decision, not a client-side guess from
     // a status string: both lists must keep reading the flag.
     expect(DASHBOARD).toContain(
-      'const activeClaims = (claims || []).filter((c: any) => c.is_active);',
+      'const activeClaims = (claims || []).filter((c: any) => c.is_active).sort(newestFirst);',
     );
     expect(DASHBOARD).toContain(
-      'const historyClaims = (claims || []).filter((c: any) => !c.is_active);',
+      'const historyClaims = (claims || []).filter((c: any) => !c.is_active).sort(newestFirst);',
     );
     expect(DASHBOARD).toContain('{activeClaims.map(renderClaimCard)}');
     expect(DASHBOARD).toContain('{historyClaims.map(renderClaimCard)}');

@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `69c8efde964ac9b451654d80ef683bd14d1f010f`  
-**Feature branch:** `feat/dashboard-ux-batch-7-notification-recovery`  
+**Base commit:** `0c611ed876f36569f4508fa342bd0456bca4a4de`  
+**Feature branch:** `feat/dashboard-cross-surface-batch-8`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Claimant/Agent batches through Batch 6 are merged to `main`. Combined Batch 7 is implementing notification tab isolation/open-failure feedback and explicit Admin overview-refresh scope. Exact-head CI is pending. Remaining Claimant lifecycle and match-discovery work, Agent handover/support review, and the 16-section Admin audit remain. Not production-ready.
+**Status:** Combined Batch 7 (Claimant notification interaction recovery + Admin refresh clarity) is merged to `main`. Combined Batch 8 implementation is present on PR #46. Its first exact-head workflow #542 failed in three brittle source-contract assertions after dependency installation and TypeScript/lint passed. Test-only corrections were pushed to the feature branch; the corrected PR head must pass a fresh exact-head workflow before merge. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -438,7 +438,7 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - Updated `src/components/customer/NotificationCentre.tsx` and `src/components/admin/shell/AdminTopBar.tsx`.
 - **Branch:** `feat/dashboard-ux-batch-7-notification-recovery`.
 - **Base:** `main` at `69c8efde964ac9b451654d80ef683bd14d1f010f`.
-- **Acceptance:** exact-head CI, TypeScript, full tests, build and browser/responsive checks pending. Do not merge until all required checks pass.
+- **Acceptance:** PR #45 was merged after exact-head workflow #540 (run `46660080290`) passed on `574ebf0e8b81ac2b7b58ad3895c718e9392d757a`; see the merge acceptance record below.
 
 ### Next combined batch after Batch 7 acceptance
 
@@ -446,3 +446,100 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 2. Agent queue/handover evidence usability and support/work-history contract audit; implement only against existing authorized APIs.
 3. Begin the Admin 16-section operations-centre audit in grouped areas (Finance & Payments, Recovery Operations, Platform Settings, Security & Access), with section-specific refresh/stale/error behaviour and responsive table review.
 4. Preserve the existing Admin-only route permissions until the Admin/Owner governance policy is resolved separately.
+
+
+## Merge acceptance — Combined Batch 7 Claimant notification recovery + Admin refresh clarity (2026-12-01)
+
+- **PR:** #45 — [Improve Claimant notification recovery and Admin refresh clarity](https://github.com/Kennedy-Onyango-coder/return4me/pull/45).
+- **Merged:** squash merge commit `0c611ed876f36569f4508fa342bd0456bca4a4de` on `main`.
+- **Exact-head CI:** workflow #540, run [46660080290](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46660080290), passed on head `574ebf0e8b81ac2b7b58ad3895c718e9392d757a`. Lint/typecheck, full tests, build, Chromium keyboard/focus, responsive/route acceptance, evidence upload and secret guard all passed.
+- **Accepted:** Active and History notification caches are isolated; failed notification opens produce visible error and retry controls and prevent duplicate in-flight opens; the Admin top-bar action accurately identifies the overview snapshot it refreshes.
+- No production deployment, provider delivery, financial operation or production-readiness claim is made.
+
+## Combined Batch 8 — Claimant lifecycle + Agent handover evidence + Admin 16-section audit (2026-12-01)
+
+### Claimant — lifecycle clarity, report identity and possible-match discovery
+
+- Every database-backed claim status now has a customer-safe lifecycle explanation alongside its existing label and badge. The descriptions are tied to the existing status vocabulary; no new claim state, action, deadline or transition is introduced.
+- Active and historical claims are sorted newest-first using the existing server `created_at` field, without changing server order or state.
+- Lost-report cards now lead with the reporter-entered `item_name`, show the category separately, explicitly label reports with a null `category_id` as awaiting classification, and display a last-updated date when it differs from the report date.
+- An active report whose possible matches have not yet been checked now visibly says “Not checked yet” before the panel is expanded. Existing rate-limited match lookup, server-owned candidate DTO, read-only matching and public item ownership journey remain unchanged.
+- Existing report list retry, match lookup retry, single-expanded-report interaction, 3-report bounded pre-load and 401 session-expiry boundary remain intact.
+
+### Agent — handover evidence usability and API contract audit
+
+- Handover photo preview controls were only revealed on pointer hover. On touch devices and keyboard-only navigation, retake/replace controls were therefore not reliably discoverable. They are now visible, labelled, 44px-minimum actions below the preview: Retake photo, Choose another, and Remove photo.
+- The preview now has an explicit attached-state announcement. The photo remains optional; camera, file validation, size/type limits, server-side validation, pickup-code verification order and handover submission are unchanged.
+- Audited the Agent operational route modules: the available Agent surface includes queue reads, item verification/drop-off actions, confirm-viewing, confirm-handover and payout-settings operations. No Agent work-history read API/DTO or dedicated support-ticket API/DTO exists in the audited modules. No fabricated history panel, dead support link or unauthorised endpoint was added. A future support/work-history feature requires a separately approved API, access-control, data-retention and product contract.
+
+### Admin — 16-section operations-centre audit
+
+The existing five navigation groups and all 16 registered destinations were reviewed. No section, route, role, permission, endpoint, mutation or Admin/Owner governance rule was changed.
+
+| Section | Existing data/action ownership and audit outcome |
+|---|---|
+| Overview | Shared `GET /api/admin/dashboard` snapshot; existing loaded-at/stale/error/retry behaviour retained. Top-bar “Refresh overview” remains explicitly scoped. |
+| Claims | `ClaimsAdministration` owns its authenticated read and section lifecycle; settlement navigation is passed in from the parent. |
+| Ledger | Shared dashboard snapshot plus per-claim settlement-readiness reads; existing password re-authentication, approval reason, confirmation and audit controls retained. Added shared snapshot freshness context. |
+| Disputes & Refunds | Dedicated refund-reconciliation read and retry; dispute evidence is loaded on demand. Refresh does not send money or replay a provider request. |
+| Payout Integrity | Shared dashboard snapshot plus separately loaded payout-destination-change and unresolved-payout panels; snapshot age/stale warning remains explicit. |
+| Payment Webhooks | Dedicated read-only panel with status/category/claim filters, pagination and its own refresh/error states; no callback replay. |
+| Agents Hub | Shared dashboard snapshot for directory/filter data; agent document and stranded-item details are separate on-demand reads. Added shared snapshot freshness context. |
+| Found Items | Shared dashboard snapshot with existing status/category/flag/search filters and operational actions. Added shared snapshot freshness context. |
+| Stranded Items | Dedicated abortable queue read, its own refresh, stale-row preservation and single-item reasoned release confirmation. |
+| Lost Reports | Dedicated read-only `LostReportsAdministration` panel; no report-editing control introduced. |
+| Manual Review | Shared dashboard snapshot plus existing category/assignment candidate reads and audited correction flow. Added shared snapshot freshness context. |
+| Notification Outbox | Dedicated bounded read, filters and explicit confirmation for eligible message retry; message retry never replays the business action behind it. |
+| Categories & Fees | Dedicated category/proposal reads, fee-engine preview and existing category governance actions retained. |
+| Payment Strikes | Dedicated list read/reload and existing claimant-strike controls retained. |
+| Audit Log | Dedicated bounded newest-first, read-only audit panel; no edit/delete action. |
+| Security & Access | Existing 2FA and controlled administrator-provisioning flows retained; no access widening. |
+
+- The four additional snapshot-backed sections (Agents Hub, Found Items, Ledger, Manual Review) now show the time of the last successful dashboard read, active refresh state, and explicit stale warning after a failed refresh. This component never claims that independently loaded child panels have been refreshed.
+- Existing wide tables remain inside named, keyboard-focusable horizontal scroll regions; existing child panels continue to own their filters, pagination, loading, empty, stale and retry states.
+- Existing five groups remain Finance & Payments, Recovery Operations, Platform Settings, and Security & Access, plus Overview. The 16-section count and guarded render coverage are regression-tested.
+
+### Preserved boundaries
+
+- No new endpoint, schema, migration, external service, provider call, polling loop, storage, claim/custody transition, payment/payout action, notification channel, role or permission change.
+- No customer-facing AI or escrow language; no SMS; customer notifications remain email and in-app only.
+- Original Return4me logo, brand palette, English-only UI, low-cost Android and low-bandwidth constraints remain.
+- Admin routes remain Admin-only pending separate, explicit Admin/Owner governance approval.
+- No production deployment or production-readiness claim.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/dashboardCrossSurfaceBatch8.test.ts` for Claimant lifecycle ordering, report identity/unclassified state, possible-match discoverability, Agent handover photo controls/API gap, all 16 Admin sections and dashboard snapshot freshness.
+- Extended `src/__tests__/claimStatusVocabulary.test.ts` so every database claim status must have a non-empty, non-raw customer-facing explanation.
+- Updated `src/components/claimStatus.ts`, `src/components/CustomerDashboard.tsx`, `src/components/customer/LostReportsSection.tsx`, `src/components/customer/PossibleMatches.tsx`, `src/components/AgentView.tsx`, and `src/components/AdminView.tsx`.
+- Added `src/components/admin/shared/AdminSnapshotFreshness.tsx`.
+- **Branch:** `feat/dashboard-cross-surface-batch-8`.
+- **Base:** `main` at `0c611ed876f36569f4508fa342bd0456bca4a4de`.
+- **Acceptance:** exact-head CI, lint/typecheck, full tests, build, Chromium keyboard/focus, responsive/route, evidence and secret checks pending. Do not merge until all required checks pass on the same head.
+
+### Next work after Batch 8
+
+1. Define a separate, approved Agent support/work-history API and UI contract (if required), including ownership, safe fields, pagination, retention and email/in-app notification behaviour.
+2. Continue Admin operational testing against synthetic data and verify each section's real endpoint freshness and permission boundaries.
+3. Conduct independent end-to-end acceptance of the three dashboards, then a separate production-readiness review.
+
+## Batch 8 CI failure investigation and correction — 2026-12-01
+
+- **PR:** #46, branch `feat/dashboard-cross-surface-batch-8`.
+- **Failed exact-head run:** workflow #542, run `46664515120`, head `ef6a9231a313e47e9f0c9c8108c6ea4bc374a558`.
+- **Result:** dependency installation passed; `npm run lint` / TypeScript passed; Vitest reported 3 failed test files / 3 failed tests, 388 passed files, 6,923 passed tests and 10 skipped. Build and browser/responsive/secret checks were skipped because the test step failed.
+- **Failure 1:** `claimStatusVocabulary.test.ts` rejected the ordinary English word `rejected` when it appeared in the valid customer-facing explanation for the `rejected` status. The assertion now rejects raw status equality and snake-case tokens rather than legitimate English wording.
+- **Failure 2:** `dashboardCrossSurfaceBatch8.test.ts` had a brittle exact-string assertion for active/historical claim ordering. The corrected assertion normalizes whitespace and checks that both lists use `.sort(newestFirst)`.
+- **Failure 3:** the same cross-surface test expected a documentation sentence on one line. The component comment wraps the sentence across lines; the corrected assertion normalizes whitespace before matching it.
+- **Correction scope:** test assertions only. No application component, API, database, role, permission, claim/custody, payment, payout or notification behaviour was changed to silence the failures.
+- **Acceptance:** corrected PR head must pass lint/typecheck, the full test suite, build, Chromium keyboard/focus, responsive/route, evidence and secret checks on that same exact SHA. Do not merge before all required checks pass.
+
+
+## Batch 8 workflow #544 follow-up — 2026-12-01
+
+- **Run:** #544 (`46666246269`), exact head `ebed757719a7f6f0def6e19457ac001cc68e998a` — failed in Vitest; dependency installation and TypeScript/lint passed. Build, Chromium and responsive acceptance were skipped.
+- **Failure 1:** legacy `customerDashboardUx08.test.ts` still asserted the old unsorted `activeClaims` and `historyClaims` expressions. The implementation intentionally sorts both lists newest-first; update the stale assertions to require `.sort(newestFirst)`.
+- **Failure 2:** the Batch 8 freshness assertion attempted whitespace normalization with an incorrectly escaped regular expression, so the line break in the component comment remained. Replace it with a regex that explicitly accepts whitespace and the comment-line `*` separator.
+- **Counts:** 2 failed test files / 2 failed tests; 389 passed test files; 6,924 passed tests; 10 skipped.
+- **Scope:** update only regression assertions to accurately describe implemented sorting and wrapped documentation. Do not alter product behaviour or weaken permissions, privacy, financial controls or notification boundaries.
+- **Next acceptance:** run full workflow on the corrected exact head; require all tests, build, browser keyboard/focus, responsive/route, evidence and secret checks to pass before merge.
