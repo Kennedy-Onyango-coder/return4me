@@ -396,6 +396,7 @@ export function registerFinderReportRoutes(
       });
 
       // The Finder's optional category suggestion is independent of the item report.
+      // A proposal failure must never roll back a valid found-item report.
       // The item is already persisted; a proposal failure must never discard the
       // report or prevent the assigned Agent from continuing manual verification.
       if (!suggestedCategory && normalizedCategoryProposal) {
