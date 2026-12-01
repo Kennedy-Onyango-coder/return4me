@@ -46,11 +46,11 @@ export interface AgentVerificationPanelProps {
   verifyReasonDetail: string;
   setVerifyReasonDetail: (v: string) => void;
   verifyError: string;
-  categoryProposalName: string;
-  setCategoryProposalName: (value: string) => void;
-  categoryProposalBusy: boolean;
-  categoryProposalMessage: string;
-  submitAgentCategoryProposal: (item: any) => void;
+  categoryProposalName?: string;
+  setCategoryProposalName?: (value: string) => void;
+  categoryProposalBusy?: boolean;
+  categoryProposalMessage?: string;
+  submitAgentCategoryProposal?: (item: any) => void;
   setVerifyingItemId: (id: string | null) => void;
   hasCorrections: (item: any) => boolean;
   handleSubmitVerification: (item: any, outcome: 'confirmed' | 'corrected') => void;
@@ -79,11 +79,11 @@ export default function AgentVerificationPanel({
   verifyReasonDetail,
   setVerifyReasonDetail,
   verifyError,
-  categoryProposalName,
-  setCategoryProposalName,
-  categoryProposalBusy,
-  categoryProposalMessage,
-  submitAgentCategoryProposal,
+  categoryProposalName = '',
+  setCategoryProposalName = () => {},
+  categoryProposalBusy = false,
+  categoryProposalMessage = '',
+  submitAgentCategoryProposal = () => {},
   setVerifyingItemId,
   hasCorrections,
   handleSubmitVerification,
