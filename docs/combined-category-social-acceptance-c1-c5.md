@@ -78,6 +78,8 @@ These are transport-contract tests, not live provider smoke tests. Actual Facebo
 #### Retry and reconciliation implementation
 
 - Added a shared retry-existing-slot helper. It updates the already claimed (item, platform, publication type) row and never claims a second idempotency slot.
+- Automatic retry rows are claimed with an atomic compare-and-swap before the provider call, so two application instances cannot both retry the same due row. Manual retry uses the same single-winner transition and an allow-list for supported notice types/platforms.
+- A worker lease expires after 30 minutes. An abandoned `retrying` row is moved to `unknown` for manual provider reconciliation, never automatically resent after a possible provider acceptance.
 - Added reunited-notice retry using the original reunited notice formatting and provider transport closures.
 - Added a shared `retryPublication` dispatcher for `found_notice` and `reunited_notice`.
 - The automatic sweep handles both supported notice types and continues to exclude `unknown` and `permanent_failure` from automatic retry.
@@ -150,7 +152,7 @@ The previous PR #47 CI result is not substituted for a new exact-head run. Brows
 ## Change log
 
 - Added reunited-notice retry through the original transport path, without a second idempotency claim.
-- Updated the automatic retry sweep to dispatch found and reunited notices, while skipping unsupported publication types.
+- Updated the automatic retry sweep to dispatch found and reunited notices, while skipping unsupported publication types and claiming each row atomically.
 - Applied the emergency publishing pause to automatic and manual retry.
 - Added the bounded Admin-only publication monitoring endpoint.
 - Added the Admin publication activity monitor with manual refresh and guarded retry.
