@@ -119,10 +119,37 @@ export function useAgentOperations({ token, refreshCategories }: {
 
   const handleConfirmHandover = (claimId: string) => { setActionSuccessMsg(''); setOperationError(''); setPickupCodeModal({ claimId, code: '', photoBase64: null }); };
   const handleHandoverPhotoCapture = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]; if (!file || !pickupCodeModal) return;
+    const file = event.target.files?.[0];
+    if (!file || !pickupCodeModal) return;
+
+    // Match the backend storage contract before reading a potentially large
+    // file into memory. The server still performs authoritative magic-byte and
+    // decoded-size validation; this is an early, user-friendly guard only.
+    const supportedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+    if (!supportedTypes.includes(file.type.toLowerCase())) {
+      setOperationError('Unsupported photo format. Choose a JPEG, PNG, GIF or WEBP image.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setOperationError('Handover photo is too large. Choose an image no larger than 8MB.');
+      event.target.value = '';
+      return;
+    }
+
+    setOperationError('');
     const reader = new FileReader();
-    reader.onloadend = () => setPickupCodeModal({ ...pickupCodeModal, photoBase64: reader.result as string });
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        setOperationError('The selected photo could not be read. Please choose it again.');
+        return;
+      }
+      setPickupCodeModal((current) => current ? { ...current, photoBase64: reader.result as string } : current);
+    };
+    reader.onerror = () => setOperationError('The selected photo could not be read. Please choose it again.');
     reader.readAsDataURL(file);
+    // Allow choosing the same file again after replacing/removing it.
+    event.target.value = '';
   };
   const stopHandoverCamera = () => {
     if (handoverVideoRef.current?.srcObject) { const stream = handoverVideoRef.current.srcObject as MediaStream; stream.getTracks().forEach(track => track.stop()); handoverVideoRef.current.srcObject = null; }

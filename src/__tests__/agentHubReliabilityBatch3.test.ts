@@ -585,3 +585,25 @@ describe('B3-invariants: server authorization, ordering and projection are intac
 });
 
 
+
+
+describe('handover evidence upload contract', () => {
+  it('keeps the file picker aligned with backend-supported image formats', () => {
+    const view = read('src/components/AgentView.tsx');
+    expect(view).toContain('accept="image/jpeg,image/png,image/gif,image/webp"');
+    expect(view).not.toContain('accept="image/*"');
+  });
+
+  it('validates format and the 8MB backend limit before FileReader conversion', () => {
+    const operations = read('src/hooks/useAgentOperations.ts');
+    const handler = operations.slice(
+      operations.indexOf('const handleHandoverPhotoCapture'),
+      operations.indexOf('const stopHandoverCamera'),
+    );
+    expect(handler).toContain("['image/jpeg', 'image/png', 'image/gif', 'image/webp']");
+    expect(handler).toContain('8 * 1024 * 1024');
+    expect(handler.indexOf('supportedTypes.includes')).toBeLessThan(handler.indexOf('reader.readAsDataURL'));
+    expect(handler).toContain('reader.onerror');
+    expect(handler).toContain('setPickupCodeModal((current)');
+  });
+});
