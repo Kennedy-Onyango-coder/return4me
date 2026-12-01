@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `9783baf968b37eb3fcdc2579f92639af337e41f2`  
-**Feature branch:** `feat/claimant-agent-workspace-batch-3`  
+**Base commit:** `67a29673ad65f9bf20160ccb567b8f375b2b1995`  
+**Feature branch:** `feat/claimant-notification-recovery-batch-4`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Shared dashboard foundation and combined Claimant Account & Security / Agent camera reliability batch merged; combined Claimant session-boundary / Agent queue identity hardening in progress. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
+**Status:** Shared dashboard foundation, Claimant Account & Security / Agent camera reliability, and Claimant session-boundary / Agent queue identity hardening are merged. Combined Claimant claims/notification recovery batch is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -274,3 +274,35 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Correction:** updated both queue-effect assertions to verify request invalidation, conditional fetch for the current token, and the `[token]` boundary. Updated the status regression to require the pending reset inside the identity effect while explicitly prohibiting it in the queue request's catch/failure path.
 - **Corrective test commits:** `51c246a3ed69d2136c44713a1f23e9b648fc6cd3`, `7348f69eb42098f38ad94613c4cad2c4c593e520`, `744d9e844335e7249ca8232f62a3177387a97e03`.
 - **Acceptance status:** test corrections committed to the PR branch. Await a fresh exact-head workflow; no merge or deployment until all required checks pass.
+
+
+## Merge acceptance — combined Claimant session-boundary / Agent queue identity hardening (2026-12-01)
+
+- **PR:** #41 — [Harden Claimant session expiry and Agent queue identity](https://github.com/Kennedy-Onyango-coder/return4me/pull/41).
+- **Merged:** squash merge commit `67a29673ad65f9bf20160ccb567b8f375b2b1995` on `main`.
+- **Exact-head CI:** workflow #515 (`46631347786`) passed for PR head `5f18cf7087b05a54fcbc907cb1664ee741f8e297`; the `Lint, test, build` job completed successfully.
+- **Accepted scope:** claimant claims/link/unlink 401 handling returns to the existing session-expired boundary; Agent queue responses are token/request-sequence bound and prior identity data is cleared at token boundaries.
+- This is source/CI acceptance only, not deployed-service or production-readiness evidence.
+
+## Combined Batch 4 — Claimant claims and notification error recovery (2026-12-01)
+
+### Confirmed defects and implementation
+
+- **Claims initial-load failure was not rendered.** `CustomerDashboard` recorded `loadError`, but did not display it. With no claims data, the component could fall through to the “No claims linked yet” empty state after a failed read, confusing unavailable data with a genuine empty account.
+- The Claimant claims section now renders the recorded error as an alert with a real “Refresh claims” action. If the first claims read failed and no data exists, it renders a recovery panel rather than the empty-account state. The retry reuses the existing `loadClaims` function and endpoint.
+- **Notification initial-load/history failures had no retry control**, and a failed first read could still render an empty inbox/history message. The notification error now includes a retry action that reuses the existing tab-scoped `load` function. If no notification data has loaded and the read failed, the empty state is suppressed until a successful read.
+- Existing notification rows remain visible if a later refresh fails; the error and retry appear alongside the last successfully loaded data.
+- The shared `Banner` already supplies the assertive error announcement, so the retry wrapper does not create a second nested alert/live region.
+
+### Preserved boundaries
+
+- No API route, request method/body, notification channel, database schema, migration, role, permission, session, claim lifecycle, custody, payment, payout or provider behaviour changed.
+- Agent queue order and action eligibility remain server-owned. The Agent workspace already has separate queue empty states, per-queue counts, an explicit next-step summary, refresh status and retry; this audit found no justification to duplicate those mechanisms or invent deadlines. Remaining Agent item-context and field-evidence review stays pending.
+- No SMS behaviour or preference was added. Existing notification preferences continue to reflect the server-provided configurable channels.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/claimantDashboardRecoveryBatch4.test.ts` to pin visible claims-load recovery, prevention of false empty states, notification retry, suppression of false empty inbox/history states, and preservation of existing API/service reads.
+- **Current feature branch:** `feat/claimant-notification-recovery-batch-4`.
+- **Source commits:** `52b521649ba8484690c7ccc9419940388d69ee65` (claims recovery), `1d7933c7f0b4ec9f0b1f477eba2924e084db130b` (notification retry/accessibility), `fa08e8ca52e6232cb077da1bb6b03d06b7393315` (regression tests).
+- **Acceptance:** exact-head CI, full tests, TypeScript, build and browser/responsive checks are pending. Do not merge until all required checks pass.
