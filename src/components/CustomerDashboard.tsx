@@ -679,6 +679,23 @@ export default function CustomerDashboard({
           </Button>
         </div>
 
+        {loadError && claims !== null && (
+          <div
+            role="alert"
+            className="mt-3 flex flex-col gap-2 rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface-muted)] p-3 text-small text-[var(--appearance-danger)] sm:flex-row sm:items-center sm:justify-between"
+          >
+            <p>{loadError}</p>
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void loadClaims()}
+              loading={loading}
+            >
+              {'Refresh claims'}
+            </Button>
+          </div>
+        )}
+
         {/* Link-a-claim panel. UX-08: the `mt-4 max-w-2xl border` container
             contract is unchanged — only its tokens moved onto the appearance
             surface and the type ladder. */}
@@ -765,7 +782,16 @@ export default function CustomerDashboard({
             <Skeleton shape="card" className="w-full" />
             <Skeleton shape="card" className="w-full" />
           </div>
-        ) : (claims === null || claims.length === 0) ? (
+        ) : claims === null ? (
+          <div className="mt-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
+            <p className="text-small text-[var(--appearance-text-secondary)]">
+              {loadError || 'Your claims are not available yet.'}
+            </p>
+            <Button className="mt-3" size="md" variant="secondary" onClick={() => void loadClaims()} loading={loading}>
+              {'Try again'}
+            </Button>
+          </div>
+        ) : claims.length === 0 ? (
           <div className="mt-4">
             <EmptyState
               icon={Link2}

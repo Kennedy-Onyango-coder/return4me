@@ -233,7 +233,14 @@ export default function NotificationCentre({  }: Props) {
           {notice}
         </Banner>
       ) : null}
-      {error ? <Banner kind="error">{error}</Banner> : null}
+      {error ? (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Banner kind="error" className="flex-1">{error}</Banner>
+          <Button size="sm" variant="secondary" onClick={() => void load()} disabled={loading}>
+            {'Try again'}
+          </Button>
+        </div>
+      ) : null}
 
       {showPreferences ? (
         <div className="rounded-lg border border-slate-200 p-4 space-y-3">
@@ -304,7 +311,7 @@ export default function NotificationCentre({  }: Props) {
           <Loader2 aria-hidden="true" />
           {'Loading...'}
         </div>
-      ) : entries.length === 0 ? (
+      ) : error && entries.length === 0 ? null : entries.length === 0 ? (
         <EmptyState
           icon={tab === 'active' ? Bell : History}
           title={
