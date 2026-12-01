@@ -142,7 +142,7 @@ export interface AgentHubProps
 
 function formatAgentReportedAt(value: unknown): string | null {
   if (typeof value !== 'string' && !(value instanceof Date)) return null;
-  const date = new Date(value);
+  const date = new Date(value instanceof Date ? value.getTime() : value);
   if (!Number.isFinite(date.getTime())) return null;
   return date.toLocaleString('en-GB', {
     day: '2-digit',
