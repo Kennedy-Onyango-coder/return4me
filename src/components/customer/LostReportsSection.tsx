@@ -161,7 +161,8 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
           ? 'Your session has ended. Please sign in again.'
           : 'We could not load your lost reports. Please try again.'
       );
-      setReports([]);
+      // Preserve the last successful list on refresh failure. On the initial
+      // read, keep null so the UI cannot mistake unavailable data for no reports.
       setReportsLoading(false);
       setRefreshing(false);
       return;
@@ -295,7 +296,19 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
         </Banner>
       )}
 
-      {reportsError && <Banner kind="error">{reportsError}</Banner>}
+      {reportsError && (
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Banner kind="error" className="flex-1">{reportsError}</Banner>
+          <Button
+            variant="secondary"
+            size="md"
+            onClick={() => void loadReports({ isRefresh: true })}
+            loading={refreshing}
+          >
+            {'Try again'}
+          </Button>
+        </div>
+      )}
 
       {reportsLoading ? (
         <div className="space-y-3" aria-busy="true">
@@ -303,7 +316,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
           <Skeleton shape="card" className="w-full" />
           <Skeleton shape="card" className="w-full" />
         </div>
-      ) : (reports || []).length === 0 ? (
+      ) : reports === null ? null : reports.length === 0 ? (
         <EmptyState
           icon={Search}
           title={"You haven't reported a lost item yet"}
