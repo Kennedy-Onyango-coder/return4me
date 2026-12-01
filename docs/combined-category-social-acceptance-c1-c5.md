@@ -204,3 +204,8 @@ Run #629 (`46732734531`) checked out PR merge commit `305fb25a8eccdb673a9be727b3
 **Correction:** use a whitespace-tolerant regular expression for the intentionally wrapped comment. Keep route-level assertions for the synthetic `{ publications: [] }` response, the 1–100 bounded limit, and exclusion of `provider_post_id` and `last_error`. No workflow thresholds or application behavior are relaxed.
 
 **Status:** correction committed; exact-head CI rerun required. PR #48 remains open and unmerged. No production migration, deployment, payment movement or live social publication.
+
+
+### Run #630 test-pattern audit — 1 December 2026
+
+During review of the Run #630 rerun, the new whitespace-tolerant assertion itself was found to be over-escaped: it would match a literal backslash-s rather than whitespace. Corrected the regex literal to use `\s*` and escaped literal slashes as `\/\/`, so it matches the actual two-line source comment. This was caught before relying on Run #630's result; the run may be superseded by the corrected commit. The endpoint and its route-local privacy assertions remain unchanged.
