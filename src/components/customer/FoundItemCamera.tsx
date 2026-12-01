@@ -82,6 +82,7 @@ export default function FoundItemCamera({
   previewLabel = 'Live camera preview',
   ariaLabel = 'Take a photo of the item',
 }: FoundItemCameraProps): React.JSX.Element | null {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -233,6 +234,34 @@ export default function FoundItemCamera({
     onClose();
   };
 
+  /** Keep keyboard focus inside the modal and make Escape a reliable exit. */
+  const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+
+    const controls = dialogRef.current?.querySelectorAll<HTMLElement>(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    if (!controls?.length) {
+      event.preventDefault();
+      dialogRef.current?.focus();
+      return;
+    }
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   const applyTorch = (next: boolean) => {
     const track = trackRef.current;
     if (!track) return;
@@ -268,10 +297,21 @@ export default function FoundItemCamera({
 
   useEffect(() => {
     if (!open || typeof document === 'undefined') return;
-    const previous = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
     document.body.style.overflow = 'hidden';
+    // Move focus into the modal after its controls have mounted. On close,
+    // restore focus to the exact control that opened the camera.
+    const focusFrame = window.requestAnimationFrame(() => {
+      const firstControl = dialogRef.current?.querySelector<HTMLElement>('button:not([disabled])');
+      (firstControl ?? dialogRef.current)?.focus();
+    });
     return () => {
-      document.body.style.overflow = previous;
+      window.cancelAnimationFrame(focusFrame);
+      document.body.style.overflow = previousOverflow;
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
     };
   }, [open]);
 
@@ -280,9 +320,12 @@ export default function FoundItemCamera({
   return (
     <div
       className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/60 p-4 sm:p-6"
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
+      tabIndex={-1}
+      onKeyDown={handleDialogKeyDown}
       data-testid="camera-view"
     >
       <div className="absolute inset-0" onClick={close} aria-hidden="true" />

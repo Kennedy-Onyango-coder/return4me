@@ -42,8 +42,8 @@ const COUNTY_GROUPS = countiesByUxGroup();
 //                  title and description
 //   3. Where     — county, sub-county, the exact place in the Finder's words,
 //                  plus the optional device coordinates
-//   4. Contact   — the payout phone number, an optional email, an optional
-//                  Anonymous Finder reporting and private progress tracking
+//   4. Contact   — the required payout phone number and email for private
+//                  progress tracking; no account or registration is required
 //   5. Review    — a plain recap with one edit affordance per group, then the
 //                  single submit action
 //
@@ -513,7 +513,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setGpsLoading(true);
     setErrorMsg('');
     setGpsMessage('');
-    const result = await detectBrowserLocation();
+    try {
+      const result = await detectBrowserLocation();
     if (result.status === 'error') {
       setGpsMessage(result.message);
     } else {
@@ -540,8 +541,14 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               ? 'GPS coordinates captured, but the reading is not precise enough to auto-fill the area. Choose the county and sub-county manually.'
               : 'GPS coordinates captured for agent matching. We could not determine the county and sub-county; enter them manually.',
       );
+      }
+    } catch {
+      // Browser geolocation APIs can throw synchronously in restricted contexts.
+      // Keep the report usable and direct the Finder to the manual selectors.
+      setGpsMessage('We could not detect your current location. You can continue by entering the county and sub-county manually.');
+    } finally {
+      setGpsLoading(false);
     }
-    setGpsLoading(false);
   };
 
   // =========================================================================
