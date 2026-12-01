@@ -140,6 +140,19 @@ export interface AgentHubProps
   t: any;
 }
 
+function formatAgentReportedAt(value: unknown): string | null {
+  if (typeof value !== 'string' && !(value instanceof Date)) return null;
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return null;
+  return date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 export default function AgentHub({ t, ...props }: AgentHubProps) {
   /**
    * PHASE 16.1 BATCH 4B-1 (B3) - per-item busy predicate.
@@ -193,15 +206,23 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
 
   const waitingOnOwnerCount = countClaimsInStatus('pending_payment');
 
-  const ItemMetadata = ({ item }: { item: any }) => (
-    <div className="grid gap-2 text-small text-[var(--appearance-text-secondary)] sm:grid-cols-2" aria-label={t.agentItemContextItem}>
-      {item.category_name || item.category_id ? (
-        <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.category_id}</p>
-      ) : null}
-      <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextLocation}:</span>{' '}{itemLocationLabel(item)}</p>
-      {item.created_at ? <p><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextReported}:</span>{' '}{new Date(item.created_at).toLocaleDateString()}</p> : null}
-    </div>
-  );
+  const ItemMetadata = ({ item }: { item: any }) => {
+    const reportedAt = formatAgentReportedAt(item.created_at);
+    return (
+      <div className="grid gap-2 text-small text-[var(--appearance-text-secondary)] sm:grid-cols-2" aria-label={t.agentItemContextItem}>
+        {item.category_name || item.category_id ? (
+          <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.category_id}</p>
+        ) : null}
+        <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextLocation}:</span>{' '}{itemLocationLabel(item)}</p>
+        {reportedAt ? (
+          <p className="min-w-0 break-words">
+            <span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextReported}:</span>{' '}
+            <time dateTime={String(item.created_at)}>{reportedAt}</time>
+          </p>
+        ) : null}
+      </div>
+    );
+  };
 
   return (        <div className="space-y-8 fade-in"><div className="grid grid-cols-1 gap-y-6 space-y-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
 
