@@ -1760,55 +1760,31 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
 
           {/* Escrow Fee breakdown details */}
           {(() => {
-            // P14A (P14-03) — THIS BLOCK MUST NEVER FABRICATE A FIGURE.
-            //   * The TOTAL prefers the authoritative amount the SERVER pinned to
-            //     this claim's payment session (the same value the payer is
-            //     actually charged). Only when no session exists yet does it fall
-            //     back to the live category's published fee.
-            //   * The per-party split is shown ONLY when the live category record
-            //     is available, because the server does not return that split to
-            //     this surface. Previously a missing category silently produced
-            //     "KES 0" for all four lines while the server charged the locked
-            //     amount — a fabricated financial figure.
-            //   * Anything that cannot be resolved is labelled unavailable, and a
-            //     genuine server value of 0 still renders as "KES 0".
-            // Use the immutable item snapshot, never live category pricing.
-            // Admin changes affect future reports only, not an existing item.
             const totalFee = paymentSessionAmount !== null && Number.isFinite(paymentSessionAmount)
               ? Math.round(paymentSessionAmount)
-              : (selectedItem?.recovery_fee != null ? Math.round(Number(selectedItem.recovery_fee)) : null);
-            const finderShare = selectedItem?.recovery_fee_finder_share != null ? Math.round(Number(selectedItem.recovery_fee_finder_share)) : null;
-            const agentShare = selectedItem?.recovery_fee_agent_share != null ? Math.round(Number(selectedItem.recovery_fee_agent_share)) : null;
-            const platformShare = selectedItem?.recovery_fee_platform_share != null ? Math.round(Number(selectedItem.recovery_fee_platform_share)) : null;
-            const money = (value: number | null) =>
-              value === null
-                ? ('Unavailable')
-                : `KES ${value}`;
+              : (selectedItem?.recovery_fee != null && Number.isFinite(Number(selectedItem.recovery_fee))
+                ? Math.round(Number(selectedItem.recovery_fee))
+                : null);
+            const categoryId = selectedItem?.category_id;
+            const categoryName = categories.find((category: any) => category.id === categoryId)?.name_en
+              || selectedItem?.category_name
+              || 'Agent-verified category';
+            const amount = totalFee === null ? 'Shown before payment prompt' : `KES ${totalFee.toLocaleString('en-KE')}`;
 
             return (
-              <div className="bg-brand-beige rounded-2xl border border-line-subtle p-5 text-left space-y-3">
-                <div className="flex justify-between items-center text-xs font-bold text-ink-muted uppercase tracking-wider">
-                  <span>{'Fee breakdown'}</span>
-                  <span>{'Amount'}</span>
+              <div className="rounded-2xl border border-line-subtle bg-brand-beige p-5 text-left space-y-3">
+                <div className="flex items-start justify-between gap-4">
+                  <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">Verified item category</span>
+                  <span className="text-sm font-bold text-primary-green text-right">{categoryName}</span>
                 </div>
                 <div className="h-px bg-line-subtle" />
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Finder Honorarium (Reward)'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(finderShare)}</span>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-sm font-semibold text-ink-muted">Admin-configured recovery fee</span>
+                  <span className="font-mono text-lg font-extrabold text-primary-green">{amount}</span>
                 </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Physical Agent Hub Handling'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(agentShare)}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-ink-muted font-medium">{'Return4me platform fee'}</span>
-                  <span className="font-mono font-bold text-ink-muted">{money(platformShare)}</span>
-                </div>
-                <div className="h-px bg-line-subtle" />
-                <div className="flex justify-between text-base font-extrabold text-primary-green">
-                  <span>{t.releaseFee}</span>
-                  <span className="font-mono text-primary-green">{money(totalFee)}</span>
-                </div>
+                <p className="text-xs leading-relaxed text-ink-muted">
+                  This fee is locked to the category verified by the assigned Agent and configured by Admin/Owner. The Finder and Agent cannot set or change the price. You will review the exact amount before an M-Pesa prompt is sent.
+                </p>
               </div>
             );
           })()}
