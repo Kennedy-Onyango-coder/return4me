@@ -60,7 +60,10 @@ export function toPublicItemView(item: any, agent?: any | null): any {
   const isSensitive = item.is_sensitive_document !== false;
   return {
     id: item.id,
-    category_id: item.category_id,
+    category_id: item.verified_category_id || item.category_id,
+    recovery_fee: item.locked_total_fee !== null && item.locked_total_fee !== undefined
+      ? Number(item.locked_total_fee)
+      : null,
     // Sensitive documents (national ID, logbook, licence) never publish their
     // photo — the browser cannot "unhide" what the server never sent.
     photo_url: isSensitive ? null : (item.photo_url ?? null),
