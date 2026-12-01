@@ -134,6 +134,7 @@ export default function AgentVerificationPanel({
       onChange={(e) => setVerifyCategoryId(e.target.value)}
       className={FIELD_CLASS}
     >
+      <option value="">Select the correct category</option>
       {categories.map((c: any) => (
         <option key={c.id} value={c.id}>{c.name_en}</option>
       ))}
@@ -156,7 +157,7 @@ export default function AgentVerificationPanel({
     <p className="text-caption text-[var(--appearance-text-muted)]">A proposal does not activate a category or set a fee. Admin/Owner must approve it and configure the recovery price before this item can be approved.</p>
   </div>
 
-  {item.is_sensitive_document && (
+  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && (
     <>
       <div className="space-y-1">
         <label htmlFor="agent-verify-doc-name" className={FIELD_LABEL_CLASS}>{'Name on document'}</label>
@@ -286,7 +287,7 @@ export default function AgentVerificationPanel({
     />
     <span>{'I have physically inspected this item'}</span>
   </label>
-  {item.is_sensitive_document && (verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '')) && !verifyPhysicallyChecked && (
+  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && (verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '')) && !verifyPhysicallyChecked && (
     <p className="break-words text-caption font-semibold text-[var(--appearance-danger)]">
       {'Correcting name/ID number on a sensitive document requires physical inspection — check the box above.'}
     </p>
