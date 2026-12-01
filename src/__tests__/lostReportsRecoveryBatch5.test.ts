@@ -26,10 +26,9 @@ describe('Claimant lost-report list recovery', () => {
   });
 
   it('preserves previously loaded reports when a refresh fails', () => {
-    const failure = section.slice(
-      section.indexOf('if (!result.ok || !result.data)'),
-      section.indexOf('// Newest first'),
-    );
+    const failureStart = section.indexOf('if (!result.ok || !result.data)');
+    const successPathStart = section.indexOf('\n\n    // Newest first', failureStart);
+    const failure = section.slice(failureStart, successPathStart);
     expect(failure).not.toContain('setReports(');
     expect(failure).toContain('setReportsError(');
     expect(failure).toContain('setRefreshing(false);');
