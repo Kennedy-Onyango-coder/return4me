@@ -203,14 +203,14 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
     </div>
   );
 
-  return (        <div className="space-y-8 fade-in">
+  return (        <div className="grid grid-cols-1 gap-y-6 space-y-0 fade-in lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
 
           {/* UX-13 - AGENT WORKSPACE HEADER.
               Establishes WHERE the agent is and WHAT this page is for, in one
               calm band, before any operational content. It repeats no identity
               the DashboardShell header already shows, and it reads no data of
               its own: every figure below comes from the existing queue props. */}
-          <section className="space-y-1 border-b border-[var(--appearance-border)] pb-5">
+          <section className="space-y-1 border-b border-[var(--appearance-border)] pb-5 lg:col-span-2">
             <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
               {t.agentWorkspaceEyebrow}
             </p>
@@ -243,18 +243,27 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
           </section>
 
-          <nav aria-label="Agent workspace sections" className="flex flex-wrap gap-2 border-b border-[var(--appearance-border)] pb-4">
+          <nav
+            aria-label="Agent workspace sections"
+            className="flex min-w-0 items-stretch gap-1 overflow-x-auto border-b border-[var(--appearance-border)] pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible lg:border-b-0 lg:border-r lg:pb-1 lg:pr-3"
+          >
             {[
-              ['agent-work-queue', 'Work Queue'],
-              ['agent-handovers', 'Handovers'],
-              ['agent-earnings', 'Earnings'],
-              ['agent-payout-settings', 'Payout Settings'],
-            ].map(([target, label]) => (
-              <a key={target} href={`#${target}`} className="inline-flex min-h-[44px] items-center rounded-small border border-[var(--appearance-border)] px-3 text-body font-semibold text-[var(--appearance-text-secondary)] transition-colors hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--appearance-focus)]">
-                {label}
+              { target: 'agent-work-queue', label: 'Work Queue', Icon: ClipboardList },
+              { target: 'agent-handovers', label: 'Handovers', Icon: PackageOpen },
+              { target: 'agent-earnings', label: 'Earnings', Icon: Clock },
+              { target: 'agent-payout-settings', label: 'Payout Settings', Icon: ShieldCheck },
+            ].map(({ target, label, Icon }) => (
+              <a
+                key={target}
+                href={`#${target}`}
+                className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-small border border-transparent px-3 text-body font-semibold text-[var(--appearance-text-secondary)] transition-colors hover:border-[var(--appearance-border)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-primary)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--appearance-focus)] lg:w-full lg:justify-start"
+              >
+                <Icon size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+                <span>{label}</span>
               </a>
             ))}
           </nav>
+          <div className="min-w-0 space-y-8 lg:col-start-2 lg:row-start-2">
 
           {/* UX-13 - OPERATIONAL SUMMARY.
               Answers "what needs me?" before anything else. Every tile is a REAL
@@ -857,6 +866,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
           )}
           </section>
 
+          </div>
         </div>
   );
 }
