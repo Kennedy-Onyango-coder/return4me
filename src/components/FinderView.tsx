@@ -165,6 +165,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const [analysisStage, setAnalysisStage] = useState<'idle' | 'analysing' | 'success' | 'failed' | 'empty'>('idle');
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [description, setDescription] = useState('');
+  const [proposedCategoryName, setProposedCategoryName] = useState('');
   const [locationDescription, setLocationDescription] = useState('');
   // PHASE 9D — the Finder's EXPLICIT county. Required, and kept separate from
   // both `locationDescription` (their own wording, preserved verbatim) and the
@@ -724,6 +725,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           finderPhone,
           finderEmail: finderEmail.trim().toLowerCase(),
           description: description.trim() || undefined,
+          proposedCategoryName: proposedCategoryName.trim() || undefined,
         }),
       });
 
@@ -874,6 +876,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               // PHASE 16.1 (BATCH 1) — a fresh report starts with no item name.
               setItemName('');
               setDescription('');
+              setProposedCategoryName('');
               setFoundCounty('');
               setFoundAdministrativeUnit('');
               setLocationDescription('');
@@ -1040,6 +1043,20 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item classification</p>
                 <p className="text-sm text-ink-muted">No category selection is needed. The system analyzes the required photo when you submit the report; an assigned Agent then confirms or corrects the suggestion after inspecting the item.</p>
                 <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
+                <div className="space-y-1 pt-2">
+                  <label htmlFor="finder-category-proposal" className="block text-sm font-semibold text-primary-green">Category not listed? Suggest one (optional)</label>
+                  <input
+                    id="finder-category-proposal"
+                    type="text"
+                    value={proposedCategoryName}
+                    onChange={(event) => setProposedCategoryName(event.target.value.slice(0, 100))}
+                    maxLength={100}
+                    placeholder="e.g. musical instrument, umbrella, bicycle"
+                    className="w-full rounded-xl border border-line-subtle bg-white px-3 py-2.5 text-sm text-ink"
+                    disabled={isSubmitting}
+                  />
+                  <p className="text-xs text-ink-muted">Your suggestion goes to Admin/Owner review. It does not create a category or set a price, and you can submit your report without suggesting one.</p>
+                </div>
               </div>
 
             </section>
