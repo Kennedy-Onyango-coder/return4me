@@ -483,7 +483,6 @@ export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
  */
 export const NOINDEX_PAGE_PATHS: ReadonlyArray<string> = [
   SIGNIN_PATH,
-  SIGNIN_PATH,
   ACCOUNT_PATH,
   CONSOLE_PATH,
   AGENT_PATH,
