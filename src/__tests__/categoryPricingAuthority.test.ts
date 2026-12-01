@@ -538,3 +538,46 @@ describe('the admin console states the mode and refuses to save an ignored flat 
     expect(ADMIN_VIEW).toContain('Use flat fee override');
   });
 });
+
+// ===========================================================================
+// THE CATEGORY / PRICE AUTHORITY BOUNDARIES — Finder and Agent cannot price
+// ===========================================================================
+describe('the category verification workflow keeps pricing on the Admin side', () => {
+  it('does not expose category fee or payout fields through the public category API DTO', () => {
+    for (const field of [
+      'total_fee', 'finder_share', 'agent_share', 'platform_share',
+      'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
+      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap',
+    ]) {
+      expect(PUBLIC_CATEGORY_VIEW, `${field} must not appear in the public category DTO`).not.toContain(`${field}:`);
+    }
+  });
+
+  it('strips all price and declared-value fields from the Agent queue response', () => {
+    expect(AGENT_OPS).toContain('const toAgentOperationalItem');
+    expect(AGENT_OPS).toContain('pendingDropoffs: items.filter(i => i.status === \'awaiting_dropoff\').map(toAgentOperationalItem)');
+    expect(AGENT_OPS).toContain('...toAgentOperationalItem(item)');
+    for (const field of ['locked_total_fee', 'locked_finder_share', 'locked_agent_share', 'locked_platform_share', 'declared_value', 'fee_ceiling_applied']) {
+      expect(AGENT_OPS).toContain(field);
+      expect(AGENT_QUEUE_UI).not.toContain(field);
+    }
+  });
+
+  it('shows the verified category and exact server-locked fee before the claimant confirms an M-Pesa prompt', () => {
+    expect(OWNER_VIEW).toContain('Review Admin-set recovery fee');
+    expect(OWNER_VIEW).toContain('Confirm KES');
+    expect(OWNER_VIEW).toContain('paymentPreviewReady');
+    expect(OWNER_VIEW).toContain('You will see the exact Admin-configured recovery fee before any M-Pesa payment prompt is sent.');
+    const preview = OWNER_VIEW.indexOf('setPaymentPreviewReady(true);');
+    const initiate = OWNER_VIEW.indexOf('payment-session/\u0024{paymentSessionId}/initiate');
+    expect(preview).toBeGreaterThan(-1);
+    expect(initiate).toBeGreaterThan(preview);
+  });
+
+  it('refuses social publication unless the item has an Agent-verified category and locked positive price', () => {
+    expect(SOCIAL_SERVICE).toContain('!item.verified_category_id');
+    expect(SOCIAL_SERVICE).toContain('Number(item.locked_total_fee) <= 0');
+    expect(SOCIAL_SERVICE).toContain('Admin-configured recovery price is missing');
+  });
+});
+
