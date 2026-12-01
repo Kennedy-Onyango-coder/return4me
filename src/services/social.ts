@@ -9,12 +9,13 @@ import { buildSafePublicClues } from './publicRecognition';
 // timestamp, the shop name or the claim link. The masking, verification
 // fail-closed gate and location generalisation that decide WHICH values are
 // safe still live in publicRecognition.ts — this module only formats what is
-// already safe. Twitter/X and the reunited notice keep their own text for now
-// (they are out of scope for this redesign and are unchanged here).
+// already safe. All three public notice platforms now share these canonical facts;
+// the reunited notice remains a separate event.
 import {
   buildPostFacts,
   formatFacebookPost,
   formatTelegramPost,
+  formatTwitterPost,
   type SocialPostStatus,
 } from './socialPostContent';
 
@@ -593,12 +594,10 @@ export const SocialService = {
     const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
-    const categoryName = category ? category.name_en : 'Lost Item';
-    const claimLink = `https://return4me.co.ke/?claim=${item.id}`;
+    const categoryName = category?.name_en || 'Verified item category';
 
-    // P0 FAIL-CLOSED GUARANTEE: see the matching comment in postToTelegram
-    // above — same fix, same reasoning. Called unconditionally for both
-    // sensitive and non-sensitive items.
+    // X uses the same privacy-transformed facts as Facebook and Telegram, with
+    // a compact formatter that preserves the secure claim link within 280 chars.
     let clues;
     try {
       clues = buildSafePublicClues(item, category || { public_clue_style: 'generic' });
@@ -606,22 +605,20 @@ export const SocialService = {
       console.error('[SOCIAL SERVICE] Refusing to post to Twitter/X — public recognition fail-closed check failed:', e);
       return 'permanent_failure';
     }
-
-    // X/Twitter has a strict character limit, so this is a deliberately
-    // compact variant of the same notice posted to Telegram/Facebook — full
-    // detail lives on the claim page behind the link, not in the tweet itself.
-    let text = '';
-    if (isSensitive) {
-      const nameLine = clues.nameClue ? ` (${sanitizeSocialText(clues.nameClue)})` : '';
-      text = `FOUND: ${categoryName}${nameLine} near ${sanitizeSocialText(clues.location)}. Verified by a Return4me Agent. Think it's yours? Verify securely:\n${claimLink}`;
-    } else {
-      const safeLocation = sanitizeSocialText(clues.location);
-      text = `FOUND: ${categoryName} near ${safeLocation}, verified at a Return4me agent hub` +
-             `${agent ? ' (' + agent.business_name + ')' : ''}. Claim it here:\n${claimLink}`;
-    }
-    if (text.length > 280) {
-      text = text.slice(0, 277) + '\u2026';
-    }
+    const facts = buildPostFacts({
+      status: 'FOUND' as SocialPostStatus,
+      categoryLabel: categoryName,
+      isSensitive,
+      description: clues.description,
+      nameClue: clues.nameClue,
+      documentNumberClue: clues.documentNumberClue,
+      location: clues.location,
+      createdAtIso: item.created_at ?? null,
+      shopName: agent?.business_name ?? null,
+      agentAddress: agent?.location_address ?? null,
+      itemId: item.id,
+    });
+    const text = formatTwitterPost(facts);
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — never
     // attach a photo for a sensitive document, no matter what is passed in.
