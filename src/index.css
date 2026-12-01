@@ -2,7 +2,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   /* Brand CSS Variables requested */
@@ -65,8 +65,8 @@
   --text-caption--line-height: 1rem;
   --text-small: 0.8125rem;
   --text-small--line-height: 1.125rem;
-  --text-body: 0.9375rem;
-  --text-body--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
   --text-body-large: 1rem;
   --text-body-large--line-height: 1.5rem;
   --text-heading: 1.125rem;
@@ -499,7 +499,7 @@ body {
 :root {
   --r4m-type-caption: 0.75rem;
   --r4m-type-small: 0.8125rem;
-  --r4m-type-body: 0.9375rem;
+  --r4m-type-body: 0.875rem;
   --r4m-type-lead: 1.0625rem;
   --r4m-type-section: 1.375rem;
   --r4m-type-page: clamp(1.75rem, 3.2vw, 2.5rem);
@@ -543,7 +543,7 @@ body {
    font-size declarations. Utility classes can still override these roles. */
 .r4m-type-caption { font-size: var(--r4m-type-caption); line-height: 1rem; }
 .r4m-type-small { font-size: var(--r4m-type-small); line-height: 1.25rem; }
-.r4m-type-body { font-size: var(--r4m-type-body); line-height: 1.5rem; }
+.r4m-type-body { font-size: var(--r4m-type-body); line-height: 1.25rem; }
 .r4m-type-lead { font-size: var(--r4m-type-lead); line-height: 1.7rem; }
 .r4m-type-section { font-size: var(--r4m-type-section); line-height: 1.8rem; }
 .r4m-type-page { font-size: var(--r4m-type-page); line-height: 1.12; }
