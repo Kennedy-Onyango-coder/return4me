@@ -16,9 +16,9 @@ const freshness = read('src/components/admin/shared/AdminSnapshotFreshness.tsx')
 
 describe('Combined dashboard Batch 8 — Claimant lifecycle and discovery', () => {
   it('orders active and historical claims newest first without changing server state', () => {
-    const normalizedCustomer = customer.replace(/\\s+/g, ' ');
-    expect(normalizedCustomer).toMatch(/const activeClaims = .*?\\.filter\\(\\(c: any\\) => c\\.is_active\\)\\.sort\\(newestFirst\\)/);
-    expect(normalizedCustomer).toMatch(/const historyClaims = .*?\\.filter\\(\\(c: any\\) => !c\\.is_active\\)\\.sort\\(newestFirst\\)/);
+    const normalizedCustomer = customer.replace(/\s+/g, ' ');
+    expect(normalizedCustomer).toMatch(/const activeClaims = .*?\.filter\(\(c: any\) => c\.is_active\)\.sort\(newestFirst\)/);
+    expect(normalizedCustomer).toMatch(/const historyClaims = .*?\.filter\(\(c: any\) => !c\.is_active\)\.sort\(newestFirst\)/);
     expect(customer).toContain('{disp.description}');
     expect(customer).not.toMatch(/fetch\(['"]\/api\/customer\/claims\/history/);
   });
@@ -89,7 +89,7 @@ describe('Combined dashboard Batch 8 — Admin 16-section operations centre', ()
   });
 
   it('does not describe an independently loaded section as refreshed by the dashboard snapshot', () => {
-    expect(freshness.replace(/\\s+/g, ' ')).toContain('It never claims to refresh independently loaded section panels');
+    expect(freshness.replace(/\s+/g, ' ')).toContain('It never claims to refresh independently loaded section panels');
     expect(adminView).toContain('<ClaimsAdministration');
     expect(adminView).toContain('<LostReportsAdministration token={token} />');
     expect(adminView).toContain('<AuditLogPanel token={token} />');
