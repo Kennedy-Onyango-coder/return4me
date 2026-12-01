@@ -289,45 +289,30 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const lines: string[] = [];
 
-  lines.push(`RETURN4ME — ${statusHeading(facts.status, kind)}`);
+  lines.push(`RETURN4ME  |  ${statusHeading(facts.status, kind)}`);
   lines.push('');
-  lines.push(`CATEGORY: ${sanitizeSocialText(facts.categoryLabel)}`);
-
-  if (facts.nameClue) {
-    lines.push(`NAME: ${sanitizeSocialText(facts.nameClue)}`);
-  }
-  if (facts.documentNumberClue) {
-    lines.push(`DOCUMENT NUMBER: ${sanitizeSocialText(facts.documentNumberClue)}`);
-  }
+  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push('');
+  lines.push(`ITEM CATEGORY  ${sanitizeSocialText(facts.categoryLabel)}`);
+  if (facts.nameClue) lines.push(`RECOGNITION CLUE  ${sanitizeSocialText(facts.nameClue)}`);
+  if (facts.documentNumberClue) lines.push(`DOCUMENT CLUE  ${sanitizeSocialText(facts.documentNumberClue)}`);
   if (facts.description) {
     lines.push('');
-    lines.push(`DESCRIPTION: ${sanitizeSocialText(facts.description)}`);
+    lines.push(`ITEM DETAILS  ${sanitizeSocialText(facts.description)}`);
   }
-
   lines.push('');
-  lines.push(`${locationLabelFor(facts.status).toUpperCase()}: ${sanitizeSocialText(facts.location)}`);
-  if (facts.reportedAt) {
-    lines.push(`REPORTED: ${facts.reportedAt} (Kenya time)`);
-  }
-  lines.push(`COLLECTION POINT: ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
-  lines.push('');
-  lines.push('Physically verified by an authorized Return4me agent hub.');
+  lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
+  if (facts.reportedAt) lines.push(`REPORTED  ${facts.reportedAt} (EAT)`);
+  lines.push(`AUTHORIZED HUB  ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(privacyNote(facts));
   lines.push('');
-  if (facts.claimUrl) {
-    // The claim URL is FIRST-PARTY and server-constructed from the canonical
-    // base URL plus a validated item id (see buildReportLink) — it is NOT
-    // untrusted Finder free text, so it must NOT pass through
-    // sanitizeSocialText, which would strip the very "https://" link it is our
-    // job to publish (it reduced this line to "CLAIM LINK: [link removed]").
-    // It is safe to print verbatim.
-    lines.push(`CLAIM LINK: ${facts.claimUrl}`);
-  } else {
-    lines.push('To start a claim, visit return4me.co.ke and search for this report — no other link is ever needed.');
-  }
+  if (facts.claimUrl) lines.push(`SECURE CLAIM PAGE  ${facts.claimUrl}`);
+  else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
+  lines.push('');
+  lines.push('Please do not post personal details or ownership documents in comments.');
 
-  const text = lines.join('\n');
+  const text = lines.join('\\n');
   return text.length > FACEBOOK_POST_MAX_LENGTH ? `${text.slice(0, FACEBOOK_POST_MAX_LENGTH - 1)}…` : text;
 }
 
@@ -341,44 +326,32 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const esc = escapeTelegramHtml;
   const safe = (raw: string) => escapeTelegramHtml(sanitizeSocialText(raw));
-
   const lines: string[] = [];
 
-  lines.push(`<b>RETURN4ME — ${esc(statusHeading(facts.status, kind))}</b>`);
+  lines.push(`<b>RETURN4ME  |  ${esc(statusHeading(facts.status, kind))}</b>`);
   lines.push('');
-  lines.push(`<b>Category:</b> ${esc(sanitizeSocialText(facts.categoryLabel))}`);
-
-  if (facts.nameClue) {
-    lines.push(`<b>Name:</b> <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
-  }
-  if (facts.documentNumberClue) {
-    lines.push(`<b>Document number:</b> <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
-  }
+  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push('');
+  lines.push(`<b>Item category</b>  ${esc(sanitizeSocialText(facts.categoryLabel))}`);
+  if (facts.nameClue) lines.push(`<b>Recognition clue</b>  <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
+  if (facts.documentNumberClue) lines.push(`<b>Document clue</b>  <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
   if (facts.description) {
     lines.push('');
-    // sanitizeSocialText removes unsafe URLs/PII; safe() then performs
-    // the single HTML-escaping pass required by Telegram parse_mode.
-    lines.push(`<b>Description:</b> ${safe(facts.description)}`);
+    lines.push(`<b>Item details</b>  ${safe(facts.description)}`);
   }
-
   lines.push('');
-  lines.push(`<b>${esc(locationLabelFor(facts.status))}:</b> ${safe(facts.location)}`);
-  if (facts.reportedAt) {
-    lines.push(`<b>Reported:</b> ${esc(facts.reportedAt)} (Kenya time)`);
-  }
-  lines.push(`<b>Collection point:</b> ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
-  lines.push('');
-  lines.push('Physically verified by an authorized Return4me agent hub.');
+  lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
+  if (facts.reportedAt) lines.push(`<b>Reported</b>  ${esc(facts.reportedAt)} (EAT)`);
+  lines.push(`<b>Authorized hub</b>  ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(esc(privacyNote(facts)));
   lines.push('');
-  if (facts.claimUrl) {
-    lines.push(`<b>Claim link:</b> <a href="${esc(facts.claimUrl)}">${esc(facts.claimUrl)}</a>`);
-  } else {
-    lines.push('To start a claim, visit return4me.co.ke and search for this report — no other link is ever needed.');
-  }
+  if (facts.claimUrl) lines.push(`<b>Secure claim page</b>  <a href="${esc(facts.claimUrl)}">Open Return4me</a>`);
+  else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
+  lines.push('');
+  lines.push('Please do not post personal details or ownership documents in comments.');
 
-  const text = lines.join('\n');
+  const text = lines.join('\\n');
   return text.length > TELEGRAM_POST_MAX_LENGTH ? `${text.slice(0, TELEGRAM_POST_MAX_LENGTH - 1)}…` : text;
 }
 
