@@ -263,6 +263,16 @@ const server = http.createServer((req, res) => {
     });
 
     if (p === '/api/admin/dashboard') return json(res, dashboardPayload());
+    // The Admin publication monitor performs a bounded, read-only request on
+    // every authenticated console section. Keep its exact response envelope
+    // represented in the synthetic browser harness so the monitor is measured
+    // with a valid empty state rather than a false 501 harness failure. No
+    // provider IDs, errors, or live publication data are fabricated.
+    if (p === '/api/admin/social-publications') {
+      const requested = Number(url.searchParams.get('limit')) || 50;
+      const limit = Math.min(100, Math.max(1, requested));
+      return json(res, { publications: [].slice(0, limit) });
+    }
     // Read-only, empty synthetic audit window. The real client requires the
     // documented envelope (items/limit/action/count); no actor or audit event
     // is fabricated, and the audit harness never writes audit records.

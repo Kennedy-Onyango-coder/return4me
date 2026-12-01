@@ -468,3 +468,29 @@ describe('WP4: JS scrolls honour prefers-reduced-motion', () => {
     expect(HARD_CODED_SMOOTH.test(code('src/components/FinderView.tsx'))).toBe(false);
   });
 });
+
+
+// -----------------------------------------------------------------------------
+// 7. THE RESPONSIVE HARNESS MOCKS EVERY NEW ADMIN READ SURFACE
+// -----------------------------------------------------------------------------
+describe('Batch C: social publication monitor has a contract-valid synthetic fixture', () => {
+  const audit = read('scripts/audit-responsive.mjs');
+
+  it('mocks the bounded Admin publication endpoint with the monitor response envelope', () => {
+    const start = audit.indexOf("if (p === '/api/admin/social-publications')");
+    expect(start).toBeGreaterThan(-1);
+    const route = audit.slice(start, audit.indexOf("if (p === '/api/admin/audit-logs')", start));
+    expect(route).toContain("return json(res, { publications:");
+    expect(route).toContain("url.searchParams.get('limit')");
+    expect(route).toContain('Math.min(100, Math.max(1, requested))');
+  });
+
+  it('keeps the fixture synthetic and excludes provider payloads and publication identifiers', () => {
+    const start = audit.indexOf("if (p === '/api/admin/social-publications')");
+    const route = audit.slice(start, audit.indexOf("if (p === '/api/admin/audit-logs')", start));
+    // The privacy explanation is a wrapped two-line comment; allow its newline.
+    expect(audit).toContain('provider IDs, errors, or live publication data are fabricated.');
+    expect(route).not.toContain('provider_post_id');
+    expect(route).not.toContain('last_error');
+  });
+});

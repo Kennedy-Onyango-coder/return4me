@@ -6059,22 +6059,53 @@ async function createApp() {
     }
   });
 
+  app.get('/api/admin/social-publications', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') {
+        return res.status(403).json({ error: 'Administrator access required.' });
+      }
+      const rawLimit = req.query.limit;
+      let limit = 50;
+      if (rawLimit !== undefined) {
+        if (typeof rawLimit !== 'string' || !/^\d+$/.test(rawLimit)) {
+          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
+        }
+        limit = Number(rawLimit);
+        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
+        }
+      }
+      const publications = await db.getRecentSocialPublications(limit);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ publications });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATIONS_READ_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/retry', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
-      const publicationId = req.params.id;
-      const reset = await db.resetSocialPublicationForManualRetry(publicationId);
-      if (!reset) {
-        return res.status(404).json({ error: 'Social publication record haikupatikana.' });
+      // Do not reset a publication row while the emergency pause is active.
+      if (await SocialService._isPublishingPaused()) {
+        return res.status(409).json({ error: 'Social publishing is paused. Resume publishing before requesting a retry.' });
       }
-      if (reset.publication_type !== 'found_notice') {
+      const publicationId = req.params.id;
+      const reset = await db.resetSocialPublicationForManualRetry(publicationId, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
+      if (!reset) {
+        return res.status(404).json({ error: 'Social publication record not found.' });
+      }
+      if (reset.publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice') {
         return res.status(400).json({
-          error: `Manual retry is not yet implemented for publication_type '${reset.publication_type}' (only 'found_notice' is supported). See SocialService.retryFoundNoticePost's SCOPE NOTE.`
+          error: `Manual retry is not supported for publication_type '${reset.publication_type}'.`
         });
       }
-      const outcome = await SocialService.retryFoundNoticePost(reset.item_id, reset.platform);
+      if (reset.platform !== 'telegram' && reset.platform !== 'facebook' && reset.platform !== 'twitter') {
+        return res.status(400).json({ error: 'Unsupported social platform.' });
+      }
+      const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type);
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
       await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Outcome: ${outcome}.`);
       res.json({ success: true, outcome });
@@ -7690,17 +7721,33 @@ async function handoverEvidenceRetentionSweep() {
 
 async function socialRetrySweep() {
   try {
+    // Emergency pause applies to automatic retries as well as new broadcasts.
+    if (await SocialService._isPublishingPaused()) return;
+    // A crashed worker may have sent the provider request before disappearing.
+    // Expired retry leases become 'unknown' for human reconciliation, never an
+    // automatic resend that could duplicate a post.
+    await db.markStaleSocialPublicationAttemptsUnknown(new Date(Date.now() - 30 * 60 * 1000));
     const due = await db.getSocialPublicationsDueForRetry();
     for (const row of due) {
-      if (row.publication_type !== 'found_notice') {
-        console.log(`[SOCIAL RETRY SWEEP] Skipping ${row.platform} ${row.publication_type} for item ${row.item_id} â€” automatic retry is only implemented for found_notice (see retryFoundNoticePost).`);
+      // Re-check between rows so an operator pause takes effect during a long sweep.
+      if (await SocialService._isPublishingPaused()) {
+        console.log('[SOCIAL RETRY SWEEP] Publishing pause detected; remaining retries deferred.');
+        break;
+      }
+      if (row.publication_type !== 'found_notice' && row.publication_type !== 'reunited_notice') {
+        console.log(`[SOCIAL RETRY SWEEP] Skipping unsupported ${row.platform} ${row.publication_type} for item ${row.item_id}; no automatic retry handler is registered.`);
         continue;
       }
-      console.log(`[SOCIAL RETRY SWEEP] Retrying ${row.platform} found_notice for item ${row.item_id} (attempt ${row.attempt_count + 1}).`);
+      const claimed = await db.claimSocialPublicationForRetry(row.id);
+      if (!claimed) {
+        console.log(`[SOCIAL RETRY SWEEP] Another worker claimed ${row.platform} ${row.publication_type} for item ${row.item_id}; skipping this duplicate sweep candidate.`);
+        continue;
+      }
+      console.log(`[SOCIAL RETRY SWEEP] Retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id} (attempt ${claimed.attempt_count + 1}).`);
       try {
-        await SocialService.retryFoundNoticePost(row.item_id, row.platform);
+        await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type);
       } catch (err) {
-        console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${row.platform} for item ${row.item_id}:`, err);
+        console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);
       }
     }
   } catch (err) {

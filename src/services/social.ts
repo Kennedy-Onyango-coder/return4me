@@ -747,30 +747,40 @@ export const SocialService = {
     }
   },
 
-  // Re-attempts an existing 'found_notice' publication row — used by both
-  // the automatic retry sweep (socialRetrySweep in server.ts, for
-  // 'retryable_failure' rows past their next_attempt_at) and the admin
-  // manual-retry endpoint (for 'unknown'/'permanent_failure' rows an admin
-  // has decided to retry anyway). Deliberately bypasses
-  // claimSocialPublicationSlot/_runIdempotentPost's claim step: that slot
-  // was already claimed the first time this (item, platform, type) was
-  // attempted, and re-claiming an existing row is exactly what the unique
-  // constraint is there to prevent — this calls recordSocialPublicationResult
-  // directly on the existing row instead.
-  //
-  // SCOPE NOTE: only 'found_notice' is supported here. The 'reunited_notice'
-  // post logic (in broadcastItemReunited) is not factored into standalone,
-  // independently-callable functions the way postToTelegram/Facebook/
-  // Twitter are for found_notice — it's inline closures over a
-  // pre-computed `text` string. Retrying a reunited_notice would mean
-  // either duplicating that text-generation logic here or refactoring
-  // broadcastItemReunited to expose it, neither of which this pass
-  // attempts. Calling this for a 'reunited_notice' row returns
-  // 'permanent_failure' with a clear last_error rather than silently doing
-  // nothing or guessing at a re-implementation.
+  async _runOrRetryPost(
+    itemId: string,
+    platform: string,
+    publicationType: string,
+    post: () => Promise<PublicationOutcome>,
+    retryExisting = false,
+  ): Promise<PublicationOutcome> {
+    if (!retryExisting) return this._runIdempotentPost(itemId, platform, publicationType, post);
+    try {
+      const outcome = await post();
+      await db.recordSocialPublicationResult(itemId, platform, publicationType, { status: outcome });
+      return outcome;
+    } catch (err: any) {
+      await db.recordSocialPublicationResult(itemId, platform, publicationType, {
+        status: 'unknown',
+        lastError: String(err?.message || err),
+      });
+      return 'unknown';
+    }
+  },
+
+  // Re-attempts an existing found/reunited publication row without claiming
+  // a second idempotency slot. The original row is the durable identity for
+  // (item, platform, publication type); retry writes its outcome to that row.
+  // Unknown outcomes remain manual-only because the provider may already have
+  // accepted the original request. The reunited flow reuses its original
+  // formatter and transport closures via _runOrRetryPost.
   async retryFoundNoticePost(itemId: string, platform: string): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
+    }
+    if (await this._isPublishingPaused()) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Social publishing is paused; retry deferred.' });
+      return 'retryable_failure';
     }
     const item = await db.getItem(itemId);
     if (!item) {
@@ -804,6 +814,38 @@ export const SocialService = {
 
     await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome });
     return outcome;
+  },
+
+  async retryReunitedNoticePost(itemId: string, platform: string): Promise<PublicationOutcome> {
+    if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
+      return 'permanent_failure';
+    }
+    if (await this._isPublishingPaused()) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing is paused; retry deferred.' });
+      return 'retryable_failure';
+    }
+    const item = await db.getItem(itemId);
+    if (!item) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', {
+        status: 'permanent_failure',
+        lastError: 'Item no longer exists.',
+      });
+      return 'permanent_failure';
+    }
+    const categoryId = item.verified_category_id || item.category_id;
+    const category = categoryId ? await db.getCategory(categoryId) : undefined;
+    const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform);
+    if (!outcome) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing was paused before the provider request.' });
+      return 'retryable_failure';
+    }
+    return outcome;
+  },
+
+  async retryPublication(itemId: string, platform: string, publicationType: string): Promise<PublicationOutcome> {
+    if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);
+    if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform);
+    return 'permanent_failure';
   },
 
   async broadcastVerifiedItem(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<void> {
@@ -867,7 +909,7 @@ export const SocialService = {
    * whether the original item was sensitive or not, since this notice concerns
    * the person who claimed it, not the item itself.
    */
-  async broadcastItemReunited(item: SocialItem, category?: SocialCategory): Promise<void> {
+  async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string): Promise<PublicationOutcome | void> {
     if (await this._isPublishingPaused()) {
       console.log(`[SOCIAL SERVICE] Publishing is paused — skipping reunited-notice for item ID: ${item.id}.`);
       return;
@@ -887,7 +929,7 @@ export const SocialService = {
     const twAccessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
     const twAccessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
-    const tgPromise = this._runIdempotentPost(item.id, 'telegram', 'reunited_notice', async () => {
+    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', async () => {
       if (!botToken || !channelId) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -914,9 +956,9 @@ export const SocialService = {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Telegram (network/timeout — outcome unknown):', e);
         return 'unknown';
       }
-    });
+    }, retryExisting);
 
-    const fbPromise = this._runIdempotentPost(item.id, 'facebook', 'reunited_notice', async () => {
+    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', async () => {
       if (!pageId || !pageAccessToken) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -943,9 +985,9 @@ export const SocialService = {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Facebook (network/timeout — outcome unknown):', e);
         return 'unknown';
       }
-    });
+    }, retryExisting);
 
-    const twPromise = this._runIdempotentPost(item.id, 'twitter', 'reunited_notice', async () => {
+    const twPromise = onlyPlatform && onlyPlatform !== 'twitter' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', async () => {
       if (!twApiKey || !twApiSecret || !twAccessToken || !twAccessTokenSecret) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -979,9 +1021,12 @@ export const SocialService = {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Twitter/X (network/timeout — outcome unknown):', e);
         return 'unknown';
       }
-    });
+    }, retryExisting);
 
     const [tgResult, fbResult, twResult] = await Promise.all([tgPromise, fbPromise, twPromise]);
     console.log(`[SOCIAL SERVICE] Reunited notice completed for item ${item.id}. Telegram: ${tgResult}, Facebook: ${fbResult}, Twitter/X: ${twResult}`);
+    if (onlyPlatform === 'telegram') return tgResult;
+    if (onlyPlatform === 'facebook') return fbResult;
+    if (onlyPlatform === 'twitter') return twResult;
   }
 };
