@@ -41,10 +41,6 @@
 export interface PublicCategoryView {
   id: string;
   name_en: string;
-  total_fee: number;
-  finder_share: number;
-  agent_share: number;
-  platform_share: number;
   is_sensitive_document: boolean;
   sort_order: number;
 }
@@ -61,10 +57,6 @@ export function toPublicCategoryView(category: any): PublicCategoryView | null {
   return {
     id: String(category.id),
     name_en: category.name_en ?? '',
-    total_fee: Number(category.total_fee) || 0,
-    finder_share: Number(category.finder_share) || 0,
-    agent_share: Number(category.agent_share) || 0,
-    platform_share: Number(category.platform_share) || 0,
     is_sensitive_document: category.is_sensitive_document !== false,
     sort_order: Number(category.sort_order) || 0,
   };
