@@ -199,7 +199,8 @@ describe('social retry covers found and reunited publication types', () => {
   });
 
   it('applies the emergency publishing pause to retry execution', () => {
-    expect(socialTs).toContain('if (await this._isPublishingPaused()) return \'retryable_failure\';');
+    expect(socialTs).toContain("if (await this._isPublishingPaused()) {");
+    expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
     const sweepStart = serverTs.indexOf('async function socialRetrySweep()');
     const sweepBody = serverTs.slice(sweepStart, sweepStart + 1600);
     expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) return;');
