@@ -126,6 +126,23 @@ The batch CI must pass on the exact final PR head:
 
 The previous PR #47 CI result is not substituted for a new exact-head run. Browser audits must be inspected for harness failures, clipping, keyboard/focus defects and touch-target regressions. A passing source test does not substitute for actual rendered browser evidence.
 
+
+### Latest responsive-audit remediation — 1 December 2026
+
+The exact-head workflow run `46727653884` (PR #48 head before this remediation: `be8dea6a8124c23ac8b265351e285a4ab3920140`) passed TypeScript, the full Vitest suite and production build. The browser keyboard/focus audit also passed. The responsive/route audit failed its harness-integrity gate because the new Admin publication monitor called `GET /api/admin/social-publications` 144 times and the synthetic server had no matching fixture, returning 501.
+
+**Remediation committed to this feature branch:**
+- Added a read-only synthetic fixture for `GET /api/admin/social-publications` using the exact `{ publications: [] }` response envelope consumed by the Admin monitor.
+- The fixture respects a bounded 1–100 limit and deliberately contains no provider IDs, raw errors, or live publication data.
+- Added source-invariant tests that pin the endpoint mock, bounded query handling and privacy-safe empty fixture.
+
+**Remaining browser observations (not the cause of this run's non-zero exit):**
+- The audit recorded 543 controls below the preferred 44×44 CSS-pixel target size, concentrated in the Admin Categories section; these are recommendations, not the WCAG 2.2 24×24 blocking threshold used by strict mode.
+- Four content-clipping observations appeared in the Admin Agents section at phone widths. Content clipping is currently reported but is not in the strict blocking-kind set. These should be inspected and remediated as UX work; they must not be hidden by changing audit thresholds.
+- Strict acceptance failed specifically because of the unmocked endpoint. Re-run the full exact-head workflow after this fix to establish whether any other blocking issue remains.
+
+**Status:** source remediation committed; exact-head CI and responsive browser acceptance pending. No merge, deployment, production migration or live social publication.
+
 ## Protected boundaries
 
 - Original Return4me logo, colors and visual identity remain.
