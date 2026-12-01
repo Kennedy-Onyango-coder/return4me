@@ -7,7 +7,7 @@ const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 describe('Return4me typography foundation', () => {
   it('loads the established brand typefaces with swap instead of a CSS @import', () => {
-    expect(html).toContain('family=Plus+Jakarta+Sans');
+    expect(html).toContain('family=Manrope');
     expect(html).toContain('family=JetBrains+Mono');
     expect(html).toContain('display=swap');
     expect(css).not.toMatch(/@import\s+url\([^)]*fonts\.googleapis\.com/i);
