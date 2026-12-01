@@ -87,7 +87,7 @@ describe('missing categories can be suggested without blocking a found-item repo
     const createItem = handler.indexOf('db.createItem(');
     const createProposal = handler.indexOf('db.createCategoryProposal(');
     expect(handler).toContain('proposedCategoryName');
-    expect(handler).toContain("if (!suggestedCategory && normalizedCategoryProposal)");
+    expect(handler).toContain("if (normalizedCategoryProposal)");
     expect(handler).toContain("sourceRole: 'finder'");
     expect(createItem).toBeGreaterThan(-1);
     expect(createProposal).toBeGreaterThan(createItem);
