@@ -6268,10 +6268,28 @@ class DatabaseEngine {
         if (itemRows.length === 0) return { success: false, message: "Item not found." };
         const item = itemRows[0];
 
-        if (item.locked_total_fee !== null && item.locked_total_fee !== undefined) {
+        const lockedPriceValues = [
+          item.locked_total_fee,
+          item.locked_finder_share,
+          item.locked_agent_share,
+          item.locked_platform_share,
+        ];
+        const hasExistingPriceLock = lockedPriceValues.some(value => value !== null && value !== undefined);
+        if (hasExistingPriceLock) {
           const previouslyPricedCategoryId = item.verified_category_id || item.category_id;
-          if (!previouslyPricedCategoryId || previouslyPricedCategoryId !== verifiedFields.category_id) {
-            return { success: false, message: 'This item already has a locked recovery price for a different or unknown category. Ask Admin to review it.' };
+          const lockedAmounts = lockedPriceValues.map(value => Number(value));
+          const lockedTotal = lockedAmounts[0];
+          const lockedSharesValid = lockedAmounts.slice(1).every(value => Number.isFinite(value) && value >= 0);
+          const lockedSharesMatchTotal = lockedSharesValid &&
+            Math.abs(lockedAmounts.slice(1).reduce((sum, value) => sum + value, 0) - lockedTotal) <= 0.01;
+          if (
+            !previouslyPricedCategoryId ||
+            previouslyPricedCategoryId !== verifiedFields.category_id ||
+            !Number.isFinite(lockedTotal) ||
+            lockedTotal <= 0 ||
+            !lockedSharesMatchTotal
+          ) {
+            return { success: false, message: 'This item has an incomplete, invalid or differently classified recovery price lock. Ask Admin to review it before verification.' };
           }
         }
 
