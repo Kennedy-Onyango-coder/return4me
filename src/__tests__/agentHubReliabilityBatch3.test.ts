@@ -142,11 +142,19 @@ describe('B3-F1: operational failures are separated from authentication failures
 // Test 2 ΓÇö F-5 / H-3: a failed queue request is NOT a vetting-status change
 // ---------------------------------------------------------------------------
 describe('B3-F5: queue failure never asserts an agent status change', () => {
-  it('agentStatus is set to "active" on success and NEVER set to "pending" by a failure', () => {
+  it('sets active on a successful queue read, and resets pending only at an Agent identity boundary', () => {
     expect(AGENTVIEW).toContain("const [agentStatus, setAgentStatus] = useState<string>('pending');");
-    expect(AGENTVIEW).toContain("setAgentStatus('active');");
-    // The defect was literally this statement inside the !response.ok branch.
-    expect(AGENTVIEW).not.toContain("setAgentStatus('pending');");
+    expect(AGENT_OPERATIONS).toContain("setAgentStatus('active');");
+    const identityEffectStart = AGENT_OPERATIONS.indexOf('queueRequestSequenceRef.current += 1;');
+    const identityEffectEnd = AGENT_OPERATIONS.indexOf('}, [token]);', identityEffectStart);
+    expect(identityEffectStart).toBeGreaterThan(-1);
+    expect(identityEffectEnd).toBeGreaterThan(identityEffectStart);
+    expect(AGENT_OPERATIONS.slice(identityEffectStart, identityEffectEnd)).toContain("setAgentStatus('pending');");
+    const queueFailureStart = AGENT_OPERATIONS.indexOf('} catch (e) {', AGENT_OPERATIONS.indexOf('const fetchQueues'));
+    const queueFailureEnd = AGENT_OPERATIONS.indexOf('} finally {', queueFailureStart);
+    expect(queueFailureStart).toBeGreaterThan(-1);
+    expect(queueFailureEnd).toBeGreaterThan(queueFailureStart);
+    expect(AGENT_OPERATIONS.slice(queueFailureStart, queueFailureEnd)).not.toContain("setAgentStatus('pending');");
   });
 
   it('every failure path writes queueError, and queueError is rendered', () => {

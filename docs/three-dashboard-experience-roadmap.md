@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `3a9f6702b2bbea3aa8df7fbc57316497aa575fba`  
-**Feature branch:** `feat/claimant-agent-dashboard-batch-2`  
+**Base commit:** `9783baf968b37eb3fcdc2579f92639af337e41f2`  
+**Feature branch:** `feat/claimant-agent-workspace-batch-3`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** First shared dashboard foundation merged; combined Claimant Account & Security / Agent field-evidence reliability batch in progress. Not production-ready.
+**Status:** Shared dashboard foundation and combined Claimant Account & Security / Agent camera reliability batch merged; combined Claimant session-boundary / Agent queue identity hardening in progress. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -227,3 +227,50 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - Updated those assertions to require the five-section allow-list/order, five shared page-heading references, and two explicit session-expiry callback pass-throughs (Lost Reports and Account & Security). No production code was weakened or changed for this correction.
 - Corrective commit: `4143042c847d958bf4707e3cdd3a1f4b1f057fa0`.
 - Exact-head CI for this correction is pending. Build, browser keyboard/focus, responsive/route and secret-guard acceptance remain unverified until the workflow completes.
+
+
+## Merge acceptance — combined Claimant Account & Security / Agent camera reliability (2026-12-01)
+
+- **PR:** #40 — [Add claimant account security and harden Agent handover camera](https://github.com/Kennedy-Onyango-coder/return4me/pull/40).
+- **Merged:** squash merge commit `9783baf968b37eb3fcdc2579f92639af337e41f2` on `main`.
+- **Exact-head CI:** run #46625570356 passed for PR head `a4fab298ca576b3cb718dedb46ce424dfc0ae7a1`. Dependency installation, TypeScript, full Vitest suite, production build, Chromium keyboard/focus, responsive/route acceptance, browser evidence upload and secret guard all passed.
+- **Scope accepted:** claimant Account & Security surface and Agent handover camera resource lifecycle. This does not constitute acceptance of the remaining Claimant/Agent redesign or Admin operations-centre redesign, and it is not production-readiness evidence.
+
+## Combined Batch 2B + 3B — Claimant session-boundary / Agent queue identity hardening (2026-12-01)
+
+### Confirmed defects from source audit
+
+- **Claimant — authenticated claims 401 handling:** the claims list, claim-link request, claim-link verification and unlink actions used the customer session cookie but did not consistently return HTTP 401 to the existing account session-expired boundary. This could leave the user on a stale signed-in surface with a generic request error after the session had expired.
+- **Agent — stale queue response / identity isolation:** the queue loader accepted whichever network response resolved last. If an Agent token changed while a request was in flight, a response from the previous identity could overwrite the current queue/profile/earnings state. The hook also retained the previous agent's queue/profile/earnings data when the token was cleared or changed until a later successful load.
+
+### Implementation in this batch
+
+- Claimant claims reads and all three authenticated claim-link/unlink mutations now route a 401 through the existing `onSessionExpired` callback. The latest callback is held in a ref so callback identity changes do not trigger duplicate claim requests. Existing routes, methods, request bodies, cookie credentials, status vocabulary and ownership rules remain unchanged.
+- Agent queue requests now carry a monotonically increasing request identity and are accepted only while both the request identity and token still match the current Agent identity. Stale success, failure and finally handlers cannot overwrite current state or clear the active request's loading state.
+- On every Agent token boundary, the hook invalidates in-flight queue reads and clears prior queue rows, holding items, business profile, earnings and queue errors before loading the newly authenticated Agent. No polling, extra endpoint, browser storage or role/session change was added.
+- No payment, payout initiation, custody transition, matching, location, dispatch or notification behaviour changed.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/customerAgentDashboardBatch3.test.ts` for all four claimant 401 paths, existing cookie-only session handling, Agent request sequencing, stale response rejection and prior-agent state clearing.
+- Existing Agent workspace contract continues to use the single `agentApi.getQueue(token)` source and token-driven refresh; no timer or duplicate queue read was introduced.
+- **Current source implementation:** changes are prepared on `feat/claimant-agent-workspace-batch-3`. Exact-head CI and browser/responsive acceptance are pending until the PR is opened and its workflow completes.
+- **Next:** finish the remaining Claimant and Agent feature-by-feature UX/API audit, then the separate Admin operations-centre batch covering all 16 registered sections. Admin/Owner permission policy remains unchanged and must be reconciled separately before any authority changes.
+
+
+### CI failure correction — Batch 2B + 3B (2026-12-01)
+
+- **Failed exact-head run:** #510 (`46628483940`) for PR #41 head `ad51a5c15baa5a0cd5e38093ea64b5c42f2c2611`. Dependency installation and TypeScript passed; Vitest failed in `customerAgentDashboardBatch3.test.ts`; build and browser acceptance were skipped.
+- **Root cause:** the token-boundary regression test searched for an exact adjacency between the effect opening and request-sequence invalidation. An explanatory comment made that formatting-sensitive search return `-1`; the actual token-boundary reset, including `setAgentStatus('pending')`, was already present in the hook.
+- **Correction:** changed the regression test to locate the effect from its request-sequence invalidation statement, retaining checks for clearing queue/profile/earnings, resetting status, and loading the new token's queue.
+- **Corrective commits:** `e2b3f69b862b3aa156ca44baf05015181451c570` (hook file retained with no behavioral change) and `22f371e36d7f03d71f88a02f6e5daadfba9af5a7` (test locator correction).
+- **Acceptance status:** source/test correction committed to the PR branch; a new exact-head workflow must pass before this batch is accepted. No merge or deployment is authorized by this correction.
+
+
+### Second CI failure correction — Batch 2B + 3B (2026-12-01)
+
+- **Failed exact-head run:** #512 (`46630140476`) for head `fe0ce9b895d5a28ec9efece5321ce83a11f69afc`. Dependency installation and TypeScript passed; Vitest reported 6,889 passed, 3 failed, 10 skipped.
+- **Root cause:** three pre-existing Agent source-contract tests encoded the former queue effect (`useEffect(() => { void fetchQueues(); }, [token])`) and prohibited `setAgentStatus('pending')` anywhere in the composed Agent source. Batch 3 intentionally moved queue loading into a token-boundary effect that invalidates in-flight requests, clears previous-agent state, resets the view to pending for a new identity, and loads the new token's queue. The failure-path test's blanket prohibition did not distinguish that safe identity reset from the original defect (setting pending because a queue request failed).
+- **Correction:** updated both queue-effect assertions to verify request invalidation, conditional fetch for the current token, and the `[token]` boundary. Updated the status regression to require the pending reset inside the identity effect while explicitly prohibiting it in the queue request's catch/failure path.
+- **Corrective test commits:** `51c246a3ed69d2136c44713a1f23e9b648fc6cd3`, `7348f69eb42098f38ad94613c4cad2c4c593e520`, `744d9e844335e7249ca8232f62a3177387a97e03`.
+- **Acceptance status:** test corrections committed to the PR branch. Await a fresh exact-head workflow; no merge or deployment until all required checks pass.
