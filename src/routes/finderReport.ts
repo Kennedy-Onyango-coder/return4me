@@ -389,6 +389,32 @@ export function registerFinderReportRoutes(
         fee_ceiling_applied: false,
       });
 
+      // A Finder's optional category suggestion is independent of the item report.
+      // Persist it only after the report exists, so proposal storage can never
+      // prevent or roll back a valid found-item report.
+      let categoryProposalStatus: 'submitted' | 'already_pending' | 'not_submitted' | 'not_provided' = 'not_provided';
+      const normalizedCategoryProposal = typeof req.body.proposedCategoryName === 'string'
+        ? req.body.proposedCategoryName.trim().replace(/\\s+/g, ' ')
+        : '';
+      if (normalizedCategoryProposal) {
+        if (normalizedCategoryProposal.length <= 100) {
+          try {
+            const proposal = await db.createCategoryProposal({
+              name: normalizedCategoryProposal,
+              description: typeof description === 'string' ? description.trim().slice(0, 500) || null : null,
+              sourceItemId: newItem.id,
+              sourceRole: 'finder',
+            });
+            categoryProposalStatus = proposal.duplicate ? 'already_pending' : 'submitted';
+          } catch (proposalError) {
+            categoryProposalStatus = 'not_submitted';
+            console.warn('[CATEGORY PROPOSAL] The report was saved, but the optional Finder proposal could not be recorded.', proposalError);
+          }
+        } else {
+          categoryProposalStatus = 'not_submitted';
+        }
+      }
+
       // N8 policy: notification producers remain fire-and-forget. A slow or
       // unavailable email provider must never hold the successful report response.
       NotificationService.notify({
