@@ -705,7 +705,7 @@ export default function CustomerDashboard({
               {'Link an existing claim'}
             </h2>
             <p className="mt-1 text-small text-[var(--appearance-text-muted)] leading-relaxed">
-              {'Enter an existing claim ID. To link it we will text a code to the phone number registered on that claim, and ask the ownership questions that were set when the claim was made.'}
+              {'Enter an existing claim ID. We will send a verification code to your verified email address, then ask the ownership questions that were set when the claim was made.'}
             </p>
 
             {linkNotice && <div className="mt-3"><Banner kind="info">{linkNotice}</Banner></div>}
