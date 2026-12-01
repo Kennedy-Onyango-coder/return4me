@@ -398,7 +398,7 @@ export function registerFinderReportRoutes(
       // The Finder's optional category suggestion is independent of the item report.
       // The item is already persisted; a proposal failure must never discard the
       // report or prevent the assigned Agent from continuing manual verification.
-      if (normalizedCategoryProposal) {
+      if (!suggestedCategory && normalizedCategoryProposal) {
         const normalizedName = normalizedCategoryProposal.toLocaleLowerCase('en');
         if (categories.some(category => String(category.name_en || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en') === normalizedName)) {
           categoryProposalStatus = 'already_available';
