@@ -6268,6 +6268,10 @@ class DatabaseEngine {
         if (itemRows.length === 0) return { success: false, message: "Item not found." };
         const item = itemRows[0];
 
+        if (pricingSnapshot && !physicallyVerified) {
+          return { success: false, message: 'Physical inspection is required before the verified category and recovery price can be locked.' };
+        }
+
         const lockedPriceValues = [
           item.locked_total_fee,
           item.locked_finder_share,
