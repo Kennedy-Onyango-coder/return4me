@@ -293,7 +293,10 @@ describe('UX-13 — bilingual, appearance and accessibility', () => {
     expect(HUB).toContain('break-all');
     expect(HUB).toContain('overflow-hidden');
     expect(HUB).toContain('h-11');
-    expect(HUB).not.toMatch(/overflow-x-auto|w-\[1|min-w-\[8/);
+    // The section rail scrolls horizontally on mobile via the named CSS class;
+    // it must not introduce a fixed/minimum width that can widen the viewport.
+    expect(HUB).toContain('r4m-agent-nav');
+    expect(HUB).not.toMatch(/w-\[1|min-w-\[8/);
   });
 });
 
