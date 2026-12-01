@@ -228,7 +228,7 @@ export function registerClaimPaymentRoutes(
         if (!claimability.allowed) {
           return res.status(423).json({ error: claimabilityErrorMessage(claimability.reason) });
         }
-        const category = await db.getCategory(item.category_id);
+        const category = await db.getCategory(item.verified_category_id || item.category_id);
         if (!category) {
           return res.status(404).json({ error: 'The category fee could not be found.' });
         }
@@ -624,7 +624,7 @@ export function registerClaimPaymentRoutes(
           return res.status(423).json({ error: claimabilityErrorMessage(claimability.reason) });
         }
 
-        const category = await db.getCategory(item.category_id);
+        const category = await db.getCategory(item.verified_category_id || item.category_id);
         if (!category) {
           return res.status(404).json({ error: 'The category fee could not be found.' });
         }
