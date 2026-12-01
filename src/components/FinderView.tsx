@@ -685,11 +685,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
   // Review-stage values, read from the live category list and the canonical
   // county datasets exactly as the fields themselves read them.
-  const selectedCategory = categories.find((c: any) => c.id === categoryId);
-  const selectedCategoryLabel = selectedCategory
-    ? ((selectedCategory.name_en) || selectedCategory.name_en || categoryId)
-    : '';
-  const isSensitiveCategory = isSelectedCategorySensitive();
   const foundAdministrativeUnitName = foundAdministrativeUnits.find((unit) => unit.id === foundAdministrativeUnit)?.name ?? '';
   const stepperSteps = FINDER_STEPS.map((s) => ({ label: s.en }));
   const currentStepLabel = stepperSteps[Math.max(0, Math.min(step, stepperSteps.length - 1))].label;
@@ -1091,33 +1086,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
               </div>
 
-              {suggestedCategory && (
-                <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
-                  <p className="text-xs font-semibold text-ink-muted">{'Suggested category from the photo'}</p>
-                  <p className="text-sm font-bold text-primary-green">{suggestedCategory.name}</p>
-                  <p className="text-xs text-ink-muted">{'This is a reading suggestion, not a verification. Check the category before continuing.'}</p>
-                  {suggestedCategory.id !== categoryId && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      size="md"
-                      onClick={() => {
-                        const suggestion = categories.find((category: any) => category.id === suggestedCategory.id);
-                        categoryManuallySetRef.current = true;
-                        setCategoryId(suggestedCategory.id);
-                        setCategoryManuallySet(true);
-                        if (suggestion?.is_sensitive_document === false) {
-                          setExtractedNumber('');
-                          setExtractedName('');
-                          setAnalysisStatus('Automatic reading is not needed for this item. Add its title and description instead.');
-                        }
-                      }}
-                    >
-                      {'Use suggested category'}
-                    </Button>
-                  )}
-                </div>
-              )}
             </section>
           )}
 
@@ -1148,70 +1116,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 required
               />
 
-              {(() => {
-                // CAT-11: the sensitivity decision comes from the live category
-                // record alone — see isSelectedCategorySensitive() above.
-                const isSensitive = isSelectedCategorySensitive();
-                if (isSelectedCategorySensitive()) {
-                  // CAT-11: the former inner `if (categoryId !== 'other')` wrapper
-                  // was removed. 'other' is not a canonical category id, so the
-                  // test was always true and its `else` branch was unreachable
-                  // dead code. The reachable behaviour is unchanged: a sensitive
-                  // document asks for its document number.
-                  return (
-                      <Input
-                        id="finder-doc-number"
-                        label={t.docNumberLabel}
-                        type="text"
-                        value={extractedNumber}
-                        onChange={(e) => setExtractedNumber(e.target.value)}
-                        placeholder={'e.g. 32904812'}
-                      />
-                    );
-                } else {
-                  return (
-                    <Input
-                      id="finder-description"
-                      label={'Item Description'}
-                      type="text"
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder={'e.g. Black leather with silver ring'}
-                      required
-                    />
-                  );
-                }
-              })()}
-
-              {(() => {
-                // CAT-11: sensitivity comes from the live category record alone.
-                const isSensitive = isSelectedCategorySensitive();
-                if (!isSensitive) {
-                  return (
-                    <Input
-                      id="finder-item-name"
-                      label={'Item Title (e.g. Keychain, Phone)'}
-                      type="text"
-                      value={extractedName}
-                      onChange={(e) => setExtractedName(e.target.value)}
-                      placeholder={'e.g. Black Keychain'}
-                      required
-                    />
-                  );
-                } else {
-                  return (
-                    <Input
-                      id="finder-item-name"
-                      label={t.docNameLabel}
-                      type="text"
-                      value={extractedName}
-                      onChange={(e) => setExtractedName(e.target.value)}
-                      placeholder={'e.g. MWANGI KAMAU'}
-                      className="uppercase"
-                    />
-                  );
-                }
-              })()}
+              <Input
+                id="finder-description"
+                label={'Item description (optional)'}
+                type="text"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={'e.g. Black leather wallet with a silver zip'}
+                maxLength={2000}
+              />
 
               {/* Analysis results are pre-fill suggestions the finder can correct.
                   The scan reads the image; it does not verify ownership, identity
@@ -1467,7 +1380,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 />
                 <SummaryRow
                   label={t.categoryLabel}
-                  value={selectedCategoryLabel || 'Not chosen'}
+                  value={'Confirmed by the assigned Agent after inspection'}
                 />
               </ReviewGroup>
 
@@ -1479,17 +1392,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 {/* PHASE 16.1 (BATCH 1) — the finder's own name for the item,
                     shown first in this group because it is the required one. */}
                 <SummaryRow label={'Item name'} value={itemName.trim() || 'Not provided'} />
-                {isSensitiveCategory ? (
-                  <>
-                    <SummaryRow label={t.docNumberLabel} value={extractedNumber.trim() || 'Not provided'} />
-                    <SummaryRow label={t.docNameLabel} value={extractedName.trim() || 'Not provided'} />
-                  </>
-                ) : (
-                  <>
-                    <SummaryRow label={'Item title'} value={extractedName.trim() || 'Not provided'} />
-                    <SummaryRow label={'Description'} value={description.trim() || 'Not provided'} />
-                  </>
-                )}
+                <SummaryRow label={'Description'} value={description.trim() || 'Not provided'} />
               </ReviewGroup>
 
               <ReviewGroup
