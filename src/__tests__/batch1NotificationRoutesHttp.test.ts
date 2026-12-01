@@ -149,17 +149,18 @@ describe('Batch 1 HTTP - one customer cannot reach another (requirement 16)', ()
 });
 
 describe('Batch 1 HTTP - preferences are honoured and enforced server-side', () => {
-  it('lets a customer disable an OPTIONAL channel', async () => {
-    const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'sms', enabled: false });
+  it('lets a customer disable an OPTIONAL email channel', async () => {
+    const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'email', enabled: false });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.applied).toBe(true);
     const entry = body.preferences.find((p: any) => p.category === 'lost_report');
-    expect(entry.channels.find((c: any) => c.channel === 'sms').enabled).toBe(false);
+    expect(entry.channels.find((c: any) => c.channel === 'email').enabled).toBe(false);
+    expect(entry.channels.some((c: any) => c.channel === 'sms')).toBe(false);
   });
 
   it('REFUSES to disable an ESSENTIAL channel and says so', async () => {
-    const res = await postPref(TOKEN_A, { category: 'payment_status', channel: 'sms', enabled: false });
+    const res = await postPref(TOKEN_A, { category: 'payment_status', channel: 'email', enabled: false });
     expect(res.status).toBe(200);
     const body = await res.json();
     // Confirmed honestly to the customer rather than silently reverted.
@@ -177,13 +178,21 @@ describe('Batch 1 HTTP - preferences are honoured and enforced server-side', () 
   });
 
   it('rejects a malformed preference request', async () => {
-    const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'sms' });
+    const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'email' });
     expect(res.status).toBe(400);
   });
 
   it('rejects an unknown channel rather than storing it', async () => {
     const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'carrier_pigeon', enabled: false });
     expect(res.status).toBe(400);
+  });
+
+  it('rejects the retired SMS preference channel', async () => {
+    const res = await postPref(TOKEN_A, { category: 'lost_report', channel: 'sms', enabled: false });
+    expect(res.status).toBe(400);
+    const body = await (await get('/api/customer/notifications/preferences', TOKEN_A)).json();
+    expect(body.channels).toEqual(['in_app', 'email']);
+    expect(body.preferences.every((entry: any) => entry.channels.every((channel: any) => channel.channel !== 'sms'))).toBe(true);
   });
 });
 
