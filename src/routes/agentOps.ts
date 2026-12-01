@@ -254,6 +254,9 @@ export function registerAgentOperationalRoutes(
       if (item.status !== 'awaiting_dropoff') {
         return res.status(400).json({ error: `This item has already been handled. Current status: ${item.status}` });
       }
+      if (physicallyVerified !== true) {
+        return res.status(400).json({ error: 'Physically inspect the item and confirm the inspection before submitting its verified category.' });
+      }
 
       if (!categoryId || !foundArea) {
         return res.status(400).json({ error: 'Kategoria na eneo lililopatikana ni lazima.' });
