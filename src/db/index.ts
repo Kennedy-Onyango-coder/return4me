@@ -1342,6 +1342,8 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // Agent-verification fields on items, plus the field-level correction
     // audit trail table — see matching comments in schema.ts.
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_category_id VARCHAR(50) REFERENCES categories(id)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS suggested_category_id VARCHAR(50) REFERENCES categories(id)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS category_suggestion_confidence NUMERIC(4,3)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_name VARCHAR(150)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_document_number VARCHAR(100)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_description TEXT`,
@@ -1558,6 +1560,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
       normalized_name VARCHAR(100) NOT NULL,
       description TEXT,
       source_item_id VARCHAR(50) REFERENCES items(id) ON DELETE SET NULL,
+      source_role VARCHAR(20) NOT NULL DEFAULT 'finder',
       status VARCHAR(20) NOT NULL DEFAULT 'pending',
       submitted_at TIMESTAMPTZ NOT NULL DEFAULT now(),
       reviewed_at TIMESTAMPTZ,
@@ -1565,6 +1568,9 @@ export async function ensureSchemaUpToDate(pool: Pool) {
       review_note TEXT,
       CONSTRAINT category_proposals_status_check CHECK (status IN ('pending', 'approved', 'rejected'))
     )`,
+    `ALTER TABLE category_proposals ADD COLUMN IF NOT EXISTS source_role VARCHAR(20) NOT NULL DEFAULT 'finder'`,
+    `ALTER TABLE category_proposals DROP CONSTRAINT IF EXISTS category_proposals_source_role_check`,
+    `ALTER TABLE category_proposals ADD CONSTRAINT category_proposals_source_role_check CHECK (source_role IN ('finder', 'agent'))`,
     `CREATE INDEX IF NOT EXISTS idx_category_proposals_status ON category_proposals(status, submitted_at)`,
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_category_proposals_active_name ON category_proposals(normalized_name) WHERE status IN ('pending', 'approved')`,
     `CREATE TABLE IF NOT EXISTS notification_events (
