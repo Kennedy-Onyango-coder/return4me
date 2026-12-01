@@ -62,6 +62,12 @@ export const agentApi = {
       method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(payload),
     }, 'Verification failed');
   },
+  proposeCategory(token: string, payload: { dropoffCode: string; proposedName: string; description?: string }): Promise<AgentMutationResponse> {
+    return request<AgentMutationResponse>(token, '/api/agents/category-proposals', {
+      method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(payload),
+    }, 'Category proposal failed');
+  },
+
 
   confirmDropoff(token: string, payload: ConfirmDropoffPayload): Promise<AgentMutationResponse> {
     return request<AgentMutationResponse>(token, '/api/agents/confirm-dropoff', {
