@@ -6017,7 +6017,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           <span className="text-caption text-[var(--appearance-text-muted)]">{new Date(proposal.submitted_at).toLocaleString()}</span>
                         </div>
                         <p className="text-caption text-[var(--appearance-text-muted)]">Submitted by: {proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'}</p>
-                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}}
+                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
                         {proposal.source_item_id && <p className="text-caption text-[var(--appearance-text-muted)]">Related report: {proposal.source_item_id}</p>}
                         {proposal.status === 'pending' ? (
                           <>
