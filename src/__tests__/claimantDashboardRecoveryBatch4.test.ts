@@ -12,7 +12,7 @@ const notifications = stripComments(read('src/components/customer/NotificationCe
 
 describe('Claimant dashboard recovery — claims', () => {
   it('renders the recorded claims error with a real refresh action', () => {
-    expect(dashboard).toContain('{loadError && (');
+    expect(dashboard).toContain('{loadError && claims !== null && (');
     expect(dashboard).toContain('role="alert"');
     expect(dashboard).toContain('onClick={() => void loadClaims()}');
     expect(dashboard).toContain("{'Refresh claims'}");
