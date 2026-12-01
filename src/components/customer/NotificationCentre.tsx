@@ -64,11 +64,16 @@ type Tab = 'active' | 'history';
 
 export default function NotificationCentre({  }: Props) {
   const [tab, setTab] = useState<Tab>('active');
-  const [items, setItems] = useState<CustomerNotification[]>([]);
+  // Keep the last successful response for each tab independently. A failed
+  // History read must never render cached Active rows (or vice versa).
+  const [itemsByTab, setItemsByTab] = useState<Record<Tab, CustomerNotification[]>>({ active: [], history: [] });
+  const items = itemsByTab[tab];
   const [unread, setUnread] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
   const [showPreferences, setShowPreferences] = useState(false);
   const [prefs, setPrefs] = useState<any[]>([]);
   const [prefsLoading, setPrefsLoading] = useState(false);
@@ -95,11 +100,11 @@ export default function NotificationCentre({  }: Props) {
       // guarantees the badge and the rows can never disagree.
       if (tab === 'active') {
         const active = await listMyNotifications();
-        setItems(active.notifications);
+        setItemsByTab((previous) => ({ ...previous, active: active.notifications }));
         setUnread(active.unread);
       } else {
         const history = await listMyNotificationHistory();
-        setItems(history.notifications);
+        setItemsByTab((previous) => ({ ...previous, history: history.notifications }));
       }
     } catch {
       // Neutral wording: the customer is told what happened in service terms and
@@ -121,6 +126,9 @@ export default function NotificationCentre({  }: Props) {
   // believes, including any state that changed in the meantime.
   const open = useCallback(
     async (notification: CustomerNotification) => {
+      if (openingId) return;
+      setOpeningId(notification.id);
+      setOpenError(null);
       try {
         const opened = await openMyNotification(notification.id);
         if (opened.actionPath) {
@@ -128,11 +136,15 @@ export default function NotificationCentre({  }: Props) {
           return;
         }
       } catch {
-        // Fall through: the refresh below still reflects the truth.
+        // The request may have reached the server even if its response was lost.
+        // Re-read the server state, but tell the customer the open action failed.
+        setOpenError("We couldn't open this notification. Please try again.");
+      } finally {
+        setOpeningId(null);
       }
       await load();
     },
-    [load],
+    [load, openingId],
   );
 
   useEffect(() => {
@@ -195,13 +207,13 @@ export default function NotificationCentre({  }: Props) {
           {/* The action renders ONLY when the server says it is still valid, and
               is absent entirely for expired and completed notifications. */}
           {n.actionAvailable && n.actionPath ? (
-            <Button size="sm" onClick={() => void open(n)}>
-              {'Take action'}
+            <Button size="sm" disabled={openingId !== null} onClick={() => void open(n)}>
+              {openingId === n.id ? 'Opening…' : 'Take action'}
             </Button>
           ) : null}
           {!n.read && !n.actionAvailable ? (
-            <Button size="sm" variant="ghost" onClick={() => void open(n)}>
-              {'Open'}
+            <Button size="sm" variant="ghost" disabled={openingId !== null} onClick={() => void open(n)}>
+              {openingId === n.id ? 'Opening…' : 'Open'}
             </Button>
           ) : null}
         </div>
@@ -241,6 +253,11 @@ export default function NotificationCentre({  }: Props) {
       {notice ? (
         <Banner kind="info" onDismiss={() => setNotice(null)}>
           {notice}
+        </Banner>
+      ) : null}
+      {openError ? (
+        <Banner kind="error" onDismiss={() => setOpenError(null)}>
+          {openError}
         </Banner>
       ) : null}
       {error ? (
