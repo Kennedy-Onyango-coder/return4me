@@ -808,6 +808,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             </div>
           )}
 
+          {dropoffResult.categoryProposalStatus && dropoffResult.categoryProposalStatus !== 'not_requested' && (
+            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left" role="status">
+              {dropoffResult.categoryProposalStatus === 'submitted' && <p className="text-sm text-primary-green font-semibold">Your category suggestion has been sent to Admin/Owner for review. The Agent will still verify the item before it is approved.</p>}
+              {dropoffResult.categoryProposalStatus === 'already_pending' && <p className="text-sm text-primary-green font-semibold">A similar category suggestion is already awaiting Admin/Owner review. Your report is saved.</p>}
+              {dropoffResult.categoryProposalStatus === 'already_available' && <p className="text-sm text-primary-green font-semibold">That category is already available. The assigned Agent will confirm the correct category.</p>}
+              {dropoffResult.categoryProposalStatus === 'not_submitted' && <p className="text-sm text-ink-muted">Your report is saved, but the category suggestion could not be sent. The Agent can submit it for review from their dashboard.</p>}
+            </div>
+          )}
+
           {/* Drop-off Code */}
           <div className="bg-primary-green text-white p-6 rounded-2xl space-y-2">
             <span className="text-xs font-bold uppercase tracking-widest text-stone-300">{t.dropoffCode}</span>
