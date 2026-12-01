@@ -76,6 +76,19 @@ export function registerCustomerNotificationRoutes(app: any) {
   });
 
   // ---------------------------------------------------------------------------
+  // Preferences (requirements 7 and 8).
+  // ---------------------------------------------------------------------------
+  app.get('/api/customer/notifications/preferences', requireCustomerAuth, async (req: any, res: any) => {
+    try {
+      const preferences = await getCustomerPreferences(req.customer.id);
+      return res.json({ preferences, channels: CUSTOMER_NOTIFICATION_CHANNELS });
+    } catch (e) {
+      console.error('[CUSTOMER_NOTIFICATION_PREFS_GET_ERROR]', e);
+      return res.status(500).json(SERVER_ERROR);
+    }
+  });
+
+  // ---------------------------------------------------------------------------
   // Open one notification (requirement 3).
   //
   // Opening IS marking it read, so the customer never has to find a separate
@@ -97,19 +110,6 @@ export function registerCustomerNotificationRoutes(app: any) {
       return res.json({ notification });
     } catch (e) {
       console.error('[CUSTOMER_NOTIFICATION_OPEN_ERROR]', e);
-      return res.status(500).json(SERVER_ERROR);
-    }
-  });
-
-  // ---------------------------------------------------------------------------
-  // Preferences (requirements 7 and 8).
-  // ---------------------------------------------------------------------------
-  app.get('/api/customer/notifications/preferences', requireCustomerAuth, async (req: any, res: any) => {
-    try {
-      const preferences = await getCustomerPreferences(req.customer.id);
-      return res.json({ preferences, channels: CUSTOMER_NOTIFICATION_CHANNELS });
-    } catch (e) {
-      console.error('[CUSTOMER_NOTIFICATION_PREFS_GET_ERROR]', e);
       return res.status(500).json(SERVER_ERROR);
     }
   });
