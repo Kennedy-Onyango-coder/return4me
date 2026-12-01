@@ -58,6 +58,7 @@ const stripComments = (src: string) =>
     .replace(/\r\n/g, '\n');
 
 const FINDER_TSX = read('src/components/FinderView.tsx');
+const FINDER_REPORT = read('src/routes/finderReport.ts');
 const FINDER = stripComments(FINDER_TSX);
 const STEPPER_TSX = read('src/components/ui/Stepper.tsx');
 const BUTTON_TSX = read('src/components/ui/Button.tsx');
@@ -252,11 +253,16 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain("analysisStage === 'failed'");
     expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
     expect(FINDER).toContain('onClick={retryAnalysis}');
-    // The scan is still offered exactly when the live category is sensitive,
-    // from the one rule, on both the camera and the upload path.
-    expect((FINDER.match(/if \(isSelectedCategorySensitive\(\)\) \{/g) || []).length).toBe(1);
+    // Finder no longer chooses a category or runs document OCR. The report
+    // endpoint classifies the required photograph against active categories;
+    // the Agent remains the authority for the final category.
+    const imageHandler = FINDER.slice(FINDER.indexOf('const handleImageSelected'), FINDER.indexOf('const cancelPendingOcr'));
+    expect(imageHandler).toContain('shouldRunDocumentOcr()');
+    expect(imageHandler).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(FINDER_REPORT).toContain("app.post('/api/items/suggest-category'");
+    expect(FINDER_REPORT).toContain('suggestItemCategory(');
+    expect(FINDER_REPORT).toContain('suggested_category_id: suggestedCategory?.id ?? null');
     expect(FINDER).toContain('ocrAbortRef.current?.abort();');
-    expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('No category selection is needed.');
     expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
@@ -290,14 +296,13 @@ describe('UX-05 the report data path is untouched', () => {
       // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
       'itemName: itemName.trim(),',
       'photoBase64,',
-      'extractedNumber: isSensitive ? extractedNumber : undefined,',
-      'extractedName,',
       'locationDescription,',
       'foundCounty,',
       'administrativeUnitId: foundAdministrativeUnit,',
       'finderPhone,',
       'finderEmail: finderEmail.trim().toLowerCase()',
-      'description: !isSensitive ? description : undefined,',
+      'description: description.trim() || undefined,',
+      'proposedCategoryName: proposedCategoryName.trim() || undefined,',
     ]) {
       expect(PAYLOAD, `payload key ${key} is missing`).toContain(key);
     }
@@ -330,8 +335,7 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
   it('reads every value from the live report, not from a fixed template', () => {
     for (const live of [
       'photoBase64 ?',
-      'extractedNumber.trim() ||',
-      'extractedName.trim() ||',
+      'itemName.trim() ||',
       'description.trim() ||',
       'locationDescription.trim()',
       'foundAdministrativeUnitName',
@@ -450,7 +454,7 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
       'How we reach you',
       'Photograph attached',
       'No photograph yet',
-      'Item title',
+      'Item name',
       'Description',
       'Not provided',
       'Place',
