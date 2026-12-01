@@ -303,7 +303,13 @@ export function registerAgentOperationalRoutes(
 
       const verifiedCategory = activeCategories.find(category => category.id === resolvedCategory.id);
       if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
-      if (item.locked_total_fee != null) {
+      const hasExistingPriceLock = [
+        item.locked_total_fee,
+        item.locked_finder_share,
+        item.locked_agent_share,
+        item.locked_platform_share,
+      ].some(value => value !== null && value !== undefined);
+      if (hasExistingPriceLock) {
         const existingPricedCategoryId = item.verified_category_id || item.category_id;
         if (!existingPricedCategoryId || existingPricedCategoryId !== resolvedCategory.id) {
           return res.status(409).json({ error: 'This item already has a locked category price. Request Admin review before changing its classification.' });
