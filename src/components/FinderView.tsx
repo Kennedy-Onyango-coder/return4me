@@ -147,8 +147,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Form Fields
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
-  const [proposedCategoryName, setProposedCategoryName] = useState('');
-  const [categoryProposalResult, setCategoryProposalResult] = useState<any>(null);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
   /**
@@ -211,9 +209,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       analyzeImage(dataUrl);
     } else {
       setAnalysisStage('empty');
-      setAnalysisStatus(categoryId
-        ? 'Automatic reading is not needed for this item. You can continue with the item details.'
-        : 'Choose a document category to enable automatic reading, or enter the details manually.');
+      setAnalysisStatus('Photo received. The assigned Agent will verify the item category.');
     }
   };
 
@@ -436,11 +432,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!result?.available || !category) return;
       const suggestion = { id: category.id, name: category.name_en };
       setSuggestedCategory(suggestion);
-      // Strong suggestions preselect the existing category for convenience;
-      // the Finder can still change it and the report API validates it again.
-      if (Number(result.confidence) >= 0.8 && !categoryManuallySetRef.current) {
-        setCategoryId(category.id);
-      }
+      // Photo classification is advisory. The Finder cannot assign the final
+      // category; the assigned Agent confirms or corrects it after inspection.
     } catch {
       // Classification is optional. Upload/report remains usable offline.
     }
@@ -449,9 +442,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const applyAnalysisResult = (data: any, token: number) => {
     if (!isMountedRef.current || ocrRequestRef.current !== token) return;
     const resolved = resolveOcrCategory(data.documentType, data.confidence);
-    if (resolved.applyId && !categoryManuallySetRef.current) {
-      setCategoryId(resolved.applyId);
-    }
+    // OCR output never assigns a category. The Agent makes the final decision.
     setSuggestedCategory(resolved.suggestion);
     setExtractedNumber(typeof data.documentNumber === 'string' ? data.documentNumber : (data.documentNumber || ''));
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
@@ -760,15 +751,11 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          categoryId,
-          proposedCategoryName: proposedCategoryName.trim() || undefined,
           // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
           photoBase64,
-          extractedNumber: isSensitive ? extractedNumber : undefined,
-          extractedName,
           locationDescription,
           foundCounty,
           administrativeUnitId: foundAdministrativeUnit,
@@ -776,7 +763,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           longitude,
           finderPhone,
           finderEmail: finderEmail.trim().toLowerCase(),
-          description: !isSensitive ? description : undefined,
+          description: description.trim() || undefined,
         }),
       });
 
@@ -787,8 +774,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         return;
       }
 
-      setProposedCategoryName('');
-      setCategoryProposalResult(data.categoryProposal ?? null);
       setDropoffResult({
         ...data.item,
         trackingUrl: typeof data.trackingUrl === 'string' ? data.trackingUrl : '',
@@ -835,19 +820,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             <h2 className="text-2xl font-extrabold text-primary-green mb-1">{t.successReport}</h2>
             <p className="text-ink-muted text-sm">{t.dropoffInstructions}</p>
           </div>
-          {categoryProposalResult && (
-            <div className="rounded-xl border border-line-subtle bg-brand-beige p-4 text-left space-y-1" role="status">
-              <p className="text-sm font-bold text-primary-green">Category suggestion recorded</p>
-              <p className="text-sm text-ink-muted">
-                {categoryProposalResult.status === 'approved'
-                  ? 'This category has already been approved and is awaiting the normal category setup.'
-                  : categoryProposalResult.duplicate
-                    ? 'A matching category proposal is already under review. Your item report has been submitted.'
-                    : 'Your suggested category has been sent for Admin/Owner review. It will not appear in the category list until approved and configured.'}
-              </p>
-            </div>
-          )}
-
           {/* Assigned Agent Details — or, if manual assignment is still
               pending, an honest "we're finding the right agent" message.
               assignedAgent is null whenever automatic matching couldn't
@@ -934,7 +906,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           <button
             onClick={() => {
               setDropoffResult(null);
-    setCategoryProposalResult(null);
               setPhotoBase64(null);
               setCategoryId('');
               setCategoryManuallySet(false);
@@ -981,7 +952,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'What did you find?'}
-                description={'Start with a photograph and the closest category. Both are how your report is lined up with a lost item of the same kind.'}
+                description={'Take or upload a clear photo. You do not need to know the category; our system suggests an item type and an Agent verifies it.'}
               />
 
 
@@ -1105,92 +1076,19 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 </div>
               )}
 
-              {/* Form Fields: Category Selector */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="finder-category" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">{t.categoryLabel} <span className="normal-case font-semibold text-ink-muted">{'(optional)'}</span></label>
-                  <select
-                    id="finder-category"
-                    value={categoryId}
-                    onChange={(e) => {
-                      const nextCategoryId = e.target.value;
-                      const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
-                      setCategoryId(nextCategoryId);
-                      categoryManuallySetRef.current = true;
-                      setCategoryManuallySet(true);
-
-                      if (!nextCategory || nextCategory.is_sensitive_document === false) {
-                        // Stop an in-flight document scan and discard extracted
-                        // personal data when the category is absent or ordinary.
-                        ocrRequestRef.current += 1;
-                        ocrAbortRef.current?.abort();
-                        ocrAbortRef.current = null;
-                        setIsAnalyzing(false);
-                        setExtractedNumber('');
-                        setExtractedName('');
-                        setSuggestedCategory(null);
-                        setAnalysisStage('empty');
-                        setAnalysisError(null);
-                        setAnalysisStatus(nextCategory
-                          ? 'Automatic reading is not needed for this item. Add its title and description instead.'
-                          : 'Choose a document category to enable automatic reading, or enter the details manually.');
-                      } else if (photoBase64) {
-                        analyzeImage(photoBase64);
-                      }
-                    }}
-                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)] disabled:bg-stone-50 disabled:text-stone-400"
-                    /* PHASE 16.1 (BATCH 1) — NOT `required`. A finder may hand in
-                       something without knowing what it is; the server stores the
-                       item as unclassified and an administrator classifies it.
-                       Leaving `required` here would make the browser block the
-                       submit for a field the product no longer requires. */
-                    disabled={categoriesLoading || categoriesError}
-                  >
-                    {categoriesLoading ? (
-                      <option value="">{'Loading categories...'}</option>
-                    ) : categoriesError ? (
-                      <option value="">{'Categories unavailable — please refresh'}</option>
-                    ) : (
-                      (() => {
-                        // C1-A — availability follows what this control actually
-                        // renders: the English name. `name_sw` is retained bilingual
-                        // data that no customer surface reads (see the C1 audit), so
-                        // an absent/empty Swahili name must not hide an otherwise
-                        // usable category from the Finder.
-                        const validCategories = categories.filter(cat => cat.name_en);
-                        const invalidCount = categories.length - validCategories.length;
-                        if (invalidCount > 0) {
-                          console.warn(`[FinderView] Filtered out ${invalidCount} categories with no English name from rendering.`);
-                        }
-                        return [
-                          <option key="select-category" value="">{'-- Select Category --'}</option>,
-                          ...validCategories.map(cat => (
-                            <option key={cat.id} value={cat.id}>
-                              {cat.name_en} (Fee: KES {cat.total_fee})
-                            </option>
-                          ))
-                        ];
-                      })()
-                    )}
-                  </select>
-                </div>
-                {!categoryId && <div className="space-y-2">
-                  <label htmlFor="finder-category-proposal" className="block text-xs font-extrabold text-primary-green uppercase tracking-wider">
-                    {'Category not listed? Suggest one'}
-                  </label>
-                  <input
-                    id="finder-category-proposal"
-                    type="text"
-                    value={proposedCategoryName}
-                    maxLength={100}
-                    onChange={(e) => setProposedCategoryName(e.target.value)}
-                    placeholder={'e.g. Bicycle helmet'}
-                    className="w-full border border-line-subtle rounded-xl px-3 py-2.5 text-sm bg-white focus:border-[var(--appearance-focus)]"
-                  />
-                  <p className="text-xs text-ink-muted">
-                    {'Your report can still be submitted. Suggestions are checked for duplicates and reviewed by an Admin or Owner before any new category is added.'}
-                  </p>
-                </div>}
+              <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item classification</p>
+                {suggestedCategory ? (
+                  <>
+                    <p className="text-sm font-bold text-primary-green">Photo suggestion: {suggestedCategory.name}</p>
+                    <p className="text-xs text-ink-muted">An assigned Return4me Agent will inspect the item and confirm or correct its category. You do not need to choose a category.</p>
+                  </>
+                ) : isAnalyzing ? (
+                  <p className="text-sm text-ink-muted">Reviewing the photo. You can continue with your report.</p>
+                ) : (
+                  <p className="text-sm text-ink-muted">No category selection is needed. The assigned Agent will classify the item after inspection.</p>
+                )}
+                <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
               </div>
 
               {suggestedCategory && (
