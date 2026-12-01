@@ -778,7 +778,7 @@ export const SocialService = {
       return 'permanent_failure';
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
-    const category = await db.getCategory(item.category_id);
+    const category = await db.getCategory(item.verified_category_id || item.category_id);
 
     let outcome: PublicationOutcome;
     if (platform === 'telegram') {
