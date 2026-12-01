@@ -16,9 +16,9 @@
 // WHAT IS PUBLIC, AND WHY (traced from the real consumers of this endpoint):
 //   id, name_en             — every selector and category label
 //                           (Finder, Owner, lost reports, Agent, homepage).
-//   is_sensitive_document — the Finder's own form depends on it: it decides
-//                           whether the document-number/name fields are shown and
-//                           whether a photo is auto-scanned.
+//   is_sensitive_document — Agent verification, claimant ownership checks and
+//                           public recognition use it to apply sensitive-document
+//                           handling after the item category is verified.
 //   Pricing and payout shares are deliberately absent. Finder and Agent
 //   category lists contain labels and handling metadata only; the claimant
 //   receives the final item-specific recovery fee after verification.
