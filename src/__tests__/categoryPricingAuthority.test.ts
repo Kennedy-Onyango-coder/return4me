@@ -3,6 +3,9 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { db } from '../db/database';
+import { db as drizzleDb } from '../db/index';
+import { items } from '../db/schema';
+import { eq } from 'drizzle-orm';
 import { testRunId } from '../db/__tests__/ensureTestCategory';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
 import { resolveCountyName } from '../config/kenyaCounties';
@@ -50,6 +53,11 @@ const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8
 const SERVER_RAW = read('src/server.ts');
 const ADMIN_VIEW = read('src/components/AdminView.tsx');
 const FINDER_REPORT = read('src/routes/finderReport.ts');
+const AGENT_OPS = read('src/routes/agentOps.ts');
+const AGENT_QUEUE_UI = read('src/components/agent/AgentVerificationPanel.tsx');
+const PUBLIC_CATEGORY_VIEW = read('src/services/categoryPublicView.ts');
+const OWNER_VIEW = read('src/components/OwnerView.tsx');
+const SOCIAL_SERVICE = read('src/services/social.ts');
 
 const RUN = testRunId;
 const COUNTY = resolveCountyName('Nairobi') ?? 'Nairobi City';
@@ -173,12 +181,17 @@ async function updateCategory(
   });
 }
 
-/** Reports a found item through the REAL route and returns the persisted item. */
+/**
+ * Reports through the REAL Finder route, then applies the same category-price
+ * resolver used by the Agent verification route to simulate the completed,
+ * physically inspected handoff. The Finder report itself must remain unpriced.
+ * The real Agent route's use of this resolver is pinned below by source contract.
+ */
 async function reportItem(categoryId: string) {
   const finderPhone = nextFinderPhone();
   const r = await http('/api/items/report', {
+    // A legacy client may still send categoryId; the new Finder flow ignores it.
     categoryId,
-    // PHASE 16.1 (BATCH 1) — the found-item route now REQUIRES an item name.
     itemName: 'Pricing-authority fixture item',
     photoBase64: PNG_B64,
     locationDescription: 'Kenyatta Avenue, Nairobi',
@@ -191,8 +204,30 @@ async function reportItem(categoryId: string) {
   expect(r.status, `report failed: ${r.text}`).toBe(200);
   const itemId = String(r.json?.item?.id || '');
   expect(itemId).toBeTruthy();
+  const reported = await db.getItem(itemId);
+  expect(reported, 'the reported item must be persisted').toBeTruthy();
+  expect(reported?.category_id, 'Finder cannot assign the authoritative category').toBeNull();
+  expect(reported?.locked_total_fee, 'Finder reports must not lock a price').toBeNull();
+
+  const category = await db.getCategory(categoryId);
+  expect(category, 'the Admin-configured category must exist').toBeTruthy();
+  const pricing = resolveItemLockedPricing(category as any, null);
+  await drizzleDb.update(items).set({
+    verified_category_id: categoryId,
+    verification_status: 'confirmed_as_reported',
+    physically_verified_at: new Date(),
+    is_sensitive_document: category!.is_sensitive_document !== false,
+    isDescriptionOnly: category!.is_sensitive_document === false,
+    locked_total_fee: String(pricing.totalFee),
+    locked_finder_share: String(pricing.finderShare),
+    locked_agent_share: String(pricing.agentShare),
+    locked_platform_share: String(pricing.platformShare),
+  }).where(eq(items.id, itemId));
+  await db.updateItemStatus(itemId, 'at_agent');
+
   const item = await db.getItem(itemId);
-  expect(item, 'the reported item must be persisted').toBeTruthy();
+  expect(item?.verified_category_id).toBe(categoryId);
+  expect(item?.locked_total_fee).toBe(pricing.totalFee);
   return { item: item!, finderPhone };
 }
 
@@ -242,9 +277,11 @@ describe('the pricing-mode contract has exactly two modes', () => {
     expect(locked.platformShare).toBe(80);
   });
 
-  it('the Finder report route prices new items through this ONE resolver', () => {
-    expect(FINDER_REPORT).toContain('resolveItemLockedPricing(cat, parsedDeclaredValue)');
-    expect(FINDER_REPORT).toContain("from '../services/feeEngine.ts'");
+  it('the Agent verification route resolves the Admin-configured price through the shared resolver', () => {
+    expect(AGENT_OPS).toContain('resolveItemLockedPricing(verifiedCategory as any, null)');
+    expect(AGENT_OPS).toContain('totalFee: pricing.totalFee');
+    expect(FINDER_REPORT).toContain('locked_total_fee: null');
+    expect(FINDER_REPORT).toContain('category_id: null');
   });
 });
 
