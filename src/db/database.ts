@@ -6292,7 +6292,7 @@ class DatabaseEngine {
           f => (originalValues[f] ?? null) !== (newValues[f] ?? null)
         );
 
-        if (item.is_sensitive_document && !physicallyVerified) {
+        if ((pricingSnapshot?.isSensitiveDocument ?? item.is_sensitive_document) && !physicallyVerified) {
           const touchesIdentity = changedFields.includes('name') || changedFields.includes('document_number');
           if (touchesIdentity) {
             return {
