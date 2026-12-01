@@ -209,3 +209,12 @@ Run #629 (`46732734531`) checked out PR merge commit `305fb25a8eccdb673a9be727b3
 ### Run #630 test-pattern audit — 1 December 2026
 
 During review of the Run #630 rerun, the new whitespace-tolerant assertion itself was found to be over-escaped: it would match a literal backslash-s rather than whitespace. Corrected the regex literal to use `\s*` and escaped literal slashes as `\/\/`, so it matches the actual two-line source comment. This was caught before relying on Run #630's result; the run may be superseded by the corrected commit. The endpoint and its route-local privacy assertions remain unchanged.
+
+
+### Run #630 TypeScript failure and follow-up correction — 1 December 2026
+
+Run #630 (`46733761869`) failed before Vitest: `npm run lint` reported TS1127 invalid-character errors on the newly added regex literal in `responsiveUxBatchC.test.ts`. The assertion's escaped slash/backslash sequence was malformed in the committed TypeScript source. No tests ran in that workflow.
+
+**Correction:** removed the fragile regex entirely and assert the stable privacy-comment text after the line break (`provider IDs, errors, or live publication data are fabricated.`). The endpoint route assertions continue to check the actual synthetic response, bounded limit and absence of provider identifiers/raw errors. This avoids regex escaping and does not weaken application or CI behavior.
+
+**Status:** corrected source committed; fresh exact-head workflow required. No merge or production action.
