@@ -7,9 +7,9 @@
 
 ## Completed source changes
 
-- Adopted Manrope as the primary Return4me UI typeface for a cleaner, contemporary hierarchy; JetBrains Mono remains reserved for technical values.
+- Retained Plus Jakarta Sans as the established Return4me UI typeface and JetBrains Mono for technical values; modernisation is delivered through hierarchy, spacing, line rhythm and responsive role classes.
 - Removed the CSS-level Google Fonts `@import` and moved the font stylesheet into the HTML head with `display=swap`, retaining existing preconnects and removing the unused 300 weight.
-- Established a consistent 15px body baseline, responsive page/display roles, heading rhythm, readable line-height and named typography utility classes.
+- Established the locked 14px body baseline, responsive page/display roles, heading rhythm, readable line-height and named typography utility classes.
 - Normalised explicit 9–11px Tailwind micro-label classes to a 12px minimum without changing brand colours or component geometry.
 - Reclassified `/sign-in` as crawlable but noindex. It remains a working public navigation destination, but is no longer a search landing page.
 - Removed `/sign-in` from the generated/check-in sitemap by deriving the sitemap from the revised route planner inventory.
