@@ -426,3 +426,10 @@ exception: `OwnerView`'s star-rating micro-badge. It is pinned by
 occurrence in exactly one file, so it can neither spread nor disappear silently.
 
 
+
+
+### Combined dashboard reliability Batch 2B + 3B (2026-12-01)
+
+- Claimant claims reads and authenticated claim-link/unlink actions now route session-expired (401) responses through the existing account boundary.
+- Agent queue reads are isolated by both request sequence and current token; changing/clearing an Agent token invalidates pending reads and clears the prior Agent's queue, profile and earnings projection.
+- Existing APIs, claim/custody/payment/payout rules, role boundaries, brand tokens and email-only notification policy are unchanged.

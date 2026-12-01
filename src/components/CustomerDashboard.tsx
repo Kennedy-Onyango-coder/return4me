@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 // UX-08: ArrowRight left this import list with the Overview's section-link
 // cards, which were a second copy of the navigation already beside them.
 import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, ShieldCheck, type LucideIcon } from 'lucide-react';
@@ -192,11 +192,19 @@ export default function CustomerDashboard({
   const [linkError, setLinkError] = useState<string | null>(null);
   const [linkNotice, setLinkNotice] = useState<string | null>(null);
   const [rowBusy, setRowBusy] = useState<string | null>(null);
+  // Keep the latest account-boundary callback without making claim loaders
+  // re-fetch when a parent recreates its callback during an unrelated render.
+  const onSessionExpiredRef = useRef(onSessionExpired);
+  onSessionExpiredRef.current = onSessionExpired;
 
   const loadClaims = useCallback(async () => {
     setLoading(true);
     try {
       const res = await fetch('/api/customer/claims', { credentials: 'same-origin' });
+      if (res.status === 401) {
+        onSessionExpiredRef.current();
+        return;
+      }
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
       setClaims(Array.isArray(data.claims) ? data.claims : []);
@@ -238,6 +246,10 @@ export default function CustomerDashboard({
         body: JSON.stringify({ claimId }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        onSessionExpiredRef.current();
+        return;
+      }
       if (!res.ok) {
         setLinkError(data?.error || 'Could not start linking. Please try again.');
         return;
@@ -286,6 +298,10 @@ export default function CustomerDashboard({
         body: JSON.stringify({ claimId: linkClaimId, code: linkCode, securityAnswers: linkAnswers }),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        onSessionExpiredRef.current();
+        return;
+      }
       if (!res.ok) {
         setLinkError(data?.error || 'Could not link this claim. Please try again.');
         return;
@@ -308,6 +324,10 @@ export default function CustomerDashboard({
         method: 'DELETE',
         credentials: 'same-origin',
       });
+      if (res.status === 401) {
+        onSessionExpiredRef.current();
+        return;
+      }
       if (!res.ok && res.status !== 404) {
         const data = await res.json().catch(() => ({}));
         setLoadError(data?.error || 'Could not remove this claim. Please try again.');

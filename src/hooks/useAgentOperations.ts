@@ -13,6 +13,9 @@ export function useAgentOperations({ token, refreshCategories }: {
   token: string | null;
   refreshCategories?: () => void;
 }) {
+  const queueRequestSequenceRef = useRef(0);
+  const activeTokenRef = useRef(token);
+  activeTokenRef.current = token;
   const [agentStatus, setAgentStatus] = useState<string>('pending');
   const [queueError, setQueueError] = useState('');
   const [queueErrorCode, setQueueErrorCode] = useState<string | null>(null);
@@ -68,21 +71,43 @@ export function useAgentOperations({ token, refreshCategories }: {
 
   const fetchQueues = async () => {
     if (!token) return;
+    const requestId = ++queueRequestSequenceRef.current;
     setQueueLoading(true);
     try {
       const data = await agentApi.getQueue(token);
+      // A previous agent's response must never overwrite the current account's
+      // queue, even when the network resolves requests out of order.
+      if (requestId !== queueRequestSequenceRef.current || activeTokenRef.current !== token) return;
       setQueueError(''); setQueueErrorCode(null); setAgentStatus('active'); setAgentProfile(data.agent);
       setAgentEarnings(data.earnings || null); setExpectedDropoffs(data.pendingDropoffs); setHoldingPickups(data.holdingItems);
     } catch (e) {
+      if (requestId !== queueRequestSequenceRef.current || activeTokenRef.current !== token) return;
       console.error(e);
       const serverMessage = e instanceof AgentApiError ? e.message.trim() : '';
       const serverCode = e instanceof AgentApiError ? (e.code ?? null) : null;
       setQueueErrorCode(serverCode);
       setQueueError(serverMessage || ("We couldn't load your agent hub right now. Check your connection and try again."));
-    } finally { setQueueLoading(false); }
+    } finally {
+      if (requestId === queueRequestSequenceRef.current && activeTokenRef.current === token) {
+        setQueueLoading(false);
+      }
+    }
   };
   const retryQueue = () => { setQueueError(''); setQueueErrorCode(null); void fetchQueues(); };
-  useEffect(() => { void fetchQueues(); }, [token]);
+  useEffect(() => {
+    // A token change starts a new identity boundary. Clear the previous agent's
+    // operational and financial read model before loading the new identity.
+    queueRequestSequenceRef.current += 1;
+    setQueueLoading(false);
+    setQueueError('');
+    setQueueErrorCode(null);
+    setAgentStatus('pending');
+    setExpectedDropoffs([]);
+    setHoldingPickups([]);
+    setAgentProfile(null);
+    setAgentEarnings(null);
+    if (token) void fetchQueues();
+  }, [token]);
 
   const openVerificationPanel = (item: any) => {
     refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.category_id || '');
