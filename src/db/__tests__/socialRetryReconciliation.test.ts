@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { db } from '../database';
@@ -104,6 +104,35 @@ describe('recordSocialPublicationResult schedules retry only for retryable_failu
 
     const due = await db.getSocialPublicationsDueForRetry();
     expect(due.find(r => r.item_id === itemId)).toBeUndefined();
+  });
+});
+
+describe('automatic retry claims are single-winner across concurrent sweep workers', () => {
+  it('only one worker can claim a due retryable_failure row', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
+    try {
+      const itemId = await makeTestItem();
+      await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
+      await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', {
+        status: 'retryable_failure',
+        lastError: 'simulated 503',
+      });
+      vi.advanceTimersByTime(6 * 60 * 1000);
+
+      const due = await db.getSocialPublicationsDueForRetry();
+      const row = due.find((candidate) => candidate.item_id === itemId);
+      expect(row).toBeDefined();
+
+      const [first, second] = await Promise.all([
+        db.claimSocialPublicationForRetry(row!.id),
+        db.claimSocialPublicationForRetry(row!.id),
+      ]);
+      expect(first).toMatchObject({ item_id: itemId, platform: 'telegram', publication_type: 'found_notice' });
+      expect(second).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
