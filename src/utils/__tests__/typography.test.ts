@@ -7,14 +7,14 @@ const css = readFileSync(resolve(process.cwd(), 'src/index.css'), 'utf8');
 
 describe('Return4me typography foundation', () => {
   it('loads the established brand typefaces with swap instead of a CSS @import', () => {
-    expect(html).toContain('family=Manrope');
+    expect(html).toContain('family=Plus+Jakarta+Sans');
     expect(html).toContain('family=JetBrains+Mono');
     expect(html).toContain('display=swap');
     expect(css).not.toMatch(/@import\s+url\([^)]*fonts\.googleapis\.com/i);
   });
 
-  it('keeps body copy at a readable 15px baseline and declares named hierarchy roles', () => {
-    expect(css).toContain('--r4m-type-body: 0.9375rem');
+  it('keeps body copy at a readable 14px baseline and declares named hierarchy roles', () => {
+    expect(css).toContain('--r4m-type-body: 0.875rem');
     expect(css).toContain('font-size: var(--r4m-type-body)');
     for (const role of ['caption', 'small', 'body', 'lead', 'section', 'page', 'display']) {
       expect(css).toContain(`.r4m-type-${role}`);
