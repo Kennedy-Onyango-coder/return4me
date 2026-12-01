@@ -195,3 +195,12 @@ Run #628 (`46731439253`) checked out the PR merge ref at head `1b3c774b50da9f958
 **Correction:** the test now checks the explanatory privacy comment in the complete audit-harness source, while retaining route-local assertions for the synthetic empty response, bounded limit, and absence of `provider_post_id` and `last_error`. This tests the real source layout instead of requiring comments to be inside a particular code block.
 
 **Status:** correction committed; a fresh CI run is required. Run #627 was cancelled; run #628 failed at the single test above. Build and browser acceptance were skipped because the test command failed. PR remains open and unmerged; no deployment, production migration or live social post.
+
+
+### Run #629 audit — 1 December 2026
+
+Run #629 (`46732734531`) checked out PR merge commit `305fb25a8eccdb673a9be727b346615f1e1b747a`, containing feature head `947a166d7d02f0321210281c4e4c6bb720cee6db`. Dependency installation and TypeScript passed. Vitest reported 6,958 passed, 10 skipped and one failed; 393 of 394 test files passed. The sole failure was the privacy-comment assertion in `responsiveUxBatchC.test.ts`: it expected the phrase `No provider IDs...` as one uninterrupted string, but the source wraps the comment across two lines (`No` then `// provider IDs...`). This is a test-source matching defect, not an endpoint or application runtime failure. Build, Chromium audits and secret guard were skipped by the workflow after the test command exited non-zero.
+
+**Correction:** use a whitespace-tolerant regular expression for the intentionally wrapped comment. Keep route-level assertions for the synthetic `{ publications: [] }` response, the 1–100 bounded limit, and exclusion of `provider_post_id` and `last_error`. No workflow thresholds or application behavior are relaxed.
+
+**Status:** correction committed; exact-head CI rerun required. PR #48 remains open and unmerged. No production migration, deployment, payment movement or live social publication.
