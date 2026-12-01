@@ -312,7 +312,7 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   lines.push('');
   lines.push('Please do not post personal details or ownership documents in comments.');
 
-  const text = lines.join('\\n');
+  const text = lines.join('\n');
   return text.length > FACEBOOK_POST_MAX_LENGTH ? `${text.slice(0, FACEBOOK_POST_MAX_LENGTH - 1)}…` : text;
 }
 
@@ -351,7 +351,7 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   lines.push('');
   lines.push('Please do not post personal details or ownership documents in comments.');
 
-  const text = lines.join('\\n');
+  const text = lines.join('\n');
   return text.length > TELEGRAM_POST_MAX_LENGTH ? `${text.slice(0, TELEGRAM_POST_MAX_LENGTH - 1)}…` : text;
 }
 
