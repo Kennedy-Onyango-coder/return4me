@@ -8541,6 +8541,18 @@ async function canCreateClaim(item: FoundItem, preFetchedDisputes?: Dispute[]): 
     return { allowed: false, reason: 'flagged_for_review' };
   }
 
+  // New Finder reports have no category or price at report time. They become
+  // claimable only after Agent verification and a positive Admin-owned fee lock.
+  // Historical categorized items retain their established compatibility path.
+  if (!item.category_id) {
+    if (!item.verified_category_id || item.verification_status === 'pending') {
+      return { allowed: false, reason: 'category_not_verified' };
+    }
+    if (item.locked_total_fee == null || Number(item.locked_total_fee) <= 0) {
+      return { allowed: false, reason: 'category_price_not_configured' };
+    }
+  }
+
   // Section 5 / third-claimant rule: at most one UNRESOLVED ownership
   // dispute per item, and while one is open, no new claims of any kind â€”
   // not just a duplicate from a claimant who's already involved. Without
