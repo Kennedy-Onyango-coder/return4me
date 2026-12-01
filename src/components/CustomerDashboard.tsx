@@ -396,13 +396,21 @@ export default function CustomerDashboard({
 
             {claim.item && (
               <p className="text-body font-extrabold text-[var(--appearance-text-primary)] break-words">
-                {claim.item.document_name_fuzzy || claim.item.category_id}
+                {claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id}
               </p>
             )}
 
             {/* The same fields as before, read as one metadata block instead of
                 a stack of equal-weight paragraphs. Every value is unchanged. */}
             <dl className="space-y-1.5 text-small text-[var(--appearance-text-muted)]">
+              {claim.item?.recovery_fee != null && (
+                <div className="flex items-start gap-2">
+                  <dt className="font-semibold text-[var(--appearance-text-primary)]">{'Recovery fee'}</dt>
+                  <dd className="font-semibold text-[var(--appearance-text-primary)]">
+                    {new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(claim.item.recovery_fee))}
+                  </dd>
+                </div>
+              )}
               {claim.item && claim.item.location_description && (
                 <div className="flex items-start gap-2">
                   <dt className="sr-only">{'Where it was recorded'}</dt>
