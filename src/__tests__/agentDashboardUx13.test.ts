@@ -342,7 +342,9 @@ describe('UX-13 — the Agent operation/API contracts are untouched', () => {
 
   it('leaves the operations hook as the single owner of every request', () => {
     expect(OPS).toContain('agentApi.getQueue(token)');
-    expect(OPS).toContain('useEffect(() => { void fetchQueues(); }, [token]);');
+    expect(OPS).toContain('queueRequestSequenceRef.current += 1;');
+    expect(OPS).toContain('if (token) void fetchQueues()');
+    expect(OPS).toContain('}, [token]);');
     expect(OPS).not.toMatch(/setInterval\s*\(|setTimeout\s*\(/);
   });
 });
