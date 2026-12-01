@@ -2,10 +2,10 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `55a65c40bc5b39112ba7108131772575b265835c`  
-**Feature branch:** `feat/three-dashboard-experience-redesign`  
+**Base commit:** `3a9f6702b2bbea3aa8df7fbc57316497aa575fba`  
+**Feature branch:** `feat/claimant-agent-dashboard-batch-2`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Audit and implementation in progress. Not merged or production-ready.
+**Status:** First shared dashboard foundation merged; combined Claimant Account & Security / Agent field-evidence reliability batch in progress. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
@@ -177,3 +177,44 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Test corrections:** contracts now assert the actual array/hash-anchor structure; the Agent UX viewport test distinguishes the intentional section rail from fixed-width page overflow. The shared responsive audit continues to reject unlabelled scrolling containers.
 - **Commits:** `33e863269f077c6b588ef5bc3d5920efb454f136`, `833558cdae3a48479f3692b376f54ce125531065`, `da28fd2bba5ed0afa0df491a09a104fa285504ac`, `dd686dc8ed62de7b6558b161a1ce56c35c862d23`.
 - **Verification:** awaiting exact-head CI. PR #39 remains open; do not merge or start another dashboard batch until all required checks pass.
+
+
+## Merge acceptance — shared three-dashboard foundation (2026-12-01)
+
+- **PR:** #39 — [Redesign claimant, agent and admin dashboard workspaces](https://github.com/Kennedy-Onyango-coder/return4me/pull/39).
+- **Merged:** squash merge commit `3a9f6702b2bbea3aa8df7fbc57316497aa575fba` on `main`.
+- **Exact-head CI:** run #503 (`46611528662`) passed for PR head `9f8c0a5581b33b8b9d4a775f4dc3d09161284612`; the single `Lint, test, build` job completed successfully.
+- **Scope accepted:** shared dashboard baseline/roadmap and the Agent mobile/desktop section-navigation foundation. This is not acceptance of the remaining Claimant, Agent, or Admin redesign work, and it is not production-readiness evidence.
+
+## Combined Batch 2A + 3A — Claimant Account & Security / Agent handover camera reliability (2026-12-01)
+
+### Claimant Account & Security surface
+
+- Added a dedicated `Account & Security` destination to the existing authenticated Claimant dashboard. It is a fifth allow-listed section; section state remains in the existing query-parameter navigation and the account/session boundary is unchanged.
+- Added a presentation component at `src/components/customer/CustomerAccountSecurity.tsx` using the existing authenticated customer-account contracts:
+  - session/device listing, with current/other/revoked state and a safe device label;
+  - explicit confirmation before signing out all other sessions (the current device is retained);
+  - allow-listed JSON account-data export as a user-initiated download;
+  - display-name update through the existing profile PATCH route;
+  - email/phone change request and six-digit verification through the existing identity-change routes.
+- Extended the existing safe customer response with the customer's email and a boolean verification state. No email verification timestamp, OTP, token, session hash or raw User-Agent is returned.
+- Profile and identity changes are reflected in the parent account state only after the server returns a successful customer profile.
+- An expired session uses the existing session-expired callback and returns the user to the existing sign-in boundary.
+- Account erasure is deliberately **not** exposed in this batch. It remains an irreversible action requiring a separate explicit product/UX acceptance and re-authentication review.
+- No new API route, database schema, migration, notification channel or browser-storage persistence was added.
+
+### Agent field-evidence reliability
+
+- Audited the existing Agent queue feedback path: manual refresh, in-progress indication, and a contextual refresh-failure message with retry already exist. No duplicate refresh loop or new queue request was added.
+- Fixed handover camera resource lifecycle in `src/hooks/useAgentOperations.ts`:
+  - camera tracks are stopped when the hook unmounts;
+  - tracks are stopped when a handover succeeds and its modal closes;
+  - a stream is stopped if the preview element is unavailable;
+  - capture is refused with an actionable message until the video frame has non-zero dimensions.
+- File-upload evidence remains optional and retains its existing format/size validation and server-side authority. Pickup-code verification order, handover eligibility, custody transition and settlement semantics are unchanged.
+
+### Tests and acceptance
+
+- Added `src/__tests__/customerAgentDashboardBatch2.test.ts` for the new dashboard section, existing API usage, safe profile fields, session-expiry handling, no browser storage, identity verification, and camera cleanup lifecycle.
+- **Current implementation head at this roadmap update:** tests and documentation are being assembled; exact-head CI, full TypeScript/Vitest/build acceptance, and browser/responsive review are still pending.
+- No merge, deployment, production configuration, provider, payment, payout, role, or permission change is included in this batch.
