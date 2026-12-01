@@ -88,7 +88,7 @@ import {
   formatPersistedCurrencyAmount,
 } from './config/settlementApprovalDisplay';
 import { OcrService } from './services/ocr';
-import { uploadBase64Image } from './services/storage';
+import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
@@ -4976,7 +4976,37 @@ async function createApp() {
       if (!agent) {
         return res.status(404).json({ error: 'Agent not found.' });
       }
-      return res.json({ success: true, documents: toAdminSafeAgentDocumentsView(agent) });
+      // Database values are private S3 object keys, not browser URLs. Resolve
+      // each vetting image only for this authenticated admin's on-demand request.
+      // Never return a raw key or the storage helper's unsigned fallback URL.
+      const resolvePrivateEvidenceUrl = async (storedValue: unknown): Promise<string | null> => {
+        if (typeof storedValue !== 'string' || !storedValue) return null;
+        // Legacy development data URIs and explicitly stored HTTP(S) URLs are
+        // already browser-readable; private bucket keys must be presigned.
+        if (storedValue.startsWith('data:') || /^https?:\/\//i.test(storedValue)) {
+          return storedValue;
+        }
+        try {
+          const signedUrl = await getSignedPhotoUrl(storedValue);
+          return signedUrl !== storedValue && signedUrl.includes('X-Amz-Signature=')
+            ? signedUrl
+            : null;
+        } catch (photoError) {
+          console.warn('[ADMIN AGENT DOCUMENTS] Private evidence could not be signed; omitting image URL.', photoError);
+          return null;
+        }
+      };
+      const [shopPhotoUrl, idDocumentPhotoUrl] = await Promise.all([
+        resolvePrivateEvidenceUrl(agent.shop_photo_url),
+        resolvePrivateEvidenceUrl(agent.id_document_photo_url),
+      ]);
+      return res.json({
+        success: true,
+        documents: toAdminSafeAgentDocumentsView(agent, {
+          shop_photo_url: shopPhotoUrl,
+          id_document_photo_url: idDocumentPhotoUrl,
+        }),
+      });
     } catch (e: any) {
       sendServerError(res, e, 'UNHANDLED_ROUTE_ERROR');
     }
