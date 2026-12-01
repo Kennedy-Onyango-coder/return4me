@@ -1,12 +1,12 @@
 // SOCIAL POST CONTENT — THE ONE CANONICAL SOURCE OF PUBLIC POST FACTS AND THE
 // TWO PLATFORM FORMATTERS (PHASE 1, D-2B-C SOCIAL REDESIGN)
 // ============================================================================
-// Facebook and Telegram posts must be two renderings of ONE set of privacy-
+// Facebook, Telegram and X posts are renderings of ONE set of privacy-
 // transformed facts. Before this module, each postTo* function assembled its
 // own text inline inside social.ts, with the two platforms drifting on labels,
 // content and the claim link. Everything a public post may contain is now
-// decided once in buildPostFacts() and rendered by formatFacebookPost() /
-// formatTelegramPost().
+// decided once in buildPostFacts() and rendered by formatFacebookPost(), formatTelegramPost()
+// and formatTwitterPost().
 //
 // WHAT LIVES HERE
 //   * sanitizeSocialText / escapeTelegramHtml — moved VERBATIM from social.ts
@@ -26,7 +26,7 @@
 //   * buildPostFacts — status, category, description, masked clues, location
 //     label, timestamp, verified shop name and claim link. Phone numbers and
 //     claimant data are not representable in this structure.
-//   * formatFacebookPost / formatTelegramPost — the two platform renderings,
+//   * formatFacebookPost / formatTelegramPost / formatTwitterPost — the three platform renderings,
 //     emoji-free by construction, each inside its platform's documented
 //     length bound.
 //
