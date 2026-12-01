@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Button, Input, ICON_SIZE } from '../ui';
+import { Button, Input } from '../ui';
 
 interface CustomerProfile {
   id: string;
@@ -56,7 +56,7 @@ export default function CustomerAccountSecurity({
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  const authenticatedFetch = async (url: string, init?: RequestInit) => {
+  const authenticatedFetch = useCallback(async (url: string, init?: RequestInit) => {
     const response = await fetch(url, {
       ...init,
       credentials: 'same-origin',
@@ -70,7 +70,7 @@ export default function CustomerAccountSecurity({
       throw new Error('Your session has ended. Please sign in again.');
     }
     return response;
-  };
+  }, [onSessionExpired]);
 
   const loadSessions = useCallback(async () => {
     setSessionsLoading(true);
@@ -86,7 +86,7 @@ export default function CustomerAccountSecurity({
     } finally {
       setSessionsLoading(false);
     }
-  }, [onSessionExpired]);
+  }, [authenticatedFetch]);
 
   useEffect(() => { void loadSessions(); }, [loadSessions]);
 
