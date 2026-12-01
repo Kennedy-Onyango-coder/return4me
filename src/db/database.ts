@@ -273,11 +273,10 @@ export interface Agent {
 
 export interface FoundItem {
   id: string; // Drop-off code like "7K2-941"
-  // PHASE 16.1 (BATCH 1) — OPTIONAL on the found side too: a finder may hand in
-  // something without saying which category it belongs to, and an administrator
-  // can classify it later. `null` therefore means "unclassified", never
-  // "unknown because the row is broken".
+  // Finder category selection is intentionally absent in the new flow.
   category_id: string | null;
+  suggested_category_id?: string | null;
+  category_suggestion_confidence?: number | null;
   /**
    * PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item.
    *
@@ -2339,6 +2338,7 @@ class DatabaseEngine {
     name: string;
     description?: string | null;
     sourceItemId?: string | null;
+    sourceRole?: 'finder' | 'agent';
   }): Promise<{ proposal: any; duplicate: boolean }> {
     const proposedName = String(input.name ?? '').trim().replace(/\s+/g, ' ');
     const normalizedName = proposedName.toLocaleLowerCase('en');
@@ -2358,6 +2358,7 @@ class DatabaseEngine {
       normalized_name: normalizedName,
       description: input.description?.trim().slice(0, 500) || null,
       source_item_id: input.sourceItemId ?? null,
+      source_role: input.sourceRole === 'agent' ? 'agent' : 'finder',
       status: 'pending',
     }).onConflictDoNothing().returning();
     if (rows[0]) return { proposal: rows[0], duplicate: false };
@@ -4181,6 +4182,10 @@ class DatabaseEngine {
             // string would violate the category FK and would also make an
             // unclassified item indistinguishable from a broken one.
             category_id: item.category_id || null,
+            suggested_category_id: item.suggested_category_id || null,
+            category_suggestion_confidence: item.category_suggestion_confidence !== undefined && item.category_suggestion_confidence !== null
+              ? String(item.category_suggestion_confidence)
+              : null,
             item_name: item.item_name ?? null,
             photo_url: item.photo_url,
             ocr_extracted_number: item.ocr_extracted_number,
@@ -6247,13 +6252,25 @@ class DatabaseEngine {
     },
     reason: string,
     reasonDetail: string | null,
-    physicallyVerified: boolean
+    physicallyVerified: boolean,
+    pricingSnapshot?: {
+      totalFee: number;
+      finderShare: number;
+      agentShare: number;
+      platformShare: number;
+      isSensitiveDocument: boolean;
+      requiresAdminReview?: boolean;
+    },
   ): Promise<{ success: boolean; message: string }> {
     try {
       return await drizzleDb.transaction(async (tx) => {
         const itemRows = await tx.select().from(itemsTable).where(eq(itemsTable.id, itemId));
         if (itemRows.length === 0) return { success: false, message: "Item not found." };
         const item = itemRows[0];
+
+        if (pricingSnapshot && (!Number.isFinite(pricingSnapshot.totalFee) || pricingSnapshot.totalFee <= 0)) {
+          return { success: false, message: 'This category has no configured recovery price. Ask Admin to configure it.' };
+        }
 
         const originalValues: Record<string, string | null> = {
           category_id: item.category_id,
@@ -6329,6 +6346,16 @@ class DatabaseEngine {
           verified_found_area: newValues.found_area,
           verification_status: changedFields.length > 0 ? 'corrected' : 'confirmed_as_reported',
           physically_verified_at: physicallyVerified ? new Date() : item.physically_verified_at,
+          ...(pricingSnapshot ? {
+            is_sensitive_document: pricingSnapshot.isSensitiveDocument,
+            isDescriptionOnly: !pricingSnapshot.isSensitiveDocument,
+            locked_total_fee: item.locked_total_fee ?? String(pricingSnapshot.totalFee),
+            locked_finder_share: item.locked_finder_share ?? String(pricingSnapshot.finderShare),
+            locked_agent_share: item.locked_agent_share ?? String(pricingSnapshot.agentShare),
+            locked_platform_share: item.locked_platform_share ?? String(pricingSnapshot.platformShare),
+            fee_ceiling_applied: item.locked_total_fee == null ? false : item.fee_ceiling_applied,
+            flaggedForReview: Boolean(item.flaggedForReview || pricingSnapshot.requiresAdminReview),
+          } : {}),
         }).where(eq(itemsTable.id, itemId));
 
         await tx.insert(auditLogTable).values({
