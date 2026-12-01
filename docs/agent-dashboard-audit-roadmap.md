@@ -1,10 +1,10 @@
 # Agent Dashboard audit and redesign roadmap
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
-**Base:** `main` at `2b81fa8785a2cf98cbad084351f834fa7f4903c4`  
+**Base:** `main` at `ff48e25dd45e711835786d7cd6e24ec2e8cd1893`  
 **Feature branch:** `feat/agent-dashboard-audit-profile-media`  
 **Scope:** Agent Dashboard frontend/backend contract audit, signup-photo delivery repair, workspace profile presentation, navigation and operational coverage  
-**Status:** Batch 1 merged as PR #36 (`2b81fa8785a2cf98cbad084351f834fa7f4903c4`). Batch 2 operational audit in progress on `feat/agent-dashboard-operational-audit`; exact-head CI pending.
+**Status:** Batch 1 (PR #36) and Batch 2 (PR #37) are merged. Batch 3 Admin Agents private-photo delivery is open as PR #38; exact-head CI is running.
 
 ## Audit findings
 
@@ -47,13 +47,14 @@
 - [x] Correct the HEIC frontend/backend/storage capability mismatch for Agent signup.
 - [x] Add focused regression coverage.
 - [x] PR #36 exact-head CI #46447252634 passed; PR #36 squash-merged.
-- [ ] Batch 2: run exact PR-head TypeScript/lint, full automated tests and production build.
+- [x] Batch 2 PR #37 exact-head CI #46450303407 passed (lint/typecheck, tests, build, Chromium keyboard/focus and responsive/route acceptance).
 - [x] PR #36 Chromium keyboard/focus and responsive/route acceptance passed as part of exact-head CI.
-- [ ] Batch 2: run Chromium keyboard/focus and responsive/route browser acceptance; verify handover evidence validation feedback.
+- [x] Batch 2 Chromium keyboard/focus and responsive/route browser acceptance passed; handover evidence validation regression is covered.
 - [ ] Review CI artifact and record exact test counts/workflow SHA.
 - [ ] Provide PowerShell pull and local verification commands.
 - [x] PR #36 merged after exact-head CI passed and user authorization.
-- [ ] Merge Batch 2 only after exact-head CI passes and user authorization.
+- [x] Batch 2 PR #37 squash-merged as `ff48e25dd45e711835786d7cd6e24ec2e8cd1893` after exact-head CI passed and user authorization.
+- [ ] Batch 3 PR #38: merge only after exact-head CI and browser acceptance pass.
 
 ## Remaining audit work / guardrails
 
