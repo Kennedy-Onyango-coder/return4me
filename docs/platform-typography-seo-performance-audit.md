@@ -7,7 +7,7 @@
 
 ## Completed source changes
 
-- Retained the established Return4me typeface, Plus Jakarta Sans, with JetBrains Mono reserved for technical values.
+- Adopted Manrope as the primary Return4me UI typeface for a cleaner, contemporary hierarchy; JetBrains Mono remains reserved for technical values.
 - Removed the CSS-level Google Fonts `@import` and moved the font stylesheet into the HTML head with `display=swap`, retaining existing preconnects and removing the unused 300 weight.
 - Established a consistent 15px body baseline, responsive page/display roles, heading rhythm, readable line-height and named typography utility classes.
 - Normalised explicit 9–11px Tailwind micro-label classes to a 12px minimum without changing brand colours or component geometry.
