@@ -72,11 +72,11 @@ export interface AgentHubVerificationProps {
   verifyReasonDetail: string;
   setVerifyReasonDetail: (v: string) => void;
   verifyError: string;
-  categoryProposalName: string;
-  setCategoryProposalName: (value: string) => void;
-  categoryProposalBusy: boolean;
-  categoryProposalMessage: string;
-  submitAgentCategoryProposal: (item: any) => void;
+  categoryProposalName?: string;
+  setCategoryProposalName?: (value: string) => void;
+  categoryProposalBusy?: boolean;
+  categoryProposalMessage?: string;
+  submitAgentCategoryProposal?: (item: any) => void;
   hasCorrections: (item: any) => boolean;
   handleSubmitVerification: (item: any, outcome: 'confirmed' | 'corrected') => void;
   categories: any[];
