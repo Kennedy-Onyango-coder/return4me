@@ -113,10 +113,10 @@ export function useAgentOperations({ token, refreshCategories }: {
   }, [token]);
 
   const openVerificationPanel = (item: any) => {
-    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.category_id || '');
+    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.suggested_category_id || item.verified_category_id || item.category_id || '');
     setVerifyName(item.ocr_extracted_name || ''); setVerifyDocNumber(item.ocr_extracted_number || '');
     setVerifyDescription(item.description || ''); setVerifyFoundArea(item.location_description || '');
-    setVerifyPhysicallyChecked(false); setVerifyReason('Finder entered wrong information');
+    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.verified_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
   };
   const submitAgentCategoryProposal = async (item: any) => {
