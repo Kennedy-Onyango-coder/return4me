@@ -283,6 +283,9 @@ export function registerAgentOperationalRoutes(
 
       const verifiedCategory = (await db.getActiveCategories()).find(category => category.id === resolvedCategory.id);
       if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
+      if (item.locked_total_fee != null && item.verified_category_id && item.verified_category_id !== resolvedCategory.id) {
+        return res.status(409).json({ error: 'This item already has a locked category price. Request Admin review before changing its classification.' });
+      }
       const pricing = resolveItemLockedPricing(verifiedCategory as any, null);
       if (!Number.isFinite(pricing.totalFee) || pricing.totalFee <= 0) {
         return res.status(409).json({ error: 'This category has no valid recovery price. Ask Admin to configure pricing before approving this item.' });
