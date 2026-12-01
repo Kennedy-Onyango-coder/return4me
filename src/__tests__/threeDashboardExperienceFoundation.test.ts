@@ -33,9 +33,12 @@ describe('three-dashboard experience foundation', () => {
     expect(agent).toContain('lg:grid-cols-[220px_minmax(0,1fr)]');
     expect(agent).toContain('aria-label="Agent workspace sections"');
     expect(agent).toContain('lg:flex-col');
-    expect(agent).toContain('overflow-x-auto');
+    expect(agent).toContain('r4m-agent-nav');
+    expect(css).toMatch(/\.r4m-agent-nav\s*\{[^}]*overflow-x:\s*auto/);
+    expect(css).toMatch(/@media\s*\(min-width:\s*1024px\)[\s\S]*?\.r4m-agent-nav\s*\{[^}]*overflow-x:\s*visible/);
     for (const target of ['agent-work-queue', 'agent-handovers', 'agent-earnings', 'agent-payout-settings']) {
-      expect(agent).toContain(`target: '${target}'`);
+      expect(agent).toContain(`['${target}',`);
+      expect(agent).toContain('href={`#${target}`}');
       expect(target === 'agent-payout-settings' ? agentView : agent).toContain(`id="${target}"`);
     }
   });
