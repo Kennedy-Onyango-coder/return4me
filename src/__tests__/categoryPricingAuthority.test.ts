@@ -30,9 +30,9 @@ import {
 //
 // WHY IT HAPPENED
 //   The category was in the RECOVERY FEE ENGINE mode (is_admin_modified === false).
-//   In that mode the four flat fields (total_fee / finder_share / agent_share /
-//   platform_share) are stored but are NOT what prices anything: the Finder report
-//   route prices each new item with computeRecoveryFee(base + complexity + delay).
+//   In that mode the four flat fields are stored but do not price the item: the
+//   assigned Agent's verification route resolves the Admin-configured engine
+//   snapshot and locks the resulting total and payout split.
 //   The administrator had edited the one field that mode ignores — and because the
 //   console presented that flat Total Fee as if it were authoritative, nothing
 //   said so.
@@ -42,10 +42,10 @@ import {
 //   to the administrator; the server refuses an ambiguous request; and a change to
 //   an already-locked fee is impossible.
 //
-// These are REAL HTTP tests: the Finder report route and the claim payment-session
-// route are mounted as the real handlers around the real middleware, so the item's
-// locked values and the payment session amount are produced by the production code
-// path — not by the test re-implementing it.
+// These tests mount the real Finder report and claim payment-session handlers.
+// The fixture applies the same fee-engine resolver after the report to represent
+// completed Agent verification; source-contract and database tests separately pin
+// the real Agent route and transactional price-lock behavior.
 // =============================================================================
 
 const repoRoot = path.resolve(__dirname, '../..');
