@@ -35,14 +35,14 @@ function response(status: number, body: Record<string, unknown> = {}) {
 
 beforeEach(() => {
   process.env.NODE_ENV = 'production';
-  process.env.TELEGRAM_BOT_TOKEN = 'test-telegram-token';
+  process.env.TELEGRAM_BOT_TOKEN = 'MY_TEST_ONLY_TELEGRAM_TOKEN';
   process.env.TELEGRAM_CHANNEL_ID = '-1001234567890';
   process.env.FACEBOOK_PAGE_ID = 'test-page-id';
-  process.env.FACEBOOK_PAGE_ACCESS_TOKEN = 'test-page-token';
+  process.env.FACEBOOK_PAGE_ACCESS_TOKEN = 'MY_TEST_ONLY_FACEBOOK_PAGE_TOKEN';
   process.env.TWITTER_API_KEY = 'test-twitter-key';
-  process.env.TWITTER_API_SECRET = 'test-twitter-secret';
+  process.env.TWITTER_API_SECRET = 'MY_TEST_ONLY_TWITTER_API_SECRET';
   process.env.TWITTER_ACCESS_TOKEN = 'test-twitter-access';
-  process.env.TWITTER_ACCESS_TOKEN_SECRET = 'test-twitter-access-secret';
+  process.env.TWITTER_ACCESS_TOKEN_SECRET = 'MY_TEST_ONLY_TWITTER_ACCESS_TOKEN_SECRET';
 });
 
 afterEach(() => {
