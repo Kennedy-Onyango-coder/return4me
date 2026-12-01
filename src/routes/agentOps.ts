@@ -411,7 +411,6 @@ export function registerAgentOperationalRoutes(
               category ? {
                 id: category.id,
                 name_en: category.name_en,
-                name_sw: category.name_sw,
                 is_sensitive_document: category.is_sensitive_document
               } : undefined
             ).catch(socialErr => {
@@ -692,7 +691,6 @@ export function registerAgentOperationalRoutes(
           category ? {
             id: category.id,
             name_en: category.name_en,
-            name_sw: category.name_sw,
             total_fee: category.total_fee,
             is_sensitive_document: category.is_sensitive_document
           } : undefined
