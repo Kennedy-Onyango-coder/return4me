@@ -468,6 +468,13 @@ function executeMockQuery(sql: any, params: any[] = []): { rows: any[] } {
   }
   
   let cleanSql = normalized;
+  // Drizzle appends FOR UPDATE to row-locking SELECTs. The in-memory test
+  // adapter does not implement PostgreSQL row locks, but it must remove the
+  // locking clause before evaluating the WHERE predicate; otherwise the
+  // predicate parser treats "FOR UPDATE" as part of the comparison and
+  // falsely reports existing rows as missing. Production PostgreSQL SQL is
+  // unchanged — this only normalizes queries inside executeMockQuery().
+  cleanSql = cleanSql.replace(/\\s+FOR\\s+(?:NO KEY\\s+)?UPDATE(?:\\s+OF\\s+[\\w, ]+)?(?:\\s+(?:NOWAIT|SKIP LOCKED))?$/i, '').trim();
   const returningIdx = cleanSql.toUpperCase().indexOf(' RETURNING ');
   if (returningIdx !== -1) {
     cleanSql = cleanSql.substring(0, returningIdx).trim();
