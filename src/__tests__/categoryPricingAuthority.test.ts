@@ -217,7 +217,6 @@ async function reportItem(categoryId: string) {
     verification_status: 'confirmed_as_reported',
     physically_verified_at: new Date(),
     is_sensitive_document: category!.is_sensitive_document !== false,
-    isDescriptionOnly: category!.is_sensitive_document === false,
     locked_total_fee: String(pricing.totalFee),
     locked_finder_share: String(pricing.finderShare),
     locked_agent_share: String(pricing.agentShare),
