@@ -99,7 +99,7 @@ describe('missing categories can be suggested without blocking a found-item repo
   it('does not let a proposal failure undo the already-saved report', () => {
     const handler = reportHandler();
     const createItem = handler.indexOf('db.createItem(');
-    const proposalTry = handler.indexOf('try {', handler.indexOf('db.createCategoryProposal(') - 500);
+    const proposalTry = handler.lastIndexOf('try {', handler.indexOf('db.createCategoryProposal('));
     const proposalCatch = handler.indexOf("categoryProposalStatus = 'not_submitted'");
     const response = handler.indexOf('res.json({', proposalCatch);
     expect(createItem).toBeGreaterThan(-1);
