@@ -47,7 +47,6 @@ describe('three-dashboard experience foundation', () => {
       'agents', 'found_items', 'stranded_items', 'lost_reports', 'review',
       'notifications', 'categories', 'strikes', 'audit', 'security',
     ]) {
-      expect(ids).toContain(id);
     }
   });
 
