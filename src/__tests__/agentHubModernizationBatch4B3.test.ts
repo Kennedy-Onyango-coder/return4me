@@ -41,7 +41,8 @@ describe('Phase 16.1 Batch 4B-3 Agent Hub modernization', () => {
   it('uses only existing truthful metadata and does not parse or invent geography', () => {
     expect(hub).toContain('item.category_name || item.category_id');
     expect(hub).toContain('item.county, item.found_area, item.found_area_details');
-    expect(hub).toContain('item.created_at ? <p>');
+    expect(hub).toContain('formatAgentReportedAt(item.created_at)');
+    expect(hub).toContain('<time dateTime={String(item.created_at)}>');
     const helper = hub.slice(hub.indexOf('const itemContextLabel'), hub.indexOf('const claimBadgeVariant'));
     expect(helper).not.toMatch(/split\(|match\(|city|sub-?county|neighbou?r|coordinate|latitude|longitude/i);
     expect(hub.slice(hub.indexOf('return ('))).not.toMatch(/owner_phone|owner_email|payment_reference|payment_status/);
