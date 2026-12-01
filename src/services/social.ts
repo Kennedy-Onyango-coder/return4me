@@ -134,6 +134,8 @@ function buildOAuth1Header(
 export interface SocialItem {
   id: string;
   category_id: string | null;
+  verified_category_id?: string | null;
+  flaggedForReview?: boolean;
   ocr_extracted_number?: string | null;
   ocr_extracted_name?: string | null;
   location_description: string;
@@ -302,7 +304,7 @@ export const SocialService = {
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
     const categoryName = buildCategoryLabel(category);
-    const fee = item.locked_total_fee || (category ? category.total_fee : '200');
+
 
     // P0 FAIL-CLOSED GUARANTEE: called unconditionally, for BOTH sensitive
     // and non-sensitive items — this used to only run inside the
@@ -459,7 +461,7 @@ export const SocialService = {
 
     const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
     const categoryName = buildCategoryLabel(category);
-    const fee = item.locked_total_fee || (category ? category.total_fee : '200');
+
 
     // P0 FAIL-CLOSED GUARANTEE: see the matching comment in postToTelegram
     // above — same fix, same reasoning. Called unconditionally for both
