@@ -302,7 +302,7 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   }
   lines.push('');
   lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
-  if (facts.reportedAt) lines.push(`REPORTED  ${facts.reportedAt} (EAT)`);
+  if (facts.reportedAt) lines.push(`REPORTED  ${facts.reportedAt} (Kenya time, EAT)`);
   lines.push(`AUTHORIZED HUB  ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(privacyNote(facts));
@@ -341,7 +341,7 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   }
   lines.push('');
   lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
-  if (facts.reportedAt) lines.push(`<b>Reported</b>  ${esc(facts.reportedAt)} (EAT)`);
+  if (facts.reportedAt) lines.push(`<b>Reported</b>  ${esc(facts.reportedAt)} (Kenya time, EAT)`);
   lines.push(`<b>Authorized hub</b>  ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
   lines.push('');
   lines.push(esc(privacyNote(facts)));
