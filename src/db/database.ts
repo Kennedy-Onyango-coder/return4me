@@ -6657,24 +6657,66 @@ class DatabaseEngine {
     }
   }
 
-  // Admin manual retry (for 'unknown' and 'permanent_failure' rows, which
-  // are never auto-retried) resets the row to a fresh retryable state so
-  // the next sweep — or an immediate direct re-post — will pick it up,
-  // regardless of any prior next_attempt_at.
-  public async resetSocialPublicationForManualRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+  /**
+   * Atomically claims a due automatic retry. Only one application instance can
+   * transition a due retryable_failure row to retrying; competing sweeps see no
+   * returned row and must not call the provider.
+   */
+  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number } | null> {
     try {
       const rows = await drizzleDb
-        .select()
-        .from(socialPublicationsTable)
-        .where(eq(socialPublicationsTable.id, id));
-      if (rows.length === 0) return null;
-      await drizzleDb
         .update(socialPublicationsTable)
-        .set({ status: 'retryable_failure', next_attempt_at: new Date() })
-        .where(eq(socialPublicationsTable.id, id));
-      return { item_id: rows[0].item_id, platform: rows[0].platform, publication_type: rows[0].publication_type };
+        .set({ status: 'retrying', next_attempt_at: new Date() })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'retryable_failure'),
+          lte(socialPublicationsTable.next_attempt_at, new Date())
+        ))
+        .returning();
+      if (rows.length === 0) return null;
+      return {
+        item_id: rows[0].item_id,
+        platform: rows[0].platform,
+        publication_type: rows[0].publication_type,
+        attempt_count: rows[0].attempt_count ?? 1,
+      };
     } catch (error) {
-      console.error("Failed to reset social publication for manual retry:", error);
+      console.error('Failed to claim social publication for automatic retry:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Admin manual retry is a compare-and-swap, not a read-then-write. The row
+   * moves to retrying before any provider request, so two administrators cannot
+   * trigger duplicate concurrent sends. Unsupported types/platforms are
+   * rejected by the WHERE allow-lists without mutating the row.
+   */
+  public async resetSocialPublicationForManualRetry(
+    id: string,
+    allowedPublicationTypes: string[] = ['found_notice'],
+    allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
+  ): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+    try {
+      if (!allowedPublicationTypes.length || !allowedPlatforms.length) return null;
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({ status: 'retrying', next_attempt_at: new Date() })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          inArray(socialPublicationsTable.status, ['retryable_failure', 'unknown', 'permanent_failure']),
+          inArray(socialPublicationsTable.publication_type, allowedPublicationTypes),
+          inArray(socialPublicationsTable.platform, allowedPlatforms),
+        ))
+        .returning();
+      if (rows.length === 0) return null;
+      return {
+        item_id: rows[0].item_id,
+        platform: rows[0].platform,
+        publication_type: rows[0].publication_type,
+      };
+    } catch (error) {
+      console.error('Failed to claim social publication for manual retry:', error);
       return null;
     }
   }
