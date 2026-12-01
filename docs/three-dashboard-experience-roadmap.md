@@ -2,16 +2,16 @@
 
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Base branch:** `main`  
-**Base commit:** `6780f9b23e7bd0770ab855d82acc073e54c9abab`  
-**Feature branch:** `feat/claimant-agent-ux-batch-6`  
+**Base commit:** `69c8efde964ac9b451654d80ef683bd14d1f010f`  
+**Feature branch:** `feat/dashboard-ux-batch-7-notification-recovery`  
 **Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
-**Status:** Shared dashboard foundation and Claimant/Agent batches through Batch 5 are merged. Combined Batch 6 (Claimant notification preference reliability and email/in-app policy consistency, claim-link copy correction, and Agent queue timestamp context) is implemented on the feature branch and awaiting exact-head CI. Remaining Claimant and Agent UX audit plus Admin operations-centre redesign are pending. Not production-ready.
+**Status:** Claimant/Agent batches through Batch 6 are merged to `main`. Combined Batch 7 is implementing notification tab isolation/open-failure feedback and explicit Admin overview-refresh scope. Exact-head CI is pending. Remaining Claimant lifecycle and match-discovery work, Agent handover/support review, and the 16-section Admin audit remain. Not production-ready.
 
 ## Non-negotiable product and engineering constraints
 
 - Keep the official Return4me wordmark at `/assets/logo_wordmark_transparent.png` and the existing deep-green / restrained-orange / warm-cream palette, semantic appearance tokens, Plus Jakarta Sans, and shared UI primitives.
 - No AI-themed visual language, AI labels, generated-looking decorative effects, chatbot motifs, sparkle graphics, or AI-style gradients.
-- Keep the platform English-only; no SMS; email remains the notification channel.
+- Keep the platform English-only; no SMS; customer notifications use email and in-app only.
 - Preserve role and permission boundaries, current APIs, claim/custody state machines, payment and payout authorization, reconciliation, audit evidence, private Backblaze/S3 objects, and Admin-only access to ID documents.
 - No fabricated metrics, sample records, invented statuses, fake live indicators, or placeholder operational data.
 - No new database migrations, external services, money movement, provider calls, production configuration changes, or permission widening without a separate, explicit policy/implementation basis.
@@ -385,7 +385,7 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - Extended `src/__tests__/agentDashboardUx13.test.ts` to guard the reported timestamp presentation.
 - **Feature branch:** `feat/claimant-agent-ux-batch-6`.
 - **Base:** `main` at `6780f9b23e7bd0770ab855d82acc073e54c9abab`.
-- **Acceptance:** exact-head workflow, TypeScript, full tests, build and available browser/responsive checks pending. Do not merge until all required checks pass.
+- **Acceptance:** PR #44 was merged after exact-head workflow #536 (run `46656108461`) passed on `df2e25c4fc9651842dd9fd9b5c8b3ea7ddbc9a42`; see the merge acceptance record below.
 
 ### Remaining work after Batch 6
 
@@ -406,3 +406,43 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - **Corrections pushed:** route-order fix `12e1ee3a`; HTTP regression assertion `47f9eba2`; Agent source-contract test corrections and producer-test channel updates also pushed to this feature branch.
 - **Current acceptance:** rerun on the latest PR head is required. Do not merge until TypeScript, all tests, build, browser keyboard/focus, responsive/route, evidence and secret checks pass on the exact same head.
 
+
+
+## Merge acceptance — Combined Batch 6 Claimant notifications and Agent queue context (2026-12-01)
+
+- **PR:** #44 — [Improve Claimant notification settings and Agent queue context](https://github.com/Kennedy-Onyango-coder/return4me/pull/44).
+- **Merged:** squash merge commit `69c8efde964ac9b451654d80ef683bd14d1f010f` on `main`.
+- **Exact-head CI:** workflow #536, run [46656108461](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46656108461), passed on head `df2e25c4fc9651842dd9fd9b5c8b3ea7ddbc9a42`. TypeScript/lint, full tests, build, Chromium keyboard/focus, responsive/route, browser evidence upload and secret guard all passed.
+- **Accepted:** customer notification preferences expose email and in-app only; legacy SMS preference rows are retained but not offered or newly writable; preference read errors have retry feedback; claim-link copy accurately describes verified-email delivery; Agent queue reported timestamps use existing server data in semantic en-GB date/time presentation.
+- No production deployment, provider delivery, financial operation or production-readiness claim is made.
+
+## Combined Batch 7 — Claimant notification interaction recovery + Admin refresh clarity (2026-12-01)
+
+### Confirmed issues and implementation
+
+- **Notification tab cache contamination:** one shared notification array served both Active and History. If the second tab's read failed, previously loaded rows from the first tab could remain visible under the wrong tab. Batch 7 keeps independent last-successful caches for Active and History; a failure cannot display the other tab's records.
+- **Notification open failures were silently swallowed:** the open action now reports a customer-safe error, re-reads server state to account for a response that may have been lost after the server processed the request, and disables duplicate open actions while a request is in flight.
+- **Admin refresh scope was ambiguous:** the persistent top-bar action called the existing `GET /api/admin/dashboard` loader, not a refresh for the active section's independently loaded data. Its visible and loading labels now say “Refresh overview” / “Refreshing overview data”. The handler and endpoint are unchanged.
+
+### Preserved boundaries
+
+- No new endpoints, schema, migration, storage, polling, notification provider, SMS, claim transition, payment/payout action, custody action, role, permission or Admin/Owner governance change.
+- Notification state remains server-owned; successful data is cached only in component memory for the relevant tab.
+- Admin refresh remains bound to the existing overview payload and does not imply that section-specific records were refreshed.
+- Original Return4me branding, English-only UI, email + in-app notification policy, and low-bandwidth/mobile constraints remain.
+
+### Regression coverage and acceptance
+
+- Added `src/__tests__/notificationCentreRecoveryBatch7.test.ts` for tab isolation, explicit open failure feedback and duplicate-open protection.
+- Added `src/__tests__/adminRefreshScopeBatch7.test.ts` for truthful Admin overview refresh labelling and unchanged endpoint wiring.
+- Updated `src/components/customer/NotificationCentre.tsx` and `src/components/admin/shell/AdminTopBar.tsx`.
+- **Branch:** `feat/dashboard-ux-batch-7-notification-recovery`.
+- **Base:** `main` at `69c8efde964ac9b451654d80ef683bd14d1f010f`.
+- **Acceptance:** exact-head CI, TypeScript, full tests, build and browser/responsive checks pending. Do not merge until all required checks pass.
+
+### Next combined batch after Batch 7 acceptance
+
+1. Claimant lifecycle and possible-match discovery/navigation, including mobile list readability and truthful per-item states.
+2. Agent queue/handover evidence usability and support/work-history contract audit; implement only against existing authorized APIs.
+3. Begin the Admin 16-section operations-centre audit in grouped areas (Finance & Payments, Recovery Operations, Platform Settings, Security & Access), with section-specific refresh/stale/error behaviour and responsive table review.
+4. Preserve the existing Admin-only route permissions until the Admin/Owner governance policy is resolved separately.
