@@ -203,7 +203,8 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber,
     verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea,
     verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason,
-    verifyReasonDetail, setVerifyReasonDetail, verifyError, rejectingItemId, setRejectingItemId,
+    verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal,
+    rejectingItemId, setRejectingItemId,
     rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal,
     setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera,
     handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue,
@@ -1305,6 +1306,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           verifyReasonDetail={verifyReasonDetail}
           setVerifyReasonDetail={setVerifyReasonDetail}
           verifyError={verifyError}
+          categoryProposalName={categoryProposalName}
+          setCategoryProposalName={setCategoryProposalName}
+          categoryProposalBusy={categoryProposalBusy}
+          categoryProposalMessage={categoryProposalMessage}
+          submitAgentCategoryProposal={submitAgentCategoryProposal}
           hasCorrections={hasCorrections}
           handleSubmitVerification={handleSubmitVerification}
           rejectingItemId={rejectingItemId}
