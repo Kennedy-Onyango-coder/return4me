@@ -144,12 +144,13 @@ export function registerPublicSearchRoutes(
       const claimabilityChecks = await Promise.all(allItems.map(async item => ({ item, result: await canCreateClaim(item, disputesByItem.get(item.id) ?? []) })));
       let items = claimabilityChecks.filter(c => c.result.allowed).map(c => c.item);
 
-      // Filter by category — CAT-07: `categoryId` here is the canonical id the
-      // boundary above already resolved against the live list, so this remains a
-      // plain equality against the item's stored classification and can never
-      // silently compare an array/undefined/unknown value.
+      // Filter by the Agent-verified category first. New Finder reports keep
+      // category_id NULL until physical inspection, so using that field alone
+      // would make verified items disappear from category-filtered claimant
+      // discovery. Historical rows without a verified classification retain
+      // their reported category as the compatibility fallback.
       if (categoryId) {
-        items = items.filter(item => item.category_id === categoryId);
+        items = items.filter(item => (item.verified_category_id || item.category_id) === categoryId);
       }
 
       // Filter by area text
