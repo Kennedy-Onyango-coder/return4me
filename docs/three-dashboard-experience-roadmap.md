@@ -256,3 +256,12 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - Existing Agent workspace contract continues to use the single `agentApi.getQueue(token)` source and token-driven refresh; no timer or duplicate queue read was introduced.
 - **Current source implementation:** changes are prepared on `feat/claimant-agent-workspace-batch-3`. Exact-head CI and browser/responsive acceptance are pending until the PR is opened and its workflow completes.
 - **Next:** finish the remaining Claimant and Agent feature-by-feature UX/API audit, then the separate Admin operations-centre batch covering all 16 registered sections. Admin/Owner permission policy remains unchanged and must be reconciled separately before any authority changes.
+
+
+### CI failure correction — Batch 2B + 3B (2026-12-01)
+
+- **Failed exact-head run:** #510 (`46628483940`) for PR #41 head `ad51a5c15baa5a0cd5e38093ea64b5c42f2c2611`. Dependency installation and TypeScript passed; Vitest failed in `customerAgentDashboardBatch3.test.ts`; build and browser acceptance were skipped.
+- **Root cause:** the token-boundary regression test searched for an exact adjacency between the effect opening and request-sequence invalidation. An explanatory comment made that formatting-sensitive search return `-1`; the actual token-boundary reset, including `setAgentStatus('pending')`, was already present in the hook.
+- **Correction:** changed the regression test to locate the effect from its request-sequence invalidation statement, retaining checks for clearing queue/profile/earnings, resetting status, and loading the new token's queue.
+- **Corrective commits:** `e2b3f69b862b3aa156ca44baf05015181451c570` (hook file retained with no behavioral change) and `22f371e36d7f03d71f88a02f6e5daadfba9af5a7` (test locator correction).
+- **Acceptance status:** source/test correction committed to the PR branch; a new exact-head workflow must pass before this batch is accepted. No merge or deployment is authorized by this correction.
