@@ -147,6 +147,7 @@ import {
 // owner of each section's page-level title + description, which this file used
 // to keep in a second table of its own.
 import AdminTopBar from './admin/shell/AdminTopBar';
+import AdminSnapshotFreshness from './admin/shared/AdminSnapshotFreshness';
 import AdminNavGroupLabel from './admin/shell/AdminNavGroupLabel';
 import { ADMIN_NAV_GROUPS, ADMIN_SECTION_IDS, describeAdminSectionCopy } from './admin/shell/adminNavRegistry';
 // STAGE 3B — the shared admin shell surfaces. `AdminSidebar` is the desktop
@@ -3965,6 +3966,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 2: AGENTS VETTING & DIRECTORY */}
           {activeTab === 'agents' && (
             <div className="space-y-6">
+              <AdminSnapshotFreshness section="Agents Hub" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Search & Filters */}
               <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3 sm:items-end">
                 <Input
@@ -4548,6 +4550,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT: ALL FOUND ITEMS REAL-TIME DIRECTORY */}
           {activeTab === 'found_items' && (
             <div className="space-y-6">
+              <AdminSnapshotFreshness section="Found Items" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Filters Panel */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -5111,6 +5114,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 4: FINANCIAL IMMUTABLE LEDGER */}
           {activeTab === 'ledger' && (
             <div className="space-y-4">
+              <AdminSnapshotFreshness section="Ledger" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Pending Settlements — claims that have physically handed over
                   the item but whose real M-Pesa payout is still inside the
                   dispute window. Since D-2B-B a payout is TWO deliberate steps:
@@ -5571,6 +5575,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 5: MANUAL REVIEW QUEUE */}
           {activeTab === 'review' && (
             <div className="space-y-6">
+              <AdminSnapshotFreshness section="Manual Review" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Supporting context for the review queue. The page-level h1 and
                   section description come from the console title band (the nav
                   registry), so this is deliberately NOT a heading. */}
