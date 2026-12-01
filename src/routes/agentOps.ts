@@ -138,6 +138,22 @@ export function registerAgentOperationalRoutes(
 
       const earnings = await db.getAgentEarnings(agentId);
 
+      // Agent operations never need financial configuration. Strip every
+      // category price, payout split and declared-value field from the queue DTO;
+      // the server alone resolves and locks Admin/Owner pricing at verification.
+      const toAgentOperationalItem = (item: any) => {
+        const {
+          locked_total_fee,
+          locked_finder_share,
+          locked_agent_share,
+          locked_platform_share,
+          declared_value,
+          fee_ceiling_applied,
+          ...operationalItem
+        } = item;
+        return operationalItem;
+      };
+
       // The bucket stores private object keys, not browser-ready URLs. Resolve
       // only the agent's own business photo into a short-lived signed URL. A
       // missing/unavailable photo must not take the operational queues offline.
@@ -165,7 +181,7 @@ export function registerAgentOperationalRoutes(
       res.json({
         agent: toAgentQueueSelf(req.activeAgent, shopPhotoUrl),
         earnings,
-        pendingDropoffs: items.filter(i => i.status === 'awaiting_dropoff'),
+        pendingDropoffs: items.filter(i => i.status === 'awaiting_dropoff').map(toAgentOperationalItem),
         holdingItems: items.filter(i => i.status === 'at_agent').map(item => {
           const associatedClaim = claims.find(c => c.item_id === item.id && (
             c.status === 'escrow_held' || 
@@ -175,7 +191,7 @@ export function registerAgentOperationalRoutes(
             c.status === 'pending_payment'
           ));
           return {
-            ...item,
+            ...toAgentOperationalItem(item),
             associatedClaim: associatedClaim ? {
               id: associatedClaim.id,
               status: associatedClaim.status,
