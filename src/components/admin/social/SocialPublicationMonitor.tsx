@@ -30,7 +30,7 @@ function statusLabel(value: string): string {
  * exposes neither raw provider errors nor provider post IDs. Manual retry is
  * available only through the Admin-authorized server endpoint.
  */
-export default function SocialPublicationMonitor({ token }: { token: string }): React.JSX.Element {
+export default function SocialPublicationMonitor({ token }: { token: string | null }): React.JSX.Element {
   const [rows, setRows] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
@@ -40,6 +40,12 @@ export default function SocialPublicationMonitor({ token }: { token: string }): 
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
+    if (!token) {
+      setRows([]);
+      setError('An active Admin session is required to view publication activity.');
+      setLoading(false);
+      return;
+    }
     try {
       const response = await fetch('/api/admin/social-publications?limit=50', {
         headers: { Authorization: `Bearer ${token}` },
