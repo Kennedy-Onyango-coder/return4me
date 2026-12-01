@@ -9,9 +9,10 @@ export function buildRejectionPayload(reason: string, customText: string) {
   return { reason: reason === 'Other' ? `Other: ${customText}` : reason };
 }
 
-export function useAgentOperations({ token, refreshCategories }: {
+export function useAgentOperations({ token, refreshCategories, categories = [] }: {
   token: string | null;
   refreshCategories?: () => void;
+  categories?: any[];
 }) {
   const queueRequestSequenceRef = useRef(0);
   const activeTokenRef = useRef(token);
@@ -150,7 +151,19 @@ export function useAgentOperations({ token, refreshCategories }: {
     const changed = hasCorrections(item);
     if (outcome === 'corrected' && !changed) { setVerifyError('No fields were actually changed — use "Confirm As Reported" instead, or edit a field first.'); finishProcessing(); return; }
     try {
-      await agentApi.verifyItem(token!, { dropoffCode: item.id, categoryId: verifyCategoryId, name: item.is_sensitive_document ? (verifyName || null) : null, documentNumber: item.is_sensitive_document ? (verifyDocNumber || null) : null, description: verifyDescription || null, foundArea: verifyFoundArea, reason: changed ? verifyReason : '', reasonDetail: changed ? (verifyReasonDetail || null) : null, physicallyVerified: verifyPhysicallyChecked });
+      const selectedCategory = categories.find((category: any) => category.id === verifyCategoryId);
+      const selectedCategoryIsSensitive = selectedCategory ? selectedCategory.is_sensitive_document !== false : true;
+      await agentApi.verifyItem(token!, {
+        dropoffCode: item.id,
+        categoryId: verifyCategoryId,
+        name: selectedCategoryIsSensitive ? (verifyName.trim() || null) : null,
+        documentNumber: selectedCategoryIsSensitive ? (verifyDocNumber.trim() || null) : null,
+        description: verifyDescription.trim() || null,
+        foundArea: verifyFoundArea.trim(),
+        reason: changed ? verifyReason : '',
+        reasonDetail: changed ? (verifyReasonDetail || null) : null,
+        physicallyVerified: verifyPhysicallyChecked,
+      });
       if (!verifyPhysicallyChecked) { setActionSuccessMsg('Saved. Physically inspect the item, then check the box and confirm to approve it.'); setVerifyingItemId(null); void fetchQueues(); return; }
       const approveData = await agentApi.confirmDropoff(token!, { dropoffCode: item.id });
       setActionSuccessMsg(approveData.message); setVerifyingItemId(null); void fetchQueues();
