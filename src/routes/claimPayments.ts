@@ -110,9 +110,10 @@ export function registerClaimPaymentRoutes(
     };
   }
 
-  // Resolves the authoritative amount owed for a claim's payment, using exactly
-  // the same rule /pay uses: the item's locked_total_fee when present and valid,
-  // otherwise the category's total_fee. The payer/browser never supplies this.
+  // Resolves the authoritative amount owed for a claim. A present locked_total_fee
+  // is immutable: if it is invalid, fail closed rather than falling back to today's
+  // category price. Only legacy items with no snapshot may use the verified
+  // category's current configured fee. The payer/browser never supplies this.
   function resolveAuthoritativePaymentFee(item: any, category: any): number {
     const hasLockedFee = item?.locked_total_fee !== undefined && item?.locked_total_fee !== null;
     if (hasLockedFee) {
