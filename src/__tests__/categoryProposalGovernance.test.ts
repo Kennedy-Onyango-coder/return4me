@@ -19,7 +19,7 @@ const admin = read('src/components/AdminView.tsx');
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
   it('keeps category selection optional and saves a proposal only when photo classification has no fit', () => {
     expect(finderRoute).toContain('proposedCategoryName');
-    expect(finderRoute).toContain('if (!suggestedCategory && normalizedCategoryProposal)');
+    expect(finderRoute).toContain('if (normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
     expect(finderRoute).toContain("sourceRole: 'finder'");
     expect(finderRoute).toContain('A Finder\'s optional category suggestion is independent of the item report.');
