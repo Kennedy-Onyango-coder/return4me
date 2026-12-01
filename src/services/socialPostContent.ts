@@ -355,6 +355,54 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   return text.length > TELEGRAM_POST_MAX_LENGTH ? `${text.slice(0, TELEGRAM_POST_MAX_LENGTH - 1)}…` : text;
 }
 
+/** X/Twitter has a strict 280-character limit; keep the claim link intact. */
+export const TWITTER_POST_MAX_LENGTH = 280;
+
+/**
+ * X/Twitter — the concise rendering of the same privacy-transformed facts.
+ * The secure claim URL and privacy statement are reserved before optional clues
+ * are shortened, so a long category/location can never cut the claim route off.
+ */
+export function formatTwitterPost(facts: SocialPostFacts): string {
+  const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
+  const heading = `RETURN4ME | ${statusHeading(facts.status, kind)}`;
+  const category = sanitizeSocialText(facts.categoryLabel);
+  const location = sanitizeSocialText(facts.location);
+  const locationLabel = locationLabelFor(facts.status).toUpperCase();
+  const privacy = facts.isSensitive
+    ? 'Sensitive details withheld. Verify privately.'
+    : 'Ownership is verified privately through Return4me.';
+  const claim = facts.claimUrl
+    ? `CLAIM SECURELY: ${facts.claimUrl}`
+    : 'Visit return4me.co.ke and search for this report.';
+
+  let categoryLine = `CATEGORY: ${category}`;
+  let locationLine = `${locationLabel}: ${location}`;
+  let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
+  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\\n');
+
+  if (text.length > TWITTER_POST_MAX_LENGTH) {
+    clueLine = '';
+    const fixedLength = heading.length + privacy.length + claim.length + 3;
+    const labelLength = 'CATEGORY: '.length + locationLabel.length + 2;
+    const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
+    const categoryBudget = Math.min(category.length, Math.ceil(contentBudget * 0.58));
+    const locationBudget = Math.max(0, contentBudget - categoryBudget);
+    categoryLine = `CATEGORY: ${category.slice(0, categoryBudget)}`;
+    locationLine = `${locationLabel}: ${location.slice(0, locationBudget)}`;
+    text = [heading, categoryLine, locationLine, privacy, claim].join('\\n');
+  }
+
+  if (text.length > TWITTER_POST_MAX_LENGTH) {
+    const suffix = `\\n${privacy}\\n${claim}`;
+    const prefix = `${heading}\\nCATEGORY: `;
+    const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
+    text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
+  }
+
+  return text;
+}
+
 /** One facts object, rendered as the privacy note both platforms share. */
 function privacyNote(facts: SocialPostFacts): string {
   if (!facts.isSensitive) {
