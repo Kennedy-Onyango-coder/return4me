@@ -304,5 +304,5 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 
 - Added `src/__tests__/claimantDashboardRecoveryBatch4.test.ts` to pin visible claims-load recovery, prevention of false empty states, notification retry, suppression of false empty inbox/history states, and preservation of existing API/service reads.
 - **Current feature branch:** `feat/claimant-notification-recovery-batch-4`.
-- **Source commits:** `52b521649ba8484690c7ccc9419940388d69ee65` (claims recovery), `1d7933c7f0b4ec9f0b1f477eba2924e084db130b` (notification retry/accessibility), `fa08e8ca52e6232cb077da1bb6b03d06b7393315` (regression tests).
+- **Source commits:** `52b521649ba8484690c7ccc9419940388d69ee65` (claims recovery), `1d7933c7f0b4ec9f0b1f477eba2924e084db130b` (notification retry/accessibility), `fa08e8ca52e6232cb077da1bb6b03d06b7393315` (regression tests), `80bc724043a3518ab38f9da0aad321598eedc5e3` and `525639ceb15567548fe49256f7320cd4732d0148` (single initial-load error announcement and regression assertion).
 - **Acceptance:** exact-head CI, full tests, TypeScript, build and browser/responsive checks are pending. Do not merge until all required checks pass.
