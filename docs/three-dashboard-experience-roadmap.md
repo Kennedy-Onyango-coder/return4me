@@ -1,0 +1,141 @@
+# Return4me three-dashboard experience audit and redesign roadmap
+
+**Repository:** `Kennedy-Onyango-coder/return4me`  
+**Base branch:** `main`  
+**Base commit:** `55a65c40bc5b39112ba7108131772575b265835c`  
+**Feature branch:** `feat/three-dashboard-experience-redesign`  
+**Scope:** Claimant (`/account`), Agent (`/agent_portal`), Admin (`/console`) dashboards; preserve all current functionality and brand identity.  
+**Status:** Audit and implementation in progress. Not merged or production-ready.
+
+## Non-negotiable product and engineering constraints
+
+- Keep the official Return4me wordmark at `/assets/logo_wordmark_transparent.png` and the existing deep-green / restrained-orange / warm-cream palette, semantic appearance tokens, Plus Jakarta Sans, and shared UI primitives.
+- No AI-themed visual language, AI labels, generated-looking decorative effects, chatbot motifs, sparkle graphics, or AI-style gradients.
+- Keep the platform English-only; no SMS; email remains the notification channel.
+- Preserve role and permission boundaries, current APIs, claim/custody state machines, payment and payout authorization, reconciliation, audit evidence, private Backblaze/S3 objects, and Admin-only access to ID documents.
+- No fabricated metrics, sample records, invented statuses, fake live indicators, or placeholder operational data.
+- No new database migrations, external services, money movement, provider calls, production configuration changes, or permission widening without a separate, explicit policy/implementation basis.
+- Every visible control must have a real, authorized action. Loading, stale, empty, error, retry, success, disabled, and destructive-confirmation states must remain truthful.
+- Responsive design must support small Android screens, keyboard use, screen readers, reduced motion, and low-bandwidth operation.
+
+## Confirmed baseline
+
+- Main was inspected at `55a65c40bc5b39112ba7108131772575b265835c`; run #492 for that exact SHA completed successfully.
+- Claimant composition root: `src/components/CustomerDashboard.tsx`; current section keys are Overview, My Lost Reports, My Claims, Notifications. Lost-report list/matches and notification centre are delegated to dedicated components. Claim/payment flows are child-owned and have separate API boundaries.
+- Agent composition root: `src/components/AgentView.tsx`; presentation hub: `src/components/agent/AgentHub.tsx`; operational state/actions are owned by `useAgentOperations`. Existing work includes assigned drop-off review, custody/handover queues, verification/rejection, evidence capture, earnings, payout settings and business profile. The Agent hub is intentionally presentation-only.
+- Admin composition root: `src/components/AdminView.tsx` (large integration component); navigation metadata: `src/components/admin/shell/adminNavRegistry.ts`; shell components include desktop sidebar, mobile drawer and top bar. Registry currently defines 16 sections:
+  1. Overview
+  2. Claims
+  3. Ledger
+  4. Disputes & Refunds
+  5. Payout Integrity
+  6. Payment Webhooks
+  7. Agents Hub
+  8. Found Items
+  9. Stranded Items
+  10. Lost Reports
+  11. Manual Review
+  12. Notification Outbox
+  13. Categories & Fees
+  14. Payment Strikes
+  15. Audit Log
+  16. Security & Access
+- Shared authenticated shell: `src/components/dashboard/DashboardShell.tsx`. It owns presentation only; App owns identity, session, appearance state and callbacks.
+- Design tokens are documented in `docs/design-system.md`; authoritative values live in `src/index.css`. The official brand direction is deep green, restrained orange, warm cream, white/light surfaces and dark-mode equivalents.
+- Existing no-AI-residue guard: `src/__tests__/aiResidueSweep.test.ts`. Existing suites cover claimant journeys, Agent queue/reliability/accessibility, Admin sections/permissions/privacy/financial metric integrity, dashboard shell, appearance, focus and responsive contracts. Vitest currently runs in Node; source-contract tests are not equivalent to full live browser acceptance.
+
+## Audit matrix and workstreams
+
+### Claimant dashboard
+
+Preserve:
+- Account/session gate and sign-out/session-expiry behaviour.
+- Overview's one page-level heading and existing claims-only summary source.
+- Lost-report ownership in `LostReportsSection`; found-item matches and item opening route.
+- Claims, claim-link OTP request/verification, claim status vocabulary and payment action self-gating.
+- Notification centre's customer-safe read model; no delivery ledger, provider retry, private contact or admin concepts.
+- Masked phone display and no identity data in browser storage.
+
+Audit / candidate improvements (must be proven against source and tests before implementation):
+- Make the next useful claimant action and its real status/deadline easier to find without creating duplicate data requests.
+- Improve distinction between active and historical reports/claims, empty states, loading/error/retry states, and long lists on mobile.
+- Clarify report lifecycle and claim progress using only server-confirmed states; never invent an ETA or recovery guarantee.
+- Improve notification priority/read state and settings discoverability only where existing APIs support them.
+- Review account security/profile information discoverability; add no edit action without a supported authorized API.
+- Validate all section navigation, deep links, back/forward behaviour, touch targets and one-H1/landmark semantics.
+
+### Agent dashboard
+
+Preserve:
+- Agent session/activation and verification gates.
+- Work queue, expected drop-offs, holding pickups, lookup, item verification/rejection, handover and evidence actions.
+- Existing custody transitions and server-owned eligibility.
+- Earnings read model and masked payout destination; payout registration/update authorization and confirmation.
+- Signed business-photo URL; private ID-document exclusion and admin-only on-demand access.
+- AgentHub remains presentation-only; operations hook remains action/state owner.
+
+Audit / candidate improvements:
+- Ensure urgent/next operational work is the first and clearest content, with truthful counts and queue refresh/error/stale feedback.
+- Make queue grouping, due/age context, location context and next action understandable without calculating eligibility or distance independently of server data.
+- Improve handover evidence capture on mobile, camera/file failure recovery, upload constraints and per-item busy/disabled states.
+- Improve payout setup completeness and masked destination explanation without exposing full destination data or adding payout initiation.
+- Clarify profile completeness/verification state only from authoritative fields; do not add unsupported profile-edit or rating claims.
+- Check whether agents need a safe work-history/support/help path; add only if a current backend read/action contract exists, otherwise record as a separate product/API proposal.
+
+### Admin dashboard
+
+Preserve all 16 registered sections, section access, Admin role gates, 2FA and provisioning, audit log immutability, financial lifecycle semantics, read-only webhook diagnostics, notification retry semantics, payout repair safeguards, manual-review governance, and all existing destructive confirmations.
+
+Audit / candidate improvements:
+- Provide consistent section orientation, breadcrumbs/group context, filter persistence where safe, clear empty/error/stale/retry states and predictable table behaviour.
+- Ensure global refresh does not imply that independently scoped data was refreshed when it was not.
+- Improve queue prioritisation and actionable context without deriving new financial/operational authority from display metrics.
+- Ensure tables work on narrow screens without hiding critical actions, identifiers, statuses, or audit context.
+- Make destructive, financial and privileged actions explicit, reasoned, confirmable, auditable and role-gated.
+- Review Admin vs Owner policy discrepancy against current server authorization. Do not widen access: current documented route policy is Admin-only and product Owner authority must be reconciled before any authorization changes.
+- Verify all 16 sections are wired and accessible from desktop/mobile navigation, with no duplicate or inert navigation.
+
+### Shared dashboard shell and design foundation
+
+- Retain official logo, original brand palette, typography, semantic light/dark tokens and approved UI primitives.
+- Build role-aware workspace structure without creating new auth/session ownership or a second navigation registry.
+- Ensure header controls remain visible/reachable at 320px and do not collide with identity, appearance, exit-site or sign-out actions.
+- Respect `prefers-reduced-motion`, forced-colors, focus visibility, 44px product touch target, minimum 12px type and existing theme semantics.
+- No remote font dependency may be newly introduced; current font strategy must degrade safely when offline.
+
+## Findings classification
+
+Each finding will be marked:
+- **Confirmed defect:** reproducible in source/automated tests or an existing API contract mismatch.
+- **UX improvement:** existing functionality is correct but poorly discoverable, ordered or presented.
+- **Missing capability — backend supported:** existing authorized API supports the capability, but dashboard omits a useful presentation/action.
+- **Product/API proposal:** useful but requires a new endpoint, schema, policy, service, role or external provider; not silently added in this redesign.
+- **Deployment acceptance:** requires real credentials, private objects, provider sandbox, or a deployed environment and cannot be proven by source tests alone.
+
+## Delivery batches
+
+1. **Audit baseline and shared workspace foundation** — complete the detailed source/route/test matrix; establish shared role-specific workspace layout and visual regression guards.
+2. **Claimant workspace** — redesign while preserving all claimant contracts; close confirmed UX defects and supported omissions.
+3. **Agent field operations** — redesign operational workspace and mobile evidence interactions; preserve custody and payout boundaries.
+4. **Admin operations centre** — redesign all 16 sections and navigation, including responsive data tables and high-risk action affordances.
+5. **Cross-dashboard hardening** — no-AI visual residue, brand token, accessibility, responsive, navigation, state/error and regression checks.
+6. **PR acceptance** — run relevant tests, typecheck, production build, browser/responsive audits and CI on exact PR head. Merge only after exact-head CI passes; report any deployment-only acceptance separately.
+
+## Current progress
+
+- [x] Confirm PR #38 merge and main baseline.
+- [x] Confirm main CI run #492 passed for SHA `55a65c40bc5b39112ba7108131772575b265835c`.
+- [x] Inspect dashboard composition roots, shared shell, design-system documentation, Admin navigation registry and existing regression-test inventory.
+- [x] Create feature branch from the verified main SHA.
+- [ ] Complete endpoint/action/permission mapping for every claimant section.
+- [ ] Complete endpoint/action/permission mapping for every Agent section.
+- [ ] Complete endpoint/action/permission mapping for all 16 Admin sections.
+- [ ] Complete current responsive/accessibility/browser baseline and record exact findings.
+- [ ] Implement shared foundation and role-specific layouts.
+- [ ] Implement Claimant, Agent and Admin redesign batches.
+- [ ] Extend tests and run all relevant checks.
+- [ ] Open PR; exact-head CI/browser acceptance; merge only after pass.
+
+## Acceptance evidence
+
+This roadmap is updated per batch. A source-level pass is not reported as live browser acceptance. A successful CI run is not reported as proof of deployed Backblaze/S3 credentials, private-object existence, email delivery, M-Pesa provider operation or production readiness.
