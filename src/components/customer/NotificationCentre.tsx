@@ -234,8 +234,8 @@ export default function NotificationCentre({  }: Props) {
         </Banner>
       ) : null}
       {error ? (
-        <div className="flex flex-col gap-2 rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface-muted)] p-3 sm:flex-row sm:items-center sm:justify-between" role="alert">
-          <Banner kind="error">{error}</Banner>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <Banner kind="error" className="flex-1">{error}</Banner>
           <Button size="sm" variant="secondary" onClick={() => void load()} disabled={loading}>
             {'Try again'}
           </Button>
