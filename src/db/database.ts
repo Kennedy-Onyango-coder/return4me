@@ -6687,6 +6687,33 @@ class DatabaseEngine {
   }
 
   /**
+   * A worker that disappears after claiming a retry cannot safely be retried:
+   * the provider may have accepted the request before the process died. After
+   * the lease expires, move the row to unknown for human reconciliation rather
+   * than issuing a potentially duplicate post.
+   */
+  public async markStaleSocialPublicationAttemptsUnknown(staleBefore: Date): Promise<number> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status: 'unknown',
+          next_attempt_at: null,
+          last_error: 'Retry worker lease expired; provider outcome requires manual reconciliation.',
+        })
+        .where(and(
+          eq(socialPublicationsTable.status, 'retrying'),
+          lte(socialPublicationsTable.next_attempt_at, staleBefore),
+        ))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length;
+    } catch (error) {
+      console.error('Failed to reconcile stale social retry leases:', error);
+      return 0;
+    }
+  }
+
+  /**
    * Admin manual retry is a compare-and-swap, not a read-then-write. The row
    * moves to retrying before any provider request, so two administrators cannot
    * trigger duplicate concurrent sends. Unsupported types/platforms are
