@@ -558,53 +558,39 @@ describe('CAT-14 — verification keeps the reported category and the verified o
   });
 
   // -------------------------------------------------------------------------
-  // S5 (Phase 16.1 S1–S6 remediation batch) — VERIFICATION IMMUTABILITY
-  // TRIPWIRE.
-  //
-  // The intended invariant, asserted structurally rather than by trusting a
-  // comment:
-  //     category_id             -> PRESERVED (never written here)
-  //     verified_category_id    -> UPDATED
-  //     locked_total_fee        -> PRESERVED
-  //     locked_finder_share     -> PRESERVED
-  //     locked_agent_share      -> PRESERVED
-  //     locked_platform_share   -> PRESERVED
-  //
-  // This is deliberately exact-set: adding a column to the verification update
-  // is a financial/identity decision, so the test forces that decision to be
-  // made consciously instead of slipping in. See the F-3/F-4 forensic audit.
+  // Agent verification is the one point where the authoritative category price
+  // is resolved and locked. The Finder never sets it and the Agent never supplies
+  // a fee: the route derives the snapshot from the Admin-configured category.
   // -------------------------------------------------------------------------
-  it('the verification write never touches any locked financial field', () => {
+  it('locks the Admin category price and its complete split inside the verification transaction', () => {
     const start = DATABASE_RAW.indexOf('public async recordItemVerification(');
     expect(start).toBeGreaterThan(-1);
     const end = DATABASE_RAW.indexOf('public async getItemVerificationChanges(', start);
     expect(end).toBeGreaterThan(start);
     const body = stripComments(DATABASE_RAW.slice(start, end));
 
-    // None of the item's locked money values may be written by an Agent
-    // correction: verification is a classification/evidence step, never a
-    // financial one, and the locked figures are what every money path charges.
-    for (const locked of ['locked_total_fee', 'locked_finder_share', 'locked_agent_share', 'locked_platform_share']) {
-      expect(body, `recordItemVerification must not reference ${locked}`).not.toContain(locked);
+    expect(body).toContain(".for('update')");
+    expect(body).toContain('previouslyPricedCategoryId !== verifiedFields.category_id');
+    expect(body).toContain('pricingSnapshot.finderShare');
+    expect(body).toContain('pricingSnapshot.agentShare');
+    expect(body).toContain('pricingSnapshot.platformShare');
+    expect(body).toContain('sharesMatchTotal');
+    expect(body).toContain('locked_total_fee: item.locked_total_fee ?? String(pricingSnapshot.totalFee)');
+    expect(body).toContain('locked_finder_share: item.locked_finder_share ?? String(pricingSnapshot.finderShare)');
+    expect(body).toContain('locked_agent_share: item.locked_agent_share ?? String(pricingSnapshot.agentShare)');
+    expect(body).toContain('locked_platform_share: item.locked_platform_share ?? String(pricingSnapshot.platformShare)');
+  });
+
+  it('the Agent route derives pricing from the selected active category and accepts no fee input', () => {
+    const body = routeBody("app.post('/api/agents/verify-item'");
+    expect(body).toContain('resolveItemLockedPricing(verifiedCategory as any, null)');
+    expect(body).toContain('totalFee: pricing.totalFee');
+    expect(body).toContain('finderShare: pricing.finderShare');
+    expect(body).toContain('agentShare: pricing.agentShare');
+    expect(body).toContain('platformShare: pricing.platformShare');
+    for (const clientField of ['req.body.total_fee', 'req.body.locked_total_fee', 'req.body.finder_share', 'req.body.agent_share', 'req.body.platform_share']) {
+      expect(body).not.toContain(clientField);
     }
-
-    // The update writes exactly these columns — nothing else.
-    const updateStart = body.indexOf('tx.update(itemsTable).set(');
-    expect(updateStart, 'the items update was not found').toBeGreaterThan(-1);
-    const updateEnd = body.indexOf('}).where(', updateStart);
-    expect(updateEnd, 'the end of the items update was not found').toBeGreaterThan(updateStart);
-    const updateBody = body.slice(updateStart, updateEnd);
-
-    const assignedColumns = Array.from(updateBody.matchAll(/^\s*([a-z_]+):/gm)).map((m) => m[1]).sort();
-    expect(assignedColumns).toEqual([
-      'physically_verified_at',
-      'verification_status',
-      'verified_category_id',
-      'verified_description',
-      'verified_document_number',
-      'verified_found_area',
-      'verified_name',
-    ]);
   });
 });
 
