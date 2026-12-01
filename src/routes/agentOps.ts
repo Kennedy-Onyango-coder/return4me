@@ -206,7 +206,7 @@ export function registerAgentOperationalRoutes(
   // Admin/Owner review and the existing priced-category creation flow remain mandatory.
   app.post('/api/agents/category-proposals', authenticateJWT, requireActiveAgent, async (req, res) => {
     const dropoffCode = String(req.body?.dropoffCode || '').trim();
-    const proposedName = String(req.body?.proposedName || '').trim().replace(/\\s+/g, ' ');
+    const proposedName = String(req.body?.proposedName || '').trim().replace(/\s+/g, ' ');
     const description = typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 500) : '';
     if (!dropoffCode || !proposedName || proposedName.length > 100) {
       return res.status(400).json({ error: 'Enter a category name between 1 and 100 characters.' });
