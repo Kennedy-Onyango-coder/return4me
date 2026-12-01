@@ -152,26 +152,61 @@ export function useAgentOperations({ token, refreshCategories }: {
     event.target.value = '';
   };
   const stopHandoverCamera = () => {
-    if (handoverVideoRef.current?.srcObject) { const stream = handoverVideoRef.current.srcObject as MediaStream; stream.getTracks().forEach(track => track.stop()); handoverVideoRef.current.srcObject = null; }
+    const video = handoverVideoRef.current;
+    const stream = video?.srcObject as MediaStream | null;
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    if (video) video.srcObject = null;
     setUseHandoverCamera(false);
   };
+
+  // A modal can be dismissed by navigation or its parent unmounting, not only
+  // by the visible Cancel button. Never leave a camera track running after the
+  // Agent workspace has gone away.
+  useEffect(() => () => {
+    const video = handoverVideoRef.current;
+    const stream = video?.srcObject as MediaStream | null;
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    if (video) video.srcObject = null;
+  }, []);
+
   const startHandoverCamera = async () => {
-    setOperationError(''); setUseHandoverCamera(true);
-    try { const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); if (handoverVideoRef.current) { handoverVideoRef.current.srcObject = stream; await handoverVideoRef.current.play(); } }
-    catch (e) { console.error('Camera access denied:', e); setOperationError('Could not access camera. Please use file upload instead.'); setUseHandoverCamera(false); }
+    setOperationError('');
+    setUseHandoverCamera(true);
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access is unavailable.');
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      if (!handoverVideoRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        throw new Error('Camera preview is unavailable.');
+      }
+      handoverVideoRef.current.srcObject = stream;
+      await handoverVideoRef.current.play();
+    } catch (e) {
+      console.error('Camera access denied:', e);
+      setOperationError('Could not access camera. Please use file upload instead.');
+      setUseHandoverCamera(false);
+    }
   };
+
   const captureHandoverFrame = () => {
     if (!handoverVideoRef.current || !handoverCanvasRef.current || !pickupCodeModal) return;
     const video = handoverVideoRef.current, canvas = handoverCanvasRef.current;
-    canvas.width = video.videoWidth; canvas.height = video.videoHeight; canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
-    setPickupCodeModal({ ...pickupCodeModal, photoBase64: canvas.toDataURL('image/jpeg') }); stopHandoverCamera();
+    if (!video.videoWidth || !video.videoHeight) {
+      setOperationError('The camera is still starting. Please wait a moment and try again.');
+      return;
+    }
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    setPickupCodeModal({ ...pickupCodeModal, photoBase64: canvas.toDataURL('image/jpeg') });
+    stopHandoverCamera();
   };
   const submitConfirmHandover = async () => {
     if (!pickupCodeModal) return;
     const { claimId, code, photoBase64 } = pickupCodeModal;
     if (!code || code.trim() === '') { setOperationError('Ask the owner for their secret pickup code first.'); return; }
     setOperationError(''); setActionProcessing(true); setProcessingItemId(claimId);
-    try { const data = await agentApi.confirmHandover(token!, { claimId, pickupCode: code.trim(), handoverPhotoBase64: photoBase64 }); setActionSuccessMsg(data.message); setPickupCodeModal(null); void fetchQueues(); }
+    try { const data = await agentApi.confirmHandover(token!, { claimId, pickupCode: code.trim(), handoverPhotoBase64: photoBase64 }); setActionSuccessMsg(data.message); stopHandoverCamera(); setPickupCodeModal(null); void fetchQueues(); }
     catch (e: any) { setOperationError(e.message); } finally { finishProcessing(); }
   };
   const handleConfirmViewing = (claimId: string) => {
