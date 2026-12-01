@@ -329,6 +329,12 @@ export function registerFinderReportRoutes(
       const finderTrackingToken = issueFinderTrackingToken();
       const finderTrackingUrl = buildFinderTrackingUrl(finderTrackingToken.token);
 
+      const rawCategoryProposal = typeof proposedCategoryName === 'string'
+        ? proposedCategoryName.trim().replace(/\s+/g, ' ')
+        : '';
+      const normalizedCategoryProposal = rawCategoryProposal.length <= 100 ? rawCategoryProposal : '';
+      let categoryProposalStatus: 'not_requested' | 'submitted' | 'already_pending' | 'already_available' | 'not_submitted' = 'not_requested';
+
       const newItem = await db.createItem({
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
@@ -388,6 +394,29 @@ export function registerFinderReportRoutes(
         declared_value: null,
         fee_ceiling_applied: false,
       });
+
+      // The Finder's optional category suggestion is independent of the item report.
+      // The item is already persisted; a proposal failure must never discard the
+      // report or prevent the assigned Agent from continuing manual verification.
+      if (normalizedCategoryProposal) {
+        const normalizedName = normalizedCategoryProposal.toLocaleLowerCase('en');
+        if (categories.some(category => String(category.name_en || '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en') === normalizedName)) {
+          categoryProposalStatus = 'already_available';
+        } else {
+          try {
+            const proposal = await db.createCategoryProposal({
+              name: normalizedCategoryProposal,
+              description: typeof description === 'string' ? description.trim().slice(0, 500) : null,
+              sourceItemId: newItem.id,
+              sourceRole: 'finder',
+            });
+            categoryProposalStatus = proposal.duplicate ? 'already_pending' : 'submitted';
+          } catch (proposalError) {
+            categoryProposalStatus = 'not_submitted';
+            console.warn('[CATEGORY PROPOSAL] Finder report saved, but optional category proposal could not be saved.', proposalError);
+          }
+        }
+      }
 
       // N8 policy: notification producers remain fire-and-forget. A slow or
       // unavailable email provider must never hold the successful report response.
@@ -449,6 +478,7 @@ export function registerFinderReportRoutes(
         trackingUrl: finderTrackingUrl,
         trackingEmailStatus: 'sending',
         trackingExpiresAt: finderTrackingToken.expiresAt.toISOString(),
+        categoryProposalStatus,
         message: assignedAgent
           ? 'Your report has been received. Your drop-off code for handing the item to an Agent has been issued.'
           : 'Your report has been received! We\'re finding the right Agent near you and will notify you shortly.',
