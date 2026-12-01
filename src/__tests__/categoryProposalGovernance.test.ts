@@ -15,7 +15,7 @@ const finder = read('src/components/FinderView.tsx');
 const admin = read('src/components/AdminView.tsx');
 
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
-  it('keeps the category optional and saves a proposed name only when no category was selected', () => {
+  it('keeps category selection optional and saves a proposal only when photo classification has no fit', () => {
     expect(finderRoute).toContain('proposedCategoryName');
     expect(finderRoute).toContain('if (!suggestedCategory && normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
