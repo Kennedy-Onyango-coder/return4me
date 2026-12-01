@@ -218,3 +218,12 @@ This roadmap is updated per batch. A source-level pass is not reported as live b
 - Added `src/__tests__/customerAgentDashboardBatch2.test.ts` for the new dashboard section, existing API usage, safe profile fields, session-expiry handling, no browser storage, identity verification, and camera cleanup lifecycle.
 - **Current implementation head at this roadmap update:** tests and documentation are being assembled; exact-head CI, full TypeScript/Vitest/build acceptance, and browser/responsive review are still pending.
 - No merge, deployment, production configuration, provider, payment, payout, role, or permission change is included in this batch.
+
+
+### CI correction — Claimant dashboard legacy UX-08 assertions (2026-12-01)
+
+- First exact-head run #46614767750 (`08a91232bdd02f865318b32cd3e08cfb6fc5ba3a`) failed during Vitest after TypeScript passed: 6,884 passed, 3 failed, 10 skipped.
+- All three failures were stale UX-08 source-contract assertions in `src/__tests__/customerDashboardUx08.test.ts`, which still assumed four account sections and one session-expiry callback. The new Account & Security destination correctly adds a fifth section and its own authenticated session-expiry handling.
+- Updated those assertions to require the five-section allow-list/order, five shared page-heading references, and two explicit session-expiry callback pass-throughs (Lost Reports and Account & Security). No production code was weakened or changed for this correction.
+- Corrective commit: `4143042c847d958bf4707e3cdd3a1f4b1f057fa0`.
+- Exact-head CI for this correction is pending. Build, browser keyboard/focus, responsive/route and secret-guard acceptance remain unverified until the workflow completes.
