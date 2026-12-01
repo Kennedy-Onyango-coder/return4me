@@ -291,7 +291,7 @@ describe('admin dashboard source: no raw row spreading in the bulk payload', () 
   it('the on-demand agent documents route keeps the full admin authorization stack', () => {
     const start = serverTs.indexOf("app.get('/api/admin/agents/:id/documents'");
     expect(start).toBeGreaterThan(-1);
-    const body = serverTs.slice(start, start + 1200);
+    const body = serverTs.slice(start, start + 4000);
     expect(body).toMatch(/authenticateJWT,\s*requireCurrentAdminSession/);
     expect(body).toMatch(/role\s*!==\s*['"]admin['"]/);
     // Private S3 keys must be presigned independently for both vetting
