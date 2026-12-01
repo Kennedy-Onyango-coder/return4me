@@ -147,7 +147,9 @@ describe('AgentHub UX Batch 3 — UX-05 truthful refreshing signal', () => {
     expect((HUB_CODE.match(/props\.retryQueue/g) ?? []).length).toBe(2);
     expect(HUB_CODE).not.toMatch(/agentApi|fetch\(/);
     // The hook still owns the only fetch, keyed to the token alone.
-    expect(OPS).toContain('useEffect(() => { void fetchQueues(); }, [token]);');
+    expect(OPS).toContain('queueRequestSequenceRef.current += 1;');
+    expect(OPS).toContain('if (token) void fetchQueues()');
+    expect(OPS).toContain('}, [token]);');
     expect(OPS).not.toMatch(/setInterval\(/);
   });
 
