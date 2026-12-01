@@ -48,6 +48,16 @@
 
 ### Claimant dashboard
 
+**Confirmed missing dashboard surface — account privacy and security controls.** The authenticated backend has customer-scoped routes for:
+- listing active/revoked sessions and device labels (`GET /api/customer/sessions`);
+- revoking all other sessions while preserving the current session (`POST /api/customer/sessions/revoke-others`);
+- exporting the authenticated customer's allow-listed data (`GET /api/customer/data-export`);
+- updating the customer's display name (`PATCH /api/customer/profile`);
+- requesting email/phone identifier changes and verifying the new identifier (`POST /api/customer/profile/identity`, `POST /api/customer/profile/identity/verify`);
+- requesting irreversible account erasure after proving a one-time login challenge and explicit confirmation (`POST /api/customer/account/erasure`).
+
+The current claimant UI composition (`CustomerAccountView` + `CustomerDashboard`) exposes sign-in/registration, overview, lost reports, claims and notifications, but does not call these account-management routes or provide a dedicated security/settings surface. The backend route tests and database tests exist, but the dashboard does not expose the corresponding self-service controls. This is a high-priority **missing capability with an existing backend contract**, not a reason to create new endpoints. The next Claimant batch will implement a dedicated Account & Security section with session visibility/revoke-others, privacy data export, profile-name editing and verified email/phone change. Account erasure will be added only with a deliberate, clear re-authentication/irreversibility flow that explains financial/audit records are retained; it will never be a casual one-click action. Any delivery failure or missing verified email must be displayed honestly, not as successful verification.
+
 Preserve:
 - Account/session gate and sign-out/session-expiry behaviour.
 - Overview's one page-level heading and existing claims-only summary source.
