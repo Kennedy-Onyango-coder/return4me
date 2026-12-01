@@ -46,7 +46,7 @@ describe('three-dashboard experience foundation', () => {
       'notifications', 'categories', 'strikes', 'audit', 'security',
     ];
     for (const id of sectionIds) {
-      const declaration = new RegExp(`^\\\\s{8}id: '${id}',`, 'gm');
+      const declaration = new RegExp(`^\\s{8}id: '${id}',`, 'gm');
       expect(admin.match(declaration)).toHaveLength(1);
     }
   });
