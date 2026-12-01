@@ -461,10 +461,8 @@ export const INDEXABLE_PAGE_PATHS: ReadonlyArray<string> = [
 ];
 
 /**
- * Addressable pages that must never be indexed, because reaching one means the
- * visitor is inside (or entering) a private, privileged or credential-bearing
- * surface:
- *   /sign-in               authentication entry point (crawlable, noindex)
+ * Addressable pages that must never be indexed, because they are authentication,
+ * private, privileged or credential-bearing destinations:
  *   /sign-in               authentication entry point (crawlable, noindex)
  *   /account               the authentication boundary and customer surface
  *   /console               the admin console
