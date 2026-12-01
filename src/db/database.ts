@@ -6264,12 +6264,25 @@ class DatabaseEngine {
   ): Promise<{ success: boolean; message: string }> {
     try {
       return await drizzleDb.transaction(async (tx) => {
-        const itemRows = await tx.select().from(itemsTable).where(eq(itemsTable.id, itemId));
+        const itemRows = await tx.select().from(itemsTable).where(eq(itemsTable.id, itemId)).for('update');
         if (itemRows.length === 0) return { success: false, message: "Item not found." };
         const item = itemRows[0];
 
-        if (pricingSnapshot && (!Number.isFinite(pricingSnapshot.totalFee) || pricingSnapshot.totalFee <= 0)) {
-          return { success: false, message: 'This category has no configured recovery price. Ask Admin to configure it.' };
+        if (item.locked_total_fee !== null && item.locked_total_fee !== undefined) {
+          const previouslyPricedCategoryId = item.verified_category_id || item.category_id;
+          if (!previouslyPricedCategoryId || previouslyPricedCategoryId !== verifiedFields.category_id) {
+            return { success: false, message: 'This item already has a locked recovery price for a different or unknown category. Ask Admin to review it.' };
+          }
+        }
+
+        if (pricingSnapshot) {
+          const feeParts = [pricingSnapshot.finderShare, pricingSnapshot.agentShare, pricingSnapshot.platformShare];
+          const validParts = feeParts.every(part => Number.isFinite(part) && part >= 0);
+          const sharesMatchTotal = validParts &&
+            Math.abs(feeParts.reduce((sum, part) => sum + part, 0) - pricingSnapshot.totalFee) <= 0.01;
+          if (!Number.isFinite(pricingSnapshot.totalFee) || pricingSnapshot.totalFee <= 0 || !sharesMatchTotal) {
+            return { success: false, message: 'This category has no valid configured recovery price and fee split. Ask Admin to review its pricing.' };
+          }
         }
 
         const originalValues: Record<string, string | null> = {
