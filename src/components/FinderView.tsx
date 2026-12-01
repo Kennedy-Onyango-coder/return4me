@@ -195,7 +195,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setAnalysisStage('idle');
     setAnalysisError(null);
     setSuggestedCategory(null);
-    suggestCategoryFromPhoto(dataUrl);
     // A fresh image deserves a fresh analysis: only a category the Finder
     // explicitly chose survives a re-capture / re-upload.
     if (!categoryManuallySet) {
@@ -250,7 +249,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ocrRequestRef = useRef(0);
-  const categorySuggestionRequestRef = useRef(0);
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
@@ -411,32 +409,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       return { applyId, suggestion, confidence: level };
     }
     return { applyId: null as string | null, suggestion: null as { id: string; name: string } | null, confidence: level };
-  };
-
-  // Classification is separate from document OCR: ordinary objects can receive
-  // a category suggestion without sending their images through text extraction.
-  // Only an existing active category can be returned; low-confidence results
-  // never select a category and never block the report.
-  const suggestCategoryFromPhoto = async (base64Image: string) => {
-    const token = ++categorySuggestionRequestRef.current;
-    try {
-      const response = await fetch('/api/items/suggest-category', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ photoBase64: base64Image }),
-      });
-      if (!response.ok) return;
-      const result = await response.json();
-      if (!isMountedRef.current || categorySuggestionRequestRef.current !== token) return;
-      const category = categories.find((entry: any) => entry.id === result?.categoryId);
-      if (!result?.available || !category) return;
-      const suggestion = { id: category.id, name: category.name_en };
-      setSuggestedCategory(suggestion);
-      // Photo classification is advisory. The Finder cannot assign the final
-      // category; the assigned Agent confirms or corrects it after inspection.
-    } catch {
-      // Classification is optional. Upload/report remains usable offline.
-    }
   };
 
   const applyAnalysisResult = (data: any, token: number) => {
@@ -1073,16 +1045,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
               <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
                 <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item classification</p>
-                {suggestedCategory ? (
-                  <>
-                    <p className="text-sm font-bold text-primary-green">Photo suggestion: {suggestedCategory.name}</p>
-                    <p className="text-xs text-ink-muted">An assigned Return4me Agent will inspect the item and confirm or correct its category. You do not need to choose a category.</p>
-                  </>
-                ) : isAnalyzing ? (
-                  <p className="text-sm text-ink-muted">Reviewing the photo. You can continue with your report.</p>
-                ) : (
-                  <p className="text-sm text-ink-muted">No category selection is needed. The assigned Agent will classify the item after inspection.</p>
-                )}
+                <p className="text-sm text-ink-muted">No category selection is needed. The system analyzes the required photo when you submit the report; an assigned Agent then confirms or corrects the suggestion after inspecting the item.</p>
                 <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
               </div>
 
