@@ -175,7 +175,7 @@ export interface SocialCategory {
   id: string;
   name_en: string;
   name_sw: string;
-  total_fee: string | number;
+  total_fee?: string | number;
   is_sensitive_document: boolean;
   public_clue_style?: string;
 }
