@@ -469,10 +469,13 @@ export async function getCustomerPreferences(
 export async function applyPreference(
   customerId: string,
   category: string,
-  channel: CustomerNotificationChannel,
+  channel: string,
 ): Promise<boolean> {
   if (isEssentialCategory(category)) return true;
   if (channel === 'in_app') return true; // the durable in-app record is never suppressed
+  // Retired/unknown channels (including historical SMS preference rows) are
+  // ignored. Live delivery is independently restricted to email by the
+  // notification dispatcher; old preference rows cannot reactivate SMS.
   if (!isKnownCategory(category) || !isKnownChannel(channel)) return true;
   const rows = await drizzleDb
     .select({ disabled: customerNotificationPrefsTable.disabled })
