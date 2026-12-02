@@ -6750,6 +6750,26 @@ class DatabaseEngine {
     }
   }
 
+  public async getSocialPublicationForPreview(id: string): Promise<{ id: string; item_id: string; platform: string; publication_type: string; status: string } | null> {
+    try {
+      const rows = await drizzleDb
+        .select({
+          id: socialPublicationsTable.id,
+          item_id: socialPublicationsTable.item_id,
+          platform: socialPublicationsTable.platform,
+          publication_type: socialPublicationsTable.publication_type,
+          status: socialPublicationsTable.status,
+        })
+        .from(socialPublicationsTable)
+        .where(eq(socialPublicationsTable.id, id))
+        .limit(1);
+      return rows[0] ?? null;
+    } catch (error) {
+      console.error('Failed to read social publication preview metadata:', error);
+      return null;
+    }
+  }
+
   /**
    * Read-only, bounded operational view for the Admin social-publication monitor.
    * Provider error text and provider post IDs are deliberately omitted: error
