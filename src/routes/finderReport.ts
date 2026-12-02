@@ -54,6 +54,7 @@ import { normalizeCoordinateInput } from '../services/coordinates.ts';
 import { isValidImageSignature } from '../services/imageSignature.ts';
 import { toE164Kenyan } from '../services/auth.ts';
 import { normalizeFoundItemAttributes } from '../services/foundItemAttributes.ts';
+import { hashDocument } from '../services/documentHash.ts';
 
 export function registerFinderReportRoutes(
   app: any,
@@ -264,6 +265,27 @@ export function registerFinderReportRoutes(
         ? categories.find(category => category.id === photoSuggestion.categoryId) ?? null
         : null;
 
+      // The Finder's explicit review authorises hashing only. The raw document
+      // number is never written to a row, audit entry, notification or log.
+      const documentCategory = finderSelectedCategory || suggestedCategory;
+      const isDocumentCategory = documentCategory ? documentCategory.is_sensitive_document !== false : true;
+      const documentDetailsReviewed = req.body.documentDetailsReviewed === true;
+      const confirmedDocumentNumber = typeof req.body.confirmedDocumentNumber === 'string'
+        ? req.body.confirmedDocumentNumber.trim()
+        : '';
+      if (confirmedDocumentNumber && !documentDetailsReviewed) {
+        return res.status(400).json({ error: 'Please confirm the document details before submitting.' });
+      }
+      if (confirmedDocumentNumber.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(confirmedDocumentNumber)) {
+        return res.status(400).json({ error: 'Please check the document number and try again.' });
+      }
+      if (confirmedDocumentNumber && !isDocumentCategory) {
+        return res.status(400).json({ error: 'Document details can only be submitted for a document item.' });
+      }
+      const documentNumberHash = confirmedDocumentNumber && isDocumentCategory
+        ? hashDocument(confirmedDocumentNumber)
+        : null;
+
 
       // 1. Assign nearest physical Return4me agent
       //
@@ -296,7 +318,7 @@ export function registerFinderReportRoutes(
 
       // 3. Create document hashes for privacy-safe exact matching via secure HMAC-SHA256
       // Skip OCR and salted hashing entirely for non-sensitive items
-      const saltedHash = null;
+      const saltedHash = documentNumberHash;
       const fuzzyMaskedName = null;
 
       // Get finder phone reputation
