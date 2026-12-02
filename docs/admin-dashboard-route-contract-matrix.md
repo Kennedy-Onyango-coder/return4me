@@ -169,7 +169,7 @@
 
 | Layer | Implementation | Contract / guard |
 |---|---|---|
-| UI | Found Items cards in `AdminView.tsx` | Required reason modal; per-item in-flight guard; refresh after confirmed server response |
+| UI | Found Items cards in `AdminView.tsx` | Existing review/edit workflow now exposed on every card; required withdrawal reason modal; per-item in-flight guard; refresh after confirmed server response |
 | Route | `POST /api/admin/items/:id/withdraw` in `server.ts` | JWT + live Admin session + explicit Admin role; reason 5–500 chars |
 | Data | `db.adminWithdrawFoundItem` in `database.ts` | Transaction; existing withdrawal audit fields; audit row commits with withdrawal; no hard delete or custody/status rewrite |
 | Public eligibility | `getItemsByStatus` and central `canCreateClaim` | Withdrawn rows excluded from public status listings and claim creation |
@@ -183,6 +183,7 @@
 | UI | `LostReportsAdministration.tsx` / `WithdrawLostReportControl` | Reason modal; success/error feedback; list refresh |
 | Route | `POST /api/admin/lost-reports/:id/withdraw` in `routes/adminLostReports.ts` | JWT + live Admin session + explicit Admin role; reason 5–500 chars |
 | Data | `db.adminWithdrawLostReport` | Transaction sets `status='cancelled'` and existing withdrawal actor/time/reason; audit record in same transaction |
+| Edit | `PATCH /api/admin/lost-reports/:id/edit`, `db.adminEditLostReport` | Active reports only; item name and coarse area/landmark only; shared safe reason policy; transaction + audit; no customer identity, document hash, private description or status edits |
 | Lifecycle | Active reports only | `match_review`, resolved, cancelled and lapsed reports are refused; report history remains stored |
 
 ### Social copy and state lifecycle
