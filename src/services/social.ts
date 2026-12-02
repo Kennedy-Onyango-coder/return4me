@@ -17,6 +17,8 @@ import {
   formatTelegramPost,
   formatTwitterPost,
   resolveSocialSensitivity,
+  resolvePublicBaseUrl,
+  resolveSensitivePlaceholderUrl,
   type SocialPostStatus,
 } from './socialPostContent';
 
@@ -353,7 +355,8 @@ export const SocialService = {
     // published, regardless of what is passed in — this check is deliberately
     // redundant with the caller's own check, since this is the last line of defense
     // before anything goes out publicly.
-    const canShowPhoto = !isSensitive && !!item.photo_url;
+    const mediaUrl = isSensitive ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : item.photo_url;
+    const canShowPhoto = !!mediaUrl;
 
     if (!botToken || botToken.trim() === '' || !channelId || channelId.trim() === '') {
       // P0: this used to unconditionally `return true` here — meaning a
@@ -393,7 +396,7 @@ export const SocialService = {
           // on Telegram's own server successfully fetching a URL with a long AWS
           // Signature v4 query string, the same class of risk that broke this on
           // Facebook's side.
-          const imageRes = await fetch(item.photo_url!);
+          const imageRes = await fetch(mediaUrl!);
           if (!imageRes.ok) {
             throw new Error(`Failed to fetch photo bytes from storage (HTTP ${imageRes.status})`);
           }
