@@ -47,7 +47,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(route).toContain('authenticateJWT, requireCurrentAdminSession');
     expect(route).toContain("req.user?.role !== 'admin'");
     expect(route).toContain('db.adminWithdrawFoundItem');
-    expect(route).toContain('reason.length < 5');
+    expect(route).toContain('validateAdminAssignmentReason');
   });
 
   it('withdraws only active lost reports and preserves the report row', () => {
@@ -67,6 +67,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(route).toContain('authenticateJWT, requireCurrentAdminSession');
     expect(route).toContain("req.user?.role !== 'admin'");
     expect(route).toContain('db.adminWithdrawLostReport');
+    expect(route).toContain('validateAdminAssignmentReason');
   });
 
   it('allows only narrow, reasoned corrections to active Lost Reports', () => {
