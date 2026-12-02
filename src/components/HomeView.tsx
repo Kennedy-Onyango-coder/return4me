@@ -139,7 +139,7 @@ export default function HomeView(props: HomeViewProps) {
       h1: (
         <>
           {"Found something that isn't yours?"}
-          <span className="block text-accent-orange mt-2">
+          <span className="block mt-2 text-[var(--appearance-accent)]">
             {'Help reconnect it with the person who lost it.'}
           </span>
         </>
@@ -316,7 +316,7 @@ export default function HomeView(props: HomeViewProps) {
                 >
                   <div className="mb-4 flex items-center gap-2">
                     <span className="inline-block h-0.5 w-8 bg-accent-orange rounded-full" />
-                    <span className="text-caption font-bold uppercase tracking-widest text-white/90">{s.eyebrow}</span>
+                    <span className="text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]">{s.eyebrow}</span>
                   </div>
                   {/* UX-01 ladder: page (32/40) → display (40/48) → hero (48/56).
                       The old 3xl/4xl/5xl steps were the same sizes under Tailwind
