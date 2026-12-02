@@ -3,6 +3,7 @@ import { deriveAssignmentConfidence } from '../config/geoMatching';
 // The payout destination policy's OWN canonicaliser, so the audit redactor's idea
 // of "a Kenyan personal mobile" cannot drift from the executor's.
 import { normalizePersonalMpesaPhoneDestination } from '../config/payoutDestinations';
+import { normalizeFoundItemAttributes } from './foundItemAttributes';
 
 
 // Hand-built, whitelisted DTOs for the ADMIN console's bulk dashboard endpoint.
@@ -362,8 +363,8 @@ export function toAdminSafeAgentDocumentsView(
 //   - locked_* / declared_value / fee_ceiling_applied
 //                             — financial-engine internals; the console reads
 //                               the category fee, not these per-item locks
-// OCR plaintext (ocr_extracted_number / ocr_extracted_name) is RETAINED: the
-// Manual Review queue edits and resubmits exactly those values.
+// Admin operational DTO: category provenance and safe item attributes are
+// included; Finder OCR identity and full document numbers are not.
 export function toAdminSafeItemView(
   item: any,
   reputation?: { total_reports: number; rejected_reports: number; autoFlag: boolean }
@@ -371,33 +372,23 @@ export function toAdminSafeItemView(
   if (!item) return null;
   return {
     id: item.id,
-    category_id: item.category_id,
-    photo_url: item.photo_url,
-    ocr_extracted_number: item.ocr_extracted_number ?? null,
-    ocr_extracted_name: item.ocr_extracted_name ?? null,
-    // PI-1 / B3 — VERIFIED OPERATIONAL IDENTITY.
-    //
-    // These are the values an authorized Agent confirmed or corrected during
-    // item verification. They are the CURRENT operational identity of the item,
-    // which is a DIFFERENT fact from the original OCR/reported value above.
-    //
-    // The previous DTO omitted them, so the Found Items console could only show
-    // the stale OCR value as if it were the current identity — an Agent's
-    // correction (JOHN DOE → JOHN KAMAU) was invisible to admins. Exposing both
-    // lets the console deliberately choose: show the verified value as current
-    // AND keep the original OCR for review, never silently replacing one with
-    // the other. No OCR column is dropped and no historical value is destroyed.
+    category_id: item.category_id ?? null,
+    finder_selected_category_id: item.finder_selected_category_id ?? null,
+    suggested_category_id: item.suggested_category_id ?? null,
+    category_suggestion_confidence: item.category_suggestion_confidence ?? null,
     verified_category_id: item.verified_category_id ?? null,
+    item_name: item.item_name ?? null,
+    reported_document_type: item.reported_document_type ?? null,
+    item_attributes: normalizeFoundItemAttributes(item.item_attributes),
+    photo_url: item.photo_url,
+    document_name_fuzzy: item.document_name_fuzzy ?? null,
+    has_document_number_hash: Boolean(item.document_number_hash),
     verified_name: item.verified_name ?? null,
-    verified_document_number: item.verified_document_number ?? null,
     verified_description: item.verified_description ?? null,
     verified_found_area: item.verified_found_area ?? null,
     verification_status: item.verification_status ?? null,
     found_county: item.found_county ?? null,
     administrative_unit_id: item.administrative_unit_id ?? null,
-    // GEO-D+ — internal provenance, exposed ONLY on this admin DTO. There is
-    // deliberately no coordinate_source here: items.latitude/longitude are a
-    // device/routing hint, not the found-item location.
     location_source: item.location_source ?? null,
     location_description: item.location_description,
     latitude: item.latitude,
@@ -410,13 +401,6 @@ export function toAdminSafeItemView(
     description: item.description ?? null,
     is_sensitive_document: item.is_sensitive_document !== false,
     agent_assignment_method: item.agent_assignment_method ?? null,
-    // GEO-E1 — DERIVED, not persisted. The item stores only the assignment
-    // METHOD; the routing-evidence confidence tier is derived from it on read so
-    // an administrator can understand WHY an Agent was selected ("high" =
-    // coordinate-based, "medium" = forward-geocoded, "manual" = human review)
-    // without a new database column and WITHOUT exposing any coordinate, raw
-    // GPS, accuracy, or provenance. Unrecognised/legacy methods derive to null
-    // (unknown), never a guessed tier.
     agent_assignment_confidence: deriveAssignmentConfidence(item.agent_assignment_method),
     agent_assignment_distance_km: item.agent_assignment_distance_km ?? null,
     needs_manual_agent_reassignment: item.needs_manual_agent_reassignment ?? false,

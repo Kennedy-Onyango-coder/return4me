@@ -66,6 +66,7 @@ import {
   renderSendAdminTransactionLogEmail,
 } from '../services/email';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService';
+import { toAgentQueueItemView } from '../services/agentQueueView';
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail';
 import {
   produceAgentConfirmedViewing,
@@ -138,21 +139,10 @@ export function registerAgentOperationalRoutes(
 
       const earnings = await db.getAgentEarnings(agentId);
 
-      // Agent operations never need financial configuration. Strip every
-      // category price, payout split and declared-value field from the queue DTO;
-      // the server alone resolves and locks Admin/Owner pricing at verification.
-      const toAgentOperationalItem = (item: any) => {
-        const {
-          locked_total_fee,
-          locked_finder_share,
-          locked_agent_share,
-          locked_platform_share,
-          declared_value,
-          fee_ceiling_applied,
-          ...operationalItem
-        } = item;
-        return operationalItem;
-      };
+      // Explicit allow-list: only the facts needed to inspect and receive an item.
+      const categoryRows = await db.getCategories();
+      const categoryNames = Object.fromEntries(categoryRows.map((category: any) => [category.id, category.name_en]));
+      const toAgentOperationalItem = (item: any) => toAgentQueueItemView(item, categoryNames);
 
       // The bucket stores private object keys, not browser-ready URLs. Resolve
       // only the agent's own business photo into a short-lived signed URL. A
