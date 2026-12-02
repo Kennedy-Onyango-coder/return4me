@@ -1346,8 +1346,20 @@ export async function ensureSchemaUpToDate(pool: Pool) {
       attempt_count INTEGER NOT NULL DEFAULT 1,
       next_attempt_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT now(),
-      completed_at TIMESTAMPTZ
+      completed_at TIMESTAMPTZ,
+      approved_by VARCHAR(100),
+      approved_at TIMESTAMPTZ,
+      approval_reason TEXT,
+      rejected_by VARCHAR(100),
+      rejected_at TIMESTAMPTZ,
+      rejection_reason TEXT
     )`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_by VARCHAR(100)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approval_reason TEXT`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejected_by VARCHAR(100)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejected_at TIMESTAMPTZ`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejection_reason TEXT`,
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_social_pub_item_platform_type ON social_publications(item_id, platform, publication_type)`,
     // Agent-verification fields on items, plus the field-level correction
     // audit trail table — see matching comments in schema.ts.
