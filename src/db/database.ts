@@ -6830,7 +6830,7 @@ class DatabaseEngine {
     }
   }
 
-  public async recordSocialPublicationEdit(id: string, text: string, hash: string, status: 'edited' | 'unknown'): Promise<boolean> {
+  public async recordSocialPublicationEdit(id: string, text: string, hash: string, status: 'edited' | 'edit_unknown'): Promise<boolean> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6838,7 +6838,7 @@ class DatabaseEngine {
           status,
           preview_text: text,
           preview_hash: hash,
-          last_error: status === 'unknown' ? 'Provider edit outcome could not be confirmed; reconcile the live post.' : null,
+          last_error: status === 'edit_unknown' ? 'Provider edit outcome could not be confirmed; reconcile the live post.' : null,
           completed_at: new Date(),
           next_attempt_at: null,
         })
