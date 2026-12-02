@@ -4635,7 +4635,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     (item.id && item.id.toLowerCase().includes(query)) ||
                     (item.item_name && item.item_name.toLowerCase().includes(query)) ||
                     (item.reported_document_type && item.reported_document_type.toLowerCase().includes(query)) ||
-                    (item.document_name_fuzzy && item.document_name_fuzzy.toLowerCase().includes(query)) ||
                     (item.verified_name && item.verified_name.toLowerCase().includes(query)) ||
                     (item.location_description && item.location_description.toLowerCase().includes(query)) ||
                     (item.finder_phone && item.finder_phone.toLowerCase().includes(query)) ||
@@ -4794,7 +4793,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                           {item.verified_name ? 'Verified Name' : 'Extracted Name'}
                                         </span>
                                         <span className="font-sans font-extrabold text-[var(--appearance-text-primary)] uppercase line-clamp-1">
-                                          {item.verified_name || item.document_name_fuzzy || 'Not stored'}
+                                          {item.verified_name || 'Finder holder name is not retained'}
                                         </span>
                                       </div>
                                     </div>

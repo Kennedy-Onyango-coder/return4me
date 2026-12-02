@@ -185,6 +185,9 @@ describe('admin dashboard bulk payload — item DTO', () => {
     const keys = Object.keys(view);
     expect(keys).not.toContain('document_number_hash');
     expect(keys).not.toContain('document_name_fuzzy');
+    expect(keys).not.toContain('ocr_extracted_number');
+    expect(keys).not.toContain('ocr_extracted_name');
+    expect(keys).not.toContain('verified_document_number');
     expect(keys).not.toContain('finder_email');
     expect(keys).not.toContain('rejection_reason');
     expect(keys).not.toContain('locked_total_fee');
@@ -208,8 +211,10 @@ describe('admin dashboard bulk payload — item DTO', () => {
     expect(view.id).toBe('ITEM-1');
     expect(view.category_id).toBe('national-id');
     expect(view.photo_url).toBe('photo-key.jpg');
-    expect(view.ocr_extracted_number).toBe('12345678');
-    expect(view.ocr_extracted_name).toBe('JOHN DOE');
+    expect(view.ocr_extracted_number).toBeUndefined();
+    expect(view.ocr_extracted_name).toBeUndefined();
+    expect(view.has_document_number_hash).toBe(true);
+    expect(view.item_name).toBe(fullItemRow().item_name ?? null);
     expect(view.finder_phone).toBe('+254700000002');
     expect(view.assigned_agent_id).toBe('AGENT-1');
     expect(view.status).toBe('at_agent');

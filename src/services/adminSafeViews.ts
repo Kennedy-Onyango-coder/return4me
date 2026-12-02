@@ -381,7 +381,6 @@ export function toAdminSafeItemView(
     reported_document_type: item.reported_document_type ?? null,
     item_attributes: normalizeFoundItemAttributes(item.item_attributes),
     photo_url: item.photo_url,
-    document_name_fuzzy: item.document_name_fuzzy ?? null,
     has_document_number_hash: Boolean(item.document_number_hash),
     verified_name: item.verified_name ?? null,
     verified_description: item.verified_description ?? null,

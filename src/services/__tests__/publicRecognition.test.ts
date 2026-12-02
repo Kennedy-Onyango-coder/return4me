@@ -165,6 +165,21 @@ describe('safePublicLocation', () => {
 });
 
 describe('buildSafePublicClues', () => {
+  it('uses a pre-masked HMAC-derived clue when plaintext is intentionally absent', () => {
+    const clues = buildSafePublicClues(
+      {
+        is_sensitive_document: true,
+        verification_status: 'confirmed_as_reported',
+        verified_name: 'Kennedy Onyango',
+        verified_document_number: null,
+        verified_document_number_clues: { national_id: '12******' },
+        verified_found_area: 'Eastleigh, Nairobi',
+      },
+      { public_clue_style: 'national_id' },
+    );
+    expect(clues.documentNumberClue).toBe('12******');
+  });
+
   it('sensitive item: uses verified fields, produces masked name + masked number + safe location', () => {
     const clues = buildSafePublicClues(
       {
