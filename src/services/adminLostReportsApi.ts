@@ -13,10 +13,10 @@
 //      vitest environment.
 //
 // BOUNDARY RULES (the same discipline as the claims client)
-//   - issues GET only. This module has no admin lost-report mutation anywhere:
-//     classification lives in services/adminLostReportClassificationApi.ts, and
-//     components/customer/__tests__/lostReportUxBoundary.test.ts pins that split
-//     by asserting that THIS file contains no POST/PUT/PATCH/DELETE literal;
+//   - issues GET only. Mutations deliberately live outside this read client:
+//     classification uses its dedicated client; the narrow edit/withdraw actions
+//     are submitted by the Admin component to separately guarded routes. This
+//     keeps list-read errors and write outcomes independently classified;
 //   - imports nothing from the database, the routes, the matching engine or any
 //     server module;
 //   - never logs a response;
