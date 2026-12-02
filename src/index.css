@@ -1029,3 +1029,16 @@ html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
 html[data-theme='dark'] .r4m-admin-money-flight-panel {
   background: linear-gradient(145deg, #182a21, var(--appearance-surface) 65%);
 }
+
+/* Agent Hub cards: expansion is owned by one explicit disclosure control. */
+.r4m-admin-agent-card { border-color: var(--r4m-admin-line); border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 45, 31, 0.045); }
+.r4m-admin-agent-card__header { min-width: 0; background: var(--appearance-surface); transition: background-color 140ms ease; }
+.r4m-admin-agent-card__header > div { min-width: 0; }
+.r4m-admin-agent-card__header button { min-height: 40px; }
+.r4m-admin-agent-card__details { background: color-mix(in srgb, var(--r4m-admin-forest) 3%, var(--appearance-surface)); }
+.r4m-admin-agent-card__actions { align-items: center; padding-top: 1rem; }
+@media (max-width: 639px) {
+  .r4m-admin-agent-card__header { padding: 0.9rem; }
+  .r4m-admin-agent-card__actions { justify-content: stretch; }
+  .r4m-admin-agent-card__actions button { flex: 1 1 100%; }
+}
