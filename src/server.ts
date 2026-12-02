@@ -6196,6 +6196,7 @@ async function createApp() {
           text: preview.text,
           sensitive: preview.sensitive,
           image_mode: preview.imageMode,
+          image_url: preview.imageUrl,
           preview_hash: preview.hash,
         },
       });
