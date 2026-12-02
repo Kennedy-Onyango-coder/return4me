@@ -446,7 +446,7 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     `HELD BY: ${heldBy}`,
     privacy,
     claim,
-  ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\n');
 
   let text = render();
   // Keep the claim URL, date, report time, holding agent and privacy statement
