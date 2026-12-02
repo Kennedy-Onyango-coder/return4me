@@ -17,7 +17,7 @@ import { foundItemAttributeProfile } from '../config/foundItemAttributeProfiles'
 import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
-import { detectSupportedImageMimeType } from '../services/ocr';
+import { detectSupportedImageMimeType, normalizeSupportedImageDataUrl } from '../utils/imageMimeType';
 import { Camera, Upload, AlertCircle, AlertTriangle, MapPin, CheckCircle, Shield, ArrowRight, Loader2, RefreshCw, X, type LucideIcon } from 'lucide-react';
 // UX-05 — the guided five-stage journey is assembled from the shared UI
 // foundation (Stepper + the Input/Select/Button primitives) instead of
@@ -400,10 +400,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     input.value = '';
     if (!file) return;
 
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type.toLowerCase())) {
-      setErrorMsg('Please choose a JPEG, PNG or WEBP image.');
-      return;
-    }
     if (file.size <= 0 || file.size > MAX_FOUND_ITEM_PHOTO_BYTES) {
       setErrorMsg('The photo must be smaller than 12 MB. Please choose a smaller image.');
       return;
@@ -411,11 +407,16 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result !== 'string' || !reader.result.startsWith('data:image/')) {
+      if (typeof reader.result !== 'string') {
         setErrorMsg('We could not read that photo. Please choose another image or use the camera.');
         return;
       }
-      handleImageSelected(reader.result);
+      const normalizedPhoto = normalizeSupportedImageDataUrl(reader.result);
+      if (!normalizedPhoto) {
+        setErrorMsg('This photo format is not supported. Please use a JPEG, PNG or WEBP image, or take a photo with the camera.');
+        return;
+      }
+      handleImageSelected(normalizedPhoto);
     };
     reader.onerror = () => {
       setErrorMsg('We could not read that photo. Please try again or use the camera.');
