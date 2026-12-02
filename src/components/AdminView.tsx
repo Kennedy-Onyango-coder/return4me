@@ -5891,24 +5891,22 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       ) : (
                         <>
                           <Input
-                            label="Document / ID Number"
+                            label="Document / ID Number (optional)"
                             id="review-ocr-number"
                             type="text"
                             value={reviewOcrNumber}
                             onChange={(e) => setReviewOcrNumber(e.target.value)}
-                            placeholder="e.g. 3841920"
-                            required
+                            placeholder="Only enter if confirmed; not retained"
                           />
-                          <p className="text-caption text-[var(--appearance-text-muted)]">The full number is used only for matching; the server stores an HMAC, never the plaintext value.</p>
+                          <p className="text-caption text-[var(--appearance-text-muted)]">Optional. The full number is used only for matching; the server stores an HMAC, never the plaintext value. You can save the review without a number.</p>
 
                           <Input
-                            label="Full Name on Document"
+                            label="Name on Document (optional)"
                             id="review-ocr-name"
                             type="text"
                             value={reviewOcrName}
                             onChange={(e) => setReviewOcrName(e.target.value)}
-                            placeholder="e.g. JOHN DOE"
-                            required
+                            placeholder="Only enter if confirmed; a masked clue is retained"
                           />
                           <p className="text-caption text-[var(--appearance-text-muted)]">Any name entered here is converted to a masked matching clue before storage.</p>
                         </>
