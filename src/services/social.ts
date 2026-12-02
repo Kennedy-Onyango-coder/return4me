@@ -349,18 +349,16 @@ export const SocialService = {
       location: clues.location,
       createdAtIso: item.created_at ?? null,
       foundDateIso: item.found_date ?? null,
-      shopName: agent?.business_name ?? null,
+      shopName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       heldByAgentName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       agentAddress: null,
       itemId: item.id,
     });
     const text = approvedText ?? formatTelegramPost(facts);
 
-    // SAFETY: only ever attach a photo for confirmed non-sensitive items. Sensitive
-    // documents (national ID, passport, logbook, etc.) must never have their photo
-    // published, regardless of what is passed in — this check is deliberately
-    // redundant with the caller's own check, since this is the last line of defense
-    // before anything goes out publicly.
+    // SAFETY: ordinary verified items may use their clear approved photo.
+    // Sensitive documents may use ONLY the separate low-resolution blurred copy;
+    // the original full-resolution photo is never sent to a social provider.
     const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
     const canShowPhoto = !!mediaUrl;
 
@@ -510,7 +508,7 @@ export const SocialService = {
       location: clues.location,
       createdAtIso: item.created_at ?? null,
       foundDateIso: item.found_date ?? null,
-      shopName: agent?.business_name ?? null,
+      shopName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       heldByAgentName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       agentAddress: null,
       itemId: item.id,
@@ -645,15 +643,15 @@ export const SocialService = {
       location: clues.location,
       createdAtIso: item.created_at ?? null,
       foundDateIso: item.found_date ?? null,
-      shopName: agent?.business_name ?? null,
+      shopName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       heldByAgentName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       agentAddress: null,
       itemId: item.id,
     });
     const text = approvedText ?? formatTwitterPost(facts);
 
-    // SAFETY: same deliberate redundant check as Telegram/Facebook — never
-    // attach a photo for a sensitive document, no matter what is passed in.
+    // SAFETY: same deliberate redundant check as Telegram/Facebook — sensitive
+    // items can use only the low-resolution blurred preview, never the original.
     const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
     const canShowPhoto = !!mediaUrl;
 
@@ -970,7 +968,7 @@ export const SocialService = {
       location: clues.location,
       createdAtIso: item.created_at ?? null,
       foundDateIso: item.found_date ?? null,
-      shopName: agent?.business_name ?? null,
+      shopName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       heldByAgentName: item.status === 'at_agent' || item.status === 'claimed' ? agent?.business_name ?? null : null,
       agentAddress: null,
       itemId: item.id,
