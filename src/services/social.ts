@@ -302,7 +302,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Telegram Channel
    */
-  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<PublicationOutcome> {
+  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
 
@@ -414,6 +414,9 @@ export const SocialService = {
             console.error('[SOCIAL SERVICE] Telegram sendPhoto API error, falling back to text-only post:', errorData);
             // Fall through to text-only send below rather than losing the post entirely.
           } else {
+            const successData = await res.json().catch(() => ({}));
+            const messageId = successData?.result?.message_id;
+            if (messageId !== undefined && messageId !== null) onProviderPostId?.(`${channelId}:${messageId}`);
             console.log(`[SOCIAL SERVICE] Telegram photo broadcast success for item ${item.id}`);
             return 'published';
           }
@@ -442,6 +445,9 @@ export const SocialService = {
         return classifyHttpFailure(res.status);
       }
 
+      const successData = await res.json().catch(() => ({}));
+      const messageId = successData?.result?.message_id;
+      if (messageId !== undefined && messageId !== null) onProviderPostId?.(`${channelId}:${messageId}`);
       console.log(`[SOCIAL SERVICE] Telegram broadcast success for item ${item.id}`);
       return 'published';
     } catch (e) {
@@ -460,7 +466,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Facebook Page Feed
    */
-  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<PublicationOutcome> {
+  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
@@ -551,6 +557,9 @@ export const SocialService = {
             console.error('[SOCIAL SERVICE] Facebook photo post error, falling back to text-only post:', errorData);
             // Fall through to text-only feed post below rather than losing the post entirely.
           } else {
+            const successData = await res.json().catch(() => ({}));
+            const postId = successData?.post_id || successData?.id;
+            if (postId) onProviderPostId?.(String(postId));
             console.log(`[SOCIAL SERVICE] Facebook photo post success for item ${item.id}`);
             return 'published';
           }
@@ -578,6 +587,9 @@ export const SocialService = {
         return classifyHttpFailure(res.status);
       }
 
+      const successData = await res.json().catch(() => ({}));
+      const postId = successData?.id || successData?.post_id;
+      if (postId) onProviderPostId?.(String(postId));
       console.log(`[SOCIAL SERVICE] Facebook feed post success for item ${item.id}`);
       return 'published';
     } catch (e) {
@@ -592,7 +604,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Twitter/X
    */
-  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<PublicationOutcome> {
+  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
     const apiKey = process.env.TWITTER_API_KEY?.trim();
     const apiSecret = process.env.TWITTER_API_SECRET?.trim();
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
@@ -710,6 +722,9 @@ export const SocialService = {
         return classifyHttpFailure(res.status);
       }
 
+      const successData = await res.json().catch(() => ({}));
+      const postId = successData?.data?.id;
+      if (postId) onProviderPostId?.(String(postId));
       console.log(`[SOCIAL SERVICE] Twitter/X post success for item ${item.id}`);
       return 'published';
     } catch (e) {
@@ -831,15 +846,17 @@ export const SocialService = {
     }
 
     let outcome: PublicationOutcome;
+    let providerPostId: string | null = null;
+    const captureProviderPostId = (id: string) => { providerPostId = id; };
     if (platform === 'telegram') {
-      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined);
+      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
     } else if (platform === 'facebook') {
-      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined);
+      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
     } else {
-      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined);
+      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
     }
 
-    await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome });
+    await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome, providerPostId });
     return outcome;
   },
 
