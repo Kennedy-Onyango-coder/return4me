@@ -880,24 +880,6 @@ export const SocialService = {
       console.log(`[SOCIAL SERVICE] Refusing to publish withdrawn found item ${item.id}.`);
       return;
     }
-    if (await this._isPublishingPaused()) {
-      // A pause is a durable, retryable hold, not a silent skip. Claim one
-      // idempotent row per platform so the Admin monitor can see it and the
-      // existing retry sweep can resume it after the pause is lifted.
-      const pauseReason = 'Social publishing is paused; retry deferred.';
-      await Promise.all(['telegram', 'facebook', 'twitter'].map(async platform => {
-        const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'found_notice');
-        if (claimed) {
-          await db.recordSocialPublicationResult(item.id, platform, 'found_notice', {
-            status: 'retryable_failure',
-            lastError: pauseReason,
-          });
-        }
-      }));
-      console.log(`[SOCIAL SERVICE] Publishing is paused — deferred item ${item.id} into the retry monitor.`);
-      return;
-    }
-
     // CRITICAL RULE: public clues (identity clues for sensitive items;
     // description/location clues for all items) must be built from
     // Agent-VERIFIED data, never straight from an unverified Finder
@@ -929,21 +911,16 @@ export const SocialService = {
       console.log(`[SOCIAL SERVICE] Skipping item ${item.id} — additional Admin review is required.`);
       return;
     }
-    console.log(`[SOCIAL SERVICE] Initiating social media broadcast for item ID: ${item.id}`);
-
-    // Each platform post is individually claimed via the idempotency table
-    // before being attempted — a retry, a duplicate call (e.g. two
-    // near-simultaneous confirm-dropoff requests), or a server restart
-    // mid-broadcast can never produce a duplicate post for the same
-    // (item, platform, publication_type), because the DB-level unique
-    // constraint on social_publications only lets the first claim win.
-    const [tgResult, fbResult, twResult] = await Promise.all([
-      this._runIdempotentPost(item.id, 'telegram', 'found_notice', () => this.postToTelegram(item, agent, category)),
-      this._runIdempotentPost(item.id, 'facebook', 'found_notice', () => this.postToFacebook(item, agent, category)),
-      this._runIdempotentPost(item.id, 'twitter', 'found_notice', () => this.postToTwitter(item, agent, category)),
-    ]);
-
-    console.log(`[SOCIAL SERVICE] Broadcast completed. Telegram: ${tgResult ? 'Success' : 'Failed/Skipped'}, Facebook: ${fbResult ? 'Success' : 'Failed/Skipped'}, Twitter/X: ${twResult ? 'Success' : 'Failed/Skipped'}`);
+    // NEW-PUBLICATION APPROVAL GATE: Agent verification makes the item
+    // eligible for review, never permission to contact a provider. Claim one
+    // durable approval row per platform. This code path deliberately contains
+    // no provider transport call; only the Admin approval route may send.
+    const platforms = ['telegram', 'facebook', 'twitter'];
+    const queued = await Promise.all(platforms.map(platform =>
+      db.claimSocialPublicationSlot(item.id, platform, 'found_notice')
+    ));
+    console.log(`[SOCIAL SERVICE] Queued item ${item.id} for Admin approval on ${queued.filter(Boolean).length}/3 platforms. No provider requests were made.`);
+    return;
   },
 
   /**
@@ -954,6 +931,17 @@ export const SocialService = {
    * the person who claimed it, not the item itself.
    */
   async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string): Promise<PublicationOutcome | void> {
+    // The initial close-out notice is also a new social post and therefore
+    // follows the same per-platform Admin approval gate. retryExisting is
+    // reserved for an already-approved publication/reconciliation path.
+    if (!retryExisting) {
+      const platforms = onlyPlatform ? [onlyPlatform] : ['telegram', 'facebook', 'twitter'];
+      const queued = await Promise.all(platforms.map(platform =>
+        db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')
+      ));
+      console.log(`[SOCIAL SERVICE] Queued reunited notice for item ${item.id} for Admin approval on ${queued.filter(Boolean).length}/${platforms.length} platforms. No provider requests were made.`);
+      return;
+    }
     if (await this._isPublishingPaused()) {
       // Keep the closure notice visible in the same Admin retry monitor.
       // Retry invocations are handled by retryReunitedNoticePost's pause
