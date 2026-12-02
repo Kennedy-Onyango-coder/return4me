@@ -353,7 +353,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
     // The compact hero uses a semantic appearance background so its warm/light
     // and dark compositions remain theme-aware. Only the closing CTA is fixed
     // brand green.
-    expect((homeCode.match(/bg-primary-green(?![-/\\w])/g) || []).length).toBe(1);
+    expect((homeCode.match(/bg-primary-green(?![-/\w])/g) || []).length).toBe(1);
     expect(homeCode).not.toContain('overflow-hidden bg-primary-green');
     expect(homeCode).toContain('className="bg-primary-green py-14 sm:py-20"');
     // A label never sits on the brand ORANGE: the step number uses the
