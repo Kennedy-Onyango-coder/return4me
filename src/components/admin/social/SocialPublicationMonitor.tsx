@@ -7,6 +7,7 @@ type PublicationPreview = {
   text: string;
   sensitive: boolean;
   image_mode: 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  preview_hash: string;
 };
 
 type Publication = {
@@ -129,7 +130,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ reason: reason.trim() }),
+        body: JSON.stringify({
+          reason: reason.trim(),
+          ...(action === 'approve' ? { preview_hash: preview?.preview_hash } : {}),
+        }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || `The post could not be ${action === 'approve' ? 'approved' : 'rejected'}.`);
