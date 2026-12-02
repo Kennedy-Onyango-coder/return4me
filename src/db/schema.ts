@@ -1390,6 +1390,11 @@ export const social_publications = pgTable("social_publications", {
   rejected_by: varchar("rejected_by", { length: 100 }),
   rejected_at: timestamp("rejected_at", { withTimezone: true }),
   rejection_reason: text("rejection_reason"),
+  preview_text: text("preview_text"),
+  preview_hash: varchar("preview_hash", { length: 64 }),
+  preview_sensitive: boolean("preview_sensitive"),
+  preview_image_mode: varchar("preview_image_mode", { length: 30 }),
+  previewed_at: timestamp("previewed_at", { withTimezone: true }),
 }, (table) => {
   return {
     uq_social_pub_item_platform_type: uniqueIndex("uq_social_pub_item_platform_type")
