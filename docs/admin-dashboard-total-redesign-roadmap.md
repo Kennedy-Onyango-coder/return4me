@@ -221,3 +221,44 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - **Completed source slices:** dedicated programme roadmap, route-contract matrix, shared Admin shell redesign, page-surface identities on all 16 destinations, mobile drawer styling hook, Overview command-centre and zone styling, Audit Log surface styling, zero-coordinate fix and focused source regression tests.
 - **Current:** page-by-page audit and redesign, beginning with Overview and continuing through operational, finance, settings and security pages.
 - **Pending:** detailed UI/action/API/permission/DTO audit and repairs for every page; final latest-head CI; browser visual and accessibility acceptance; independent product/security acceptance.
+
+
+## Merge checkpoint and next approved implementation phase — 2026-12-02
+
+### Phase 0/1 merge evidence
+- PR [#57 — Complete Admin Dashboard redesign and workflow audit](https://github.com/Kennedy-Onyango-coder/return4me/pull/57) was marked ready and merged after exact-head CI passed.
+- Merged commit: `2803cd0c8b830adf1b87a4329c47eae979c0421b`.
+- Tested head: `c67708b676365bc2ecca3d955b5f6461869df54e`.
+- Workflow [#757](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46911243792) completed successfully. Its job confirms dependency installation, TypeScript/lint, full Vitest suite, frontend/server production build, browser keyboard/focus acceptance, responsive/route acceptance, browser evidence upload and committed-secret guard all passed.
+- No deployment, production database change, role change, migration or live operational action was performed.
+
+### Source completed by the merged phase
+- New Admin workspace shell and visual foundation, 16 page-surface identities, responsive mobile drawer styling and preservation of the original Return4me wordmark.
+- Initial Overview command-centre and Audit Log surface styling.
+- Shared operational page controls/table styling, global pause and social-monitor surface refinement.
+- Agent directory coordinate-zero handling fixed and covered by regression tests.
+- Manual Review verified-category correction boundary is made visible without introducing an unauthorised correction action.
+- The 16-page route/backend contract matrix and initial findings are recorded in `docs/admin-dashboard-route-contract-matrix.md`.
+
+### Accurate completion status
+- **Merged and CI-verified:** the initial shell/foundation and selected shared/Overview/Audit Log styling slice only.
+- **Not complete:** the requested total redesign of all 16 destinations. The page-surface wrappers and shared styling are not a substitute for page-by-page redesign or functional acceptance.
+- **Current phase:** detailed page-by-page redesign and end-to-end audit of every existing Admin destination, from Overview through Audit Log.
+- **Pending:** each page's complete UI redesign, control/link audit, frontend-service-backend-DTO-permission trace, missing feature/endpoint diagnosis, safe repairs, focused regression tests and final independent acceptance.
+
+### New working branch
+- `feat/admin-dashboard-page-redesign`, created from merged `main` at `2803cd0c8b830adf1b87a4329c47eae979c0421b`.
+- Continue on this branch; do not amend or reopen PR #57.
+- Preserve all existing functionality, role/session guards, financial controls, privacy boundaries and data contracts unless a separately approved requirement explicitly changes them.
+
+### Next execution sequence
+1. **Overview:** inspect and redesign every Overview zone, metric, activity feed, attention queue, finance summary, global control, link, loading/error/stale/empty state and refresh path; trace each displayed figure to its API/read model and verify role boundaries.
+2. **Agents:** fully audit application review, directory, verification, geography, service sites and all action flows; do not invent application rejection or lifecycle semantics without an explicit policy decision.
+3. Continue in navigation order through Found Items, Stranded Items, Claims, Disputes, Ledger/Finance, Manual Review, Categories & Fees, Payment Strikes, Payout Integrity, Webhook Deliveries, Notification Outbox, Account Security and Audit Log.
+4. For each page, update the page audit record template above with exact components, APIs, DTOs, permissions, controls, states, defects, fixes and focused test evidence.
+5. Run targeted tests as each page is completed; run exact-head full CI and inspect browser evidence at mobile, tablet, laptop and wide desktop sizes in light and dark themes before requesting the next merge.
+
+### Policy decisions deliberately not assumed
+- A true Agent application-rejection state is not present in the current data model (current statuses are pending, active and suspended). It requires an explicit lifecycle/reapplication decision before adding a new status or applicant notification.
+- Owner-authorised verified-category correction is not implemented; the current redesign must preserve the guard and clearly expose the limitation, not fabricate an endpoint.
+- Existing category route role differences remain as recorded in the route-contract matrix; no privilege broadening is authorised by a visual redesign.
