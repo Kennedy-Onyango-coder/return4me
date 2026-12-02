@@ -41,6 +41,8 @@ describe('Admin approval gate for new social publications', () => {
     expect(approveBody).toContain("eq(socialPublicationsTable.status, 'awaiting_admin_approval')");
     expect(approveBody).toContain('isNull(socialPublicationsTable.approved_at)');
     expect(approveBody).toContain('approved_by: actor');
+    expect(approveBody).toContain('eq(socialPublicationsTable.preview_hash, expectedPreviewHash)');
+    expect(approveBody).toContain('isNotNull(socialPublicationsTable.preview_text)');
     const rejectStart = database.indexOf('public async rejectSocialPublication(');
     const rejectBody = database.slice(rejectStart, rejectStart + 1500);
     expect(rejectBody).toContain("status: 'rejected_by_admin'");
@@ -72,6 +74,9 @@ describe('Admin approval gate for new social publications', () => {
   it('keeps the Admin preview private and requires a preview before the UI enables approval', () => {
     expect(server).toContain("app.get('/api/admin/social/:id/preview', authenticateJWT, requireCurrentAdminSession");
     expect(server).toContain('SocialService.getPublicationPreview(');
+    expect(server).toContain('db.saveSocialPublicationPreview(publication.id');
+    expect(server).toContain('preview_hash: preview.hash');
+    expect(server).toContain('preview_hash: string');
     expect(monitor).toContain('/preview');
     expect(monitor).toContain('previewId !== row.id || !preview');
     expect(monitor).toContain('Sensitive document — image protected');
