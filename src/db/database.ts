@@ -6603,7 +6603,7 @@ class DatabaseEngine {
 
   public async saveSocialPublicationPreview(
     id: string,
-    preview: { text: string; hash: string; sensitive: boolean; imageMode: string },
+    preview: { text: string; hash: string; sensitive: boolean; imageMode: string; photoHash?: string | null },
   ): Promise<boolean> {
     try {
       const rows = await drizzleDb
@@ -6613,6 +6613,7 @@ class DatabaseEngine {
           preview_hash: preview.hash,
           preview_sensitive: preview.sensitive,
           preview_image_mode: preview.imageMode,
+          preview_photo_hash: preview.photoHash ?? null,
           previewed_at: new Date(),
         })
         .where(and(
@@ -6641,7 +6642,7 @@ class DatabaseEngine {
    * Atomically approves one queued platform publication. The compare-and-swap
    * makes duplicate or concurrent Admin requests incapable of sending twice.
    */
-  public async approveSocialPublicationForSend(id: string, actor: string, reason: string, expectedPreviewHash: string): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean } | null> {
+  public async approveSocialPublicationForSend(id: string, actor: string, reason: string, expectedPreviewHash: string): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6671,6 +6672,8 @@ class DatabaseEngine {
         publication_type: rows[0].publication_type,
         preview_text: rows[0].preview_text || '',
         preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
       };
     } catch (error) {
       console.error('Failed to approve social publication:', error);
@@ -6894,7 +6897,7 @@ class DatabaseEngine {
    * transition a due retryable_failure row to retrying; competing sweeps see no
    * returned row and must not call the provider.
    */
-  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number; preview_text: string; preview_sensitive: boolean } | null> {
+  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6916,6 +6919,8 @@ class DatabaseEngine {
         attempt_count: rows[0].attempt_count ?? 1,
         preview_text: rows[0].preview_text || '',
         preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
       };
     } catch (error) {
       console.error('Failed to claim social publication for automatic retry:', error);
@@ -6961,7 +6966,7 @@ class DatabaseEngine {
     expectedPreviewHash: string,
     allowedPublicationTypes: string[] = ['found_notice'],
     allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
-  ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean } | null> {
+  ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
     try {
       if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;
       const rows = await drizzleDb
@@ -6985,6 +6990,8 @@ class DatabaseEngine {
         publication_type: rows[0].publication_type,
         preview_text: rows[0].preview_text || '',
         preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
       };
     } catch (error) {
       console.error('Failed to claim social publication for manual retry:', error);
