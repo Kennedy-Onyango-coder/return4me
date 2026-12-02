@@ -6184,6 +6184,7 @@ async function createApp() {
         hash: preview.hash,
         sensitive: preview.sensitive,
         imageMode: preview.imageMode,
+        photoHash: preview.photoHash,
       });
       if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
       res.setHeader('Cache-Control', 'no-store');
@@ -6233,6 +6234,8 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type, {
         text: approved.preview_text,
         sensitive: approved.preview_sensitive,
+        imageMode: approved.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        photoHash: approved.preview_photo_hash,
       });
       await db.logAudit(actor, 'SOCIAL_PUBLICATION_APPROVED', `Approved ${approved.platform} ${approved.publication_type} for item ${approved.item_id}. Reason: ${reason}. Provider outcome: ${outcome}.`);
       res.setHeader('Cache-Control', 'no-store');
@@ -6295,6 +6298,8 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {
         text: reset.preview_text,
         sensitive: reset.preview_sensitive,
+        imageMode: reset.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        photoHash: reset.preview_photo_hash,
       });
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
       await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Reason: ${reason}. Outcome: ${outcome}.`);
@@ -7938,6 +7943,8 @@ async function socialRetrySweep() {
         await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {
           text: claimed.preview_text,
           sensitive: claimed.preview_sensitive,
+          imageMode: claimed.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+          photoHash: claimed.preview_photo_hash,
         });
       } catch (err) {
         console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);
