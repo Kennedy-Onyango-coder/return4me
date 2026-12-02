@@ -523,6 +523,11 @@ CREATE TABLE social_publications (
     rejected_by VARCHAR(100),
     rejected_at TIMESTAMP WITH TIME ZONE,
     rejection_reason TEXT,
+    preview_text TEXT,
+    preview_hash VARCHAR(64),
+    preview_sensitive BOOLEAN,
+    preview_image_mode VARCHAR(30),
+    previewed_at TIMESTAMP WITH TIME ZONE,
     CONSTRAINT uq_social_pub_item_platform_type UNIQUE (item_id, platform, publication_type)
 );
 
