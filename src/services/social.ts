@@ -1184,7 +1184,36 @@ export const SocialService = {
    * whether the original item was sensitive or not, since this notice concerns
    * the person who claimed it, not the item itself.
    */
+  /**
+   * Remove any still-live found notices when an Admin withdraws a listing or
+   * when the item has been handed to its verified claimant. This is a cleanup
+   * action, not a new publication; all provider IDs remain server-side.
+   */
+  async takedownItemPublications(itemId: string, reason: string, actor = 'system'): Promise<{ total: number; takenDown: number; unknown: number; failed: number }> {
+    const publications = await db.getLiveSocialPublicationsForItem(itemId, 'found_notice');
+    let takenDown = 0;
+    let unknown = 0;
+    let failed = 0;
+    for (const publication of publications) {
+      const outcome = await this.takedownPublishedPost(publication.platform, publication.provider_post_id);
+      if (outcome === 'success') {
+        if (await db.recordSocialPublicationTakedown(publication.id, 'taken_down')) takenDown += 1;
+        else unknown += 1;
+      } else if (outcome === 'unknown') {
+        await db.recordSocialPublicationTakedown(publication.id, 'takedown_unknown');
+        unknown += 1;
+      } else {
+        failed += 1;
+      }
+    }
+    if (publications.length) {
+      await db.logAudit(actor, 'SOCIAL_PUBLICATIONS_AUTO_TAKEDOWN', `Found notices for item ${itemId}: ${takenDown} removed, ${unknown} uncertain, ${failed} not confirmed. Reason: ${reason}.`);
+    }
+    return { total: publications.length, takenDown, unknown, failed };
+  },
+
   async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome | void> {
+    await this.takedownItemPublications(item.id, 'The found item was handed over to its verified claimant.', 'system');
     // The initial close-out notice is also a new social post and therefore
     // follows the same per-platform Admin approval gate. retryExisting is
     // reserved for an already-approved publication/reconciliation path.
