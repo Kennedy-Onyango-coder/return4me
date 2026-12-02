@@ -53,6 +53,7 @@ import { resolveAdministrativeUnitId } from '../config/kenyaAdministrativeUnits.
 import { normalizeCoordinateInput } from '../services/coordinates.ts';
 import { isValidImageSignature } from '../services/imageSignature.ts';
 import { toE164Kenyan } from '../services/auth.ts';
+import { normalizeFoundItemAttributes } from '../services/foundItemAttributes.ts';
 
 export function registerFinderReportRoutes(
   app: any,
@@ -162,6 +163,10 @@ export function registerFinderReportRoutes(
     if (itemName.length > 200) {
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
     }
+
+    // Only the explicit non-sensitive attribute allow-list is persisted.
+    // Extracted names and document numbers remain transient in the Finder session.
+    const itemAttributes = normalizeFoundItemAttributes(req.body.itemAttributes);
 
     // -----------------------------------------------------------------------
     // PHASE 9D — FOUND-ITEM COUNTY (required, canonical, user-declared)
@@ -340,6 +345,7 @@ export function registerFinderReportRoutes(
         // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed
         // above and validated before any side effect.
         item_name: itemName,
+        item_attributes: itemAttributes,
         photo_url: photoUrl,
         ocr_extracted_number: null,
         ocr_extracted_name: null,
