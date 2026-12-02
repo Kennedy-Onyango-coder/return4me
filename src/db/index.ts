@@ -1372,6 +1372,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_sensitive BOOLEAN`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_image_mode VARCHAR(30)`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_photo_hash VARCHAR(64)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS graphic_photo_url TEXT`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS previewed_at TIMESTAMPTZ`,
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_social_pub_item_platform_type ON social_publications(item_id, platform, publication_type)`,
     // Agent-verification fields on items, plus the field-level correction
