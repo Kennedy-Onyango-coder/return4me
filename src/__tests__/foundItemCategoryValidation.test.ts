@@ -34,7 +34,7 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(handler).not.toContain('const categoryId');
     expect(finderView).toContain('Choose or correct the item type');
     expect(finderView).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
-    expect(finderView).toContain('setCategoryManuallySet(Boolean(nextId))');
+    expect(finderView).toContain('setCategoryManuallySet(true)');
   });
 
   it('stores the model output only as a suggestion and always leaves the reported category unassigned', () => {
@@ -58,7 +58,9 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(classifier).toBeGreaterThan(-1);
     expect(classifierCatch).toBeGreaterThan(classifier);
     expect(createItem).toBeGreaterThan(classifierCatch);
-    expect(handler.slice(classifierCatch, createItem)).not.toContain('return res.status');
+    const classifierFailureBlock = handler.slice(classifierCatch, handler.indexOf('const suggestedCategory', classifierCatch));
+    expect(classifierFailureBlock).not.toContain('return res.status');
+    expect(handler.slice(classifierCatch, createItem)).toContain('documentDetailsReviewed');
   });
 
   it('does not calculate or lock any fee during Finder reporting', () => {
