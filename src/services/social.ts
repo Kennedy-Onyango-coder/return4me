@@ -869,6 +869,60 @@ export const SocialService = {
     return outcome;
   },
 
+  async getPublicationPreview(itemId: string, platform: string, publicationType: string): Promise<{ text: string; sensitive: boolean; imageMode: 'sensitive_placeholder' | 'verified_item_photo' | 'none' } | null> {
+    if (!['telegram', 'facebook', 'twitter'].includes(platform)) return null;
+    if (!['found_notice', 'reunited_notice'].includes(publicationType)) return null;
+    const item = await db.getItem(itemId);
+    if (!item) return null;
+    const categoryId = item.verified_category_id || item.category_id;
+    const category = categoryId ? await db.getCategory(categoryId) : undefined;
+    const sensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+
+    if (publicationType === 'reunited_notice') {
+      const categoryName = buildCategoryLabel(category, 'Item');
+      const safeItemName = !sensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
+      const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
+      const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
+      const text = `RETURN4ME | NOTICE CLOSED\\n\\n` +
+        `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
+        `This listing is now closed and no longer available for claim.`;
+      return { text, sensitive, imageMode: 'none' };
+    }
+
+    let clues;
+    try {
+      clues = buildSafePublicClues(item, category || { public_clue_style: 'generic' });
+    } catch {
+      return null;
+    }
+    const facts = buildPostFacts({
+      status: 'FOUND' as SocialPostStatus,
+      categoryLabel: buildCategoryLabel(category),
+      itemName: item.item_name ?? null,
+      isSensitive: sensitive,
+      description: clues.description,
+      nameClue: clues.nameClue,
+      documentNumberClue: clues.documentNumberClue,
+      location: clues.location,
+      createdAtIso: item.created_at ?? null,
+      shopName: undefined,
+      agentAddress: undefined,
+      itemId: item.id,
+    });
+    const text = platform === 'telegram'
+      ? formatTelegramPost(facts)
+      : platform === 'facebook'
+        ? formatFacebookPost(facts)
+        : formatTwitterPost(facts);
+    return {
+      text,
+      sensitive,
+      // Do not return a storage URL. The UI may show a neutral placeholder for
+      // sensitive documents; original document images are never previewed.
+      imageMode: sensitive ? 'sensitive_placeholder' : item.photo_url ? 'verified_item_photo' : 'none',
+    };
+  },
+
   async retryPublication(itemId: string, platform: string, publicationType: string): Promise<PublicationOutcome> {
     if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);
     if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform);
