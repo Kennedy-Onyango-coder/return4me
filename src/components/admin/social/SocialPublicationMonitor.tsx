@@ -37,9 +37,10 @@ function statusLabel(value: string): string {
 }
 
 /**
- * Bounded, read-only social publication operations view. It intentionally
- * exposes neither raw provider errors nor provider post IDs. Manual retry is
- * available only through the Admin-authorized server endpoint.
+ * Bounded Admin social-publication operations view. Each platform has its own
+ * approval decision; previews are persisted as immutable review snapshots.
+ * The view intentionally exposes neither raw provider errors nor provider IDs.
+ * Every send/retry is gated by an Admin-authorized server transition.
  */
 export default function SocialPublicationMonitor({ token }: { token: string | null }): React.JSX.Element {
   const [rows, setRows] = useState<Publication[]>([]);
@@ -310,7 +311,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         </div>
       )}
       <p className="text-xs text-[var(--appearance-text-muted)]">
-        Approval is required separately for each platform. Unknown provider outcomes are never retried automatically; reconcile the provider account before requesting a retry.
+        Approval is required separately for each platform. Unknown outcomes are never retried automatically. Reconcile the provider account before requesting a retry.
       </p>
     </section>
   );
