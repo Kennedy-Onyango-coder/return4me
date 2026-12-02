@@ -1103,7 +1103,7 @@ export const SocialService = {
       : imageMode === 'verified_item_photo' ? item.photo_url ?? null : null;
     const photoHash = imageUrl ? crypto.createHash('sha256').update(String(imageUrl).split('?')[0]).digest('hex') : null;
     const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode, photoHash })).digest('hex');
-    const isSensitiveDocument = sensitive && /\\b(?:document|national id|passport|certificate|licen[cs]e|logbook|credit card|debit card|bank card|student id)\\b/i.test(categoryName);
+    const isSensitiveDocument = sensitive && /\b(?:document|national id|passport|certificate|licen[cs]e|logbook|credit card|debit card|bank card|student id)\b/i.test(categoryName);
     const template: SocialPublicationTemplateData = {
       status: 'FOUND',
       sensitivity: isSensitiveDocument ? 'sensitive_document' : sensitive ? 'sensitive_item' : 'ordinary_item',
