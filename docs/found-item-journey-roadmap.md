@@ -154,7 +154,7 @@
 - Exact-head CI green, including TypeScript/lint, complete test suite, production build, security checks, migration checks and browser workflow checks available in CI.
 - Manual visual review confirms the existing Return4me brand and no AI-styled UI or notifications.
 - No category proposal silently becomes an authoritative verified category.
-- No raw document identifier is publicly exposed or persisted without approved protection.
+- No raw document identifier is publicly exposed or persisted; confirmed document numbers are stored only as the existing HMAC-SHA256 digest.
 - Provider failure, malformed image, low confidence, timeout and manual correction all preserve the ability to report.
 - Source implementation, independent acceptance and production readiness must be recorded separately. Production deployment remains unauthorised.
 
@@ -167,3 +167,9 @@
 - Added canonical academic/electronics category profiles; item attributes are presented in the Agent queue/verification panel and Admin item review.
 - OCR-extracted personal names and document numbers remain transient; current report route continues writing NULL to legacy plaintext OCR columns.
 - Exact-head CI for the combined work is pending. No production migration, deployment, provider smoke test or live data action was performed.
+
+
+### Document identifier handling clarification
+
+- A Finder-confirmed document number is sent to the report API only after the explicit review checkbox is checked. The server validates length/control characters and document-category context, applies the existing `hashDocument()` HMAC-SHA256 function, and persists only `document_number_hash`.
+- Raw document numbers are never written to `ocr_extracted_number`, `document_name_fuzzy`, audit logs, emails, analytics or public DTOs. Extracted holder names remain in the Finder's transient review state and are not submitted.
