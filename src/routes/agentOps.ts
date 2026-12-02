@@ -408,7 +408,6 @@ export function registerAgentOperationalRoutes(
           ).catch(socialErr => {
             console.error('[SOCIAL MEDIA AUTO-POST] Async broadcast error:', socialErr);
           });
-          }
         }
       } catch (e) {
         console.error('[SOCIAL MEDIA AUTO-POST] Failed to prepare social broadcast details:', e);
