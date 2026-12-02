@@ -46,12 +46,12 @@ export default function OverviewMoneyZone({
   amountLabel,
 }: OverviewMoneyZoneProps) {
   return (
-    <section className="r4m-admin-overview-money space-y-4">
+    <section aria-labelledby="admin-overview-financial-position-title" className="r4m-admin-overview-money space-y-4">
       <div className="space-y-1">
-        <h3 className="text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--appearance-text-primary)]">Financial position</h3>
+        <h3 id="admin-overview-financial-position-title" className="text-sm font-extrabold uppercase tracking-[0.14em] text-[var(--appearance-text-primary)]">Financial position</h3>
         <p className="text-caption text-[var(--appearance-text-muted)]">Confirmed balances and in-flight claim funds are shown separately; these figures are not an available-wallet balance.</p>
       </div>
-      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3 sm:gap-4">
+      <div className="r4m-admin-overview-metric-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
         <StatCard
           icon={Package}
           label={'Active Holding Items'}
@@ -124,9 +124,9 @@ export default function OverviewMoneyZone({
           A figure this server build did not report renders as "—", never
           as 0 (see inFlightAmountLabel), so a missing value can never be
           mistaken for a genuine zero. */}
-      <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+      <div aria-labelledby="admin-overview-money-in-flight-title" className="r4m-admin-money-flight-panel bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
         <div className="space-y-1">
-          <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
+          <h3 id="admin-overview-money-in-flight-title" className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
             <ShieldCheck size={ICON_SIZE.ui} aria-hidden="true" />
             {'Money in flight'}
           </h3>
@@ -137,7 +137,7 @@ export default function OverviewMoneyZone({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+        <div className="r4m-admin-money-flight-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
           <StatCard
             icon={Coins}
             label={'Funds Held (not yet paid out)'}
