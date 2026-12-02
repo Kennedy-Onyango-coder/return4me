@@ -6663,6 +6663,7 @@ class DatabaseEngine {
           isNotNull(socialPublicationsTable.preview_text),
           isNotNull(socialPublicationsTable.previewed_at),
           isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
         ))
         .returning();
       if (!rows.length) return null;
@@ -6908,6 +6909,7 @@ class DatabaseEngine {
           isNotNull(socialPublicationsTable.approved_at),
           isNotNull(socialPublicationsTable.preview_text),
           isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ))
         .returning();
@@ -6979,6 +6981,7 @@ class DatabaseEngine {
           eq(socialPublicationsTable.preview_hash, expectedPreviewHash),
           isNotNull(socialPublicationsTable.preview_text),
           isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           inArray(socialPublicationsTable.publication_type, allowedPublicationTypes),
           inArray(socialPublicationsTable.platform, allowedPlatforms),
         ))
