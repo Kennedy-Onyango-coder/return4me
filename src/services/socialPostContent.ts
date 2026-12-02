@@ -409,7 +409,8 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
   // recognition clue is dropped first, then each descriptive value is bounded.
   const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
   const clue = facts.nameClue ? sanitizeSocialText(facts.nameClue) : '';
-  const fixedLength = heading.length + privacy.length + claim.length + 5;
+  const lineCount = 1 + (itemName ? 1 : 0) + 1 + 1 + (clue ? 1 : 0) + 1 + 1;
+  const fixedLength = heading.length + privacy.length + claim.length + lineCount - 1;
   const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + (clue ? 'CLUE: '.length : 0) + 2;
   const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
   const clueBudget = clue ? Math.min(clue.length, Math.min(32, Math.floor(contentBudget * 0.2))) : 0;
@@ -422,6 +423,7 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
     `CATEGORY: ${category.slice(0, categoryBudget)}`,
     `${locationLabel}: ${location.slice(0, locationBudget)}`,
+    clue && clueBudget > 0 ? `CLUE: ${clue.slice(0, clueBudget)}` : '',
     privacy,
     claim,
   ].filter(Boolean);
