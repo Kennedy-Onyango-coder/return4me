@@ -214,7 +214,7 @@ describe('admin dashboard bulk payload — item DTO', () => {
     expect(view.ocr_extracted_number).toBeUndefined();
     expect(view.ocr_extracted_name).toBeUndefined();
     expect(view.has_document_number_hash).toBe(true);
-    expect(view.item_name).toBe(fullItemRow().item_name ?? null);
+    expect(view.item_name).toBeNull();
     expect(view.finder_phone).toBe('+254700000002');
     expect(view.assigned_agent_id).toBe('AGENT-1');
     expect(view.status).toBe('at_agent');

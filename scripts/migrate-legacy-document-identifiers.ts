@@ -20,7 +20,7 @@ function hashAuditValue(value: unknown): string | null {
 }
 
 async function main() {
-  await ensureSchemaUpToDate();
+  await ensureSchemaUpToDate(pool);
   const client = await pool.connect();
   try {
     const itemRows = await client.query(`

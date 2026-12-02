@@ -42,7 +42,7 @@ describe('Finder document-type and privacy hand-off', () => {
   it('does not let the manual-review route overwrite an Agent-verified category', () => {
     const start = server.indexOf("app.post('/api/admin/items/:id/review'");
     const body = server.slice(start, server.indexOf("app.post('/api/admin/items/:id/unassign'", start));
-    expect(body).toContain('existingItem.verified_category_id !== validatedCategoryId');
+    expect(body).toContain('validatedCategoryId !== existingItem.verified_category_id');
     expect(body).toContain('existingItem.verified_category_id ? existingItem.category_id : validatedCategoryId');
   });
 });
