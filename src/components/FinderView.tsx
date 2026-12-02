@@ -148,7 +148,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
   const [suggestedCategoryId, setSuggestedCategoryId] = useState('');
-  const [categorySuggestionConfidence, setCategorySuggestionConfidence] = useState(0);
   const [categorySuggestionStatus, setCategorySuggestionStatus] = useState('');
   const [documentDetailsReviewed, setDocumentDetailsReviewed] = useState(false);
   const [extractedNumber, setExtractedNumber] = useState('');
@@ -201,8 +200,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setExtractedNumber('');
     setExtractedName('');
     setDocumentDetailsReviewed(false);
+    categoryRequestRef.current += 1;
     setSuggestedCategoryId('');
-    setCategorySuggestionConfidence(0);
     setCategorySuggestionStatus('');
     setItemBrand('');
     setItemModel('');
@@ -225,7 +224,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     // Every photo receives an allow-listed category suggestion. Document OCR
     // remains a separate request and runs only for a selected or suggested
     // sensitive-document category.
-    void suggestPhotoCategory(dataUrl);
+    const categoryToken = ++categoryRequestRef.current;
+    void suggestPhotoCategory(dataUrl, categoryToken);
     if (shouldRunDocumentOcr()) analyzeImage(dataUrl);
     else {
       setAnalysisStage('empty');
@@ -236,6 +236,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
+    categoryRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
@@ -271,6 +272,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
+  const categoryRequestRef = useRef(0);
 
   /**
    * CAT-11 (Phase 16.1 Batch 1) — is the SELECTED category a sensitive document?
@@ -519,8 +521,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
   // Category suggestions are constrained to active server-side categories.
   // Failure is non-blocking and never changes the Finder's own item description.
-  const suggestPhotoCategory = async (base64Data: string) => {
-    const token = ocrRequestRef.current;
+  const suggestPhotoCategory = async (base64Data: string, token: number) => {
     setCategorySuggestionStatus('Checking the item type…');
     try {
       const response = await fetch('/api/items/suggest-category', {
@@ -529,12 +530,11 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       });
       if (!response.ok) throw new Error('Category suggestion unavailable');
       const result = await response.json();
-      if (!isMountedRef.current || token !== ocrRequestRef.current || photoBase64 !== base64Data) return;
+      if (!isMountedRef.current || token !== categoryRequestRef.current) return;
       if (result?.available && typeof result.categoryId === 'string') {
         const match = categories.find((category: any) => category.id === result.categoryId);
         if (match) {
           setSuggestedCategoryId(match.id);
-          setCategorySuggestionConfidence(typeof result.confidence === 'number' ? result.confidence : 0);
           setCategorySuggestionStatus(`Possible item type: ${match.name_en}. Please confirm or change it.`);
           if (match.is_sensitive_document !== false && !categoryId) await analyzeImage(base64Data, true);
           return;
@@ -542,7 +542,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       }
       setCategorySuggestionStatus('We could not identify the item type. You can choose it below.');
     } catch {
-      if (isMountedRef.current && token === ocrRequestRef.current) setCategorySuggestionStatus('Item identification is unavailable. You can choose the item type below.');
+      if (isMountedRef.current && token === categoryRequestRef.current) setCategorySuggestionStatus('Item identification is unavailable. You can choose the item type below.');
     }
   };
 
