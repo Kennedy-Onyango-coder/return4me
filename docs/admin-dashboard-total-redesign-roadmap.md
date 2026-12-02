@@ -262,3 +262,13 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - A true Agent application-rejection state is not present in the current data model (current statuses are pending, active and suspended). It requires an explicit lifecycle/reapplication decision before adding a new status or applicant notification.
 - Owner-authorised verified-category correction is not implemented; the current redesign must preserve the guard and clearly expose the limitation, not fabricate an endpoint.
 - Existing category route role differences remain as recorded in the route-contract matrix; no privilege broadening is authorised by a visual redesign.
+
+
+## Phase 2 — Overview detailed redesign and audit (in progress)
+
+### Overview finance workspace
+- **Defect found:** the terminal financial position contains six peer metrics, but the old layout used five desktop columns. At wide desktop sizes this produced a visually unbalanced final row containing one isolated card. The Money-in-Flight panel also used a two-column mobile grid that compressed lengthy financial labels and explanations on narrow phones.
+- **Repair:** the six terminal metrics now use one column on narrow phones, two on small/tablet widths and a balanced three-column desktop grid; Money-in-Flight uses the same responsive progression. This avoids the orphan metric and protects the reading width of the financial figures and their explanatory copy.
+- Added explicit accessible section labels for Financial Position and Money in Flight. No metric definitions, DTO fields, backend aggregation, money semantics, navigation targets or permissions changed.
+- Added regression coverage to `src/__tests__/adminDashboardTotalRedesign.test.ts` for the responsive grids and accessible labels.
+- **Still under audit:** metric-to-query lineage, queue count semantics, status/staleness/error states, every Overview shortcut, refresh/retry behaviour and browser rendering at phone/tablet/desktop widths. The Overview is not yet marked complete.
