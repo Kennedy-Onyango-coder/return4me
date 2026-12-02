@@ -48,22 +48,22 @@ Every destination below is mandatory. Status values: **Not started**, **Auditing
 
 | # | Navigation destination | Section ID | Primary audit scope | Status |
 |---:|---|---|---|---|
-| 01 | Overview | `stats` | Dashboard metrics, attention queues, activity, finance truthfulness, refresh/stale states, shortcuts | Not started |
-| 02 | Claims | `claims` | Search/filter, pagination, detail, claim lifecycle, settlement hand-off, privacy | Not started |
-| 03 | Ledger | `ledger` | Ledger rows, pending settlements, readiness, approval vs payout actions, reconciliation | Not started |
-| 04 | Disputes & Refunds | `disputes` | Dispute decisions, refund reconciliation, failure states, reason capture, no accidental retry | Not started |
-| 05 | Payout Integrity | `payouts` | Hub eligibility, unresolved payouts, destination-change review, read/write boundaries | Not started |
-| 06 | Payment Webhooks | `webhook_deliveries` | Provider callback diagnostics, filters, details, read-only boundary | Not started |
-| 07 | Agents Hub | `agents` | Directory, search/status, profile expansion, verification, geography, assignment, payout eligibility | Not started |
-| 08 | Found Items | `found_items` | Item queue, custody/verification, detail, review/hold actions, category provenance | Not started |
-| 09 | Stranded Items | `stranded_items` | Eligibility explanation, safe unassignment, required reasons, custody locks | Not started |
-| 10 | Lost Reports | `lost_reports` | Report lifecycle, matching context, status, claimant privacy and navigation | Not started |
-| 11 | Manual Review | `review` | Review queue, safe detail, decisions, reason capture, verified-category protection | Not started |
-| 12 | Notification Outbox | `notifications` | Delivery state, truthful read failures, retry eligibility, idempotency and feedback | Not started |
-| 13 | Categories & Fees | `categories` | Category governance, fee engine preview, effective state, provenance, approval boundaries | Not started |
-| 14 | Payment Strikes | `strikes` | Claimant payment-strike records, restriction context, safe actions and filters | Not started |
-| 15 | Account Security | `security` | 2FA enrolment, provisioning, session/access controls, password/credential handling | Not started |
-| 16 | Audit Log | `audit` | Bounded audit reads, filters, actor/target attribution, pagination, immutable/read-only semantics | Not started |
+| 01 | Overview | `stats` | Dashboard metrics, attention queues, activity, finance truthfulness, refresh/stale states, shortcuts | Implementing — command-centre and zone redesign in progress |
+| 02 | Claims | `claims` | Search/filter, pagination, detail, claim lifecycle, settlement hand-off, privacy | Implementing — shared page surface applied; page audit pending |
+| 03 | Ledger | `ledger` | Ledger rows, pending settlements, readiness, approval vs payout actions, reconciliation | Implementing — shared page surface applied; page audit pending |
+| 04 | Disputes & Refunds | `disputes` | Dispute decisions, refund reconciliation, failure states, reason capture, no accidental retry | Implementing — shared page surface applied; page audit pending |
+| 05 | Payout Integrity | `payouts` | Hub eligibility, unresolved payouts, destination-change review, read/write boundaries | Implementing — shared page surface applied; page audit pending |
+| 06 | Payment Webhooks | `webhook_deliveries` | Provider callback diagnostics, filters, details, read-only boundary | Implementing — shared page surface applied; page audit pending |
+| 07 | Agents Hub | `agents` | Directory, search/status, profile expansion, verification, geography, assignment, payout eligibility | Implementing — shared page surface applied; page audit pending |
+| 08 | Found Items | `found_items` | Item queue, custody/verification, detail, review/hold actions, category provenance | Implementing — shared page surface applied; page audit pending |
+| 09 | Stranded Items | `stranded_items` | Eligibility explanation, safe unassignment, required reasons, custody locks | Implementing — shared page surface applied; page audit pending |
+| 10 | Lost Reports | `lost_reports` | Report lifecycle, matching context, status, claimant privacy and navigation | Implementing — shared page surface applied; page audit pending |
+| 11 | Manual Review | `review` | Review queue, safe detail, decisions, reason capture, verified-category protection | Implementing — shared page surface applied; page audit pending |
+| 12 | Notification Outbox | `notifications` | Delivery state, truthful read failures, retry eligibility, idempotency and feedback | Implementing — shared page surface applied; page audit pending |
+| 13 | Categories & Fees | `categories` | Category governance, fee engine preview, effective state, provenance, approval boundaries | Implementing — shared page surface applied; page audit pending |
+| 14 | Payment Strikes | `strikes` | Claimant payment-strike records, restriction context, safe actions and filters | Implementing — shared page surface applied; page audit pending |
+| 15 | Account Security | `security` | 2FA enrolment, provisioning, session/access controls, password/credential handling | Implementing — shared page surface applied; page audit pending |
+| 16 | Audit Log | `audit` | Bounded audit reads, filters, actor/target attribution, pagination, immutable/read-only semantics | Implementing — shared page surface applied; page audit pending |
 
 ## Delivery phases
 
@@ -197,3 +197,27 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 2. Inspect each page's actual controls, state transitions, data/error states and internal links; record concrete defects before repairing.
 3. Complete the redesigned Overview and global shell details, then continue through all remaining pages in the inventory.
 4. Add targeted tests for each repaired page/backend contract and run exact-head CI before requesting review.
+
+
+## Additional audit evidence and CI failure repair — 2026-12-02
+
+### Page/backend contract inventory
+- Added `docs/admin-dashboard-route-contract-matrix.md`, mapping all 16 destinations to their existing frontend components, backend routes and operational/security guardrails.
+- Confirmed the settlement-refusal shortcut uses a real matching `settlement-row-<claimId>` target; the anchor is not broken.
+- Confirmed the Agent Hub's Google Maps links open external Maps search destinations with `noopener noreferrer`.
+- Confirmed the Agent Directory's previous truthiness check hid valid latitude/longitude values containing numeric zero. Replaced it with tested `hasUsableCoordinates` validation; zero, numeric strings and valid coordinate boundaries are accepted, while blank, malformed and out-of-range values are rejected.
+- Found an important category role nuance: category proposal list/decision and category creation allow Admin or a privileged platform Owner identity with username/tokenVersion claims; category list, update, active-state and delete remain Admin-only. This role split is documented in the contract matrix and is intentionally unchanged pending a deliberate role/route matrix review.
+- The Manual Review UI explicitly states that Agent-verified category corrections require Owner authorization and that a dedicated correction screen is not yet available. This remains a documented governance gap, not a feature to fake in the redesign.
+
+### Exact-head CI failure analysis
+- Initial PR #57 workflow [#46908293584](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46908293584), run #742, failed during TypeScript before tests/build/browser checks.
+- The sole typecheck failure was in `src/components/admin/agents/agentDirectory.test.ts`: the new coordinate regression cases referenced `filterAdminAgents` and `hasUsableCoordinates`, but a test-import cleanup had removed the module import.
+- Restored the import explicitly in commit `1ff6ffb2f5bc49f56391c1438794dd954f27b055`. No production code or authorization was changed to address the failure.
+- Subsequent runs #743–#747 were cancelled as newer commits superseded their tested heads; they are not passing evidence.
+- Workflow [#46909625493](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46909625493), run #748, was observed pending on the route-matrix commit. A newer source/test commit followed it, so it cannot certify that later head.
+- Current acceptance: the import correction is committed, but **no exact latest-head CI pass has yet been recorded**. TypeScript, tests, build, browser audits and secret guard remain pending for the latest branch head.
+
+### Updated implementation state
+- **Completed source slices:** dedicated programme roadmap, route-contract matrix, shared Admin shell redesign, page-surface identities on all 16 destinations, mobile drawer styling hook, Overview command-centre and zone styling, Audit Log surface styling, zero-coordinate fix and focused source regression tests.
+- **Current:** page-by-page audit and redesign, beginning with Overview and continuing through operational, finance, settings and security pages.
+- **Pending:** detailed UI/action/API/permission/DTO audit and repairs for every page; final latest-head CI; browser visual and accessibility acceptance; independent product/security acceptance.
