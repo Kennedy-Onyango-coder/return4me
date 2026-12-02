@@ -49,9 +49,12 @@ export async function suggestItemCategory(
   const unavailable = (): ItemCategorySuggestionResult => ({ categoryId: null, confidence: 0, available: false });
   const apiKey = process.env.GEMINI_API_KEY;
   const imageMimeType = detectSupportedImageMimeType(base64Image);
-  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY' || !imageMimeType || allowedCategories.length === 0) return unavailable();
+  if (!imageMimeType || allowedCategories.length === 0) return unavailable();
 
   try {
+    if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+      throw new Error('Gemini category provider is not configured.');
+    }
     const ai = new GoogleGenAI({
       apiKey,
       googleAuthOptions: { apiKey },
