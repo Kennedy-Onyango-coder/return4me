@@ -121,3 +121,19 @@ No customer authentication, agent eligibility, approval, payout, item, claim, AP
 
 ### Next step
 Run exact-head CI and review any failures before asking for visual acceptance. Keep merge and production deployment separate from source implementation and CI.
+
+
+### CI failure audit and corrective commit — 2026-12-02
+
+The first exact-head workflow run #46832898740 failed in the Vitest suite after TypeScript lint passed. The failure audit identified stale source-contract assumptions plus one genuine off-rhythm hero utility:
+
+- [x] Changed the compact hero's vertical padding from `py-9` (36px) to `py-8` (32px), preserving the compact responsive height while restoring the 8-point spacing rhythm.
+- [x] Updated hero-height assertions to test the responsive minimum-height tokens independently of utility ordering.
+- [x] Updated the shared-container count to reflect the six remaining homepage container instances after the compact hero composition.
+- [x] Updated the brand-surface contract: the refreshed hero now uses a theme-aware semantic background; only the final CTA remains a fixed brand-green surface.
+- [x] Updated the scrim contract to reject fully opaque stops while permitting the near-opaque mobile text-legibility stops used by the intentional split composition.
+- [x] Corrected the public-surface tests to select the desktop Sign In Button after the newly added Register Button, rather than accidentally asserting Sign In's variant against Register.
+- [ ] Re-run exact-head GitHub Actions after the corrective commits; build, browser checks and the secret guard remain pending until the test job passes.
+
+**Failure evidence:** [Run #46832898740](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46832898740) — TypeScript lint passed; Vitest failed; build and browser acceptance were skipped.  
+**Corrective source commits:** compact spacing and regression-contract updates are on `feat/homepage-typography-navbar-hero-refresh`; the next workflow result is the acceptance evidence for this repair.
