@@ -755,3 +755,53 @@ html[data-theme='dark'] .r4m-admin-topbar {
 @media (prefers-reduced-motion: reduce) {
   .r4m-admin-page { animation: none; }
 }
+
+
+/* Small-screen drawer uses the same forest/cream navigation language as the
+   desktop rail while retaining the existing portal, focus trap and close logic. */
+.r4m-admin-mobile-drawer {
+  background: var(--appearance-surface);
+  border-color: var(--r4m-admin-line);
+  box-shadow: 18px 0 48px rgba(3, 30, 20, 0.22);
+}
+.r4m-admin-mobile-drawer > div:first-child {
+  min-height: 68px;
+  background: var(--r4m-admin-forest);
+  border-color: rgba(255,255,255,0.14);
+}
+.r4m-admin-mobile-drawer > div:first-child > span {
+  color: #fff;
+  letter-spacing: -0.015em;
+}
+.r4m-admin-mobile-drawer > div:first-child button {
+  color: rgba(255,255,255,0.86);
+}
+.r4m-admin-mobile-drawer nav { padding: 0.9rem 0.7rem; }
+.r4m-admin-mobile-drawer nav p {
+  padding: 0.85rem 0.75rem 0.35rem;
+  color: var(--r4m-admin-muted);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+.r4m-admin-mobile-drawer nav ul { display: grid; gap: 0.2rem; }
+.r4m-admin-mobile-drawer nav button {
+  min-height: 46px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: var(--appearance-text-secondary);
+  font-weight: 650;
+}
+.r4m-admin-mobile-drawer nav button:hover {
+  background: var(--appearance-surface-muted);
+}
+.r4m-admin-mobile-drawer nav button[aria-current='page'] {
+  color: var(--r4m-admin-forest);
+  background: #eaf2eb;
+  border-color: #d4e4d7;
+  box-shadow: inset 3px 0 0 var(--r4m-admin-amber);
+}
+html[data-theme='dark'] .r4m-admin-mobile-drawer nav button[aria-current='page'] {
+  color: #e9f5ed;
+  background: #1d392c;
+  border-color: #31523f;
+}
