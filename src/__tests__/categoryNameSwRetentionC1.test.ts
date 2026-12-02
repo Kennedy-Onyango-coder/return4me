@@ -150,7 +150,7 @@ const category = (over: Partial<SocialCategory> = {}): SocialCategory => ({
     const finder = read('src/components/FinderView.tsx');
     expect(finder).toContain('id="finder-category-choice"');
     expect(finder).toContain('Choose or correct the item type');
-    expect(finder).toContain('value={categoryId || suggestedCategoryId}');
+    expect(finder).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
     expect(finder).toContain('Category not listed? Suggest one (optional)');
     expect(finder).toContain('Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.');
   });
