@@ -2077,7 +2077,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                     className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-stone-300 hover:text-accent-orange transition rounded-small cursor-pointer"
                   >
                     <div
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-extrabold ${userRating && userRating >= star ? 'bg-accent-strong text-white' : 'bg-line-subtle text-ink-muted'}`}
+                      className={`w-5 h-5 rounded-full flex items-center justify-center text-caption font-extrabold ${userRating && userRating >= star ? 'bg-accent-strong text-white' : 'bg-line-subtle text-ink-muted'}`}
                     >
                       {star}
                     </div>
