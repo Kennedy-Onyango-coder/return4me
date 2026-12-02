@@ -134,6 +134,7 @@ function buildOAuth1Header(
 
 export interface SocialItem {
   id: string;
+  withdrawn_at?: string | Date | null;
   item_name?: string | null;
   category_id: string | null;
   verified_category_id?: string | null;
@@ -870,6 +871,10 @@ export const SocialService = {
   },
 
   async broadcastVerifiedItem(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<void> {
+    if (item.withdrawn_at) {
+      console.log(`[SOCIAL SERVICE] Refusing to publish withdrawn found item ${item.id}.`);
+      return;
+    }
     if (await this._isPublishingPaused()) {
       // A pause is a durable, retryable hold, not a silent skip. Claim one
       // idempotent row per platform so the Admin monitor can see it and the
