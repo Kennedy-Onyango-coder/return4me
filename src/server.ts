@@ -6267,6 +6267,14 @@ async function createApp() {
       if (req.user?.role !== 'admin') {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      const previewHash = typeof req.body?.preview_hash === 'string' ? req.body.preview_hash.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Retry reason must be between 5 and 500 characters.' });
+      }
+      if (!/^[a-f0-9]{64}$/.test(previewHash)) {
+        return res.status(400).json({ error: 'Load the current platform preview before retrying this post.' });
+      }
       // Do not reset a publication row while the emergency pause is active.
       if (await SocialService._isPublishingPaused()) {
         return res.status(409).json({ error: 'Social publishing is paused. Resume publishing before requesting a retry.' });
@@ -6274,7 +6282,7 @@ async function createApp() {
       const publicationId = req.params.id;
       const reset = await db.resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
       if (!reset) {
-        return res.status(404).json({ error: 'Social publication record not found.' });
+        return res.status(409).json({ error: 'The publication is no longer eligible for retry or its preview has changed. Refresh the preview and reconcile the provider outcome before retrying.' });
       }
       if (reset.publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice') {
         return res.status(400).json({
@@ -6284,9 +6292,12 @@ async function createApp() {
       if (reset.platform !== 'telegram' && reset.platform !== 'facebook' && reset.platform !== 'twitter') {
         return res.status(400).json({ error: 'Unsupported social platform.' });
       }
-      const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type);
+      const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {
+        text: reset.preview_text,
+        sensitive: reset.preview_sensitive,
+      });
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
-      await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Outcome: ${outcome}.`);
+      await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Reason: ${reason}. Outcome: ${outcome}.`);
       res.json({ success: true, outcome });
     } catch (e: any) {
       sendServerError(res, e, 'UNHANDLED_ROUTE_ERROR');
