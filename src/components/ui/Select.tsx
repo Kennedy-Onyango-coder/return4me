@@ -42,7 +42,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className={`block text-caption font-bold text-[var(--appearance-text-primary)] ${hideLabel ? 'sr-only' : ''}`}
+            className={`block text-small font-semibold tracking-[0.01em] text-[var(--appearance-text-primary)] ${hideLabel ? 'sr-only' : ''}`}
           >
             {label}
             {required && <span className="text-status-danger" aria-hidden="true"> *</span>}
@@ -56,7 +56,7 @@ const Select = forwardRef<HTMLSelectElement, SelectProps>(
             disabled={disabled}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
-            className={`w-full h-11 border rounded-standard pl-3 pr-9 text-body text-[var(--appearance-text-primary)] transition-colors focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed appearance-none bg-[var(--appearance-surface)] ${
+            className={`w-full h-12 border rounded-standard pl-4 pr-10 text-body text-[var(--appearance-text-primary)] shadow-sm transition-colors hover:border-[var(--appearance-border-strong)] focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed appearance-none bg-[var(--appearance-surface)] ${
               error ? 'border-[var(--appearance-danger)]' : 'border-[var(--appearance-border)]'
             }`}
             {...rest}
