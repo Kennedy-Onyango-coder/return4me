@@ -1340,7 +1340,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
       item_id VARCHAR(50) NOT NULL REFERENCES items(id) ON DELETE CASCADE,
       platform VARCHAR(20) NOT NULL,
       publication_type VARCHAR(30) NOT NULL,
-      status VARCHAR(20) NOT NULL DEFAULT 'pending',
+      status VARCHAR(30) NOT NULL DEFAULT 'awaiting_admin_approval',
       provider_post_id VARCHAR(200),
       last_error TEXT,
       attempt_count INTEGER NOT NULL DEFAULT 1,
