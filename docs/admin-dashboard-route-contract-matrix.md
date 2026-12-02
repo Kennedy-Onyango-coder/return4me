@@ -187,8 +187,9 @@
 
 ### Social copy and state lifecycle
 
+- Social sensitivity is now resolved from the Agent-verified category when available, rather than OR-ing the historical item boolean (which defaults to true). This fixes ordinary categories being labelled as documents due to a stale item-level flag.
 - Canonical post facts now include a non-sensitive item name plus category; sensitive-document names are omitted and category/document type is used instead.
 - Facebook and Telegram show the item name/category and privacy-safe verified clues. X uses the same facts within 280 characters and preserves the secure link.
 - Reunited notice uses `verified_found_area`, not raw Finder location text, and names non-sensitive items by item name/category.
-- Current claimed/returned behavior is a **new closure notice**, not an edit of the original provider post. Provider post IDs and remote edit/delete are still an open implementation gap.
+- Current claimed/returned behavior is a **new closure notice**, not an edit of the original provider post. The closure copy includes non-sensitive item name/category and uses only the generalized verified area. Provider post IDs and remote edit/delete are still an open implementation gap.
 - Lost-report social publishing remains disabled until explicit owner publicity consent and revocation are implemented.
