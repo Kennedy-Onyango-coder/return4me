@@ -160,6 +160,14 @@ export function registerFinderReportRoutes(
     // resolution, agent matching, OCR or storage write), so a nameless report is
     // refused with no side effects at all.
     // -----------------------------------------------------------------------
+    const itemName = typeof req.body.itemName === 'string' ? req.body.itemName.trim() : '';
+    if (!itemName) {
+      return res.status(400).json({ error: 'Please enter the item name.' });
+    }
+    if (itemName.length > 200) {
+      return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
+    }
+
     const normalizedFoundDate = typeof foundDate === 'string' ? foundDate.trim() : '';
     const parsedFoundDate = /^\d{4}-\d{2}-\d{2}$/.test(normalizedFoundDate)
       ? new Date(`${normalizedFoundDate}T00:00:00.000Z`)
@@ -169,13 +177,6 @@ export function registerFinderReportRoutes(
       return res.status(400).json({ error: 'Please enter a valid date when you found the item. Future dates are not allowed.' });
     }
 
-    const itemName = typeof req.body.itemName === 'string' ? req.body.itemName.trim() : '';
-    if (!itemName) {
-      return res.status(400).json({ error: 'Please enter the item name.' });
-    }
-    if (itemName.length > 200) {
-      return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
-    }
     const reportedDocumentType = typeof req.body.reportedDocumentType === 'string'
       ? req.body.reportedDocumentType.trim().replace(/\s+/g, ' ').slice(0, 100)
       : '';
