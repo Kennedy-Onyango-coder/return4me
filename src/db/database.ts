@@ -6617,9 +6617,17 @@ class DatabaseEngine {
         })
         .where(and(
           eq(socialPublicationsTable.id, id),
-          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
-          isNull(socialPublicationsTable.approved_at),
-          isNull(socialPublicationsTable.rejected_at),
+          or(
+            and(
+              eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+              isNull(socialPublicationsTable.approved_at),
+              isNull(socialPublicationsTable.rejected_at),
+            ),
+            and(
+              inArray(socialPublicationsTable.status, ['retryable_failure', 'permanent_failure', 'unknown']),
+              isNotNull(socialPublicationsTable.approved_at),
+            ),
+          ),
         ))
         .returning({ id: socialPublicationsTable.id });
       return rows.length > 0;
@@ -6948,9 +6956,10 @@ class DatabaseEngine {
     id: string,
     allowedPublicationTypes: string[] = ['found_notice'],
     allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
-  ): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+    expectedPreviewHash: string,
+  ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean } | null> {
     try {
-      if (!allowedPublicationTypes.length || !allowedPlatforms.length) return null;
+      if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;
       const rows = await drizzleDb
         .update(socialPublicationsTable)
         .set({ status: 'retrying', next_attempt_at: new Date() })
@@ -6958,6 +6967,9 @@ class DatabaseEngine {
           eq(socialPublicationsTable.id, id),
           inArray(socialPublicationsTable.status, ['retryable_failure', 'unknown', 'permanent_failure']),
           isNotNull(socialPublicationsTable.approved_at),
+          eq(socialPublicationsTable.preview_hash, expectedPreviewHash),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
           inArray(socialPublicationsTable.publication_type, allowedPublicationTypes),
           inArray(socialPublicationsTable.platform, allowedPlatforms),
         ))
@@ -6967,6 +6979,8 @@ class DatabaseEngine {
         item_id: rows[0].item_id,
         platform: rows[0].platform,
         publication_type: rows[0].publication_type,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
       };
     } catch (error) {
       console.error('Failed to claim social publication for manual retry:', error);
