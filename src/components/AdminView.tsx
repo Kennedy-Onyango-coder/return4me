@@ -4758,6 +4758,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         {item.category_suggestion_confidence !== null && item.category_suggestion_confidence !== undefined ? ` · Confidence ${Math.round(Number(item.category_suggestion_confidence) * 100)}%` : ''}
                                       </span>
                                     )}
+                                    {item.finder_selected_category_id && (
+                                      <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
+                                        Finder-selected category: {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
+                                      </span>
+                                    )}
                                   </span>
                                 </div>
                                 <div>
