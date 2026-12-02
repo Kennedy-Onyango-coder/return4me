@@ -6168,6 +6168,33 @@ async function createApp() {
     }
   });
 
+  app.get('/api/admin/social/:id/preview', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
+      if (!publication) return res.status(404).json({ error: 'Social publication record not found.' });
+      const preview = await SocialService.getPublicationPreview(
+        publication.item_id,
+        publication.platform,
+        publication.publication_type,
+      );
+      if (!preview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({
+        preview: {
+          platform: publication.platform,
+          publication_type: publication.publication_type,
+          status: publication.status,
+          text: preview.text,
+          sensitive: preview.sensitive,
+          image_mode: preview.imageMode,
+        },
+      });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_PREVIEW_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/approve', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
