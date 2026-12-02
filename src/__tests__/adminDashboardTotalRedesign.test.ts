@@ -47,4 +47,16 @@ describe('Admin dashboard total redesign contracts', () => {
     expect(adminView).toContain('onRefresh={fetchDashboardData}');
     expect(adminView).toContain('readAdminSessionIdentity');
   });
+
+  it('keeps the settlement refusal shortcut attached to a real row target', () => {
+    expect(adminView).toContain('href={`#settlement-row-${settlementRefusalBanner.claimId}`}');
+    expect(adminView).toContain('id={`settlement-row-${ps.claimId}`}');
+  });
+
+  it('renders agent map links only after validating both coordinates', () => {
+    expect(adminView).toContain('const hasCoordinates = hasUsableCoordinates(agent.latitude, agent.longitude);');
+    expect(adminView).toContain('{hasCoordinates ? (');
+    expect(adminView).not.toContain('{agent.latitude && agent.longitude ? (');
+    expect(adminView).toContain('rel="noopener noreferrer"');
+  });
 });
