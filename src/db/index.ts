@@ -1364,6 +1364,11 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejected_by VARCHAR(100)`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejected_at TIMESTAMPTZ`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS rejection_reason TEXT`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_text TEXT`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_hash VARCHAR(64)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_sensitive BOOLEAN`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_image_mode VARCHAR(30)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS previewed_at TIMESTAMPTZ`,
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_social_pub_item_platform_type ON social_publications(item_id, platform, publication_type)`,
     // Agent-verification fields on items, plus the field-level correction
     // audit trail table — see matching comments in schema.ts.
