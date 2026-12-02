@@ -810,18 +810,14 @@ export const SocialService = {
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
     if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price.' });
-      return 'permanent_failure';
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price; retry deferred until configured.' });
+      return 'retryable_failure';
     }
     const verifiedCategoryId = item.verified_category_id;
-    if (!verifiedCategoryId) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item has no Agent-verified category.' });
-      return 'permanent_failure';
-    }
     const category = await db.getCategory(verifiedCategoryId);
     if (!category || category.id !== verifiedCategoryId) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Agent-verified category is unavailable.' });
-      return 'permanent_failure';
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Agent-verified category is unavailable; retry deferred until restored.' });
+      return 'retryable_failure';
     }
 
     let outcome: PublicationOutcome;

@@ -232,6 +232,11 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
   });
 
+  it('defers missing verified category or locked recovery fee for automatic retry after Admin configuration', () => {
+    expect(socialTs).toContain("status: 'retryable_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price; retry deferred until configured.'");
+    expect(socialTs).toContain("status: 'retryable_failure', lastError: 'Agent-verified category is unavailable; retry deferred until restored.'");
+  });
+
   it('records a retryable per-platform row when the initial found notice is held by the global pause', () => {
     expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'found_notice')");
     expect(socialTs).toContain("status: 'retryable_failure'");
