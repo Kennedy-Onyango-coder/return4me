@@ -60,6 +60,19 @@ describe('Facebook, Telegram and X provider transport outcomes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['telegram', (capture: (id: string) => void) => SocialService.postToTelegram(verifiedItem as any, undefined, undefined, capture), { result: { message_id: 123 } }, '-1001234567890:123'],
+    ['facebook', (capture: (id: string) => void) => SocialService.postToFacebook(verifiedItem as any, undefined, undefined, capture), { id: 'page-post-456' }, 'page-post-456'],
+    ['twitter', (capture: (id: string) => void) => SocialService.postToTwitter(verifiedItem as any, undefined, undefined, capture), { data: { id: 'tweet-789' } }, 'tweet-789'],
+  ] as const)('%s returns its provider post identifier after confirmed acceptance', async (_name, publish, body, expectedId) => {
+    const fetchMock = vi.fn(async () => response(200, body));
+    vi.stubGlobal('fetch', fetchMock);
+    const capture = vi.fn();
+
+    await expect(publish(capture)).resolves.toBe('published');
+    expect(capture).toHaveBeenCalledWith(expectedId);
+  });
+
   it.each(providers)('%s classifies an explicit 429 response as retryable', async (_name, publish) => {
     const fetchMock = vi.fn(async () => response(429, { error: 'rate limited' }));
     vi.stubGlobal('fetch', fetchMock);
