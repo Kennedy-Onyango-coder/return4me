@@ -168,7 +168,7 @@ export const agents = pgTable("agents", {
   // ineligible, it blocked the paired finder leg too. Changing a DEFAULT rewrites
   // NO existing row: it applies only to inserts that omit the column.
   payout_method_type: varchar("payout_method_type", { length: 50 }).default(PERSONAL_MPESA_PAYOUT_METHOD).notNull(),
-  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  status: varchar("status", { length: 30 }).default("awaiting_admin_approval").notNull(),
   refundable_deposit: numeric("refundable_deposit", { precision: 10, scale: 2 }).default("0.00").notNull(),
   national_id_hash: varchar("national_id_hash", { length: 64 }).notNull(),
   rating: numeric("rating", { precision: 3, scale: 2 }).default("5.00"),
