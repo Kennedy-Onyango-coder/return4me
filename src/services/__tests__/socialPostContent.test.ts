@@ -261,7 +261,8 @@ describe('no emoji in generated post copy', () => {
 describe('X/Twitter uses the same privacy-safe verified post facts', () => {
   it('includes the verified category, coarse location and secure claim link within 280 characters', () => {
     const text = formatTwitterPost(ordinaryFacts());
-    expect(text).toContain('CATEGORY: Backpack');
+    expect(text).toContain('CATEGORY: Bags & Personal Belongings');
+    expect(text).toContain('ITEM: Black backpack');
     expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
     expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
     expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
