@@ -97,3 +97,58 @@ The Lost Something view intentionally does not show individual lost reports. The
 ### Next step
 
 Pull the merged `main` branch and complete local Windows verification plus independent real-device visual review. Keep production deployment separate and unauthorised until those acceptance steps are complete.
+
+
+## Batch H-03 / UX-04 — compact homepage, agent registration and shared form controls
+
+**Approval:** User approved the platform typography direction and requested the homepage navbar/hero refresh. Additional explicit requirements: retain the original Return4me logo, use an existing Return4me hero image from the repository assets, reduce hero height, and make the Register action open agent registration.
+
+### Source implementation
+- [x] Preserve the original `/assets/logo_wordmark_transparent.png` wordmark; no logo replacement or generated mark.
+- [x] Retain the existing Return4me photographic slide assets and responsive WebP sources; the first slide uses the existing Nairobi found-ID hero image.
+- [x] Recompose the hero as a compact editorial split layout: warm brand surface and readable text on the left, real photography on the right, with light/dark theme-aware scrim treatment.
+- [x] Reduce the hero's minimum height from 420/460/500px to 350/380/410px while retaining the existing accessible carousel, pause/resume, reduced-motion and slide navigation behaviour.
+- [x] Add a clear Register action to desktop navigation and the mobile drawer; wire it directly to the existing `/agent_portal` agent registration/sign-in surface. The existing Become an Agent explainer link remains available.
+- [x] Refine shared Input, Select and Textarea primitives with clearer labels, 48px single-line controls, stronger border affordance, subtle elevation and more comfortable multiline fields. Preserve caller-owned values, input types, validation and accessibility wiring.
+- [x] Add regression coverage for the logo, registration route, responsive hero asset/layout and shared field styling.
+- [ ] Exact-head GitHub Actions: pending.
+- [ ] Browser-rendered visual acceptance at mobile, tablet and desktop widths: pending.
+- [ ] Independent manual review and local Windows verification: pending.
+- [ ] Production readiness/deployment: not assessed or authorised.
+
+### Acceptance boundary
+No customer authentication, agent eligibility, approval, payout, item, claim, API or database logic is changed. Register only navigates to the existing agent portal; it does not create a new registration mechanism or bypass agent onboarding/approval. The four existing carousel images, pause/resume control, keyboard behaviour and reduced-motion support remain intact.
+
+### Next step
+Run exact-head CI and review any failures before asking for visual acceptance. Keep merge and production deployment separate from source implementation and CI.
+
+
+### CI failure audit and corrective commit — 2026-12-02
+
+The first exact-head workflow run #46832898740 failed in the Vitest suite after TypeScript lint passed. The failure audit identified stale source-contract assumptions plus one genuine off-rhythm hero utility:
+
+- [x] Changed the compact hero's vertical padding from `py-9` (36px) to `py-8` (32px), preserving the compact responsive height while restoring the 8-point spacing rhythm.
+- [x] Updated hero-height assertions to test the responsive minimum-height tokens independently of utility ordering.
+- [x] Updated the shared-container count to reflect the six remaining homepage container instances after the compact hero composition.
+- [x] Updated the brand-surface contract: the refreshed hero now uses a theme-aware semantic background; only the final CTA remains a fixed brand-green surface.
+- [x] Updated the scrim contract to reject fully opaque stops while permitting the near-opaque mobile text-legibility stops used by the intentional split composition.
+- [x] Corrected the public-surface tests to select the desktop Sign In Button after the newly added Register Button, rather than accidentally asserting Sign In's variant against Register.
+- [ ] Re-run exact-head GitHub Actions after the corrective commits; build, browser checks and the secret guard remain pending until the test job passes.
+
+**Failure evidence:** [Run #46832898740](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46832898740) — TypeScript lint passed; Vitest failed; build and browser acceptance were skipped.  
+**Corrective source commits:** compact spacing and regression-contract updates are on `feat/homepage-typography-navbar-hero-refresh`; the next workflow result is the acceptance evidence for this repair.
+
+
+### Second CI failure audit — 2026-12-02 (run #46834502729)
+
+The corrected branch passed TypeScript lint but the full test suite reported **5 failed / 6,960 passed / 10 skipped** across 396 files. The failures were stale source-level expectations exposed by the final markup and shared-input changes; no runtime application test reported a defect.
+
+- [x] UX-14 admin-auth control-floor test now expects the shared Input's 48px `h-12` control, matching the approved shared primitive.
+- [x] Homepage Batch 6 CTA test now matches the actual mobile-stacked / desktop-row class ordering.
+- [x] Homepage typography/registration test now asserts the responsive hero height tokens independently, rather than relying on the previous combined class ordering.
+- [x] UX-03 headline test now checks the full semantic body-copy class used by the refreshed hero.
+- [x] UX-03 width contract now explicitly permits the intentional 58% desktop photo panel and verifies the copy column remains `w-full max-w-xl`; it still rejects arbitrary max-width and horizontal overflow hacks.
+- [ ] Exact-head CI rerun, build, browser acceptance and secret guard remain pending.
+
+**Failure evidence:** [Run #46834502729](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46834502729) — lint passed; 5 test assertions failed; 6,960 tests passed; build and browser checks were skipped.  
+**Corrective commits:** `158644e`, `dfd9c33`, `05e501f`, `30f683f` on `feat/homepage-typography-navbar-hero-refresh`.

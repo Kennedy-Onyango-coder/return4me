@@ -858,6 +858,7 @@ export default function App() {
           navigate('/account', 'home');
         }}
         onNavigate={(view) => goToView(view)}
+        onRegisterAgent={() => navigate('/agent_portal', 'agent')}
       />
 
       {/* Main Content Area */}

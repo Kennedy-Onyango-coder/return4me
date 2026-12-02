@@ -139,7 +139,7 @@ export default function HomeView(props: HomeViewProps) {
       h1: (
         <>
           {"Found something that isn't yours?"}
-          <span className="block text-accent-orange mt-2">
+          <span className="block mt-2 text-[var(--appearance-accent)]">
             {'Help reconnect it with the person who lost it.'}
           </span>
         </>
@@ -227,7 +227,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="relative isolate overflow-hidden bg-primary-green"
+        className="relative isolate overflow-hidden bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -245,7 +245,7 @@ export default function HomeView(props: HomeViewProps) {
             <div
               key={s.img}
               aria-hidden={active ? undefined : true}
-              className={`absolute inset-0 transition-opacity duration-700 motion-reduce:transition-none ${active ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+              className={`absolute inset-y-0 right-0 w-full md:w-[58%] transition-opacity duration-700 motion-reduce:transition-none ${active ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
             >
               <picture className="absolute inset-0">
                 <source
@@ -261,7 +261,7 @@ export default function HomeView(props: HomeViewProps) {
                   loading={active ? 'eager' : 'lazy'}
                   fetchPriority={active ? 'high' : 'low'}
                   decoding="async"
-                  className="h-full w-full object-cover object-center"
+                  className="h-full w-full object-cover object-[58%_center] md:object-center"
                 />
               </picture>
               {/* REQUEST 01 — directional scrim (see .r4m-hero-scrim in index.css).
@@ -280,8 +280,8 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-12 pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16 min-h-[420px] sm:min-h-[460px] lg:min-h-[500px] flex items-center">
-          <div className="max-w-2xl w-full">
+        <div className="relative z-10 mx-auto flex min-h-[350px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12">
+          <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
               return (
@@ -316,23 +316,23 @@ export default function HomeView(props: HomeViewProps) {
                 >
                   <div className="mb-4 flex items-center gap-2">
                     <span className="inline-block h-0.5 w-8 bg-accent-orange rounded-full" />
-                    <span className="text-caption font-bold uppercase tracking-widest text-white/90">{s.eyebrow}</span>
+                    <span className="text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]">{s.eyebrow}</span>
                   </div>
                   {/* UX-01 ladder: page (32/40) → display (40/48) → hero (48/56).
                       The old 3xl/4xl/5xl steps were the same sizes under Tailwind
                       names, with an extra arbitrary leading-[1.1]; the ladder
                       steps carry their own line heights. */}
-                  <h1 className="text-page sm:text-display lg:text-hero font-extrabold tracking-tight text-white">
+                  <h1 className="text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display">
                     {s.h1}
                   </h1>
-                  <p className="mt-5 text-body sm:text-body-large text-white/90 max-w-xl leading-relaxed">
+                  <p className="mt-4 max-w-lg text-body leading-relaxed text-[var(--appearance-text-secondary)] sm:text-body-large">
                     {s.copy}
                   </p>
                   {/* One obvious primary action per slide; the secondary is the
                       subordinate variant on the same rung. Both are the shared
                       Button at `lg` (52px), so the 44px floor is the primitive's
                       and no local min-height/px override restates it. */}
-                  <div className="mt-8 flex flex-col sm:flex-row gap-3">
+                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <Button variant="primary" size="lg" onClick={() => handleSlideAction(s.primary)}>
                       {s.primary.label}
                     </Button>
@@ -350,7 +350,7 @@ export default function HomeView(props: HomeViewProps) {
                       event.preventDefault();
                       scrollToHowItWorks();
                     }}
-                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-white underline underline-offset-4 decoration-white/70 hover:decoration-white"
+                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-[var(--appearance-primary)] underline underline-offset-4 decoration-[var(--appearance-primary)]/50 hover:decoration-[var(--appearance-primary)]"
                   >
                     {'How It Works'}
                   </a>

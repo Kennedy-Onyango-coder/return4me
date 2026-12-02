@@ -114,8 +114,8 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('puts the headline on the locked display ladder, not an arbitrary size', () => {
-    expect(HERO).toContain('text-page sm:text-display lg:text-hero');
-    expect(HERO).toContain('text-body sm:text-body-large');
+    expect(HERO).toContain('text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display');
+    expect(HERO).toContain('text-body leading-relaxed text-[var(--appearance-text-secondary)] sm:text-body-large');
     // No arbitrary size and no off-ladder Tailwind type step in the hero.
     expect(HERO).not.toMatch(/text-\[\d+px\]/);
     expect(HERO).not.toMatch(/leading-\[/);
@@ -195,9 +195,15 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[420px] sm:min-h-[460px] lg:min-h-[500px]');
-    expect(HERO).toContain('pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16');
-    expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
+    expect(HERO).toContain('min-h-[350px]');
+    expect(HERO).toContain('sm:min-h-[380px]');
+    expect(HERO).toContain('lg:min-h-[410px]');
+    expect(HERO).toContain('px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
+    // The image layer intentionally occupies 58% of the desktop hero;
+    // the copy container itself remains max-w-xl and introduces no width hack.
+    expect(HERO).toContain('md:w-[58%]');
+    expect(HERO).toContain('w-full max-w-xl');
+    expect(HERO).not.toMatch(/max-w-\[|overflow-x/);
   });
 });
 
@@ -333,7 +339,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   it('uses ONE container and one vertical rhythm across the page', () => {
     // The public navbar grid and the homepage grid are the same container.
     expect(navbarTsx).toContain('mx-auto max-w-7xl px-5 sm:px-12');
-    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(7);
+    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(6);
     // Seven major sections share the same band rhythm; the closing CTA keeps a
     // narrower column for its centred composition.
     expect((homeCode.match(/py-14 sm:py-20/g) || []).length).toBe(6);
@@ -347,17 +353,15 @@ describe('UX-03 page hierarchy, grid and theme', () => {
     expect(homeCode).toContain('grid grid-cols-1 md:grid-cols-2 gap-5');
   });
 
-  it('keeps exactly the two documented fixed brand-green surfaces', () => {
-    // The hero's photographic backdrop and the Final CTA band are the brand in
-    // BOTH themes by design (Batch 3: "the hero, the final CTA and the icon
-    // plates are deliberately brand surfaces"); every other surface uses a
-    // semantic appearance token.
-    expect((homeCode.match(/bg-primary-green(?![-/\w])/g) || []).length).toBe(2);
-    // The hero backdrop and the closing band, on the rendered markup.
-    expect(homeCode).toContain('overflow-hidden bg-primary-green');
+  it('keeps the final CTA as the one documented fixed brand-green surface', () => {
+    // The compact hero uses a semantic appearance background so its warm/light
+    // and dark compositions remain theme-aware. Only the closing CTA is fixed
+    // brand green.
+    expect((homeCode.match(/bg-primary-green(?![-/\w])/g) || []).length).toBe(1);
+    expect(homeCode).not.toContain('overflow-hidden bg-primary-green');
     expect(homeCode).toContain('className="bg-primary-green py-14 sm:py-20"');
-    // A label never sits on the brand ORANGE: the step number moved to the
-    // semantic primary pair (white on orange is 2.78:1).
+    // A label never sits on the brand ORANGE: the step number uses the
+    // semantic primary pair for its foreground.
     expect(homeCode).not.toContain('bg-accent-orange text-white');
     expect(homeCode).toContain('bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)]');
   });

@@ -237,7 +237,7 @@ describe('UX-14 keeps the real credential fields and the existing 2FA step', () 
   });
 
   it('meets the 44px control floor through the primitives, not a one-off height', () => {
-    expect(INPUT_PRIMITIVE).toContain('w-full h-11');
+    expect(INPUT_PRIMITIVE).toContain('w-full h-12');
     expect(BUTTON_PRIMITIVE).toContain("md: 'h-11");
     expect(BUTTON_PRIMITIVE).toContain("lg: 'h-13");
     expect(GATE).not.toMatch(/(?:^|\s)h-\[\d+px\]/);
