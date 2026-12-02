@@ -972,9 +972,12 @@ export const SocialService = {
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
+    const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
     const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
-    const text = `UPDATE: NOTICE CLOSED\n\n` +
-      `The ${categoryName} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\n\n` +
+    const text = `RETURN4ME | NOTICE CLOSED\\n\\n` +
+      `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
       `This listing is now closed and no longer available for claim.`;
 
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
