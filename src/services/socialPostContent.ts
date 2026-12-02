@@ -268,7 +268,7 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
     categoryLabel: input.categoryLabel,
     // A sensitive document's user-entered label may itself disclose private identity.
     // Its verified category is the public label; never serialize itemName.
-    itemName: input.isSensitive ? null : sanitizeSocialText(input.itemName),
+    itemName: input.isSensitive || !input.itemName?.trim() ? null : sanitizeSocialText(input.itemName),
     isSensitive: input.isSensitive,
     description: input.description,
     nameClue: input.nameClue,
