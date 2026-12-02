@@ -89,6 +89,48 @@ describe('Facebook, Telegram and X provider transport outcomes', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it('edits an existing Facebook post without exposing provider identifiers to the UI', async () => {
+    const fetchMock = vi.fn(async () => response(200, { success: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(SocialService.editPublishedPost('facebook', 'page-post-456', 'Revised public notice')).resolves.toBe('success');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://graph.facebook.com/v18.0/page-post-456',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('edits a Telegram caption and never falls back to the original sensitive image', async () => {
+    const fetchMock = vi.fn(async () => response(200, { ok: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(SocialService.editPublishedPost('telegram', '-1001234567890:123', 'Revised notice')).resolves.toBe('success');
+    expect(fetchMock.mock.calls[0][0]).toContain('/editMessageCaption');
+  });
+
+  it('does not pretend X supports in-place edits', async () => {
+    const fetchMock = vi.fn(async () => response(200, {}));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(SocialService.editPublishedPost('twitter', 'tweet-789', 'Revised notice')).resolves.toBe('unsupported');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('takes down a Telegram post using the internal chat and message identifiers', async () => {
+    const fetchMock = vi.fn(async () => response(200, { ok: true, result: true }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(SocialService.takedownPublishedPost('telegram', '-1001234567890:123')).resolves.toBe('success');
+    expect(fetchMock.mock.calls[0][0]).toContain('/deleteMessage');
+    expect(fetchMock.mock.calls[0][1]).toEqual(expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('takes down an X post through the authenticated DELETE endpoint', async () => {
+    const fetchMock = vi.fn(async () => response(200, { data: { deleted: true } }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(SocialService.takedownPublishedPost('twitter', 'tweet-789')).resolves.toBe('success');
+    expect(fetchMock).toHaveBeenCalledWith(
+      'https://api.twitter.com/2/tweets/tweet-789',
+      expect.objectContaining({ method: 'DELETE', headers: expect.objectContaining({ Authorization: expect.stringContaining('OAuth') }) }),
+    );
+  });
+
   it.each(providers)('%s treats a network timeout as unknown, never as a safe automatic retry', async (_name, publish) => {
     const fetchMock = vi.fn(async () => { throw new Error('simulated network timeout'); });
     vi.stubGlobal('fetch', fetchMock);
