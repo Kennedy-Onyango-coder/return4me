@@ -290,6 +290,8 @@ export interface FoundItem {
    * allowance, not a relaxation of the product rule.
    */
   item_name?: string | null;
+  found_date?: string | null;
+  sensitive_preview_photo_url?: string | null;
   reported_document_type?: string | null;
   item_attributes?: Record<string, string> | null;
   photo_url: string;
@@ -1169,6 +1171,8 @@ function parseFoundItem(row: any): FoundItem {
     finder_selected_category_id: row.finder_selected_category_id ?? null,
     category_suggestion_confidence: row.category_suggestion_confidence ?? null,
     item_name: row.item_name ?? null,
+    found_date: row.found_date ? String(row.found_date).slice(0, 10) : null,
+    sensitive_preview_photo_url: row.sensitive_preview_photo_url ?? null,
     reported_document_type: row.reported_document_type ?? null,
     item_attributes: normalizeFoundItemAttributes(row.item_attributes) as Record<string, string>,
     photo_url: row.photo_url || "",
@@ -1416,11 +1420,12 @@ function parseAuditLog(row: any): AuditLog {
 }
 
 async function signFoundItem(item: FoundItem): Promise<FoundItem> {
-  if (item && item.photo_url) {
-    const signedUrl = await getSignedPhotoUrl(item.photo_url);
-    return { ...item, photo_url: signedUrl };
-  }
-  return item;
+  if (!item) return item;
+  const [signedPhotoUrl, signedSensitivePreviewUrl] = await Promise.all([
+    item.photo_url ? getSignedPhotoUrl(item.photo_url) : Promise.resolve(item.photo_url),
+    item.sensitive_preview_photo_url ? getSignedPhotoUrl(item.sensitive_preview_photo_url) : Promise.resolve(item.sensitive_preview_photo_url ?? null),
+  ]);
+  return { ...item, photo_url: signedPhotoUrl, sensitive_preview_photo_url: signedSensitivePreviewUrl };
 }
 
 async function signClaim(claim: Claim): Promise<Claim> {
@@ -4256,6 +4261,8 @@ class DatabaseEngine {
               ? String(item.category_suggestion_confidence)
               : null,
             item_name: item.item_name ?? null,
+            found_date: item.found_date ?? null,
+            sensitive_preview_photo_url: item.sensitive_preview_photo_url ?? null,
             reported_document_type: item.reported_document_type ?? null,
             item_attributes: normalizeFoundItemAttributes(item.item_attributes) as Record<string, string>,
             photo_url: item.photo_url,
