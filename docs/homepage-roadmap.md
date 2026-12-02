@@ -152,3 +152,12 @@ The corrected branch passed TypeScript lint but the full test suite reported **5
 
 **Failure evidence:** [Run #46834502729](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46834502729) — lint passed; 5 test assertions failed; 6,960 tests passed; build and browser checks were skipped.  
 **Corrective commits:** `158644e`, `dfd9c33`, `05e501f`, `30f683f` on `feat/homepage-typography-navbar-hero-refresh`.
+
+
+### H-03 merge record — 2026-12-02
+
+- [x] PR #50 merged into `main` at `57efe8c7c4b264a6886bc87f2aaeeb6e736da2bd`.
+- [x] The user confirmed the final workflow passed before requesting the merge. The merge was accepted by GitHub against the exact reviewed PR head `21655f05ef9fbc6b6ecf1bb9914e2f0c881b6631`.
+- [ ] Exact workflow run ID and URL: not captured in the available repository status response; do not infer a run identifier.
+- [ ] Independent rendered visual acceptance and local Windows verification remain pending.
+- Production deployment remains unauthorised.
