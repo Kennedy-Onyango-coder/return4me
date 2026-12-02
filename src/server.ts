@@ -6208,13 +6208,39 @@ async function createApp() {
           text: preview.text,
           sensitive: preview.sensitive,
           image_mode: preview.imageMode,
-          image_url: preview.imageUrl,
+          image_proxy_url: preview.imageUrl ? `/api/admin/social/${encodeURIComponent(publication.id)}/image` : null,
           template_data: preview.template,
           preview_hash: preview.hash,
         },
       });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_PREVIEW_ERROR');
+    }
+  });
+
+  app.get('/api/admin/social/:id/image', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
+      if (!publication) return res.status(404).json({ error: 'Social publication not found.' });
+      const preview = await SocialService.getPublicationPreview(publication.item_id, publication.platform, publication.publication_type);
+      if (!preview?.imageUrl) return res.status(404).json({ error: 'No privacy-safe item image is available for this post.' });
+      const upstream = await fetch(preview.imageUrl);
+      if (!upstream.ok) return res.status(502).json({ error: 'The approved item preview could not be loaded.' });
+      const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+        return res.status(415).json({ error: 'The stored item preview has an unsupported image type.' });
+      }
+      const bytes = Buffer.from(await upstream.arrayBuffer());
+      if (!bytes.length || bytes.length > 8 * 1024 * 1024) return res.status(413).json({ error: 'The stored item preview is too large to render.' });
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Length', String(bytes.length));
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.status(200).send(bytes);
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PREVIEW_IMAGE_ERROR');
     }
   });
 
