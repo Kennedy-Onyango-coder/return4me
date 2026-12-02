@@ -4887,21 +4887,21 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               </div>
                             </div>
 
-                            {/* Action to correct / review */}
-                            {item.flaggedForReview && (
-                              <div className="pt-2 border-t border-[var(--appearance-border)] flex justify-end">
-                                <Button
-                                  variant="primary"
-                                  size="sm"
-                                  onClick={() => {
-                                    setActiveTab('review');
-                                    startReview(item);
-                                  }}
-                                >
-                                  Fix Details / Reassign Hub
-                                </Button>
-                              </div>
-                            )}
+                            {/* Admin item editing is available for every found report;
+                                server-side state/verification/custody guards still decide
+                                which fields may be changed. */}
+                            <div className="pt-2 border-t border-[var(--appearance-border)] flex justify-end">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                  setActiveTab('review');
+                                  startReview(item);
+                                }}
+                              >
+                                {item.flaggedForReview ? 'Fix Details / Reassign Hub' : 'Edit Details'}
+                              </Button>
+                            </div>
 
                             <div className="pt-2 border-t border-[var(--appearance-border)] flex flex-wrap items-center justify-between gap-2">
                               {item.withdrawn_at ? (
