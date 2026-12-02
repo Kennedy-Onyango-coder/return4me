@@ -157,7 +157,7 @@ export default function AuditLogPanel({ token }: { token: string | null }) {
     <section
       id={AUDIT_LOG_PANEL_ID}
       aria-labelledby={HEADING_ID}
-      className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-4"
+      className="r4m-admin-audit-panel bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading
