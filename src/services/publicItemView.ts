@@ -61,6 +61,9 @@ export function toPublicItemView(item: any, agent?: any | null): any {
   return {
     id: item.id,
     category_id: item.verified_category_id || item.category_id,
+    // Publicly show the Finder's non-sensitive item label; sensitive documents
+    // keep the category-only title.
+    item_name: !isSensitive ? (item.item_name ?? null) : null,
 // Sensitive documents (national ID, logbook, licence) never publish their
     // photo — the browser cannot "unhide" what the server never sent.
     photo_url: isSensitive ? null : (item.photo_url ?? null),
