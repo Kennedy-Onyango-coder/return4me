@@ -5626,17 +5626,16 @@ async function createApp() {
       // data layer's conditional write, never from this pre-write read.
       const oldAgentId = existingItem.assigned_agent_id ?? null;
 
-      // Calculate hashes and fuzzy names
-      let documentNumberHash = null;
-      let documentNameFuzzy = null;
-
-      if (!isDescriptionOnly) {
-        if (ocrExtractedNumber) {
-          documentNumberHash = hashDocument(ocrExtractedNumber);
-        }
-        if (ocrExtractedName) {
-          documentNameFuzzy = maskName(ocrExtractedName);
-        }
+      // Calculate privacy-preserving matching values. The supplied values are
+      // request-local only: no full document number or Finder holder name is
+      // written to an item row by this Admin review action.
+      let documentNumberHash = isDescriptionOnly ? null : (existingItem.document_number_hash ?? null);
+      let documentNameFuzzy = isDescriptionOnly ? null : (existingItem.document_name_fuzzy ?? null);
+      if (!isDescriptionOnly && typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) {
+        documentNumberHash = hashDocument(ocrExtractedNumber);
+      }
+      if (!isDescriptionOnly && typeof ocrExtractedName === 'string' && ocrExtractedName.trim()) {
+        documentNameFuzzy = maskName(ocrExtractedName);
       }
 
       // -----------------------------------------------------------------------
@@ -5663,8 +5662,9 @@ async function createApp() {
 
       const updates: any = {
         category_id: validatedCategoryId,
-        ocr_extracted_number: isDescriptionOnly ? null : (ocrExtractedNumber || null),
-        ocr_extracted_name: isDescriptionOnly ? null : (ocrExtractedName ? ocrExtractedName.toUpperCase() : null),
+        // Legacy plaintext columns are intentionally NULL for all new review writes.
+        ocr_extracted_number: null,
+        ocr_extracted_name: null,
         document_number_hash: documentNumberHash,
         document_name_fuzzy: documentNameFuzzy,
         description: description || null,
@@ -5717,6 +5717,31 @@ async function createApp() {
           return res.status(400).json({ error: ITEM_ASSIGNMENT_REFUSED_MESSAGE });
         }
         throw error;
+      }
+
+      // If an already Agent-verified item was held from publication for
+      // Admin review, clearing that hold is the second half of the publication
+      // hand-off. Re-enter the same fail-closed, idempotent publisher used by
+      // Agent drop-off confirmation; it independently checks verification,
+      // verified category, locked fee, disputes and the global pause.
+      if (existingItem.flaggedForReview && existingItem.status === 'at_agent') {
+        const releasedItem = await db.getItem(itemId);
+        if (
+          releasedItem &&
+          releasedItem.status === 'at_agent' &&
+          !releasedItem.flaggedForReview &&
+          ['confirmed_as_reported', 'corrected'].includes(releasedItem.verification_status || '') &&
+          releasedItem.verified_category_id
+        ) {
+          const [releasedAgent, releasedCategory] = await Promise.all([
+            releasedItem.assigned_agent_id ? db.getAgent(releasedItem.assigned_agent_id) : Promise.resolve(null),
+            db.getCategory(releasedItem.verified_category_id),
+          ]);
+          if (releasedCategory) {
+            void SocialService.broadcastVerifiedItem(releasedItem, releasedAgent ?? undefined, releasedCategory)
+              .catch(error => console.error('[ADMIN REVIEW] Verified item publication hand-off failed safely.', error));
+          }
+        }
       }
 
       if (assignedAgentId) {
