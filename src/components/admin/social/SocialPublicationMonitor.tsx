@@ -1,5 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
+type PublicationPreview = {
+  platform: string;
+  publication_type: string;
+  status: string;
+  text: string;
+  sensitive: boolean;
+  image_mode: 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+};
+
 type Publication = {
   id: string;
   item_id: string;
@@ -36,6 +45,9 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   const [loading, setLoading] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
   const [actingOn, setActingOn] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<PublicationPreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -64,6 +76,32 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   }, [token]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const loadPreview = async (row: Publication) => {
+    if (previewId === row.id && preview) {
+      setPreviewId(null);
+      setPreview(null);
+      return;
+    }
+    setPreviewId(row.id);
+    setPreview(null);
+    setPreviewLoading(row.id);
+    setError('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/preview`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.preview) throw new Error(data?.error || 'Could not load the privacy-safe post preview.');
+      setPreview(data.preview as PublicationPreview);
+    } catch (cause: any) {
+      setError(cause?.message || 'Could not load the post preview.');
+      setPreviewId(null);
+    } finally {
+      setPreviewLoading(null);
+    }
+  };
 
   const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
     const reason = window.prompt(
@@ -197,7 +235,11 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                     <td className="px-3 py-3 tabular-nums">{row.attempt_count}</td>
                     <td className="px-3 py-3 text-xs text-[var(--appearance-text-muted)]">{dateLabel(row.created_at)}</td>
                     <td className="px-3 py-3">
-                      {awaitingApproval ? (
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => void loadPreview(row)} disabled={previewLoading !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
+                          {previewLoading === row.id ? 'Loading…' : previewId === row.id ? 'Hide preview' : 'Preview post'}
+                        </button>
+                        {awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
@@ -215,7 +257,32 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         >
                           {retrying === row.id ? 'Retrying…' : 'Review / retry'}
                         </button>
-                      ) : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
+                      ) : !canRetry ? <span className="text-xs text-[var(--appearance-text-muted)]">No action</span> : null}
+                      </div>
+                      {previewId === row.id && (
+                        <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
+                          {previewLoading === row.id ? (
+                            <p role="status" className="text-xs text-[var(--appearance-text-muted)]">Loading exact platform copy…</p>
+                          ) : preview ? (
+                            <>
+                              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--appearance-text-muted)]">
+                                <span className="capitalize">{preview.platform}</span>
+                                <span>·</span>
+                                <span>{statusLabel(preview.publication_type)}</span>
+                                {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
+                              </div>
+                              {preview.image_mode === 'sensitive_placeholder' ? (
+                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-dashed border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-5 text-center text-xs text-[var(--appearance-text-muted)]">
+                                  Document photo withheld. A privacy-safe branded placeholder is intended for this notice.
+                                </div>
+                              ) : preview.image_mode === 'verified_item_photo' ? (
+                                <p className="mb-3 text-xs text-[var(--appearance-text-muted)]">Verified item photo is eligible for this non-sensitive notice; the private storage URL is not exposed here.</p>
+                              ) : null}
+                              <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
+                            </>
+                          ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
