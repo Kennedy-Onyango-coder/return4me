@@ -792,6 +792,10 @@ export const SocialService = {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item no longer exists.' });
       return 'permanent_failure';
     }
+    if (item.withdrawn_at) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The item listing was withdrawn by an administrator; publication is blocked.' });
+      return 'permanent_failure';
+    }
     if (item.status !== 'at_agent' || item.flaggedForReview) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
         status: 'retryable_failure',
