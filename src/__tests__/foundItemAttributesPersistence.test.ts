@@ -12,7 +12,7 @@ describe('smart Finder item detail persistence boundaries', () => {
     expect(route).toContain('normalizeFoundItemAttributes(req.body.itemAttributes)');
     expect(route).toContain('item_attributes: itemAttributes');
     expect(normalizer).toContain('brand: 100');
-    expect(normalizer).toContain('serialNumber: 120');
+    expect(normalizer).not.toContain('serialNumber:');
     expect(normalizer).not.toContain('documentNumber:');
     expect(normalizer).not.toContain('fullName:');
     expect(normalizer).not.toContain('imei:');
@@ -25,8 +25,12 @@ describe('smart Finder item detail persistence boundaries', () => {
     expect(finder).not.toContain('extractedName: extractedName');
     expect(finder).not.toContain('extractedNumber: extractedNumber');
     expect(finder).toContain('confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined');
+    expect(finder).toContain('id="finder-document-type"');
+    expect(finder).toContain('if (isSensitive && (extractedDocumentType || extractedName || extractedNumber) && !documentDetailsReviewed)');
     expect(route).toContain('req.body.documentDetailsReviewed === true');
     expect(route).toContain('hashDocument(confirmedDocumentNumber)');
+    expect(route).toContain('Boolean(documentCategory && documentCategory.is_sensitive_document !== false)');
+    expect(route).toContain('if (confirmedDocumentNumber && !isDocumentCategory)');
     expect(route).toContain('document_number_hash: saltedHash');
     expect(route).toContain('ocr_extracted_number: null');
     expect(route).toContain('ocr_extracted_name: null');
