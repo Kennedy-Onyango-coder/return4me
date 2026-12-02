@@ -5854,12 +5854,10 @@ async function createApp() {
   app.post('/api/admin/items/:id/withdraw', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
-      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
-      if (reason.length < 5 || reason.length > 500) {
-        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
-      }
+      const validatedReason = validateAdminAssignmentReason(req.body?.reason);
+      if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const outcome = await db.adminWithdrawFoundItem(String(req.params.id || '').trim(), reason, actor);
+      const outcome = await db.adminWithdrawFoundItem(String(req.params.id || '').trim(), validatedReason.reason, actor);
       if (outcome === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
       if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This found listing has already been removed.' });
       if (outcome === 'protected_status') {
