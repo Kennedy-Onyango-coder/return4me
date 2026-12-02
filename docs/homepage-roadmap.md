@@ -137,3 +137,18 @@ The first exact-head workflow run #46832898740 failed in the Vitest suite after 
 
 **Failure evidence:** [Run #46832898740](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46832898740) — TypeScript lint passed; Vitest failed; build and browser acceptance were skipped.  
 **Corrective source commits:** compact spacing and regression-contract updates are on `feat/homepage-typography-navbar-hero-refresh`; the next workflow result is the acceptance evidence for this repair.
+
+
+### Second CI failure audit — 2026-12-02 (run #46834502729)
+
+The corrected branch passed TypeScript lint but the full test suite reported **5 failed / 6,960 passed / 10 skipped** across 396 files. The failures were stale source-level expectations exposed by the final markup and shared-input changes; no runtime application test reported a defect.
+
+- [x] UX-14 admin-auth control-floor test now expects the shared Input's 48px `h-12` control, matching the approved shared primitive.
+- [x] Homepage Batch 6 CTA test now matches the actual mobile-stacked / desktop-row class ordering.
+- [x] Homepage typography/registration test now asserts the responsive hero height tokens independently, rather than relying on the previous combined class ordering.
+- [x] UX-03 headline test now checks the full semantic body-copy class used by the refreshed hero.
+- [x] UX-03 width contract now explicitly permits the intentional 58% desktop photo panel and verifies the copy column remains `w-full max-w-xl`; it still rejects arbitrary max-width and horizontal overflow hacks.
+- [ ] Exact-head CI rerun, build, browser acceptance and secret guard remain pending.
+
+**Failure evidence:** [Run #46834502729](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46834502729) — lint passed; 5 test assertions failed; 6,960 tests passed; build and browser checks were skipped.  
+**Corrective commits:** `158644e`, `dfd9c33`, `05e501f`, `30f683f` on `feat/homepage-typography-navbar-hero-refresh`.
