@@ -402,3 +402,58 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - **Data acceptance:** pending representative records; test items with claims, disputes, Agent custody, legal hold and claimed status must be verified against protected outcomes.
 - **External social acceptance:** pending provider post-ID persistence, original-post edit/takedown, claimed/returned closure, idempotency, and separate non-production provider smoke tests. No real provider call has been made in this batch.
 - **Production readiness:** not accepted; no deployment, production migration, payment, refund, payout or live social publication was performed.
+
+
+---
+
+## Social publication approval gate and Admin operations — 2026-12-02
+
+**Verified base:** `main` and `feat/social-post-lifecycle-admin-ops` both point to merge commit `2850609dcf19fadbe84561e5312fe617b46bdfe3` (PR #61). The working branch is clean at that base before this phase.
+
+### Approved product policy
+
+The product owner has explicitly selected **Admin approval before every new social post is sent to any platform**. Agent verification is necessary for eligibility, but it is not publication authorization.
+
+Required lifecycle per platform:
+1. Agent verifies the item and the server validates verified category, locked Admin fee, custody, withdrawal and review state.
+2. The server builds a privacy-safe platform preview and creates a durable pending-approval record. It must not call Facebook, Telegram or X.
+3. Admin reviews the exact platform-specific content and media preview, then explicitly approves or rejects with attributable audit history.
+4. Only an approved record can atomically transition to an in-flight provider attempt.
+5. Confirmed success, definite failure and unknown provider outcome remain distinct. Unknown outcomes require reconciliation and must never be blindly auto-retried.
+6. Approval is platform-specific; one platform's approval or success must not authorize another platform.
+
+This gate covers all new Return4me social notices, including found and reunited notices. Lost Reports remain private and are not added to social publication.
+
+### Existing-post and external-action boundary
+
+The approval gate does not retroactively remove or edit posts already live on provider accounts. Provider edit/takedown controls remain separate, explicit Admin actions with a reason, provider capability checks, confirmation and audit records. A Return4me withdrawal only blocks Return4me discovery and future publication; it is not proof that an external post was removed.
+
+### Implementation and acceptance checklist
+
+- [ ] Add durable approval state and actor/time/reason fields with matching Drizzle schema, runtime schema-sync DDL and canonical SQL schema.
+- [ ] Change every new publication entry point so it queues a per-platform approval record and makes zero provider calls.
+- [ ] Add Admin-only pending-approval read, approve and reject routes with current Admin-session checks, compare-and-swap transitions, required reasons where appropriate, and audit events.
+- [ ] Ensure approved publication is the only code path that can invoke provider transports; retries must retain the original approval and remain idempotent.
+- [ ] Capture provider post identifiers internally on confirmed success; do not expose raw provider identifiers, credential-bearing errors or storage URLs in general monitor DTOs.
+- [ ] Build exact per-platform previews, including the sensitive-document masked text and branded placeholder image; never include original sensitive document photos or agent phone numbers.
+- [ ] Redesign the Social Publication monitor around pending approval, published, retryable, permanent-failure and unknown states with clear empty/loading/error states and responsive layouts.
+- [ ] Audit external edit/takedown eligibility and implement only provider-supported operations; preserve a truthful manual fallback where API permissions/capabilities are absent.
+- [ ] Audit remaining Admin destinations through Settings and Audit Log, including UI, client service, server route, permission, persistence, response DTO, action feedback and test evidence.
+- [ ] Add tests proving no provider call occurs before approval, rejection cannot publish, duplicate/concurrent approvals cannot double-send, and unknown outcomes are not auto-retried.
+- [ ] Run lint, focused tests, full test suite, build, browser/responsive audits and all GitHub Actions on the exact PR head. No merge, production migration, deployment, live publishing or provider smoke test without the user's explicit authorization.
+
+### Confirmed baseline findings
+
+- `social_publications.provider_post_id` already exists, and `recordSocialPublicationResult` already accepts an optional provider ID; current provider transport callers do not consistently persist it.
+- `getRecentSocialPublications` intentionally excludes raw provider IDs and raw provider error strings. Preserve this boundary.
+- The current broadcast service invokes provider transports directly after Agent verification; this is the central gate that must change.
+- Runtime schema sync is maintained in `src/db/index.ts`; schema changes must be added there and mirrored in `src/db/schema.ts` and `sql/schema.sql`.
+- Existing unknown-outcome handling is intentionally manual-only. Preserve it.
+- The current Admin monitor only supports read/refresh/manual retry and does not yet provide an approval queue or platform preview.
+
+### Current phase status
+
+- Completed: PR #61 merged; exact base verified; approval policy confirmed by the product owner; current social transport, persistence, route, schema-sync and monitor paths inspected.
+- In progress: implement the durable per-platform approval lifecycle and Admin review experience.
+- Pending: provider ID capture, external edit/takedown controls, remaining Admin page audits through Audit Log, integrated acceptance and exact-head CI.
+- Blocked: no known blocker. No production provider calls or data migrations are authorized by this phase.

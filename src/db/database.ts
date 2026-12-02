@@ -6586,7 +6586,7 @@ class DatabaseEngine {
           item_id: itemId,
           platform,
           publication_type: publicationType,
-          status: "pending",
+          status: "awaiting_admin_approval",
           attempt_count: 1,
         })
         .onConflictDoNothing({ target: [socialPublicationsTable.item_id, socialPublicationsTable.platform, socialPublicationsTable.publication_type] })
@@ -6597,6 +6597,116 @@ class DatabaseEngine {
       // Fail safe: if we can't even determine whether a slot is claimed,
       // don't post — a missed post is recoverable (an admin can trigger a
       // fresh attempt later), a duplicate post is not.
+      return false;
+    }
+  }
+
+  public async saveSocialPublicationPreview(
+    id: string,
+    preview: { text: string; hash: string; sensitive: boolean; imageMode: string; photoHash?: string | null },
+  ): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          preview_text: preview.text,
+          preview_hash: preview.hash,
+          preview_sensitive: preview.sensitive,
+          preview_image_mode: preview.imageMode,
+          preview_photo_hash: preview.photoHash ?? null,
+          previewed_at: new Date(),
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          or(
+            and(
+              eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+              isNull(socialPublicationsTable.approved_at),
+              isNull(socialPublicationsTable.rejected_at),
+            ),
+            and(
+              inArray(socialPublicationsTable.status, ['retryable_failure', 'permanent_failure', 'unknown']),
+              isNotNull(socialPublicationsTable.approved_at),
+            ),
+          ),
+        ))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to persist Admin social publication preview:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Atomically approves one queued platform publication. The compare-and-swap
+   * makes duplicate or concurrent Admin requests incapable of sending twice.
+   */
+  public async approveSocialPublicationForSend(id: string, actor: string, reason: string, expectedPreviewHash: string): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status: 'retrying',
+          approved_by: actor,
+          approved_at: new Date(),
+          approval_reason: reason,
+          next_attempt_at: new Date(),
+          last_error: null,
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+          isNull(socialPublicationsTable.approved_at),
+          isNull(socialPublicationsTable.rejected_at),
+          eq(socialPublicationsTable.preview_hash, expectedPreviewHash),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.previewed_at),
+          isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
+        ))
+        .returning();
+      if (!rows.length) return null;
+      return {
+        item_id: rows[0].item_id,
+        platform: rows[0].platform,
+        publication_type: rows[0].publication_type,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
+      };
+    } catch (error) {
+      console.error('Failed to approve social publication:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Rejects only a publication that is still awaiting approval. Rejected
+   * records are terminal and cannot be retried through the provider retry route.
+   */
+  public async rejectSocialPublication(id: string, actor: string, reason: string): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status: 'rejected_by_admin',
+          rejected_by: actor,
+          rejected_at: new Date(),
+          rejection_reason: reason,
+          next_attempt_at: null,
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+          isNull(socialPublicationsTable.approved_at),
+          isNull(socialPublicationsTable.rejected_at),
+        ))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to reject social publication:', error);
       return false;
     }
   }
@@ -6646,7 +6756,7 @@ class DatabaseEngine {
         .update(socialPublicationsTable)
         .set({
           status: result.status,
-          provider_post_id: result.providerPostId ?? null,
+          provider_post_id: result.providerPostId ?? existingRows[0]?.provider_post_id ?? null,
           last_error: result.lastError ?? null,
           attempt_count: currentAttempt + 1,
           next_attempt_at: nextAttemptAt,
@@ -6690,6 +6800,26 @@ class DatabaseEngine {
     }
   }
 
+  public async getSocialPublicationForPreview(id: string): Promise<{ id: string; item_id: string; platform: string; publication_type: string; status: string } | null> {
+    try {
+      const rows = await drizzleDb
+        .select({
+          id: socialPublicationsTable.id,
+          item_id: socialPublicationsTable.item_id,
+          platform: socialPublicationsTable.platform,
+          publication_type: socialPublicationsTable.publication_type,
+          status: socialPublicationsTable.status,
+        })
+        .from(socialPublicationsTable)
+        .where(eq(socialPublicationsTable.id, id))
+        .limit(1);
+      return rows[0] ?? null;
+    } catch (error) {
+      console.error('Failed to read social publication preview metadata:', error);
+      return null;
+    }
+  }
+
   /**
    * Read-only, bounded operational view for the Admin social-publication monitor.
    * Provider error text and provider post IDs are deliberately omitted: error
@@ -6707,6 +6837,7 @@ class DatabaseEngine {
     created_at: string | null;
     completed_at: string | null;
     has_error: boolean;
+    approved: boolean;
   }>> {
     try {
       const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
@@ -6731,6 +6862,7 @@ class DatabaseEngine {
         created_at: iso(row.created_at),
         completed_at: iso(row.completed_at),
         has_error: Boolean(row.last_error),
+        approved: Boolean(row.approved_at),
       }));
     } catch (error) {
       console.error('Failed to list recent social publications:', error);
@@ -6745,6 +6877,10 @@ class DatabaseEngine {
         .from(socialPublicationsTable)
         .where(and(
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          isNotNull(socialPublicationsTable.approved_at),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ));
       return rows.map(r => ({
@@ -6765,7 +6901,7 @@ class DatabaseEngine {
    * transition a due retryable_failure row to retrying; competing sweeps see no
    * returned row and must not call the provider.
    */
-  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number } | null> {
+  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6773,6 +6909,10 @@ class DatabaseEngine {
         .where(and(
           eq(socialPublicationsTable.id, id),
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          isNotNull(socialPublicationsTable.approved_at),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ))
         .returning();
@@ -6782,6 +6922,10 @@ class DatabaseEngine {
         platform: rows[0].platform,
         publication_type: rows[0].publication_type,
         attempt_count: rows[0].attempt_count ?? 1,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
       };
     } catch (error) {
       console.error('Failed to claim social publication for automatic retry:', error);
@@ -6824,17 +6968,23 @@ class DatabaseEngine {
    */
   public async resetSocialPublicationForManualRetry(
     id: string,
+    expectedPreviewHash: string,
     allowedPublicationTypes: string[] = ['found_notice'],
     allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
-  ): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+  ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null } | null> {
     try {
-      if (!allowedPublicationTypes.length || !allowedPlatforms.length) return null;
+      if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;
       const rows = await drizzleDb
         .update(socialPublicationsTable)
         .set({ status: 'retrying', next_attempt_at: new Date() })
         .where(and(
           eq(socialPublicationsTable.id, id),
           inArray(socialPublicationsTable.status, ['retryable_failure', 'unknown', 'permanent_failure']),
+          isNotNull(socialPublicationsTable.approved_at),
+          eq(socialPublicationsTable.preview_hash, expectedPreviewHash),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           inArray(socialPublicationsTable.publication_type, allowedPublicationTypes),
           inArray(socialPublicationsTable.platform, allowedPlatforms),
         ))
@@ -6844,6 +6994,10 @@ class DatabaseEngine {
         item_id: rows[0].item_id,
         platform: rows[0].platform,
         publication_type: rows[0].publication_type,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
+        preview_image_mode: rows[0].preview_image_mode || 'none',
+        preview_photo_hash: rows[0].preview_photo_hash ?? null,
       };
     } catch (error) {
       console.error('Failed to claim social publication for manual retry:', error);

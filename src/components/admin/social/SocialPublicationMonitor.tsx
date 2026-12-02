@@ -1,5 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 
+type PublicationPreview = {
+  platform: string;
+  publication_type: string;
+  status: string;
+  text: string;
+  sensitive: boolean;
+  image_mode: 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  preview_hash: string;
+};
+
 type Publication = {
   id: string;
   item_id: string;
@@ -11,6 +21,7 @@ type Publication = {
   created_at: string | null;
   completed_at: string | null;
   has_error: boolean;
+  approved: boolean;
 };
 
 function dateLabel(value: string | null): string {
@@ -26,14 +37,19 @@ function statusLabel(value: string): string {
 }
 
 /**
- * Bounded, read-only social publication operations view. It intentionally
- * exposes neither raw provider errors nor provider post IDs. Manual retry is
- * available only through the Admin-authorized server endpoint.
+ * Bounded Admin social-publication operations view. Each platform has its own
+ * approval decision; previews are persisted as immutable review snapshots.
+ * The view intentionally exposes neither raw provider errors nor provider IDs.
+ * Every send/retry is gated by an Admin-authorized server transition.
  */
 export default function SocialPublicationMonitor({ token }: { token: string | null }): React.JSX.Element {
   const [rows, setRows] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
+  const [actingOn, setActingOn] = useState<string | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<PublicationPreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -63,12 +79,92 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
 
   useEffect(() => { void load(); }, [load]);
 
+  const loadPreview = async (row: Publication) => {
+    if (previewId === row.id && preview) {
+      setPreviewId(null);
+      setPreview(null);
+      return;
+    }
+    setPreviewId(row.id);
+    setPreview(null);
+    setPreviewLoading(row.id);
+    setError('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/preview`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      const data = await response.json();
+      if (!response.ok || !data?.preview) throw new Error(data?.error || 'Could not load the privacy-safe post preview.');
+      setPreview(data.preview as PublicationPreview);
+    } catch (cause: any) {
+      setError(cause?.message || 'Could not load the post preview.');
+      setPreviewId(null);
+    } finally {
+      setPreviewLoading(null);
+    }
+  };
+
+  const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
+    const reason = window.prompt(
+      action === 'approve'
+        ? 'Record why this exact platform post is approved (5–500 characters):'
+        : 'Record why this platform post is rejected (5–500 characters):',
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) {
+      setError(action === 'approve'
+        ? 'Approval reason must be between 5 and 500 characters.'
+        : 'Rejection reason must be between 5 and 500 characters.');
+      return;
+    }
+    const verb = action === 'approve' ? 'send this post to the platform' : 'reject this post';
+    if (!window.confirm(`Confirm: ${verb}? This decision will be recorded in the Admin audit log.`)) return;
+
+    setActingOn(row.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/${action}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          reason: reason.trim(),
+          ...(action === 'approve' ? { preview_hash: preview?.preview_hash } : {}),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || `The post could not be ${action === 'approve' ? 'approved' : 'rejected'}.`);
+      setNotice(action === 'approve'
+        ? `Admin approval recorded. Provider outcome: ${statusLabel(String(data?.outcome || 'unknown'))}.`
+        : 'Post rejected. It will not be sent to this platform.');
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The approval action could not be completed.');
+    } finally {
+      setActingOn(null);
+    }
+  };
+
   const retry = async (row: Publication) => {
+    if (previewId !== row.id || !preview) {
+      setError('Load and review the current platform preview before retrying.');
+      return;
+    }
     const uncertain = row.status === 'unknown';
     const message = uncertain
       ? 'The provider outcome is unknown. The original post may already exist, so retrying can create a duplicate. Have you reconciled the provider account and confirmed a retry is appropriate?'
-      : 'Retry this social publication now?';
+      : 'Retry this previously approved social publication now?';
     if (!window.confirm(message)) return;
+    const reason = window.prompt('Record why this previously approved post is being retried (5–500 characters):');
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) {
+      setError('Retry reason must be between 5 and 500 characters.');
+      return;
+    }
 
     setRetrying(row.id);
     setError('');
@@ -76,7 +172,11 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     try {
       const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/retry`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: reason.trim(), preview_hash: preview.preview_hash }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || 'The social publication could not be retried.');
@@ -101,7 +201,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             Publication activity
           </h3>
           <p className="text-caption text-[var(--appearance-text-muted)]">
-            Latest 50 Facebook, Telegram and X publication attempts. Provider error details are hidden.
+            New posts remain unsent until an Admin approves each platform. Provider error details are hidden.
           </p>
         </div>
         <button
@@ -120,7 +220,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
       {loading && rows.length === 0 ? (
         <p className="py-4 text-sm text-[var(--appearance-text-muted)]" role="status">Loading publication activity…</p>
       ) : rows.length === 0 ? (
-        <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication attempts have been recorded.</p>
+        <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication or approval records have been recorded.</p>
       ) : (
         <div className="r4m-scroll-x rounded-xl border border-[var(--appearance-border)]" tabIndex={0} role="region" aria-label="Social publication activity table">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -136,7 +236,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             </thead>
             <tbody>
               {rows.map((row) => {
-                const canRetry = ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
+                const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
+                const awaitingApproval = row.status === 'awaiting_admin_approval';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
                     <td className="px-3 py-3">
@@ -153,16 +254,54 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                     <td className="px-3 py-3 tabular-nums">{row.attempt_count}</td>
                     <td className="px-3 py-3 text-xs text-[var(--appearance-text-muted)]">{dateLabel(row.created_at)}</td>
                     <td className="px-3 py-3">
-                      {canRetry ? (
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={() => void loadPreview(row)} disabled={previewLoading !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
+                          {previewLoading === row.id ? 'Loading…' : previewId === row.id ? 'Hide preview' : 'Preview post'}
+                        </button>
+                        {awaitingApproval ? (
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                            {actingOn === row.id ? 'Saving…' : 'Approve & send'}
+                          </button>
+                          <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
+                            Reject
+                          </button>
+                        </div>
+                      ) : canRetry ? (
                         <button
                           type="button"
                           onClick={() => void retry(row)}
-                          disabled={retrying !== null || loading}
+                          disabled={retrying !== null || loading || previewId !== row.id || !preview}
                           className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50"
                         >
                           {retrying === row.id ? 'Retrying…' : 'Review / retry'}
                         </button>
-                      ) : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
+                      ) : !canRetry ? <span className="text-xs text-[var(--appearance-text-muted)]">No action</span> : null}
+                      </div>
+                      {previewId === row.id && (
+                        <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
+                          {previewLoading === row.id ? (
+                            <p role="status" className="text-xs text-[var(--appearance-text-muted)]">Loading exact platform copy…</p>
+                          ) : preview ? (
+                            <>
+                              <div className="mb-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-[var(--appearance-text-muted)]">
+                                <span className="capitalize">{preview.platform}</span>
+                                <span>·</span>
+                                <span>{statusLabel(preview.publication_type)}</span>
+                                {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
+                              </div>
+                              {preview.image_mode === 'sensitive_placeholder' ? (
+                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-[var(--appearance-border)] bg-white px-4 py-3">
+                                  <img src="/assets/logo_wordmark_white_bg.jpg" alt="Return4me privacy-safe document placeholder" className="max-h-20 max-w-full object-contain" />
+                                </div>
+                              ) : preview.image_mode === 'verified_item_photo' ? (
+                                <p className="mb-3 text-xs text-[var(--appearance-text-muted)]">Verified item photo is eligible for this non-sensitive notice; the private storage URL is not exposed here.</p>
+                              ) : null}
+                              <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
+                            </>
+                          ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -172,7 +311,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         </div>
       )}
       <p className="text-xs text-[var(--appearance-text-muted)]">
-        Unknown outcomes are never retried automatically. Confirm the provider account before retrying an uncertain post.
+        Approval is required separately for each platform. Unknown outcomes are never retried automatically. Reconcile the provider account before requesting a retry.
       </p>
     </section>
   );

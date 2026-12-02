@@ -168,7 +168,7 @@ export const agents = pgTable("agents", {
   // ineligible, it blocked the paired finder leg too. Changing a DEFAULT rewrites
   // NO existing row: it applies only to inserts that omit the column.
   payout_method_type: varchar("payout_method_type", { length: 50 }).default(PERSONAL_MPESA_PAYOUT_METHOD).notNull(),
-  status: varchar("status", { length: 20 }).default("pending").notNull(),
+  status: varchar("status", { length: 30 }).default("awaiting_admin_approval").notNull(),
   refundable_deposit: numeric("refundable_deposit", { precision: 10, scale: 2 }).default("0.00").notNull(),
   national_id_hash: varchar("national_id_hash", { length: 64 }).notNull(),
   rating: numeric("rating", { precision: 3, scale: 2 }).default("5.00"),
@@ -1384,6 +1384,18 @@ export const social_publications = pgTable("social_publications", {
   next_attempt_at: timestamp("next_attempt_at", { withTimezone: true }),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
   completed_at: timestamp("completed_at", { withTimezone: true }),
+  approved_by: varchar("approved_by", { length: 100 }),
+  approved_at: timestamp("approved_at", { withTimezone: true }),
+  approval_reason: text("approval_reason"),
+  rejected_by: varchar("rejected_by", { length: 100 }),
+  rejected_at: timestamp("rejected_at", { withTimezone: true }),
+  rejection_reason: text("rejection_reason"),
+  preview_text: text("preview_text"),
+  preview_hash: varchar("preview_hash", { length: 64 }),
+  preview_sensitive: boolean("preview_sensitive"),
+  preview_image_mode: varchar("preview_image_mode", { length: 30 }),
+  preview_photo_hash: varchar("preview_photo_hash", { length: 64 }),
+  previewed_at: timestamp("previewed_at", { withTimezone: true }),
 }, (table) => {
   return {
     uq_social_pub_item_platform_type: uniqueIndex("uq_social_pub_item_platform_type")

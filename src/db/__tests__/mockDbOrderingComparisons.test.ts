@@ -58,18 +58,18 @@ describe('mock DB ordering comparisons (lte) correctly exclude future-dated rows
     expect(due.find(r => r.item_id === itemId)).toBeUndefined();
   });
 
-  it('a manually retried row is atomically claimed and excluded from the automatic due query', async () => {
+  it('an unapproved publication cannot be manually retried', async () => {
     const itemId = await makeTestItem();
     await db.claimSocialPublicationSlot(itemId, 'facebook', 'found_notice');
     await db.recordSocialPublicationResult(itemId, 'facebook', 'found_notice', { status: 'unknown', lastError: 'simulated' });
 
     const publicationId = await db.getSocialPublicationId(itemId, 'facebook', 'found_notice');
     expect(publicationId).not.toBeNull();
-    await db.resetSocialPublicationForManualRetry(publicationId!);
+    await expect(db.resetSocialPublicationForManualRetry(publicationId!, 'a'.repeat(64))).resolves.toBeNull();
 
     const due = await db.getSocialPublicationsDueForRetry();
     expect(due.find(r => r.item_id === itemId)).toBeUndefined();
     const recent = await db.getRecentSocialPublications(100);
-    expect(recent.find((row) => row.item_id === itemId)?.status).toBe('retrying');
+    expect(recent.find((row) => row.item_id === itemId)?.status).toBe('unknown');
   });
 });
