@@ -122,7 +122,7 @@
 
 ### Combined group 1 — FD-01, FD-02 and FD-03
 
-**Status:** Source changes implemented. The first-group exact-head CI run passed at `694329ef2772810d7c4e9c23808a9d55942561ee`; combined group CI is running on the latest head.
+**Status:** Source changes implemented; combined exact-head CI passed at `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89` (run `46879194502`).
 
 - [x] Finder calls the allow-listed category suggestion endpoint after photo selection for every item.
 - [x] Category suggestion is non-blocking and guarded against stale responses when photos are replaced or removed.
@@ -137,7 +137,7 @@
 
 ### Combined group 2 — FD-04, FD-05 and FD-06
 
-**Status:** Source implementation complete; combined CI and independent acceptance pending.
+**Status:** Source implementation complete; exact-head CI passed. Independent acceptance, disposable PostgreSQL migration verification and live provider checks remain pending.
 
 - [x] Attempt allow-listed category detection immediately after every photo selection and again at report submission as a server-side fallback; low-confidence/unavailable results never block manual reporting.
 - [x] Store the model's category proposal separately from the Finder's explicitly selected/corrected category. Validate the Finder's selection against active categories on the server; the Agent remains the final physical verifier.
@@ -146,12 +146,14 @@
 - [x] Keep extracted holder names transient. Submit a document number only after explicit Finder confirmation and persist only its HMAC-SHA256 digest in `document_number_hash`; never persist plaintext.
 - [x] Show saved non-sensitive item attributes and category provenance in the assigned Agent workflow and Admin item review surface.
 - [x] Add unit/source-contract coverage for attribute validation, category profiles, persistence boundaries and neutral UI wording.
-- [ ] Confirm combined exact-head CI passes, inspect migration execution on a disposable PostgreSQL database, and perform independent browser/accessibility/responsive acceptance.
+- [x] Combined exact-head CI passed: TypeScript/lint, all tests, build, keyboard/focus browser checks, responsive/route browser checks, browser evidence upload and secret scan.
+- [ ] Inspect the additive migration on a disposable PostgreSQL database and perform independent manual browser/accessibility review.
 - [ ] Run OCR/classification provider smoke tests only in non-production with approved synthetic/sample documents; live provider credentials/connectivity remain unverified.
 
 ### Acceptance and release gates
 
-- Exact-head CI green, including TypeScript/lint, complete test suite, production build, security checks, migration checks and browser workflow checks available in CI.
+- [x] Exact-head CI green at `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89` (run `46879194502`): lint/typecheck, 400 test files, 6,979 passed / 10 skipped, production build, browser keyboard/focus and responsive/route acceptance, evidence upload and secret scan.
+- [ ] Disposable PostgreSQL migration execution and manual provider smoke tests remain pending.
 - Manual visual review confirms the existing Return4me brand and no AI-styled UI or notifications.
 - No category proposal silently becomes an authoritative verified category.
 - No raw document identifier is publicly exposed or persisted; confirmed document numbers are stored only as the existing HMAC-SHA256 digest.
@@ -173,3 +175,17 @@
 
 - A Finder-confirmed document number is sent to the report API only after the explicit review checkbox is checked. The server validates length/control characters and document-category context, applies the existing `hashDocument()` HMAC-SHA256 function, and persists only `document_number_hash`.
 - Raw document numbers are never written to `ocr_extracted_number`, `document_name_fuzzy`, audit logs, emails, analytics or public DTOs. Extracted holder names remain in the Finder's transient review state and are not submitted.
+
+
+### Exact-head CI acceptance evidence (2026-12-02)
+
+- **Passed commit:** `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89`
+- **Workflow:** [CI run 46879194502](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46879194502)
+- Dependency installation and TypeScript/lint: PASS.
+- Tests: **400/400 files passed; 6,979 passed, 10 skipped**.
+- Frontend/server production build: PASS.
+- Headless browser keyboard/focus acceptance: PASS.
+- Responsive and route acceptance with synthetic API data: PASS.
+- Browser evidence upload and committed-secret guard: PASS.
+- The workflow uses synthetic data; it does not establish live Gemini/Groq credentials, OCR accuracy, or production provider availability. No production DB migration or deployment was performed.
+- PR #54 remains draft. Merge and production release are not authorised by this task.
