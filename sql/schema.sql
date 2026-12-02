@@ -527,6 +527,7 @@ CREATE TABLE social_publications (
     preview_hash VARCHAR(64),
     preview_sensitive BOOLEAN,
     preview_image_mode VARCHAR(30),
+    preview_photo_hash VARCHAR(64),
     previewed_at TIMESTAMP WITH TIME ZONE,
     CONSTRAINT uq_social_pub_item_platform_type UNIQUE (item_id, platform, publication_type)
 );
