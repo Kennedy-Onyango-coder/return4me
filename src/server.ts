@@ -6317,7 +6317,7 @@ async function createApp() {
       if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Takedown reason must be between 5 and 500 characters.' });
       if (req.body?.confirm !== true) return res.status(400).json({ error: 'Explicit takedown confirmation is required.' });
       const publication = await db.getSocialPublicationForPreview(id);
-      if (!publication || publication.status !== 'published' || !publication.provider_post_id) {
+      if (!publication || !['published', 'edited'].includes(publication.status) || !publication.provider_post_id) {
         return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be taken down.' });
       }
       const outcome = await SocialService.takedownPublishedPost(publication.platform, publication.provider_post_id);
