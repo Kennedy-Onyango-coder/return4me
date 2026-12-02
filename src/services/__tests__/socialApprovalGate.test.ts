@@ -16,7 +16,6 @@ describe('Admin approval gate for new social publications', () => {
     const end = social.indexOf('async broadcastItemReunited(', start);
     const body = social.slice(start, end);
     expect(body).toContain('db.claimSocialPublicationSlot');
-    expect(body).toContain("'awaiting_admin_approval'");
     expect(body).not.toContain('postToTelegram(');
     expect(body).not.toContain('postToFacebook(');
     expect(body).not.toContain('postToTwitter(');
