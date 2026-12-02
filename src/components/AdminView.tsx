@@ -1931,12 +1931,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // Abort any in-flight document fetch when the row is collapsed or the
   // console unmounts, so a late response can never write into a closed panel.
   useEffect(() => {
-    if (expandedAgentId) return;
-    agentDocsAbortRef.current?.abort();
-    agentDocsAbortRef.current = null;
-    agentDocsSeqRef.current++;
+    // Always return cleanup, including while a row is expanded. The previous
+    // version returned early for an expanded row, so navigating away from the
+    // Admin console could leave its private-document request running.
     return () => {
       agentDocsAbortRef.current?.abort();
+      agentDocsAbortRef.current = null;
+      agentDocsSeqRef.current++;
     };
   }, [expandedAgentId]);
 
