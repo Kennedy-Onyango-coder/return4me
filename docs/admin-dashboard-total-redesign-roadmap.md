@@ -376,9 +376,11 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - Only reports still in `active` status can be withdrawn through this action. Reports already in match review, resolved or otherwise closed are refused for separate case handling.
 - Withdrawal sets the existing `status='cancelled'` plus `withdrawn_at`, `withdrawn_by` and `withdrawal_reason`, with the write and audit record in one transaction. The customer-owned report remains stored; no hard delete occurs.
 - Added a reason-confirmation modal and action feedback in `LostReportsAdministration.tsx`.
+- **Still pending:** Admin edit of customer-entered Lost Report fields. Existing Found Item edit/review remains available; the Lost Reports surface currently supports classification and controlled withdrawal only.
 
 ### Social post content — item-specific and privacy-aware copy
 
+- Root cause found for ordinary items being labelled as documents: social sensitivity used `item.is_sensitive_document || category.is_sensitive_document`, while the historical item flag defaults to true. The verified category now authoritatively determines sensitivity when available; the item flag is only a fallback for legacy calls without a category. This prevents a stale item flag from forcing an ordinary category into the document template.
 - The canonical social facts now carry an optional public item name for non-sensitive items. Facebook, Telegram and X formats show the item name alongside the Agent-verified category.
 - Sensitive-document item names are deliberately omitted; the public category/document type is the label, and only existing masked recognition clues may appear. Sensitive document photos remain withheld.
 - The X formatter includes the item name when the 280-character budget permits while preserving the secure claim link and privacy statement.
@@ -387,7 +389,7 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 
 ### Social publishing gaps still open — do not mark complete
 
-- Current publisher sends a new `reunited_notice` after successful handover; it does not edit the original Facebook/Telegram/X post. Existing provider post IDs are not yet consistently captured and reconciled across all three provider transports.
+- Current publisher sends a new `reunited_notice` after successful handover; it does not edit the original Facebook/Telegram/X post. The closure text now names the non-sensitive item and category and uses a generalized verified area. Existing provider post IDs are not yet consistently captured and reconciled across all three provider transports.
 - Therefore this batch does **not** claim that an already-live external Facebook post is removed or edited when an item is withdrawn/claimed. Return4me public discovery and future publication/retry are blocked; external provider takedown/edit must be implemented and verified separately.
 - Lost reports remain private by default. No automatic social publication of a customer-owned Lost Report is enabled; explicit, durable, revocable publicity consent and moderation remain prerequisites.
 - A real provider post/image template is not yet rendered and uploaded by the production publisher. The visual reference is a design target; the next social batch must build the actual item-specific branded media composition, preview it in Admin, and validate provider-specific rendering.
