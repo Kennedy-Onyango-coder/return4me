@@ -5658,7 +5658,7 @@ async function createApp() {
       }
       if (!isDescriptionOnly && isSensitiveDocument && typeof ocrExtractedName === 'string' && ocrExtractedName.trim()) {
         documentNameFuzzy = maskName(ocrExtractedName);
-      }}
+      }
 
       // -----------------------------------------------------------------------
       // PHASE 16.1 BATCH 3 (3B-2) — THE WRITE IS NOW ATTRIBUTED, SO THE HISTORY
