@@ -952,3 +952,24 @@ html[data-theme='dark'] .r4m-admin-overview-command {
 .r4m-admin-mobile-drawer > div:first-child > span { color: #14251d; }
 .r4m-admin-mobile-drawer > div:first-child button { color: #52645a; }
 .r4m-admin-mobile-drawer > div:first-child img { filter: none; }
+
+.r4m-admin-governance-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #e6c58f;
+  border-left: 3px solid var(--r4m-admin-amber);
+  border-radius: 12px;
+  background: color-mix(in srgb, #f8e7c8 28%, var(--appearance-surface));
+  color: var(--appearance-text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.r4m-admin-governance-notice svg { flex: 0 0 auto; margin-top: 0.1rem; color: #9a641f; }
+html[data-theme='dark'] .r4m-admin-governance-notice {
+  border-color: #72572f;
+  background: #2d2619;
+  color: #e8ddc7;
+}
+html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
