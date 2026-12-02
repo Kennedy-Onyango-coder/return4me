@@ -7,6 +7,10 @@ const apply = process.argv.includes('--apply');
 if (apply && !process.env.DOC_HASH_SALT) {
   throw new Error('Refusing to apply: DOC_HASH_SALT must be explicitly configured before legacy identifier migration.');
 }
+const databaseUrl = process.env.DATABASE_URL || '';
+if (apply && (!databaseUrl || databaseUrl.includes('user:password@host') || databaseUrl.includes('dummy_user') || databaseUrl.includes('postgresql://host'))) {
+  throw new Error('Refusing to apply against the in-memory mock or a placeholder DATABASE_URL.');
+}
 
 function parseClues(value: unknown): Record<string, string | null> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
@@ -20,7 +24,9 @@ function hashAuditValue(value: unknown): string | null {
 }
 
 async function main() {
-  await ensureSchemaUpToDate(pool);
+  // Dry-run is read-only: it does not invoke the application's DDL synchronizer.
+  // Apply mode may first bring additive schema columns up to date.
+  if (apply) await ensureSchemaUpToDate(pool);
   const client = await pool.connect();
   try {
     const itemRows = await client.query(`
@@ -106,12 +112,10 @@ async function main() {
     throw error;
   } finally {
     client.release();
-    await pool.end();
   }
 }
 
 main().catch(async error => {
   console.error('Legacy document-identifier migration failed safely:', error instanceof Error ? error.message : 'Unknown error');
-  try { await pool.end(); } catch { /* ignore shutdown error */ }
   process.exitCode = 1;
 });
