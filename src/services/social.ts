@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { db } from '../db/database';
+import { getSignedPhotoUrl } from './storage';
 import { buildSafePublicClues } from './publicRecognition';
 // D-2B-C SOCIAL REDESIGN — Facebook, Telegram and X posts are renderings
 // of ONE canonical set of privacy-transformed facts. buildPostFacts assembles
@@ -426,7 +427,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Telegram Channel
    */
-  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'): Promise<PublicationOutcome> {
+  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none', approvedGraphicUrl?: string): Promise<PublicationOutcome> {
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
 
@@ -477,7 +478,7 @@ export const SocialService = {
     // SAFETY: ordinary verified items may use their clear approved photo.
     // Sensitive documents may use ONLY the separate low-resolution blurred copy;
     // the original full-resolution photo is never sent to a social provider.
-    const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
+    const mediaUrl = approvedGraphicUrl || (approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url);
     const canShowPhoto = !!mediaUrl;
 
     if (!botToken || botToken.trim() === '' || !channelId || channelId.trim() === '') {
@@ -591,7 +592,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Facebook Page Feed
    */
-  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'): Promise<PublicationOutcome> {
+  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none', approvedGraphicUrl?: string): Promise<PublicationOutcome> {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
@@ -635,7 +636,7 @@ export const SocialService = {
 
     // SAFETY: ordinary verified items may use their clear approved photo.
     // Sensitive documents may use only the separate low-resolution blurred copy.
-    const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
+    const mediaUrl = approvedGraphicUrl || (approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url);
     const canShowPhoto = !!mediaUrl;
 
     if (!pageId || pageId.trim() === '' || !pageAccessToken || pageAccessToken.trim() === '') {
@@ -732,7 +733,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Twitter/X
    */
-  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'): Promise<PublicationOutcome> {
+  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean, approvedImageMode?: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none', approvedGraphicUrl?: string): Promise<PublicationOutcome> {
     const apiKey = process.env.TWITTER_API_KEY?.trim();
     const apiSecret = process.env.TWITTER_API_SECRET?.trim();
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
@@ -770,7 +771,7 @@ export const SocialService = {
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — sensitive
     // items can use only the low-resolution blurred preview, never the original.
-    const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
+    const mediaUrl = approvedGraphicUrl || (approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url);
     const canShowPhoto = !!mediaUrl;
 
     if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) {
@@ -928,7 +929,7 @@ export const SocialService = {
   // Unknown outcomes remain manual-only because the provider may already have
   // accepted the original request. The reunited flow reuses its original
   // formatter and transport closures via _runOrRetryPost.
-  async retryFoundNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome> {
+  async retryFoundNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
@@ -996,22 +997,31 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
+    if (!approvedPreview?.graphicPhotoUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The Admin-approved branded social graphic is missing; regenerate the preview and approve it again.' });
+      return 'permanent_failure';
+    }
+    const approvedGraphicUrl = await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl);
+    if (!approvedGraphicUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The Admin-approved social graphic could not be resolved for provider upload.' });
+      return 'permanent_failure';
+    }
     let outcome: PublicationOutcome;
     let providerPostId: string | null = null;
     const captureProviderPostId = (id: string) => { providerPostId = id; };
     if (platform === 'telegram') {
-      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
+      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
     } else if (platform === 'facebook') {
-      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
+      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
     } else {
-      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
+      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
     }
 
     await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome, providerPostId });
     return outcome;
   },
 
-  async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome> {
+  async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
@@ -1027,6 +1037,15 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
+    if (!approvedPreview?.graphicPhotoUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'permanent_failure', lastError: 'The Admin-approved branded social graphic is missing; regenerate the preview and approve it again.' });
+      return 'permanent_failure';
+    }
+    const approvedGraphicUrl = await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl);
+    if (!approvedGraphicUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'permanent_failure', lastError: 'The Admin-approved social graphic could not be resolved for provider upload.' });
+      return 'permanent_failure';
+    }
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
     const currentSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
@@ -1037,7 +1056,7 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
-    const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform, approvedPreview);
+    const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform, { ...approvedPreview, graphicPhotoUrl: approvedGraphicUrl });
     if (!outcome) {
       await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing was paused before the provider request.' });
       return 'retryable_failure';
@@ -1142,7 +1161,7 @@ export const SocialService = {
     return { text, sensitive, imageMode, hash, photoHash, imageUrl, template };
   },
 
-  async retryPublication(itemId: string, platform: string, publicationType: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome> {
+  async retryPublication(itemId: string, platform: string, publicationType: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome> {
     if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform, approvedPreview);
     if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform, approvedPreview);
     return 'permanent_failure';
@@ -1231,7 +1250,7 @@ export const SocialService = {
     return { total: publications.length, takenDown, unknown, failed };
   },
 
-  async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome | void> {
+  async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome | void> {
     await this.takedownItemPublications(item.id, 'The found item was handed over to its verified claimant.', 'system');
     // The initial close-out notice is also a new social post and therefore
     // follows the same per-platform Admin approval gate. retryExisting is
