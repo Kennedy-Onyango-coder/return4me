@@ -237,7 +237,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
     categoryRequestRef.current += 1;
-    categoryRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
