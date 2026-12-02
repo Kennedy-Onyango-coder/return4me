@@ -579,9 +579,6 @@ export interface Claim {
   agent_rated_at?: string | null;
   created_at: string;
   updated_at: string;
-  withdrawn_at?: string | Date | null;
-  withdrawn_by?: string | null;
-  withdrawal_reason?: string | null;
 }
 
 export interface Dispute {
@@ -1497,6 +1494,9 @@ export interface LostReport {
   document_number_hash: string | null;
   created_at: string;
   updated_at: string;
+  withdrawn_at?: string | Date | null;
+  withdrawn_by?: string | null;
+  withdrawal_reason?: string | null;
 }
 
 // Normalizes a raw row (real Postgres returns Date objects for timestamptz;
