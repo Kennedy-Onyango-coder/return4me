@@ -1,0 +1,64 @@
+# Admin Dashboard — page-to-backend contract matrix
+
+**Programme:** [Admin Dashboard Total Redesign](./admin-dashboard-total-redesign-roadmap.md)  
+**Inspected base:** `main` at `6c88ebade69a57015ca3b944d84f6f6d40578dc0`  
+**Feature branch:** `feat/admin-dashboard-total-redesign`  
+**Purpose:** Prevent visual work from hiding or breaking a real operational capability. This matrix is an audit baseline; each row must be rechecked against the final branch head before acceptance.
+
+## Global shell and controls
+
+| Surface | Frontend owner | Backend contract | Guardrail |
+|---|---|---|---|
+| Admin sign-in / 2FA challenge | `AdminView.tsx` | `POST /api/auth/admin-login`, `POST /api/auth/admin-login/verify-2fa` | Password + TOTP flow remains the authentication gate. |
+| Current administrator session | `AdminView.tsx`, `adminSession.ts` | Authenticated admin session and revocation flow | Never render bearer token or fabricate name/email/avatar/last-login. |
+| Global dashboard refresh | `AdminTopBar`, `AdminView.tsx` | `GET /api/admin/dashboard` | One refresh owner; preserve request coalescing, sequence guards and truthful stale data. |
+| Emergency pause controls | `AdminView.tsx` | `GET /api/admin/settings/pause-status`, `POST /api/admin/settings/pause` | Existing scopes: reports, claims, payments, payouts, handovers. Do not move into a hidden settings-only page. |
+| Social publishing pause and monitor | `AdminView.tsx`, `SocialPublicationMonitor.tsx` | `POST /api/admin/settings/social-publishing-pause`, `GET /api/admin/social-publications`, `POST /api/admin/social/:id/retry` | Preserve global pause visibility; retries remain server-authorized and fail closed. |
+| Navigation | `adminNavRegistry.ts`, `AdminSidebar.tsx`, `MobileDrawer.tsx` | No new endpoint | Exactly 16 wired sections; preserve keyboard/focus/drawer behaviour. |
+
+## Sixteen page contracts
+
+| Page / section ID | Frontend surface | Existing backend support | Audit constraints |
+|---|---|---|---|
+| Overview — `stats` | `OverviewStatusStrip`, `OverviewDashboardHeader`, `OverviewAttentionZone`, `OverviewMoneyZone`, `OverviewActivityZone` | `GET /api/admin/dashboard` | Metrics must be server-reported and validated; unknown is not zero; money-in-flight and terminal totals stay separate. |
+| Claims — `claims` | `ClaimsAdministration`, `ClaimsFilters`, `ClaimsTable`, `ClaimDetailPanel`, `ClaimPagination` | `GET /api/admin/claims`, `GET /api/admin/claims/:claimId` | Permission-guarded safe DTOs; bounded server pagination; no invented total; preserve privacy and settlement hand-off. |
+| Ledger — `ledger` | `AdminView.tsx`, settlement components and readiness helpers | `GET /api/admin/claims/:id/settlement-readiness`; `POST /api/admin/claims/:id/settlement/approve`; `POST /api/admin/claims/:id/settlement/initiate`; `POST /api/admin/claims/:id/settlement/approve-and-pay`; legacy release route retained | Approval and initiation remain separate deliberate actions; preserve permission gates, readiness, password re-authentication, reason/audit and provider-result truthfulness. |
+| Disputes & Refunds — `disputes` | `AdminView.tsx` dispute and refund reconciliation panels | `GET /api/admin/disputes/:disputeId/evidence`; `POST /api/admin/disputes/resolve`; `GET /api/admin/refund-reconciliation`; `POST /api/admin/refund-reconciliation/:claimId/finalize`; `POST /api/admin/refund-reconciliation/:claimId/revert` | Unknown provider refund outcomes must not be retried automatically; failed reads must not be represented as empty; actions remain explicit and audited. |
+| Payout Integrity — `payouts` | `PayoutIntegrityHubsTable`, `AgentPayoutDestinationChangesPanel`, `PayoutReconciliationPanel` | `GET /api/admin/payout-reconciliation`; destination-change list/detail/attest/approve/reject routes in payout settings service; dashboard payload for hub verdicts | Hub eligibility is not proof of funds; do not invent wallet availability; destination-change actions preserve re-authentication and audit. Existing payout-repair routes are not exposed as an unapproved shortcut. |
+| Payment Webhooks — `webhook_deliveries` | `AdminWebhookDeliveriesPanel` | `GET /api/admin/webhook-deliveries` | Diagnostics are read-only; no replay, retry or payment mutation control. |
+| Agents Hub — `agents` | `AdminView.tsx`, `agentDirectory.ts` | Dashboard-backed directory; `POST /api/admin/agents/:id/approve`; `POST /api/admin/agents/:id/location`; `POST /api/admin/agents/:id/geography`; `GET /api/admin/agents/:id/documents`; `POST /api/admin/agents/:id/suspend`; `POST /api/admin/agents/:id/warn`; agent stranded-item read/release endpoints | Preserve verification, geography, assignment and payout eligibility. Coordinates must accept valid zero values; never leak private documents or sensitive payout data. |
+| Found Items — `found_items` | `AdminView.tsx` | Dashboard-backed item list; `POST /api/admin/items/:id/review`; `POST /api/admin/items/:id/reject`; `POST /api/admin/items/:id/flag-stolen`; `POST /api/admin/items/:id/legal-hold`; `POST /api/admin/items/:id/clear-hold` | Preserve custody, Agent verification, category provenance, reason capture and private identity boundaries. |
+| Stranded Items — `stranded_items` | `StrandedItemsQueueSection`, `StrandedItemsQueueTable` | `GET /api/admin/stranded-items`; `POST /api/admin/items/:id/unassign` | Server decides releasability; one-item-at-a-time audited unassignment with reason; never release an item already physically received. |
+| Lost Reports — `lost_reports` | `LostReportsAdministration` | `GET /api/admin/lost-reports`; `PATCH /api/admin/lost-reports/:id/classify`; public category read `GET /api/categories` | Read-only report visibility except the explicit classification operation; preserve claimant privacy, pagination and truthful match context. |
+| Manual Review — `review` | `AdminView.tsx` | Dashboard-backed queue; `POST /api/admin/items/:id/review`; item reject/hold/stolen routes | Keep human review authoritative; reason validation; do not overwrite Agent-verified category or expose raw OCR identity. |
+| Notification Outbox — `notifications` | `NotificationOutboxPanel`, `NotificationOutboxTable` | `GET /api/admin/notifications`; `POST /api/admin/notifications/:id/retry` | Retry only a server-marked retryable row after confirmation; a notification retry never replays payment/claim/handover. |
+| Categories & Fees — `categories` | `AdminView.tsx` category editor and proposal review | `GET /api/admin/categories`; `POST /api/admin/categories`; `PUT /api/admin/categories/:id`; `PUT /api/admin/categories/:id/active`; `DELETE /api/admin/categories/:id`; `GET /api/admin/category-proposals`; `POST /api/admin/category-proposals/:id/decision` | Fee preview uses shared fee engine; proposals are not authoritative until human approval; preserve verified-category provenance and fee locking. |
+| Payment Strikes — `strikes` | `AdminView.tsx` | `GET /api/admin/payment-strikes`; `POST /api/admin/payment-strikes/:phone/clear` | These are claimant payment-failure strikes, not agent strikes; preserve restrictions and audit. |
+| Account Security — `security` | `AdminView.tsx`, `AdministratorManagementPanel` | `POST /api/auth/admin-2fa/setup`; `POST /api/auth/admin-2fa/confirm`; `POST /api/auth/admin-2fa/disable`; `POST /api/admin/provision-admin` | Preserve current-admin session validation, 2FA, one-time provisioning and credential secrecy. |
+| Audit Log — `audit` | `AuditLogPanel`, `AuditLogWindowTable` | `GET /api/admin/audit-logs` via `adminAuditLogApi.ts` | Bounded read-only window; action filter validation; no edit/delete; failed read is not an empty log. |
+
+## Confirmed navigation/link audit findings
+
+- All 16 registry destinations have a corresponding mounted `activeTab` renderer in `AdminView.tsx`.
+- The settlement-refusal link `#settlement-row-<claimId>` has a matching settlement row ID generated from the same claim ID; it is not an orphan anchor.
+- Agent map links point to Google Maps search URLs and open in a new tab with `rel="noopener noreferrer"`.
+- A real coordinate display defect was found: `agent.latitude && agent.longitude` treated numeric zero as missing. It is repaired through `hasUsableCoordinates` in `src/components/admin/agents/agentDirectory.ts`, with tests for zero, malformed, missing and out-of-range values.
+- No dead internal navigation destination was found in the first inventory. Each actual control still needs browser interaction acceptance on the final redesign.
+
+## Known policy / feature gaps (not to be silently invented)
+
+1. **Owner-only verified-category correction:** not implemented as a dedicated endpoint/screen in the current source. Existing Admin review must not overwrite Agent-verified category. Any future correction requires a separately approved Owner policy, mandatory reason/audit, safe fee relock and explicit treatment of existing claims/payments.
+2. **Owner/Admin role discrepancy:** current server checks are Admin-only. No privilege elevation or role migration is part of this redesign.
+3. **Payout repair routes:** backend proposal/confirmation routes exist but are not a normal operator shortcut in the current Payout Integrity page. Do not surface them without a separately approved workflow and permission review.
+
+## Verification checklist
+
+- [ ] Every frontend page reads only its intended client service / endpoint contract.
+- [ ] Every write maps to a real backend route and has matching UI validation, confirmation, in-flight and outcome feedback.
+- [ ] Every backend route keeps authentication, current-admin-session, role and named permission checks where applicable.
+- [ ] Every displayed field is present in the safe DTO/read model and appropriate to that role.
+- [ ] Every link resolves to a real section, row anchor or external destination.
+- [ ] No button is inert or decorative; no mutation is accidentally exposed by a read-only panel.
+- [ ] Loading, stale, error, empty, filtered-empty, retry and success states remain truthful.
+- [ ] Mobile layouts preserve content, accessible table scrolling, keyboard focus and touch interaction.
+- [ ] Exact-head CI and independent acceptance are recorded in the main roadmap.
