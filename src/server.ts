@@ -90,6 +90,7 @@ import {
 import { OcrService } from './services/ocr';
 import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
+import { shouldResumeFoundItemPublicationAfterAdminReview } from './services/socialPublicationEligibility';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
 // admin category route uses them to state — and to audit — which mode a saved
@@ -5736,13 +5737,7 @@ async function createApp() {
       // verified category, locked fee, disputes and the global pause.
       if (existingItem.flaggedForReview && existingItem.status === 'at_agent') {
         const releasedItem = await db.getItem(itemId);
-        if (
-          releasedItem &&
-          releasedItem.status === 'at_agent' &&
-          !releasedItem.flaggedForReview &&
-          ['confirmed_as_reported', 'corrected'].includes(releasedItem.verification_status || '') &&
-          releasedItem.verified_category_id
-        ) {
+        if (shouldResumeFoundItemPublicationAfterAdminReview(existingItem, releasedItem)) {
           const [releasedAgent, releasedCategory] = await Promise.all([
             releasedItem.assigned_agent_id ? db.getAgent(releasedItem.assigned_agent_id) : Promise.resolve(null),
             db.getCategory(releasedItem.verified_category_id),
