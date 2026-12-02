@@ -1384,6 +1384,12 @@ export const social_publications = pgTable("social_publications", {
   next_attempt_at: timestamp("next_attempt_at", { withTimezone: true }),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
   completed_at: timestamp("completed_at", { withTimezone: true }),
+  approved_by: varchar("approved_by", { length: 100 }),
+  approved_at: timestamp("approved_at", { withTimezone: true }),
+  approval_reason: text("approval_reason"),
+  rejected_by: varchar("rejected_by", { length: 100 }),
+  rejected_at: timestamp("rejected_at", { withTimezone: true }),
+  rejection_reason: text("rejection_reason"),
 }, (table) => {
   return {
     uq_social_pub_item_platform_type: uniqueIndex("uq_social_pub_item_platform_type")
