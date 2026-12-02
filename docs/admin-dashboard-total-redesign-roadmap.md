@@ -153,3 +153,47 @@ git status --short
 ```
 
 If the repository scripts differ, inspect `package.json` and use the actual scripts; do not guess. Do not use destructive Git commands or overwrite existing local changes.
+
+
+## Phase 0/1 implementation record — first shell and page-surface slice
+
+**Branch HEAD at record time:** `b6847ca2311aabe6a089a20ebe2f47b9d1cb5064`.
+
+### Implemented in source
+- Added the new scoped Admin workspace design layer in `src/index.css`: forest-green persistent desktop navigation, grouped navigation labels, amber active indicator, warm neutral content canvas, cleaner top bar and page-heading hierarchy, consistent operational surfaces, table header treatment, focus styles, dark-theme adjustments, reduced-motion handling and responsive breakpoints.
+- Applied the new workspace/content/page classes in `src/components/AdminView.tsx` while leaving the existing 16 section IDs, event handlers, data bindings, API calls, action confirmation flows and permission/session ownership in place.
+- All 16 existing destinations now have explicit page-surface identities: `stats`, `claims`, `ledger`, `disputes`, `payouts`, `webhook_deliveries`, `agents`, `found_items`, `stranded_items`, `lost_reports`, `review`, `notifications`, `categories`, `strikes`, `security`, `audit`.
+- Updated `MobileDrawer` with a dedicated styling hook; its existing portal, Escape handling, focus trap/restore, scroll lock, accessible dialog semantics and section-selection callback remain intact.
+- Added `src/__tests__/adminDashboardTotalRedesign.test.ts` to assert all 16 page wrappers, new shell classes, mobile drawer accessibility wiring, global emergency controls, sign-out and refresh wiring.
+
+### First backend/route inventory findings
+- All 16 destinations are already registered and mounted in `AdminView.tsx`; the redesign does not need a parallel route tree.
+- Confirmed existing backend support includes:
+  - Overview/global controls: `GET /api/admin/dashboard`, pause-status and pause mutation, social-publication read/retry and publishing-pause mutation.
+  - Agents: dashboard-backed directory plus agent approval, location, geography, document, suspension/warning and stranded-item endpoints.
+  - Found Items/Manual Review: dashboard-backed item read plus review, reject, stolen-property and legal-hold transitions.
+  - Stranded Items: `GET /api/admin/stranded-items`, audited per-item unassign and existing agent-scoped stranded-item reads.
+  - Claims: permission-guarded `GET /api/admin/claims` and `GET /api/admin/claims/:claimId`.
+  - Disputes/Refunds: admin dispute evidence/resolve and refund-reconciliation read/finalize/revert endpoints.
+  - Ledger: dashboard/claim data plus settlement readiness, approval, initiate and approve-and-pay routes with existing permission/re-authentication controls.
+  - Categories: category list/create/update/active/delete plus category-proposal list/decision.
+  - Payment Strikes: list and clear endpoints.
+  - Payout Integrity: reconciliation and payout-destination-change read/attest/approve/reject endpoints.
+  - Payment Webhooks: read-only delivery diagnostics endpoint.
+  - Notification Outbox: bounded read and guarded single-row retry.
+  - Account Security: admin 2FA setup/confirm/disable and controlled additional-admin provisioning.
+  - Audit Log: bounded `GET /api/admin/audit-logs` read.
+- Existing role/session guards remain in the current server and extracted route modules. No new backend endpoint, schema, migration or role permission was added in this slice.
+- Known governance dependency remains: the dedicated Owner-only verified-category correction workflow is not present in the current scope; Admin review must not overwrite Agent-verified category. This redesign will surface the existing state clearly but will not invent or authorize an Owner endpoint.
+
+### Acceptance state
+- Source writes completed: AdminView page identities, scoped design CSS, mobile drawer styling hook and focused regression test.
+- **Not yet run:** TypeScript/lint, targeted Vitest, full test suite, production build, browser keyboard/focus, responsive/route acceptance, secret guard, rendered visual review and local Windows verification.
+- Workflow run for the current branch head has not yet been observed. A successful source commit is not evidence that CI passed.
+- Page-by-page functional/backend audit is still in progress; no page is marked accepted yet.
+
+### Next implementation actions
+1. Complete the section-by-section frontend → service → backend → permission → DTO map.
+2. Inspect each page's actual controls, state transitions, data/error states and internal links; record concrete defects before repairing.
+3. Complete the redesigned Overview and global shell details, then continue through all remaining pages in the inventory.
+4. Add targeted tests for each repaired page/backend contract and run exact-head CI before requesting review.
