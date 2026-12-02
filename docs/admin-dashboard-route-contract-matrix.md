@@ -120,3 +120,44 @@
 ### Verification status
 - Focused regression tests added for Agent evidence-request cleanup and Lost Reports failed-read/empty-state distinction.
 - Exact-head lint, full tests, build, browser acceptance and secret scan are pending CI. Independent product/security and real-data acceptance remain separate gates.
+
+
+## Claims, Disputes & Ledger audit — 2026-12-02
+
+### Claims trace
+
+| Layer | Implementation | Contract / guard |
+|---|---|---|
+| Navigation | `adminNavRegistry.ts` → `claims` | Finance & Payments destination |
+| UI | `ClaimsAdministration.tsx`, `ClaimsFilters.tsx`, `ClaimsTable.tsx`, `ClaimDetailPanel.tsx`, `ClaimPagination.tsx`, `ClaimPaymentState.tsx` | Separate list/detail loading and error state; truthful empty vs failed read; abort + sequence protection; settlement hand-off waits for loaded queue |
+| Client | `adminClaimsApi.ts`, `adminClaimsApiTypes.ts`, `adminClaimsApiErrors.ts` | Validated query serialization, typed safe response handling, explicit abort/error mapping |
+| Server | `routes/adminClaims.ts` | JWT + current Admin session + `claims.read` / `claims.detail` permission + Admin role; bounded strict filters/pagination |
+| Data/privacy | `db.listAdminClaims`, `db.getAdminClaimDetail`, `adminSafeViews.ts` | Safe list/detail projections; no raw claimant security answers or identity-proof storage keys in list DTO |
+| Tests | `adminClaimsEndpoints.test.ts`, `adminClaimsReadModel.test.ts`, `adminClaimsApi.test.ts`, `claimsAdminUiBoundary.test.ts`, Claims presentation tests | Existing endpoint, DTO, UI-boundary and presentation regression coverage |
+
+### Disputes & Refunds trace
+
+| Layer | Implementation | Contract / guard |
+|---|---|---|
+| Navigation | `adminNavRegistry.ts` → `disputes` | Finance & Payments destination |
+| UI | Dispute claimant/evidence panels and resolution flow in `AdminView.tsx`; refund reconciliation panel and shared confirmation modal | Evidence fetched on demand; loading/error/empty states; final decision confirmation; refund finalize/revert confirmation and per-row processing |
+| Server | `routes/adminDisputes.ts` | JWT + live Admin session + explicit inline Admin-role check (legacy pattern; unlike Claims, no named permission middleware) |
+| Resolution | `db.resolveDispute` then provider refund initiation outside transaction | Transactional winner/loser decision; paid loser enters `refunding`; unknown provider outcome stays locked and is audited; no automatic retry or false completion notice |
+| Reconciliation | Existing refund-reconciliation GET/finalize/revert handlers in `server.ts` | Operator must establish provider outcome before finalize/revert; no automated replay |
+| Tests | dispute workflow, `refundOutcome`, `refundSimulationGate`, `refundLogSafety`, Admin refund reconciliation state tests | Preserve concurrency, unknown-outcome and no-double-refund safeguards |
+
+### Ledger / Finance trace
+
+| Layer | Implementation | Contract / guard |
+|---|---|---|
+| Navigation | `adminNavRegistry.ts` → `ledger` | Finance & Payments destination |
+| UI | Settlement rows/readiness/approval/payout controls in `AdminView.tsx`; `SettlementApprovalSummary`, `SettlementPayoutConfirmation`, `SettlementApproveAndPayConfirmation`, `SettlementReadinessChecklist`, `SettlementRecipientPreview` | Approval and payout initiation are separate; combined action remains explicit; password re-verification; persisted approved amounts/legs displayed as recorded |
+| Readiness | `settlementReadiness.ts`, `GET /api/admin/claims/:id/settlement-readiness` | Fail-closed; failed refresh clears prior ready result; server remains final authority |
+| Mutations | `POST /api/admin/claims/:id/settlement/approve`, `.../initiate`, `.../approve-and-pay`; legacy release retained | Existing Admin permissions, reason/audit, readiness, password re-authentication and idempotency checks; no action executed during audit |
+| Reconciliation | `PayoutReconciliationPanel`, `PayoutReconciliationTable`, `adminPayoutReconciliationApi.ts` | Diagnostic read; no automatic retry or provider replay |
+
+### Audit notes
+
+- Claims routes have named read/detail permission guards; Disputes retains its existing explicit inline Admin-role guard. This is documented as a contract difference, not changed without a separate authorization-policy decision.
+- Claims/Disputes/Ledger runtime behaviour was not changed in this documentation slice.
+- No confirmed runtime defect is recorded yet. Mobile/browser acceptance, representative-data validation and a deeper refund reconciliation concurrency/authorization test review remain pending.
