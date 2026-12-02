@@ -39,6 +39,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
   return buildPostFacts({
     status: 'FOUND',
     categoryLabel: 'National ID Card',
+    itemName: 'National ID belonging to Kennedy Onyango',
     isSensitive: true,
     description: null,
     nameClue: 'K****** O*****',
@@ -55,7 +56,8 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
 function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> = {}) {
   return buildPostFacts({
     status: 'FOUND',
-    categoryLabel: 'Backpack',
+    categoryLabel: 'Bags & Personal Belongings',
+    itemName: 'Black backpack',
     isSensitive: false,
     description: 'Black backpack with a red zipper.',
     nameClue: null,
@@ -88,6 +90,17 @@ describe('found versus lost wording and location labels', () => {
     const lostFb = formatFacebookPost(ordinaryFacts({ status: 'LOST' }));
     expect(foundFb).toContain('FOUND');
     expect(lostFb).toContain('LOST');
+  });
+
+  it('uses the item name and category for ordinary items, but never exposes a sensitive item name', () => {
+    const ordinary = ordinaryFacts();
+    const sensitive = sensitiveFacts();
+    expect(formatFacebookPost(ordinary)).toContain('ITEM NAME  Black backpack');
+    expect(formatTelegramPost(ordinary)).toContain('Black backpack');
+    expect(formatFacebookPost(ordinary)).toContain('Bags & Personal Belongings');
+    expect(formatFacebookPost(sensitive)).not.toContain('Kennedy Onyango');
+    expect(formatTelegramPost(sensitive)).not.toContain('Kennedy Onyango');
+    expect(sensitive.itemName).toBeNull();
   });
 
   it('marks a sensitive post as a DOCUMENT and an ordinary post as an ITEM, on both platforms', () => {
