@@ -60,7 +60,7 @@ describe('Homepage Batch 6 — stable lost and found journeys', () => {
   });
 
   it('keeps the primary actions in a responsive stacked-to-row layout', () => {
-    expect(hero).toContain('flex flex-col sm:flex-row gap-3');
+    expect(hero).toContain('mt-6 flex flex-col gap-3 sm:flex-row');
     expect(hero).toContain('size="lg"');
   });
 });
