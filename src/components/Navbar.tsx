@@ -32,6 +32,7 @@ interface NavbarProps {
   /** Preferred handler for normal navigation when supplied; lets the app exit
    *  the account surface on any nav click. Falls back to setView. */
   onNavigate?: (view: 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'help' | 'signin' | 'becomeAgent') => void;
+  onRegisterAgent?: () => void;
 }
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
@@ -43,7 +44,7 @@ interface NavbarProps {
 // Sign In → Agent. The internal label still exists in translations for
 // non-navigation use, but no public surface renders it as a destination.
 
-export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate }: NavbarProps) {
+export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -383,7 +384,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               than a button, because "My Account" is a destination, not an
               action. */}
           {!isTokenOnlySession && (
-            <div className="hidden xl:flex shrink-0 items-center">
+            <div className="hidden xl:flex shrink-0 items-center gap-2">
+              <Button variant="outline" size="md" onClick={() => onRegisterAgent ? onRegisterAgent() : handleNavClick('becomeAgent')} aria-label="Register as a Return4me agent">
+                Register
+              </Button>
               {isAccountView || accountSignedIn ? (
                 <button
                   onClick={handleAccountClick}
@@ -658,7 +662,11 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                     (agent/admin) session is never shown the customer "Sign In"
                     entry point. See isTokenOnlySession above. */}
                 {!isTokenOnlySession && (
-                  <Button
+                  <div className="grid grid-cols-1 gap-2">
+                    <Button variant="outline" size="md" className="w-full" onClick={() => { if (onRegisterAgent) onRegisterAgent(); else handleNavClick('becomeAgent'); setIsOpen(false); }}>
+                      Register as an Agent
+                    </Button>
+                    <Button
                     variant="primary"
                     size="md"
                     className="w-full"
@@ -667,7 +675,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   >
                     <User size={ICON_SIZE.ui} aria-hidden="true" />
                     {accountControlLabel}
-                  </Button>
+                    </Button>
+                  </div>
                 )}
 
                 {/* Account Actions */}
