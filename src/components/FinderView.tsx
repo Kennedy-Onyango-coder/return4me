@@ -537,7 +537,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         if (match) {
           setSuggestedCategoryId(match.id);
           setCategorySuggestionStatus(`Possible item type: ${match.name_en}. Please confirm or change it.`);
-          if (match.is_sensitive_document !== false && !categoryId) await analyzeImage(base64Data, true);
+          if (match.is_sensitive_document !== false && !categoryId && !categoryManuallySetRef.current) await analyzeImage(base64Data, true);
           return;
         }
       }
@@ -1130,7 +1130,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   setCategoryManuallySet(true);
                   setDocumentDetailsReviewed(false);
                   if (nextId && categories.find((category: any) => category.id === nextId)?.is_sensitive_document !== false && photoBase64) void analyzeImage(photoBase64, true);
-                  else if (nextId) { ocrRequestRef.current += 1; ocrAbortRef.current?.abort(); setIsAnalyzing(false); setAnalysisStage('idle'); setAnalysisError(null); setExtractedName(''); setExtractedNumber(''); }
+                  else { ocrRequestRef.current += 1; ocrAbortRef.current?.abort(); setIsAnalyzing(false); setAnalysisStage('idle'); setAnalysisError(null); setExtractedName(''); setExtractedNumber(''); }
                 }} className="w-full rounded-xl border border-line-subtle bg-white px-3 py-2.5 text-sm text-ink" disabled={isSubmitting || categoriesLoading}>
                   <option value="">Select item type</option>
                   {categories.map((category: any) => <option key={category.id} value={category.id}>{category.name_en}</option>)}
