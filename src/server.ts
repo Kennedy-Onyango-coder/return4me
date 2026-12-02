@@ -6272,7 +6272,7 @@ async function createApp() {
         return res.status(409).json({ error: 'Social publishing is paused. Resume publishing before requesting a retry.' });
       }
       const publicationId = req.params.id;
-      const reset = await db.resetSocialPublicationForManualRetry(publicationId, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
+      const reset = await db.resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
       if (!reset) {
         return res.status(404).json({ error: 'Social publication record not found.' });
       }
