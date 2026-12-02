@@ -64,7 +64,7 @@ import { trapModalFocus } from '../utils/modalFocus';
 // integration/navigation only. The Claims surface is read-only and talks to the
 // 6E API through that module; it never imports the database or the DTO layer.
 import ClaimsAdministration from './admin/claims/ClaimsAdministration';
-import { filterAdminAgents } from './admin/agents/agentDirectory';
+import { filterAdminAgents, hasUsableCoordinates } from './admin/agents/agentDirectory';
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
 // BATCH 2 — the rows BEHIND this overview's "Unresolved Payouts" figure. A
@@ -4045,6 +4045,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       // what it is still owed, read from the row already in hand
                       // by the same pure mapper the Payout Integrity table uses.
                       const payoutVerdict = readPayoutIntegrityHubRow(agent);
+                      const hasCoordinates = hasUsableCoordinates(agent.latitude, agent.longitude);
                       return (
                         <div 
                           key={agent.id} 
@@ -4171,7 +4172,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <div className="min-w-0 space-y-2 break-words">
                                   <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Physical Coordinates</span>
                                   <p className="break-words"><b>Full Address:</b> {agent.location_address}</p>
-                                  {agent.latitude && agent.longitude ? (
+                                  {hasCoordinates ? (
                                     <>
                                       <p><b>Latitude:</b> {parseFloat(agent.latitude).toFixed(6)}</p>
                                       <p><b>Longitude:</b> {parseFloat(agent.longitude).toFixed(6)}</p>
