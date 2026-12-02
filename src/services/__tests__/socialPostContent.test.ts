@@ -71,6 +71,29 @@ function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> 
   });
 }
 
+describe('verified category controls social document sensitivity', () => {
+  it('lets a verified non-sensitive category override the historical item flag default', () => {
+    expect(resolveSocialSensitivity(true, false)).toBe(false);
+    const facts = ordinaryFacts();
+    expect(facts.isSensitive).toBe(false);
+    expect(formatFacebookPost(facts)).toContain('FOUND ITEM');
+    expect(formatFacebookPost(facts)).not.toContain('FOUND DOCUMENT');
+  });
+
+  it('lets a verified sensitive category override a stale false item flag', () => {
+    expect(resolveSocialSensitivity(false, true)).toBe(true);
+    const facts = sensitiveFacts();
+    expect(facts.isSensitive).toBe(true);
+    expect(formatFacebookPost(facts)).toContain('FOUND DOCUMENT');
+    expect(formatFacebookPost(facts)).not.toContain('ITEM NAME');
+  });
+
+  it('uses the legacy item flag only when the verified category sensitivity is unavailable', () => {
+    expect(resolveSocialSensitivity(true, undefined)).toBe(true);
+    expect(resolveSocialSensitivity(false, null)).toBe(false);
+  });
+});
+
 describe('found versus lost wording and location labels', () => {
   it('labels the location "Location found" for a FOUND item', () => {
     expect(locationLabelFor('FOUND')).toBe('Location found');
