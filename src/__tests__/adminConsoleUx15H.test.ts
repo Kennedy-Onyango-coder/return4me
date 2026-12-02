@@ -311,10 +311,11 @@ describe('the photograph and every one of its openers survive the batch', () => 
     expect(CODE).toContain('aria-label="View item photo full-size"');
     expect(CODE).toContain("if (e.key === 'Enter' || e.key === ' ')");
     // Four of these pre-dated this audit (the details disclosure and the three
-    // opener containers); the fifth is the dispute claimant card's evidence
+    // opener containers); the fourth is the dispute claimant card's evidence
     // photograph, which the UX-15 closure audit gave the keyboard route it was
-    // missing — see adminConsoleUx15Closure.test.ts.
-    expect(count(CODE, /role="button"/g)).toBe(5);
+    // missing — see adminConsoleUx15Closure.test.ts. The Agent disclosure is
+    // now a native button rather than an additional role=button container.
+    expect(count(CODE, /role="button"/g)).toBe(4);
     // The evidence-photo opener still passes its own URL through the card's prop.
     expect(CODE).toContain('onViewPhoto(ev.evidence_photo_url)');
   });
