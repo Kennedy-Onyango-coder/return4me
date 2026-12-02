@@ -350,16 +350,14 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   });
 
   it('keeps the final CTA as the one documented fixed brand-green surface', () => {
-    // The hero's photographic backdrop and the Final CTA band are the brand in
-    // BOTH themes by design (Batch 3: "the hero, the final CTA and the icon
-    // plates are deliberately brand surfaces"); every other surface uses a
-    // semantic appearance token.
-    expect((homeCode.match(/bg-primary-green(?![-/\w])/g) || []).length).toBe(2);
-    // The hero backdrop and the closing band, on the rendered markup.
-    expect(homeCode).toContain('overflow-hidden bg-primary-green');
+    // The compact hero uses a semantic appearance background so its warm/light
+    // and dark compositions remain theme-aware. Only the closing CTA is fixed
+    // brand green.
+    expect((homeCode.match(/bg-primary-green(?![-/\\w])/g) || []).length).toBe(1);
+    expect(homeCode).not.toContain('overflow-hidden bg-primary-green');
     expect(homeCode).toContain('className="bg-primary-green py-14 sm:py-20"');
-    // A label never sits on the brand ORANGE: the step number moved to the
-    // semantic primary pair (white on orange is 2.78:1).
+    // A label never sits on the brand ORANGE: the step number uses the
+    // semantic primary pair for its foreground.
     expect(homeCode).not.toContain('bg-accent-orange text-white');
     expect(homeCode).toContain('bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)]');
   });
