@@ -858,6 +858,7 @@ describe('Finder item name participates in claimant lost-report matching', () =>
     const item = foundItem({
       category_id: 'wallet',
       item_name: 'Wallet with engraved metal clasp',
+      is_sensitive_document: false,
       description: null,
       found_county: 'Nairobi City',
       location_description: 'Westlands',
@@ -865,3 +866,23 @@ describe('Finder item name participates in claimant lost-report matching', () =>
     expect(signalsFor(lost, item).text_signal).toBe('match');
   });
 });
+
+
+  it('does not use a sensitive-document item name as claimant match text', () => {
+    const lost = lostReport({
+      category_id: 'passport',
+      description: 'John Doe Passport',
+      county: 'Nairobi City',
+      location_area: 'Westlands',
+    });
+    const item = foundItem({
+      category_id: 'passport',
+      item_name: 'John Doe Passport',
+      is_sensitive_document: true,
+      description: null,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Westlands',
+    });
+    expect(signalsFor(lost, item).text_signal).toBe('unknown');
+  });

@@ -413,7 +413,7 @@ function attributeSignal(value: unknown, itemTextTokens: Set<string>): MatchSign
 function itemTextTokens(item: any): Set<string> {
   const combined = [
     effectiveItemDescriptionText(item),
-    item?.item_name || '',
+    item?.is_sensitive_document === false ? (item.item_name || '') : '',
     effectiveItemNameText(item),
   ].join(' ');
   return new Set(tokenizeForMatch(combined));
@@ -427,7 +427,7 @@ function itemTextTokens(item: any): Set<string> {
 function itemNarrativeTokens(item: any): Set<string> {
   const combined = [
     effectiveItemDescriptionText(item),
-    item?.item_name || '',
+    item?.is_sensitive_document === false ? (item.item_name || '') : '',
     effectiveItemNameText(item),
   ].join(' ');
   return new Set(significantTokens(combined, TEXT_MIN_TOKEN_LENGTH, GENERIC_DESCRIPTION_WORDS));
