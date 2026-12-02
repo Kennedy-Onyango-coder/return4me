@@ -291,3 +291,10 @@ A dry-run-first script is available at `scripts/migrate-legacy-document-identifi
 - [x] Global social publishing pause now creates idempotent retryable rows for each platform instead of silently skipping the notice. The Admin Social Publication Monitor can see the deferred attempt and the existing retry sweep can resume it after the pause is lifted.
 - [x] Social retries now refuse items not in Agent custody, still flagged for Admin review, or not physically verified. Missing Admin-priced fee/category is deferred for retry after configuration; rejected items are permanently blocked.
 - [x] The same durable pause/retry behaviour is applied to the later reunited notice, preserving the complete item lifecycle.
+
+
+### Owner-authorized verified-category correction — identified gap
+
+The end-to-end audit confirmed that there is currently **no dedicated Owner-only verified-category correction endpoint or screen**. The manual Admin review path now refuses to overwrite an Agent-verified category, preserving the physical-verification and fee-lock integrity. The Admin UI states that a correction screen is not yet available instead of implying one exists.
+
+This remains a deliberate acceptance blocker: a future correction workflow must be Owner-authorized, reason-required, audited, re-lock the category fee/split safely, and define what happens when claims or payments already exist. It must not be implemented as a silent category field update.

@@ -5510,7 +5510,7 @@ async function createApp() {
         validatedCategoryId !== existingItem.verified_category_id
       ) {
         return res.status(409).json({
-          error: 'This item already has an Agent-verified category. Use the dedicated verified-category correction workflow rather than changing it in manual review.',
+          error: 'This item already has an Agent-verified category. Manual review cannot change it; an Owner-authorized correction and repricing workflow is required.',
         });
       }
 

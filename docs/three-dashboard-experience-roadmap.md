@@ -588,3 +588,6 @@ The existing five navigation groups and all 16 registered destinations were revi
 - Social publishing under the global pause now records idempotent retryable platform rows, visible in the Admin Social Publication Monitor. Automatic retries re-check Agent custody, Admin hold, physical verification, verified category and locked fee before any provider call.
 - Admin review cannot release an Agent-held item to publication until the verified category and positive locked recovery fee are present. A released held item re-enters the existing publisher; existing retryable rows remain subject to the idempotent retry sweep.
 - Both initial found notices and later reunited notices are visible to Admin when deferred by the global pause.
+
+
+**Open governance gap:** no Owner-only verified-category correction/repricing workflow currently exists. The manual Admin review path is fail-closed and cannot overwrite an Agent-verified category. A dedicated workflow needs explicit Owner authority, mandatory reason/audit, safe fee re-locking and defined treatment of existing claims/payments before it can be implemented.
