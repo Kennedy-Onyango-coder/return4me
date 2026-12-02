@@ -70,3 +70,19 @@
 ### Next
 
 Complete exact-head CI, then use the available browser audit to verify representative Home and dashboard screens at mobile, tablet and desktop sizes in both themes. Expand the source audit only where rendered evidence identifies a real defect; do not mechanically rewrite valid 12px / 14px legacy utilities.
+
+
+### UX-16A CI failure repair — 2026-12-02
+
+**Failed run:** [CI run #655](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46841804899)  
+**Failure evidence:** TypeScript/lint passed; 3 legacy typography assertions failed in 3 test files; 6,965 tests passed and 10 were skipped (6,978 total).
+
+**Root cause:** UX-16A correctly replaced the last arbitrary 10px Claimant Agent-rating numeral with the shared `text-caption` token. Three older tests still asserted that the former 10px exception must remain, contradicting the approved 12px minimum typography floor.
+
+**Repairs committed on this branch:**
+- `customerDashboardUx09.test.ts`: now asserts zero arbitrary `text-[…]` classes in OwnerView and verifies the rating numeral uses `text-caption`.
+- `publicExperience.test.ts`: now requires no arbitrary pixel text utilities and pins the rating badge to `text-caption`.
+- `responsiveUxBatchC.test.ts`: removed the obsolete one-badge exception; all shipped views must now contain zero 9px/10px/11px text utilities. The test still verifies the semantic rating-badge class.
+- Corrected the responsive test's badge-selector regex after source inspection.
+
+**Verification after repair:** exact-head CI rerun pending. No production code was reverted and no business logic, API, database, payment, authentication, permissions, or deployment configuration was changed.
