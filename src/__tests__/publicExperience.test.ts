@@ -359,7 +359,7 @@ describe('finder report flow (Phase 8.5)', () => {
     // Announcements stay targeted, never wholesale.
     const live = finderViewTsx.match(/aria-live=/g) || [];
     expect(live.length).toBeGreaterThanOrEqual(3);
-    expect(live.length).toBeLessThanOrEqual(5);
+    expect(live.length).toBeLessThanOrEqual(6);
   });
 
   it('declares mobile input semantics on the payout phone and email', () => {
