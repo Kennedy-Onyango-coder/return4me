@@ -6326,18 +6326,35 @@ class DatabaseEngine {
           }
         }
 
+        const isSensitiveDocument = pricingSnapshot?.isSensitiveDocument ?? item.is_sensitive_document !== false;
+        const originalDocumentNumberHash = item.document_number_hash
+          ?? (item.ocr_extracted_number ? hashDocument(item.ocr_extracted_number) : null);
+        const nextDocumentNumberHash = !isSensitiveDocument
+          ? null
+          : (verifiedFields.document_number?.trim()
+            ? hashDocument(verifiedFields.document_number)
+            : originalDocumentNumberHash);
+        // Change history stores HMACs for identity fields, never the supplied
+        // name or document number. The Agent-verified name remains operational
+        // data; Finder OCR identity is cleared from the item row below.
+        const originalNameHash = item.ocr_extracted_name || item.verified_name
+          ? hashDocument(String(item.ocr_extracted_name || item.verified_name))
+          : null;
+        const verifiedNameHash = isSensitiveDocument && verifiedFields.name?.trim()
+          ? hashDocument(verifiedFields.name)
+          : null;
         const originalValues: Record<string, string | null> = {
           category_id: item.category_id,
-          name: item.ocr_extracted_name,
-          document_number: item.ocr_extracted_number,
+          name: originalNameHash,
+          document_number: originalDocumentNumberHash,
           description: item.description,
           found_area: item.location_description,
         };
 
         const newValues: Record<string, string | null> = {
           category_id: verifiedFields.category_id,
-          name: verifiedFields.name,
-          document_number: verifiedFields.document_number,
+          name: verifiedNameHash,
+          document_number: nextDocumentNumberHash,
           description: verifiedFields.description,
           found_area: verifiedFields.found_area,
         };
@@ -6394,8 +6411,22 @@ class DatabaseEngine {
           // whatever they already hold. The new rule applies to future
           // verifications only.
           verified_category_id: newValues.category_id,
-          verified_name: newValues.name,
-          verified_document_number: newValues.document_number,
+          verified_name: isSensitiveDocument ? (verifiedFields.name?.trim() || null) : null,
+          // New verified identifiers are represented only by the shared HMAC.
+          // Legacy plaintext is cleared on the next successful verification.
+          verified_document_number: null,
+          verified_document_number_clues: isSensitiveDocument && verifiedFields.document_number?.trim()
+            ? Object.fromEntries(PUBLIC_CLUE_STYLES.map(style => [
+                style,
+                maskPublicDocumentNumber(verifiedFields.document_number, style),
+              ]))
+            : (isSensitiveDocument ? (item.verified_document_number_clues ?? {}) : {}),
+          document_number_hash: nextDocumentNumberHash,
+          ocr_extracted_number: null,
+          ocr_extracted_name: null,
+          document_name_fuzzy: isSensitiveDocument
+            ? (verifiedFields.name?.trim() ? maskPublicName(verifiedFields.name) : item.document_name_fuzzy ?? null)
+            : null,
           verified_description: newValues.description,
           verified_found_area: newValues.found_area,
           verification_status: changedFields.length > 0 ? 'corrected' : 'confirmed_as_reported',
