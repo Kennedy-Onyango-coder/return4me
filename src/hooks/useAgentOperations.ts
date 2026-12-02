@@ -120,7 +120,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     // identity directly from the physical document.
     setVerifyName(''); setVerifyDocNumber('');
     setVerifyDescription(item.description || ''); setVerifyFoundArea(item.location_description || '');
-    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.finder_selected_category_id && !item.suggested_category_id && !item.verified_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
+    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.finder_selected_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
   };
   const submitAgentCategoryProposal = async (item: any) => {
@@ -149,7 +149,10 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
 
   const hasCorrections = (item: any) => {
     if (!item) return false;
-    const reportedCategoryId = item.finder_selected_category_id || item.category_id || item.suggested_category_id || '';
+    // A photo suggestion is not a Finder-reported category. If the Finder
+    // supplied no category, the Agent's physical choice is a correction from
+    // an unclassified report, even when it agrees with the photo suggestion.
+    const reportedCategoryId = item.finder_selected_category_id || item.category_id || '';
     return verifyCategoryId !== reportedCategoryId ||
       Boolean(verifyName.trim()) ||
       Boolean(verifyDocNumber.trim()) ||
