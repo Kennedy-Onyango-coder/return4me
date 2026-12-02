@@ -547,3 +547,211 @@ body {
     line-height: 1.6;
   }
 }
+
+
+/* ==========================================================================
+   ADMIN CONSOLE — TOTAL REDESIGN (AD-2026)
+   A distinct operational workspace. This layer is deliberately scoped to the
+   authenticated Admin console and does not alter public, claimant or agent UI.
+   Existing handlers, APIs, role checks, data and action semantics stay owned by
+   their existing components and services.
+   ========================================================================== */
+.r4m-admin-console {
+  --r4m-admin-forest: #073d2d;
+  --r4m-admin-forest-deep: #052f23;
+  --r4m-admin-forest-soft: #155640;
+  --r4m-admin-amber: #ec9a36;
+  --r4m-admin-canvas: #f5f6f2;
+  --r4m-admin-line: #e2e8e1;
+  --r4m-admin-ink: #14251d;
+  --r4m-admin-muted: #68766e;
+  color: var(--r4m-admin-ink);
+  max-width: 1720px;
+  margin-inline: auto;
+  padding: 0.25rem;
+}
+html[data-theme='dark'] .r4m-admin-console {
+  --r4m-admin-canvas: #101a15;
+  --r4m-admin-line: #2a3b31;
+  --r4m-admin-ink: #e8f0eb;
+  --r4m-admin-muted: #a4b3a9;
+}
+.r4m-admin-layout {
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.r4m-admin-sidebar {
+  align-self: start;
+  position: sticky;
+  top: 1rem;
+  min-height: min( calc(100vh - 2rem), 920px );
+  padding: 0.9rem;
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 20px;
+  background: linear-gradient(165deg, var(--r4m-admin-forest) 0%, var(--r4m-admin-forest-deep) 100%);
+  box-shadow: 0 18px 44px rgba(4, 34, 23, 0.16);
+}
+.r4m-admin-sidebar > div:first-child { min-height: 0; }
+.r4m-admin-sidebar .r4m-admin-nav {
+  position: static;
+  width: 100%;
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 0;
+  padding: 0.1rem 0.05rem 0.8rem;
+  gap: 0.2rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.25) transparent;
+}
+.r4m-admin-sidebar .r4m-admin-nav-group {
+  display: block;
+  margin: 0.8rem 0 0.25rem;
+  padding: 0.25rem 0.75rem;
+  color: rgba(235,246,239,0.58);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.r4m-admin-sidebar .r4m-admin-nav-group:first-child { margin-top: 0.2rem; }
+.r4m-admin-sidebar .r4m-admin-nav > button {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  color: rgba(247,251,248,0.82);
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-align: left;
+  background: transparent;
+}
+.r4m-admin-sidebar .r4m-admin-nav > button svg { color: rgba(225,240,230,0.72); }
+.r4m-admin-sidebar .r4m-admin-nav > button:hover {
+  color: #fff;
+  background: rgba(255,255,255,0.08);
+}
+.r4m-admin-sidebar .r4m-admin-nav > button[aria-current='page'] {
+  color: #fff;
+  background: rgba(255,255,255,0.13);
+  border-color: rgba(255,255,255,0.12);
+  border-left: 3px solid var(--r4m-admin-amber);
+  padding-left: calc(0.8rem - 2px);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.025);
+}
+.r4m-admin-sidebar .r4m-admin-nav > button[aria-current='page'] svg { color: #ffd18d; }
+.r4m-admin-sidebar .r4m-admin-nav > button:focus-visible {
+  outline: 2px solid #ffd18d;
+  outline-offset: 2px;
+}
+.r4m-admin-sidebar > div:last-child {
+  border-color: rgba(255,255,255,0.16);
+}
+.r4m-admin-sidebar > div:last-child button { color: rgba(247,251,248,0.82); }
+.r4m-admin-sidebar > div:last-child button:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.r4m-admin-sidebar > div:last-child button:focus-visible { outline-color: #ffd18d; }
+.r4m-admin-topbar {
+  min-height: 64px;
+  border-color: var(--r4m-admin-line);
+  border-radius: 16px;
+  background: var(--appearance-surface);
+  box-shadow: 0 5px 18px rgba(19, 43, 29, 0.045);
+  padding: 0.85rem 1.1rem;
+}
+.r4m-admin-topbar > span:first-child img { max-height: 30px; }
+.r4m-admin-page-heading {
+  border: 0 !important;
+  padding: 0.65rem 0 1rem !important;
+  margin-top: 0.15rem;
+  border-bottom: 1px solid var(--r4m-admin-line) !important;
+}
+.r4m-admin-page-heading h1 {
+  font-size: clamp(1.55rem, 2.4vw, 2rem);
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.r4m-admin-page-heading p { color: var(--r4m-admin-muted); max-width: 52rem; }
+.r4m-admin-identity-bar {
+  border-radius: 16px;
+  border-color: var(--r4m-admin-line);
+  background: var(--appearance-surface);
+  box-shadow: 0 4px 18px rgba(19, 43, 29, 0.035);
+}
+.r4m-admin-emergency-control {
+  border-radius: 14px;
+  border-color: var(--r4m-admin-line);
+  background: var(--appearance-surface);
+  box-shadow: 0 3px 12px rgba(19, 43, 29, 0.035);
+}
+.r4m-admin-emergency-control--social { border-left: 3px solid var(--r4m-admin-amber); }
+.r4m-admin-content-column { min-width: 0; }
+.r4m-admin-page {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  animation: r4m-admin-page-enter 180ms ease-out both;
+}
+@keyframes r4m-admin-page-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.r4m-admin-page [class*="rounded-2xl"][class*="border"],
+.r4m-admin-page [class*="rounded-panel"][class*="border"] {
+  border-radius: 16px;
+  border-color: var(--r4m-admin-line);
+  box-shadow: 0 3px 14px rgba(19, 43, 29, 0.035);
+}
+.r4m-admin-page [class*="shadow-sm"] { box-shadow: 0 3px 14px rgba(19, 43, 29, 0.035); }
+.r4m-admin-page table { border-collapse: separate; border-spacing: 0; }
+.r4m-admin-page thead th {
+  background: var(--appearance-surface-muted);
+  color: var(--r4m-admin-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.r4m-admin-page tbody tr:hover { background: color-mix(in srgb, var(--appearance-surface-muted) 62%, transparent); }
+.r4m-admin-page :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--appearance-focus);
+  outline-offset: 2px;
+}
+.r4m-admin-page [role="tablist"] { gap: 0.35rem; }
+.r4m-admin-page .r4m-scroll-x {
+  border-radius: 12px;
+  overscroll-behavior-x: contain;
+}
+html[data-theme='dark'] .r4m-admin-page [class*="shadow-sm"],
+html[data-theme='dark'] .r4m-admin-identity-bar,
+html[data-theme='dark'] .r4m-admin-emergency-control,
+html[data-theme='dark'] .r4m-admin-topbar {
+  box-shadow: none;
+}
+@media (min-width: 1024px) {
+  .r4m-admin-layout { grid-template-columns: 260px minmax(0, 1fr); }
+  .r4m-admin-layout[data-sidebar='collapsed'] { grid-template-columns: 4.5rem minmax(0, 1fr); }
+  .r4m-admin-layout[data-sidebar='collapsed'] .r4m-admin-sidebar { padding: 0.65rem; }
+}
+@media (max-width: 1023px) {
+  .r4m-admin-console { padding: 0; }
+  .r4m-admin-layout { display: block; }
+  .r4m-admin-sidebar { display: none; }
+  .r4m-admin-content-column { margin-top: 0.75rem; }
+  .r4m-admin-page { gap: 0.9rem; }
+  .r4m-admin-page-heading { padding-top: 0.25rem !important; }
+}
+@media (max-width: 639px) {
+  .r4m-admin-topbar { align-items: flex-start; padding: 0.8rem; }
+  .r4m-admin-identity-bar { align-items: stretch; }
+  .r4m-admin-page [class*="rounded-2xl"][class*="border"] { border-radius: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-admin-page { animation: none; }
+}
