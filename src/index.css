@@ -999,3 +999,33 @@ html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
   .r4m-admin-pause-card { align-items: flex-start; flex-direction: column; }
   .r4m-admin-pause-card button { width: 100%; }
 }
+
+/* Overview finance: six terminal-state facts sit in a balanced 3 × 2 grid
+   instead of leaving a single orphan card in a five-column row. On narrow
+   phones each tile gets the full reading width; the in-flight facts follow
+   the same responsive rhythm. */
+.r4m-admin-overview-metric-grid > *,
+.r4m-admin-money-flight-grid > * {
+  min-width: 0;
+}
+.r4m-admin-overview-metric-grid > * {
+  min-height: 132px;
+}
+.r4m-admin-overview-metric-grid > div:not(.r4m-admin-stat-card) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.r4m-admin-money-flight-panel {
+  border-color: var(--r4m-admin-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--r4m-admin-forest) 4%, var(--appearance-surface)), var(--appearance-surface) 55%);
+}
+.r4m-admin-money-flight-grid > * {
+  min-height: 132px;
+}
+html[data-theme='dark'] .r4m-admin-money-flight-panel {
+  background: linear-gradient(145deg, #182a21, var(--appearance-surface) 65%);
+}
