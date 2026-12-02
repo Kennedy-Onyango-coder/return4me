@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import SocialPostGraphicPreview from './SocialPostGraphicPreview';
 
 type PublicationPreview = {
   platform: string;
@@ -7,7 +8,7 @@ type PublicationPreview = {
   text: string;
   sensitive: boolean;
   image_mode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none';
-  image_url?: string | null;
+  image_proxy_url?: string | null;
   template_data?: {
     status: 'FOUND' | 'LOST';
     sensitivity: 'sensitive_document' | 'sensitive_item' | 'ordinary_item';
@@ -72,6 +73,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   const [notice, setNotice] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
+  const [graphicBase64, setGraphicBase64] = useState<string | null>(null);
+  const [graphicError, setGraphicError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -103,10 +106,14 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     if (previewId === row.id && preview) {
       setPreviewId(null);
       setPreview(null);
+      setGraphicBase64(null);
+      setGraphicError('');
       return;
     }
     setPreviewId(row.id);
     setPreview(null);
+    setGraphicBase64(null);
+    setGraphicError('');
     setPreviewLoading(row.id);
     setError('');
     try {
@@ -126,6 +133,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   };
 
   const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
+    if (action === 'approve' && !graphicBase64) {
+      setError(graphicError || 'Wait for the branded social graphic to finish rendering before approval.');
+      return;
+    }
     const reason = window.prompt(
       action === 'approve'
         ? 'Record why this exact platform post is approved (5–500 characters):'
@@ -153,7 +164,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         },
         body: JSON.stringify({
           reason: reason.trim(),
-          ...(action === 'approve' ? { preview_hash: preview?.preview_hash } : {}),
+          ...(action === 'approve' ? { preview_hash: preview?.preview_hash, graphic_base64: graphicBase64 } : {}),
         }),
       });
       const data = await response.json();
@@ -333,7 +344,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         </button>
                         {awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || !graphicBase64 || !!graphicError} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
                           </button>
                           <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
@@ -380,60 +391,17 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                 <span>{statusLabel(preview.publication_type)}</span>
                                 {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
                               </div>
-                              {preview.image_mode === 'sensitive_blurred_preview' && preview.image_url ? (
-                                <div className="mb-3 flex flex-col items-center gap-2 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
-                                  <img src={preview.image_url} alt="Low-resolution blurred sensitive-item preview; original image remains private" draggable={false} className="pointer-events-none h-28 w-28 select-none rounded-md object-cover" />
-                                  <p className="text-xs text-[var(--appearance-text-muted)]">Blurred public preview only. The original document image is never attached or exposed.</p>
-                                </div>
-                              ) : preview.image_mode === 'sensitive_placeholder' ? (
-                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-[var(--appearance-border)] bg-white px-4 py-3">
-                                  <img src="/assets/logo_wordmark_white_bg.jpg" alt="Return4me privacy-safe document placeholder" className="max-h-20 max-w-full object-contain" />
-                                </div>
-                              ) : preview.image_mode === 'verified_item_photo' && preview.image_url ? (
-                                <div className="mb-3 flex flex-col items-center gap-2 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
-                                  <img src={preview.image_url} alt="Approved non-sensitive found-item photograph" draggable={false} className="pointer-events-none max-h-48 max-w-full select-none rounded-md object-contain" />
-                                  <p className="text-xs text-[var(--appearance-text-muted)]">Clear item photograph will accompany the public notice.</p>
-                                </div>
-                              ) : null}
                               {preview.template_data && (
-                                <div className="mb-4 overflow-hidden rounded-xl border border-[var(--appearance-border)] bg-[#F5F4EF] text-[#183B29]">
-                                  <div className="bg-[#054F31] p-4 text-white">
-                                    <div className="mb-3 flex items-center justify-between gap-3">
-                                      <span className="rounded bg-white px-3 py-1 text-sm font-extrabold tracking-tight text-[#054F31]">return4me</span>
-                                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DCE9E0]">{preview.template_data.sensitivity === 'sensitive_document' ? 'Sensitive document' : preview.template_data.sensitivity === 'sensitive_item' ? 'Protected item' : preview.template_data.status === 'LOST' ? 'Lost property' : 'Found property'}</span>
-                                    </div>
-                                    <h3 className="text-xl font-extrabold leading-tight">{preview.template_data.title}</h3>
-                                    <p className="mt-1 text-xs text-[#DCE9E0]">A coordinated way to reconnect lost and found property.</p>
-                                  </div>
-                                  <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-[0.95fr_1.05fr]">
-                                    <div className="space-y-2">
-                                      {preview.image_url ? (
-                                        <img src={preview.image_url} alt={preview.template_data.sensitivity === 'ordinary_item' ? 'Clear item photograph' : 'Blurred protected item photograph'} draggable={false} className="pointer-events-none aspect-[4/3] w-full select-none rounded-lg border border-[#DDE3DC] bg-[#E8EBE5] object-cover" />
-                                      ) : (
-                                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg border border-[#DDE3DC] bg-[#E8EBE5] text-sm font-semibold text-[#53665A]">Protected item preview</div>
-                                      )}
-                                      <p className="text-[11px] leading-relaxed text-[#53665A]">{preview.template_data.sensitivity === 'sensitive_document' ? 'Identity details are masked. The original document image is not publicly accessible.' : preview.template_data.sensitivity === 'sensitive_item' ? 'Some identifying details and the original photograph are protected to prevent fraudulent claims.' : (preview.template_data.description || 'Approved item photograph for community recognition.')}</p>
-                                    </div>
-                                    <div className="space-y-2 rounded-lg bg-white p-3">
-                                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#53665A]">{preview.template_data.category}</p>
-                                      {preview.template_data.itemName && <h4 className="text-base font-bold text-[#183B29]">{preview.template_data.itemName}</h4>}
-                                      {preview.template_data.maskedName && <p className="text-xs"><span className="font-semibold text-[#53665A]">NAME</span> {preview.template_data.maskedName}</p>}
-                                      {preview.template_data.maskedNumber && <p className="text-xs"><span className="font-semibold text-[#53665A]">ID / SERIAL</span> {preview.template_data.maskedNumber}</p>}
-                                      <div className="border-t border-[#E5E8E3] pt-2 text-xs">
-                                        <p><span className="font-semibold text-[#53665A]">{preview.template_data.status === 'LOST' ? 'DATE REPORTED' : 'DATE FOUND'}</span> {preview.template_data.foundDate || 'Not recorded'}</p>
-                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">{preview.template_data.status === 'LOST' ? 'LAST SEEN' : 'WHERE FOUND'}</span> {preview.template_data.location}</p>
-                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">TIME REPORTED</span> {preview.template_data.timeReported ? `${preview.template_data.timeReported} EAT` : 'Not recorded'}</p>
-                                        {preview.template_data.heldByAgent && <p className="mt-1"><span className="font-semibold text-[#53665A]">HELD BY</span> {preview.template_data.heldByAgent}</p>}
-                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">REFERENCE</span> {preview.template_data.referenceId}</p>
-                                      </div>
-                                    </div>
-                                  </div>
-                                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#054F31] px-4 py-3 text-white">
-                                    <span className="text-xs font-bold uppercase tracking-wide">Check details securely</span>
-                                    <span className="text-xs text-[#DCE9E0]">return4me.co.ke</span>
-                                  </div>
-                                </div>
+                                <SocialPostGraphicPreview
+                                  token={token || ''}
+                                  imageProxyUrl={preview.image_proxy_url}
+                                  template={preview.template_data}
+                                  onReady={setGraphicBase64}
+                                  onError={setGraphicError}
+                                />
                               )}
+                              {graphicError && <p role="alert" className="mt-2 text-xs text-[var(--appearance-danger)]">{graphicError}</p>}
+                              {!preview.template_data && <p className="text-xs text-[var(--appearance-danger)]">A safe branded graphic template is not available for this publication; approval is blocked.</p>}
                               <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
                             </>
                           ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}
