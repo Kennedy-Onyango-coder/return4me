@@ -31,8 +31,9 @@ import { normalizeFoundItemAttributes } from './foundItemAttributes';
 //
 // These DTOs are ADMIN-specific on purpose. They are not the owner/customer
 // whitelists: the console legitimately needs operational/financial fields
-// (till numbers, deposits, warning history, finder contact, OCR plaintext for
-// the review queue) that an owner or customer must never see.
+// (till numbers, deposits, warning history, Finder contact, verified Agent
+// identity and the locked recovery-fee total) that an owner or customer must
+// never see. Raw Finder OCR identity and full document numbers are excluded.
 
 // Whitelists an Agent row down to the fields the Agents Hub actually renders
 // and the admin actions in that tab actually need. Deliberately excludes:
@@ -360,11 +361,13 @@ export function toAdminSafeAgentDocumentsView(
 //   - finder_email            — never displayed (finder_phone is the contact
 //                               channel the console actually shows)
 //   - rejection_reason        — not rendered anywhere in the console
-//   - locked_* / declared_value / fee_ceiling_applied
-//                             — financial-engine internals; the console reads
-//                               the category fee, not these per-item locks
-// Admin operational DTO: category provenance and safe item attributes are
-// included; Finder OCR identity and full document numbers are not.
+//   - locked_agent_share / locked_finder_share / locked_platform_share
+//   - declared_value / fee_ceiling_applied
+//                             — financial-engine internals; only the total
+//                               locked recovery fee is exposed for review
+// Admin operational DTO: category provenance, safe item attributes and the
+// total locked recovery fee are included; Finder OCR identity and full
+// document numbers are not.
 export function toAdminSafeItemView(
   item: any,
   reputation?: { total_reports: number; rejected_reports: number; autoFlag: boolean }
