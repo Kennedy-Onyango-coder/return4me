@@ -115,7 +115,7 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
 
   it('puts the headline on the locked display ladder, not an arbitrary size', () => {
     expect(HERO).toContain('text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display');
-    expect(HERO).toContain('text-body sm:text-body-large');
+    expect(HERO).toContain('text-body leading-relaxed text-[var(--appearance-text-secondary)] sm:text-body-large');
     // No arbitrary size and no off-ladder Tailwind type step in the hero.
     expect(HERO).not.toMatch(/text-\[\d+px\]/);
     expect(HERO).not.toMatch(/leading-\[/);
@@ -199,7 +199,11 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     expect(HERO).toContain('sm:min-h-[380px]');
     expect(HERO).toContain('lg:min-h-[410px]');
     expect(HERO).toContain('px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
-    expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
+    // The image layer intentionally occupies 58% of the desktop hero;
+    // the copy container itself remains max-w-xl and introduces no width hack.
+    expect(HERO).toContain('md:w-[58%]');
+    expect(HERO).toContain('w-full max-w-xl');
+    expect(HERO).not.toMatch(/max-w-\[|overflow-x/);
   });
 });
 
