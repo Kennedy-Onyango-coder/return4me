@@ -6173,20 +6173,26 @@ async function createApp() {
       if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
       const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
       if (!publication) return res.status(404).json({ error: 'Social publication record not found.' });
-      const preview = await SocialService.getPublicationPreview(
+      const generatedPreview = await SocialService.getPublicationPreview(
         publication.item_id,
         publication.platform,
         publication.publication_type,
       );
-      if (!preview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
-      const saved = await db.saveSocialPublicationPreview(publication.id, {
-        text: preview.text,
-        hash: preview.hash,
-        sensitive: preview.sensitive,
-        imageMode: preview.imageMode,
-        photoHash: preview.photoHash,
-      });
-      if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
+      if (!generatedPreview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
+      const isLiveOrClosed = ['published', 'edited', 'taken_down', 'edit_unknown', 'takedown_unknown'].includes(publication.status);
+      const preview = isLiveOrClosed && publication.preview_text
+        ? { ...generatedPreview, text: publication.preview_text, hash: publication.preview_hash || generatedPreview.hash }
+        : generatedPreview;
+      if (!isLiveOrClosed) {
+        const saved = await db.saveSocialPublicationPreview(publication.id, {
+          text: preview.text,
+          hash: preview.hash,
+          sensitive: preview.sensitive,
+          imageMode: preview.imageMode,
+          photoHash: preview.photoHash,
+        });
+        if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
+      }
       res.setHeader('Cache-Control', 'no-store');
       return res.json({
         preview: {
@@ -6275,7 +6281,7 @@ async function createApp() {
       if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Edit reason must be between 5 and 500 characters.' });
       if (!text || text.length > 6000) return res.status(400).json({ error: 'Edited post text must contain 1–6,000 characters.' });
       const publication = await db.getSocialPublicationForPreview(id);
-      if (!publication || publication.status !== 'published' || !publication.provider_post_id) {
+      if (!publication || !['published', 'edited'].includes(publication.status) || !publication.provider_post_id) {
         return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be edited.' });
       }
       if (publication.platform === 'twitter') {
