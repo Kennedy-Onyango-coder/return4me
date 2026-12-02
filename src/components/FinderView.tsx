@@ -13,6 +13,7 @@ import { translations } from '../types';
 // expected. The exact-location field stays free text.
 import { countiesByUxGroup } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
+import { foundItemAttributeProfile } from '../config/foundItemAttributeProfiles';
 import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
@@ -1203,13 +1204,11 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               )}
               {(() => {
                 const selected = categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId));
-                const label = String(selected?.name_en || '').toLowerCase();
-                const academic = /academic|certificate|diploma|transcript|degree|school/.test(label);
-                const electronic = /phone|smartphone|mobile|laptop|computer|tablet|camera|electronic|watch|earphones|airpods|headphones|charger|powerbank|flash drive|external hard drive|gaming console|memory card|usb cable/.test(label);
-                if (!academic && !electronic) return null;
+                const profile = foundItemAttributeProfile(selected?.id);
+                if (!profile) return null;
                 return <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
                   <p className="text-sm font-semibold text-primary-green">Additional item details</p>
-                  {academic ? <>
+                  {profile === 'academic' ? <>
                     <Input id="finder-institution" label="Institution" value={documentInstitution} onChange={(event) => setDocumentInstitution(event.target.value.slice(0, 160))} maxLength={160} />
                     <Input id="finder-qualification" label="Qualification or document type" value={documentQualification} onChange={(event) => setDocumentQualification(event.target.value.slice(0, 160))} maxLength={160} />
                     <Input id="finder-issue-year" label="Year of issue" value={documentIssueYear} onChange={(event) => setDocumentIssueYear(event.target.value.slice(0, 4))} maxLength={4} />
