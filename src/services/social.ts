@@ -134,6 +134,7 @@ function buildOAuth1Header(
 
 export interface SocialItem {
   id: string;
+  item_name?: string | null;
   category_id: string | null;
   verified_category_id?: string | null;
   flaggedForReview?: boolean;
@@ -332,6 +333,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
