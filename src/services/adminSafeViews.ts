@@ -381,6 +381,7 @@ export function toAdminSafeItemView(
     category_suggestion_confidence: item.category_suggestion_confidence ?? null,
     verified_category_id: item.verified_category_id ?? null,
     item_name: item.item_name ?? null,
+    found_date: item.found_date ?? null,
     reported_document_type: item.reported_document_type ?? null,
     item_attributes: normalizeFoundItemAttributes(item.item_attributes),
     photo_url: item.photo_url,
