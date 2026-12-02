@@ -255,36 +255,15 @@ body {
   }
 }
 
-/* HERO PHOTOGRAPH SCRIM */
-.r4m-hero-scrim {
-  background-image:
-    linear-gradient(
-      to bottom,
-      rgba(0, 20, 12, 0.62) 0%,
-      rgba(0, 20, 12, 0.30) 34%,
-      rgba(0, 20, 12, 0.42) 72%,
-      rgba(0, 20, 12, 0.66) 100%
-    );
+/* HERO PHOTOGRAPH SCRIM — warm brand surface blends into the real image on the right. */
+.r4m-hero-scrim { background-image: linear-gradient(to bottom, rgba(253, 248, 238, 0.10), rgba(253, 248, 238, 0.22)); }
+@media (max-width: 639px) {
+  .r4m-hero-scrim { background-image: linear-gradient(to bottom, rgba(253, 248, 238, 0.96) 0%, rgba(253, 248, 238, 0.90) 42%, rgba(253, 248, 238, 0.22) 100%); }
+  html[data-theme='dark'] .r4m-hero-scrim { background-image: linear-gradient(to bottom, rgba(11, 21, 17, 0.97) 0%, rgba(11, 21, 17, 0.92) 42%, rgba(11, 21, 17, 0.24) 100%); }
 }
-
 @media (min-width: 640px) {
-  .r4m-hero-scrim {
-    background-image:
-      linear-gradient(
-        to bottom,
-        rgba(0, 20, 12, 0.58) 0%,
-        rgba(0, 20, 12, 0.26) 38%,
-        rgba(0, 20, 12, 0.38) 74%,
-        rgba(0, 20, 12, 0.60) 100%
-      ),
-      linear-gradient(
-        to right,
-        rgba(0, 20, 12, 0.72) 0%,
-        rgba(0, 20, 12, 0.58) 34%,
-        rgba(0, 20, 12, 0.26) 56%,
-        rgba(0, 20, 12, 0.00) 78%
-      );
-  }
+  .r4m-hero-scrim { background-image: linear-gradient(to right, var(--appearance-background) 0%, var(--appearance-background) 20%, rgba(253, 248, 238, 0.94) 34%, rgba(253, 248, 238, 0.62) 49%, rgba(253, 248, 238, 0.08) 72%, rgba(253, 248, 238, 0.00) 100%); }
+  html[data-theme='dark'] .r4m-hero-scrim { background-image: linear-gradient(to right, var(--appearance-background) 0%, var(--appearance-background) 20%, rgba(11, 21, 17, 0.96) 34%, rgba(11, 21, 17, 0.70) 49%, rgba(11, 21, 17, 0.12) 72%, rgba(11, 21, 17, 0.00) 100%); }
 }
 
 /* ADMIN CONSOLE SIDEBAR */
