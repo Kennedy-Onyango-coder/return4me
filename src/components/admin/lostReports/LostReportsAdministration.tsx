@@ -357,6 +357,14 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           <Skeleton shape="card" className="w-full" />
           <Skeleton shape="card" className="w-full" />
         </div>
+      ) : error ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 text-caption text-[var(--appearance-text-muted)]"
+        >
+          {'The lost-report list is unavailable because the latest read failed. Refresh to try again.'}
+        </div>
       ) : rows.length === 0 ? (
         <EmptyState
           icon={SearchX}
