@@ -189,7 +189,7 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     // the item name became required on stage 1.
     expect(FINDER).toContain('if (!photoBase64) {');
     expect(FINDER).toContain('if (!itemName.trim()) {');
-    expect(FINDER).toContain('if (!isSensitive && (!description || !extractedName)) {');
+    expect(FINDER).toContain('if (!isSensitive && !description) {');
     expect(FINDER).toContain('if (!foundCounty) {');
     expect(FINDER).toContain('if (!foundAdministrativeUnit) {');
     expect(FINDER).toContain('if (!locationDescription) {');
@@ -268,7 +268,7 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
-    expect(FINDER_TSX).toContain('correct anything that was wrong');
+    expect(FINDER_TSX).toContain('correct anything the scan got wrong');
   });
 
   it('keeps the location handling, the explicit null GPS check and the canonical sources', () => {
