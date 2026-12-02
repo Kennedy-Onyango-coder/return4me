@@ -142,6 +142,11 @@ export default function AgentVerificationPanel({
       </dl>
     </div>
   )}
+  {item.finder_selected_category_id && (
+    <p className="text-caption text-[var(--appearance-text-muted)]">
+      Finder's selected item type: <strong>{categories.find((category: any) => category.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}</strong>
+    </p>
+  )}
   <div className="space-y-1">
     <label htmlFor="agent-verify-category" className={FIELD_LABEL_CLASS}>{'Agent-verified category'}</label>
     <select
