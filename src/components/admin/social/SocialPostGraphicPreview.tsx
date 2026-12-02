@@ -54,38 +54,35 @@ function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: nu
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = 2): number {
   const words = text.split(/\s+/).filter(Boolean);
-  let line = '';
-  let lines = 0;
-  for (const word of words) {
-    const candidate = line ? `${line} ${word}` : word;
-    if (ctx.measureText(candidate).width > maxWidth && line) {
-      ctx.fillText(line, x, y + lines * lineHeight, maxWidth);
-      lines += 1;
-      line = word;
-      if (lines >= maxLines - 1) break;
+  const lines: string[] = [];
+  let current = '';
+  for (let index = 0; index < words.length; index += 1) {
+    const candidate = current ? `${current} ${words[index]}` : words[index];
+    if (ctx.measureText(candidate).width > maxWidth && current) {
+      lines.push(current);
+      current = words[index];
+      if (lines.length >= maxLines - 1) {
+        if (index < words.length - 1) current = `${current.slice(0, Math.max(0, current.length - 1))}…`;
+        break;
+      }
     } else {
-      line = candidate;
+      current = candidate;
     }
   }
-  if (line && lines < maxLines) {
-    const remainingWords = words.slice(Math.max(0, words.indexOf(line.split(' ')[0])));
-    const full = remainingWords.join(' ');
-    const finalLine = ctx.measureText(full).width > maxWidth ? `${line.slice(0, Math.max(0, line.length - 1))}…` : line;
-    ctx.fillText(finalLine, x, y + lines * lineHeight, maxWidth);
-    lines += 1;
-  }
-  return lines;
+  if (current && lines.length < maxLines) lines.push(current);
+  lines.forEach((line, index) => ctx.fillText(line, x, y + index * lineHeight, maxWidth));
+  return lines.length;
 }
 
 function drawField(ctx: CanvasRenderingContext2D, label: string, value: string | null | undefined, x: number, y: number, width: number): number {
   if (!value) return y;
   ctx.fillStyle = '#647267';
-  ctx.font = 'bold 15px Arial, sans-serif';
+  ctx.font = 'bold 12px Arial, sans-serif';
   ctx.fillText(label.toUpperCase(), x, y);
   ctx.fillStyle = '#183B29';
-  ctx.font = 'bold 22px Arial, sans-serif';
-  const lines = wrapText(ctx, value, x, y + 30, width, 27, 2);
-  return y + 30 + Math.max(1, lines) * 27 + 18;
+  ctx.font = 'bold 18px Arial, sans-serif';
+  wrapText(ctx, value, x, y + 23, width, 21, 1);
+  return y + 45;
 }
 
 function drawCard(canvas: HTMLCanvasElement, template: SocialPublicationTemplateData, photo: HTMLImageElement | null, logo: HTMLImageElement) {
@@ -169,15 +166,15 @@ function drawCard(canvas: HTMLCanvasElement, template: SocialPublicationTemplate
   y += 46;
   if (template.itemName) {
     ctx.fillStyle = '#183B29';
-    ctx.font = 'bold 30px Arial, sans-serif';
-    const lines = wrapText(ctx, template.itemName, 610, y, 474, 36, 2);
-    y += lines * 36 + 12;
+    ctx.font = 'bold 25px Arial, sans-serif';
+    const lines = wrapText(ctx, template.itemName, 610, y, 474, 30, 1);
+    y += lines * 30 + 8;
   }
   if (template.description && template.sensitivity === 'ordinary_item') {
     ctx.fillStyle = '#53665A';
-    ctx.font = '19px Arial, sans-serif';
-    const lines = wrapText(ctx, template.description, 610, y, 474, 26, 2);
-    y += lines * 26 + 14;
+    ctx.font = '16px Arial, sans-serif';
+    const lines = wrapText(ctx, template.description, 610, y, 474, 21, 2);
+    y += lines * 21 + 8;
   }
   if (template.maskedName) y = drawField(ctx, 'Name', template.maskedName, 610, y, 474);
   if (template.maskedNumber) y = drawField(ctx, 'ID / serial clue', template.maskedNumber, 610, y, 474);
