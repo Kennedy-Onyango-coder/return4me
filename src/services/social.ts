@@ -98,7 +98,7 @@ function oauthPercentEncode(str: string): string {
  */
 function sanitizeAdminTelegramHtml(value: string): string {
   const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/&lt;(\/?b|\/?i|\/?u|\/?s|\/?code)&gt;/gi, (_match, tag: string) => \`<\${tag}>\`);
+  return escaped.replace(/&lt;(\/?b|\/?i|\/?u|\/?s|\/?code)&gt;/gi, (_match, tag: string) => '<' + tag + '>');
 }
 
 function buildOAuth1Header(
