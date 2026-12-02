@@ -297,7 +297,6 @@ export function locationLabelFor(status: SocialPostStatus): string {
  */
 export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
   const shopName = (input.shopName || '').trim();
-  const agentAddress = (input.agentAddress || '').trim();
   const baseUrl = resolvePublicBaseUrl();
 
   return {
@@ -355,7 +354,7 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   lines.push(`DATE FOUND  ${facts.foundDate || 'Not recorded'}`);
   lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
   lines.push(`TIME REPORTED  ${facts.timeReported ? `${facts.timeReported} (Kenya time, EAT)` : 'Not recorded'}`);
-  lines.push(`HELD BY  ${sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending')}`);
+  lines.push(`HELD BY  ${sanitizeSocialText(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
   lines.push(privacyNote(facts));
   lines.push('');
@@ -398,7 +397,7 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   lines.push(`<b>Date found</b>  ${esc(facts.foundDate || 'Not recorded')}`);
   lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
   lines.push(`<b>Time reported</b>  ${facts.timeReported ? `${esc(facts.timeReported)} (Kenya time, EAT)` : 'Not recorded'}`);
-  lines.push(`<b>Held by</b>  ${safe(facts.heldByAgent || 'Agent assignment pending')}`);
+  lines.push(`<b>Held by</b>  ${safe(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
   lines.push(esc(privacyNote(facts)));
   lines.push('');
@@ -425,7 +424,7 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
   let itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
   let category = sanitizeSocialText(facts.categoryLabel);
   let location = sanitizeSocialText(facts.location);
-  let heldBy = sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending');
+  let heldBy = sanitizeSocialText(facts.heldByAgent || 'Return4me Hub');
   let clue = facts.isSensitive
     ? [facts.nameClue, facts.documentNumberClue].filter(Boolean).map(value => sanitizeSocialText(value!)).join(' / ')
     : '';
@@ -479,5 +478,5 @@ function privacyNote(facts: SocialPostFacts): string {
   if (!facts.isSensitive) {
     return 'Think this item is yours? Start the secure claim below. This post alone is never enough to claim an item — ownership is verified privately through Return4me.';
   }
-  return 'The document image and sensitive details are withheld from this post to protect the owner. The clues above are for recognition only — verify ownership privately through Return4me, and never share your documents in replies to this post.';
+  return 'The original document image and full identity details remain private. A low-resolution blurred preview may be shown for recognition only; verify ownership privately through Return4me, and never share documents in replies.';
 }
