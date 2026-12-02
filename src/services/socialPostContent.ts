@@ -137,6 +137,20 @@ export function resolveSensitivePlaceholderUrl(baseUrl: string): string {
  * Returns null when the value is absent or unparseable — the publishing time
  * is never substituted for the report's original timestamp.
  */
+export function formatFoundDateKenya(dateOnly: string | null | undefined): string | null {
+  if (!dateOnly || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOnly)) return null;
+  const date = new Date(`${dateOnly}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateOnly) return null;
+  return date.toLocaleDateString('en-GB', { timeZone: 'Africa/Nairobi', day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+export function formatReportTimeKenya(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleTimeString('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', hour12: false });
+}
+
 export function formatReportTimestampKenya(iso: string | null | undefined): string | null {
   if (!iso) return null;
   const date = new Date(iso);
@@ -211,6 +225,12 @@ export function escapeTelegramHtml(raw: string | null | undefined): string {
 /** Everything a public post may contain. Built ONCE per broadcast. */
 export interface SocialPostFacts {
   status: SocialPostStatus;
+  /** Finder-declared date the item was found; null for legacy records. */
+  foundDate: string | null;
+  /** Report submission time in Kenya local time, distinct from date found. */
+  timeReported: string | null;
+  /** Verified holding agent's public business name only; never contact details. */
+  heldByAgent: string | null;
   /** English category label, sourced from the Agent-verified Admin category. */
   categoryLabel: string;
   /** Public-facing item label from the Finder report; omitted for sensitive documents. */
@@ -246,8 +266,10 @@ export interface SocialPostFactsInput {
   documentNumberClue: string | null;
   location: string;
   createdAtIso?: string | null;
+  foundDateIso?: string | null;
   /** Agent business name. A blank/unverified value is treated as absent. */
   shopName?: string | null;
+  heldByAgentName?: string | null;
   agentAddress?: string | null;
   itemId: string;
 }
@@ -289,9 +311,13 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
     nameClue: input.nameClue,
     documentNumberClue: input.documentNumberClue,
     location: input.location,
+    foundDate: formatFoundDateKenya(input.foundDateIso),
+    timeReported: formatReportTimeKenya(input.createdAtIso),
     reportedAt: formatReportTimestampKenya(input.createdAtIso),
     shopName: shopName || null,
-    collectionPoint: shopName ? `${shopName}${agentAddress ? `, ${agentAddress}` : ''}` : null,
+    // Never publish the Agent's street address or any personal contact field.
+    collectionPoint: shopName || null,
+    heldByAgent: (input.heldByAgentName || shopName).trim() || null,
     claimUrl: buildReportLink(baseUrl, input.itemId),
   };
 }
@@ -326,9 +352,10 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
     lines.push(`ITEM DETAILS  ${sanitizeSocialText(facts.description)}`);
   }
   lines.push('');
+  lines.push(`DATE FOUND  ${facts.foundDate || 'Not recorded'}`);
   lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
-  if (facts.reportedAt) lines.push(`REPORTED  ${facts.reportedAt} (Kenya time, EAT)`);
-  lines.push(`AUTHORIZED HUB  ${sanitizeSocialText(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
+  lines.push(`TIME REPORTED  ${facts.timeReported ? `${facts.timeReported} (Kenya time, EAT)` : 'Not recorded'}`);
+  lines.push(`HELD BY  ${sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending')}`);
   lines.push('');
   lines.push(privacyNote(facts));
   lines.push('');
@@ -368,9 +395,10 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
     lines.push(`<b>Item details</b>  ${safe(facts.description)}`);
   }
   lines.push('');
+  lines.push(`<b>Date found</b>  ${esc(facts.foundDate || 'Not recorded')}`);
   lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
-  if (facts.reportedAt) lines.push(`<b>Reported</b>  ${esc(facts.reportedAt)} (Kenya time, EAT)`);
-  lines.push(`<b>Authorized hub</b>  ${safe(facts.collectionPoint || 'Return4me Hub, Kenya')}`);
+  lines.push(`<b>Time reported</b>  ${facts.timeReported ? `${esc(facts.timeReported)} (Kenya time, EAT)` : 'Not recorded'}`);
+  lines.push(`<b>Held by</b>  ${safe(facts.heldByAgent || 'Agent assignment pending')}`);
   lines.push('');
   lines.push(esc(privacyNote(facts)));
   lines.push('');
@@ -394,50 +422,82 @@ export const TWITTER_POST_MAX_LENGTH = 280;
 export function formatTwitterPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const heading = `RETURN4ME | ${statusHeading(facts.status, kind)}`;
+  const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
   const category = sanitizeSocialText(facts.categoryLabel);
   const location = sanitizeSocialText(facts.location);
   const locationLabel = locationLabelFor(facts.status).toUpperCase();
+  const dateFound = facts.foundDate || 'Not recorded';
+  const timeReported = facts.timeReported ? `${facts.timeReported} EAT` : 'Not recorded';
+  const heldBy = sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending');
+  const clue = facts.isSensitive
+    ? [facts.nameClue, facts.documentNumberClue].filter(Boolean).map(value => sanitizeSocialText(value!)).join(' / ')
+    : '';
   const privacy = facts.isSensitive
     ? 'Sensitive details withheld. Verify privately.'
     : 'Ownership is verified privately through Return4me.';
-  const claim = facts.claimUrl
-    ? `CLAIM SECURELY: ${facts.claimUrl}`
-    : 'Visit return4me.co.ke and search for this report.';
+  const claim = facts.claimUrl ? `CLAIM SECURELY: ${facts.claimUrl}` : 'Visit return4me.co.ke and search for this report.';
 
-  // Keep the item name, category, location, privacy note and secure claim link
-  // in a predictable order. If X's 280-character budget is tight, the optional
-  // recognition clue is dropped first, then each descriptive value is bounded.
-  const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
-  const clue = facts.nameClue ? sanitizeSocialText(facts.nameClue) : '';
-  const lineCount = 1 + (itemName ? 1 : 0) + 1 + 1 + (clue ? 1 : 0) + 1 + 1;
-  const fixedLength = heading.length + privacy.length + claim.length + lineCount - 1;
-  const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + (clue ? 'CLUE: '.length : 0) + 2;
-  const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
-  const clueBudget = clue ? Math.min(clue.length, Math.min(32, Math.floor(contentBudget * 0.2))) : 0;
-  const remainingBudget = Math.max(0, contentBudget - clueBudget);
-  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(remainingBudget * 0.36)) : 0;
-  const categoryBudget = Math.min(category.length, Math.floor((remainingBudget - itemBudget) * 0.58));
-  const locationBudget = Math.max(0, remainingBudget - itemBudget - categoryBudget);
+  const fixedLines = [
+    heading,
+    `DATE FOUND: ${dateFound}`,
+    `TIME REPORTED: ${timeReported}`,
+    `HELD BY: ${heldBy}`,
+    privacy,
+    claim,
+  ];
+  const optionalLabelLength =
+    (itemName ? 'ITEM: '.length : 0) +
+    'CATEGORY: '.length +
+    `${locationLabel}: `.length +
+    (clue ? 'CLUE: '.length : 0);
+  const fixedLength = fixedLines.join('\\n').length + optionalLabelLength + 4;
+  const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength);
+  const clueBudget = clue ? Math.min(clue.length, Math.min(24, Math.floor(contentBudget * 0.22))) : 0;
+  const remaining = Math.max(0, contentBudget - clueBudget);
+  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(remaining * 0.28)) : 0;
+  const categoryBudget = Math.min(category.length, Math.floor(remaining * 0.30));
+  const locationBudget = Math.min(location.length, Math.max(0, remaining - itemBudget - categoryBudget));
   const lines = [
     heading,
     itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
     `CATEGORY: ${category.slice(0, categoryBudget)}`,
     `${locationLabel}: ${location.slice(0, locationBudget)}`,
     clue && clueBudget > 0 ? `CLUE: ${clue.slice(0, clueBudget)}` : '',
+    `DATE FOUND: ${dateFound}`,
+    `TIME REPORTED: ${timeReported}`,
+    `HELD BY: ${heldBy}`,
     privacy,
     claim,
   ].filter(Boolean);
   let text = lines.join('\\n');
-
-  // Very long mandatory provider links or labels are still bounded without
-  // ever removing the privacy statement or secure claim destination.
   if (text.length > TWITTER_POST_MAX_LENGTH) {
-    const suffix = `\\n${privacy}\\n${claim}`;
-    const prefix = `${heading}\\nCATEGORY: `;
-    const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
-    text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
+    // Keep the secure link, time, date and holding agent; shorten descriptive
+    // fields before sacrificing any operational metadata.
+    const mandatory = [
+      heading,
+      `DATE FOUND: ${dateFound}`,
+      `TIME REPORTED: ${timeReported}`,
+      `HELD BY: ${heldBy.slice(0, 18)}`,
+      privacy,
+      claim,
+    ];
+    const room = Math.max(0, TWITTER_POST_MAX_LENGTH - mandatory.join('\\n').length - 4);
+    const compactItem = itemName ? itemName.slice(0, Math.min(18, Math.floor(room * 0.25))) : '';
+    const compactCategory = category.slice(0, Math.min(26, Math.floor(room * 0.35)));
+    const compactLocation = location.slice(0, Math.max(0, room - compactItem.length - compactCategory.length));
+    text = [
+      heading,
+      compactItem ? `ITEM: ${compactItem}` : '',
+      `CATEGORY: ${compactCategory}`,
+      `${locationLabel}: ${compactLocation}`,
+      `DATE FOUND: ${dateFound}`,
+      `TIME REPORTED: ${timeReported}`,
+      `HELD BY: ${heldBy.slice(0, 18)}`,
+      privacy,
+      claim,
+    ].filter(Boolean).join('\\n');
   }
-  return text;
+  return text.length > TWITTER_POST_MAX_LENGTH ? text.slice(0, TWITTER_POST_MAX_LENGTH - 1) : text;
 }
 
 /** One facts object, rendered as the privacy note both platforms share. */
