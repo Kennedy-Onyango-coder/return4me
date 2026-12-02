@@ -368,6 +368,7 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - The database refuses removal for claimed, suspected-stolen or legal-hold items, any item with claim history, and any item with an unresolved dispute. An item accepted at an Agent hub can have its public listing hidden, but its physical custody assignment remains unchanged.
 - Public status-based item listing excludes withdrawn rows, the central claimability rule refuses them, and new social broadcasts / manual found-notice retries are blocked after withdrawal.
 - Added an Admin card action with a reason modal, per-item in-flight protection, success/error feedback and dashboard refresh.
+- Exposed the existing Found Item review/edit workflow on every Found Item card, not only rows already flagged for review; the existing backend verification/category/custody guards still control which edits can be saved.
 - Regression coverage added in `src/__tests__/adminItemWithdrawal.test.ts`.
 
 ### Admin Lost Reports — controlled withdrawal from active matching
@@ -376,7 +377,7 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - Only reports still in `active` status can be withdrawn through this action. Reports already in match review, resolved or otherwise closed are refused for separate case handling.
 - Withdrawal sets the existing `status='cancelled'` plus `withdrawn_at`, `withdrawn_by` and `withdrawal_reason`, with the write and audit record in one transaction. The customer-owned report remains stored; no hard delete occurs.
 - Added a reason-confirmation modal and action feedback in `LostReportsAdministration.tsx`.
-- **Still pending:** Admin edit of customer-entered Lost Report fields. Existing Found Item edit/review remains available; the Lost Reports surface currently supports classification and controlled withdrawal only.
+- Added a narrow Admin correction flow for active Lost Reports: item name, coarse location area and landmark. Every save requires a shared-policy reason, rejects contact/ID data in the reason, writes a transactional audit record and refuses non-active/withdrawn reports. Category classification remains separate; customer identity, document hashes, private descriptions and case status are not editable.
 
 ### Social post content — item-specific and privacy-aware copy
 
@@ -396,7 +397,7 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 
 ### Verification and acceptance
 
-- **Source implementation:** in progress; exact-head CI pending.
+- **Source implementation:** found/lost edit and withdrawal flows plus item-specific copy are implemented in this branch; exact-head CI pending.
 - **Independent browser acceptance:** pending at mobile, tablet and desktop widths, including Found/Lost removal modal, list refresh and public search/match disappearance.
 - **Data acceptance:** pending representative records; test items with claims, disputes, Agent custody, legal hold and claimed status must be verified against protected outcomes.
 - **External social acceptance:** pending provider post-ID persistence, original-post edit/takedown, claimed/returned closure, idempotency, and separate non-production provider smoke tests. No real provider call has been made in this batch.
