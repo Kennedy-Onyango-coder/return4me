@@ -29,6 +29,16 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(css).toContain("html[data-theme='dark'] .r4m-hero-scrim");
   });
 
+  it('keeps both hero actions legible and the trust strip free of payment marketing', () => {
+    expect(home).toContain('variant="primary"');
+    expect(home).toContain('variant="outline"');
+    expect(home).not.toContain('variant="inverse"');
+    expect(home).not.toContain('M-Pesa Supported');
+    expect(home).not.toContain('CreditCard');
+    expect(css).toContain('rgba(253, 248, 238, 0.58) 43%');
+    expect(css).toContain('rgba(253, 248, 238, 0.08) 64%');
+  });
+
   it('keeps shared fields readable, consistent and accessible', () => {
     for (const source of [input, select, textarea]) {
       expect(source).toContain('text-small font-semibold tracking-[0.01em]');
