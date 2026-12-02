@@ -9,6 +9,7 @@ describe('Finder structured item attributes', () => {
       documentNumber: '12345678',
       fullName: 'PERSON NAME',
       imei: '123456789012345',
+      serialNumber: 'DEVICE-SERIAL-123',
       unknown: 'discard me',
     })).toEqual({ brand: 'Samsung', model: 'Galaxy S24' });
   });
@@ -19,13 +20,11 @@ describe('Finder structured item attributes', () => {
       colour: '  Dark   blue  ',
       institution: '  Example   University ',
       issueYear: '2025',
-      serialNumber: '  SN-100  ',
     });
     expect(result.brand).toHaveLength(100);
     expect(result.colour).toBe('Dark blue');
     expect(result.institution).toBe('Example University');
     expect(result.issueYear).toBe('2025');
-    expect(result.serialNumber).toBe('SN-100');
   });
 
   it('rejects malformed values and invalid issue years without blocking the report', () => {

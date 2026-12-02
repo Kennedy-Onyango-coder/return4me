@@ -23,3 +23,31 @@ describe('category-specific Finder attribute profiles', () => {
     expect(foundItemAttributeProfile(null)).toBeNull();
   });
 });
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { FOUND_ITEM_CATEGORY_PROFILE_COVERAGE } from '../foundItemAttributeProfiles';
+
+const databaseTs = fs.readFileSync(path.resolve(import.meta.dirname, '..', '..', 'db', 'database.ts'), 'utf8');
+function seededCategoryIds(): string[] {
+  const start = databaseTs.indexOf('const list = [');
+  const end = databaseTs.indexOf('// Derives Recovery Fee Engine inputs');
+  if (start < 0 || end <= start) throw new Error('Could not locate canonical category seed');
+  return [...databaseTs.slice(start, end).matchAll(/\bid:\s*"([^"]+)"/g)].map(match => match[1]);
+}
+
+describe('Finder field profiles cover the complete canonical category catalogue', () => {
+  it('assigns every seeded category an explicit profile or an intentional basic form', () => {
+    const seeded = seededCategoryIds();
+    expect(seeded.length).toBeGreaterThan(40);
+    expect(Object.keys(FOUND_ITEM_CATEGORY_PROFILE_COVERAGE).sort()).toEqual([...seeded].sort());
+    for (const id of seeded) {
+      const expected = FOUND_ITEM_CATEGORY_PROFILE_COVERAGE[id];
+      expect(foundItemAttributeProfile(id)).toBe(expected === 'basic' ? null : expected);
+    }
+  });
+
+  it('keeps future Admin-created categories on the safe basic form until configured', () => {
+    expect(foundItemAttributeProfile('admin-created-future-category')).toBeNull();
+  });
+});

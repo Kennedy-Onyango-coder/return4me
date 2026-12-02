@@ -82,7 +82,7 @@ export function registerFinderReportRoutes(
       return res.status(400).json({ error: 'Please upload a photo to analyse.' });
     }
     if (!isValidImageSignature(photoBase64)) {
-      return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG, WEBP or HEIC image.' });
+      return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG or WEBP image.' });
     }
 
     try {
@@ -202,7 +202,7 @@ export function registerFinderReportRoutes(
     }
 
     if (!isValidImageSignature(photoBase64)) {
-      return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG, WEBP or HEIC image.' });
+      return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG or WEBP image.' });
     }
 
     try {
@@ -268,7 +268,7 @@ export function registerFinderReportRoutes(
       // The Finder's explicit review authorises hashing only. The raw document
       // number is never written to a row, audit entry, notification or log.
       const documentCategory = finderSelectedCategory || suggestedCategory;
-      const isDocumentCategory = documentCategory ? documentCategory.is_sensitive_document !== false : true;
+      const isDocumentCategory = Boolean(documentCategory && documentCategory.is_sensitive_document !== false);
       const documentDetailsReviewed = req.body.documentDetailsReviewed === true;
       const confirmedDocumentNumber = typeof req.body.confirmedDocumentNumber === 'string'
         ? req.body.confirmedDocumentNumber.trim()

@@ -6,10 +6,33 @@
  */
 export type FoundItemAttributeProfile = 'academic' | 'electronics';
 
-const PROFILES: Record<string, FoundItemAttributeProfile> = {
+/**
+ * Explicit coverage for every canonical seeded category. "basic" is an
+ * intentional decision to use the core item-name/description form; categories
+ * added later by Admin safely fall back to that same neutral form until their
+ * fields are explicitly designed and reviewed.
+ */
+export const FOUND_ITEM_CATEGORY_PROFILE_COVERAGE: Record<string, FoundItemAttributeProfile | 'basic'> = {
+  'national-id': 'basic',
+  passport: 'basic',
+  'birth-certificate': 'basic',
+  'work-permit-visa': 'basic',
+  'kra-nhif-nssf': 'basic',
+  'insurance-document': 'basic',
+  'id-lanyard-badge': 'basic',
+  'other-document': 'basic',
   'academic-certificate': 'academic',
   'student-id': 'academic',
-  'school-book': 'academic',
+  'driving-licence': 'basic',
+  'vehicle-logbook': 'basic',
+  'number-plate': 'basic',
+  'title-deed': 'basic',
+  'cash-money': 'basic',
+  'atm-credit-card': 'basic',
+  'wallet-with-contents': 'basic',
+  'empty-wallet': 'basic',
+  'bag-with-documents': 'basic',
+  'bag-no-docs': 'basic',
   smartphone: 'electronics',
   'feature-phone': 'electronics',
   tablet: 'electronics',
@@ -17,14 +40,31 @@ const PROFILES: Record<string, FoundItemAttributeProfile> = {
   smartwatch: 'electronics',
   'wireless-earphones': 'electronics',
   headphones: 'electronics',
-  'usb-cable': 'electronics',
-  'phone-charger': 'electronics',
-  powerbank: 'electronics',
-  'flash-drive-hdd': 'electronics',
   camera: 'electronics',
   'gaming-console': 'electronics',
+  powerbank: 'electronics',
+  'phone-charger': 'electronics',
+  'usb-cable': 'electronics',
+  'flash-drive-hdd': 'electronics',
   'memory-card': 'electronics',
+  'bunch-of-keys': 'basic',
+  'single-key': 'basic',
+  padlock: 'basic',
+  jewelry: 'basic',
+  'optical-sunglasses': 'basic',
+  'school-book': 'academic',
+  bible: 'basic',
+  novel: 'basic',
+  'notebook-diary': 'basic',
+  'other-item': 'basic',
+  umbrella: 'basic',
+  bicycle: 'basic',
 };
+
+const PROFILES: Record<string, FoundItemAttributeProfile> = Object.fromEntries(
+  Object.entries(FOUND_ITEM_CATEGORY_PROFILE_COVERAGE)
+    .filter((entry): entry is [string, FoundItemAttributeProfile] => entry[1] !== 'basic'),
+);
 
 export function foundItemAttributeProfile(categoryId: unknown): FoundItemAttributeProfile | null {
   if (typeof categoryId !== 'string') return null;

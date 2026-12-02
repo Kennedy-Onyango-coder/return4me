@@ -10,7 +10,6 @@ export const FOUND_ITEM_ATTRIBUTE_LIMITS = {
   brand: 100,
   model: 120,
   colour: 60,
-  serialNumber: 120,
   institution: 160,
   qualification: 160,
   issueYear: 4,
