@@ -149,11 +149,21 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   };
 
   const retry = async (row: Publication) => {
+    if (previewId !== row.id || !preview) {
+      setError('Load and review the current platform preview before retrying.');
+      return;
+    }
     const uncertain = row.status === 'unknown';
     const message = uncertain
       ? 'The provider outcome is unknown. The original post may already exist, so retrying can create a duplicate. Have you reconciled the provider account and confirmed a retry is appropriate?'
-      : 'Retry this social publication now?';
+      : 'Retry this previously approved social publication now?';
     if (!window.confirm(message)) return;
+    const reason = window.prompt('Record why this previously approved post is being retried (5–500 characters):');
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) {
+      setError('Retry reason must be between 5 and 500 characters.');
+      return;
+    }
 
     setRetrying(row.id);
     setError('');
@@ -161,7 +171,11 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     try {
       const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/retry`, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: reason.trim(), preview_hash: preview.preview_hash }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || 'The social publication could not be retried.');
@@ -256,7 +270,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         <button
                           type="button"
                           onClick={() => void retry(row)}
-                          disabled={retrying !== null || loading}
+                          disabled={retrying !== null || loading || previewId !== row.id || !preview}
                           className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50"
                         >
                           {retrying === row.id ? 'Retrying…' : 'Review / retry'}
