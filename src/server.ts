@@ -6203,6 +6203,7 @@ async function createApp() {
           sensitive: preview.sensitive,
           image_mode: preview.imageMode,
           image_url: preview.imageUrl,
+          template_data: preview.template,
           preview_hash: preview.hash,
         },
       });
