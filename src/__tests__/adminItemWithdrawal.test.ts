@@ -72,7 +72,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
 
   it('allows only narrow, reasoned corrections to active Lost Reports', () => {
     const start = database.indexOf('public async adminEditLostReport(');
-    const end = database.indexOf('public async listAdminLostReports(', start);
+    const end = database.indexOf('\n  public async listAdminLostReports(', start);
     const method = database.slice(start, end);
     expect(method).toContain("report.status !== 'active' || report.withdrawn_at");
     expect(method).toContain('logAuditInTx');
