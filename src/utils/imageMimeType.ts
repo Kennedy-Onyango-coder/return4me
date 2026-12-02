@@ -10,7 +10,7 @@
 const SUPPORTED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function decodeBase64Prefix(payload: string): Uint8Array | null {
-  const clean = payload.replace(/\\s/g, '');
+  const clean = payload.replace(/\s/g, '');
   if (!clean || !/^[A-Za-z0-9+/]+=*$/.test(clean) || clean.length % 4 !== 0) return null;
   try {
     const binary = globalThis.atob(clean.slice(0, 44));
@@ -45,7 +45,7 @@ function detectSignature(bytes: Uint8Array): string | null {
 export function detectSupportedImageMimeType(value: unknown): string | null {
   if (typeof value !== 'string' || !value.trim()) return null;
   const input = value.trim();
-  const dataUri = input.match(/^data:([^,]*),([\\s\\S]*)$/i);
+  const dataUri = input.match(/^data:([^,]*),([\s\S]*)$/i);
   const payload = dataUri ? dataUri[2] : input;
   if (dataUri && !/;base64(?:;|$)/i.test(dataUri[1])) return null;
   const bytes = decodeBase64Prefix(payload);
@@ -59,6 +59,6 @@ export function normalizeSupportedImageDataUrl(value: string): string | null {
   const mimeType = detectSupportedImageMimeType(value);
   if (!mimeType) return null;
   const comma = value.indexOf(',');
-  const payload = (comma >= 0 ? value.slice(comma + 1) : value).replace(/\\s/g, '');
+  const payload = (comma >= 0 ? value.slice(comma + 1) : value).replace(/\s/g, '');
   return `data:${mimeType};base64,${payload}`;
 }
