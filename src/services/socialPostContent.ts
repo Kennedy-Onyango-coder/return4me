@@ -422,80 +422,54 @@ export const TWITTER_POST_MAX_LENGTH = 280;
 export function formatTwitterPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const heading = `RETURN4ME | ${statusHeading(facts.status, kind)}`;
-  const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
-  const category = sanitizeSocialText(facts.categoryLabel);
-  const location = sanitizeSocialText(facts.location);
+  let itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
+  let category = sanitizeSocialText(facts.categoryLabel);
+  let location = sanitizeSocialText(facts.location);
+  let heldBy = sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending');
+  let clue = facts.isSensitive
+    ? [facts.nameClue, facts.documentNumberClue].filter(Boolean).map(value => sanitizeSocialText(value!)).join(' / ')
+    : '';
   const locationLabel = locationLabelFor(facts.status).toUpperCase();
   const dateFound = facts.foundDate || 'Not recorded';
   const timeReported = facts.timeReported ? `${facts.timeReported} EAT` : 'Not recorded';
-  const heldBy = sanitizeSocialText(facts.heldByAgent || 'Agent assignment pending');
-  const clue = facts.isSensitive
-    ? [facts.nameClue, facts.documentNumberClue].filter(Boolean).map(value => sanitizeSocialText(value!)).join(' / ')
-    : '';
-  const privacy = facts.isSensitive
-    ? 'Sensitive details withheld. Verify privately.'
-    : 'Ownership is verified privately through Return4me.';
-  const claim = facts.claimUrl ? `CLAIM SECURELY: ${facts.claimUrl}` : 'Visit return4me.co.ke and search for this report.';
+  const privacy = facts.isSensitive ? 'Sensitive details withheld.' : 'Ownership verified privately.';
+  const claim = facts.claimUrl ? `CLAIM: ${facts.claimUrl}` : 'CLAIM: return4me.co.ke';
 
-  const fixedLines = [
+  const render = () => [
     heading,
+    itemName ? `ITEM: ${itemName}` : '',
+    `CATEGORY: ${category}`,
+    `${locationLabel}: ${location}`,
+    clue ? `CLUE: ${clue}` : '',
     `DATE FOUND: ${dateFound}`,
     `TIME REPORTED: ${timeReported}`,
     `HELD BY: ${heldBy}`,
     privacy,
     claim,
-  ];
-  const optionalLabelLength =
-    (itemName ? 'ITEM: '.length : 0) +
-    'CATEGORY: '.length +
-    `${locationLabel}: `.length +
-    (clue ? 'CLUE: '.length : 0);
-  const fixedLength = fixedLines.join('\\n').length + optionalLabelLength + 4;
-  const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength);
-  const clueBudget = clue ? Math.min(clue.length, Math.min(24, Math.floor(contentBudget * 0.22))) : 0;
-  const remaining = Math.max(0, contentBudget - clueBudget);
-  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(remaining * 0.28)) : 0;
-  const categoryBudget = Math.min(category.length, Math.floor(remaining * 0.30));
-  const locationBudget = Math.min(location.length, Math.max(0, remaining - itemBudget - categoryBudget));
-  const lines = [
-    heading,
-    itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
-    `CATEGORY: ${category.slice(0, categoryBudget)}`,
-    `${locationLabel}: ${location.slice(0, locationBudget)}`,
-    clue && clueBudget > 0 ? `CLUE: ${clue.slice(0, clueBudget)}` : '',
-    `DATE FOUND: ${dateFound}`,
-    `TIME REPORTED: ${timeReported}`,
-    `HELD BY: ${heldBy}`,
-    privacy,
-    claim,
-  ].filter(Boolean);
-  let text = lines.join('\\n');
-  if (text.length > TWITTER_POST_MAX_LENGTH) {
-    // Keep the secure link, time, date and holding agent; shorten descriptive
-    // fields before sacrificing any operational metadata.
-    const mandatory = [
-      heading,
-      `DATE FOUND: ${dateFound}`,
-      `TIME REPORTED: ${timeReported}`,
-      `HELD BY: ${heldBy.slice(0, 18)}`,
-      privacy,
-      claim,
-    ];
-    const room = Math.max(0, TWITTER_POST_MAX_LENGTH - mandatory.join('\\n').length - 4);
-    const compactItem = itemName ? itemName.slice(0, Math.min(18, Math.floor(room * 0.25))) : '';
-    const compactCategory = category.slice(0, Math.min(26, Math.floor(room * 0.35)));
-    const compactLocation = location.slice(0, Math.max(0, room - compactItem.length - compactCategory.length));
-    text = [
-      heading,
-      compactItem ? `ITEM: ${compactItem}` : '',
-      `CATEGORY: ${compactCategory}`,
-      `${locationLabel}: ${compactLocation}`,
-      `DATE FOUND: ${dateFound}`,
-      `TIME REPORTED: ${timeReported}`,
-      `HELD BY: ${heldBy.slice(0, 18)}`,
-      privacy,
-      claim,
-    ].filter(Boolean).join('\\n');
+  ].filter(Boolean).join('\\n');
+
+  let text = render();
+  // Keep the claim URL, date, report time, holding agent and privacy statement
+  // intact. Trim only descriptive values when X's 280-character limit requires it.
+  while (text.length > TWITTER_POST_MAX_LENGTH && clue.length) {
+    clue = clue.slice(0, -1);
+    text = render();
+  }
+  while (text.length > TWITTER_POST_MAX_LENGTH && itemName.length > 8) {
+    itemName = itemName.slice(0, -1);
+    text = render();
+  }
+  while (text.length > TWITTER_POST_MAX_LENGTH && category.length > 8) {
+    category = category.slice(0, -1);
+    text = render();
+  }
+  while (text.length > TWITTER_POST_MAX_LENGTH && location.length > 8) {
+    location = location.slice(0, -1);
+    text = render();
+  }
+  while (text.length > TWITTER_POST_MAX_LENGTH && heldBy.length > 8) {
+    heldBy = heldBy.slice(0, -1);
+    text = render();
   }
   return text.length > TWITTER_POST_MAX_LENGTH ? text.slice(0, TWITTER_POST_MAX_LENGTH - 1) : text;
 }
