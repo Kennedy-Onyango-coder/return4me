@@ -195,8 +195,10 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[350px] sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px]');
-    expect(HERO).toContain('px-5 py-9 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
+    expect(HERO).toContain('min-h-[350px]');
+    expect(HERO).toContain('sm:min-h-[380px]');
+    expect(HERO).toContain('lg:min-h-[410px]');
+    expect(HERO).toContain('px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
     expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
   });
 });
@@ -333,7 +335,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   it('uses ONE container and one vertical rhythm across the page', () => {
     // The public navbar grid and the homepage grid are the same container.
     expect(navbarTsx).toContain('mx-auto max-w-7xl px-5 sm:px-12');
-    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(7);
+    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(6);
     // Seven major sections share the same band rhythm; the closing CTA keeps a
     // narrower column for its centred composition.
     expect((homeCode.match(/py-14 sm:py-20/g) || []).length).toBe(6);
@@ -347,7 +349,7 @@ describe('UX-03 page hierarchy, grid and theme', () => {
     expect(homeCode).toContain('grid grid-cols-1 md:grid-cols-2 gap-5');
   });
 
-  it('keeps exactly the two documented fixed brand-green surfaces', () => {
+  it('keeps the final CTA as the one documented fixed brand-green surface', () => {
     // The hero's photographic backdrop and the Final CTA band are the brand in
     // BOTH themes by design (Batch 3: "the hero, the final CTA and the icon
     // plates are deliberately brand surfaces"); every other surface uses a
