@@ -450,6 +450,7 @@ describe('toPublicItemView is a whitelist that leaks nothing, even from a fully 
       [
         'id',
         'category_id',
+        'item_name',
         'photo_url',
         'is_sensitive_document',
         'document_name_fuzzy',

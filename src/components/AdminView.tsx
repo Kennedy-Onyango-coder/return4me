@@ -4805,7 +4805,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                                 {(item.item_name || item.reported_document_type || item.locked_total_fee != null) && (
                                   <div className="col-span-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
-                                    {item.item_name && <p className="text-sm font-semibold text-[var(--appearance-text-primary)]">Finder item name: {item.item_name}</p>}
+                                    {item.item_name && <p className="text-body font-semibold text-[var(--appearance-text-primary)]">Finder item name: {item.item_name}</p>}
                                     {item.reported_document_type && <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">Finder-reported document type (unverified): {item.reported_document_type}</p>}
                                     <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">Locked recovery fee: {Number(item.locked_total_fee) > 0 ? `KES ${Number(item.locked_total_fee).toLocaleString()}` : item.status === 'at_agent' ? 'Not locked — item remains on hold before publication' : 'Not locked yet'}</p>
                                   </div>

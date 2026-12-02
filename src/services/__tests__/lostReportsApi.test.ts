@@ -229,7 +229,7 @@ function asCustomerB() { cookieHeader = 'r4m_customer_session=' + TOKEN_B; }
 
 /** The only fields a candidate may ever carry (Phase 9B public DTO). */
 const ALLOWED_CANDIDATE_KEYS = [
-  'category_id', 'description', 'document_name_fuzzy', 'found_at',
+  'category_id', 'description', 'document_name_fuzzy', 'found_at', 'item_name',
   // PHASE 16.1 (GEO-16-03): the canonical county joined the public DTO, so the
   // candidate carries it too (it is copied from services/publicItemView.ts).
   'found_county', 'id',
@@ -350,7 +350,7 @@ describe('the client talks to the REAL 9A/9B endpoints', () => {
 });
 
 describe('the candidate DTO the UI receives IS the public boundary', () => {
-  it('carries exactly the ten documented fields, and nothing else', async () => {
+  it('carries exactly the twelve documented fields, and nothing else', async () => {
     asCustomerA();
     const result = await fetchLostReportMatches(LR_A_MATCH);
     const candidate: LostReportMatchCandidate = result.data!.matches[0];

@@ -143,6 +143,7 @@ const RAW_AGENT = {
 const PUBLIC_DTO_KEYS = [
   'id',
   'category_id',
+  'item_name',
   'photo_url',
   'is_sensitive_document',
   'document_name_fuzzy',
@@ -161,6 +162,7 @@ const PUBLIC_DTO_KEYS = [
 // asserted BOTH ways below: the DTO must publish it, and the page must render
 // it — so removing either half is caught.
 const RENDERED_ITEM_FIELDS = [
+  'item_name',
   'photo_url',
   'is_sensitive_document',
   'document_name_fuzzy',

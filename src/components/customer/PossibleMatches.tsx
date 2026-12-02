@@ -21,7 +21,7 @@ import { getMatchReasonText } from '../../config/lostReportPresentation';
 //     report's matches are loaded once and shared with the list card instead of
 //     being requested again by its own panel;
 //   * a CONSUMER of the Phase 9B DTO and nothing more. Every field it renders
-//     is one of the ten fields that DTO defines. It never asks the server for
+//     is explicitly allow-listed by that DTO. It never asks the server for
 //     anything else — no item enrichment, no OCR, no agent lookup, no scoring.
 //   * cautious in language. A candidate is presented as a possible match that
 //     still requires the normal ownership verification. It never says an item

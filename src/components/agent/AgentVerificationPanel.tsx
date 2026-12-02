@@ -89,6 +89,15 @@ export default function AgentVerificationPanel({
   handleSubmitVerification,
   isItemBusy,
 }: AgentVerificationPanelProps) {
+  const handleVerifyCategoryChange = (nextCategoryId: string) => {
+    const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
+    setVerifyCategoryId(nextCategoryId);
+    if (!nextCategory || nextCategory.is_sensitive_document === false) {
+      setVerifyName('');
+      setVerifyDocNumber('');
+    }
+  };
+
   return (
 // BATCH 1 (UX-02): the panel container is the focus target. It is NOT in the
 // tab order (tabIndex -1) so no visible focus stop is added to normal
@@ -159,15 +168,7 @@ export default function AgentVerificationPanel({
     <select
       id="agent-verify-category"
       value={verifyCategoryId}
-      onChange={(e) => {
-        const nextCategoryId = e.target.value;
-        const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
-        setVerifyCategoryId(nextCategoryId);
-        if (!nextCategory || nextCategory.is_sensitive_document === false) {
-          setVerifyName('');
-          setVerifyDocNumber('');
-        }
-      }}
+      onChange={(e) => handleVerifyCategoryChange(e.target.value)}
       className={FIELD_CLASS}
     >
       <option value="">Select the correct category</option>

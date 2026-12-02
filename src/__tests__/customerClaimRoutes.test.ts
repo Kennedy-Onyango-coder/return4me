@@ -487,6 +487,7 @@ describe('customer claims: DTO safety', () => {
     expect(claim.item.is_sensitive_document).toBe(true);
     expect(claim.item.photo_url).toBeNull();
     expect(claim.item.document_name_fuzzy).toBe('National ID');
+    expect(claim.item.item_name).toBeNull();
     expect(claim.item.location_description).toBe('Nairobi CBD');
     expect(claim.agent.business_name).toBe('Test Agent Business');
     expect(claim.agent.contact_phone).toBe('+254711111111');
@@ -498,7 +499,7 @@ describe('customer claims: DTO safety', () => {
     // column's now() default, so it is legitimately absent there while present
     // on real Postgres.
     const allowedItemKeys = [
-      'category_id', 'category_name', 'created_at', 'description', 'document_name_fuzzy', 'found_county',
+      'category_id', 'category_name', 'created_at', 'description', 'document_name_fuzzy', 'item_name', 'found_county',
       'administrative_unit_id', 'id', 'isDescriptionOnly', 'is_sensitive_document', 'location_description',
       'photo_url', 'recovery_fee',
     ];

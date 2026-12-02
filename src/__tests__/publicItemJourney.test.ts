@@ -60,7 +60,7 @@ const CLAIM_ON_OPEN = `TEST-7B-CLAIM-B-${RUN}`;
 const CLAIM_UNKNOWN = `TEST-7B-CLAIM-NONE-${RUN}`;
 
 const PUBLIC_ITEM_KEYS = [
-  'id', 'category_id', 'photo_url', 'is_sensitive_document', 'document_name_fuzzy',
+  'id', 'category_id', 'item_name', 'photo_url', 'is_sensitive_document', 'document_name_fuzzy',
   // Canonical county plus the supplied-baseline structured sub-county. Exact place remains separate.
   'found_county', 'administrative_unit_id', 'administrative_unit_name',
   'location_description', 'description', 'isDescriptionOnly', 'created_at', 'status', 'agent',
