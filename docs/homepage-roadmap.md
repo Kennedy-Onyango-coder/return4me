@@ -97,3 +97,27 @@ The Lost Something view intentionally does not show individual lost reports. The
 ### Next step
 
 Pull the merged `main` branch and complete local Windows verification plus independent real-device visual review. Keep production deployment separate and unauthorised until those acceptance steps are complete.
+
+
+## Batch H-03 / UX-04 — compact homepage, agent registration and shared form controls
+
+**Approval:** User approved the platform typography direction and requested the homepage navbar/hero refresh. Additional explicit requirements: retain the original Return4me logo, use an existing Return4me hero image from the repository assets, reduce hero height, and make the Register action open agent registration.
+
+### Source implementation
+- [x] Preserve the original `/assets/logo_wordmark_transparent.png` wordmark; no logo replacement or generated mark.
+- [x] Retain the existing Return4me photographic slide assets and responsive WebP sources; the first slide uses the existing Nairobi found-ID hero image.
+- [x] Recompose the hero as a compact editorial split layout: warm brand surface and readable text on the left, real photography on the right, with light/dark theme-aware scrim treatment.
+- [x] Reduce the hero's minimum height from 420/460/500px to 350/380/410px while retaining the existing accessible carousel, pause/resume, reduced-motion and slide navigation behaviour.
+- [x] Add a clear Register action to desktop navigation and the mobile drawer; wire it directly to the existing `/agent_portal` agent registration/sign-in surface. The existing Become an Agent explainer link remains available.
+- [x] Refine shared Input, Select and Textarea primitives with clearer labels, 48px single-line controls, stronger border affordance, subtle elevation and more comfortable multiline fields. Preserve caller-owned values, input types, validation and accessibility wiring.
+- [x] Add regression coverage for the logo, registration route, responsive hero asset/layout and shared field styling.
+- [ ] Exact-head GitHub Actions: pending.
+- [ ] Browser-rendered visual acceptance at mobile, tablet and desktop widths: pending.
+- [ ] Independent manual review and local Windows verification: pending.
+- [ ] Production readiness/deployment: not assessed or authorised.
+
+### Acceptance boundary
+No customer authentication, agent eligibility, approval, payout, item, claim, API or database logic is changed. Register only navigates to the existing agent portal; it does not create a new registration mechanism or bypass agent onboarding/approval. The four existing carousel images, pause/resume control, keyboard behaviour and reduced-motion support remain intact.
+
+### Next step
+Run exact-head CI and review any failures before asking for visual acceptance. Keep merge and production deployment separate from source implementation and CI.
