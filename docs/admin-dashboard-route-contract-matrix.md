@@ -86,3 +86,9 @@
 - **Repair:** removed button semantics and click/keyboard handling from the non-interactive card container. The existing visible “View Details / Hide Details” control is now the sole disclosure button and exposes `aria-expanded`; the expanded content remains conditionally rendered. Existing data fetches, state transitions, agent actions, service geography controls and permission boundaries are unchanged.
 - Added dedicated Agent card/header/details/action styling hooks and mobile action sizing.
 - **Still under audit:** agent application data, document evidence fetch, location/geography editing, stranded-item read/release, warning/suspension/approval actions, payout eligibility context, all action error/success/loading states and the missing rejection lifecycle.
+
+
+### Regression repair — existing role-button count assertions
+- PR #58 workflow #759 passed TypeScript but the full test suite exposed three older source-contract tests that counted the Agent disclosure wrapper as one of five `role="button"` containers. After the accessibility repair that wrapper is a native `<div>` and the existing visible disclosure is a native `<button>`, so the correct remaining count is four (three photo openers plus the claimant evidence card).
+- Updated only those three stale count expectations and their comments; retained the focused new regression assertion that the Agent container is not exposed as a nested role=button. No product behavior or accessibility requirement was weakened.
+- Run #759 failed with 3 test files / 3 tests failing, 403 test files passing, 7,017 tests passing and 10 skipped. Build/browser/secret steps were skipped because tests failed. The count correction is committed; a new exact-head run is required before acceptance.
