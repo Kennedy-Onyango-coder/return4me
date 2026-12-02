@@ -6842,7 +6842,7 @@ class DatabaseEngine {
           completed_at: new Date(),
           next_attempt_at: null,
         })
-        .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, 'published')))
+        .where(and(eq(socialPublicationsTable.id, id), inArray(socialPublicationsTable.status, ['published', 'edited'])))
         .returning({ id: socialPublicationsTable.id });
       return rows.length > 0;
     } catch (error) {
@@ -6861,7 +6861,7 @@ class DatabaseEngine {
           completed_at: new Date(),
           next_attempt_at: null,
         })
-        .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, 'published')))
+        .where(and(eq(socialPublicationsTable.id, id), inArray(socialPublicationsTable.status, ['published', 'edited'])))
         .returning({ id: socialPublicationsTable.id });
       return rows.length > 0;
     } catch (error) {
