@@ -2687,7 +2687,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   /**
    * Submits the collected reason. The required-reason rule is IDENTICAL to the
    * one the prompt enforced — a blank or whitespace-only reason for
-   * `flag-stolen` / `legal-hold` is rejected with the same
+   * `flag-stolen`, `legal-hold` and `withdraw` is rejected with the same
    * 'A reason is required.' message and the mutation is never called; only the
    * PLACE that message appears changed (inside the dialog, where the operator is
    * looking, instead of the console-level error banner). `clear-hold` stays
