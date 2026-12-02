@@ -44,6 +44,21 @@
 // label each requires — so any future lost-report publisher reuses this one
 // pipeline instead of assembling text again.
 
+/**
+ * The Agent-verified category is the authority for whether a public notice is
+ * a sensitive document. Historical item-level flags can be stale (the column
+ * defaults to true); allowing that stale flag to override a verified
+ * non-sensitive category incorrectly labels ordinary objects as documents.
+ */
+export function resolveSocialSensitivity(
+  itemSensitiveFlag: boolean | null | undefined,
+  verifiedCategorySensitive: boolean | null | undefined,
+): boolean {
+  return typeof verifiedCategorySensitive === 'boolean'
+    ? verifiedCategorySensitive
+    : itemSensitiveFlag === true;
+}
+
 /** Report status rendered at the top of every post. */
 export type SocialPostStatus = 'FOUND' | 'LOST';
 
