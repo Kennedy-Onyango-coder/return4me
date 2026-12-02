@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { toPublicItemView } from '../publicItemView';
+import { toLostReportMatchCandidateView } from '../lostReportMatchView';
 
 describe('public item view GPS privacy', () => {
   it('never exposes precise Finder coordinates used for Agent routing', () => {
@@ -22,6 +23,39 @@ describe('public item view GPS privacy', () => {
   });
 });
 
+
+describe('claimant possible-match item name privacy', () => {
+  it('includes a non-sensitive Finder item name in the possible-match DTO', () => {
+    const view = toLostReportMatchCandidateView({
+      id: 'ITEM-MATCH-NAME',
+      category_id: 'wallet',
+      item_name: 'Black leather wallet',
+      is_sensitive_document: false,
+      photo_url: 'photo-key',
+      location_description: 'Westlands, Nairobi',
+      found_county: 'Nairobi',
+      description: 'Engraved clasp',
+      created_at: '2026-12-02T08:00:00.000Z',
+    }, { signals: {} });
+    expect(view.item_name).toBe('Black leather wallet');
+  });
+
+  it('keeps sensitive-document Finder labels out of possible-match cards', () => {
+    const view = toLostReportMatchCandidateView({
+      id: 'ITEM-MATCH-PRIVATE',
+      category_id: 'passport',
+      item_name: 'Passport belonging to a named person',
+      is_sensitive_document: true,
+      photo_url: 'private-photo-key',
+      location_description: 'Westlands, Nairobi',
+      found_county: 'Nairobi',
+      description: 'Private details',
+      created_at: '2026-12-02T08:00:00.000Z',
+    }, { signals: {} });
+    expect(view.item_name).toBeNull();
+    expect(JSON.stringify(view)).not.toContain('Passport belonging');
+  });
+});
 
 describe('public item identity and attribute privacy', () => {
   it('shows a non-sensitive Finder item name but never structured private attributes or document type', () => {

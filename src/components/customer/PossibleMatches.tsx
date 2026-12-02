@@ -95,7 +95,7 @@ function MatchCandidateCard({
           {candidate.photo_url ? (
             <img
               src={candidate.photo_url}
-              alt={`${candidate.document_name_fuzzy || category} — ${'photo from the found-item report'}`}
+              alt={`${candidate.item_name || candidate.document_name_fuzzy || category} — ${'photo from the found-item report'}`}
               loading="lazy"
               decoding="async"
               className="w-full h-40 sm:h-full sm:min-h-[176px] object-cover"
@@ -117,9 +117,9 @@ function MatchCandidateCard({
             )}
           </div>
 
-          {candidate.document_name_fuzzy && (
+          {(candidate.item_name || candidate.document_name_fuzzy) && (
             <p className="text-sm font-extrabold text-brand-dark-text break-words">
-              {candidate.document_name_fuzzy}
+              {candidate.item_name || candidate.document_name_fuzzy}
             </p>
           )}
 
