@@ -6,7 +6,7 @@ describe('Admin item operational projection', () => {
     const dto = toAdminSafeItemView({
       id: 'ITEM-1', category_id: null, finder_selected_category_id: 'student-id',
       suggested_category_id: 'academic-certificate', category_suggestion_confidence: '0.76',
-      verified_category_id: 'student-id', item_name: 'Blue student card', reported_document_type: 'Student ID',
+      verified_category_id: 'student-id', item_name: 'Blue student card', found_date: '2026-11-30', reported_document_type: 'Student ID',
       item_attributes: { institution: 'University', qualification: 'Degree', serialNumber: 'SECRET' },
       document_number_hash: 'HMAC-SECRET', ocr_extracted_number: 'RAW-OCR-SECRET',
       ocr_extracted_name: 'FINDER-NAME-SECRET', verified_document_number: 'RAW-VERIFIED-SECRET',
@@ -16,6 +16,7 @@ describe('Admin item operational projection', () => {
     expect(dto.suggested_category_id).toBe('academic-certificate');
     expect(dto.category_suggestion_confidence).toBe('0.76');
     expect(dto.reported_document_type).toBe('Student ID');
+    expect(dto.found_date).toBe('2026-11-30');
     expect(dto.item_attributes).toEqual({ institution: 'University', qualification: 'Degree' });
     expect(dto.has_document_number_hash).toBe(true);
     const json = JSON.stringify(dto);
