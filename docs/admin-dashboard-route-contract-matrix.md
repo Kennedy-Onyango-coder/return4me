@@ -92,3 +92,31 @@
 - PR #58 workflow #759 passed TypeScript but the full test suite exposed three older source-contract tests that counted the Agent disclosure wrapper as one of five `role="button"` containers. After the accessibility repair that wrapper is a native `<div>` and the existing visible disclosure is a native `<button>`, so the correct remaining count is four (three photo openers plus the claimant evidence card).
 - Updated only those three stale count expectations and their comments; retained the focused new regression assertion that the Agent container is not exposed as a nested role=button. No product behavior or accessibility requirement was weakened.
 - Run #759 failed with 3 test files / 3 tests failing, 403 test files passing, 7,017 tests passing and 10 skipped. Build/browser/secret steps were skipped because tests failed. The count correction is committed; a new exact-head run is required before acceptance.
+
+
+## Phase 3 — Agents Hub, Lost Reports and Stranded Items combined operational audit
+
+### Agents Hub — frontend, backend and privacy trace
+- Directory rows originate from the authenticated Admin dashboard read and are mapped through the explicit safe Agent DTO. Vetting-photo URLs are intentionally excluded from the bulk payload.
+- Search/status filters are local-only. The shared helper covers business name, contact phone/email, till/paybill, address and Agent ID; status options map to the existing pending/active/suspended states.
+- On-demand vetting evidence uses `GET /api/admin/agents/:id/documents`, protected by JWT authentication, current-admin-session validation and the explicit Admin role check. Private object keys are converted to signed URLs; raw keys and unsigned fallback URLs are not returned.
+- Approval, suspension, warning, GPS correction and service-geography correction remain separate explicit actions. Inspected mutation routes retain current-admin-session and Admin role checks. GPS/geography writes trigger the existing pending-item matcher after the write; suspension reports stranded work but does not release it.
+- **Defect repaired:** the document-request cleanup effect returned early while an Agent row was expanded, so it did not register an unmount cleanup. It now always returns cleanup that aborts the request, clears the controller reference and increments the request sequence. Row changes, collapse and console unmount are covered without changing the endpoint or DTO.
+- **Not added:** application rejection/status/notification lifecycle, Owner-only category correction, or role-policy changes.
+
+### Lost Reports — read and classification contract
+- Read client: `src/services/adminLostReportsApi.ts`; component: `LostReportsAdministration.tsx`; server route: `src/routes/adminLostReports.ts`.
+- List read is bounded and newest-first; pagination and canonical county/unclassified filters are server-validated and composed into the same page query. Possible-match counts are computed only for active, classified reports using the shared claimability policy.
+- Classification/unclassification are separate explicit PATCH actions; the client read service remains GET-only. The route validates a live category, preserves the Admin session/role boundary and records the existing audit trail.
+- **Defect repaired:** on list-read failure the component cleared rows and rendered the successful zero-row empty state. It now renders an explicit unavailable state and suppresses the empty-result claim until a successful response arrives.
+
+### Stranded Items — read and release contract
+- Component: `StrandedItemsQueueSection.tsx` and pure table `StrandedItemsQueueTable.tsx`; client: `adminStrandedItemsApi.ts`; classification authority: `services/strandedItemsQueue.ts`.
+- The GET response is schema-checked. A malformed rows envelope is rejected rather than interpreted as an empty queue; unreadable rows and totals/rows contradictions are surfaced as incomplete/attention states.
+- Re-reads retain the last successful queue and warn when it may be stale. Server-provided releasability and custody verdicts are not recomputed in the browser.
+- The sole write is one item at a time through the existing audited `POST /api/admin/items/:id/unassign` primitive. The UI requires confirmation and a policy-valid reason, blocks duplicate submissions, and always re-reads afterward. It cannot bulk-release, select a replacement hub or claim physical custody changed.
+- No additional backend endpoint, schema migration, permission or financial action was introduced.
+
+### Verification status
+- Focused regression tests added for Agent evidence-request cleanup and Lost Reports failed-read/empty-state distinction.
+- Exact-head lint, full tests, build, browser acceptance and secret scan are pending CI. Independent product/security and real-data acceptance remain separate gates.
