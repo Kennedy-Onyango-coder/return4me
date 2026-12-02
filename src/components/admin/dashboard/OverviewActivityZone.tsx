@@ -33,7 +33,7 @@ export default function OverviewActivityZone({
   onOpenLedger,
 }: OverviewActivityZoneProps) {
   return (
-    <section aria-labelledby="admin-overview-activity-title" className="min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-raised sm:p-6 space-y-4">
+    <section aria-labelledby="admin-overview-activity-title" className="r4m-admin-overview-activity min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 shadow-raised sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 id="admin-overview-activity-title" className="font-extrabold text-caption text-[var(--appearance-text-primary)] uppercase tracking-widest flex items-center gap-2">
           <ClipboardList size={ICON_SIZE.ui} aria-hidden="true" />
