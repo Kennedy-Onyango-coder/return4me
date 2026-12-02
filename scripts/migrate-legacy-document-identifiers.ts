@@ -8,8 +8,8 @@ if (apply && !process.env.DOC_HASH_SALT) {
   throw new Error('Refusing to apply: DOC_HASH_SALT must be explicitly configured before legacy identifier migration.');
 }
 const databaseUrl = process.env.DATABASE_URL || '';
-if (apply && (!databaseUrl || databaseUrl.includes('user:password@host') || databaseUrl.includes('dummy_user') || databaseUrl.includes('postgresql://host'))) {
-  throw new Error('Refusing to apply against the in-memory mock or a placeholder DATABASE_URL.');
+if (!databaseUrl || databaseUrl.includes('user:password@host') || databaseUrl.includes('dummy_user') || databaseUrl.includes('postgresql://host')) {
+  throw new Error('Refusing to run against the in-memory mock or a placeholder DATABASE_URL. Configure the intended PostgreSQL database first.');
 }
 
 function parseClues(value: unknown): Record<string, string | null> {

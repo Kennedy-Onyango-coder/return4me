@@ -279,5 +279,6 @@ A dry-run-first script is available at `scripts/migrate-legacy-document-identifi
 
 - Dry run: `npm run migrate:legacy-document-identifiers`
 - Apply only after a verified database backup, explicit `DOC_HASH_SALT` configuration and a separately approved maintenance window: `npm run migrate:legacy-document-identifiers -- --apply`
-- The script refuses apply without an explicit `DOC_HASH_SALT`, prints counts only (never identity values), and runs updates in a transaction.
+- The script requires a real PostgreSQL `DATABASE_URL` even for dry-run, refuses apply without an explicit `DOC_HASH_SALT`, prints counts only (never identity values), and runs updates in a transaction.
+- Set `DOC_HASH_SALT` to the exact same secret currently used to create existing document hashes; do not rotate it as part of this scrub.
 - **Not executed.** No production or live database has been touched by this source change.
