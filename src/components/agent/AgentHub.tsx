@@ -213,12 +213,16 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
 
   const ItemMetadata = ({ item }: { item: any }) => {
     const reportedAt = formatAgentReportedAt(item.created_at);
+    const foundDate = typeof item.found_date === 'string'
+      ? new Date(`${item.found_date}T00:00:00`).toLocaleDateString('en-KE', { day: '2-digit', month: 'short', year: 'numeric' })
+      : null;
     return (
       <div className="grid gap-2 text-small text-[var(--appearance-text-secondary)] sm:grid-cols-2" aria-label={t.agentItemContextItem}>
         {item.category_name || item.category_id ? (
           <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.category_id}</p>
         ) : null}
         {item.reported_document_type && <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">Finder-reported document type (unverified):</span>{' '}{item.reported_document_type}</p>}
+        {foundDate && <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">Date found (Finder-reported):</span>{' '}{foundDate}</p>}
         <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextLocation}:</span>{' '}{itemLocationLabel(item)}</p>
         {item.item_attributes && Object.values(item.item_attributes).some((value: any) => typeof value === 'string' && value.trim()) ? (
           <p className="min-w-0 break-words sm:col-span-2">
