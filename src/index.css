@@ -1011,7 +1011,7 @@ html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
 .r4m-admin-overview-metric-grid > * {
   min-height: 132px;
 }
-.r4m-admin-overview-metric-grid > div:not(.r4m-admin-stat-card) {
+.r4m-admin-finance-metric-card {
   display: flex;
   flex-direction: column;
   justify-content: center;
