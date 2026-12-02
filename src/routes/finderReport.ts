@@ -212,6 +212,15 @@ export function registerFinderReportRoutes(
       // unchanged — only the list it is checked against is narrower — so the
       // P12-F1 ordering guarantee (reject before any upload/insert) still holds.
       const categories = await db.getActiveCategories();
+      const finderSelectedCategoryId = typeof req.body.finderSelectedCategoryId === 'string'
+        ? req.body.finderSelectedCategoryId.trim()
+        : '';
+      const finderSelectedCategory = finderSelectedCategoryId
+        ? categories.find(category => category.id === finderSelectedCategoryId) ?? null
+        : null;
+      if (finderSelectedCategoryId && !finderSelectedCategory) {
+        return res.status(400).json({ error: 'Please choose an available item type.' });
+      }
 
       // -----------------------------------------------------------------------
       // PHASE 12 (P12-F1): the category is validated BEFORE any side effect.
@@ -338,6 +347,7 @@ export function registerFinderReportRoutes(
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
         category_id: null,
+        finder_selected_category_id: finderSelectedCategory?.id ?? null,
         suggested_category_id: suggestedCategory?.id ?? null,
         category_suggestion_confidence: suggestedCategory && Number.isFinite(Number(photoSuggestion.confidence))
           ? Number(photoSuggestion.confidence)
