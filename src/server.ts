@@ -8615,6 +8615,7 @@ async function releaseDueSettlements() {
 
 async function canCreateClaim(item: FoundItem, preFetchedDisputes?: Dispute[]): Promise<{ allowed: boolean; reason: string }> {
   if (!item) return { allowed: false, reason: 'not_found' };
+  if (item.withdrawn_at) return { allowed: false, reason: 'no_longer_available' };
 
   // A Finder's report is NOT a verified found item â€” only an Agent's
   // physical inspection makes it one. 'at_agent' is the only status that
