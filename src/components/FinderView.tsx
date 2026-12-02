@@ -1211,7 +1211,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     <p className="text-sm font-semibold text-primary-green">Document details</p>
                     <p className="text-xs text-ink-muted">
                       {(extractedName || extractedNumber)
-                        ? 'We read the details below from the document. Please confirm or correct them.'
+                        ? 'We read the details below from the document. Please confirm or correct anything the scan got wrong.'
                         : 'No details were read automatically. Enter any visible information if available.'}
                     </p>
                   </div>
