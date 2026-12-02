@@ -34,3 +34,25 @@ describe('Admin Agent Directory filtering', () => {
     expect(agents).toEqual(snapshot);
   });
 });
+
+describe('Admin Agent Directory coordinate display', () => {
+  it('treats zero latitude and longitude as valid coordinates', () => {
+    expect(hasUsableCoordinates(0, 0)).toBe(true);
+    expect(hasUsableCoordinates('0', '36.8219')).toBe(true);
+    expect(hasUsableCoordinates('-1.2921', 0)).toBe(true);
+  });
+
+  it('rejects missing, blank, malformed and out-of-range coordinates', () => {
+    for (const [latitude, longitude] of [
+      [null, '36.82'],
+      ['', '36.82'],
+      ['  ', '36.82'],
+      ['1.29junk', '36.82'],
+      ['91', '36.82'],
+      ['-1.29', '181'],
+      [Number.NaN, '36.82'],
+    ] as const) {
+      expect(hasUsableCoordinates(latitude, longitude)).toBe(false);
+    }
+  });
+});
