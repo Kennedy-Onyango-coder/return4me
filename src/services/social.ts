@@ -644,7 +644,7 @@ export const SocialService = {
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — never
     // attach a photo for a sensitive document, no matter what is passed in.
-    const mediaUrl = isSensitive ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : item.photo_url;
+    const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : item.photo_url;
     const canShowPhoto = !!mediaUrl;
 
     if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) {
@@ -878,7 +878,7 @@ export const SocialService = {
     } else if (platform === 'facebook') {
       outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
     } else {
-      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
+      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
     }
 
     await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome, providerPostId });
