@@ -6805,6 +6805,7 @@ class DatabaseEngine {
         .from(socialPublicationsTable)
         .where(and(
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          isNotNull(socialPublicationsTable.approved_at),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ));
       return rows.map(r => ({
@@ -6833,6 +6834,7 @@ class DatabaseEngine {
         .where(and(
           eq(socialPublicationsTable.id, id),
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          isNotNull(socialPublicationsTable.approved_at),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ))
         .returning();
