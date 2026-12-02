@@ -331,4 +331,28 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       return sendServerError(res, e, 'ADMIN_LOST_REPORT_CLASSIFY_ERROR');
     }
   });
+  // POST /api/admin/lost-reports/:id/withdraw
+  // Removes an unmatched lost report from active matching while retaining the
+  // customer-owned record and its history. Reports already in match review,
+  // resolved or otherwise closed are protected for a separate case workflow.
+  app.post('/api/admin/lost-reports/:id/withdraw', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
+      }
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const outcome = await db.adminWithdrawLostReport(String(req.params.id || '').trim(), reason, actor);
+      if (outcome === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This lost report has already been withdrawn.' });
+      if (outcome === 'protected_status') {
+        return res.status(409).json({ error: 'This report is already in matching review or a closed case. It cannot be withdrawn from this queue.' });
+      }
+      return res.json({ success: true, outcome, message: 'Lost report removed from active matching. Its history remains available to the report owner and administrators.' });
+    } catch (e: any) {
+      return sendServerError(res, e, 'ADMIN_LOST_REPORT_WITHDRAW_ERROR');
+    }
+  });
+
 }
