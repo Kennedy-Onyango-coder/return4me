@@ -219,6 +219,20 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
           <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.category_id}</p>
         ) : null}
         <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextLocation}:</span>{' '}{itemLocationLabel(item)}</p>
+        {item.item_attributes && Object.values(item.item_attributes).some((value: any) => typeof value === 'string' && value.trim()) ? (
+          <p className="min-w-0 break-words sm:col-span-2">
+            <span className="font-semibold text-[var(--appearance-text-muted)]">Additional details:</span>{' '}
+            {[
+              item.item_attributes.brand && `Brand: ${item.item_attributes.brand}`,
+              item.item_attributes.model && `Model: ${item.item_attributes.model}`,
+              item.item_attributes.colour && `Colour: ${item.item_attributes.colour}`,
+              item.item_attributes.serialNumber && `Serial: ${item.item_attributes.serialNumber}`,
+              item.item_attributes.institution && `Institution: ${item.item_attributes.institution}`,
+              item.item_attributes.qualification && `Qualification: ${item.item_attributes.qualification}`,
+              item.item_attributes.issueYear && `Year: ${item.item_attributes.issueYear}`,
+            ].filter(Boolean).join(' · ')}
+          </p>
+        ) : null}
         {reportedAt ? (
           <p className="min-w-0 break-words">
             <span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextReported}:</span>{' '}
