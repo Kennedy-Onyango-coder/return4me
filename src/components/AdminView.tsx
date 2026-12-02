@@ -5641,7 +5641,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         id="review-category"
                         value={reviewCategoryId}
                         onChange={(e) => setReviewCategoryId(e.target.value)}
-                        disabled={adminCategoriesLoading}
+                        disabled={adminCategoriesLoading || Boolean(selectedReviewItem.verified_category_id)}
                       >
                           {adminCategoriesLoading ? (
                             <option value="">Loading categories...</option>
@@ -5688,6 +5688,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             })()
                           )}
                       </Select>
+                      {selectedReviewItem.verified_category_id && (
+                        <p className="text-caption text-[var(--appearance-text-muted)]">The Agent-verified category is locked here. A verified-category correction must use its separately audited workflow.</p>
+                      )}
 
                       {/* Reassign Agent Dropdown */}
                       {/* STAGE 3B-6D — WHAT THIS LIST IS, AND WHAT IT NOW SHOWS.

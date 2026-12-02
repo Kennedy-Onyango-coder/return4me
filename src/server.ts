@@ -5503,6 +5503,15 @@ async function createApp() {
         }
         validatedCategoryId = resolvedCategory.id as string;
       }
+      if (
+        existingItem.verified_category_id &&
+        validatedCategoryId &&
+        validatedCategoryId !== existingItem.verified_category_id
+      ) {
+        return res.status(409).json({
+          error: 'This item already has an Agent-verified category. Use the dedicated verified-category correction workflow rather than changing it in manual review.',
+        });
+      }
 
 
       // A manual agent (re)assignment must be accountable: who did it,
@@ -5661,7 +5670,8 @@ async function createApp() {
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
 
       const updates: any = {
-        category_id: validatedCategoryId,
+        // Preserve the originally reported category after Agent verification.
+        category_id: existingItem.verified_category_id ? existingItem.category_id : validatedCategoryId,
         // Legacy plaintext columns are intentionally NULL for all new review writes.
         ocr_extracted_number: null,
         ocr_extracted_name: null,
