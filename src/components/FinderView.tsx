@@ -778,6 +778,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
+          finderSelectedCategoryId: categoryManuallySet ? categoryId || undefined : undefined,
           photoBase64,
           locationDescription,
           foundCounty,
@@ -1120,10 +1121,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item type</p>
                 {categorySuggestionStatus && <p className="text-sm text-ink-muted" role="status" aria-live="polite">{categorySuggestionStatus}</p>}
                 <label htmlFor="finder-category-choice" className="block text-sm font-semibold text-primary-green">Choose or correct the item type</label>
-                <select id="finder-category-choice" value={categoryId || suggestedCategoryId} onChange={(event) => {
+                <select id="finder-category-choice" value={categoryManuallySet ? categoryId : suggestedCategoryId} onChange={(event) => {
                   const nextId = event.target.value;
                   setCategoryId(nextId);
-                  setCategoryManuallySet(Boolean(nextId));
+                  setCategoryManuallySet(true);
                   setDocumentDetailsReviewed(false);
                   if (nextId && categories.find((category: any) => category.id === nextId)?.is_sensitive_document !== false && photoBase64) void analyzeImage(photoBase64, true);
                   else if (nextId) { ocrRequestRef.current += 1; ocrAbortRef.current?.abort(); setIsAnalyzing(false); setAnalysisStage('idle'); setAnalysisError(null); setExtractedName(''); setExtractedNumber(''); }
@@ -1191,7 +1192,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
               {/* Extracted details are editable suggestions and require explicit
                   Finder review. They are not identity or ownership verification. */}
-              {photoBase64 && categories.find((category: any) => category.id === (categoryId || suggestedCategoryId))?.is_sensitive_document !== false && (
+              {photoBase64 && Boolean(categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId))?.is_sensitive_document) && (
                 <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
                   <div><p className="text-sm font-semibold text-primary-green">Document details</p><p className="text-xs text-ink-muted">Please check the details and correct anything the scan got wrong.</p></div>
                   <Input id="finder-extracted-name" label="Name on document" type="text" value={extractedName} onChange={(event) => { setExtractedName(event.target.value.slice(0, 200)); setDocumentDetailsReviewed(false); }} maxLength={200} />
@@ -1201,10 +1202,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 </div>
               )}
               {(() => {
-                const selected = categories.find((category: any) => category.id === (categoryId || suggestedCategoryId));
+                const selected = categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId));
                 const label = String(selected?.name_en || '').toLowerCase();
                 const academic = /academic|certificate|diploma|transcript|degree|school/.test(label);
-                const electronic = /phone|smartphone|mobile|laptop|computer|tablet|camera|electronic/.test(label);
+                const electronic = /phone|smartphone|mobile|laptop|computer|tablet|camera|electronic|watch|earphones|airpods|headphones|charger|powerbank|flash drive|external hard drive|gaming console|memory card|usb cable/.test(label);
                 if (!academic && !electronic) return null;
                 return <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
                   <p className="text-sm font-semibold text-primary-green">Additional item details</p>
