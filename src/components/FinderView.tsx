@@ -687,13 +687,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     // 47-county list with `resolveCountyName()` and is the authority. A
     // client-side check never substitutes for that.
     if (target === 2) {
-      if (!foundDate) {
-        return 'Please enter the date you found the item.';
-      }
-      const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
-      if (foundDate > todayInKenya) {
-        return 'The date found cannot be in the future.';
-      }
       if (!foundCounty) {
         return 'Please choose the county where you found the item.';
       }
@@ -702,6 +695,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       }
       if (!locationDescription) {
         return 'Please enter the exact place where you found the item.';
+      }
+      if (!foundDate) {
+        return 'Please enter the date you found the item.';
+      }
+      const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
+      if (foundDate > todayInKenya) {
+        return 'The date found cannot be in the future.';
       }
       return null;
     }
