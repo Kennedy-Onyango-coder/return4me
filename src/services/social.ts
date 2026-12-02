@@ -16,6 +16,8 @@ import {
   formatFacebookPost,
   formatTelegramPost,
   formatTwitterPost,
+  formatFoundDateKenya,
+  formatReportTimeKenya,
   resolveSocialSensitivity,
   resolvePublicBaseUrl,
   resolveSensitivePlaceholderUrl,
@@ -1064,7 +1066,24 @@ export const SocialService = {
       const imageMode = 'none' as const;
       const photoHash = null;
       const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode, photoHash })).digest('hex');
-      return { text, sensitive, imageMode, hash, photoHash, imageUrl: null, template: null };
+      const isSensitiveDocument = sensitive && /\b(?:document|national id|passport|certificate|licen[cs]e|logbook|credit card|debit card|bank card|student id)\b/i.test(categoryName);
+      const template: SocialPublicationTemplateData = {
+        status: 'FOUND',
+        sensitivity: isSensitiveDocument ? 'sensitive_document' : sensitive ? 'sensitive_item' : 'ordinary_item',
+        title: 'ITEM REUNITED WITH ITS OWNER',
+        category: categoryName,
+        itemName: safeItemName,
+        description: 'This item has been verified and returned to its rightful owner.',
+        maskedName: null,
+        maskedNumber: null,
+        location: safeLocation,
+        foundDate: formatFoundDateKenya(item.found_date ?? null),
+        timeReported: formatReportTimeKenya(item.created_at ?? null),
+        heldByAgent: null,
+        referenceId: item.id,
+        claimUrl: null,
+      };
+      return { text, sensitive, imageMode, hash, photoHash, imageUrl: null, template };
     }
 
     let clues;
