@@ -178,3 +178,11 @@ The corrected branch passed TypeScript lint but the full test suite reported **5
 
 ### Scope boundary
 No logo, brand palette, hero photography, hero copy, navigation, registration route, payment flow, claim flow, authentication, API or database behaviour is changed. This is a homepage presentation-only correction.
+
+
+### H-04 CI failure analysis and repair
+
+- **Failed run:** [#46853528953](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46853528953) — dependency install and TypeScript/lint passed; test suite failed, so build and browser acceptance were skipped.
+- **Root causes:** stale test contracts still required the removed “M-Pesa Supported” trust-strip item; one expected the previous scrim comment; the hero hierarchy test required the former inverse button variant; the new regression assertion incorrectly rejected inverse buttons anywhere on the full homepage (a separate lower-page CTA legitimately still uses it).
+- **Repairs:** scope hero CTA assertions to actual carousel markup; assert the outline variant only for the hero's secondary action; update scrim wording and left-shift stop assertions; update trust-strip contract boundaries to the new final item (“In-person handovers”) without restoring the removed payment wording.
+- [ ] Exact-head CI rerun and all downstream browser/build checks: pending.
