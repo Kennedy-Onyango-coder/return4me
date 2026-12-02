@@ -750,15 +750,16 @@ export const SocialService = {
    * need to distinguish those cases for logging purposes, since either
    * way no further action is needed here.
    */
-  async _runIdempotentPost(itemId: string, platform: string, publicationType: string, post: () => Promise<PublicationOutcome>): Promise<PublicationOutcome> {
+  async _runIdempotentPost(itemId: string, platform: string, publicationType: string, post: (captureProviderPostId: (id: string) => void) => Promise<PublicationOutcome>): Promise<PublicationOutcome> {
     const claimed = await db.claimSocialPublicationSlot(itemId, platform, publicationType);
     if (!claimed) {
       console.log(`[SOCIAL SERVICE] Skipping ${platform} ${publicationType} for item ${itemId} — already claimed/published (idempotency guard).`);
       return 'permanent_failure';
     }
     try {
-      const outcome = await post();
-      await db.recordSocialPublicationResult(itemId, platform, publicationType, { status: outcome });
+      let providerPostId: string | null = null;
+      const outcome = await post((id) => { providerPostId = id; });
+      await db.recordSocialPublicationResult(itemId, platform, publicationType, { status: outcome, providerPostId });
       return outcome;
     } catch (err: any) {
       // A post() implementation throwing directly (rather than returning
@@ -775,13 +776,14 @@ export const SocialService = {
     itemId: string,
     platform: string,
     publicationType: string,
-    post: () => Promise<PublicationOutcome>,
+    post: (captureProviderPostId: (id: string) => void) => Promise<PublicationOutcome>,
     retryExisting = false,
   ): Promise<PublicationOutcome> {
     if (!retryExisting) return this._runIdempotentPost(itemId, platform, publicationType, post);
     try {
-      const outcome = await post();
-      await db.recordSocialPublicationResult(itemId, platform, publicationType, { status: outcome });
+      let providerPostId: string | null = null;
+      const outcome = await post((id) => { providerPostId = id; });
+      await db.recordSocialPublicationResult(itemId, platform, publicationType, { status: outcome, providerPostId });
       return outcome;
     } catch (err: any) {
       await db.recordSocialPublicationResult(itemId, platform, publicationType, {
@@ -1052,7 +1054,7 @@ export const SocialService = {
     const twAccessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
     const twAccessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
-    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', async () => {
+    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', async (captureProviderPostId) => {
       if (!botToken || !channelId) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -1074,6 +1076,9 @@ export const SocialService = {
           console.error('[SOCIAL SERVICE] Telegram reunited-notice error:', await res.json().catch(() => ({})));
           return classifyHttpFailure(res.status);
         }
+        const successData = await res.json().catch(() => ({}));
+        const messageId = successData?.result?.message_id;
+        if (messageId !== undefined && messageId !== null) captureProviderPostId(`${channelId}:${messageId}`);
         return 'published';
       } catch (e) {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Telegram (network/timeout — outcome unknown):', e);
@@ -1081,7 +1086,7 @@ export const SocialService = {
       }
     }, retryExisting);
 
-    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', async () => {
+    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', async (captureProviderPostId) => {
       if (!pageId || !pageAccessToken) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -1103,6 +1108,9 @@ export const SocialService = {
           console.error('[SOCIAL SERVICE] Facebook reunited-notice error:', await res.json().catch(() => ({})));
           return classifyHttpFailure(res.status);
         }
+        const successData = await res.json().catch(() => ({}));
+        const postId = successData?.id || successData?.post_id;
+        if (postId) captureProviderPostId(String(postId));
         return 'published';
       } catch (e) {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Facebook (network/timeout — outcome unknown):', e);
@@ -1110,7 +1118,7 @@ export const SocialService = {
       }
     }, retryExisting);
 
-    const twPromise = onlyPlatform && onlyPlatform !== 'twitter' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', async () => {
+    const twPromise = onlyPlatform && onlyPlatform !== 'twitter' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', async (captureProviderPostId) => {
       if (!twApiKey || !twApiSecret || !twAccessToken || !twAccessTokenSecret) {
         // P0: see the matching comment in postToTelegram above.
         if (process.env.NODE_ENV === 'production') {
@@ -1139,6 +1147,9 @@ export const SocialService = {
           console.error('[SOCIAL SERVICE] Twitter/X reunited-notice error:', await res.json().catch(() => ({})));
           return classifyHttpFailure(res.status);
         }
+        const successData = await res.json().catch(() => ({}));
+        const postId = successData?.data?.id;
+        if (postId) captureProviderPostId(String(postId));
         return 'published';
       } catch (e) {
         console.error('[SOCIAL SERVICE] Failed to post reunited notice to Twitter/X (network/timeout — outcome unknown):', e);
