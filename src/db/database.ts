@@ -11741,6 +11741,47 @@ await drizzleDb.transaction(async (tx) => {
   }
 
   /**
+   * Admin correction of the reporter-visible lost-item label and coarse
+   * location. Only active, unmatched reports can be edited here; private
+   * document hashes, customer identity, category governance and case status
+   * are intentionally outside this mutation.
+   */
+  public async adminEditLostReport(
+    id: string,
+    updates: { item_name?: string; location_area?: string; location_landmark?: string | null },
+    reason: string,
+    adminUser: string,
+  ): Promise<'updated' | 'not_found' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+
+        const changedFields = Object.keys(updates).filter((field) => Object.prototype.hasOwnProperty.call(updates, field));
+        if (changedFields.length === 0) throw new Error('At least one editable field is required.');
+        const written = await tx.update(lostReportsTable).set({
+          ...updates,
+          updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at))).returning({ id: lostReportsTable.id });
+        if (written.length === 0) return 'protected_status';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'ADMIN_EDIT_LOST_REPORT',
+          `Lost report ${id} corrected fields [${changedFields.join(', ')}]. Reason: ${reason.trim()}.`,
+        );
+        return 'updated';
+      });
+    } catch (error) {
+      console.error('Failed to edit lost report:', error);
+      throw new Error('Failed to edit lost report.', { cause: error });
+    }
+  }
+
+  /**
    * PHASE 11A — a BOUNDED page of lost reports for the admin console.
    *
    * WHY THIS EXISTS
