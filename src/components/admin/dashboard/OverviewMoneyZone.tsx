@@ -78,11 +78,11 @@ export default function OverviewMoneyZone({
             (the financial-truthfulness guard that stops a claim COUNT
             being shown as money). They are styled to the same visual
             language as StatCard so the grid still reads as one set. */}
-        <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div className="r4m-admin-finance-metric-card bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
           <span className="block text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">Escrow Funds Held</span>
           <span className="block mt-1 text-section font-extrabold text-[var(--appearance-primary)] tabular-nums tracking-tight leading-tight">{formatKesAmount(dashboardData.stats.escrowHeldAmount).text}</span>
         </div>
-        <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div className="r4m-admin-finance-metric-card bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-5 shadow-sm">
           <span className="block text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">Claims in Escrow</span>
           <span className="block mt-1 text-section font-extrabold text-[var(--appearance-primary)] tabular-nums tracking-tight leading-tight">{formatMetricCount(dashboardData.stats.escrowHeldCount).text}</span>
         </div>
