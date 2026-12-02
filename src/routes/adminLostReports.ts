@@ -355,4 +355,50 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
     }
   });
 
+  // PATCH /api/admin/lost-reports/:id/edit
+  // Narrow correction surface: item name and coarse location only. Category
+  // changes stay on the classification route; document hashes, customer
+  // identity, private descriptions and case state are never accepted here.
+  app.patch('/api/admin/lost-reports/:id/edit', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const body = req.body ?? {};
+      const allowed = new Set(['item_name', 'location_area', 'location_landmark', 'reason']);
+      if (Object.keys(body).some((key) => !allowed.has(key))) {
+        return res.status(400).json({ error: 'This edit contains unsupported fields.' });
+      }
+      const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
+      }
+      const updates: { item_name?: string; location_area?: string; location_landmark?: string | null } = {};
+      if (Object.prototype.hasOwnProperty.call(body, 'item_name')) {
+        if (typeof body.item_name !== 'string' || body.item_name.trim().length < 2 || body.item_name.trim().length > 120) {
+          return res.status(400).json({ error: 'Item name must be between 2 and 120 characters.' });
+        }
+        updates.item_name = body.item_name.trim();
+      }
+      if (Object.prototype.hasOwnProperty.call(body, 'location_area')) {
+        if (typeof body.location_area !== 'string' || body.location_area.trim().length < 2 || body.location_area.trim().length > 160) {
+          return res.status(400).json({ error: 'Location area must be between 2 and 160 characters.' });
+        }
+        updates.location_area = body.location_area.trim();
+      }
+      if (Object.prototype.hasOwnProperty.call(body, 'location_landmark')) {
+        if (body.location_landmark !== null && (typeof body.location_landmark !== 'string' || body.location_landmark.trim().length > 160)) {
+          return res.status(400).json({ error: 'Landmark must be 160 characters or fewer.' });
+        }
+        updates.location_landmark = typeof body.location_landmark === 'string' ? (body.location_landmark.trim() || null) : null;
+      }
+      if (Object.keys(updates).length === 0) return res.status(400).json({ error: 'Choose at least one field to update.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const outcome = await db.adminEditLostReport(String(req.params.id || '').trim(), updates, reason, actor);
+      if (outcome === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (outcome === 'protected_status') return res.status(409).json({ error: 'Only active, unmatched lost reports can be edited here.' });
+      return res.json({ success: true, message: 'Lost report updated and audit-logged.' });
+    } catch (e: any) {
+      return sendServerError(res, e, 'ADMIN_LOST_REPORT_EDIT_ERROR');
+    }
+  });
+
 }
