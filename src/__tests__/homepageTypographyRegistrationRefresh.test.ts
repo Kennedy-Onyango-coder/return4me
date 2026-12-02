@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
+const navbar = read('src/components/Navbar.tsx');
+const app = read('src/App.tsx');
+const home = read('src/components/HomeView.tsx');
+const css = read('src/index.css');
+const input = read('src/components/ui/Input.tsx');
+const select = read('src/components/ui/Select.tsx');
+const textarea = read('src/components/ui/Textarea.tsx');
+
+describe('Return4me homepage and shared UI refresh', () => {
+  it('keeps the original wordmark and routes Register to agent registration', () => {
+    expect(navbar).toContain('/assets/logo_wordmark_transparent.png');
+    expect(navbar).toContain('Register as a Return4me agent');
+    expect(navbar).toContain('Register as an Agent');
+    expect(app).toContain("onRegisterAgent={() => navigate('/agent_portal', 'agent')}");
+  });
+
+  it('uses a compact editorial hero and existing responsive Return4me photography', () => {
+    expect(home).toContain('min-h-[350px] sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px]');
+    expect(home).toContain('`/assets/${s.img}-430w.webp`');
+    expect(home).toContain('return4me-hero-found-id-nairobi');
+    expect(home).toContain('md:w-[58%]');
+    expect(css).toContain('HERO PHOTOGRAPH SCRIM — warm brand surface blends into the real image on the right.');
+    expect(css).toContain("html[data-theme='dark'] .r4m-hero-scrim");
+  });
+
+  it('keeps shared fields readable, consistent and accessible', () => {
+    for (const source of [input, select, textarea]) {
+      expect(source).toContain('text-small font-semibold tracking-[0.01em]');
+      expect(source).toContain('hover:border-[var(--appearance-border-strong)]');
+      expect(source).toContain('shadow-sm');
+    }
+    expect(input).toContain('h-12');
+    expect(select).toContain('h-12');
+    expect(textarea).toContain('min-h-[112px]');
+    expect(input).toContain('aria-invalid={error ? true : undefined}');
+  });
+});
