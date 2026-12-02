@@ -5,9 +5,9 @@ import { resolve } from 'node:path';
 const read = (file: string) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const stripComments = (source: string) =>
   source
-    .replace(/\\{\\/\\*[\\s\\S]*?\\*\\//g, ' ')
-    .replace(/\\/\\*[\\s\\S]*?\\*\\//g, ' ')
-    .replace(/(^|[^:])\\/\\/[^\\n]*/g, '$1');
+    .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const surfaces = [
   ['Home', 'src/components/HomeView.tsx'],
@@ -25,14 +25,14 @@ const css = read('src/index.css');
 
 describe('UX-16A platform typography consistency', () => {
   it('keeps every primary surface connected to the shared semantic type ladder', () => {
-    const semanticRole = /\\btext-(?:caption|small|body|body-large|heading|subsection|section|page|display|hero)\\b/;
+    const semanticRole = /\btext-(?:caption|small|body|body-large|heading|subsection|section|page|display|hero)\b/;
     for (const [name, source] of sources) {
       expect(source, name).toMatch(semanticRole);
     }
   });
 
   it('does not ship arbitrary 9px, 10px or 11px text utilities in primary surfaces', () => {
-    const belowFloor = /\\b(?:[a-z]+:)*text-\\[(?:9|10|11)px\\]/;
+    const belowFloor = /\b(?:[a-z]+:)*text-\[(?:9|10|11)px\]/;
     for (const [name, source] of sources) {
       expect(source, name).not.toMatch(belowFloor);
     }
