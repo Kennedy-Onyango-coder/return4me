@@ -225,6 +225,8 @@ export function escapeTelegramHtml(raw: string | null | undefined): string {
 /** Everything a public post may contain. Built ONCE per broadcast. */
 export interface SocialPostFacts {
   status: SocialPostStatus;
+  /** Public report reference shown in the visual notice. */
+  referenceId: string;
   /** Finder-declared date the item was found; null for legacy records. */
   foundDate: string | null;
   /** Report submission time in Kenya local time, distinct from date found. */
@@ -300,7 +302,7 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
   const baseUrl = resolvePublicBaseUrl();
 
   return {
-    status: input.status,
+    status: input.status,\n    referenceId: input.itemId,
     categoryLabel: input.categoryLabel,
     // A sensitive document's user-entered label may itself disclose private identity.
     // Its verified category is the public label; never serialize itemName.
