@@ -401,7 +401,7 @@ describe('Batch C: the 12px type floor holds in every shipped view', () => {
     expect(offenders).toEqual([]);
     // The previously documented exception is now fully removed.
     expect(code(FORMER_MICRO_BADGE_FILE).match(SUB_CAPTION)).toEqual(null);
-    expect(code(FORMER_MICRO_BADGE_FILE)).toMatch(/w-5 h-5 rounded-full[\\s\\S]{0,90}text-caption/);
+    expect(code(FORMER_MICRO_BADGE_FILE)).toMatch(/w-5 h-5 rounded-full[\s\S]{0,90}text-caption/);
   });
 
   it('the caption step is the replacement that was actually used', () => {
