@@ -579,6 +579,9 @@ export interface Claim {
   agent_rated_at?: string | null;
   created_at: string;
   updated_at: string;
+  withdrawn_at?: string | Date | null;
+  withdrawn_by?: string | null;
+  withdrawal_reason?: string | null;
 }
 
 export interface Dispute {
@@ -11692,6 +11695,48 @@ await drizzleDb.transaction(async (tx) => {
     } catch (error) {
       console.error("Failed to classify lost report:", error);
       throw new Error("Failed to classify lost report.", { cause: error });
+    }
+  }
+
+  /**
+   * Admin withdrawal of an unmatched lost report. The report is retained for
+   * the owner and audit history; status=cancelled removes it from active
+   * matching. Reports already in match review or resolved states are protected
+   * for a separately reviewed case action.
+   */
+  public async adminWithdrawLostReport(
+    id: string,
+    reason: string,
+    adminUser: string,
+  ): Promise<'withdrawn' | 'not_found' | 'already_withdrawn' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.withdrawn_at || report.status === 'cancelled') return 'already_withdrawn';
+        if (report.status !== 'active') return 'protected_status';
+
+        const updated = await tx.update(lostReportsTable).set({
+          status: 'cancelled',
+          withdrawn_at: new Date(),
+          withdrawn_by: adminUser,
+          withdrawal_reason: reason.trim(),
+          updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at))).returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'protected_status';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'ADMIN_WITHDRAW_LOST_REPORT',
+          `Lost report ${id} cancelled and withdrawn from active matching. Reason: ${reason.trim()}.`,
+        );
+        return 'withdrawn';
+      });
+    } catch (error) {
+      console.error('Failed to withdraw lost report:', error);
+      throw new Error('Failed to withdraw lost report.', { cause: error });
     }
   }
 
