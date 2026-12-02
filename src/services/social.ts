@@ -473,7 +473,7 @@ export const SocialService = {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
-    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedPreview?.sensitive === true;
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedSensitive === true;
     const categoryName = buildCategoryLabel(category);
 
 
@@ -614,7 +614,7 @@ export const SocialService = {
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
     const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
-    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedSensitive === true;
     const categoryName = category?.name_en || 'Verified item category';
 
     // X uses the same privacy-transformed facts as Facebook and Telegram, with
@@ -1037,7 +1037,7 @@ export const SocialService = {
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
-    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedPreview?.sensitive === true;
     const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
     const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
     const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
