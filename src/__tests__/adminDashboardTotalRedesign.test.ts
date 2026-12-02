@@ -66,4 +66,10 @@ describe('Admin dashboard total redesign contracts', () => {
     expect(adminView).toContain('dedicated correction screen is not yet available');
     expect(adminView).toContain('disabled={adminCategoriesLoading || Boolean(selectedReviewItem.verified_category_id)}');
   });
+
+  it('uses the existing Return4me wordmark without recolouring the brand asset', () => {
+    expect(drawer).toContain('src="/assets/logo_wordmark_transparent.png"');
+    expect(drawer).toContain('alt="Return4me"');
+    expect(css).toContain('.r4m-admin-mobile-drawer > div:first-child img { filter: none; }');
+  });
 });
