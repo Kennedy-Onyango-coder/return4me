@@ -6287,9 +6287,9 @@ async function createApp() {
       }
       const outcome = await SocialService.editPublishedPost(publication.platform, publication.provider_post_id, text);
       if (outcome === 'unknown') {
-        await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'unknown');
+        await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'edit_unknown');
         await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_EDIT_UNKNOWN', `Edit outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
-        return res.status(202).json({ success: false, status: 'unknown', error: 'The provider response could not be confirmed. Reconcile the live post before making another change.' });
+        return res.status(202).json({ success: false, status: 'edit_unknown', error: 'The provider response could not be confirmed. Reconcile the live post before making another change.' });
       }
       if (outcome !== 'success') return res.status(502).json({ error: 'The social platform rejected the edit. The existing post was not marked as edited.' });
       const saved = await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'edited');
@@ -6316,9 +6316,9 @@ async function createApp() {
       }
       const outcome = await SocialService.takedownPublishedPost(publication.platform, publication.provider_post_id);
       if (outcome === 'unknown') {
-        await db.recordSocialPublicationTakedown(id, 'unknown');
+        await db.recordSocialPublicationTakedown(id, 'takedown_unknown');
         await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_TAKEDOWN_UNKNOWN', `Takedown outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
-        return res.status(202).json({ success: false, status: 'unknown', error: 'The provider response could not be confirmed. Check the platform before retrying or taking further action.' });
+        return res.status(202).json({ success: false, status: 'takedown_unknown', error: 'The provider response could not be confirmed. Check the platform before retrying or taking further action.' });
       }
       if (outcome !== 'success') return res.status(502).json({ error: 'The social platform did not confirm removal. The publication remains recorded as published.' });
       const saved = await db.recordSocialPublicationTakedown(id, 'taken_down');
