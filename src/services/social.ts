@@ -485,6 +485,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
@@ -610,6 +611,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
