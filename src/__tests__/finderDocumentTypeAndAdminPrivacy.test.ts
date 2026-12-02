@@ -23,6 +23,8 @@ describe('Finder document-type and privacy hand-off', () => {
     expect(body).toContain('ocr_extracted_name: null');
     expect(body).toContain('document_number_hash: documentNumberHash');
     expect(body).toContain('document_name_fuzzy: documentNameFuzzy');
+    expect(body).toContain('const isSensitiveDocument = Boolean(identityCategory && identityCategory.is_sensitive_document !== false)');
+    expect(body).toContain('Document identity values are only accepted for sensitive-document categories.');
     expect(body).not.toContain('ocr_extracted_number: isDescriptionOnly');
     expect(body).not.toContain('ocr_extracted_name: isDescriptionOnly');
   });

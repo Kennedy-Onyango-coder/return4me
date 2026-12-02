@@ -5642,7 +5642,15 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         label="Item Category"
                         id="review-category"
                         value={reviewCategoryId}
-                        onChange={(e) => setReviewCategoryId(e.target.value)}
+                        onChange={(e) => {
+                          const nextCategoryId = e.target.value;
+                          const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
+                          setReviewCategoryId(nextCategoryId);
+                          if (!nextCategory || nextCategory.is_sensitive_document === false) {
+                            setReviewOcrNumber('');
+                            setReviewOcrName('');
+                          }
+                        }}
                         disabled={adminCategoriesLoading || Boolean(selectedReviewItem.verified_category_id)}
                       >
                           {adminCategoriesLoading ? (
@@ -5873,7 +5881,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           type="checkbox"
                           id="reviewIsDescriptionOnly"
                           checked={reviewIsDescriptionOnly}
-                          onChange={(e) => setReviewIsDescriptionOnly(e.target.checked)}
+                          onChange={(e) => {
+                            setReviewIsDescriptionOnly(e.target.checked);
+                            if (e.target.checked) {
+                              setReviewOcrNumber('');
+                              setReviewOcrName('');
+                            }
+                          }}
                           className="rounded text-[var(--appearance-primary)] h-4 w-4"
                         />
                         <label htmlFor="reviewIsDescriptionOnly" className="text-caption font-bold text-[var(--appearance-text-primary)]">
@@ -5890,7 +5904,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           placeholder="Write a clear, searchable description of the item (e.g. 'Key ring with a black fob and 3 keys')"
                           required
                         />
-                      ) : (
+                      ) : categories.find((category: any) => category.id === reviewCategoryId) &&
+                        categories.find((category: any) => category.id === reviewCategoryId)?.is_sensitive_document !== false ? (
                         <>
                           <Input
                             label="Document / ID Number (optional)"
@@ -5912,6 +5927,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           />
                           <p className="text-caption text-[var(--appearance-text-muted)]">Any name entered here is converted to a masked matching clue before storage.</p>
                         </>
+                      ) : (
+                        <p className="text-caption text-[var(--appearance-text-muted)]">Document identity fields are unavailable for this category. No document number or holder name will be retained.</p>
                       )}
 
                       <div className="flex gap-2">

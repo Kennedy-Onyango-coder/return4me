@@ -5636,17 +5636,29 @@ async function createApp() {
       // data layer's conditional write, never from this pre-write read.
       const oldAgentId = existingItem.assigned_agent_id ?? null;
 
-      // Calculate privacy-preserving matching values. The supplied values are
-      // request-local only: no full document number or Finder holder name is
-      // written to an item row by this Admin review action.
-      let documentNumberHash = isDescriptionOnly ? null : (existingItem.document_number_hash ?? null);
-      let documentNameFuzzy = isDescriptionOnly ? null : (existingItem.document_name_fuzzy ?? null);
-      if (!isDescriptionOnly && typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) {
+      // Document identifiers are accepted only for a resolved sensitive-document
+      // category. A missing or non-sensitive category fails closed and clears any
+      // stale matching hash/clue rather than reusing it under a different item type.
+      const identityCategoryId = existingItem.verified_category_id || validatedCategoryId;
+      const identityCategory = identityCategoryId ? await db.getCategory(identityCategoryId) : null;
+      const isSensitiveDocument = Boolean(identityCategory && identityCategory.is_sensitive_document !== false);
+      if (!isSensitiveDocument && (
+        (typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) ||
+        (typeof ocrExtractedName === 'string' && ocrExtractedName.trim())
+      )) {
+        return res.status(400).json({ error: 'Document identity values are only accepted for sensitive-document categories.' });
+      }
+
+      // Supplied identity values are request-local only. New review writes keep
+      // plaintext OCR columns NULL and persist only the HMAC/masked clue.
+      let documentNumberHash = isDescriptionOnly || !isSensitiveDocument ? null : (existingItem.document_number_hash ?? null);
+      let documentNameFuzzy = isDescriptionOnly || !isSensitiveDocument ? null : (existingItem.document_name_fuzzy ?? null);
+      if (!isDescriptionOnly && isSensitiveDocument && typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) {
         documentNumberHash = hashDocument(ocrExtractedNumber);
       }
-      if (!isDescriptionOnly && typeof ocrExtractedName === 'string' && ocrExtractedName.trim()) {
+      if (!isDescriptionOnly && isSensitiveDocument && typeof ocrExtractedName === 'string' && ocrExtractedName.trim()) {
         documentNameFuzzy = maskName(ocrExtractedName);
-      }
+      }}
 
       // -----------------------------------------------------------------------
       // PHASE 16.1 BATCH 3 (3B-2) — THE WRITE IS NOW ATTRIBUTED, SO THE HISTORY
