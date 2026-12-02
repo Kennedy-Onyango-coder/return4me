@@ -1383,6 +1383,8 @@ export const social_publications = pgTable("social_publications", {
   publication_type: varchar("publication_type", { length: 30 }).notNull(),
   status: varchar("status", { length: 20 }).default("pending").notNull(),
   provider_post_id: varchar("provider_post_id", { length: 200 }),
+  // Admin-approved branded image card sent to social providers; original item media remains private.
+  graphic_photo_url: text("graphic_photo_url"),
   last_error: text("last_error"),
   attempt_count: integer("attempt_count").default(1).notNull(),
   next_attempt_at: timestamp("next_attempt_at", { withTimezone: true }),
