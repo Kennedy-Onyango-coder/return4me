@@ -272,3 +272,10 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - Added explicit accessible section labels for Financial Position and Money in Flight. No metric definitions, DTO fields, backend aggregation, money semantics, navigation targets or permissions changed.
 - Added regression coverage to `src/__tests__/adminDashboardTotalRedesign.test.ts` for the responsive grids and accessible labels.
 - **Still under audit:** metric-to-query lineage, queue count semantics, status/staleness/error states, every Overview shortcut, refresh/retry behaviour and browser rendering at phone/tablet/desktop widths. The Overview is not yet marked complete.
+
+
+### Phase 2 — Agents Hub interaction/accessibility repair (in progress)
+- Found and repaired nested interactive semantics in the Agent directory: the row container no longer masquerades as a button around a real disclosure button. The visible View Details/Hide Details control is the single keyboard-accessible disclosure trigger and exposes its expanded state.
+- Applied dedicated Agent card, header, details and action styling hooks with mobile full-width action controls.
+- Focused regression coverage added to the Admin redesign contract test.
+- The full Agents Hub functional/backend audit remains in progress; no application rejection state or endpoint was added.
