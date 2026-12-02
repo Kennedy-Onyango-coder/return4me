@@ -161,7 +161,7 @@ export function registerFinderReportRoutes(
     // refused with no side effects at all.
     // -----------------------------------------------------------------------
     const normalizedFoundDate = typeof foundDate === 'string' ? foundDate.trim() : '';
-    const parsedFoundDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(normalizedFoundDate)
+    const parsedFoundDate = /^\d{4}-\d{2}-\d{2}$/.test(normalizedFoundDate)
       ? new Date(`${normalizedFoundDate}T00:00:00.000Z`)
       : null;
     const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
