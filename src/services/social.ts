@@ -98,7 +98,7 @@ function oauthPercentEncode(str: string): string {
  */
 function sanitizeAdminTelegramHtml(value: string): string {
   const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  return escaped.replace(/&lt;(\\/?(?:b|i|u|s|code))&gt;/gi, (_match, tag: string) => `<${tag}>`);
+  return escaped.replace(/&lt;(\/?b|\/?i|\/?u|\/?s|\/?code)&gt;/gi, (_match, tag: string) => \`<\${tag}>\`);
 }
 
 function buildOAuth1Header(
@@ -968,8 +968,8 @@ export const SocialService = {
     }
 
     const currentPhotoHash = approvedPreview?.imageMode === 'sensitive_blurred_preview'
-      ? (item.sensitive_preview_photo_url ? crypto.createHash('sha256').update(String(item.sensitive_preview_photo_url)).digest('hex') : null)
-      : (!currentSensitive && item.photo_url ? crypto.createHash('sha256').update(String(item.photo_url)).digest('hex') : null);
+      ? (item.sensitive_preview_photo_url ? crypto.createHash('sha256').update(String(item.sensitive_preview_photo_url).split('?')[0]).digest('hex') : null)
+      : (!currentSensitive && item.photo_url ? crypto.createHash('sha256').update(String(item.photo_url).split('?')[0]).digest('hex') : null);
     if (approvedPreview && (approvedPreview.imageMode === 'verified_item_photo' || approvedPreview.imageMode === 'sensitive_blurred_preview') && currentPhotoHash !== approvedPreview.photoHash) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
         status: 'permanent_failure',
@@ -1083,7 +1083,7 @@ export const SocialService = {
     const imageUrl = imageMode === 'sensitive_blurred_preview'
       ? item.sensitive_preview_photo_url ?? null
       : imageMode === 'verified_item_photo' ? item.photo_url ?? null : null;
-    const photoHash = imageUrl ? crypto.createHash('sha256').update(String(imageUrl)).digest('hex') : null;
+    const photoHash = imageUrl ? crypto.createHash('sha256').update(String(imageUrl).split('?')[0]).digest('hex') : null;
     const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode, photoHash })).digest('hex');
     return { text, sensitive, imageMode, hash, photoHash, imageUrl };
   },
