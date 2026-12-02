@@ -96,8 +96,13 @@ function oauthPercentEncode(str: string): string {
  * creation endpoints both still require OAuth 1.0a user-context auth for a
  * bot posting as a specific account.
  */
+function sanitizeAdminTelegramHtml(value: string): string {
+  const escaped = value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return escaped.replace(/&lt;(\\/?(?:b|i|u|s|code))&gt;/gi, (_match, tag: string) => `<${tag}>`);
+}
+
 function buildOAuth1Header(
-  method: 'POST' | 'GET',
+  method: 'POST' | 'GET' | 'DELETE',
   url: string,
   extraParams: Record<string, string>,
   creds: TwitterOAuthCreds
@@ -302,6 +307,100 @@ export const SocialService = {
     } catch (err) {
       console.error('[SOCIAL SERVICE] Failed to read publishing-pause setting — failing safe (treating as paused):', err);
       return true;
+    }
+  },
+
+  /**
+   * Edit an already-published post where the provider supports in-place edits.
+   * X does not expose a post-edit endpoint; callers must use takedown and a
+   * fresh Admin-approved publication instead.
+   */
+  async editPublishedPost(platform: string, providerPostId: string, text: string): Promise<'success' | 'failed' | 'unknown' | 'unsupported'> {
+    try {
+      if (platform === 'twitter') return 'unsupported';
+      if (platform === 'facebook') {
+        const token = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+        if (!token || !providerPostId) return 'failed';
+        const url = `https://graph.facebook.com/v18.0/${encodeURIComponent(providerPostId)}`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, access_token: token }),
+        });
+        if (!response.ok) return 'failed';
+        const data = await response.json().catch(() => ({}));
+        return data?.success === false ? 'failed' : 'success';
+      }
+      if (platform === 'telegram') {
+        const token = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
+        const separator = providerPostId.lastIndexOf(':');
+        const chatId = separator > 0 ? providerPostId.slice(0, separator) : '';
+        const messageId = Number(providerPostId.slice(separator + 1));
+        if (!token || !chatId || !Number.isInteger(messageId) || messageId <= 0) return 'failed';
+        const safeText = sanitizeAdminTelegramHtml(text);
+        const call = async (method: 'editMessageCaption' | 'editMessageText', field: 'caption' | 'text') => {
+          const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, message_id: messageId, [field]: safeText, parse_mode: 'HTML' }),
+          });
+          const data = await response.json().catch(() => ({}));
+          return { ok: response.ok && data?.ok === true, description: String(data?.description || '').toLowerCase() };
+        };
+        const caption = await call('editMessageCaption', 'caption');
+        if (caption.ok) return 'success';
+        if (!caption.description.includes('no caption')) return 'failed';
+        const message = await call('editMessageText', 'text');
+        return message.ok ? 'success' : 'failed';
+      }
+      return 'unsupported';
+    } catch {
+      return 'unknown';
+    }
+  },
+
+  /**
+   * Remove a previously published post from its provider. Provider identifiers
+   * are accepted only inside this service and are never returned to the Admin UI.
+   */
+  async takedownPublishedPost(platform: string, providerPostId: string): Promise<'success' | 'failed' | 'unknown'> {
+    try {
+      if (!providerPostId) return 'failed';
+      if (platform === 'facebook') {
+        const token = process.env.FACEBOOK_PAGE_ACCESS_TOKEN?.trim();
+        if (!token) return 'failed';
+        const url = `https://graph.facebook.com/v18.0/${encodeURIComponent(providerPostId)}?access_token=${encodeURIComponent(token)}`;
+        const response = await fetch(url, { method: 'DELETE' });
+        return response.ok ? 'success' : 'failed';
+      }
+      if (platform === 'telegram') {
+        const token = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
+        const separator = providerPostId.lastIndexOf(':');
+        const chatId = separator > 0 ? providerPostId.slice(0, separator) : '';
+        const messageId = Number(providerPostId.slice(separator + 1));
+        if (!token || !chatId || !Number.isInteger(messageId) || messageId <= 0) return 'failed';
+        const response = await fetch(`https://api.telegram.org/bot${token}/deleteMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chatId, message_id: messageId }),
+        });
+        const data = await response.json().catch(() => ({}));
+        return response.ok && data?.ok === true ? 'success' : 'failed';
+      }
+      if (platform === 'twitter') {
+        const apiKey = process.env.TWITTER_API_KEY?.trim();
+        const apiSecret = process.env.TWITTER_API_SECRET?.trim();
+        const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
+        const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
+        if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) return 'failed';
+        const url = `https://api.twitter.com/2/tweets/${encodeURIComponent(providerPostId)}`;
+        const auth = buildOAuth1Header('DELETE', url, {}, { apiKey, apiSecret, accessToken, accessTokenSecret });
+        const response = await fetch(url, { method: 'DELETE', headers: { Authorization: auth } });
+        return response.ok ? 'success' : 'failed';
+      }
+      return 'failed';
+    } catch {
+      return 'unknown';
     }
   },
 
