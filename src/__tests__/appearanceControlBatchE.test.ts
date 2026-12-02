@@ -4,6 +4,7 @@ import path from 'path';
 import { translations } from '../types';
 import {
   APPEARANCE_STORAGE_KEY,
+  nextAppearancePreference,
   persistAppearance,
   resolveAppearance,
   type AppearancePreference,
@@ -17,7 +18,6 @@ const shell = read('src/components/dashboard/DashboardShell.tsx');
 const control = read('src/components/AppearanceControl.tsx');
 const css = read('src/index.css');
 
-const appearanceKeys = ['appearanceLabel', 'appearanceLight', 'appearanceDark', 'appearanceSystem'];
 const semanticTokens = [
   'background', 'surface', 'surface-muted', 'text-primary', 'text-secondary',
   'text-muted', 'border', 'border-strong', 'accent', 'accent-foreground',
@@ -37,30 +37,32 @@ describe('premium appearance selector', () => {
     expect(app).toContain('const [appearancePreference, setAppearancePreference] = useState<AppearancePreference>');
   });
 
-  it('offers exactly the three supported appearance preferences', () => {
-    for (const value of ['light', 'dark', 'system']) {
-      expect(control).toContain(`value: '${value}' as const`);
-      expect(control).toContain(`data-appearance-option={option}`);
-    }
-    expect((control.match(/data-appearance-option=/g) || [])).toHaveLength(1);
-    expect(control).toContain('aria-pressed={selected}');
-    expect(control).toContain('role="group"');
-    expect(control).toContain('aria-label={labels.appearance}');
-    expect(control).toContain('onClick={() => onChange(option)}');
+  it('renders one accessible icon-only toggle with the correct icon for the effective theme', () => {
+    expect(control).toContain("import { Moon, Sun } from 'lucide-react'");
+    expect(control).toContain('const Icon = isDark ? Sun : Moon');
+    expect(control).toContain('aria-label={actionLabel}');
+    expect(control).toContain('aria-pressed={isDark}');
+    expect(control).toContain('data-appearance-toggle');
+    expect(control).toContain('h-11 w-11');
+    expect(control).toContain('animate={{ rotate: isDark ? 180 : 0 }}');
+    expect(control).toContain('prefersReducedMotion ? 0 : 0.35');
+    expect(control).not.toContain('Monitor');
+    expect(control).not.toContain('data-appearance-option');
+    expect(control).not.toContain('fullWidth');
+    expect(control).not.toContain('minWidth');
+    expect((control.match(/<button/g) || [])).toHaveLength(1);
   });
 
-  it('uses icon-led controls with readable drawer labels and 40px minimum controls', () => {
-    expect(control).toContain("import { Monitor, Moon, Sun } from 'lucide-react'");
-    expect(control).toContain('min-h-[44px]');
-    expect(control).toContain('{fullWidth && <span>{label}</span>}');
-    expect(control).toContain('title={label}');
-    expect(control).toContain('aria-label={label}');
+  it('toggles explicit and system preferences to the opposite effective theme', () => {
+    expect(nextAppearancePreference('light')).toBe('dark');
+    expect(nextAppearancePreference('dark')).toBe('light');
+    expect(nextAppearancePreference('system', darkSystem())).toBe('light');
+    expect(nextAppearancePreference('system', { matchMedia: vi.fn(() => ({ matches: false })) })).toBe('dark');
   });
 
   it('integrates one shared control in desktop, compact header, drawer and authenticated shell', () => {
     expect(navbar).toContain("import AppearanceControl from './AppearanceControl'");
     expect((navbar.match(/<AppearanceControl /g) || [])).toHaveLength(3);
-    expect(navbar).toContain('fullWidth');
     expect(shell).toContain("import AppearanceControl from '../AppearanceControl'");
     expect((shell.match(/<AppearanceControl /g) || [])).toHaveLength(1);
     for (const source of [navbar, shell]) {
