@@ -6179,6 +6179,13 @@ async function createApp() {
         publication.publication_type,
       );
       if (!preview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
+      const saved = await db.saveSocialPublicationPreview(publication.id, {
+        text: preview.text,
+        hash: preview.hash,
+        sensitive: preview.sensitive,
+        imageMode: preview.imageMode,
+      });
+      if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
       res.setHeader('Cache-Control', 'no-store');
       return res.json({
         preview: {
@@ -6188,6 +6195,7 @@ async function createApp() {
           text: preview.text,
           sensitive: preview.sensitive,
           image_mode: preview.imageMode,
+          preview_hash: preview.hash,
         },
       });
     } catch (error) {
@@ -6205,8 +6213,12 @@ async function createApp() {
       if (await SocialService._isPublishingPaused()) {
         return res.status(409).json({ error: 'Social publishing is paused. The approval has not been recorded; resume publishing before approving this post.' });
       }
+      const previewHash = typeof req.body?.preview_hash === 'string' ? req.body.preview_hash.trim() : '';
+      if (!/^[a-f0-9]{64}$/.test(previewHash)) {
+        return res.status(400).json({ error: 'Load the current platform preview before approving this post.' });
+      }
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason);
+      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash);
       if (!approved) {
         return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
       }
@@ -6218,7 +6230,10 @@ async function createApp() {
         });
         return res.status(400).json({ error: 'This publication type or platform is not supported.' });
       }
-      const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type);
+      const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type, {
+        text: approved.preview_text,
+        sensitive: approved.preview_sensitive,
+      });
       await db.logAudit(actor, 'SOCIAL_PUBLICATION_APPROVED', `Approved ${approved.platform} ${approved.publication_type} for item ${approved.item_id}. Reason: ${reason}. Provider outcome: ${outcome}.`);
       res.setHeader('Cache-Control', 'no-store');
       return res.json({ success: true, outcome });
