@@ -93,3 +93,65 @@
 - SMS delivery is disabled at the gateway and notification boundary. All new notifications must use email; historical SMS event definitions remain only for old-row interpretation.
 
 **Acceptance remains pending** until the integrated CI, migration checks, Finder/browser acceptance and the new proposal/classification/routing/email regression tests pass. Road routing additionally requires the server-side Google Routes key to be configured to use real road distance; without it, Haversine fallback is deliberate and disclosed.
+
+
+## Smart Finder reporting — FD-01 to FD-06 (approved 2026-12-02)
+
+**Work branch:** `feat/finder-smart-item-reporting`  
+**Base:** `main` at `ee36bbbc90e34fe6b5020bab1f91983f46a931a7`  
+**Status:** Implementation in progress. No merge, production migration or deployment authorised.
+
+### Owner-approved product decisions
+
+- Every uploaded found-item photo receives a category proposal from the existing active-category allow-list.
+- Document OCR is separate from general classification and runs only when the Finder explicitly selects a sensitive-document category or the classifier proposes one marked sensitive.
+- Names and document/reference numbers are editable, require explicit Finder review when extracted, and are never treated as proof of identity, authenticity or ownership.
+- Category proposals are suggestions only. The Finder can select/correct the item type; the assigned Agent remains responsible for final physical verification and operational category confirmation.
+- Document, academic-record and electronic-item forms show relevant fields rather than one generic set of questions.
+- The Finder must never see AI terminology, AI badges, robot/chatbot imagery, generated-looking visual treatments or AI-branded notifications. Use existing Return4me components, typography, colour and plain-language status text only.
+- Recognition/OCR failure must not block manual reporting.
+- Sensitive personal identifiers must not appear in public listings, email notifications, analytics or logs. Do not persist raw identity-document numbers without an approved encrypted storage and access-control design.
+
+### Audit findings
+
+- The OCR service and `POST /api/items/analyze` route already exist, with Gemini/Groq provider fallback, image signature checks and bounded extraction output.
+- The Finder previously copied extracted name/number into component state but did not render editable inputs for those values or require explicit review.
+- The Finder previously did not call the existing `POST /api/items/suggest-category` endpoint immediately after photo selection. The report endpoint already performed a category suggestion during submission and stored `suggested_category_id` plus confidence; this is retained as a server-side fallback.
+- The existing item schema has suggestion fields but no structured general-purpose item-attributes field. This must be added with an idempotent migration and integrated into persistence and operational views before category-specific attributes can be considered complete.
+- Live provider credentials/connectivity and extraction accuracy remain unverified; source inspection and unit tests cannot establish production provider health.
+
+### Combined group 1 — FD-01, FD-02 and FD-03
+
+**Status:** Source changes committed on the work branch; exact-head CI pending.
+
+- [x] Finder calls the allow-listed category suggestion endpoint after photo selection for every item.
+- [x] Category suggestion is non-blocking and guarded against stale responses when photos are replaced or removed.
+- [x] Added an editable item-type selector so the Finder can correct the proposed category.
+- [x] Sensitive-document OCR is triggered separately for an explicitly selected or suggested sensitive category; ordinary categories do not invoke the document OCR endpoint.
+- [x] Added editable name-on-document and document/reference-number fields, plus an explicit review checkbox when extracted values are present.
+- [x] Added conditional academic-document and electronics attributes to the Identify stage.
+- [x] Updated source-level tests for the revised Finder experience.
+- [ ] Structured item-attribute persistence, sensitive-data retention/access policy and Agent/Admin operational presentation: pending group 2.
+- [ ] Verify all existing Finder form contracts, full TypeScript/test/build workflow and browser acceptance: pending.
+- [ ] Controlled non-production OCR provider smoke tests using approved sample documents: pending.
+
+### Combined group 2 — FD-04, FD-05 and FD-06
+
+**Status:** Pending.
+
+- [ ] Add robust image classification for every reportable item, with strict active-category allow-list validation and safe low-confidence handling.
+- [ ] Expand category-specific field definitions to cover documents, academic records, electronics and common personal belongings without hard-coded UI branching becoming the long-term taxonomy.
+- [ ] Add a versioned/idempotent JSONB attribute persistence migration; validate and allow-list every attribute server-side.
+- [ ] Keep identity-document names/numbers transient unless a separately approved encrypted/private persistence design is implemented. Public item views and notifications must never expose these values.
+- [ ] Integrate non-sensitive confirmed attributes into authorised Agent/Admin operational views with role-based masking and audit controls.
+- [ ] Add API, migration, persistence, privacy, accessibility, responsive and full journey regression coverage.
+- [ ] Confirm exact-head CI passes and perform independent browser acceptance. Run provider smoke tests only in non-production with approved synthetic/sample documents.
+
+### Acceptance and release gates
+
+- Exact-head CI green, including TypeScript/lint, complete test suite, production build, security checks, migration checks and browser workflow checks available in CI.
+- Manual visual review confirms the existing Return4me brand and no AI-styled UI or notifications.
+- No category proposal silently becomes an authoritative verified category.
+- No raw document identifier is publicly exposed or persisted without approved protection.
+- Provider failure, malformed image, low confidence, timeout and manual correction all preserve the ability to report.
+- Source implementation, independent acceptance and production readiness must be recorded separately. Production deployment remains unauthorised.
