@@ -300,7 +300,7 @@ describe('social retry covers found and reunited publication types', () => {
     const sweepStart = serverTs.indexOf('async function socialRetrySweep()');
     const sweepBody = serverTs.slice(sweepStart, sweepStart + 2600);
     expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) return;');
-    expect(sweepBody).toContain('SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type)');
+    expect(sweepBody).toContain('SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {');
   });
 });
 
