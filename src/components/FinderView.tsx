@@ -13,6 +13,7 @@ import { translations } from '../types';
 // expected. The exact-location field stays free text.
 import { countiesByUxGroup } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
+import { foundItemAttributeProfile } from '../config/foundItemAttributeProfiles';
 import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
@@ -147,8 +148,18 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Form Fields
   const [categoryId, setCategoryId] = useState('');
   const [categoryManuallySet, setCategoryManuallySet] = useState(false);
+  const [suggestedCategoryId, setSuggestedCategoryId] = useState('');
+  const [categorySuggestionStatus, setCategorySuggestionStatus] = useState('');
+  const [documentDetailsReviewed, setDocumentDetailsReviewed] = useState(false);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
+  const [itemBrand, setItemBrand] = useState('');
+  const [itemModel, setItemModel] = useState('');
+  const [itemColour, setItemColour] = useState('');
+  const [itemSerialNumber, setItemSerialNumber] = useState('');
+  const [documentInstitution, setDocumentInstitution] = useState('');
+  const [documentQualification, setDocumentQualification] = useState('');
+  const [documentIssueYear, setDocumentIssueYear] = useState('');
   /**
    * PHASE 16.1 (BATCH 1) — the name the Finder gives the item they found.
    *
@@ -189,6 +200,17 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setPhotoBase64(dataUrl);
     setExtractedNumber('');
     setExtractedName('');
+    setDocumentDetailsReviewed(false);
+    categoryRequestRef.current += 1;
+    setSuggestedCategoryId('');
+    setCategorySuggestionStatus('');
+    setItemBrand('');
+    setItemModel('');
+    setItemColour('');
+    setItemSerialNumber('');
+    setDocumentInstitution('');
+    setDocumentQualification('');
+    setDocumentIssueYear('');
     setIsAnalyzing(false);
     setAnalysisStatus('');
     setErrorMsg('');
@@ -200,25 +222,37 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       setCategoryId('');
       setCategoryManuallySet(false);
     }
-    // Document extraction runs only after the Finder selects a category that
-    // is configured as sensitive. Unclassified and ordinary-item photos stay
-    // in the report flow and are never sent to an OCR provider.
-    if (shouldRunDocumentOcr()) {
-      analyzeImage(dataUrl);
-    } else {
+    // Every photo receives an allow-listed category suggestion. Document OCR
+    // remains a separate request and runs only for a selected or suggested
+    // sensitive-document category.
+    const categoryToken = ++categoryRequestRef.current;
+    void suggestPhotoCategory(dataUrl, categoryToken);
+    if (shouldRunDocumentOcr()) analyzeImage(dataUrl);
+    else {
       setAnalysisStage('empty');
-      setAnalysisStatus('Photo received. The assigned Agent will verify the item category.');
+      setAnalysisStatus('Photo received. You can continue while we identify the item type.');
     }
   };
 
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
+    categoryRequestRef.current += 1;
     ocrAbortRef.current?.abort();
     ocrAbortRef.current = null;
     setPhotoBase64(null);
     setExtractedNumber('');
     setExtractedName('');
+    setDocumentDetailsReviewed(false);
+    setSuggestedCategoryId('');
+    setCategorySuggestionStatus('');
+    setItemBrand('');
+    setItemModel('');
+    setItemColour('');
+    setItemSerialNumber('');
+    setDocumentInstitution('');
+    setDocumentQualification('');
+    setDocumentIssueYear('');
     setIsAnalyzing(false);
     setAnalysisStatus('');
     setErrorMsg('');
@@ -249,6 +283,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const ocrAbortRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(true);
   const categoryManuallySetRef = useRef(false);
+  const categoryRequestRef = useRef(0);
 
   /**
    * CAT-11 (Phase 16.1 Batch 1) — is the SELECTED category a sensitive document?
@@ -414,6 +449,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     // OCR output never assigns a category. The Agent makes the final decision.
     setExtractedNumber(typeof data.documentNumber === 'string' ? data.documentNumber : (data.documentNumber || ''));
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
+    setDocumentDetailsReviewed(false);
     const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentNumber || data.fullName);
     setAnalysisStage(hasUseful ? 'success' : 'empty');
     if (!hasUseful) {
@@ -423,8 +459,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     }
   };
 
-  const analyzeImage = async (base64Data: string) => {
-    if (!shouldRunDocumentOcr()) return;
+  const analyzeImage = async (base64Data: string, explicitlySelected = false) => {
+    if (!explicitlySelected && !shouldRunDocumentOcr()) return;
     const mime = detectSupportedImageMimeType(base64Data);
     if (!mime) {
       setAnalysisStage('failed');
@@ -491,6 +527,33 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (isMountedRef.current && ocrRequestRef.current === token) {
         setIsAnalyzing(false);
       }
+    }
+  };
+
+  // Category suggestions are constrained to active server-side categories.
+  // Failure is non-blocking and never changes the Finder's own item description.
+  const suggestPhotoCategory = async (base64Data: string, token: number) => {
+    setCategorySuggestionStatus('Checking the item type…');
+    try {
+      const response = await fetch('/api/items/suggest-category', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photoBase64: base64Data }),
+      });
+      if (!response.ok) throw new Error('Category suggestion unavailable');
+      const result = await response.json();
+      if (!isMountedRef.current || token !== categoryRequestRef.current) return;
+      if (result?.available && typeof result.categoryId === 'string') {
+        const match = categories.find((category: any) => category.id === result.categoryId);
+        if (match) {
+          setSuggestedCategoryId(match.id);
+          setCategorySuggestionStatus(`Possible item type: ${match.name_en}. Please confirm or change it.`);
+          if (match.is_sensitive_document !== false && !categoryId && !categoryManuallySetRef.current) await analyzeImage(base64Data, true);
+          return;
+        }
+      }
+      setCategorySuggestionStatus('We could not identify the item type. You can choose it below.');
+    } catch {
+      if (isMountedRef.current && token === categoryRequestRef.current) setCategorySuggestionStatus('Item identification is unavailable. You can choose the item type below.');
     }
   };
 
@@ -589,8 +652,11 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!itemName.trim()) {
         return 'Please enter the item name.';
       }
-      if (!isSensitive && (!description || !extractedName)) {
-        return 'Please provide a title and description.';
+      if (!isSensitive && !description) {
+        return 'Please provide a description for this item.';
+      }
+      if (isSensitive && (extractedName || extractedNumber) && !documentDetailsReviewed) {
+        return 'Please confirm or correct the document details before continuing.';
       }
       return null;
     }
@@ -723,6 +789,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
+          finderSelectedCategoryId: categoryManuallySet ? categoryId || undefined : undefined,
+          documentDetailsReviewed,
+          confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined,
           photoBase64,
           locationDescription,
           foundCounty,
@@ -732,6 +801,12 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           finderPhone,
           finderEmail: finderEmail.trim().toLowerCase(),
           description: description.trim() || undefined,
+          itemAttributes: {
+            brand: itemBrand.trim() || undefined, model: itemModel.trim() || undefined,
+            colour: itemColour.trim() || undefined, serialNumber: itemSerialNumber.trim() || undefined,
+            institution: documentInstitution.trim() || undefined, qualification: documentQualification.trim() || undefined,
+            issueYear: documentIssueYear.trim() || undefined,
+          },
           proposedCategoryName: proposedCategoryName.trim() || undefined,
         }),
       });
@@ -1055,9 +1130,22 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 </div>
               )}
 
-              <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2" role="status">
-                <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item classification</p>
-                <p className="text-sm text-ink-muted">No category selection is needed. The system analyzes the required photo when you submit the report; an assigned Agent then confirms or corrects the suggestion after inspecting the item.</p>
+              <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-2">
+                <p className="text-xs font-extrabold uppercase tracking-wider text-ink-muted">Item type</p>
+                {categorySuggestionStatus && <p className="text-sm text-ink-muted" role="status" aria-live="polite">{categorySuggestionStatus}</p>}
+                <label htmlFor="finder-category-choice" className="block text-sm font-semibold text-primary-green">Choose or correct the item type</label>
+                <select id="finder-category-choice" value={categoryManuallySet ? categoryId : suggestedCategoryId} onChange={(event) => {
+                  const nextId = event.target.value;
+                  setCategoryId(nextId);
+                  setCategoryManuallySet(true);
+                  setDocumentDetailsReviewed(false);
+                  if (nextId && categories.find((category: any) => category.id === nextId)?.is_sensitive_document !== false && photoBase64) void analyzeImage(photoBase64, true);
+                  else { ocrRequestRef.current += 1; ocrAbortRef.current?.abort(); setIsAnalyzing(false); setAnalysisStage('idle'); setAnalysisError(null); setExtractedName(''); setExtractedNumber(''); }
+                }} className="w-full rounded-xl border border-line-subtle bg-white px-3 py-2.5 text-sm text-ink" disabled={isSubmitting || categoriesLoading}>
+                  <option value="">Select item type</option>
+                  {categories.map((category: any) => <option key={category.id} value={category.id}>{category.name_en}</option>)}
+                </select>
+                <p className="text-xs text-ink-muted">The suggested type is not final. You can change it at any time.</p>
                 <p className="text-xs text-ink-muted">Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.</p>
                 <div className="space-y-1 pt-2">
                   <label htmlFor="finder-category-proposal" className="block text-sm font-semibold text-primary-green">Category not listed? Suggest one (optional)</label>
@@ -1115,14 +1203,42 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 maxLength={2000}
               />
 
-              {/* Analysis results are pre-fill suggestions the finder can correct.
-                  The scan reads the image; it does not verify ownership, identity
-                  or authenticity — so the person reporting must review it. */}
-              {photoBase64 && !isAnalyzing && (extractedNumber || extractedName) && (
-                <p className="text-caption text-ink-muted leading-normal">
-                  {'Please check the details above and correct anything the scan got wrong.'}
-                </p>
+              {/* Extracted details are editable suggestions and require explicit
+                  Finder review. They are not identity or ownership verification. */}
+              {photoBase64 && Boolean(categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId))?.is_sensitive_document) && (
+                <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
+                  <div>
+                    <p className="text-sm font-semibold text-primary-green">Document details</p>
+                    <p className="text-xs text-ink-muted">
+                      {(extractedName || extractedNumber)
+                        ? 'We read the details below from the document. Please confirm or correct anything the scan got wrong.'
+                        : 'No details were read automatically. Enter any visible information if available.'}
+                    </p>
+                  </div>
+                  <Input id="finder-extracted-name" label="Name on document" type="text" value={extractedName} onChange={(event) => { setExtractedName(event.target.value.slice(0, 200)); setDocumentDetailsReviewed(false); }} maxLength={200} />
+                  <Input id="finder-extracted-number" label="Document or reference number" type="text" value={extractedNumber} onChange={(event) => { setExtractedNumber(event.target.value.slice(0, 120)); setDocumentDetailsReviewed(false); }} maxLength={120} />
+                  {(extractedName || extractedNumber) && <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" checked={documentDetailsReviewed} onChange={(event) => setDocumentDetailsReviewed(event.target.checked)} className="mt-1" /><span>I have checked these details and corrected anything that was wrong.</span></label>}
+                  {analysisStage === 'empty' && <p className="text-xs text-ink-muted">No details were read. You can enter visible information yourself, or continue without it.</p>}
+                </div>
               )}
+              {(() => {
+                const selected = categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId));
+                const profile = foundItemAttributeProfile(selected?.id);
+                if (!profile) return null;
+                return <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
+                  <p className="text-sm font-semibold text-primary-green">Additional item details</p>
+                  {profile === 'academic' ? <>
+                    <Input id="finder-institution" label="Institution" value={documentInstitution} onChange={(event) => setDocumentInstitution(event.target.value.slice(0, 160))} maxLength={160} />
+                    <Input id="finder-qualification" label="Qualification or document type" value={documentQualification} onChange={(event) => setDocumentQualification(event.target.value.slice(0, 160))} maxLength={160} />
+                    <Input id="finder-issue-year" label="Year of issue" value={documentIssueYear} onChange={(event) => setDocumentIssueYear(event.target.value.slice(0, 4))} maxLength={4} />
+                  </> : <>
+                    <Input id="finder-item-brand" label="Brand or manufacturer" value={itemBrand} onChange={(event) => setItemBrand(event.target.value.slice(0, 100))} maxLength={100} />
+                    <Input id="finder-item-model" label="Model" value={itemModel} onChange={(event) => setItemModel(event.target.value.slice(0, 120))} maxLength={120} />
+                    <Input id="finder-item-colour" label="Colour" value={itemColour} onChange={(event) => setItemColour(event.target.value.slice(0, 60))} maxLength={60} />
+                    <Input id="finder-item-serial" label="Serial number (if visible)" value={itemSerialNumber} onChange={(event) => setItemSerialNumber(event.target.value.slice(0, 120))} maxLength={120} />
+                  </>}
+                </div>;
+              })()}
 
             </section>
           )}

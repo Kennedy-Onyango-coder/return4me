@@ -167,7 +167,7 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
   it('keeps every validation message verbatim, in the one shipped language', () => {
     for (const message of [
       'Please fill out all required fields and upload/capture a photo.',
-      'Please provide a title and description.',
+      'Please provide a description for this item.',
       'Please choose the county where you found the item.',
       'Please choose the sub-county where you found the item.',
       'Please enter the exact place where you found the item.',
@@ -189,7 +189,7 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     // the item name became required on stage 1.
     expect(FINDER).toContain('if (!photoBase64) {');
     expect(FINDER).toContain('if (!itemName.trim()) {');
-    expect(FINDER).toContain('if (!isSensitive && (!description || !extractedName)) {');
+    expect(FINDER).toContain('if (!isSensitive && !description) {');
     expect(FINDER).toContain('if (!foundCounty) {');
     expect(FINDER).toContain('if (!foundAdministrativeUnit) {');
     expect(FINDER).toContain('if (!locationDescription) {');
@@ -232,7 +232,7 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     // budget (analysis, in-flight submission, success) must stay inside it.
     const live = FINDER_TSX.match(/aria-live=/g) || [];
     expect(live.length).toBeGreaterThanOrEqual(3);
-    expect(live.length).toBeLessThanOrEqual(5);
+    expect(live.length).toBeLessThanOrEqual(6);
   });
 });
 
@@ -247,8 +247,10 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('reader.onabort = () => {');
     expect(FINDER).toContain('MAX_FOUND_ITEM_PHOTO_BYTES');
     expect(FINDER).toContain('data.available === false');
-    expect(FINDER).toContain('No category selection is needed.');
-    expect(FINDER).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(FINDER).toContain("fetch('/api/items/suggest-category'");
+    expect(FINDER).toContain('Choose or correct the item type');
+    expect(FINDER).toContain('Document details');
+    expect(FINDER).toContain('I have checked these details and corrected anything that was wrong.');
     expect(FINDER).not.toContain('Use suggested category');
     expect(FINDER).toContain("analysisStage === 'failed'");
     expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
@@ -258,12 +260,11 @@ describe('UX-05 the report data path is untouched', () => {
     // the Agent remains the authority for the final category.
     const imageHandler = FINDER.slice(FINDER.indexOf('const handleImageSelected'), FINDER.indexOf('const cancelPendingOcr'));
     expect(imageHandler).toContain('shouldRunDocumentOcr()');
-    expect(imageHandler).toContain('Photo received. The assigned Agent will verify the item category.');
+    expect(imageHandler).toContain('suggestPhotoCategory(dataUrl, categoryToken)');
     expect(FINDER_REPORT).toContain("app.post('/api/items/suggest-category'");
     expect(FINDER_REPORT).toContain('suggestItemCategory(');
     expect(FINDER_REPORT).toContain('suggested_category_id: suggestedCategory?.id ?? null');
     expect(FINDER).toContain('ocrAbortRef.current?.abort();');
-    expect(FINDER).toContain('No category selection is needed.');
     expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.

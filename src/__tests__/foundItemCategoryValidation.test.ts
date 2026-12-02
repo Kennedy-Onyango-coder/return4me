@@ -25,15 +25,16 @@ function reportHandler(): string {
 }
 
 describe('photo-first Finder reporting keeps category choice optional', () => {
-  it('requires a real photo and item name but does not require or accept a Finder category selection', () => {
+  it('requires a real photo and item name while keeping category selection optional and editable', () => {
     const handler = reportHandler();
     expect(handler).toContain("if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail)");
     expect(handler).toContain("typeof req.body.itemName === 'string' ? req.body.itemName.trim() : ''");
     expect(handler).toContain("return res.status(400).json({ error: 'Please enter the item name.' });");
     expect(handler).not.toContain('resolveCategoryId(');
     expect(handler).not.toContain('const categoryId');
-    expect(finderView).toContain('No category selection is needed.');
-    expect(finderView).not.toContain('id="finder-category"');
+    expect(finderView).toContain('Choose or correct the item type');
+    expect(finderView).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
+    expect(finderView).toContain('setCategoryManuallySet(true)');
   });
 
   it('stores the model output only as a suggestion and always leaves the reported category unassigned', () => {
@@ -57,7 +58,9 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(classifier).toBeGreaterThan(-1);
     expect(classifierCatch).toBeGreaterThan(classifier);
     expect(createItem).toBeGreaterThan(classifierCatch);
-    expect(handler.slice(classifierCatch, createItem)).not.toContain('return res.status');
+    const classifierFailureBlock = handler.slice(classifierCatch, handler.indexOf('const suggestedCategory', classifierCatch));
+    expect(classifierFailureBlock).not.toContain('return res.status');
+    expect(handler.slice(classifierCatch, createItem)).toContain('documentDetailsReviewed');
   });
 
   it('does not calculate or lock any fee during Finder reporting', () => {

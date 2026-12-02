@@ -93,3 +93,99 @@
 - SMS delivery is disabled at the gateway and notification boundary. All new notifications must use email; historical SMS event definitions remain only for old-row interpretation.
 
 **Acceptance remains pending** until the integrated CI, migration checks, Finder/browser acceptance and the new proposal/classification/routing/email regression tests pass. Road routing additionally requires the server-side Google Routes key to be configured to use real road distance; without it, Haversine fallback is deliberate and disclosed.
+
+
+## Smart Finder reporting — FD-01 to FD-06 (approved 2026-12-02)
+
+**Work branch:** `feat/finder-smart-item-reporting`  
+**Base:** `main` at `ee36bbbc90e34fe6b5020bab1f91983f46a931a7`  
+**Status:** Implementation in progress on the draft PR. No merge, production migration or deployment authorised.
+
+### Owner-approved product decisions
+
+- Every uploaded found-item photo receives a category proposal from the existing active-category allow-list.
+- Document OCR is separate from general classification and runs only when the Finder explicitly selects a sensitive-document category or the classifier proposes one marked sensitive.
+- Names and document/reference numbers are editable, require explicit Finder review when extracted, and are never treated as proof of identity, authenticity or ownership.
+- Category proposals are suggestions only. The Finder can select/correct the item type; the assigned Agent remains responsible for final physical verification and operational category confirmation.
+- Document, academic-record and electronic-item forms show relevant fields rather than one generic set of questions.
+- The Finder must never see AI terminology, AI badges, robot/chatbot imagery, generated-looking visual treatments or AI-branded notifications. Use existing Return4me components, typography, colour and plain-language status text only.
+- Recognition/OCR failure must not block manual reporting.
+- Sensitive personal identifiers must not appear in public listings, email notifications, analytics or logs. A Finder-confirmed document number may be sent transiently to the report API for the existing HMAC-SHA256 matching path; only the digest is persisted, never the plaintext.
+
+### Audit findings
+
+- The OCR service and `POST /api/items/analyze` route already exist, with Gemini/Groq provider fallback, image signature checks and bounded extraction output.
+- The Finder previously copied extracted name/number into component state but did not render editable inputs for those values or require explicit review.
+- The Finder previously did not call the existing `POST /api/items/suggest-category` endpoint immediately after photo selection. The report endpoint already performed a category suggestion during submission and stored `suggested_category_id` plus confidence; this is retained as a server-side fallback.
+- The existing item schema has suggestion fields but no structured general-purpose item-attributes field. This must be added with an idempotent migration and integrated into persistence and operational views before category-specific attributes can be considered complete.
+- Live provider credentials/connectivity and extraction accuracy remain unverified; source inspection and unit tests cannot establish production provider health.
+
+### Combined group 1 — FD-01, FD-02 and FD-03
+
+**Status:** Source changes implemented; combined exact-head CI passed at `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89` (run `46879194502`).
+
+- [x] Finder calls the allow-listed category suggestion endpoint after photo selection for every item.
+- [x] Category suggestion is non-blocking and guarded against stale responses when photos are replaced or removed.
+- [x] Added an editable item-type selector so the Finder can correct the proposed category.
+- [x] Sensitive-document OCR is triggered separately for an explicitly selected or suggested sensitive category; ordinary categories do not invoke the document OCR endpoint.
+- [x] Added editable name-on-document and document/reference-number fields, plus an explicit review checkbox when extracted values are present.
+- [x] Added conditional academic-document and electronics attributes to the Identify stage.
+- [x] Updated source-level tests for the revised Finder experience.
+- [x] Structured item-attribute persistence, active-category validation and Agent/Admin operational presentation are implemented in group 2; raw document identifiers remain transient and are not persisted.
+- [ ] Verify all existing Finder form contracts, full TypeScript/test/build workflow and browser acceptance: pending.
+- [ ] Controlled non-production OCR provider smoke tests using approved sample documents: pending.
+
+### Combined group 2 — FD-04, FD-05 and FD-06
+
+**Status:** Source implementation complete; exact-head CI passed. Independent acceptance, disposable PostgreSQL migration verification and live provider checks remain pending.
+
+- [x] Attempt allow-listed category detection immediately after every photo selection and again at report submission as a server-side fallback; low-confidence/unavailable results never block manual reporting.
+- [x] Store the model's category proposal separately from the Finder's explicitly selected/corrected category. Validate the Finder's selection against active categories on the server; the Agent remains the final physical verifier.
+- [x] Centralise academic-record and electronics field profiles by canonical category ID rather than matching display-name text in JSX.
+- [x] Add idempotent JSONB persistence for a strict non-sensitive item-attribute allow-list, with trimming, length bounds and issue-year validation.
+- [x] Keep extracted holder names transient. Submit a document number only after explicit Finder confirmation and persist only its HMAC-SHA256 digest in `document_number_hash`; never persist plaintext.
+- [x] Show saved non-sensitive item attributes and category provenance in the assigned Agent workflow and Admin item review surface.
+- [x] Add unit/source-contract coverage for attribute validation, category profiles, persistence boundaries and neutral UI wording.
+- [x] Combined exact-head CI passed: TypeScript/lint, all tests, build, keyboard/focus browser checks, responsive/route browser checks, browser evidence upload and secret scan.
+- [ ] Inspect the additive migration on a disposable PostgreSQL database and perform independent manual browser/accessibility review.
+- [ ] Run OCR/classification provider smoke tests only in non-production with approved synthetic/sample documents; live provider credentials/connectivity remain unverified.
+
+### Acceptance and release gates
+
+- [x] Exact-head CI green at `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89` (run `46879194502`): lint/typecheck, 400 test files, 6,979 passed / 10 skipped, production build, browser keyboard/focus and responsive/route acceptance, evidence upload and secret scan.
+- [ ] Disposable PostgreSQL migration execution and manual provider smoke tests remain pending.
+- Manual visual review confirms the existing Return4me brand and no AI-styled UI or notifications.
+- No category proposal silently becomes an authoritative verified category.
+- No raw document identifier is publicly exposed or persisted; confirmed document numbers are stored only as the existing HMAC-SHA256 digest.
+- Provider failure, malformed image, low confidence, timeout and manual correction all preserve the ability to report.
+- Source implementation, independent acceptance and production readiness must be recorded separately. Production deployment remains unauthorised.
+
+
+### Latest group 2 implementation evidence (2026-12-02)
+
+- Branch head before final CI: `b04079f751587b742858e804799c27804a455345` (subsequent CI/test commits may advance it).
+- Added `items.item_attributes` JSONB with an additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration and a strict server-side normalizer.
+- Added `finder_selected_category_id` separately from `suggested_category_id`; inactive or unknown Finder selections are rejected before photo upload or item creation.
+- Added canonical academic/electronics category profiles; item attributes are presented in the Agent queue/verification panel and Admin item review.
+- Extracted holder names remain transient; confirmed document numbers are HMAC-SHA256 hashed and only the digest is persisted. The report route continues writing NULL to legacy plaintext OCR columns.
+- Exact-head CI for the combined work is pending. No production migration, deployment, provider smoke test or live data action was performed.
+
+
+### Document identifier handling clarification
+
+- A Finder-confirmed document number is sent to the report API only after the explicit review checkbox is checked. The server validates length/control characters and document-category context, applies the existing `hashDocument()` HMAC-SHA256 function, and persists only `document_number_hash`.
+- Raw document numbers are never written to `ocr_extracted_number`, `document_name_fuzzy`, audit logs, emails, analytics or public DTOs. Extracted holder names remain in the Finder's transient review state and are not submitted.
+
+
+### Exact-head CI acceptance evidence (2026-12-02)
+
+- **Passed commit:** `4a008e2e0613fd4cfe1d3770fdc9637e1bca1a89`
+- **Workflow:** [CI run 46879194502](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46879194502)
+- Dependency installation and TypeScript/lint: PASS.
+- Tests: **400/400 files passed; 6,979 passed, 10 skipped**.
+- Frontend/server production build: PASS.
+- Headless browser keyboard/focus acceptance: PASS.
+- Responsive and route acceptance with synthetic API data: PASS.
+- Browser evidence upload and committed-secret guard: PASS.
+- The workflow uses synthetic data; it does not establish live Gemini/Groq credentials, OCR accuracy, or production provider availability. No production DB migration or deployment was performed.
+- PR #54 remains draft. Merge and production release are not authorised by this task.

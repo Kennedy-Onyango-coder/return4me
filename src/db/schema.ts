@@ -325,11 +325,15 @@ export const items = pgTable("items", {
   // Model output is an untrusted suggestion only. It is never authoritative
   // for claimability, pricing, matching or publication before Agent review.
   suggested_category_id: varchar("suggested_category_id", { length: 50 }).references(() => categories.id),
+  // Finder-selected category is separate from the image-based proposal and remains unverified until Agent review.
+  finder_selected_category_id: varchar("finder_selected_category_id", { length: 50 }).references(() => categories.id),
   category_suggestion_confidence: numeric("category_suggestion_confidence", { precision: 4, scale: 3 }),
   // PHASE 16.1 (BATCH 1) — the name the FINDER typed. Required by the API
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
   item_name: varchar("item_name", { length: 200 }),
+  // Finder-supplied non-sensitive structured attributes; excludes personal document identifiers.
+  item_attributes: jsonb("item_attributes").$type<Record<string, string>>().default({}).notNull(),
   photo_url: text("photo_url").notNull(),
   ocr_extracted_number: varchar("ocr_extracted_number", { length: 100 }),
   ocr_extracted_name: varchar("ocr_extracted_name", { length: 150 }),

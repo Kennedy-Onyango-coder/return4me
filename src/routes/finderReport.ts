@@ -53,6 +53,8 @@ import { resolveAdministrativeUnitId } from '../config/kenyaAdministrativeUnits.
 import { normalizeCoordinateInput } from '../services/coordinates.ts';
 import { isValidImageSignature } from '../services/imageSignature.ts';
 import { toE164Kenyan } from '../services/auth.ts';
+import { normalizeFoundItemAttributes } from '../services/foundItemAttributes.ts';
+import { hashDocument } from '../services/documentHash.ts';
 
 export function registerFinderReportRoutes(
   app: any,
@@ -163,6 +165,10 @@ export function registerFinderReportRoutes(
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
     }
 
+    // Only the explicit non-sensitive attribute allow-list is persisted.
+    // Extracted names and document numbers remain transient in the Finder session.
+    const itemAttributes = normalizeFoundItemAttributes(req.body.itemAttributes);
+
     // -----------------------------------------------------------------------
     // PHASE 9D — FOUND-ITEM COUNTY (required, canonical, user-declared)
     // -----------------------------------------------------------------------
@@ -207,6 +213,15 @@ export function registerFinderReportRoutes(
       // unchanged — only the list it is checked against is narrower — so the
       // P12-F1 ordering guarantee (reject before any upload/insert) still holds.
       const categories = await db.getActiveCategories();
+      const finderSelectedCategoryId = typeof req.body.finderSelectedCategoryId === 'string'
+        ? req.body.finderSelectedCategoryId.trim()
+        : '';
+      const finderSelectedCategory = finderSelectedCategoryId
+        ? categories.find(category => category.id === finderSelectedCategoryId) ?? null
+        : null;
+      if (finderSelectedCategoryId && !finderSelectedCategory) {
+        return res.status(400).json({ error: 'Please choose an available item type.' });
+      }
 
       // -----------------------------------------------------------------------
       // PHASE 12 (P12-F1): the category is validated BEFORE any side effect.
@@ -250,6 +265,27 @@ export function registerFinderReportRoutes(
         ? categories.find(category => category.id === photoSuggestion.categoryId) ?? null
         : null;
 
+      // The Finder's explicit review authorises hashing only. The raw document
+      // number is never written to a row, audit entry, notification or log.
+      const documentCategory = finderSelectedCategory || suggestedCategory;
+      const isDocumentCategory = documentCategory ? documentCategory.is_sensitive_document !== false : true;
+      const documentDetailsReviewed = req.body.documentDetailsReviewed === true;
+      const confirmedDocumentNumber = typeof req.body.confirmedDocumentNumber === 'string'
+        ? req.body.confirmedDocumentNumber.trim()
+        : '';
+      if (confirmedDocumentNumber && !documentDetailsReviewed) {
+        return res.status(400).json({ error: 'Please confirm the document details before submitting.' });
+      }
+      if (confirmedDocumentNumber.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(confirmedDocumentNumber)) {
+        return res.status(400).json({ error: 'Please check the document number and try again.' });
+      }
+      if (confirmedDocumentNumber && !isDocumentCategory) {
+        return res.status(400).json({ error: 'Document details can only be submitted for a document item.' });
+      }
+      const documentNumberHash = confirmedDocumentNumber && isDocumentCategory
+        ? hashDocument(confirmedDocumentNumber)
+        : null;
+
 
       // 1. Assign nearest physical Return4me agent
       //
@@ -282,7 +318,7 @@ export function registerFinderReportRoutes(
 
       // 3. Create document hashes for privacy-safe exact matching via secure HMAC-SHA256
       // Skip OCR and salted hashing entirely for non-sensitive items
-      const saltedHash = null;
+      const saltedHash = documentNumberHash;
       const fuzzyMaskedName = null;
 
       // Get finder phone reputation
@@ -333,6 +369,7 @@ export function registerFinderReportRoutes(
         id: dropoffCode,
         // NULL when the finder did not classify the item; classifiable later.
         category_id: null,
+        finder_selected_category_id: finderSelectedCategory?.id ?? null,
         suggested_category_id: suggestedCategory?.id ?? null,
         category_suggestion_confidence: suggestedCategory && Number.isFinite(Number(photoSuggestion.confidence))
           ? Number(photoSuggestion.confidence)
@@ -340,6 +377,7 @@ export function registerFinderReportRoutes(
         // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed
         // above and validated before any side effect.
         item_name: itemName,
+        item_attributes: itemAttributes,
         photo_url: photoUrl,
         ocr_extracted_number: null,
         ocr_extracted_name: null,

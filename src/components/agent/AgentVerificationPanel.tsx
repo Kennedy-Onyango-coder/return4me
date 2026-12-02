@@ -115,16 +115,37 @@ export default function AgentVerificationPanel({
       the P14C-5B fix below already relies on. */}
   {item.suggested_category_id && (
     <div className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" role="status">
-      <p className="text-caption font-bold text-[var(--appearance-text-muted)]">Photo classification suggestion — not verified</p>
+      <p className="text-caption font-bold text-[var(--appearance-text-muted)]">Suggested item type — not verified</p>
       <p className="text-body font-semibold text-[var(--appearance-text-primary)]">
         {categories.find((category: any) => category.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
       </p>
       <p className="text-caption text-[var(--appearance-text-muted)]">
-        {item.category_suggestion_confidence != null
-          ? `Model confidence: ${Math.round(Number(item.category_suggestion_confidence) * 100)}%. Inspect the item and confirm or change the category.`
-          : 'Inspect the item and choose the correct category.'}
+        {'Inspect the item and confirm or change the category.'}
       </p>
     </div>
+  )}
+  {item.item_attributes && Object.keys(item.item_attributes).length > 0 && (
+    <div className="space-y-2 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+      <p className={FIELD_LABEL_CLASS}>Additional details supplied</p>
+      <dl className="grid grid-cols-1 gap-2 text-small sm:grid-cols-2">
+        {([
+          ['Brand', item.item_attributes.brand],
+          ['Model', item.item_attributes.model],
+          ['Colour', item.item_attributes.colour],
+          ['Serial number', item.item_attributes.serialNumber],
+          ['Institution', item.item_attributes.institution],
+          ['Qualification', item.item_attributes.qualification],
+          ['Year of issue', item.item_attributes.issueYear],
+        ] as Array<[string, string | undefined]>).filter((entry) => typeof entry[1] === 'string' && entry[1].trim()).map(([label, value]) => (
+          <div key={label}><dt className="text-[var(--appearance-text-muted)]">{label}</dt><dd className="break-words font-semibold text-[var(--appearance-text-primary)]">{value}</dd></div>
+        ))}
+      </dl>
+    </div>
+  )}
+  {item.finder_selected_category_id && (
+    <p className="text-caption text-[var(--appearance-text-muted)]">
+      Finder's selected item type: <strong>{categories.find((category: any) => category.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}</strong>
+    </p>
   )}
   <div className="space-y-1">
     <label htmlFor="agent-verify-category" className={FIELD_LABEL_CLASS}>{'Agent-verified category'}</label>

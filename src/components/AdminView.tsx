@@ -4746,7 +4746,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <div>
                                   <span className="text-caption text-[var(--appearance-text-muted)] block">Category</span>
                                   <span className="font-bold text-[var(--appearance-text-primary)]">
-                                    {categories.find((c: any) => c.id === item.category_id)?.name_en || item.category_id}
+                                    {categories.find((c: any) => c.id === item.category_id)?.name_en || item.category_id || 'Awaiting Agent verification'}
+                                    {item.finder_selected_category_id && (
+                                      <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
+                                        Finder selected: {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
+                                      </span>
+                                    )}
+                                    {item.suggested_category_id && (
+                                      <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
+                                        Suggested item type: {categories.find((c: any) => c.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
+                                      </span>
+                                    )}
                                   </span>
                                 </div>
                                 <div>
@@ -4801,6 +4811,25 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                     </>
                                   )}
                                 </div>
+
+                                {item.item_attributes && Object.keys(item.item_attributes).length > 0 && (
+                                  <div className="col-span-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
+                                    <p className="text-caption font-bold text-[var(--appearance-text-muted)]">Additional item details</p>
+                                    <dl className="mt-2 grid grid-cols-1 gap-2 text-caption sm:grid-cols-2">
+                                      {([
+                                        ['Brand', item.item_attributes.brand],
+                                        ['Model', item.item_attributes.model],
+                                        ['Colour', item.item_attributes.colour],
+                                        ['Serial number', item.item_attributes.serialNumber],
+                                        ['Institution', item.item_attributes.institution],
+                                        ['Qualification', item.item_attributes.qualification],
+                                        ['Year of issue', item.item_attributes.issueYear],
+                                      ] as Array<[string, string | undefined]>).filter((entry) => typeof entry[1] === 'string' && entry[1].trim()).map(([label, value]) => (
+                                        <div key={label}><dt className="text-[var(--appearance-text-muted)]">{label}</dt><dd className="break-words font-semibold text-[var(--appearance-text-primary)]">{value}</dd></div>
+                                      ))}
+                                    </dl>
+                                  </div>
+                                )}
 
                                 {/* Matching Stats & Location details */}
                                 <div className="col-span-2 pt-1 border-t border-[var(--appearance-border)] text-caption">
