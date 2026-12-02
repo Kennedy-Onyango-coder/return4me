@@ -349,3 +349,14 @@ describe('16.1 B1 follow-up: the admin table shows the item name', () => {
     expect(sectionTsx).toContain('<span className="text-stone-400">{itemName.text}</span>');
   });
 });
+
+
+// PHASE 2 — a failed list read must never be presented as a successful empty result.
+describe('lost-report read failure state', () => {
+  it('suppresses the empty-state claim when the latest list read failed', () => {
+    expect(sectionTsx).toContain('{error && <Banner kind="error">{error}</Banner>}');
+    expect(sectionTsx).toContain(') : error ? (');
+    expect(sectionTsx).toContain('The lost-report list is unavailable because the latest read failed. Refresh to try again.');
+    expect(sectionTsx).toContain(') : rows.length === 0 ? (');
+  });
+});
