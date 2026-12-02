@@ -377,7 +377,7 @@ export const SocialService = {
       }
       console.log(`\n=================== [SANDBOX TELEGRAM OUTBOX] ===================`);
       console.log(`Channel ID: ${channelId || '[NOT CONFIGURED]'}`);
-      console.log(`Photo attached: ${canShowPhoto ? 'YES - ' + item.photo_url : 'no'}`);
+      console.log(`Photo attached: ${canShowPhoto ? 'YES' : 'no'}`);
       console.log(`--- Post Content ---`);
       console.log(text.replace(/<[^>]*>/g, '')); // log stripped html for readability
       console.log(`=================================================================\n`);
@@ -511,7 +511,8 @@ export const SocialService = {
 
     // SAFETY: redundant, deliberate last-line-of-defense check — never attach a photo
     // for a sensitive document, regardless of what the caller passes in.
-    const canShowPhoto = !isSensitive && !!item.photo_url;
+    const mediaUrl = isSensitive ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : item.photo_url;
+    const canShowPhoto = !!mediaUrl;
 
     if (!pageId || pageId.trim() === '' || !pageAccessToken || pageAccessToken.trim() === '') {
       // P0: see the matching comment in postToTelegram above — same fix,
@@ -522,7 +523,7 @@ export const SocialService = {
       }
       console.log(`\n=================== [SANDBOX FACEBOOK OUTBOX] ===================`);
       console.log(`Page ID: ${pageId || '[NOT CONFIGURED]'}`);
-      console.log(`Photo attached: ${canShowPhoto ? 'YES - ' + item.photo_url : 'no'}`);
+      console.log(`Photo attached: ${canShowPhoto ? 'YES' : 'no'}`);
       console.log(`--- Post Content ---`);
       console.log(text);
       console.log(`=================================================================\n`);
@@ -540,7 +541,7 @@ export const SocialService = {
         // scraper touching the signed URL entirely, and is the more reliable method
         // recommended for server-side integrations regardless.
         try {
-          const imageRes = await fetch(item.photo_url!);
+          const imageRes = await fetch(mediaUrl!);
           if (!imageRes.ok) {
             throw new Error(`Failed to fetch photo bytes from storage (HTTP ${imageRes.status})`);
           }
@@ -643,7 +644,8 @@ export const SocialService = {
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — never
     // attach a photo for a sensitive document, no matter what is passed in.
-    const canShowPhoto = !isSensitive && !!item.photo_url;
+    const mediaUrl = isSensitive ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : item.photo_url;
+    const canShowPhoto = !!mediaUrl;
 
     if (!apiKey || !apiSecret || !accessToken || !accessTokenSecret) {
       // P0: see the matching comment in postToTelegram above — same fix,
@@ -653,7 +655,7 @@ export const SocialService = {
         return 'permanent_failure';
       }
       console.log(`\n=================== [SANDBOX TWITTER/X OUTBOX] ===================`);
-      console.log(`Photo attached: ${canShowPhoto ? 'YES - ' + item.photo_url : 'no'}`);
+      console.log(`Photo attached: ${canShowPhoto ? 'YES' : 'no'}`);
       console.log(`--- Post Content ---`);
       console.log(text);
       console.log(`====================================================================\n`);
@@ -667,7 +669,7 @@ export const SocialService = {
 
       if (canShowPhoto) {
         try {
-          const imageRes = await fetch(item.photo_url!);
+          const imageRes = await fetch(mediaUrl!);
           if (!imageRes.ok) {
             throw new Error(`Failed to fetch photo bytes from storage (HTTP ${imageRes.status})`);
           }
