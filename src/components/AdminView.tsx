@@ -3694,7 +3694,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               PAUSABLE_SCOPES / isPlatformOperationPaused in server.ts), just
               rendered as a compact grid since there are five of them. */}
           {pauseStatuses && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="r4m-admin-pause-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {([
                 ['reports', 'New Reports'],
                 ['claims', 'New Claims'],
@@ -3707,7 +3707,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 return (
                   <div
                     key={scope}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3.5 py-2.5 shadow-sm"
+                    className="r4m-admin-pause-card flex items-center justify-between gap-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3.5 py-2.5 shadow-sm"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <ShieldAlert size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0 text-[var(--appearance-text-muted)]" />
