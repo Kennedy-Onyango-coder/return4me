@@ -578,14 +578,14 @@ describe('UX-09 puts the new surface on the tokens, not on literals', () => {
     expect(hasToken(RAIL_AND_GUIDE, 'shadow-md')).toBe(false);
   });
 
-  it('leaves the documented residual exactly where it was', () => {
-    // The dark thumbnail chip keeps its stone-* shades and the off-ladder
-    // arbitrary size, and the file keeps its 18 bg-white panels: the design
-    // system records those as residual rather than pretending they are gone,
-    // and UX-09 does not quietly change the count either way.
+  it('preserves the documented colour and panel residuals with no arbitrary text sizes', () => {
+    // The dark thumbnail chip keeps its stone-* shades and the file keeps its
+    // 18 bg-white panels. The former 10px rating numeral has moved to the
+    // shared text-caption token, leaving no arbitrary text-size utilities.
     expect(count(OWNER_VIEW, /stone-/g)).toBe(9);
-    expect(count(OWNER_VIEW, /text-\[/g)).toBe(1);
+    expect(count(OWNER_VIEW, /text-\[/g)).toBe(0);
     expect(count(OWNER_VIEW, /bg-white/g)).toBe(18);
+    expect(OWNER_VIEW).toMatch(/w-5 h-5 rounded-full[\s\S]{0,90}text-caption/);
   });
 
   it('declares the current token names, and keeps focus on the shared ring', () => {
