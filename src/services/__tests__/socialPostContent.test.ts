@@ -23,9 +23,9 @@ import {
 // D-2B-C SOCIAL REDESIGN — one canonical post-facts source and three platform
 // renderers. These are the public-facing words and links that go to Facebook,
 // Telegram and X, so every privacy rule is asserted here directly:
-// found-vs-lost wording and location labels, the report's OWN timestamp in
+// found-vs-lost wording and location labels, the separate found date and report time in
 // Kenya time, verified shop name (never a phone number), masked names and
-// document numbers, the sensitive-document placeholder, no emoji, the canonical
+// document numbers, the blurred sensitive-document preview, no emoji, the canonical
 // base URL and a valid claim destination, platform length bounds and escaping.
 //
 // Pure functions only — no network, no provider, no real post is ever produced.
