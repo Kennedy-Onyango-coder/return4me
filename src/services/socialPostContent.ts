@@ -408,12 +408,15 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
   // in a predictable order. If X's 280-character budget is tight, the optional
   // recognition clue is dropped first, then each descriptive value is bounded.
   const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
+  const clue = facts.nameClue ? sanitizeSocialText(facts.nameClue) : '';
   const fixedLength = heading.length + privacy.length + claim.length + 5;
-  const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + 2;
+  const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + (clue ? 'CLUE: '.length : 0) + 2;
   const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
-  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(contentBudget * 0.34)) : 0;
-  const categoryBudget = Math.min(category.length, Math.floor((contentBudget - itemBudget) * 0.58));
-  const locationBudget = Math.max(0, contentBudget - itemBudget - categoryBudget);
+  const clueBudget = clue ? Math.min(clue.length, Math.min(32, Math.floor(contentBudget * 0.2))) : 0;
+  const remainingBudget = Math.max(0, contentBudget - clueBudget);
+  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(remainingBudget * 0.36)) : 0;
+  const categoryBudget = Math.min(category.length, Math.floor((remainingBudget - itemBudget) * 0.58));
+  const locationBudget = Math.max(0, remainingBudget - itemBudget - categoryBudget);
   const lines = [
     heading,
     itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
