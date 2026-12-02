@@ -5847,6 +5847,40 @@ async function createApp() {
     }
   });
 
+  // ADMIN WITHDRAWAL — remove a found listing from public discovery without
+  // deleting its report, changing physical custody, or rewriting claim/finance
+  // history. The DB transaction refuses any item with claim history, an
+  // unresolved dispute, a completed handover, suspected-theft flag or legal hold.
+  app.post('/api/admin/items/:id/withdraw', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
+      }
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const outcome = await db.adminWithdrawFoundItem(String(req.params.id || '').trim(), reason, actor);
+      if (outcome === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
+      if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This found listing has already been removed.' });
+      if (outcome === 'protected_status') {
+        return res.status(409).json({ error: 'Claimed items, legal holds and suspected-stolen items require their protected case workflow.' });
+      }
+      if (outcome === 'has_claim_history') {
+        return res.status(409).json({ error: 'This item has claim history. Resolve the claim case before removing its public listing.' });
+      }
+      if (outcome === 'has_unresolved_dispute') {
+        return res.status(409).json({ error: 'This item has an unresolved ownership dispute and cannot be removed from this action.' });
+      }
+      return res.json({
+        success: true,
+        outcome,
+        message: 'Found listing removed from public discovery. Any accepted physical custody remains unchanged.',
+      });
+    } catch (error: any) {
+      return sendServerError(res, error, 'ADMIN_FOUND_ITEM_WITHDRAW_ERROR');
+    }
+  });
+
   // =========================================================================
   // STAGE 3B-3 - REMOVE AN ITEM'S ASSIGNED AGENT.
   //
