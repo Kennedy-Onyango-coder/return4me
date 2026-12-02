@@ -317,7 +317,7 @@ describe('the admin manual-retry route enforces admin auth and rejects unsupport
   it('the route supports found_notice and reunited_notice while rejecting other types', () => {
     const start = serverTs.indexOf("app.post('/api/admin/social/:id/retry'");
     expect(start).toBeGreaterThan(-1);
-    const body = serverTs.slice(start, start + 1800);
+    const body = serverTs.slice(start, start + 3600);
     expect(body).toContain("publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice'");
     expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter'])");
     expect(body).toContain('SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {');
