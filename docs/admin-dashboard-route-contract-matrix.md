@@ -47,6 +47,9 @@
 
 ## Known policy / feature gaps (not to be silently invented)
 
+- **Agent application rejection is absent:** the Agent Hub exposes approval, suspension and warning; the backend has approve/suspend/warn but no reject endpoint or rejected agent status. The existing approve operation intentionally re-activates a suspended agent. A true rejection workflow needs an explicit decision about terminal status, appeal/re-application, data retention and applicant notification. Do not repurpose suspension or invent a rejection transition.
+- **Account/session administration scope:** the current Security page contains the signed-in administrator's 2FA setup/re-enrol/disable flow and one-time additional-admin provisioning. No admin directory or cross-account session-revocation UI/endpoint was found in the inspected routes. Whether these belong in this dashboard needs an explicit security/product policy decision; do not invent account enumeration or revocation powers.
+
 - **Category route role split:** verified in source: category-proposal list/decision and category creation accept Admin or a privileged platform Owner identity with username/tokenVersion claims; category list, edit, active-state and delete remain Admin-only. The dashboard sign-in/visibility relationship for Owner still needs a deliberate role-matrix audit. Do not silently normalize these route guards.
 
 1. **Owner-only verified-category correction:** not implemented as a dedicated endpoint/screen in the current source. Existing Admin review must not overwrite Agent-verified category. Any future correction requires a separately approved Owner policy, mandatory reason/audit, safe fee relock and explicit treatment of existing claims/payments.
