@@ -1,8 +1,8 @@
 # Admin Dashboard — page-to-backend contract matrix
 
 **Programme:** [Admin Dashboard Total Redesign](./admin-dashboard-total-redesign-roadmap.md)  
-**Inspected base:** `main` at `6c88ebade69a57015ca3b944d84f6f6d40578dc0`  
-**Feature branch:** `feat/admin-dashboard-total-redesign`  
+**Inspected base:** `main` at `2803cd0c8b830adf1b87a4329c47eae979c0421b`  
+**Feature branch:** `feat/admin-dashboard-page-redesign`  
 **Purpose:** Prevent visual work from hiding or breaking a real operational capability. This matrix is an audit baseline; each row must be rechecked against the final branch head before acceptance.
 
 ## Global shell and controls
@@ -67,3 +67,28 @@
 - [ ] Loading, stale, error, empty, filtered-empty, retry and success states remain truthful.
 - [ ] Mobile layouts preserve content, accessible table scrolling, keyboard focus and touch interaction.
 - [ ] Exact-head CI and independent acceptance are recorded in the main roadmap.
+
+
+## Overview page detailed audit — first phase 2 pass
+
+- Verified the Overview uses one `GET /api/admin/dashboard` request owned by `AdminView.tsx`; page-zone components remain presentation-only and navigate through callbacks into the existing 16-section registry.
+- Verified refresh behaviour retains request coalescing, monotonic request sequencing, stale-data preservation after failed refresh, and explicit retry via the shared top bar.
+- Verified required metric fields are validated before a dashboard response is rendered; absent optional metrics remain unknown/em dash, while present corrupt values fail the refresh. No client-side zero defaults were introduced.
+- Traced the major financial values to server-side aggregates: escrow-held fee sum and claim count are separate; total revenue includes completed platform-fee ledger rows; money-in-flight states are separate; unresolved payouts are not presented as safe to retry; payout-ineligible hub count uses the same eligibility resolver as settlement execution.
+- Confirmed the attention cards route to existing Agents, Ledger, Manual Review, Disputes and Payout Integrity sections; the activity zone opens Ledger. The queue cards do not perform mutations.
+- **UI defect repaired:** six peer terminal finance metrics were laid out in five desktop columns, leaving one isolated card. Changed to one/two/three columns at phone/small/desktop breakpoints; Money-in-Flight now follows the same mobile-safe progression. Added accessible labels for the two financial groups.
+- **Not yet accepted:** browser visual review of all Overview states, API failure/stale-state interactions, keyboard navigation through all shortcut buttons, and independent validation against real dashboard data.
+
+
+## Agents Hub detailed audit — first interaction/accessibility pass
+
+- **Defect found:** the entire Agent card header was exposed as a `role="button"` and keyboard-operable disclosure container while also containing the real nested “View Details” button. This creates nested interactive semantics and duplicate focus/activation paths.
+- **Repair:** removed button semantics and click/keyboard handling from the non-interactive card container. The existing visible “View Details / Hide Details” control is now the sole disclosure button and exposes `aria-expanded`; the expanded content remains conditionally rendered. Existing data fetches, state transitions, agent actions, service geography controls and permission boundaries are unchanged.
+- Added dedicated Agent card/header/details/action styling hooks and mobile action sizing.
+- **Still under audit:** agent application data, document evidence fetch, location/geography editing, stranded-item read/release, warning/suspension/approval actions, payout eligibility context, all action error/success/loading states and the missing rejection lifecycle.
+
+
+### Regression repair — existing role-button count assertions
+- PR #58 workflow #759 passed TypeScript but the full test suite exposed three older source-contract tests that counted the Agent disclosure wrapper as one of five `role="button"` containers. After the accessibility repair that wrapper is a native `<div>` and the existing visible disclosure is a native `<button>`, so the correct remaining count is four (three photo openers plus the claimant evidence card).
+- Updated only those three stale count expectations and their comments; retained the focused new regression assertion that the Agent container is not exposed as a nested role=button. No product behavior or accessibility requirement was weakened.
+- Run #759 failed with 3 test files / 3 tests failing, 403 test files passing, 7,017 tests passing and 10 skipped. Build/browser/secret steps were skipped because tests failed. The count correction is committed; a new exact-head run is required before acceptance.

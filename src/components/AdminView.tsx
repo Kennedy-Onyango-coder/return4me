@@ -4049,23 +4049,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       return (
                         <div 
                           key={agent.id} 
-                          className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden"
+                          className="r4m-admin-agent-card bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm hover:shadow-md transition overflow-hidden"
                         >
                           {/* Core Row Header */}
-                          <div 
-                            onClick={() => setExpandedAgentId(isExpanded ? null : agent.id)}
-                            className="p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 cursor-pointer hover:bg-[var(--appearance-surface-muted)] transition"
-                            role="button"
-                            tabIndex={0}
-                            aria-expanded={isExpanded}
-                            aria-label={`${isExpanded ? 'Collapse' : 'Expand'} details for ${agent.business_name}`}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setExpandedAgentId(isExpanded ? null : agent.id);
-                              }
-                            }}
-                          >
+                          <div className="r4m-admin-agent-card__header p-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div className="min-w-0 w-full flex-1 space-y-1">
                               <div className="flex flex-wrap items-center gap-2">
                                 <Badge variant={agent.status === 'active' ? 'success' : agent.status === 'pending' ? 'warning' : 'danger'}>
@@ -4125,10 +4112,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setExpandedAgentId(isExpanded ? null : agent.id);
-                                  }}
+                                  aria-expanded={isExpanded}
+                                  onClick={() => setExpandedAgentId(isExpanded ? null : agent.id)}
                                 >
                                   {isExpanded ? ('Hide Details') : ('View Details')}
                                 </Button>
@@ -4138,7 +4123,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                           {/* Expanded Details Body */}
                           {isExpanded && (
-                            <div className="min-w-0 max-w-full border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/60 p-4 sm:p-5 space-y-4 fade-in text-caption text-[var(--appearance-text-muted)]">
+                            <div className="r4m-admin-agent-card__details min-w-0 max-w-full border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/60 p-4 sm:p-5 space-y-4 fade-in text-caption text-[var(--appearance-text-muted)]">
                               <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-3">
                                 {/* Column 1: Verification / Details */}
                                 <div className="min-w-0 space-y-2 break-words">
@@ -4498,7 +4483,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               ) : null}
 
                               {/* Actions on this Agent */}
-                              <div className="border-t border-[var(--appearance-border)] pt-4 flex flex-wrap justify-end gap-2">
+                              <div className="r4m-admin-agent-card__actions border-t border-[var(--appearance-border)] pt-4 flex flex-wrap justify-end gap-2">
                                 <Button
                                   variant="outline"
                                   size="sm"

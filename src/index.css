@@ -999,3 +999,46 @@ html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
   .r4m-admin-pause-card { align-items: flex-start; flex-direction: column; }
   .r4m-admin-pause-card button { width: 100%; }
 }
+
+/* Overview finance: six terminal-state facts sit in a balanced 3 × 2 grid
+   instead of leaving a single orphan card in a five-column row. On narrow
+   phones each tile gets the full reading width; the in-flight facts follow
+   the same responsive rhythm. */
+.r4m-admin-overview-metric-grid > *,
+.r4m-admin-money-flight-grid > * {
+  min-width: 0;
+}
+.r4m-admin-overview-metric-grid > * {
+  min-height: 132px;
+}
+.r4m-admin-finance-metric-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+}
+.r4m-admin-money-flight-panel {
+  border-color: var(--r4m-admin-line);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--r4m-admin-forest) 4%, var(--appearance-surface)), var(--appearance-surface) 55%);
+}
+.r4m-admin-money-flight-grid > * {
+  min-height: 132px;
+}
+html[data-theme='dark'] .r4m-admin-money-flight-panel {
+  background: linear-gradient(145deg, #182a21, var(--appearance-surface) 65%);
+}
+
+/* Agent Hub cards: expansion is owned by one explicit disclosure control. */
+.r4m-admin-agent-card { border-color: var(--r4m-admin-line); border-radius: 16px; box-shadow: 0 4px 16px rgba(10, 45, 31, 0.045); }
+.r4m-admin-agent-card__header { min-width: 0; background: var(--appearance-surface); transition: background-color 140ms ease; }
+.r4m-admin-agent-card__header > div { min-width: 0; }
+.r4m-admin-agent-card__header button { min-height: 40px; }
+.r4m-admin-agent-card__details { background: color-mix(in srgb, var(--r4m-admin-forest) 3%, var(--appearance-surface)); }
+.r4m-admin-agent-card__actions { align-items: center; padding-top: 1rem; }
+@media (max-width: 639px) {
+  .r4m-admin-agent-card__header { padding: 0.9rem; }
+  .r4m-admin-agent-card__actions { justify-content: stretch; }
+  .r4m-admin-agent-card__actions button { flex: 1 1 100%; }
+}

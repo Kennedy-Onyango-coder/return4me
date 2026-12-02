@@ -418,10 +418,11 @@ describe('the new UI is held to the same design system as every other panel', ()
   it('starts no browser dialog and no second dialog component', () => {
     expect(browserDialog(CARD_CODE)).toEqual([]);
     // The whole-file invariants the UX-15 suites own must be untouched: this
-    // batch added no <Modal>, no role="button" container, no zoom affordance,
-    // no confirmation flow and no second unauthenticated branch.
+    // batch added no <Modal>, no extra role="button" container, no zoom
+    // affordance, no confirmation flow and no second unauthenticated branch.
+    // The Agent disclosure was separately converted to a native button.
     expect(count(CODE, /<Modal/g)).toBe(4);
-    expect(count(CODE, /role="button"/g)).toBe(5);
+    expect(count(CODE, /role="button"/g)).toBe(4);
     expect(count(CODE, /cursor-zoom-in/g)).toBe(2);
     expect(count(CODE, /setConfirmModal\(\{/g)).toBe(6);
     expect(count(CODE, /\{!token && \(/g)).toBe(1);

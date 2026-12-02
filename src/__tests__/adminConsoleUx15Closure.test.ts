@@ -198,9 +198,9 @@ describe('the audit does not disturb the batch it closes', () => {
   it('keeps the console’s four dialogs, six confirmation flows and openers', () => {
     expect(count(CODE, /<Modal/g)).toBe(4);
     expect(count(CODE, /setConfirmModal\(\{/g)).toBe(6);
-    // Five role="button" containers: the details disclosure, the three
-    // pre-existing photo openers and — since this audit — the claimant card.
-    expect(count(CODE, /role="button"/g)).toBe(5);
+    // Four role="button" containers remain: the three photo openers and
+    // the claimant card. The Agent details disclosure is now a native button.
+    expect(count(CODE, /role="button"/g)).toBe(4);
     expect(CODE).toContain('aria-label="View item photo full-size"');
     expect(CODE).toContain('setLightboxImage(agentDocs.shop_photo_url)');
     expect(CODE).toContain('setLightboxImage(agentDocs.id_document_photo_url)');
