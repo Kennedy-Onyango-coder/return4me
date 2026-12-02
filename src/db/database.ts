@@ -1,5 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { db as drizzleDb } from "./index.ts";
+import { hashDocument } from "../services/documentHash.ts";
+import { maskPublicName, maskPublicDocumentNumber, PUBLIC_CLUE_STYLES } from "../services/publicRecognition.ts";
+import { normalizeFoundItemAttributes } from "../services/foundItemAttributes.ts";
 import {
   categories as categoriesTable,
   agents as agentsTable,
@@ -287,6 +290,7 @@ export interface FoundItem {
    * allowance, not a relaxation of the product rule.
    */
   item_name?: string | null;
+  reported_document_type?: string | null;
   item_attributes?: Record<string, string> | null;
   photo_url: string;
   ocr_extracted_number: string | null;
@@ -364,7 +368,9 @@ export interface FoundItem {
   // No other code should read these with fallback logic.
   verified_category_id?: string | null;
   verified_name?: string | null;
+  /** Legacy plaintext field; new writes leave it null. */
   verified_document_number?: string | null;
+  verified_document_number_clues?: Record<string, string | null> | null;
   verified_description?: string | null;
   verified_found_area?: string | null;
   verification_status?: "pending" | "confirmed_as_reported" | "corrected" | "rejected";
@@ -1158,8 +1164,10 @@ function parseFoundItem(row: any): FoundItem {
     category_id: row.category_id || null,
     suggested_category_id: row.suggested_category_id ?? null,
     finder_selected_category_id: row.finder_selected_category_id ?? null,
+    category_suggestion_confidence: row.category_suggestion_confidence ?? null,
     item_name: row.item_name ?? null,
-    item_attributes: row.item_attributes && typeof row.item_attributes === "object" && !Array.isArray(row.item_attributes) ? row.item_attributes : {},
+    reported_document_type: row.reported_document_type ?? null,
+    item_attributes: normalizeFoundItemAttributes(row.item_attributes) as Record<string, string>,
     photo_url: row.photo_url || "",
     ocr_extracted_number: row.ocr_extracted_number,
     ocr_extracted_name: row.ocr_extracted_name,
@@ -1199,6 +1207,7 @@ function parseFoundItem(row: any): FoundItem {
     verified_category_id: row.verified_category_id ?? null,
     verified_name: row.verified_name ?? null,
     verified_document_number: row.verified_document_number ?? null,
+    verified_document_number_clues: row.verified_document_number_clues && typeof row.verified_document_number_clues === "object" && !Array.isArray(row.verified_document_number_clues) ? row.verified_document_number_clues : {},
     verified_description: row.verified_description ?? null,
     verified_found_area: row.verified_found_area ?? null,
     verification_status: row.verification_status ?? "pending",
@@ -4193,12 +4202,14 @@ class DatabaseEngine {
               ? String(item.category_suggestion_confidence)
               : null,
             item_name: item.item_name ?? null,
-            item_attributes: item.item_attributes ?? {},
+            reported_document_type: item.reported_document_type ?? null,
+            item_attributes: normalizeFoundItemAttributes(item.item_attributes) as Record<string, string>,
             photo_url: item.photo_url,
             ocr_extracted_number: item.ocr_extracted_number,
             ocr_extracted_name: item.ocr_extracted_name,
             document_number_hash: item.document_number_hash,
             document_name_fuzzy: item.document_name_fuzzy,
+            verified_document_number_clues: item.verified_document_number_clues ?? {},
             location_description: item.location_description,
             // PHASE 9D: explicit null checks so a VALID coordinate of exactly 0
             // is persisted as 0 rather than silently becoming NULL (audit

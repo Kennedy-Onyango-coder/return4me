@@ -332,6 +332,7 @@ export const items = pgTable("items", {
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
   item_name: varchar("item_name", { length: 200 }),
+  reported_document_type: varchar("reported_document_type", { length: 100 }),
   // Finder-supplied non-sensitive structured attributes; excludes personal document identifiers.
   item_attributes: jsonb("item_attributes").$type<Record<string, string>>().default({}).notNull(),
   photo_url: text("photo_url").notNull(),
@@ -463,7 +464,10 @@ export const items = pgTable("items", {
   // type's verified_* fields.
   verified_category_id: varchar("verified_category_id", { length: 50 }).references(() => categories.id),
   verified_name: varchar("verified_name", { length: 150 }),
+  // Legacy plaintext column retained for compatibility; new writes always set it to NULL.
   verified_document_number: varchar("verified_document_number", { length: 100 }),
+  // Pre-masked, non-reversible public clues generated from the verified number in memory.
+  verified_document_number_clues: jsonb("verified_document_number_clues").$type<Record<string, string | null>>().default({}).notNull(),
   verified_description: text("verified_description"),
   verified_found_area: varchar("verified_found_area", { length: 200 }),
   // pending: Agent hasn't reviewed yet. confirmed_as_reported: Agent
