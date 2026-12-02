@@ -161,3 +161,20 @@ The corrected branch passed TypeScript lint but the full test suite reported **5
 - [ ] Exact workflow run ID and URL: not captured in the available repository status response; do not infer a run identifier.
 - [ ] Independent rendered visual acceptance and local Windows verification remain pending.
 - Production deployment remains unauthorised.
+
+
+## Batch H-04 — hero CTA contrast and trust-strip cleanup
+
+**Request:** Correct the low-contrast “I Found Something” hero action, shift the pale hero-image fade slightly left to reveal more of the existing photography, and remove “M-Pesa Supported” from the trust strip directly below the hero.
+
+### Implementation
+- [x] Change the secondary hero CTA from translucent white text-on-photo styling to the shared solid-surface outline button, giving it a readable foreground and visible border in light and dark themes.
+- [x] Shift the desktop hero scrim fade left (clear image transition now completes earlier) while retaining the solid text-side blend and the existing mobile-specific treatment.
+- [x] Remove the “M-Pesa Supported” trust-strip item and its now-unused icon import; payment instructions elsewhere in the product are unchanged.
+- [x] Add regression coverage for the CTA variant, removal of the trust-strip wording/icon and scrim stop positions.
+- [ ] Exact-head CI, TypeScript, full tests, production build and browser acceptance: pending.
+- [ ] Independent rendered review on desktop/mobile and local Windows verification: pending.
+- [ ] Production readiness/deployment: not assessed or authorised.
+
+### Scope boundary
+No logo, brand palette, hero photography, hero copy, navigation, registration route, payment flow, claim flow, authentication, API or database behaviour is changed. This is a homepage presentation-only correction.
