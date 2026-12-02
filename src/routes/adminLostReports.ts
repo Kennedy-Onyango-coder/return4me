@@ -9,15 +9,12 @@
 // every other operational entity (items, claims, disputes, agents) is visible.
 // This module is that missing read.
 //
-// READ, PLUS EXACTLY ONE MUTATION.
+// BOUNDED READS AND THREE NARROW ADMIN MUTATIONS.
 //
-// Until Phase 16.1 Batch 1 this module was GET-only. It now also exposes
-//   PATCH /api/admin/lost-reports/:id/classify
-// and nothing else. That one endpoint exists because a lost report can be
-// submitted WITHOUT a category ("unclassified"), which makes classification a
-// necessary administrative action rather than an optional nicety: without it an
-// unclassified report could never become classifiable, and category-dependent
-// matching would be permanently deferred for it.
+// Classification is separate from item-name/location correction and withdrawal.
+// Each mutation has its own validation, active-state gate and transactional audit.
+// No mutation edits private document hashes, customer identity, claim history,
+// physical custody or resolved/match-review cases.
 //
 // It is deliberately the SMALLEST possible mutation: it changes `category_id`
 // (including back to NULL) and writes its audit row in the same transaction. There
