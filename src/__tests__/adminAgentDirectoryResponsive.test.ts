@@ -40,3 +40,20 @@ describe('Admin Agent Directory expanded-card responsive layout', () => {
     expect(expandedAgentCard).not.toContain('overflow-x-scroll');
   });
 });
+
+
+describe('Admin Agent verification-document request lifecycle', () => {
+  const start = source.indexOf('// Abort any in-flight document fetch');
+  const end = source.indexOf('// Approve Agent', start);
+  const cleanupEffect = start >= 0 && end > start ? source.slice(start, end) : '';
+
+  it('aborts and invalidates the on-demand document request on row change, collapse and unmount', () => {
+    expect(cleanupEffect).toContain('useEffect(() => {');
+    expect(cleanupEffect).toContain('return () => {');
+    expect(cleanupEffect).toContain('agentDocsAbortRef.current?.abort();');
+    expect(cleanupEffect).toContain('agentDocsAbortRef.current = null;');
+    expect(cleanupEffect).toContain('agentDocsSeqRef.current++;');
+    expect(cleanupEffect).toContain('}, [expandedAgentId]);');
+    expect(cleanupEffect).not.toContain('if (expandedAgentId) return;');
+  });
+});
