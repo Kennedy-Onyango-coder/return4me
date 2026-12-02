@@ -12,7 +12,8 @@
     "test": "vitest run",
     "test:pg": "vitest run --config vitest.pg.config.ts",
     "audit:browser": "node scripts/audit-browser.mjs",
-    "audit:responsive": "node scripts/audit-responsive.mjs"
+    "audit:responsive": "node scripts/audit-responsive.mjs",
+    "migrate:legacy-document-identifiers": "tsx scripts/migrate-legacy-document-identifiers.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1083.0",

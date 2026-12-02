@@ -1070,6 +1070,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // pre-Batch-1 item keeps NULL (its name lived only in `ocr_extracted_name`)
     // and stays readable. No backfill.
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_name VARCHAR(200)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS reported_document_type VARCHAR(100)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_selected_category_id VARCHAR(50) REFERENCES categories(id)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS flagged_for_review BOOLEAN NOT NULL DEFAULT false`,
@@ -1355,6 +1356,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS category_suggestion_confidence NUMERIC(4,3)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_name VARCHAR(150)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_document_number VARCHAR(100)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_document_number_clues JSONB NOT NULL DEFAULT '{}'::jsonb`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_description TEXT`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verified_found_area VARCHAR(200)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS verification_status VARCHAR(30) NOT NULL DEFAULT 'pending'`,

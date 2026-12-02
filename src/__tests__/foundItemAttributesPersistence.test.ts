@@ -11,6 +11,8 @@ describe('smart Finder item detail persistence boundaries', () => {
     const normalizer = read('services/foundItemAttributes.ts');
     expect(route).toContain('normalizeFoundItemAttributes(req.body.itemAttributes)');
     expect(route).toContain('item_attributes: itemAttributes');
+    expect(route).toContain('reportedDocumentType');
+    expect(route).toContain('reported_document_type: reportedDocumentType || null');
     expect(normalizer).toContain('brand: 100');
     expect(normalizer).not.toContain('serialNumber:');
     expect(normalizer).not.toContain('documentNumber:');
@@ -26,6 +28,7 @@ describe('smart Finder item detail persistence boundaries', () => {
     expect(finder).not.toContain('extractedNumber: extractedNumber');
     expect(finder).toContain('confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined');
     expect(finder).toContain('id="finder-document-type"');
+    expect(finder).toContain('reportedDocumentType: documentDetailsReviewed ? extractedDocumentType.trim() || undefined : undefined');
     expect(finder).toContain('if (isSensitive && (extractedDocumentType || extractedName || extractedNumber) && !documentDetailsReviewed)');
     expect(route).toContain('req.body.documentDetailsReviewed === true');
     expect(route).toContain('hashDocument(confirmedDocumentNumber)');
@@ -46,6 +49,10 @@ describe('smart Finder item detail persistence boundaries', () => {
     expect(route).toContain('finderSelectedCategory?.id ?? null');
     expect(schema).toContain('finder_selected_category_id:');
     expect(migration).toContain('ADD COLUMN IF NOT EXISTS finder_selected_category_id');
+    expect(schema).toContain('reported_document_type:');
+    expect(migration).toContain('ADD COLUMN IF NOT EXISTS reported_document_type');
+    expect(schema).toContain('verified_document_number_clues:');
+    expect(migration).toContain('ADD COLUMN IF NOT EXISTS verified_document_number_clues');
     expect(route).toContain('suggested_category_id: suggestedCategory?.id ?? null');
   });
 

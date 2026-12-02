@@ -227,6 +227,9 @@ interface VerifiedItemLike {
   // fail-closed guarantee on buildSafePublicClues.
   verification_status?: string | null;
   verified_name?: string | null;
+  /** Pre-masked, non-reversible clues keyed by the category's public style. */
+  verified_document_number_clues?: Record<string, string | null> | null;
+  /** Legacy plaintext fallback for historical rows only; new writes are NULL. */
   verified_document_number?: string | null;
   verified_found_area?: string | null;
   verified_description?: string | null;
@@ -287,7 +290,7 @@ export function buildSafePublicClues(item: VerifiedItemLike, category: CategoryL
   const style = category.public_clue_style ?? 'generic';
   return {
     nameClue: style === 'none' ? null : maskPublicName(item.verified_name ?? null),
-    documentNumberClue: maskPublicDocumentNumber(item.verified_document_number ?? null, style),
+    documentNumberClue: item.verified_document_number_clues?.[style] ?? maskPublicDocumentNumber(item.verified_document_number ?? null, style),
     location,
     // Sensitive items never publish a free-text description clue at all —
     // matches the existing behavior (sensitive posts only ever showed

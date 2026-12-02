@@ -114,10 +114,13 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
   }, [token]);
 
   const openVerificationPanel = (item: any) => {
-    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.suggested_category_id || item.verified_category_id || item.category_id || '');
-    setVerifyName(item.ocr_extracted_name || ''); setVerifyDocNumber(item.ocr_extracted_number || '');
+    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id || '');
+    // Finder-entered holder names and raw document numbers remain in the
+    // Finder's browser session; the Agent starts with blank fields and verifies
+    // identity directly from the physical document.
+    setVerifyName(''); setVerifyDocNumber('');
     setVerifyDescription(item.description || ''); setVerifyFoundArea(item.location_description || '');
-    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.verified_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
+    setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.finder_selected_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
   };
   const submitAgentCategoryProposal = async (item: any) => {
@@ -144,7 +147,18 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     }
   };
 
-  const hasCorrections = (item: any) => Boolean(item) && (verifyCategoryId !== (item.category_id || '') || verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '') || verifyDescription !== (item.description || '') || verifyFoundArea !== (item.location_description || ''));
+  const hasCorrections = (item: any) => {
+    if (!item) return false;
+    // A photo suggestion is not a Finder-reported category. If the Finder
+    // supplied no category, the Agent's physical choice is a correction from
+    // an unclassified report, even when it agrees with the photo suggestion.
+    const reportedCategoryId = item.finder_selected_category_id || item.category_id || '';
+    return verifyCategoryId !== reportedCategoryId ||
+      Boolean(verifyName.trim()) ||
+      Boolean(verifyDocNumber.trim()) ||
+      verifyDescription !== (item.description || '') ||
+      verifyFoundArea !== (item.location_description || '');
+  };
 
   const handleSubmitVerification = async (item: any, outcome: 'confirmed' | 'corrected') => {
     setVerifyError(''); setActionSuccessMsg(''); setActionProcessing(true); setProcessingItemId(item?.id ?? null);

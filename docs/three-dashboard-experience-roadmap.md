@@ -551,8 +551,8 @@ The existing five navigation groups and all 16 registered destinations were revi
 
 ### Source changes implemented
 - [x] Added separate untrusted photo suggestion ID and confidence fields, with runtime migration and SQL bootstrap parity.
-- [x] Finder report ignores client category, proposal and declared-value inputs; persists no category and no report-time price. Photo classification is performed server-side once and saved separately.
-- [x] Removed Finder category selector and fee presentation; Finder can report with item name, mandatory photo and optional private description.
+- [x] Finder report never trusts a client category or price; it persists no final category and no report-time price. Photo classification is performed server-side and saved separately. Optional Finder category proposals are stored separately after the report exists.
+- [x] Finder UI offers neutral item-type selection/suggestion and optional category proposals without displaying fees. The Finder-selected category and photo suggestion remain separate, unverified values.
 - [x] Removed category fees and payout shares from the public category DTO used by Finder/Agent.
 - [x] Agent verification pre-fills the photo suggestion, allows correction, requires physical inspection, and calculates the fee only from the active Admin/Owner category configuration.
 - [x] First verified category/price snapshot is stored with the item; historical locks are preserved. Sensitive-document handling follows the Agent-selected category.
@@ -566,3 +566,28 @@ The existing five navigation groups and all 16 registered destinations were revi
 - [ ] Regression coverage for unclassified report, photo suggestion unavailable, Agent correction, Agent proposal, Admin approval/category pricing, price lock immutability, claimant fee display, social fail-closed and social privacy.
 - [ ] Verify the 47-county report workflow, photo privacy/Backblaze storage, existing payment reconciliation and historical claims remain unchanged.
 - [ ] Independent acceptance and production release authorization remain separate; no production actions are authorized by this implementation.
+
+
+## Finder-to-Agent-to-Admin-to-Claimant-to-social closure — follow-on batch
+
+**Trace status:** source-level integration repairs are in progress on `feat/finder-agent-admin-social-e2e` after PR #55 was merged.
+
+- Finder document type now crosses the report API and is available to Agent/Admin as explicitly unverified context.
+- Agent queue and Admin dashboard use separate safe DTOs. Agent does not receive Finder contacts, raw OCR identity, hashes, tracking tokens, GPS or financial data. Admin receives category provenance, suggestion confidence and allow-listed non-sensitive attributes without raw Finder OCR or full document numbers.
+- Agent physical verification writes document-number HMACs and masked public clue variants, not plaintext. New successful verification clears legacy OCR identity columns and stores audit identity values as HMACs.
+- Claimant views receive a safe non-sensitive item name; sensitive item attributes and identity details remain private.
+- Admin review cannot overwrite an Agent-verified category. Releasing a previously held, already Agent-verified item now resumes the same guarded social publisher.
+- Existing category proposal lifecycle remains Finder/Agent proposal → Admin/Owner decision → Admin-priced category creation → Agent refreshes categories on opening verification.
+
+**Still required before acceptance:** controlled historical plaintext scrub plan, exact-head CI, disposable PostgreSQL migration run, provider/sample-image tests, security and authorization tests, browser/device and accessibility acceptance, and confirmation that all social platforms record a successful/failed/paused attempt correctly. No production operation is authorised.
+
+
+### Claimant matching and social retry integrity (follow-on batch)
+
+- The Finder's non-sensitive item name is included in claimant lost-report text corroboration and is displayed in both possible-match cards and the authenticated Customer Dashboard claim summary. Sensitive-document labels remain excluded. Finder structured attributes remain visible only to Agent/Admin and are not used as automated matching evidence until a separately Agent-verified attribute set exists.
+- Social publishing under the global pause now records idempotent retryable platform rows, visible in the Admin Social Publication Monitor. Automatic retries re-check Agent custody, Admin hold, physical verification, verified category and locked fee before any provider call.
+- Admin review cannot release an Agent-held item to publication until the verified category and positive locked recovery fee are present. A released held item re-enters the existing publisher; existing retryable rows remain subject to the idempotent retry sweep.
+- Both initial found notices and later reunited notices are visible to Admin when deferred by the global pause.
+
+
+**Open governance gap:** no Owner-only verified-category correction/repricing workflow currently exists. The manual Admin review path is fail-closed and cannot overwrite an Agent-verified category. A dedicated workflow needs explicit Owner authority, mandatory reason/audit, safe fee re-locking and defined treatment of existing claims/payments before it can be implemented.

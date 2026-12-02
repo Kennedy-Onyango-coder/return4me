@@ -531,7 +531,7 @@ describe('match candidates leak nothing private', () => {
     for (const match of res.body.matches) {
       expect(Object.keys(match).sort()).toEqual([
         'category_id', 'description', 'document_name_fuzzy', 'found_at',
-        'found_county', 'id', 'isDescriptionOnly', 'is_sensitive_document',
+        'found_county', 'id', 'isDescriptionOnly', 'is_sensitive_document', 'item_name',
         'location_description', 'match_reasons', 'photo_url',
       ]);
     }

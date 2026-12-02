@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { db } from '../database';
 import { ensureTestCategory, testRunId } from './ensureTestCategory';
+import { hashDocument } from '../../services/documentHash';
 
 // Tests for db.recordItemVerification — the Agent correction workflow.
 // Covers the highest-value scenarios from the design brief's numbered
@@ -108,8 +109,8 @@ describe('recordItemVerification — corrections (tests 3-7)', () => {
     const changes = await db.getItemVerificationChanges(itemId);
     expect(changes.length).toBe(1);
     expect(changes[0].field_name).toBe('name');
-    expect(changes[0].original_value).toBe('Kennedy Oynago');
-    expect(changes[0].verified_value).toBe('Kennedy Onyango');
+    expect(changes[0].original_value).toBe(hashDocument('Kennedy Oynago'));
+    expect(changes[0].verified_value).toBe(hashDocument('Kennedy Onyango'));
     expect(changes[0].reason).toBe('Finder entered wrong information');
   });
 
@@ -127,7 +128,9 @@ describe('recordItemVerification — corrections (tests 3-7)', () => {
 
     expect(result.success).toBe(true);
     const item = await db.getItem(itemId);
-    expect(item?.verified_document_number).toBe('12345678');
+    expect(item?.verified_document_number).toBeNull();
+    expect(item?.document_number_hash).toBe(hashDocument('12345678'));
+    expect(item?.verified_document_number_clues?.national_id).toBe('12******');
     const changes = await db.getItemVerificationChanges(itemId);
     expect(changes.some(c => c.field_name === 'document_number')).toBe(true);
   });
@@ -262,12 +265,14 @@ describe('recordItemVerification — data integrity (tests 14-15)', () => {
     );
 
     const item = await db.getItem(itemId);
-    // Original Finder fields untouched.
-    expect(item?.ocr_extracted_name).toBe('Kennedy Oynago');
-    expect(item?.ocr_extracted_number).toBe('123456');
-    // Verified fields hold the correction.
+    // Raw Finder OCR identity is cleared; only the Agent-verified name,
+    // shared HMAC and non-reversible public clue survive.
+    expect(item?.ocr_extracted_name).toBeNull();
+    expect(item?.ocr_extracted_number).toBeNull();
     expect(item?.verified_name).toBe('Kennedy Onyango');
-    expect(item?.verified_document_number).toBe('12345678');
+    expect(item?.verified_document_number).toBeNull();
+    expect(item?.document_number_hash).toBe(hashDocument('12345678'));
+    expect(item?.verified_document_number_clues?.national_id).toBe('12******');
   });
 
   it('an audit record captures who changed what, why, and both the original and new value', async () => {
@@ -287,8 +292,8 @@ describe('recordItemVerification — data integrity (tests 14-15)', () => {
     expect(nameChange).toBeDefined();
     expect(nameChange?.agent_id).toBe(AGENT_ID);
     expect(nameChange?.item_id).toBe(itemId);
-    expect(nameChange?.original_value).toBe('Kennedy Oynago');
-    expect(nameChange?.verified_value).toBe('Kennedy Onyango');
+    expect(nameChange?.original_value).toBe(hashDocument('Kennedy Oynago'));
+    expect(nameChange?.verified_value).toBe(hashDocument('Kennedy Onyango'));
     expect(nameChange?.reason).toBe('Finder entered wrong information');
     expect(nameChange?.reason_detail).toBe('Confirmed against the physical ID card.');
     expect(nameChange?.created_at).toBeDefined();

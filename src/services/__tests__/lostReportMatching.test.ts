@@ -845,3 +845,44 @@ describe('16.1 Batch 1: category-dependent matching is deferred until classifica
 });
 
 
+
+
+describe('Finder item name participates in claimant lost-report matching', () => {
+  it('uses the non-sensitive Finder item name as supporting text when description is empty', () => {
+    const lost = lostReport({
+      category_id: 'wallet',
+      description: 'engraved metal clasp',
+      county: 'Nairobi City',
+      location_area: 'Westlands',
+    });
+    const item = foundItem({
+      category_id: 'wallet',
+      item_name: 'Wallet with engraved metal clasp',
+      is_sensitive_document: false,
+      description: null,
+      found_county: 'Nairobi City',
+      location_description: 'Westlands',
+    });
+    expect(signalsFor(lost, item).text_signal).toBe('match');
+  });
+});
+
+
+  it('does not use a sensitive-document item name as claimant match text', () => {
+    const lost = lostReport({
+      category_id: 'passport',
+      description: 'John Doe Passport',
+      county: 'Nairobi City',
+      location_area: 'Westlands',
+    });
+    const item = foundItem({
+      category_id: 'passport',
+      item_name: 'John Doe Passport',
+      is_sensitive_document: true,
+      description: null,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Westlands',
+    });
+    expect(signalsFor(lost, item).text_signal).toBe('unknown');
+  });

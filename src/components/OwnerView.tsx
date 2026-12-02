@@ -1368,12 +1368,12 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                                 onOpenItem(item.id);
                               }}
                               className="hover:underline"
-                              aria-label={`Open details for found item: ${item.document_name_fuzzy}`}
+                              aria-label={`Open details for found item: ${item.item_name || item.document_name_fuzzy}`}
                             >
-                              {item.document_name_fuzzy}
+                              {item.item_name || item.document_name_fuzzy}
                             </a>
                           ) : (
-                            item.document_name_fuzzy
+                            item.item_name || item.document_name_fuzzy
                           )}
                         </h3>
 
@@ -1497,7 +1497,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 )}
               </div>
               <div className="space-y-1">
-                <p className="text-xs font-extrabold text-ink">{selectedItem.document_name_fuzzy}</p>
+                <p className="text-xs font-extrabold text-ink">{selectedItem.item_name || selectedItem.document_name_fuzzy}</p>
                 <p className="text-small text-ink-muted">{selectedItem.location_description}</p>
                 <p className="text-caption text-ink-muted font-mono">{'Found Hub'}: {selectedItem.agent?.business_name}</p>
               </div>
@@ -2335,7 +2335,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
 
                 {trackResult.item && (
                   <div className="space-y-1 border-t border-line-subtle pt-2">
-                    <p className="font-bold text-primary-green text-sm">{trackResult.item.document_name_fuzzy || ('Found Item')}</p>
+                    <p className="font-bold text-primary-green text-sm">{trackResult.item.item_name || trackResult.item.document_name_fuzzy || ('Found Item')}</p>
                     <p className="text-ink-muted">{'Location:'} {trackResult.item.location_description}</p>
                   </div>
                 )}

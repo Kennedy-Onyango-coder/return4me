@@ -790,6 +790,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           // The server re-validates it (1..200 characters) and an empty value is
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
+          reportedDocumentType: documentDetailsReviewed ? extractedDocumentType.trim() || undefined : undefined,
           finderSelectedCategoryId: categoryManuallySet ? categoryId || undefined : undefined,
           documentDetailsReviewed,
           confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined,

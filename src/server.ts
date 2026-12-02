@@ -90,6 +90,7 @@ import {
 import { OcrService } from './services/ocr';
 import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
+import { shouldResumeFoundItemPublicationAfterAdminReview } from './services/socialPublicationEligibility';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
 // admin category route uses them to state — and to audit — which mode a saved
@@ -5503,6 +5504,15 @@ async function createApp() {
         }
         validatedCategoryId = resolvedCategory.id as string;
       }
+      if (
+        existingItem.verified_category_id &&
+        validatedCategoryId &&
+        validatedCategoryId !== existingItem.verified_category_id
+      ) {
+        return res.status(409).json({
+          error: 'This item already has an Agent-verified category. Manual review cannot change it; an Owner-authorized correction and repricing workflow is required.',
+        });
+      }
 
 
       // A manual agent (re)assignment must be accountable: who did it,
@@ -5626,17 +5636,28 @@ async function createApp() {
       // data layer's conditional write, never from this pre-write read.
       const oldAgentId = existingItem.assigned_agent_id ?? null;
 
-      // Calculate hashes and fuzzy names
-      let documentNumberHash = null;
-      let documentNameFuzzy = null;
+      // Document identifiers are accepted only for a resolved sensitive-document
+      // category. A missing or non-sensitive category fails closed and clears any
+      // stale matching hash/clue rather than reusing it under a different item type.
+      const identityCategoryId = existingItem.verified_category_id || validatedCategoryId;
+      const identityCategory = identityCategoryId ? await db.getCategory(identityCategoryId) : null;
+      const isSensitiveDocument = Boolean(identityCategory && identityCategory.is_sensitive_document !== false);
+      if (!isSensitiveDocument && (
+        (typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) ||
+        (typeof ocrExtractedName === 'string' && ocrExtractedName.trim())
+      )) {
+        return res.status(400).json({ error: 'Document identity values are only accepted for sensitive-document categories.' });
+      }
 
-      if (!isDescriptionOnly) {
-        if (ocrExtractedNumber) {
-          documentNumberHash = hashDocument(ocrExtractedNumber);
-        }
-        if (ocrExtractedName) {
-          documentNameFuzzy = maskName(ocrExtractedName);
-        }
+      // Supplied identity values are request-local only. New review writes keep
+      // plaintext OCR columns NULL and persist only the HMAC/masked clue.
+      let documentNumberHash = isDescriptionOnly || !isSensitiveDocument ? null : (existingItem.document_number_hash ?? null);
+      let documentNameFuzzy = isDescriptionOnly || !isSensitiveDocument ? null : (existingItem.document_name_fuzzy ?? null);
+      if (!isDescriptionOnly && isSensitiveDocument && typeof ocrExtractedNumber === 'string' && ocrExtractedNumber.trim()) {
+        documentNumberHash = hashDocument(ocrExtractedNumber);
+      }
+      if (!isDescriptionOnly && isSensitiveDocument && typeof ocrExtractedName === 'string' && ocrExtractedName.trim()) {
+        documentNameFuzzy = maskName(ocrExtractedName);
       }
 
       // -----------------------------------------------------------------------
@@ -5660,16 +5681,27 @@ async function createApp() {
       // previous holder is captured atomically by the database, never from this
       // route's pre-write read — a read-then-write would race.
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
+      // An item already in Agent custody may leave the review hold only when
+      // Agent verification and the Admin-priced recovery fee are both present.
+      // Pre-dropoff items may be released for the Agent to verify later.
+      const canReleaseAtAgentItem = existingItem.status !== 'at_agent' || (
+        Boolean(existingItem.verified_category_id) &&
+        ['confirmed_as_reported', 'corrected'].includes(existingItem.verification_status || '') &&
+        Number.isFinite(Number(existingItem.locked_total_fee)) &&
+        Number(existingItem.locked_total_fee) > 0
+      );
 
       const updates: any = {
-        category_id: validatedCategoryId,
-        ocr_extracted_number: isDescriptionOnly ? null : (ocrExtractedNumber || null),
-        ocr_extracted_name: isDescriptionOnly ? null : (ocrExtractedName ? ocrExtractedName.toUpperCase() : null),
+        // Preserve the originally reported category after Agent verification.
+        category_id: existingItem.verified_category_id ? existingItem.category_id : validatedCategoryId,
+        // Legacy plaintext columns are intentionally NULL for all new review writes.
+        ocr_extracted_number: null,
+        ocr_extracted_name: null,
         document_number_hash: documentNumberHash,
         document_name_fuzzy: documentNameFuzzy,
         description: description || null,
         isDescriptionOnly: !!isDescriptionOnly,
-        flaggedForReview: false, // cleared flaggedForReview so it becomes normally searchable!
+        flaggedForReview: canReleaseAtAgentItem ? false : true,
       };
 
       if (assignedAgentId) {
@@ -5782,9 +5814,30 @@ async function createApp() {
         }
       }
 
+      // If an already Agent-verified item was held from publication for
+      // Admin review, clearing that hold is the second half of the publication
+      // hand-off. Re-enter the same fail-closed, idempotent publisher used by
+      // Agent drop-off confirmation; it independently checks verification,
+      // verified category, locked fee, disputes and the global pause.
+      if (existingItem.flaggedForReview && existingItem.status === 'at_agent') {
+        const releasedItem = await db.getItem(itemId);
+        if (shouldResumeFoundItemPublicationAfterAdminReview(existingItem, releasedItem)) {
+          const [releasedAgent, releasedCategory] = await Promise.all([
+            releasedItem.assigned_agent_id ? db.getAgent(releasedItem.assigned_agent_id) : Promise.resolve(null),
+            db.getCategory(releasedItem.verified_category_id),
+          ]);
+          if (releasedCategory) {
+            void SocialService.broadcastVerifiedItem(releasedItem, releasedAgent ?? undefined, releasedCategory)
+              .catch(error => console.error('[ADMIN REVIEW] Verified item publication hand-off failed safely.', error));
+          }
+        }
+      }
+
       res.json({
         success: true,
-        message: 'Item manual review completed and saved.',
+        message: canReleaseAtAgentItem
+          ? 'Item manual review completed and saved.'
+          : 'Review saved. The item remains held until Agent verification, verified category and locked recovery fee are complete.',
         // STAGE 3B-6D — the geography behind this save, stated rather than
         // implied. `null` when no agent was assigned by this request.
         geography: assignmentGeography,

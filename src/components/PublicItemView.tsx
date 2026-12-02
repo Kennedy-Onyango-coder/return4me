@@ -127,7 +127,7 @@ export default function PublicItemView({
   // The item's title. The discovery card the visitor arrived from titles the
   // item with the same live category name, so the detail page continues that
   // identity rather than inventing a second one.
-  const itemTitle = categoryName || item?.category_id || item?.document_name_fuzzy || '';
+  const itemTitle = item?.item_name || categoryName || item?.category_id || item?.document_name_fuzzy || '';
 
   // Screen readers announce document.title as the primary "the page changed"
   // signal; App owns the base title, so restore it on the way out.

@@ -101,15 +101,19 @@ CREATE TABLE items (
     id VARCHAR(50) PRIMARY KEY, -- Generates human-friendly drop-off codes, e.g. "7K2-941"
     category_id VARCHAR(50) REFERENCES categories(id),
     suggested_category_id VARCHAR(50) REFERENCES categories(id),
+    finder_selected_category_id VARCHAR(50) REFERENCES categories(id),
     category_suggestion_confidence NUMERIC(4,3),
     -- PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item they found.
     -- Required at the API boundary (trimmed, 1..200 characters) but NULLABLE
     -- here so every pre-Batch-1 row stays readable: historical items were named
     -- only by their OCR output (`ocr_extracted_name`) and are NOT rewritten.
     item_name VARCHAR(200),
+    reported_document_type VARCHAR(100),
+    item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb,
     photo_url TEXT NOT NULL, -- Secure bucket path
-    ocr_extracted_number VARCHAR(100), -- Plaintext for admin review queue
-    ocr_extracted_name VARCHAR(150),   -- Plaintext for admin review queue
+    -- Legacy plaintext columns retained for compatibility; all new writes are NULL.
+    ocr_extracted_number VARCHAR(100),
+    ocr_extracted_name VARCHAR(150)
     document_number_hash VARCHAR(64),  -- Salted SHA-256 for secure privacy-masked matching
     document_name_fuzzy VARCHAR(150),  -- Limited fuzzy searchable representation
     location_description TEXT NOT NULL,
@@ -166,7 +170,9 @@ CREATE TABLE items (
     -- description, location_description above) is never overwritten.
     verified_category_id VARCHAR(50) REFERENCES categories(id),
     verified_name VARCHAR(150),
+    -- Legacy plaintext column retained for compatibility; new writes are NULL.
     verified_document_number VARCHAR(100),
+    verified_document_number_clues JSONB NOT NULL DEFAULT '{}'::jsonb,
     verified_description TEXT,
     verified_found_area VARCHAR(200),
     verification_status VARCHAR(30) NOT NULL DEFAULT 'pending' CHECK (verification_status IN ('pending', 'confirmed_as_reported', 'corrected', 'rejected')),

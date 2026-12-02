@@ -66,6 +66,7 @@ import {
   renderSendAdminTransactionLogEmail,
 } from '../services/email';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService';
+import { toAgentQueueItemView } from '../services/agentQueueView';
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail';
 import {
   produceAgentConfirmedViewing,
@@ -138,21 +139,10 @@ export function registerAgentOperationalRoutes(
 
       const earnings = await db.getAgentEarnings(agentId);
 
-      // Agent operations never need financial configuration. Strip every
-      // category price, payout split and declared-value field from the queue DTO;
-      // the server alone resolves and locks Admin/Owner pricing at verification.
-      const toAgentOperationalItem = (item: any) => {
-        const {
-          locked_total_fee,
-          locked_finder_share,
-          locked_agent_share,
-          locked_platform_share,
-          declared_value,
-          fee_ceiling_applied,
-          ...operationalItem
-        } = item;
-        return operationalItem;
-      };
+      // Explicit allow-list: only the facts needed to inspect and receive an item.
+      const categoryRows = await db.getCategories();
+      const categoryNames = Object.fromEntries(categoryRows.map((category: any) => [category.id, category.name_en]));
+      const toAgentOperationalItem = (item: any) => toAgentQueueItemView(item, categoryNames);
 
       // The bucket stores private object keys, not browser-ready URLs. Resolve
       // only the agent's own business photo into a short-lived signed URL. A
@@ -303,6 +293,13 @@ export function registerAgentOperationalRoutes(
 
       const verifiedCategory = activeCategories.find(category => category.id === resolvedCategory.id);
       if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
+      const isSensitiveDocument = verifiedCategory.is_sensitive_document !== false;
+      if (!isSensitiveDocument && (
+        (typeof name === 'string' && name.trim()) ||
+        (typeof documentNumber === 'string' && documentNumber.trim())
+      )) {
+        return res.status(400).json({ error: 'Document identity values are only accepted for sensitive-document categories.' });
+      }
       const hasExistingPriceLock = [
         item.locked_total_fee,
         item.locked_finder_share,
@@ -327,8 +324,8 @@ export function registerAgentOperationalRoutes(
         req.user.agentId,
         {
           category_id: resolvedCategory.id as string,
-          name: name ?? null,
-          document_number: documentNumber ?? null,
+          name: isSensitiveDocument ? (name ?? null) : null,
+          document_number: isSensitiveDocument ? (documentNumber ?? null) : null,
           description: description ?? null,
           found_area: foundArea,
         },
@@ -340,7 +337,7 @@ export function registerAgentOperationalRoutes(
           finderShare: pricing.finderShare,
           agentShare: pricing.agentShare,
           platformShare: pricing.platformShare,
-          isSensitiveDocument: verifiedCategory.is_sensitive_document !== false,
+          isSensitiveDocument,
           requiresAdminReview: Boolean(verifiedCategory.elevated_review),
         }
       );
@@ -395,28 +392,29 @@ export function registerAgentOperationalRoutes(
           const category = verifiedCategoryId ? await db.getCategory(verifiedCategoryId) : undefined;
           const agent = fullItem.assigned_agent_id ? await db.getAgent(fullItem.assigned_agent_id) : undefined;
 
-          const socialPaused = await isSocialPublishingPaused();
+          const socialPaused = await isSocialPublishingPaused().catch(() => true);
           if (socialPaused) {
-            console.log(`[SOCIAL MEDIA AUTO-POST] Skipped for item ${dropoffCode} â€” social publishing is paused by admin.`);
-          } else {
-            // Trigger the social media broadcast asynchronously to prevent blocking the agent's API response
-            SocialService.broadcastVerifiedItem(
-              fullItem,
-              agent ? {
-                id: agent.id,
-                business_name: agent.business_name,
-                location_address: agent.location_address,
-                contact_phone: agent.contact_phone
-              } : undefined,
-              category ? {
-                id: category.id,
-                name_en: category.name_en,
-                is_sensitive_document: category.is_sensitive_document
-              } : undefined
-            ).catch(socialErr => {
-              console.error('[SOCIAL MEDIA AUTO-POST] Async broadcast error:', socialErr);
-            });
+            console.log(`[SOCIAL MEDIA AUTO-POST] Passing item ${dropoffCode} to the durable retry monitor while publishing is paused.`);
           }
+          // Always enter the SocialService boundary. It owns the authoritative
+          // pause check and creates idempotent retry rows for all platforms.
+          // A route-level early return would silently lose the publication.
+          SocialService.broadcastVerifiedItem(
+            fullItem,
+            agent ? {
+              id: agent.id,
+              business_name: agent.business_name,
+              location_address: agent.location_address,
+              contact_phone: agent.contact_phone
+            } : undefined,
+            category ? {
+              id: category.id,
+              name_en: category.name_en,
+              is_sensitive_document: category.is_sensitive_document
+            } : undefined
+          ).catch(socialErr => {
+            console.error('[SOCIAL MEDIA AUTO-POST] Async broadcast error:', socialErr);
+          });
         }
       } catch (e) {
         console.error('[SOCIAL MEDIA AUTO-POST] Failed to prepare social broadcast details:', e);
@@ -681,12 +679,14 @@ export function registerAgentOperationalRoutes(
       // Fired asynchronously so a social platform outage never blocks the actual
       // handover response to the agent â€” mirrors the pattern used for the
       // original found-item broadcast in /api/agents/confirm-dropoff.
-      isSocialPublishingPaused().then(paused => {
-        if (paused) {
-          console.log(`[SOCIAL MEDIA AUTO-POST] Reunited-notice skipped for claim ${claimId} â€” social publishing is paused by admin.`);
-          return;
+      void (async () => {
+        const socialPaused = await isSocialPublishingPaused().catch(() => true);
+        if (socialPaused) {
+          console.log(`[SOCIAL MEDIA AUTO-POST] Passing reunited notice for claim ${claimId} to the durable retry monitor while publishing is paused.`);
         }
-        SocialService.broadcastItemReunited(
+        // The SocialService owns the final pause check and durable retry row.
+        // Never return early here: the Admin monitor must be able to resume it.
+        await SocialService.broadcastItemReunited(
           item,
           category ? {
             id: category.id,
@@ -694,11 +694,9 @@ export function registerAgentOperationalRoutes(
             total_fee: category.total_fee,
             is_sensitive_document: category.is_sensitive_document
           } : undefined
-        ).catch(socialErr => {
-          console.error('[SOCIAL MEDIA AUTO-POST] Async reunited-notice broadcast error:', socialErr);
-        });
-      }).catch(pauseCheckErr => {
-        console.error('[SOCIAL MEDIA AUTO-POST] Failed to check publishing-pause setting, skipping reunited-notice as a precaution:', pauseCheckErr);
+        );
+      })().catch(socialErr => {
+        console.error('[SOCIAL MEDIA AUTO-POST] Async reunited-notice broadcast error:', socialErr);
       });
 
       const itemName = category ? category.name_en : 'Found Document / Item';

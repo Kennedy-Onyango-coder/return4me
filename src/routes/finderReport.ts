@@ -164,6 +164,9 @@ export function registerFinderReportRoutes(
     if (itemName.length > 200) {
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
     }
+    const reportedDocumentType = typeof req.body.reportedDocumentType === 'string'
+      ? req.body.reportedDocumentType.trim().replace(/\s+/g, ' ').slice(0, 100)
+      : '';
 
     // Only the explicit non-sensitive attribute allow-list is persisted.
     // Extracted names and document numbers remain transient in the Finder session.
@@ -377,6 +380,7 @@ export function registerFinderReportRoutes(
         // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed
         // above and validated before any side effect.
         item_name: itemName,
+        reported_document_type: reportedDocumentType || null,
         item_attributes: itemAttributes,
         photo_url: photoUrl,
         ocr_extracted_number: null,

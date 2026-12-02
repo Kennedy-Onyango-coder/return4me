@@ -332,6 +332,7 @@ export const items = pgTable("items", {
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
   item_name: varchar("item_name", { length: 200 }),
+  reported_document_type: varchar("reported_document_type", { length: 100 }),
   // Finder-supplied non-sensitive structured attributes; excludes personal document identifiers.
   item_attributes: jsonb("item_attributes").$type<Record<string, string>>().default({}).notNull(),
   photo_url: text("photo_url").notNull(),
@@ -434,10 +435,12 @@ export const items = pgTable("items", {
   fee_ceiling_applied: boolean("fee_ceiling_applied").default(false).notNull(),
   // --- AGENT VERIFICATION (kept fully separate from the Finder's original
   // submission above — ocr_extracted_name/ocr_extracted_number/description/
-  // location_description are NEVER overwritten by an Agent correction, so
-  // the original Finder data always remains intact for audit purposes).
+  // Non-identity Finder report fields remain intact for audit purposes.
+  // Finder OCR holder names and raw document numbers are deliberately cleared
+  // after physical Agent verification; the HMAC and masked clue are retained.
   // Every individual field-level change is additionally recorded in
-  // item_verification_changes with a reason. These verified_* fields hold
+  // item_verification_changes with identity values represented only by HMACs.
+  // These verified_* fields hold
   // the CURRENT agent-confirmed value, and db.recordItemVerification()
   // populates ALL of them on every successful verification (a field the
   // Agent did not correct keeps the Finder's value; a genuinely absent value
@@ -445,7 +448,7 @@ export const items = pgTable("items", {
   // signal — `verification_status` is what says whether verification ran).
   //
   // WHICH CONSUMER READS WHICH COLUMN (there is no shared resolver helper):
-  //   - verified_name / verified_document_number / verified_found_area /
+  //   - verified_name / verified_document_number_clues / verified_found_area /
   //     verified_description are consumed by PublicRecognitionService
   //     (services/publicRecognition.ts, buildSafePublicClues). It reads them
   //     WITHOUT falling back to the raw Finder fields: it refuses to run at
@@ -463,7 +466,10 @@ export const items = pgTable("items", {
   // type's verified_* fields.
   verified_category_id: varchar("verified_category_id", { length: 50 }).references(() => categories.id),
   verified_name: varchar("verified_name", { length: 150 }),
+  // Legacy plaintext column retained for compatibility; new writes always set it to NULL.
   verified_document_number: varchar("verified_document_number", { length: 100 }),
+  // Pre-masked, non-reversible public clues generated from the verified number in memory.
+  verified_document_number_clues: jsonb("verified_document_number_clues").$type<Record<string, string | null>>().default({}).notNull(),
   verified_description: text("verified_description"),
   verified_found_area: varchar("verified_found_area", { length: 200 }),
   // pending: Agent hasn't reviewed yet. confirmed_as_reported: Agent

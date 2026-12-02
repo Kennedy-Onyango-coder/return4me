@@ -54,6 +54,7 @@ const SERVER_RAW = read('src/server.ts');
 const ADMIN_VIEW = read('src/components/AdminView.tsx');
 const FINDER_REPORT = read('src/routes/finderReport.ts');
 const AGENT_OPS = read('src/routes/agentOps.ts');
+const AGENT_QUEUE_VIEW = read('src/services/agentQueueView.ts');
 const AGENT_QUEUE_UI = read('src/components/agent/AgentVerificationPanel.tsx');
 const PUBLIC_CATEGORY_VIEW = read('src/services/categoryPublicView.ts');
 const OWNER_VIEW = read('src/components/OwnerView.tsx');
@@ -553,12 +554,12 @@ describe('the category verification workflow keeps pricing on the Admin side', (
     }
   });
 
-  it('strips all price and declared-value fields from the Agent queue response', () => {
-    expect(AGENT_OPS).toContain('const toAgentOperationalItem');
+  it('uses a strict Agent queue projection that omits all price and declared-value fields', () => {
+    expect(AGENT_OPS).toContain('const toAgentOperationalItem = (item: any) => toAgentQueueItemView(item, categoryNames)');
     expect(AGENT_OPS).toContain('pendingDropoffs: items.filter(i => i.status === \'awaiting_dropoff\').map(toAgentOperationalItem)');
     expect(AGENT_OPS).toContain('...toAgentOperationalItem(item)');
     for (const field of ['locked_total_fee', 'locked_finder_share', 'locked_agent_share', 'locked_platform_share', 'declared_value', 'fee_ceiling_applied']) {
-      expect(AGENT_OPS).toContain(field);
+      expect(AGENT_QUEUE_VIEW).not.toContain(field);
       expect(AGENT_QUEUE_UI).not.toContain(field);
     }
   });

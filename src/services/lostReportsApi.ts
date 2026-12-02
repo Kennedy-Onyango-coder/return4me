@@ -80,6 +80,8 @@ export interface LostReportView {
 export interface LostReportMatchCandidate {
   id: string;
   category_id: string;
+  /** Non-sensitive Finder label only; null for sensitive documents. */
+  item_name: string | null;
   photo_url: string | null;
   is_sensitive_document: boolean;
   document_name_fuzzy: string | null;

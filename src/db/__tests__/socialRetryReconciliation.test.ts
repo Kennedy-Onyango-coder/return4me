@@ -217,6 +217,18 @@ describe('socialRetrySweep only retries retryable_failure, never unknown or perm
   });
 });
 
+describe('Agent lifecycle always hands social publication to the durable service boundary', () => {
+  it('does not skip found or reunited notices at the route-level pause check', () => {
+    const agentOps = fs.readFileSync(path.resolve(__dirname, '../../routes/agentOps.ts'), 'utf8');
+    expect(agentOps).toContain('SocialService.broadcastVerifiedItem(');
+    expect(agentOps).toContain('await SocialService.broadcastItemReunited(');
+    expect(agentOps).toContain('Passing item');
+    expect(agentOps).toContain('Passing reunited notice');
+    expect(agentOps).not.toContain('Reunited-notice skipped');
+    expect(agentOps).not.toContain('Skipped for item');
+  });
+});
+
 describe('social retry covers found and reunited publication types', () => {
   it('exposes a single dispatcher for both supported publication types', () => {
     expect(socialTs).toContain("if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);");
@@ -230,6 +242,28 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'facebook\', \'reunited_notice\'');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+  });
+
+  it('defers missing verified category or locked recovery fee for automatic retry after Admin configuration', () => {
+    expect(socialTs).toContain("status: 'retryable_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price; retry deferred until configured.'");
+    expect(socialTs).toContain("status: 'retryable_failure', lastError: 'Agent-verified category is unavailable; retry deferred until restored.'");
+  });
+
+  it('records a retryable per-platform row when the initial found notice is held by the global pause', () => {
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'found_notice')");
+    expect(socialTs).toContain("status: 'retryable_failure'");
+    expect(socialTs).toContain('deferred item');
+  });
+
+  it('records a retryable per-platform row when the reunited notice is held by the global pause', () => {
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
+    expect(socialTs).toContain('deferred reunited notice');
+  });
+
+  it('refuses retry while the item is flagged or not yet in Agent custody/verified', () => {
+    expect(socialTs).toContain("if (item.status !== 'at_agent' || item.flaggedForReview)");
+    expect(socialTs).toContain("item.verification_status === 'pending'");
+    expect(socialTs).toContain("item.verification_status === 'rejected'");
   });
 
   it('applies the emergency publishing pause to retry execution', () => {

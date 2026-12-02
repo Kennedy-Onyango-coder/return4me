@@ -89,6 +89,15 @@ export default function AgentVerificationPanel({
   handleSubmitVerification,
   isItemBusy,
 }: AgentVerificationPanelProps) {
+  const handleVerifyCategoryChange = (nextCategoryId: string) => {
+    const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
+    setVerifyCategoryId(nextCategoryId);
+    if (!nextCategory || nextCategory.is_sensitive_document === false) {
+      setVerifyName('');
+      setVerifyDocNumber('');
+    }
+  };
+
   return (
 // BATCH 1 (UX-02): the panel container is the focus target. It is NOT in the
 // tab order (tabIndex -1) so no visible focus stop is added to normal
@@ -119,10 +128,18 @@ export default function AgentVerificationPanel({
       <p className="text-body font-semibold text-[var(--appearance-text-primary)]">
         {categories.find((category: any) => category.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
       </p>
+      {item.category_suggestion_confidence !== null && item.category_suggestion_confidence !== undefined && (
+        <p className="text-caption text-[var(--appearance-text-muted)]">Suggestion confidence: {Math.round(Number(item.category_suggestion_confidence) * 100)}%</p>
+      )}
       <p className="text-caption text-[var(--appearance-text-muted)]">
         {'Inspect the item and confirm or change the category.'}
       </p>
     </div>
+  )}
+  {item.reported_document_type && (
+    <p className="text-caption text-[var(--appearance-text-muted)]">
+      Finder-reported document type (unverified): <strong>{item.reported_document_type}</strong>
+    </p>
   )}
   {item.item_attributes && Object.keys(item.item_attributes).length > 0 && (
     <div className="space-y-2 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
@@ -132,7 +149,6 @@ export default function AgentVerificationPanel({
           ['Brand', item.item_attributes.brand],
           ['Model', item.item_attributes.model],
           ['Colour', item.item_attributes.colour],
-          ['Serial number', item.item_attributes.serialNumber],
           ['Institution', item.item_attributes.institution],
           ['Qualification', item.item_attributes.qualification],
           ['Year of issue', item.item_attributes.issueYear],
@@ -152,7 +168,7 @@ export default function AgentVerificationPanel({
     <select
       id="agent-verify-category"
       value={verifyCategoryId}
-      onChange={(e) => setVerifyCategoryId(e.target.value)}
+      onChange={(e) => handleVerifyCategoryChange(e.target.value)}
       className={FIELD_CLASS}
     >
       <option value="">Select the correct category</option>
@@ -178,7 +194,8 @@ export default function AgentVerificationPanel({
     <p className="text-caption text-[var(--appearance-text-muted)]">A proposal does not activate a category or set a fee. Admin/Owner must approve it and configure the recovery price before this item can be approved.</p>
   </div>
 
-  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && (
+  {categories.find((category: any) => category.id === verifyCategoryId) &&
+     categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false && (
     <>
       <div className="space-y-1">
         <label htmlFor="agent-verify-doc-name" className={FIELD_LABEL_CLASS}>{'Name on document'}</label>
@@ -189,9 +206,7 @@ export default function AgentVerificationPanel({
           onChange={(e) => setVerifyName(e.target.value)}
           className={FIELD_CLASS}
         />
-        {verifyName !== (item.ocr_extracted_name || '') && (
-          <p className={FINDER_NOTE_CLASS}>Finder: {item.ocr_extracted_name || '(none)'}</p>
-        )}
+        <p className={FINDER_NOTE_CLASS}>Enter the name only after checking the physical document. Finder-entered holder names are not shared with the Agent.</p>
       </div>
       <div className="space-y-1">
         <label htmlFor="agent-verify-doc-number" className={FIELD_LABEL_CLASS}>{'Document number'}</label>
@@ -202,9 +217,7 @@ export default function AgentVerificationPanel({
           onChange={(e) => setVerifyDocNumber(e.target.value)}
           className={`${FIELD_CLASS} font-mono`}
         />
-        {verifyDocNumber !== (item.ocr_extracted_number || '') && (
-          <p className={FINDER_NOTE_CLASS}>Finder: {item.ocr_extracted_number || '(none)'}</p>
-        )}
+        <p className={FINDER_NOTE_CLASS}>Enter the number only after checking the physical document. The server stores its HMAC, not the number itself.</p>
       </div>
     </>
   )}
@@ -308,7 +321,9 @@ export default function AgentVerificationPanel({
     />
     <span>{'I have physically inspected this item'}</span>
   </label>
-  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && (verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '')) && !verifyPhysicallyChecked && (
+  {categories.find((category: any) => category.id === verifyCategoryId) &&
+     categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false &&
+     Boolean(verifyName.trim() || verifyDocNumber.trim()) && !verifyPhysicallyChecked && (
     <p className="break-words text-caption font-semibold text-[var(--appearance-danger)]">
       {'Correcting name/ID number on a sensitive document requires physical inspection — check the box above.'}
     </p>

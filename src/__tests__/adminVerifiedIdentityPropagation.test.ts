@@ -17,6 +17,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { db } from '../db/database';
 import { ensureTestCategory, testRunId } from '../db/__tests__/ensureTestCategory';
 import { toAdminSafeItemView } from '../services/adminSafeViews';
+import { hashDocument } from '../services/documentHash';
 
 let counter = 0;
 const AGENT_ID = `TEST-AGENT-ADMINPROP-${testRunId}`;
@@ -38,8 +39,8 @@ beforeAll(async () => {
   } as any);
 });
 
-describe('PI-1 B5 — verified identity reaches the Admin projection without losing OCR', () => {
-  it('agent-corrected name and number surface as verified, with original OCR retained', async () => {
+describe('Agent-verified identity reaches Admin without exposing Finder OCR or plaintext numbers', () => {
+  it('shows verified name and HMAC presence while clearing raw OCR and document number', async () => {
     const itemId = `TEST-ITEM-ADMINPROP-${testRunId}-${counter++}`;
     await ensureTestCategory('national-id');
     await db.createItem({
@@ -86,16 +87,15 @@ describe('PI-1 B5 — verified identity reaches the Admin projection without los
 
     // The CURRENT operational identity is the verified value…
     expect(view.verified_name).toBe('JOHN KAMAU');
-    expect(view.verified_document_number).toBe('99999999');
+    expect(view.has_document_number_hash).toBe(true);
+    expect(view.verified_document_number).toBeUndefined();
+    expect(view.ocr_extracted_name).toBeUndefined();
+    expect(view.ocr_extracted_number).toBeUndefined();
+    expect(item?.ocr_extracted_name).toBeNull();
+    expect(item?.ocr_extracted_number).toBeNull();
+    expect(item?.verified_document_number).toBeNull();
+    expect(item?.document_number_hash).toBe(hashDocument('99999999'));
     expect(view.verification_status).toBe('corrected');
-
-    // …and the ORIGINAL OCR extraction is still present and distinct.
-    expect(view.ocr_extracted_name).toBe('JOHN DOE');
-    expect(view.ocr_extracted_number).toBe('12345678');
-
-    // The two are never conflated: original ≠ verified.
-    expect(view.ocr_extracted_name).not.toBe(view.verified_name);
-    expect(view.ocr_extracted_number).not.toBe(view.verified_document_number);
   });
 
   it('an uncorrected item exposes OCR values with NO phantom verified identity', async () => {
@@ -123,10 +123,12 @@ describe('PI-1 B5 — verified identity reaches the Admin projection without los
 
     const view = toAdminSafeItemView(await db.getItem(itemId));
 
-    expect(view.ocr_extracted_name).toBe('UNVERIFIED NAME');
-    // No invented verified value: the projection returns null, not the OCR text.
+    expect(view.ocr_extracted_name).toBeUndefined();
+    expect(view.ocr_extracted_number).toBeUndefined();
+    // No Finder identity is sent to the Admin browser before Agent verification.
     expect(view.verified_name).toBeNull();
-    expect(view.verified_document_number).toBeNull();
+    expect(view.has_document_number_hash).toBe(false);
+    expect(view.verified_document_number).toBeUndefined();
     // Still pending verification — the operative fact is that it is NOT
     // 'corrected'/'confirmed_as_reported'.
     expect(view.verification_status).toBe('pending');

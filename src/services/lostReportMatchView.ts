@@ -88,6 +88,8 @@ export function toLostReportMatchCandidateView(item: any, evaluation: any): any 
   return {
     id: publicItem.id,
     category_id: publicItem.category_id,
+    // The shared public DTO has already removed this label for sensitive documents.
+    item_name: publicItem.item_name,
     photo_url: publicItem.photo_url,
     is_sensitive_document: publicItem.is_sensitive_document,
     document_name_fuzzy: publicItem.document_name_fuzzy,

@@ -419,7 +419,7 @@ describe('CAT-01 — every category WRITE validates the id before it touches the
     const body = routeBody("app.post('/api/admin/items/:id/review'");
     expect(body).toContain('resolveCategoryId(categoryId, await db.getCategories())');
     expect(body).toMatch(/res\.status\(400\)/);
-    expect(body).toContain('category_id: validatedCategoryId');
+    expect(body).toContain('category_id: existingItem.verified_category_id ? existingItem.category_id : validatedCategoryId');
 
     const guard = body.indexOf('resolveCategoryId(categoryId');
     const update = body.indexOf('db.adminUpdateItem(');
