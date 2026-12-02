@@ -34,6 +34,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   const [rows, setRows] = useState<Publication[]>([]);
   const [loading, setLoading] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
+  const [actingOn, setActingOn] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
@@ -62,6 +63,47 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   }, [token]);
 
   useEffect(() => { void load(); }, [load]);
+
+  const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
+    const reason = window.prompt(
+      action === 'approve'
+        ? 'Record why this exact platform post is approved (5–500 characters):'
+        : 'Record why this platform post is rejected (5–500 characters):',
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) {
+      setError(action === 'approve'
+        ? 'Approval reason must be between 5 and 500 characters.'
+        : 'Rejection reason must be between 5 and 500 characters.');
+      return;
+    }
+    const verb = action === 'approve' ? 'send this post to the platform' : 'reject this post';
+    if (!window.confirm(`Confirm: ${verb}? This decision will be recorded in the Admin audit log.`)) return;
+
+    setActingOn(row.id);
+    setError('');
+    setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/${action}`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ reason: reason.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || `The post could not be ${action === 'approve' ? 'approved' : 'rejected'}.`);
+      setNotice(action === 'approve'
+        ? `Admin approval recorded. Provider outcome: ${statusLabel(String(data?.outcome || 'unknown'))}.`
+        : 'Post rejected. It will not be sent to this platform.');
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The approval action could not be completed.');
+    } finally {
+      setActingOn(null);
+    }
+  };
 
   const retry = async (row: Publication) => {
     const uncertain = row.status === 'unknown';
@@ -101,7 +143,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             Publication activity
           </h3>
           <p className="text-caption text-[var(--appearance-text-muted)]">
-            Latest 50 Facebook, Telegram and X publication attempts. Provider error details are hidden.
+            New posts remain unsent until an Admin approves each platform. Provider error details are hidden.
           </p>
         </div>
         <button
@@ -120,7 +162,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
       {loading && rows.length === 0 ? (
         <p className="py-4 text-sm text-[var(--appearance-text-muted)]" role="status">Loading publication activity…</p>
       ) : rows.length === 0 ? (
-        <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication attempts have been recorded.</p>
+        <p className="py-4 text-sm text-[var(--appearance-text-muted)]">No social publication or approval records have been recorded.</p>
       ) : (
         <div className="r4m-scroll-x rounded-xl border border-[var(--appearance-border)]" tabIndex={0} role="region" aria-label="Social publication activity table">
           <table className="w-full min-w-[760px] text-left text-sm">
@@ -136,7 +178,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             </thead>
             <tbody>
               {rows.map((row) => {
-                const canRetry = ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
+                const canRetry = ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status) && row.status !== 'rejected_by_admin';
+                const awaitingApproval = row.status === 'awaiting_admin_approval';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
                     <td className="px-3 py-3">
@@ -153,7 +196,16 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                     <td className="px-3 py-3 tabular-nums">{row.attempt_count}</td>
                     <td className="px-3 py-3 text-xs text-[var(--appearance-text-muted)]">{dateLabel(row.created_at)}</td>
                     <td className="px-3 py-3">
-                      {canRetry ? (
+                      {awaitingApproval ? (
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                            {actingOn === row.id ? 'Saving…' : 'Approve & send'}
+                          </button>
+                          <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
+                            Reject
+                          </button>
+                        </div>
+                      ) : canRetry ? (
                         <button
                           type="button"
                           onClick={() => void retry(row)}
@@ -172,7 +224,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         </div>
       )}
       <p className="text-xs text-[var(--appearance-text-muted)]">
-        Unknown outcomes are never retried automatically. Confirm the provider account before retrying an uncertain post.
+        Approval is required separately for each platform. Unknown provider outcomes are never retried automatically; reconcile the provider account before requesting a retry.
       </p>
     </section>
   );
