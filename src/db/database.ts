@@ -6954,9 +6954,9 @@ class DatabaseEngine {
    */
   public async resetSocialPublicationForManualRetry(
     id: string,
+    expectedPreviewHash: string,
     allowedPublicationTypes: string[] = ['found_notice'],
     allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
-    expectedPreviewHash: string,
   ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean } | null> {
     try {
       if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;
