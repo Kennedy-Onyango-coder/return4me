@@ -195,8 +195,8 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[420px] sm:min-h-[460px] lg:min-h-[500px]');
-    expect(HERO).toContain('pt-12 pb-16 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-16');
+    expect(HERO).toContain('min-h-[350px] sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px]');
+    expect(HERO).toContain('px-5 py-9 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
     expect(HERO).not.toMatch(/w-\[|max-w-\[|overflow-x/);
   });
 });
