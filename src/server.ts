@@ -5857,7 +5857,8 @@ async function createApp() {
       const validatedReason = validateAdminAssignmentReason(req.body?.reason);
       if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const outcome = await db.adminWithdrawFoundItem(String(req.params.id || '').trim(), validatedReason.reason, actor);
+      const itemId = String(req.params.id || '').trim();
+      const outcome = await db.adminWithdrawFoundItem(itemId, validatedReason.reason, actor);
       if (outcome === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
       if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This found listing has already been removed.' });
       if (outcome === 'protected_status') {
@@ -5869,9 +5870,14 @@ async function createApp() {
       if (outcome === 'has_unresolved_dispute') {
         return res.status(409).json({ error: 'This item has an unresolved ownership dispute and cannot be removed from this action.' });
       }
+      const socialTakedowns = await SocialService.takedownItemPublications(itemId, validatedReason.reason, actor);
       return res.json({
         success: true,
         outcome,
+        social_takedowns: socialTakedowns,
+        social_takedown_warning: socialTakedowns.failed > 0 || socialTakedowns.unknown > 0
+          ? 'The listing was removed from Return4me, but one or more external social posts could not be confirmed as removed. Review the Social Publishing monitor.'
+          : null,
         message: 'Found listing removed from public discovery. Any accepted physical custody remains unchanged.',
       });
     } catch (error: any) {
