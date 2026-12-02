@@ -38,7 +38,7 @@ describe('Homepage Batch 6 — honest recovery and payment language', () => {
   });
 
   it('describes payment support without claiming funds are held in escrow', () => {
-    expect(homeCode).toContain("'M-Pesa Supported'");
+    expect(homeCode).not.toContain("'M-Pesa Supported'");
     expect(homeCode).toContain("'In-person handovers'");
     expect(homeCode).toContain('M-Pesa supports applicable fees.');
     expect(homeCode).not.toContain('Payment held safely');

@@ -79,12 +79,12 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
 
   it('gives every slide exactly one primary action and one subordinate fallback', () => {
     // One obvious primary action per hero state: each slide renders exactly two
-    // controls - the primary and its subordinate fallback. The secondary is the
-    // subordinate `inverse` variant, never a second primary and never the
-    // financial/recovery `accent`, which is reserved for claim and pay.
+    // controls - the primary and its subordinate fallback. The secondary uses a solid-surface
+    // `outline` variant for contrast over bright photography, never a second
+    // primary and never the financial/recovery `accent`, reserved for claim and pay.
     expect((HERO.match(/<Button/g) || []).length).toBe(2);
     expect((HERO.match(/<Button\s+variant="primary"/g) || []).length).toBe(1);
-    expect((HERO.match(/<Button\s+variant="inverse"/g) || []).length).toBe(1);
+    expect((HERO.match(/<Button\s+variant="outline"/g) || []).length).toBe(1);
     expect(HERO).toContain('handleSlideAction(s.primary)');
     expect(HERO).toContain('handleSlideAction(s.secondary)');
     expect(HERO).not.toContain('variant="accent"');

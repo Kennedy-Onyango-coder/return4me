@@ -110,12 +110,12 @@ describe('L1 — the active-agent count is rendered only for a real number', () 
   it('routes the trust-strip label through the guarded formatter', () => {
     expect(homeView).toContain("import { formatActiveAgentCount } from '../utils/agentCountLabel';");
 
-    const strip = bound(homeView, "{'Vetted Agents Only'}", 'M-Pesa Supported', 'trust strip');
+    const strip = bound(homeView, "{'Vetted Agents Only'}", "{'In-person handovers'}", 'trust strip');
     expect(strip).toContain('{formatActiveAgentCount(activeAgentsCount)}');
   });
 
   it('no longer admits nullish or junk input through an inline null check', () => {
-    const strip = bound(homeView, "{'Vetted Agents Only'}", 'M-Pesa Supported', 'trust strip');
+    const strip = bound(homeView, "{'Vetted Agents Only'}", "{'In-person handovers'}", 'trust strip');
 
     // The old guard — the one `undefined` walked straight through.
     expect(strip).not.toContain('!== null');

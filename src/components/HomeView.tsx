@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { translations } from '../types';
 import {
   Search, MapPin, ShieldCheck, Lock,
-  Users, CreditCard, ChevronLeft, ChevronRight,
+  Users, ChevronLeft, ChevronRight,
   ScanLine, Smartphone, CheckCircle, ArrowRight, Clock, Monitor, Store,
   Pause, Play
 } from 'lucide-react';
@@ -337,7 +337,7 @@ export default function HomeView(props: HomeViewProps) {
                       {s.primary.label}
                     </Button>
                     <Button
-                      variant="inverse"
+                      variant="outline"
                       size="lg"
                       onClick={() => handleSlideAction(s.secondary)}
                     >
@@ -468,10 +468,6 @@ export default function HomeView(props: HomeViewProps) {
                   non-negative number is ever rendered as a count; nothing is
                   defaulted, rounded or invented to fill the strip. */}
               {formatActiveAgentCount(activeAgentsCount)}
-            </li>
-            <li className="flex items-center gap-2">
-              <CreditCard size={ICON_SIZE.ui} className="text-status-success" aria-hidden="true" />
-              {'M-Pesa Supported'}
             </li>
             <li className="flex items-center gap-2">
               <Lock size={ICON_SIZE.ui} className="text-status-success" aria-hidden="true" />

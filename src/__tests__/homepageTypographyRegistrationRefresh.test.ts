@@ -25,8 +25,22 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(home).toContain('`/assets/${s.img}-430w.webp`');
     expect(home).toContain('return4me-hero-found-id-nairobi');
     expect(home).toContain('md:w-[58%]');
-    expect(css).toContain('HERO PHOTOGRAPH SCRIM — warm brand surface blends into the real image on the right.');
+    expect(css).toContain('fade left instead of washing over the centre-right image.');
     expect(css).toContain("html[data-theme='dark'] .r4m-hero-scrim");
+  });
+
+  it('keeps both hero actions legible and the trust strip free of payment marketing', () => {
+    const hero = home.slice(
+      home.indexOf('aria-roledescription="carousel"'),
+      home.indexOf("Vetted Agents Only"),
+    );
+    expect(hero).toContain('variant="primary"');
+    expect(hero).toContain('variant="outline"');
+    expect(hero).not.toContain('variant="inverse"');
+    expect(home).not.toContain('M-Pesa Supported');
+    expect(home).not.toContain('CreditCard');
+    expect(css).toContain('rgba(253, 248, 238, 0.58) 43%');
+    expect(css).toContain('rgba(253, 248, 238, 0.08) 64%');
   });
 
   it('keeps shared fields readable, consistent and accessible', () => {

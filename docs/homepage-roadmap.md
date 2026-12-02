@@ -161,3 +161,39 @@ The corrected branch passed TypeScript lint but the full test suite reported **5
 - [ ] Exact workflow run ID and URL: not captured in the available repository status response; do not infer a run identifier.
 - [ ] Independent rendered visual acceptance and local Windows verification remain pending.
 - Production deployment remains unauthorised.
+
+
+## Batch H-04 — hero CTA contrast and trust-strip cleanup
+
+**Request:** Correct the low-contrast “I Found Something” hero action, shift the pale hero-image fade slightly left to reveal more of the existing photography, and remove “M-Pesa Supported” from the trust strip directly below the hero.
+
+### Implementation
+- [x] Change the secondary hero CTA from translucent white text-on-photo styling to the shared solid-surface outline button, giving it a readable foreground and visible border in light and dark themes.
+- [x] Shift the desktop hero scrim fade left (clear image transition now completes earlier) while retaining the solid text-side blend and the existing mobile-specific treatment.
+- [x] Remove the “M-Pesa Supported” trust-strip item and its now-unused icon import; payment instructions elsewhere in the product are unchanged.
+- [x] Add regression coverage for the CTA variant, removal of the trust-strip wording/icon and scrim stop positions.
+- [ ] Exact-head CI, TypeScript, full tests, production build and browser acceptance: pending.
+- [ ] Independent rendered review on desktop/mobile and local Windows verification: pending.
+- [ ] Production readiness/deployment: not assessed or authorised.
+
+### Scope boundary
+No logo, brand palette, hero photography, hero copy, navigation, registration route, payment flow, claim flow, authentication, API or database behaviour is changed. This is a homepage presentation-only correction.
+
+
+### H-04 CI failure analysis and repair
+
+- **Failed run:** [#46853528953](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46853528953) — dependency install and TypeScript/lint passed; test suite failed, so build and browser acceptance were skipped.
+- **Root causes:** stale test contracts still required the removed “M-Pesa Supported” trust-strip item; one expected the previous scrim comment; the hero hierarchy test required the former inverse button variant; the new regression assertion incorrectly rejected inverse buttons anywhere on the full homepage (a separate lower-page CTA legitimately still uses it).
+- **Repairs:** scope hero CTA assertions to actual carousel markup; assert the outline variant only for the hero's secondary action; update scrim wording and left-shift stop assertions; update trust-strip contract boundaries to the new final item (“In-person handovers”) without restoring the removed payment wording.
+- [ ] Exact-head CI rerun and all downstream browser/build checks: pending.
+
+### H-04 second CI failure analysis and repair — 2026-12-02
+
+- **Failed run:** [#46855271741](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46855271741) — TypeScript/lint passed; **396/397 test files passed, 6,960 tests passed and 10 skipped**; the build and browser acceptance steps were skipped after the test failure.
+- **Root cause:** `src/__tests__/homepageClarityPerformanceBatch6.test.ts` still asserted that `HomeView.tsx` must contain the removed `'M-Pesa Supported'` trust-strip label. This was an outdated contract, not an application defect.
+- [x] Updated the legacy payment-language test to assert that the removed trust-strip label is absent, while retaining checks for the remaining “In-person handovers” trust item and accurate M-Pesa fee-support wording.
+- [ ] Exact-head CI rerun; full tests, production build, browser keyboard/focus and responsive/route acceptance, browser evidence upload, and secret guard remain pending.
+- [ ] Independent rendered review and local Windows verification remain pending.
+- Production deployment remains unauthorised.
+
+**Repair commit:** `9611ec01ad81271301203fb0cf594d6ae4e4ab06`.
