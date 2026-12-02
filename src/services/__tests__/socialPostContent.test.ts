@@ -8,6 +8,7 @@ import {
   resolvePublicBaseUrl,
   formatReportTimestampKenya,
   resolveSensitivePlaceholderUrl,
+  resolveSocialSensitivity,
   locationLabelFor,
   CANONICAL_PUBLIC_BASE_URL,
   SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET,
