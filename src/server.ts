@@ -7935,7 +7935,10 @@ async function socialRetrySweep() {
       }
       console.log(`[SOCIAL RETRY SWEEP] Retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id} (attempt ${claimed.attempt_count + 1}).`);
       try {
-        await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type);
+        await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {
+          text: claimed.preview_text,
+          sensitive: claimed.preview_sensitive,
+        });
       } catch (err) {
         console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);
       }
