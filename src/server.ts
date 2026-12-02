@@ -6168,6 +6168,58 @@ async function createApp() {
     }
   });
 
+  app.post('/api/admin/social/:id/approve', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Approval reason must be between 5 and 500 characters.' });
+      }
+      if (await SocialService._isPublishingPaused()) {
+        return res.status(409).json({ error: 'Social publishing is paused. The approval has not been recorded; resume publishing before approving this post.' });
+      }
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason);
+      if (!approved) {
+        return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
+      }
+      if (!['found_notice', 'reunited_notice'].includes(approved.publication_type) ||
+          !['telegram', 'facebook', 'twitter'].includes(approved.platform)) {
+        await db.recordSocialPublicationResult(approved.item_id, approved.platform, approved.publication_type, {
+          status: 'permanent_failure',
+          lastError: 'Unsupported social publication type or platform.',
+        });
+        return res.status(400).json({ error: 'This publication type or platform is not supported.' });
+      }
+      const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type);
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_APPROVED', `Approved ${approved.platform} ${approved.publication_type} for item ${approved.item_id}. Reason: ${reason}. Provider outcome: ${outcome}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, outcome });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_APPROVAL_ERROR');
+    }
+  });
+
+  app.post('/api/admin/social/:id/reject', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) {
+        return res.status(400).json({ error: 'Rejection reason must be between 5 and 500 characters.' });
+      }
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const rejected = await db.rejectSocialPublication(String(req.params.id || ''), actor, reason);
+      if (!rejected) {
+        return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
+      }
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_REJECTED', `Rejected ${String(req.params.id || '')}. Reason: ${reason}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'rejected_by_admin' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_REJECTION_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/retry', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
