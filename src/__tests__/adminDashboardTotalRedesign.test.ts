@@ -59,4 +59,11 @@ describe('Admin dashboard total redesign contracts', () => {
     expect(adminView).not.toContain('{agent.latitude && agent.longitude ? (');
     expect(adminView).toContain('rel="noopener noreferrer"');
   });
+
+  it('makes the verified-category governance restriction visible without adding an unsafe action', () => {
+    expect(adminView).toContain('role="note" aria-label="Verified category correction restriction"');
+    expect(adminView).toContain('A correction requires Owner authorization and repricing');
+    expect(adminView).toContain('dedicated correction screen is not yet available');
+    expect(adminView).toContain('disabled={adminCategoriesLoading || Boolean(selectedReviewItem.verified_category_id)}');
+  });
 });
