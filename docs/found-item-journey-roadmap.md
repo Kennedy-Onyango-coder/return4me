@@ -110,7 +110,7 @@
 - Document, academic-record and electronic-item forms show relevant fields rather than one generic set of questions.
 - The Finder must never see AI terminology, AI badges, robot/chatbot imagery, generated-looking visual treatments or AI-branded notifications. Use existing Return4me components, typography, colour and plain-language status text only.
 - Recognition/OCR failure must not block manual reporting.
-- Sensitive personal identifiers must not appear in public listings, email notifications, analytics or logs. Do not persist raw identity-document numbers without an approved encrypted storage and access-control design.
+- Sensitive personal identifiers must not appear in public listings, email notifications, analytics or logs. A Finder-confirmed document number may be sent transiently to the report API for the existing HMAC-SHA256 matching path; only the digest is persisted, never the plaintext.
 
 ### Audit findings
 
@@ -143,7 +143,7 @@
 - [x] Store the model's category proposal separately from the Finder's explicitly selected/corrected category. Validate the Finder's selection against active categories on the server; the Agent remains the final physical verifier.
 - [x] Centralise academic-record and electronics field profiles by canonical category ID rather than matching display-name text in JSX.
 - [x] Add idempotent JSONB persistence for a strict non-sensitive item-attribute allow-list, with trimming, length bounds and issue-year validation.
-- [x] Keep extracted identity-document names and numbers transient in the Finder session; do not include them in the report payload, database writes, public listings, emails or logs.
+- [x] Keep extracted holder names transient. Submit a document number only after explicit Finder confirmation and persist only its HMAC-SHA256 digest in `document_number_hash`; never persist plaintext.
 - [x] Show saved non-sensitive item attributes and category provenance in the assigned Agent workflow and Admin item review surface.
 - [x] Add unit/source-contract coverage for attribute validation, category profiles, persistence boundaries and neutral UI wording.
 - [ ] Confirm combined exact-head CI passes, inspect migration execution on a disposable PostgreSQL database, and perform independent browser/accessibility/responsive acceptance.
@@ -165,7 +165,7 @@
 - Added `items.item_attributes` JSONB with an additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration and a strict server-side normalizer.
 - Added `finder_selected_category_id` separately from `suggested_category_id`; inactive or unknown Finder selections are rejected before photo upload or item creation.
 - Added canonical academic/electronics category profiles; item attributes are presented in the Agent queue/verification panel and Admin item review.
-- OCR-extracted personal names and document numbers remain transient; current report route continues writing NULL to legacy plaintext OCR columns.
+- Extracted holder names remain transient; confirmed document numbers are HMAC-SHA256 hashed and only the digest is persisted. The report route continues writing NULL to legacy plaintext OCR columns.
 - Exact-head CI for the combined work is pending. No production migration, deployment, provider smoke test or live data action was performed.
 
 
