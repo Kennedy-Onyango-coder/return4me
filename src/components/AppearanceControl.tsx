@@ -1,6 +1,11 @@
 import React from 'react';
-import { Monitor, Moon, Sun } from 'lucide-react';
-import type { AppearancePreference } from '../utils/appearancePreference';
+import { Moon, Sun } from 'lucide-react';
+import { motion, useReducedMotion } from 'motion/react';
+import {
+  nextAppearancePreference,
+  resolveAppearance,
+  type AppearancePreference,
+} from '../utils/appearancePreference';
 
 interface AppearanceControlProps {
   value: AppearancePreference;
@@ -11,55 +16,38 @@ interface AppearanceControlProps {
     dark: string;
     system: string;
   };
-  /** Drawer uses the full width; header trays remain compact. */
-  minWidth?: string;
-  fullWidth?: boolean;
 }
 
 /**
- * A compact, accessible three-way appearance switch.
- * The parent remains the sole owner of preference state and persistence.
+ * One compact theme action. The parent remains the sole owner of preference
+ * state and persistence; system mode is resolved before choosing the next mode.
  */
-export default function AppearanceControl({
-  value,
-  onChange,
-  labels,
-  fullWidth = false,
-  minWidth = 'min-w-[9.5rem]',
-}: AppearanceControlProps) {
-  const options = [
-    { value: 'light' as const, label: labels.light, Icon: Sun },
-    { value: 'dark' as const, label: labels.dark, Icon: Moon },
-    { value: 'system' as const, label: labels.system, Icon: Monitor },
-  ];
+export default function AppearanceControl({ value, onChange, labels }: AppearanceControlProps) {
+  const effectiveAppearance = resolveAppearance(value);
+  const isDark = effectiveAppearance === 'dark';
+  const prefersReducedMotion = useReducedMotion();
+  const Icon = isDark ? Sun : Moon;
+  const actionLabel = isDark ? labels.light : labels.dark;
 
   return (
-    <div
-      className={`flex items-center rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-1 ${fullWidth ? 'w-full' : `w-auto ${minWidth}`}`}
-      data-appearance-control
-      role="group"
-      aria-label={labels.appearance}
+    <button
+      type="button"
+      onClick={() => onChange(nextAppearancePreference(value))}
+      aria-label={actionLabel}
+      aria-pressed={isDark}
+      title={actionLabel}
+      data-appearance-toggle
+      data-effective-appearance={effectiveAppearance}
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] shadow-sm transition-colors hover:bg-[var(--appearance-surface-muted)] focus-visible:z-10"
     >
-      {options.map(({ value: option, label, Icon }) => {
-        const selected = value === option;
-        return (
-          <button
-            key={option}
-            type="button"
-            onClick={() => onChange(option)}
-            aria-label={label}
-            aria-pressed={selected}
-            title={label}
-            data-appearance-option={option}
-            className={`inline-flex min-h-[44px] min-w-0 flex-1 items-center justify-center gap-2 rounded-full px-2 text-body font-semibold transition-colors focus-visible:z-10 ${selected
-              ? 'bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)] shadow-raised'
-              : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]'}`}
-          >
-            <Icon size={16} aria-hidden="true" />
-            {fullWidth && <span>{label}</span>}
-          </button>
-        );
-      })}
-    </div>
+      <motion.span
+        className="inline-flex items-center justify-center"
+        animate={{ rotate: isDark ? 180 : 0 }}
+        transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <Icon size={19} strokeWidth={1.9} aria-hidden="true" />
+      </motion.span>
+      <span className="sr-only">{labels.appearance}</span>
+    </button>
   );
 }
