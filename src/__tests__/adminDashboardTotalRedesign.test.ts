@@ -83,4 +83,12 @@ describe('Admin dashboard total redesign contracts', () => {
     expect(css).toContain('.r4m-admin-overview-metric-grid > *');
     expect(css).toContain('.r4m-admin-money-flight-panel');
   });
+
+  it('uses a single explicit disclosure button for each Agent card', () => {
+    expect(adminView).toContain('className="r4m-admin-agent-card__header p-4');
+    expect(adminView).toContain('aria-expanded={isExpanded}');
+    expect(adminView).toContain('className="r4m-admin-agent-card__details');
+    expect(adminView).not.toContain('role="button"\n                            tabIndex={0}\n                            aria-expanded={isExpanded}');
+    expect(css).toContain('.r4m-admin-agent-card__header');
+  });
 });
