@@ -217,6 +217,18 @@ describe('socialRetrySweep only retries retryable_failure, never unknown or perm
   });
 });
 
+describe('Agent lifecycle always hands social publication to the durable service boundary', () => {
+  it('does not skip found or reunited notices at the route-level pause check', () => {
+    const agentOps = fs.readFileSync(path.resolve(__dirname, '../../routes/agentOps.ts'), 'utf8');
+    expect(agentOps).toContain('SocialService.broadcastVerifiedItem(');
+    expect(agentOps).toContain('await SocialService.broadcastItemReunited(');
+    expect(agentOps).toContain('Passing item');
+    expect(agentOps).toContain('Passing reunited notice');
+    expect(agentOps).not.toContain('Reunited-notice skipped');
+    expect(agentOps).not.toContain('Skipped for item');
+  });
+});
+
 describe('social retry covers found and reunited publication types', () => {
   it('exposes a single dispatcher for both supported publication types', () => {
     expect(socialTs).toContain("if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);");
