@@ -6894,7 +6894,7 @@ class DatabaseEngine {
    * transition a due retryable_failure row to retrying; competing sweeps see no
    * returned row and must not call the provider.
    */
-  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number } | null> {
+  public async claimSocialPublicationForRetry(id: string): Promise<{ item_id: string; platform: string; publication_type: string; attempt_count: number; preview_text: string; preview_sensitive: boolean } | null> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6903,6 +6903,8 @@ class DatabaseEngine {
           eq(socialPublicationsTable.id, id),
           eq(socialPublicationsTable.status, 'retryable_failure'),
           isNotNull(socialPublicationsTable.approved_at),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ))
         .returning();
@@ -6912,6 +6914,8 @@ class DatabaseEngine {
         platform: rows[0].platform,
         publication_type: rows[0].publication_type,
         attempt_count: rows[0].attempt_count ?? 1,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
       };
     } catch (error) {
       console.error('Failed to claim social publication for automatic retry:', error);
