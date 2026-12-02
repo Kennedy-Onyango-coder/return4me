@@ -193,7 +193,7 @@
 
 ## Consolidated Smart Finder repair batch — FD-01R to FD-06R
 
-**Status:** In progress on `feat/finder-smart-reporting-repairs`, branched from merged PR #54 commit `2d3ec31d9fd6c40e85372311174cfadb60f7bf66`. This is one integrated batch; the six workstreams are acceptance sub-gates, not separate PRs.
+**Status:** The FD-01R–FD-06R repair batch in PR #55 was merged to `main` at `bf1d68a7bbaf3a47389672eec7b2f60ce1e739c1`. The follow-on end-to-end closure is being implemented on `feat/finder-agent-admin-social-e2e` as one integrated batch; acceptance gates remain separate from source completion.
 
 ### Repair scope
 
@@ -222,3 +222,52 @@
 - Prior exact-head CI: PR #54 head `65ecc0ab6e02dd44795ba4c746f93fe9f5e069a7`, run `46881379100`, all job steps passed.
 - Source implementation and independent acceptance remain separate. No production migration, deployment, live user-data action or payment action is authorised.
 - Preserve the original Return4me logo, colours, typography and existing components. No AI labels, badges, robot imagery, AI-styled surfaces or AI-branded notifications.
+
+
+## Finder → Agent → Admin → Claimant → Social publication trace (follow-on batch)
+
+### Data and permission flow
+
+1. **Finder report**
+   - Finder's editable document type is submitted only after explicit review and persisted as `reported_document_type`; it is labelled unverified.
+   - Finder holder name remains in the Finder session. Confirmed document numbers are HMAC-SHA-256 hashed; new report writes do not persist the plaintext number or OCR name.
+   - Finder-selected category and photo-suggested category remain separate fields. Suggestion confidence is retained for internal Agent/Admin review.
+   - Non-sensitive item attributes use the allow-list; serial numbers, IMEI and document identifiers are excluded.
+
+2. **Agent queue and physical verification**
+   - Agent queue responses now use an explicit allow-list projection rather than spreading database rows. Finder contacts, raw OCR identity, document hashes, tracking tokens, GPS and financial fields are not sent to the Agent browser.
+   - Agent sees the item name, unverified document type, Finder category, photo suggestion, confidence and safe item attributes.
+   - Agent identity fields start blank and must be read from the physical document. The verification service stores the Agent-verified document number as the same HMAC, stores only pre-masked non-reversible public clues, clears legacy OCR plaintext on successful verification, and records identity-change audit values as HMACs.
+   - Agent-verified category remains distinct from the Finder-selected and photo-suggested categories.
+
+3. **Admin review**
+   - Admin item DTO now includes item name, reported document type, category provenance, confidence, safe item attributes and a boolean indicating whether an identifier hash exists. It does not expose raw Finder OCR identity, document hashes or full document numbers.
+   - Admin manual-review document number/name fields are optional and transient; server persists only the HMAC and masked name clue. A manual review cannot silently overwrite an Agent-verified category.
+   - Admin/Owner category proposal workflow remains: Finder/Agent propose → Admin/Owner review → priced category creation → Agent refreshes the active category list on opening verification.
+
+4. **Claimant/public view**
+   - Public and claimant-safe item views expose a non-sensitive Finder item name only for non-sensitive items. Sensitive document names, document type, item attributes, document hashes and private identity values remain excluded.
+   - Claimants continue to use verified category, item-specific locked fee, claim status, payment and handover controls; Finder and Agent operational fields are not copied into claimant DTOs.
+
+5. **Social publishing**
+   - Normal publication remains triggered by Agent confirmation of drop-off into custody.
+   - If publication was correctly held because Admin review was pending, the Admin release path now re-enters the same fail-closed, idempotent publisher after the hold is cleared and the item is already Agent-verified/in custody.
+   - The social service still enforces the global pause, verified category, locked fee, dispute/hold rules, safe public clues and idempotent per-platform records. Admin's Social Publication Monitor remains the operational review/retry surface.
+
+### Source changes in the follow-on batch
+
+- [x] Added `reported_document_type` and pre-masked verified document clue storage to Drizzle schema, runtime additive DDL and SQL bootstrap schema.
+- [x] Passed the Finder-reviewed document type to persistence and the Agent/Admin operational views.
+- [x] Added explicit Agent queue and Admin item DTOs; removed legacy serial-number exposure from Agent/Admin item attribute displays.
+- [x] Added Admin category provenance, confidence and safe item attribute visibility.
+- [x] Changed Agent verification to blank identity inputs, require physical inspection, hash verified numbers, retain only masked public clues and clear raw OCR identity fields.
+- [x] Changed Admin manual review to hash document numbers, retain only masked name clues and leave plaintext OCR columns NULL on new review writes.
+- [x] Added a tested Admin-review release predicate so a previously held, Agent-verified item can resume social publication.
+- [x] Exposed the Finder's non-sensitive item name in claimant discovery/tracking views without exposing sensitive item attributes.
+- [ ] Add and execute a controlled legacy-data scrub for historical plaintext OCR/verified document values; do not run it against production without a separately approved backup and migration window.
+- [ ] Run exact-head CI, disposable PostgreSQL migration tests, security tests, accessibility and real-browser acceptance.
+- [ ] Run controlled non-production Gemini/Groq OCR and classification samples; no production provider calls or live user data.
+
+### Acceptance and release boundary
+
+Source changes are not independent acceptance. PR #56 remains subject to full workflow, exact-head test/build, disposable database, browser, accessibility, security and controlled provider checks. No production migration, deployment, social-account live test, payment action or live-data operation is authorised by this source batch.

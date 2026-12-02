@@ -566,3 +566,17 @@ The existing five navigation groups and all 16 registered destinations were revi
 - [ ] Regression coverage for unclassified report, photo suggestion unavailable, Agent correction, Agent proposal, Admin approval/category pricing, price lock immutability, claimant fee display, social fail-closed and social privacy.
 - [ ] Verify the 47-county report workflow, photo privacy/Backblaze storage, existing payment reconciliation and historical claims remain unchanged.
 - [ ] Independent acceptance and production release authorization remain separate; no production actions are authorized by this implementation.
+
+
+## Finder-to-Agent-to-Admin-to-Claimant-to-social closure — follow-on batch
+
+**Trace status:** source-level integration repairs are in progress on `feat/finder-agent-admin-social-e2e` after PR #55 was merged.
+
+- Finder document type now crosses the report API and is available to Agent/Admin as explicitly unverified context.
+- Agent queue and Admin dashboard use separate safe DTOs. Agent does not receive Finder contacts, raw OCR identity, hashes, tracking tokens, GPS or financial data. Admin receives category provenance, suggestion confidence and allow-listed non-sensitive attributes without raw Finder OCR or full document numbers.
+- Agent physical verification writes document-number HMACs and masked public clue variants, not plaintext. New successful verification clears legacy OCR identity columns and stores audit identity values as HMACs.
+- Claimant views receive a safe non-sensitive item name; sensitive item attributes and identity details remain private.
+- Admin review cannot overwrite an Agent-verified category. Releasing a previously held, already Agent-verified item now resumes the same guarded social publisher.
+- Existing category proposal lifecycle remains Finder/Agent proposal → Admin/Owner decision → Admin-priced category creation → Agent refreshes categories on opening verification.
+
+**Still required before acceptance:** controlled historical plaintext scrub plan, exact-head CI, disposable PostgreSQL migration run, provider/sample-image tests, security and authorization tests, browser/device and accessibility acceptance, and confirmation that all social platforms record a successful/failed/paused attempt correctly. No production operation is authorised.
