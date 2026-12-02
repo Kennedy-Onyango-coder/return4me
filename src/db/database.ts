@@ -6851,13 +6851,13 @@ class DatabaseEngine {
     }
   }
 
-  public async recordSocialPublicationTakedown(id: string, status: 'taken_down' | 'unknown'): Promise<boolean> {
+  public async recordSocialPublicationTakedown(id: string, status: 'taken_down' | 'takedown_unknown'): Promise<boolean> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
         .set({
           status,
-          last_error: status === 'unknown' ? 'Provider takedown outcome could not be confirmed; reconcile the live post.' : null,
+          last_error: status === 'takedown_unknown' ? 'Provider takedown outcome could not be confirmed; reconcile the live post.' : null,
           completed_at: new Date(),
           next_attempt_at: null,
         })
