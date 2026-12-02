@@ -285,3 +285,30 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - PR #58 workflow #759 passed TypeScript but the full test suite exposed three older source-contract tests that counted the Agent disclosure wrapper as one of five `role="button"` containers. After the accessibility repair that wrapper is a native `<div>` and the existing visible disclosure is a native `<button>`, so the correct remaining count is four (three photo openers plus the claimant evidence card).
 - Updated only those three stale count expectations and their comments; retained the focused new regression assertion that the Agent container is not exposed as a nested role=button. No product behavior or accessibility requirement was weakened.
 - Run #759 failed with 3 test files / 3 tests failing, 403 test files passing, 7,017 tests passing and 10 skipped. Build/browser/secret steps were skipped because tests failed. The count correction is committed; a new exact-head run is required before acceptance.
+
+
+## Phase 3 — Combined operational recovery surfaces (2026-12-02)
+
+**Branch:** `feat/admin-agent-operations-audit`  
+**Base:** merged PR #58 at `a4ee1d290b6d537b43a15d10157094778d5b8406`  
+**Scope:** combined operational pass across Agents Hub, Lost Reports and Stranded Items, preserving existing role, custody and privacy boundaries.
+
+### Completed source changes
+- Agents Hub: fixed the verification-document request lifecycle so every expanded-row request registers cleanup. Changing Agent rows, collapsing the row or unmounting the Admin console aborts the request and invalidates its sequence; the on-demand endpoint and private-document DTO remain unchanged.
+- Lost Reports: fixed a false-empty state. A failed list read no longer renders the successful no-reports empty-state message; it shows an explicit unavailable state until a successful response arrives.
+- Added focused regression assertions for both defects.
+
+### Combined page/backend audit findings
+- **Agents:** safe dashboard DTO; local search/status filtering; on-demand private evidence route; Admin-session/role guards on inspected mutations; GPS/geography correction; approve/suspend/warn; suspension reports stranded work but does not release it. Agent-card stranded context is read-only.
+- **Lost Reports:** bounded pagination, canonical county and unclassified filters, possible-match counts restricted to classified active reports and shared claimability rules; separate audited classify/unclassify mutation; read client remains GET-only.
+- **Stranded Items:** validated read model, malformed/incomplete response states, server-owned custody/releasability verdict, last-successful-read preservation, individually confirmed reason-bearing unassign action and post-action re-read. No bulk release or replacement-hub selection.
+
+### Deliberately unchanged
+- No Agent application rejection state, appeal/reapplication rules or applicant notification was invented.
+- No Owner-only verified-category correction endpoint or UI was added.
+- No Admin/Owner permission widening, database migration, production action, financial action or deployment was performed.
+
+### Current status
+- **Source:** two confirmed defects repaired; the other page audits document their existing safe read/action boundaries.
+- **Focused regression tests:** added; awaiting exact-head CI.
+- **Pending:** full CI and browser evidence, then continue the remaining Admin destinations in navigation order. Independent real-data/product/security acceptance remains pending.
