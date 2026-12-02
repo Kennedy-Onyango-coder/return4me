@@ -96,15 +96,17 @@ describe('UX-02 public navigation (locked information architecture)', () => {
     // The shared appearance control, three instances, on the App-owned props.
     expect((navbar.match(/<LanguageControl /g) || [])).toHaveLength(0);
     expect((navbar.match(/<AppearanceControl /g) || [])).toHaveLength(3);
-    expect(drawer).toContain('fullWidth');
+    expect(drawer).toContain('<AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />');
     expect((navbar.match(/value=\{appearance\} onChange=\{setAppearance\}/g) || [])).toHaveLength(3);
     // No local state, no second source of truth for the preference.
     expect(navbar).not.toMatch(/useState[^;]*(?:lang|language|appearance|theme)/i);
     expect(appearanceControl).not.toMatch(/useState|localStorage|matchMedia/);
-    // The option set is untouched by this batch.
-    for (const value of ['light', 'dark', 'system']) {
-      expect(appearanceControl).toContain("value: '" + value + "' as const");
-    }
+    // The former three-way segmented options are replaced by one icon action.
+    expect(appearanceControl).toContain('const Icon = isDark ? Sun : Moon');
+    expect(appearanceControl).toContain('aria-pressed={isDark}');
+    expect(appearanceControl).toContain('data-appearance-toggle');
+    expect(appearanceControl).not.toContain('data-appearance-option');
+    expect(appearanceControl).not.toContain('role="group"');
   });
 
   it('orders the header exactly like the locked IA: destinations, utilities, Sign In', () => {
@@ -287,7 +289,8 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     expect(drawer).toContain('t.finderBtn');
     expect(drawer).toContain('t.becomeAgentBtn');
     expect(drawer).not.toMatch(/<LanguageControl/);
-    expect(drawer).toContain('fullWidth');
+    expect(drawer).toContain('<AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />');
+    expect(drawer).not.toContain('fullWidth');
     expect(drawer).toContain('role="navigation"');
     expect(drawer).toContain("aria-label={'Site menu'}");
   });

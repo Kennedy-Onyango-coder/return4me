@@ -92,7 +92,7 @@ describe('NAVBAR BATCH 1 - language + appearance control visibility', () => {
   // ------------------------------------------------------------------- drawer
   it('keeps the drawer appearance control, and no language control', () => {
     expect(code).not.toContain('LanguageControl');
-    expect(code).toMatch(/<AppearanceControl[^>]*fullWidth/);
+    expect(code).toMatch(/<AppearanceControl value=\{appearance\} onChange=\{setAppearance\} labels=\{appearanceLabels\}/);
   });
 
   // --------------------------------------------- existing contracts untouched
@@ -111,12 +111,16 @@ describe('NAVBAR BATCH 1 - language + appearance control visibility', () => {
     expect(code).toMatch(/Guest/);
   });
 
-  it('preserves the three appearance options in the shared segmented control', () => {
+  it('uses the shared accessible Moon/Sun icon toggle instead of a segmented control', () => {
     const control = read('components/AppearanceControl.tsx');
-    for (const option of ['light', 'dark', 'system']) {
-      expect(control).toContain(`value: '${option}' as const`);
-    }
-    expect(control).toContain('aria-pressed={selected}');
+    expect(control).toContain("import { Moon, Sun } from 'lucide-react'");
+    expect(control).toContain('const Icon = isDark ? Sun : Moon');
+    expect(control).toContain('aria-pressed={isDark}');
+    expect(control).toContain('data-appearance-toggle');
+    expect(control).toContain('animate={{ rotate: isDark ? 180 : 0 }}');
+    expect(control).not.toContain('data-appearance-option');
+    expect(control).not.toContain('role="group"');
+    expect((control.match(/<button/g) || [])).toHaveLength(1);
   });
 
   it('leaves translation architecture untouched', () => {

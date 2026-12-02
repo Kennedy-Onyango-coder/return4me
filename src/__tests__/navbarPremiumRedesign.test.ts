@@ -36,15 +36,16 @@ describe('premium global navigation redesign', () => {
     expect(browserAudit).toContain('focusRestored:document.activeElement===b');
   });
 
-  it('keeps the appearance switch stateless, keyboard-operable and three-way', () => {
+  it('keeps the icon appearance switch stateless, keyboard-operable and reduced-motion aware', () => {
     expect(appearance).toContain('onChange: (value: AppearancePreference) => void');
-    expect(appearance).toContain('aria-pressed={selected}');
-    expect(appearance).toContain('role="group"');
-    expect(appearance).toContain('min-h-[44px]');
-    for (const preference of ['light', 'dark', 'system']) {
-      expect(appearance).toContain(`value: '${preference}' as const`);
-    }
+    expect(appearance).toContain("import { Moon, Sun } from 'lucide-react'");
+    expect(appearance).toContain('aria-pressed={isDark}');
+    expect(appearance).toContain('aria-label={actionLabel}');
+    expect(appearance).toContain('h-11 w-11');
+    expect(appearance).toContain('animate={{ rotate: isDark ? 180 : 0 }}');
+    expect(appearance).toContain('prefersReducedMotion ? 0 : 0.35');
     expect(appearance).not.toMatch(/localStorage|sessionStorage|matchMedia|useState/);
+    expect(appearance).not.toContain('role="group"');
   });
 
   it('preserves separate customer and operator session presentation', () => {
