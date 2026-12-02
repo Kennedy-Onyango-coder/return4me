@@ -84,7 +84,7 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // primary and never the financial/recovery `accent`, reserved for claim and pay.
     expect((HERO.match(/<Button/g) || []).length).toBe(2);
     expect((HERO.match(/<Button\s+variant="primary"/g) || []).length).toBe(1);
-    expect((HERO.match(/<Button\s+variant="inverse"/g) || []).length).toBe(1);
+    expect((HERO.match(/<Button\s+variant="outline"/g) || []).length).toBe(1);
     expect(HERO).toContain('handleSlideAction(s.primary)');
     expect(HERO).toContain('handleSlideAction(s.secondary)');
     expect(HERO).not.toContain('variant="accent"');
