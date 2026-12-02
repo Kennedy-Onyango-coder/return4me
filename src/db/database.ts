@@ -6586,7 +6586,7 @@ class DatabaseEngine {
           item_id: itemId,
           platform,
           publication_type: publicationType,
-          status: "pending",
+          status: "awaiting_admin_approval",
           attempt_count: 1,
         })
         .onConflictDoNothing({ target: [socialPublicationsTable.item_id, socialPublicationsTable.platform, socialPublicationsTable.publication_type] })
@@ -6597,6 +6597,66 @@ class DatabaseEngine {
       // Fail safe: if we can't even determine whether a slot is claimed,
       // don't post — a missed post is recoverable (an admin can trigger a
       // fresh attempt later), a duplicate post is not.
+      return false;
+    }
+  }
+
+  /**
+   * Atomically approves one queued platform publication. The compare-and-swap
+   * makes duplicate or concurrent Admin requests incapable of sending twice.
+   */
+  public async approveSocialPublicationForSend(id: string, actor: string, reason: string): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status: 'retrying',
+          approved_by: actor,
+          approved_at: new Date(),
+          approval_reason: reason,
+          next_attempt_at: new Date(),
+          last_error: null,
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+          isNull(socialPublicationsTable.approved_at),
+          isNull(socialPublicationsTable.rejected_at),
+        ))
+        .returning();
+      if (!rows.length) return null;
+      return { item_id: rows[0].item_id, platform: rows[0].platform, publication_type: rows[0].publication_type };
+    } catch (error) {
+      console.error('Failed to approve social publication:', error);
+      return null;
+    }
+  }
+
+  /**
+   * Rejects only a publication that is still awaiting approval. Rejected
+   * records are terminal and cannot be retried through the provider retry route.
+   */
+  public async rejectSocialPublication(id: string, actor: string, reason: string): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status: 'rejected_by_admin',
+          rejected_by: actor,
+          rejected_at: new Date(),
+          rejection_reason: reason,
+          next_attempt_at: null,
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+          isNull(socialPublicationsTable.approved_at),
+          isNull(socialPublicationsTable.rejected_at),
+        ))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to reject social publication:', error);
       return false;
     }
   }
@@ -6646,7 +6706,7 @@ class DatabaseEngine {
         .update(socialPublicationsTable)
         .set({
           status: result.status,
-          provider_post_id: result.providerPostId ?? null,
+          provider_post_id: result.providerPostId ?? existingRows[0]?.provider_post_id ?? null,
           last_error: result.lastError ?? null,
           attempt_count: currentAttempt + 1,
           next_attempt_at: nextAttemptAt,
@@ -6835,6 +6895,7 @@ class DatabaseEngine {
         .where(and(
           eq(socialPublicationsTable.id, id),
           inArray(socialPublicationsTable.status, ['retryable_failure', 'unknown', 'permanent_failure']),
+          isNotNull(socialPublicationsTable.approved_at),
           inArray(socialPublicationsTable.publication_type, allowedPublicationTypes),
           inArray(socialPublicationsTable.platform, allowedPlatforms),
         ))
