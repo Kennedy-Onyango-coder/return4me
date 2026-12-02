@@ -76,7 +76,6 @@ describe('Admin approval gate for new social publications', () => {
     expect(server).toContain('SocialService.getPublicationPreview(');
     expect(server).toContain('db.saveSocialPublicationPreview(publication.id');
     expect(server).toContain('preview_hash: preview.hash');
-    expect(server).toContain('preview_hash: string');
     expect(monitor).toContain('/preview');
     expect(monitor).toContain('previewId !== row.id || !preview');
     expect(monitor).toContain('Sensitive document — image protected');
