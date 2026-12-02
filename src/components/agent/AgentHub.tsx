@@ -216,7 +216,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
     return (
       <div className="grid gap-2 text-small text-[var(--appearance-text-secondary)] sm:grid-cols-2" aria-label={t.agentItemContextItem}>
         {item.category_name || item.category_id ? (
-          <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.category_id}</p>
+          <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextCategory}:</span>{' '}{item.category_name || item.finder_selected_category_id || item.suggested_category_id || item.category_id}</p>
         ) : null}
         <p className="min-w-0 break-words"><span className="font-semibold text-[var(--appearance-text-muted)]">{t.agentItemContextLocation}:</span>{' '}{itemLocationLabel(item)}</p>
         {item.item_attributes && Object.values(item.item_attributes).some((value: any) => typeof value === 'string' && value.trim()) ? (
