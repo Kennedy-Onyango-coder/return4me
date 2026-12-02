@@ -56,7 +56,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
         {label && (
           <label
             htmlFor={fieldId}
-            className={`block text-caption font-bold text-[var(--appearance-text-primary)] ${hideLabel ? 'sr-only' : ''}`}
+            className={`block text-small font-semibold tracking-[0.01em] text-[var(--appearance-text-primary)] ${hideLabel ? 'sr-only' : ''}`}
           >
             {label}
             {required && <span className="text-status-danger" aria-hidden="true"> *</span>}
@@ -70,7 +70,7 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           disabled={disabled}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
-          className={`w-full border rounded-standard px-3 py-2.5 text-body leading-relaxed text-[var(--appearance-text-primary)] transition-colors focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-[var(--appearance-text-muted)] resize-y min-h-[88px] ${
+          className={`w-full border rounded-standard px-4 py-3 text-body leading-relaxed text-[var(--appearance-text-primary)] shadow-sm transition-colors hover:border-[var(--appearance-border-strong)] focus:border-[var(--appearance-focus)] disabled:opacity-50 disabled:cursor-not-allowed placeholder:text-[var(--appearance-text-muted)] resize-y min-h-[112px] ${
             error
               ? 'border-[var(--appearance-danger)] bg-[var(--appearance-surface)]'
               : 'border-[var(--appearance-border)] bg-[var(--appearance-surface)]'
