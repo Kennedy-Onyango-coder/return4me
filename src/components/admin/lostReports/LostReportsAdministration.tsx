@@ -31,9 +31,10 @@ import {
 // =============================================================================
 // PHASE 11A — LOST REPORTS (ADMIN CONSOLE SECTION)
 // =============================================================================
-// Read-only operational visibility for lost reports. The Phase 11 forensic
-// audit found administrators had no lost-report surface at all; this section is
-// that surface and nothing more.
+// Operational Admin surface for customer lost reports: bounded reads,
+// category classification, narrow item-name/coarse-location corrections and
+// controlled withdrawal of unmatched active reports. Private document hashes,
+// customer identity and closed/matched cases remain outside this surface.
 //
 // REQUEST DISCIPLINE (mirrors the Claims Administration container)
 //   - server-side paging: only one bounded page is ever held in memory;
