@@ -780,6 +780,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           // refused, so this client-side trim is convenience, never authority.
           itemName: itemName.trim(),
           finderSelectedCategoryId: categoryManuallySet ? categoryId || undefined : undefined,
+          documentDetailsReviewed,
+          confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined,
           photoBase64,
           locationDescription,
           foundCounty,
