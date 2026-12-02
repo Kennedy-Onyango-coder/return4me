@@ -280,7 +280,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[350px] w-full max-w-7xl items-center px-5 py-9 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12">
+        <div className="relative z-10 mx-auto flex min-h-[350px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12">
           <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
