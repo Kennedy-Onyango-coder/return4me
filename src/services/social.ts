@@ -1252,9 +1252,7 @@ export const SocialService = {
 
   async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome | void> {
     await this.takedownItemPublications(item.id, 'The found item was handed over to its verified claimant.', 'system');
-    // The initial close-out notice is also a new social post and therefore
-    // follows the same per-platform Admin approval gate. retryExisting is
-    // reserved for an already-approved publication/reconciliation path.
+    // New closure notices remain behind the same Admin approval and graphic gate.
     if (!retryExisting) {
       const platforms = onlyPlatform ? [onlyPlatform] : ['telegram', 'facebook', 'twitter'];
       const queued = await Promise.all(platforms.map(platform =>
@@ -1264,20 +1262,13 @@ export const SocialService = {
       return;
     }
     if (await this._isPublishingPaused()) {
-      // Keep the closure notice visible in the same Admin retry monitor.
-      // Retry invocations are handled by retryReunitedNoticePost's pause
-      // guard; this branch is for the initial publication event.
-      const pauseReason = 'Social publishing is paused; retry deferred.';
       await Promise.all(['telegram', 'facebook', 'twitter'].map(async platform => {
         const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice');
-        if (claimed) {
-          await db.recordSocialPublicationResult(item.id, platform, 'reunited_notice', {
-            status: 'retryable_failure',
-            lastError: pauseReason,
-          });
-        }
+        if (claimed) await db.recordSocialPublicationResult(item.id, platform, 'reunited_notice', {
+          status: 'retryable_failure',
+          lastError: 'Social publishing is paused; retry deferred.',
+        });
       }));
-      console.log(`[SOCIAL SERVICE] Publishing is paused — deferred reunited notice for item ${item.id} into the retry monitor.`);
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
@@ -1285,126 +1276,26 @@ export const SocialService = {
     const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
     const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
     const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
-    const text = approvedPreview?.text ?? (`RETURN4ME | NOTICE CLOSED\\n\\n` +
-      `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
-      `This listing is now closed and no longer available for claim.`);
+    const text = approvedPreview?.text ?? (`RETURN4ME | NOTICE CLOSED\\n\\nThe ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\nThis listing is now closed and no longer available for claim.`);
+    const graphicUrl = approvedPreview?.graphicPhotoUrl || undefined;
 
-    const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
-    const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
-    const pageId = process.env.FACEBOOK_PAGE_ID;
-    const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
-    const twApiKey = process.env.TWITTER_API_KEY?.trim();
-    const twApiSecret = process.env.TWITTER_API_SECRET?.trim();
-    const twAccessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
-    const twAccessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
-
-    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', async (captureProviderPostId) => {
-      if (!botToken || !channelId) {
-        // P0: see the matching comment in postToTelegram above.
-        if (process.env.NODE_ENV === 'production') {
-          console.error('[SOCIAL SERVICE] FATAL: TELEGRAM_BOT_TOKEN/TELEGRAM_CHANNEL_ID missing in production. Refusing to report a fake success (reunited notice).');
-          return 'permanent_failure';
-        }
-        console.log(`\n=================== [SANDBOX TELEGRAM OUTBOX - REUNITED] ===================`);
-        console.log(text);
-        console.log(`==============================================================================\n`);
-        return 'published';
-      }
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: channelId, text }),
-        });
-        if (!res.ok) {
-          console.error('[SOCIAL SERVICE] Telegram reunited-notice error:', await res.json().catch(() => ({})));
-          return classifyHttpFailure(res.status);
-        }
-        const successData = await res.json().catch(() => ({}));
-        const messageId = successData?.result?.message_id;
-        if (messageId !== undefined && messageId !== null) captureProviderPostId(`${channelId}:${messageId}`);
-        return 'published';
-      } catch (e) {
-        console.error('[SOCIAL SERVICE] Failed to post reunited notice to Telegram (network/timeout — outcome unknown):', e);
-        return 'unknown';
-      }
-    }, retryExisting);
-
-    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', async (captureProviderPostId) => {
-      if (!pageId || !pageAccessToken) {
-        // P0: see the matching comment in postToTelegram above.
-        if (process.env.NODE_ENV === 'production') {
-          console.error('[SOCIAL SERVICE] FATAL: FACEBOOK_PAGE_ID/FACEBOOK_PAGE_ACCESS_TOKEN missing in production. Refusing to report a fake success (reunited notice).');
-          return 'permanent_failure';
-        }
-        console.log(`\n=================== [SANDBOX FACEBOOK OUTBOX - REUNITED] ===================`);
-        console.log(text);
-        console.log(`==============================================================================\n`);
-        return 'published';
-      }
-      try {
-        const res = await fetch(`https://graph.facebook.com/v18.0/${pageId}/feed`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, access_token: pageAccessToken }),
-        });
-        if (!res.ok) {
-          console.error('[SOCIAL SERVICE] Facebook reunited-notice error:', await res.json().catch(() => ({})));
-          return classifyHttpFailure(res.status);
-        }
-        const successData = await res.json().catch(() => ({}));
-        const postId = successData?.id || successData?.post_id;
-        if (postId) captureProviderPostId(String(postId));
-        return 'published';
-      } catch (e) {
-        console.error('[SOCIAL SERVICE] Failed to post reunited notice to Facebook (network/timeout — outcome unknown):', e);
-        return 'unknown';
-      }
-    }, retryExisting);
-
-    const twPromise = onlyPlatform && onlyPlatform !== 'twitter' ? Promise.resolve('published' as PublicationOutcome) : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', async (captureProviderPostId) => {
-      if (!twApiKey || !twApiSecret || !twAccessToken || !twAccessTokenSecret) {
-        // P0: see the matching comment in postToTelegram above.
-        if (process.env.NODE_ENV === 'production') {
-          console.error('[SOCIAL SERVICE] FATAL: TWITTER_API_KEY/TWITTER_API_SECRET/TWITTER_ACCESS_TOKEN/TWITTER_ACCESS_TOKEN_SECRET missing in production. Refusing to report a fake success (reunited notice).');
-          return 'permanent_failure';
-        }
-        console.log(`\n=================== [SANDBOX TWITTER/X OUTBOX - REUNITED] ===================`);
-        console.log(text);
-        console.log(`===============================================================================\n`);
-        return 'published';
-      }
-      try {
-        const tweetUrl = 'https://api.twitter.com/2/tweets';
-        const authHeader = buildOAuth1Header('POST', tweetUrl, {}, {
-          apiKey: twApiKey,
-          apiSecret: twApiSecret,
-          accessToken: twAccessToken,
-          accessTokenSecret: twAccessTokenSecret,
-        });
-        const res = await fetch(tweetUrl, {
-          method: 'POST',
-          headers: { Authorization: authHeader, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text.length > 280 ? text.slice(0, 277) + '\u2026' : text }),
-        });
-        if (!res.ok) {
-          console.error('[SOCIAL SERVICE] Twitter/X reunited-notice error:', await res.json().catch(() => ({})));
-          return classifyHttpFailure(res.status);
-        }
-        const successData = await res.json().catch(() => ({}));
-        const postId = successData?.data?.id;
-        if (postId) captureProviderPostId(String(postId));
-        return 'published';
-      } catch (e) {
-        console.error('[SOCIAL SERVICE] Failed to post reunited notice to Twitter/X (network/timeout — outcome unknown):', e);
-        return 'unknown';
-      }
-    }, retryExisting);
+    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram'
+      ? Promise.resolve('published' as PublicationOutcome)
+      : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', capture =>
+        this.postToTelegram(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
+    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook'
+      ? Promise.resolve('published' as PublicationOutcome)
+      : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', capture =>
+        this.postToFacebook(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
+    const twPromise = onlyPlatform && onlyPlatform !== 'twitter'
+      ? Promise.resolve('published' as PublicationOutcome)
+      : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', capture =>
+        this.postToTwitter(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
 
     const [tgResult, fbResult, twResult] = await Promise.all([tgPromise, fbPromise, twPromise]);
     console.log(`[SOCIAL SERVICE] Reunited notice completed for item ${item.id}. Telegram: ${tgResult}, Facebook: ${fbResult}, Twitter/X: ${twResult}`);
     if (onlyPlatform === 'telegram') return tgResult;
     if (onlyPlatform === 'facebook') return fbResult;
     if (onlyPlatform === 'twitter') return twResult;
-  }
+  },
 };
