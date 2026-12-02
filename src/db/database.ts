@@ -6830,6 +6830,28 @@ class DatabaseEngine {
     }
   }
 
+  public async getLiveSocialPublicationsForItem(itemId: string, publicationType = 'found_notice'): Promise<Array<{ id: string; platform: string; provider_post_id: string; status: string }>> {
+    try {
+      return await drizzleDb
+        .select({
+          id: socialPublicationsTable.id,
+          platform: socialPublicationsTable.platform,
+          provider_post_id: socialPublicationsTable.provider_post_id,
+          status: socialPublicationsTable.status,
+        })
+        .from(socialPublicationsTable)
+        .where(and(
+          eq(socialPublicationsTable.item_id, itemId),
+          eq(socialPublicationsTable.publication_type, publicationType),
+          inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown']),
+          isNotNull(socialPublicationsTable.provider_post_id),
+        ));
+    } catch (error) {
+      console.error('Failed to read live social publications for item takedown:', error);
+      return [];
+    }
+  }
+
   public async recordSocialPublicationEdit(id: string, text: string, hash: string, status: 'edited' | 'edit_unknown'): Promise<boolean> {
     try {
       const rows = await drizzleDb
