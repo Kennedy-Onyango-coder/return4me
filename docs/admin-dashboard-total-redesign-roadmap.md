@@ -311,4 +311,46 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 ### Current status
 - **Source:** two confirmed defects repaired; the other page audits document their existing safe read/action boundaries.
 - **Focused regression tests:** added; awaiting exact-head CI.
-- **Pending:** full CI and browser evidence, then continue the remaining Admin destinations in navigation order. Independent real-data/product/security acceptance remains pending.
+- **CI passed:** exact PR #59 head `09d7aa4ed20deea3433f39a95a3b8e7dbab2b85d` completed workflow run [#46921136693](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46921136693): dependency install, TypeScript/lint, full test suite, production build, browser keyboard/focus acceptance, responsive/route acceptance, browser evidence upload and secret scan all passed.
+- **Pending:** independent real-data/product/security acceptance remains pending; continue the remaining Admin destinations in navigation order.
+
+
+## 2026-12-02 — Claims, Disputes & Refunds, and Ledger/Finance audit (in progress)
+
+**Audited base:** `main` at `ce4734107bb0d3cdea1f6716ecd03ffc85779bf7`  
+**Audit branch:** `audit/admin-claims-disputes-finance`
+
+### Claims
+
+- Frontend: `ClaimsAdministration.tsx`, `ClaimsFilters.tsx`, `ClaimsTable.tsx`, `ClaimDetailPanel.tsx`, `ClaimPagination.tsx`, and `ClaimPaymentState.tsx`; integrated by `AdminView.tsx`.
+- Client: `adminClaimsApi.ts`, `adminClaimsApiTypes.ts`, and `adminClaimsApiErrors.ts`.
+- Server: `routes/adminClaims.ts`; list/detail use JWT authentication, live Admin-session validation, named `claims.read` / `claims.detail` permission guards, and an explicit Admin role check.
+- Existing contract is read-only and bounded. Query validation rejects malformed/repeated numeric and filter values; response DTOs use the safe claim projections. Claim lifecycle mutations remain on their separately guarded transition/action routes.
+- The Claims screen tracks list and detail loading/errors independently, aborts superseded requests, sequence-guards late responses, distinguishes initial loading, failed reads, true empty results and filtered-empty results, and provides the Ledger hand-off only when the settlement queue has actually loaded. An unknown settlement queue is not represented as “no settlement”.
+- Focused tests already present: `adminClaimsEndpoints.test.ts`, `adminClaimsReadModel.test.ts`, `adminClaimsApi.test.ts`, `claimsAdminUiBoundary.test.ts`, and the Claims presentation tests.
+
+### Disputes & Refunds
+
+- Frontend: dispute claimant/evidence panels and resolution flow remain integrated in `AdminView.tsx`; refund reconciliation state and confirmation use the shared modal.
+- Server: `routes/adminDisputes.ts` registers on-demand evidence read and dispute resolution. Both use JWT authentication, live Admin-session validation and an explicit `req.user.role === 'admin'` check. Unlike Claims, these routes use the legacy inline role check rather than named permission middleware; this is an existing authorization-contract difference, not a permission expansion in this audit.
+- Resolution validates the dispute and winning claim, rejects already-resolved/concurrent transitions, records the acting administrator and performs the dispute transaction before any provider interaction.
+- A paid losing claimant is locked in `refunding`; provider initiation responses are treated as unknown unless there is authoritative transaction settlement proof. Unknown outcomes remain locked, are audited, do not notify refund completion and are never automatically retried. Definite provider rejection follows the existing explicit refund-lock revert path.
+- Refund reconciliation is a separate operator workflow: list unresolved refunds, then explicitly finalize (provider-confirmed executed) or revert (provider-confirmed not executed). Both outcomes require confirmation; request processing disables the originating row and the UI refreshes authoritative state after completion.
+- Evidence is fetched only when a dispute is opened; the UI distinguishes loading, unavailable/error and a successful empty evidence list.
+- Existing safety tests include dispute workflow, refund outcome, refund simulation gate, refund log safety and reconciliation state tests. No live provider request was made during this audit.
+
+### Ledger / Finance
+
+- Frontend: pending settlement rows and their detail/readiness surfaces are integrated in `AdminView.tsx`; supporting presentation and confirmation components live under `components/admin/settlement/`. Payout reconciliation is a separate read-only panel under `components/admin/payouts/`.
+- The supported settlement lifecycle is deliberately split: approval (reason + audit, no money movement), payout initiation (separate confirmation, own Admin password re-verification and server readiness checks), and the explicitly named “Approve & pay” combined action (single confirmation and password re-verification). Legacy release route remains for compatibility but is not presented as a second UI shortcut.
+- Readiness is server-authoritative and fail-closed. A failed refresh clears any prior “ready” result; an absent or unreadable readiness record does not enable initiation. Refusal reasons are surfaced from the server.
+- Approved payout totals and covered ledger rows are rendered from persisted server approval evidence, not recomputed in the browser. Missing/mismatched/unreadable ledger rows are shown as blocked states and the server refuses payout.
+- Payout reconciliation reads remain diagnostic; no provider replay, automatic retry, payout repair shortcut, refund, settlement or payment mutation was executed.
+
+### Confirmed status and remaining work
+
+- **Confirmed from source:** the above route/component/service boundaries and the listed fail-closed financial controls.
+- **No new functional defect confirmed in this audit slice yet.** This is a traceability and control audit, not an independent acceptance decision.
+- **Implemented in this audit branch:** documentation correction for PR #59 exact-head CI evidence and this Claims/Disputes/Ledger route-to-UI trace. No runtime source, API contract, schema, permission or payment behaviour changed in this documentation-only slice.
+- **Pending:** targeted exact-head CI for this branch; deeper UI/browser acceptance at mobile/tablet/desktop; verification against representative real Admin data; a focused review of refund reconciliation request races and route authorization tests; independent product/security acceptance.
+- **Blocked / explicitly out of scope:** live IntaSend reconciliation, money movement, production database changes, role-policy expansion, and production deployment.
