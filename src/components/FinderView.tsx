@@ -451,7 +451,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
     setExtractedDocumentType(typeof data.documentType === 'string' ? data.documentType.slice(0, 100) : '');
     setDocumentDetailsReviewed(false);
-    const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentNumber || data.fullName);
+    const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentType || data.documentNumber || data.fullName);
     setAnalysisStage(hasUseful ? 'success' : 'empty');
     if (!hasUseful) {
       setAnalysisStatus("We couldn't read anything useful from this image. Please enter the details manually.");
@@ -656,7 +656,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!isSensitive && !description) {
         return 'Please provide a description for this item.';
       }
-      if (isSensitive && (extractedName || extractedNumber) && !documentDetailsReviewed) {
+      if (isSensitive && (extractedDocumentType || extractedName || extractedNumber) && !documentDetailsReviewed) {
         return 'Please confirm or correct the document details before continuing.';
       }
       return null;
