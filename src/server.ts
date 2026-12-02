@@ -5730,25 +5730,6 @@ async function createApp() {
         throw error;
       }
 
-      // If an already Agent-verified item was held from publication for
-      // Admin review, clearing that hold is the second half of the publication
-      // hand-off. Re-enter the same fail-closed, idempotent publisher used by
-      // Agent drop-off confirmation; it independently checks verification,
-      // verified category, locked fee, disputes and the global pause.
-      if (existingItem.flaggedForReview && existingItem.status === 'at_agent') {
-        const releasedItem = await db.getItem(itemId);
-        if (shouldResumeFoundItemPublicationAfterAdminReview(existingItem, releasedItem)) {
-          const [releasedAgent, releasedCategory] = await Promise.all([
-            releasedItem.assigned_agent_id ? db.getAgent(releasedItem.assigned_agent_id) : Promise.resolve(null),
-            db.getCategory(releasedItem.verified_category_id),
-          ]);
-          if (releasedCategory) {
-            void SocialService.broadcastVerifiedItem(releasedItem, releasedAgent ?? undefined, releasedCategory)
-              .catch(error => console.error('[ADMIN REVIEW] Verified item publication hand-off failed safely.', error));
-          }
-        }
-      }
-
       if (assignedAgentId) {
         await db.logAudit(
           adminIdentifier,
@@ -5808,6 +5789,25 @@ async function createApp() {
               assignmentEventId: assignmentOutcome.eventId,
               previousAgent: outgoingAgent ?? null,
             });
+          }
+        }
+      }
+
+      // If an already Agent-verified item was held from publication for
+      // Admin review, clearing that hold is the second half of the publication
+      // hand-off. Re-enter the same fail-closed, idempotent publisher used by
+      // Agent drop-off confirmation; it independently checks verification,
+      // verified category, locked fee, disputes and the global pause.
+      if (existingItem.flaggedForReview && existingItem.status === 'at_agent') {
+        const releasedItem = await db.getItem(itemId);
+        if (shouldResumeFoundItemPublicationAfterAdminReview(existingItem, releasedItem)) {
+          const [releasedAgent, releasedCategory] = await Promise.all([
+            releasedItem.assigned_agent_id ? db.getAgent(releasedItem.assigned_agent_id) : Promise.resolve(null),
+            db.getCategory(releasedItem.verified_category_id),
+          ]);
+          if (releasedCategory) {
+            void SocialService.broadcastVerifiedItem(releasedItem, releasedAgent ?? undefined, releasedCategory)
+              .catch(error => console.error('[ADMIN REVIEW] Verified item publication hand-off failed safely.', error));
           }
         }
       }
