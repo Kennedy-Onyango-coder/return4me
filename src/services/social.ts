@@ -841,16 +841,6 @@ export const SocialService = {
       return 'permanent_failure';
     }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
-    const currentPhotoHash = !currentSensitive && item.photo_url
-      ? crypto.createHash('sha256').update(String(item.photo_url)).digest('hex')
-      : null;
-    if (approvedPreview && approvedPreview.imageMode === 'verified_item_photo' && currentPhotoHash !== approvedPreview.photoHash) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
-        status: 'permanent_failure',
-        lastError: 'The item photo changed after the Admin preview. Generate and review a fresh preview before publication.',
-      });
-      return 'permanent_failure';
-    }
     if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price; retry deferred until configured.' });
       return 'retryable_failure';
@@ -870,13 +860,23 @@ export const SocialService = {
       return 'permanent_failure';
     }
 
+    const currentPhotoHash = !currentSensitive && item.photo_url
+      ? crypto.createHash('sha256').update(String(item.photo_url)).digest('hex')
+      : null;
+    if (approvedPreview && approvedPreview.imageMode === 'verified_item_photo' && currentPhotoHash !== approvedPreview.photoHash) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'permanent_failure',
+        lastError: 'The item photo changed after the Admin preview. Generate and review a fresh preview before publication.',
+      });
+      return 'permanent_failure';
+    }
     let outcome: PublicationOutcome;
     let providerPostId: string | null = null;
     const captureProviderPostId = (id: string) => { providerPostId = id; };
     if (platform === 'telegram') {
       outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
     } else if (platform === 'facebook') {
-      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
+      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode);
     } else {
       outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
     }
