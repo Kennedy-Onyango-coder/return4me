@@ -304,11 +304,11 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Telegram Channel
    */
-  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
+  async postToTelegram(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean): Promise<PublicationOutcome> {
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
 
-    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedSensitive === true;
     const categoryName = buildCategoryLabel(category);
 
 
@@ -348,7 +348,7 @@ export const SocialService = {
       agentAddress: agent?.location_address ?? null,
       itemId: item.id,
     });
-    const text = formatTelegramPost(facts);
+    const text = approvedText ?? formatTelegramPost(facts);
 
     // SAFETY: only ever attach a photo for confirmed non-sensitive items. Sensitive
     // documents (national ID, passport, logbook, etc.) must never have their photo
@@ -469,11 +469,11 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Facebook Page Feed
    */
-  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
+  async postToFacebook(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean): Promise<PublicationOutcome> {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
-    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedPreview?.sensitive === true;
     const categoryName = buildCategoryLabel(category);
 
 
@@ -507,7 +507,7 @@ export const SocialService = {
       agentAddress: agent?.location_address ?? null,
       itemId: item.id,
     });
-    const text = formatFacebookPost(facts);
+    const text = approvedText ?? formatFacebookPost(facts);
 
     // SAFETY: redundant, deliberate last-line-of-defense check — never attach a photo
     // for a sensitive document, regardless of what the caller passes in.
@@ -608,7 +608,7 @@ export const SocialService = {
   /**
    * Post a verified recovery update to Twitter/X
    */
-  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void): Promise<PublicationOutcome> {
+  async postToTwitter(item: SocialItem, agent?: SocialAgent, category?: SocialCategory, onProviderPostId?: (id: string) => void, approvedText?: string, approvedSensitive?: boolean): Promise<PublicationOutcome> {
     const apiKey = process.env.TWITTER_API_KEY?.trim();
     const apiSecret = process.env.TWITTER_API_SECRET?.trim();
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
@@ -640,7 +640,7 @@ export const SocialService = {
       agentAddress: agent?.location_address ?? null,
       itemId: item.id,
     });
-    const text = formatTwitterPost(facts);
+    const text = approvedText ?? formatTwitterPost(facts);
 
     // SAFETY: same deliberate redundant check as Telegram/Facebook — never
     // attach a photo for a sensitive document, no matter what is passed in.
@@ -802,7 +802,7 @@ export const SocialService = {
   // Unknown outcomes remain manual-only because the provider may already have
   // accepted the original request. The reunited flow reuses its original
   // formatter and transport closures via _runOrRetryPost.
-  async retryFoundNoticePost(itemId: string, platform: string): Promise<PublicationOutcome> {
+  async retryFoundNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean }): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
@@ -856,18 +856,18 @@ export const SocialService = {
     let providerPostId: string | null = null;
     const captureProviderPostId = (id: string) => { providerPostId = id; };
     if (platform === 'telegram') {
-      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
+      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
     } else if (platform === 'facebook') {
-      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
+      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
     } else {
-      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId);
+      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive);
     }
 
     await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome, providerPostId });
     return outcome;
   },
 
-  async retryReunitedNoticePost(itemId: string, platform: string): Promise<PublicationOutcome> {
+  async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean }): Promise<PublicationOutcome> {
     if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
       return 'permanent_failure';
     }
@@ -885,7 +885,7 @@ export const SocialService = {
     }
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
-    const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform);
+    const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform, approvedPreview);
     if (!outcome) {
       await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing was paused before the provider request.' });
       return 'retryable_failure';
@@ -893,7 +893,7 @@ export const SocialService = {
     return outcome;
   },
 
-  async getPublicationPreview(itemId: string, platform: string, publicationType: string): Promise<{ text: string; sensitive: boolean; imageMode: 'sensitive_placeholder' | 'verified_item_photo' | 'none' } | null> {
+  async getPublicationPreview(itemId: string, platform: string, publicationType: string): Promise<{ text: string; sensitive: boolean; imageMode: 'sensitive_placeholder' | 'verified_item_photo' | 'none'; hash: string } | null> {
     if (!['telegram', 'facebook', 'twitter'].includes(platform)) return null;
     if (!['found_notice', 'reunited_notice'].includes(publicationType)) return null;
     const item = await db.getItem(itemId);
@@ -911,7 +911,9 @@ export const SocialService = {
       const text = `RETURN4ME | NOTICE CLOSED\\n\\n` +
         `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
         `This listing is now closed and no longer available for claim.`;
-      return { text, sensitive, imageMode: 'none' };
+      const imageMode = 'none' as const;
+      const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode })).digest('hex');
+      return { text, sensitive, imageMode, hash };
     }
 
     let clues;
@@ -939,18 +941,14 @@ export const SocialService = {
       : platform === 'facebook'
         ? formatFacebookPost(facts)
         : formatTwitterPost(facts);
-    return {
-      text,
-      sensitive,
-      // Do not return a storage URL. The UI may show a neutral placeholder for
-      // sensitive documents; original document images are never previewed.
-      imageMode: sensitive ? 'sensitive_placeholder' : item.photo_url ? 'verified_item_photo' : 'none',
-    };
+    const imageMode = sensitive ? 'sensitive_placeholder' as const : item.photo_url ? 'verified_item_photo' as const : 'none' as const;
+    const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode })).digest('hex');
+    return { text, sensitive, imageMode, hash };
   },
 
-  async retryPublication(itemId: string, platform: string, publicationType: string): Promise<PublicationOutcome> {
-    if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform);
-    if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform);
+  async retryPublication(itemId: string, platform: string, publicationType: string, approvedPreview?: { text: string; sensitive: boolean }): Promise<PublicationOutcome> {
+    if (publicationType === 'found_notice') return this.retryFoundNoticePost(itemId, platform, approvedPreview);
+    if (publicationType === 'reunited_notice') return this.retryReunitedNoticePost(itemId, platform, approvedPreview);
     return 'permanent_failure';
   },
 
@@ -1009,7 +1007,7 @@ export const SocialService = {
    * whether the original item was sensitive or not, since this notice concerns
    * the person who claimed it, not the item itself.
    */
-  async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string): Promise<PublicationOutcome | void> {
+  async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean }): Promise<PublicationOutcome | void> {
     // The initial close-out notice is also a new social post and therefore
     // follows the same per-platform Admin approval gate. retryExisting is
     // reserved for an already-approved publication/reconciliation path.
@@ -1043,9 +1041,9 @@ export const SocialService = {
     const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
     const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
     const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
-    const text = `RETURN4ME | NOTICE CLOSED\\n\\n` +
+    const text = approvedPreview?.text ?? (`RETURN4ME | NOTICE CLOSED\\n\\n` +
       `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
-      `This listing is now closed and no longer available for claim.`;
+      `This listing is now closed and no longer available for claim.`);
 
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
