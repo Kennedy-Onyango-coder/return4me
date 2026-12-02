@@ -6266,6 +6266,72 @@ async function createApp() {
     }
   });
 
+  app.post('/api/admin/social/:id/edit', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '');
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Edit reason must be between 5 and 500 characters.' });
+      if (!text || text.length > 6000) return res.status(400).json({ error: 'Edited post text must contain 1–6,000 characters.' });
+      const publication = await db.getSocialPublicationForPreview(id);
+      if (!publication || publication.status !== 'published' || !publication.provider_post_id) {
+        return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be edited.' });
+      }
+      if (publication.platform === 'twitter') {
+        return res.status(409).json({ error: 'X does not support in-place post editing. Take down the existing post and create a revised post for fresh Admin approval.' });
+      }
+      if (!['facebook', 'telegram'].includes(publication.platform)) return res.status(400).json({ error: 'Unsupported social platform.' });
+      if (publication.platform === 'telegram' && text.length > 1024) {
+        return res.status(400).json({ error: 'Telegram photo captions are limited to 1,024 characters. Shorten the post before saving.' });
+      }
+      const outcome = await SocialService.editPublishedPost(publication.platform, publication.provider_post_id, text);
+      if (outcome === 'unknown') {
+        await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'unknown');
+        await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_EDIT_UNKNOWN', `Edit outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
+        return res.status(202).json({ success: false, status: 'unknown', error: 'The provider response could not be confirmed. Reconcile the live post before making another change.' });
+      }
+      if (outcome !== 'success') return res.status(502).json({ error: 'The social platform rejected the edit. The existing post was not marked as edited.' });
+      const saved = await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'edited');
+      if (!saved) return res.status(409).json({ error: 'The provider accepted the edit, but the publication record changed concurrently. Reconcile the live post and Admin audit log.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_EDITED', `Edited live ${publication.platform} publication ${id}. Reason: ${reason}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'edited' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_EDIT_ERROR');
+    }
+  });
+
+  app.post('/api/admin/social/:id/takedown', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '');
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Takedown reason must be between 5 and 500 characters.' });
+      if (req.body?.confirm !== true) return res.status(400).json({ error: 'Explicit takedown confirmation is required.' });
+      const publication = await db.getSocialPublicationForPreview(id);
+      if (!publication || publication.status !== 'published' || !publication.provider_post_id) {
+        return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be taken down.' });
+      }
+      const outcome = await SocialService.takedownPublishedPost(publication.platform, publication.provider_post_id);
+      if (outcome === 'unknown') {
+        await db.recordSocialPublicationTakedown(id, 'unknown');
+        await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_TAKEDOWN_UNKNOWN', `Takedown outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
+        return res.status(202).json({ success: false, status: 'unknown', error: 'The provider response could not be confirmed. Check the platform before retrying or taking further action.' });
+      }
+      if (outcome !== 'success') return res.status(502).json({ error: 'The social platform did not confirm removal. The publication remains recorded as published.' });
+      const saved = await db.recordSocialPublicationTakedown(id, 'taken_down');
+      if (!saved) return res.status(409).json({ error: 'The provider removed the post, but the publication record changed concurrently. Reconcile the platform and Admin audit log.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_TAKEN_DOWN', `Removed live ${publication.platform} publication ${id}. Reason: ${reason}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'taken_down' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_TAKEDOWN_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/retry', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
