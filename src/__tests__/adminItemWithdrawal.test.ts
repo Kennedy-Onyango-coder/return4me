@@ -52,7 +52,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
 
   it('withdraws only active lost reports and preserves the report row', () => {
     const start = database.indexOf('public async adminWithdrawLostReport(');
-    const end = database.indexOf('public async listAdminLostReports(', start);
+    const end = database.indexOf('\n  /**\n   * PHASE 11A', start);
     const method = database.slice(start, end);
     expect(method).toContain("report.status !== 'active'");
     expect(method).toContain("status: 'cancelled'");
