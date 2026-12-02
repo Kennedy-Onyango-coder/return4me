@@ -11,6 +11,7 @@ type Publication = {
   created_at: string | null;
   completed_at: string | null;
   has_error: boolean;
+  approved: boolean;
 };
 
 function dateLabel(value: string | null): string {
@@ -178,7 +179,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             </thead>
             <tbody>
               {rows.map((row) => {
-                const canRetry = ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status) && row.status !== 'rejected_by_admin';
+                const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
                 const awaitingApproval = row.status === 'awaiting_admin_approval';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
