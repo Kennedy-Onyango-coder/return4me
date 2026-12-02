@@ -21,3 +21,42 @@ describe('public item view GPS privacy', () => {
     expect(JSON.stringify(view)).not.toContain('36.8219');
   });
 });
+
+
+describe('public item identity and attribute privacy', () => {
+  it('shows a non-sensitive Finder item name but never structured private attributes or document type', () => {
+    const view = toPublicItemView({
+      id: 'ITEM-PUBLIC-NAME',
+      category_id: 'wallet',
+      item_name: 'Black leather wallet',
+      reported_document_type: 'National ID',
+      item_attributes: { brand: 'Private brand', model: 'Private model', colour: 'Black' },
+      is_sensitive_document: false,
+      status: 'found',
+      photo_url: null,
+    });
+    expect(view.item_name).toBe('Black leather wallet');
+    expect(view).not.toHaveProperty('reported_document_type');
+    expect(view).not.toHaveProperty('item_attributes');
+    expect(JSON.stringify(view)).not.toContain('Private brand');
+    expect(JSON.stringify(view)).not.toContain('National ID');
+  });
+
+  it('does not expose a Finder item name or document type for sensitive documents', () => {
+    const view = toPublicItemView({
+      id: 'ITEM-PRIVATE-DOC',
+      category_id: 'national-id',
+      item_name: 'Passport belonging to a named person',
+      reported_document_type: 'Passport',
+      item_attributes: { institution: 'Private institution', qualification: 'Private qualification' },
+      is_sensitive_document: true,
+      status: 'found',
+      photo_url: null,
+    });
+    expect(view.item_name).toBeNull();
+    expect(view).not.toHaveProperty('reported_document_type');
+    expect(view).not.toHaveProperty('item_attributes');
+    expect(JSON.stringify(view)).not.toContain('Passport belonging');
+    expect(JSON.stringify(view)).not.toContain('Private institution');
+  });
+});
