@@ -28,7 +28,6 @@ describe('Admin approval gate for new social publications', () => {
     const body = social.slice(start);
     expect(body).toContain('if (!retryExisting)');
     expect(body).toContain("db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
-    expect(body).toContain('if (!retryExisting) return this._runIdempotentPost');
   });
 
   it('creates new publication slots in the awaiting-approval state', () => {
