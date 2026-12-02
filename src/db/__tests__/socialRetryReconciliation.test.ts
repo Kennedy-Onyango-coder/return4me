@@ -299,7 +299,8 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
     const sweepStart = serverTs.indexOf('async function socialRetrySweep()');
     const sweepBody = serverTs.slice(sweepStart, sweepStart + 2600);
-    expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) return;');
+    expect(sweepBody).toContain('if (await SocialService._isPublishingPaused()) {');
+    expect(sweepBody).toContain('break;');
     expect(sweepBody).toContain('SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {');
   });
 });
