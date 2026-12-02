@@ -118,7 +118,7 @@ describe('Request 13 — Sign In is a distinct control, not a nav link', () => {
     // instead of by a second local class, which is what UX-02 §15 requires.
     expect(navbarCode).toContain("import Button from './ui/Button'");
     expect(navbarCode).not.toContain('signInButtonClass');
-    const desktopButtons = [...navbarCode.matchAll(/<Button\\b[\\s\\S]*?<\\/Button>/g)];
+    const desktopButtons = [...navbarCode.matchAll(/<Button\b[\s\S]*?<\/Button>/g)];
     const signInButton = desktopButtons[1]?.[0] ?? '';
     expect(signInButton).toContain('size="md"');
     expect(signInButton).toContain('variant="primary"');
@@ -130,7 +130,8 @@ describe('Request 13 — Sign In is a distinct control, not a nav link', () => {
     // The control no longer sets a text colour by hand at all: the foreground is
     // the variant's (brand-green surface + its own foreground, ~12:1 in the light
     // theme), so the "white-on-light" defect class cannot return here.
-    const signInButton = navbarCode.slice(navbarCode.indexOf('<Button'), navbarCode.indexOf('</Button>'));
+    const desktopButtons = [...navbarCode.matchAll(/<Button\b[\s\S]*?<\/Button>/g)];
+    const signInButton = desktopButtons[1]?.[0] ?? '';
     expect(signInButton).toContain('variant="primary"');
     expect(signInButton).not.toMatch(/text-(white|primary-green)|gradient|from-|to-/);
     expect(read('src/components/ui/Button.tsx')).toContain('bg-primary-green hover:bg-primary-hover text-white');
