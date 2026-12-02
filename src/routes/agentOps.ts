@@ -293,6 +293,13 @@ export function registerAgentOperationalRoutes(
 
       const verifiedCategory = activeCategories.find(category => category.id === resolvedCategory.id);
       if (!verifiedCategory) return res.status(400).json({ error: 'Choose an active category.' });
+      const isSensitiveDocument = verifiedCategory.is_sensitive_document !== false;
+      if (!isSensitiveDocument && (
+        (typeof name === 'string' && name.trim()) ||
+        (typeof documentNumber === 'string' && documentNumber.trim())
+      )) {
+        return res.status(400).json({ error: 'Document identity values are only accepted for sensitive-document categories.' });
+      }
       const hasExistingPriceLock = [
         item.locked_total_fee,
         item.locked_finder_share,
@@ -317,8 +324,8 @@ export function registerAgentOperationalRoutes(
         req.user.agentId,
         {
           category_id: resolvedCategory.id as string,
-          name: name ?? null,
-          document_number: documentNumber ?? null,
+          name: isSensitiveDocument ? (name ?? null) : null,
+          document_number: isSensitiveDocument ? (documentNumber ?? null) : null,
           description: description ?? null,
           found_area: foundArea,
         },
@@ -330,7 +337,7 @@ export function registerAgentOperationalRoutes(
           finderShare: pricing.finderShare,
           agentShare: pricing.agentShare,
           platformShare: pricing.platformShare,
-          isSensitiveDocument: verifiedCategory.is_sensitive_document !== false,
+          isSensitiveDocument,
           requiresAdminReview: Boolean(verifiedCategory.elevated_review),
         }
       );

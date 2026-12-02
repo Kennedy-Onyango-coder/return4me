@@ -159,7 +159,15 @@ export default function AgentVerificationPanel({
     <select
       id="agent-verify-category"
       value={verifyCategoryId}
-      onChange={(e) => setVerifyCategoryId(e.target.value)}
+      onChange={(e) => {
+        const nextCategoryId = e.target.value;
+        const nextCategory = categories.find((category: any) => category.id === nextCategoryId);
+        setVerifyCategoryId(nextCategoryId);
+        if (!nextCategory || nextCategory.is_sensitive_document === false) {
+          setVerifyName('');
+          setVerifyDocNumber('');
+        }
+      }}
       className={FIELD_CLASS}
     >
       <option value="">Select the correct category</option>
@@ -185,7 +193,8 @@ export default function AgentVerificationPanel({
     <p className="text-caption text-[var(--appearance-text-muted)]">A proposal does not activate a category or set a fee. Admin/Owner must approve it and configure the recovery price before this item can be approved.</p>
   </div>
 
-  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && (
+  {categories.find((category: any) => category.id === verifyCategoryId) &&
+     categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false && (
     <>
       <div className="space-y-1">
         <label htmlFor="agent-verify-doc-name" className={FIELD_LABEL_CLASS}>{'Name on document'}</label>
@@ -311,7 +320,9 @@ export default function AgentVerificationPanel({
     />
     <span>{'I have physically inspected this item'}</span>
   </label>
-  {(categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false) && Boolean(verifyName.trim() || verifyDocNumber.trim()) && !verifyPhysicallyChecked && (
+  {categories.find((category: any) => category.id === verifyCategoryId) &&
+     categories.find((category: any) => category.id === verifyCategoryId)?.is_sensitive_document !== false &&
+     Boolean(verifyName.trim() || verifyDocNumber.trim()) && !verifyPhysicallyChecked && (
     <p className="break-words text-caption font-semibold text-[var(--appearance-danger)]">
       {'Correcting name/ID number on a sensitive document requires physical inspection — check the box above.'}
     </p>
