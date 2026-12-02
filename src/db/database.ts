@@ -6767,6 +6767,7 @@ class DatabaseEngine {
     created_at: string | null;
     completed_at: string | null;
     has_error: boolean;
+    approved: boolean;
   }>> {
     try {
       const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
@@ -6791,6 +6792,7 @@ class DatabaseEngine {
         created_at: iso(row.created_at),
         completed_at: iso(row.completed_at),
         has_error: Boolean(row.last_error),
+        approved: Boolean(row.approved_at),
       }));
     } catch (error) {
       console.error('Failed to list recent social publications:', error);
