@@ -25,15 +25,16 @@ function reportHandler(): string {
 }
 
 describe('photo-first Finder reporting keeps category choice optional', () => {
-  it('requires a real photo and item name but does not require or accept a Finder category selection', () => {
+  it('requires a real photo and item name while keeping category selection optional and editable', () => {
     const handler = reportHandler();
     expect(handler).toContain("if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail)");
     expect(handler).toContain("typeof req.body.itemName === 'string' ? req.body.itemName.trim() : ''");
     expect(handler).toContain("return res.status(400).json({ error: 'Please enter the item name.' });");
     expect(handler).not.toContain('resolveCategoryId(');
     expect(handler).not.toContain('const categoryId');
-    expect(finderView).toContain('No category selection is needed.');
-    expect(finderView).not.toContain('id="finder-category"');
+    expect(finderView).toContain('Choose or correct the item type');
+    expect(finderView).toContain('value={categoryId || suggestedCategoryId}');
+    expect(finderView).toContain('setCategoryManuallySet(Boolean(nextId))');
   });
 
   it('stores the model output only as a suggestion and always leaves the reported category unassigned', () => {
