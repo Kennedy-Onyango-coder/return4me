@@ -198,6 +198,8 @@ export interface SocialPostFacts {
   status: SocialPostStatus;
   /** English category label, sourced from the Agent-verified Admin category. */
   categoryLabel: string;
+  /** Public-facing item label from the Finder report; omitted for sensitive documents. */
+  itemName: string | null;
   /** True when the item is a sensitive document (server-classified). */
   isSensitive: boolean;
   /** Verified description clue; only ever populated for non-sensitive items. */
@@ -220,6 +222,8 @@ export interface SocialPostFacts {
 export interface SocialPostFactsInput {
   status: SocialPostStatus;
   categoryLabel: string;
+  /** Finder's item name, used only for non-sensitive items. */
+  itemName?: string | null;
   isSensitive: boolean;
   /** Sanitised description clue (never raw Finder text — caller's contract). */
   description: string | null;
@@ -262,6 +266,9 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
   return {
     status: input.status,
     categoryLabel: input.categoryLabel,
+    // A sensitive document's user-entered label may itself disclose private identity.
+    // Its verified category is the public label; never serialize itemName.
+    itemName: input.isSensitive ? null : sanitizeSocialText(input.itemName),
     isSensitive: input.isSensitive,
     description: input.description,
     nameClue: input.nameClue,
@@ -291,7 +298,10 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
 
   lines.push(`RETURN4ME  |  ${statusHeading(facts.status, kind)}`);
   lines.push('');
-  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push(facts.status === 'FOUND'
+    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
+    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
+  if (facts.itemName) lines.push(`ITEM NAME  ${sanitizeSocialText(facts.itemName)}`);
   lines.push('');
   lines.push(`ITEM CATEGORY  ${sanitizeSocialText(facts.categoryLabel)}`);
   if (facts.nameClue) lines.push(`RECOGNITION CLUE  ${sanitizeSocialText(facts.nameClue)}`);
@@ -330,7 +340,10 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
 
   lines.push(`<b>RETURN4ME  |  ${esc(statusHeading(facts.status, kind))}</b>`);
   lines.push('');
-  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push(facts.status === 'FOUND'
+    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
+    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
+  if (facts.itemName) lines.push(`<b>Item name</b>  ${safe(facts.itemName)}`);
   lines.push('');
   lines.push(`<b>Item category</b>  ${esc(sanitizeSocialText(facts.categoryLabel))}`);
   if (facts.nameClue) lines.push(`<b>Recognition clue</b>  <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
@@ -376,6 +389,7 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     ? `CLAIM SECURELY: ${facts.claimUrl}`
     : 'Visit return4me.co.ke and search for this report.';
 
+  let nameLine = facts.itemName ? `ITEM: ${sanitizeSocialText(facts.itemName)}` : '';
   let categoryLine = `CATEGORY: ${category}`;
   let locationLine = `${locationLabel}: ${location}`;
   let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
