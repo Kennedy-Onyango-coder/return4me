@@ -56,6 +56,7 @@ import { loadClaimableItems } from './lostReports.ts';
 // alias table or a second set of strings of its own.
 import { resolveCountyName } from '../config/kenyaCounties.ts';
 import { FOUND_COUNTY_MESSAGES } from '../services/foundItemCounty.ts';
+import { validateAdminAssignmentReason } from '../config/adminAssignmentReasonPolicy.ts';
 
 export interface AdminLostReportRouteDeps {
   /** The real requireCurrentAdminSession from server.ts (not importable). */
@@ -335,10 +336,9 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
   app.post('/api/admin/lost-reports/:id/withdraw', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
-      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
-      if (reason.length < 5 || reason.length > 500) {
-        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
-      }
+      const validatedReason = validateAdminAssignmentReason(req.body?.reason);
+      if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
+      const reason = validatedReason.reason;
       const actor = req.user?.username || req.user?.userId || 'admin';
       const outcome = await db.adminWithdrawLostReport(String(req.params.id || '').trim(), reason, actor);
       if (outcome === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
@@ -364,10 +364,9 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       if (Object.keys(body).some((key) => !allowed.has(key))) {
         return res.status(400).json({ error: 'This edit contains unsupported fields.' });
       }
-      const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
-      if (reason.length < 5 || reason.length > 500) {
-        return res.status(400).json({ error: 'Enter a reason between 5 and 500 characters.' });
-      }
+      const validatedReason = validateAdminAssignmentReason(body.reason);
+      if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
+      const reason = validatedReason.reason;
       const updates: { item_name?: string; location_area?: string; location_landmark?: string | null } = {};
       if (Object.prototype.hasOwnProperty.call(body, 'item_name')) {
         if (typeof body.item_name !== 'string' || body.item_name.trim().length < 2 || body.item_name.trim().length > 120) {
