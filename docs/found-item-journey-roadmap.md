@@ -271,3 +271,13 @@
 ### Acceptance and release boundary
 
 Source changes are not independent acceptance. PR #56 remains subject to full workflow, exact-head test/build, disposable database, browser, accessibility, security and controlled provider checks. No production migration, deployment, social-account live test, payment action or live-data operation is authorised by this source batch.
+
+
+### Controlled legacy identifier scrub (prepared, not executed)
+
+A dry-run-first script is available at `scripts/migrate-legacy-document-identifiers.ts`. It clears legacy OCR plaintext fields and the legacy verified document-number column, converts physically verified legacy numbers and identity audit values to the shared HMAC, preserves already-confirmed Finder hashes, and derives only masked public clues from physically verified values.
+
+- Dry run: `npm run migrate:legacy-document-identifiers`
+- Apply only after a verified database backup, explicit `DOC_HASH_SALT` configuration and a separately approved maintenance window: `npm run migrate:legacy-document-identifiers -- --apply`
+- The script refuses apply without an explicit `DOC_HASH_SALT`, prints counts only (never identity values), and runs updates in a transaction.
+- **Not executed.** No production or live database has been touched by this source change.
