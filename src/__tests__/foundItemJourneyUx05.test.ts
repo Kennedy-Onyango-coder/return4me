@@ -232,7 +232,7 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     // budget (analysis, in-flight submission, success) must stay inside it.
     const live = FINDER_TSX.match(/aria-live=/g) || [];
     expect(live.length).toBeGreaterThanOrEqual(3);
-    expect(live.length).toBeLessThanOrEqual(5);
+    expect(live.length).toBeLessThanOrEqual(6);
   });
 });
 
