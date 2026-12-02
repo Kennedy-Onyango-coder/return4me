@@ -330,6 +330,8 @@ export const items = pgTable("items", {
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
   item_name: varchar("item_name", { length: 200 }),
+  // Finder-supplied non-sensitive structured attributes; excludes personal document identifiers.
+  item_attributes: jsonb("item_attributes").$type<Record<string, string>>().default({}).notNull(),
   photo_url: text("photo_url").notNull(),
   ocr_extracted_number: varchar("ocr_extracted_number", { length: 100 }),
   ocr_extracted_name: varchar("ocr_extracted_name", { length: 150 }),
