@@ -20,7 +20,9 @@
 ### Acceptance and verification
 - [x] Initial CI run #46845531236 analysed: TypeScript passed; Vitest reported 5 stale source-contract assertions (6,960 passed, 10 skipped). No application/runtime test failure was reported.
 - [x] Repaired the stale assertions in `navbarControlVisibilityBatch1.test.ts`, `navbarPremiumRedesign.test.ts`, and `publicChromeUx02.test.ts`; they now assert one accessible Moon/Sun control, the 44px target, the animated rotation and absence of the obsolete segmented-control props/options.
-- [ ] Exact-head GitHub Actions rerun after these repairs: pending.
+- [x] Latest run #46847500877 isolated one remaining stale assertion in `publicChromeUx02.test.ts`: the drawer test still required the removed `fullWidth` prop (6,964 passed, 1 failed, 10 skipped; TypeScript passed; build/browser stages correctly skipped after test failure).
+- [x] Replaced that assertion with a positive check for the shared icon-only `AppearanceControl` in the drawer and an explicit check that the obsolete `fullWidth` prop is absent.
+- [ ] Exact-head GitHub Actions rerun after this final stale-contract repair: pending.
 - [ ] TypeScript, full Vitest suite and frontend/server production build: pending CI.
 - [ ] Browser keyboard/focus and responsive/route audits: pending CI.
 - [ ] Manual visual review of light/dark transitions on mobile, tablet and desktop: pending.
