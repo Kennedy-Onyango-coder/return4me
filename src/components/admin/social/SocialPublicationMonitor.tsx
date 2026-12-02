@@ -6,7 +6,8 @@ type PublicationPreview = {
   status: string;
   text: string;
   sensitive: boolean;
-  image_mode: 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  image_mode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  image_url?: string | null;
   preview_hash: string;
 };
 
@@ -290,12 +291,20 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                 <span>{statusLabel(preview.publication_type)}</span>
                                 {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
                               </div>
-                              {preview.image_mode === 'sensitive_placeholder' ? (
+                              {preview.image_mode === 'sensitive_blurred_preview' && preview.image_url ? (
+                                <div className="mb-3 flex flex-col items-center gap-2 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                                  <img src={preview.image_url} alt="Low-resolution blurred sensitive-item preview; original image remains private" draggable={false} className="pointer-events-none h-28 w-28 select-none rounded-md object-cover" />
+                                  <p className="text-xs text-[var(--appearance-text-muted)]">Blurred public preview only. The original document image is never attached or exposed.</p>
+                                </div>
+                              ) : preview.image_mode === 'sensitive_placeholder' ? (
                                 <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-[var(--appearance-border)] bg-white px-4 py-3">
                                   <img src="/assets/logo_wordmark_white_bg.jpg" alt="Return4me privacy-safe document placeholder" className="max-h-20 max-w-full object-contain" />
                                 </div>
-                              ) : preview.image_mode === 'verified_item_photo' ? (
-                                <p className="mb-3 text-xs text-[var(--appearance-text-muted)]">Verified item photo is eligible for this non-sensitive notice; the private storage URL is not exposed here.</p>
+                              ) : preview.image_mode === 'verified_item_photo' && preview.image_url ? (
+                                <div className="mb-3 flex flex-col items-center gap-2 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                                  <img src={preview.image_url} alt="Approved non-sensitive found-item photograph" draggable={false} className="pointer-events-none max-h-48 max-w-full select-none rounded-md object-contain" />
+                                  <p className="text-xs text-[var(--appearance-text-muted)]">Clear item photograph will accompany the public notice.</p>
+                                </div>
                               ) : null}
                               <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
                             </>
