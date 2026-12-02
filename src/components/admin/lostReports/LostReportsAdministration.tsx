@@ -6,6 +6,8 @@ import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
 import SectionHeading from '../../ui/SectionHeading';
 import Skeleton from '../../ui/Skeleton';
+import Modal from '../../ui/Modal';
+import Textarea from '../../ui/Textarea';
 import { getLostReportItemNameDisplay, getLostReportStatusDisplay } from '../../../config/lostReportPresentation';
 // PHASE 16.1 (GEO-16-04): the county filter's 47 options come from the ONE
 // canonical county source. This component keeps no county list of its own.
@@ -102,6 +104,9 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   // is working in.
   const [classifyError, setClassifyError] = useState<string | null>(null);
   const [classifyNotice, setClassifyNotice] = useState<string | null>(null);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
 
   // Only the newest request may commit its result.
   const requestId = useRef(0);
@@ -232,6 +237,31 @@ export default function LostReportsAdministration({ token }: {  token: string | 
     }
   };
 
+  const handleWithdraw = async (reportId: string, reason: string) => {
+    if (!token) {
+      setWithdrawError('An active Admin session is required.');
+      return;
+    }
+    setWithdrawingId(reportId);
+    setWithdrawError(null);
+    setWithdrawNotice(null);
+    try {
+      const response = await fetch(`/api/admin/lost-reports/${encodeURIComponent(reportId)}/withdraw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The lost report could not be withdrawn.');
+      setWithdrawNotice(data.message || `Report ${reportId} removed from active matching.`);
+      setReloadToken((n) => n + 1);
+    } catch (e: any) {
+      setWithdrawError(e?.message || 'The lost report could not be withdrawn.');
+    } finally {
+      setWithdrawingId(null);
+    }
+  };
+
   // Category names are cosmetic here (the raw category id is shown otherwise),
   // so a failure is silently tolerated — exactly as the customer section does.
   useEffect(() => {
@@ -345,6 +375,8 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           list error above: a refused reclassification must not look like a
           failed page load, and it must not blank the table. */}
       {classifyError && <Banner kind="error">{classifyError}</Banner>}
+      {withdrawError && <Banner kind="error">{withdrawError}</Banner>}
+      {withdrawNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{withdrawNotice}</p>}
       {classifyNotice && (
         <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">
           {classifyNotice}
@@ -378,6 +410,8 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           categories={categories}
           classifyingId={classifyingId}
           onClassify={handleClassify}
+          onWithdraw={handleWithdraw}
+          withdrawingId={withdrawingId}
           thClass={thClass}
           tdClass={tdClass}
         />
@@ -418,7 +452,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
  * the screen without someone deliberately adding a column for it.
  */
 function ReportsTable({
-  rows, categoryName, categories, classifyingId, onClassify, thClass, tdClass,
+  rows, categoryName, categories, classifyingId, onClassify, onWithdraw, withdrawingId, thClass, tdClass,
 }: {
   rows: AdminLostReportListView[];
   categoryName: (id: string) => string;
@@ -428,6 +462,8 @@ function ReportsTable({
   classifyingId: string | null;
   /** Classify to an id, or clear to null (return to unclassified). */
   onClassify: (reportId: string, categoryId: string | null) => void;
+  onWithdraw: (reportId: string, reason: string) => void;
+  withdrawingId: string | null;
   thClass: string;
   tdClass: string;
 }) {
@@ -451,6 +487,7 @@ function ReportsTable({
             <th scope="col" className={thClass}>{'Created'}</th>
             <th scope="col" className={thClass}>{'Status'}</th>
             <th scope="col" className={thClass}>{'Possible Matches'}</th>
+            <th scope="col" className={thClass}>{'Actions'}</th>
           </tr>
         </thead>
         <tbody>
@@ -524,6 +561,15 @@ function ReportsTable({
                         <FileSearch size={12} aria-hidden="true" className="text-accent-orange" />
                         {report.possible_match_count}
                       </span>}
+                </td>
+                <td className={tdClass}>
+                  {report.status === 'active' ? (
+                    <WithdrawLostReportControl
+                      reportId={report.id}
+                      busy={withdrawingId === report.id}
+                      onWithdraw={onWithdraw}
+                    />
+                  ) : <span className="text-stone-400">No action</span>}
                 </td>
               </tr>
             );
@@ -615,5 +661,45 @@ function ClassifyControl({
         </Button>
       )}
     </div>
+  );
+}
+
+function WithdrawLostReportControl({ reportId, busy, onWithdraw }: {
+  reportId: string;
+  busy: boolean;
+  onWithdraw: (reportId: string, reason: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
+  const close = () => { setOpen(false); setReason(''); setReasonError(''); };
+  const submit = () => {
+    const trimmed = reason.trim();
+    if (trimmed.length < 5 || trimmed.length > 500) {
+      setReasonError('Enter a reason between 5 and 500 characters.');
+      return;
+    }
+    close();
+    onWithdraw(reportId, trimmed);
+  };
+  return (
+    <>
+      <Button variant="danger" size="sm" disabled={busy} onClick={() => setOpen(true)}>
+        {busy ? 'Removing…' : 'Remove'}
+      </Button>
+      <Modal
+        open={open}
+        onClose={close}
+        title={`Remove lost report ${reportId}?`}
+        closeLabel="Close"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="danger" size="sm" onClick={submit}>Remove from matching</Button></div>}
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--appearance-text-secondary)]">This closes the active report and stops future matching. The customer’s report history and audit record are retained. Reports already in match review or closed cases cannot be removed here.</p>
+          {reasonError && <Banner kind="error">{reasonError}</Banner>}
+          <Textarea label="Reason (required and audit-logged)" id={`withdraw-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} />
+        </div>
+      </Modal>
+    </>
   );
 }
