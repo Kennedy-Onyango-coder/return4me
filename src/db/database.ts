@@ -355,8 +355,8 @@ export interface FoundItem {
   // There is no shared "resolve verified fields with fallback" helper. The two
   // production consumers read these columns differently, on purpose:
   //   - services/publicRecognition.ts (buildSafePublicClues) reads
-  //     verified_name / verified_document_number / verified_found_area /
-  //     verified_description and does NOT fall back to the raw Finder fields —
+  //     verified_name / verified_document_number_clues / verified_found_area /
+  //     verified_description and does NOT fall back to raw Finder identity fields —
   //     it refuses outright unless verification_status is
   //     'confirmed_as_reported' or 'corrected'.
   //   - services/lostReportMatching.ts reads verified_category_id /

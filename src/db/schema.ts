@@ -446,7 +446,7 @@ export const items = pgTable("items", {
   // signal — `verification_status` is what says whether verification ran).
   //
   // WHICH CONSUMER READS WHICH COLUMN (there is no shared resolver helper):
-  //   - verified_name / verified_document_number / verified_found_area /
+  //   - verified_name / verified_document_number_clues / verified_found_area /
   //     verified_description are consumed by PublicRecognitionService
   //     (services/publicRecognition.ts, buildSafePublicClues). It reads them
   //     WITHOUT falling back to the raw Finder fields: it refuses to run at

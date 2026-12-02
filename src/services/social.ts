@@ -137,8 +137,6 @@ export interface SocialItem {
   category_id: string | null;
   verified_category_id?: string | null;
   flaggedForReview?: boolean;
-  ocr_extracted_number?: string | null;
-  ocr_extracted_name?: string | null;
   location_description: string;
   description?: string | null;
   is_sensitive_document: boolean;
@@ -151,7 +149,9 @@ export interface SocialItem {
   // the timestamp line rather than substituting the current time.
   created_at?: string | null;
   verified_name?: string | null;
+  /** Legacy plaintext fallback for historical rows only. */
   verified_document_number?: string | null;
+  verified_document_number_clues?: Record<string, string | null> | null;
   verified_found_area?: string | null;
   // P0: needed so non-sensitive items' public description never falls
   // back to the raw, Agent-unverified Finder description either — see
