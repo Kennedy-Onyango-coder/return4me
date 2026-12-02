@@ -90,6 +90,7 @@ import {
 import { OcrService } from './services/ocr';
 import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
+import { isValidSocialGraphicDataUrl } from './services/socialGraphicValidation';
 import { shouldResumeFoundItemPublicationAfterAdminReview } from './services/socialPublicationEligibility';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
@@ -6258,8 +6259,14 @@ async function createApp() {
       if (!/^[a-f0-9]{64}$/.test(previewHash)) {
         return res.status(400).json({ error: 'Load the current platform preview before approving this post.' });
       }
+      const graphicBase64 = req.body?.graphic_base64;
+      if (!isValidSocialGraphicDataUrl(graphicBase64)) {
+        return res.status(400).json({ error: 'The branded social graphic is missing, invalid, or not a 1200 × 1200 PNG. Reopen the preview and wait for it to render.' });
+      }
+      const graphicPhotoUrl = await uploadBase64Image(graphicBase64, 'social-graphics');
+      if (!graphicPhotoUrl) return res.status(500).json({ error: 'The branded social graphic could not be stored. The post was not approved or published.' });
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash);
+      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash, graphicPhotoUrl);
       if (!approved) {
         return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
       }
@@ -6274,8 +6281,9 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type, {
         text: approved.preview_text,
         sensitive: approved.preview_sensitive,
-        imageMode: approved.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        imageMode: approved.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
         photoHash: approved.preview_photo_hash,
+        graphicPhotoUrl: approved.graphic_photo_url,
       });
       await db.logAudit(actor, 'SOCIAL_PUBLICATION_APPROVED', `Approved ${approved.platform} ${approved.publication_type} for item ${approved.item_id}. Reason: ${reason}. Provider outcome: ${outcome}.`);
       res.setHeader('Cache-Control', 'no-store');
@@ -6404,8 +6412,9 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {
         text: reset.preview_text,
         sensitive: reset.preview_sensitive,
-        imageMode: reset.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        imageMode: reset.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
         photoHash: reset.preview_photo_hash,
+        graphicPhotoUrl: reset.graphic_photo_url,
       });
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
       await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Reason: ${reason}. Outcome: ${outcome}.`);
@@ -8049,8 +8058,9 @@ async function socialRetrySweep() {
         await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {
           text: claimed.preview_text,
           sensitive: claimed.preview_sensitive,
-          imageMode: claimed.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+          imageMode: claimed.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
           photoHash: claimed.preview_photo_hash,
+          graphicPhotoUrl: claimed.graphic_photo_url,
         });
       } catch (err) {
         console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);
