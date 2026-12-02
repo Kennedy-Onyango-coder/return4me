@@ -1,8 +1,8 @@
 # Admin Dashboard — page-to-backend contract matrix
 
 **Programme:** [Admin Dashboard Total Redesign](./admin-dashboard-total-redesign-roadmap.md)  
-**Inspected base:** `main` at `6c88ebade69a57015ca3b944d84f6f6d40578dc0`  
-**Feature branch:** `feat/admin-dashboard-total-redesign`  
+**Inspected base:** `main` at `2803cd0c8b830adf1b87a4329c47eae979c0421b`  
+**Feature branch:** `feat/admin-dashboard-page-redesign`  
 **Purpose:** Prevent visual work from hiding or breaking a real operational capability. This matrix is an audit baseline; each row must be rechecked against the final branch head before acceptance.
 
 ## Global shell and controls
@@ -67,3 +67,14 @@
 - [ ] Loading, stale, error, empty, filtered-empty, retry and success states remain truthful.
 - [ ] Mobile layouts preserve content, accessible table scrolling, keyboard focus and touch interaction.
 - [ ] Exact-head CI and independent acceptance are recorded in the main roadmap.
+
+
+## Overview page detailed audit — first phase 2 pass
+
+- Verified the Overview uses one `GET /api/admin/dashboard` request owned by `AdminView.tsx`; page-zone components remain presentation-only and navigate through callbacks into the existing 16-section registry.
+- Verified refresh behaviour retains request coalescing, monotonic request sequencing, stale-data preservation after failed refresh, and explicit retry via the shared top bar.
+- Verified required metric fields are validated before a dashboard response is rendered; absent optional metrics remain unknown/em dash, while present corrupt values fail the refresh. No client-side zero defaults were introduced.
+- Traced the major financial values to server-side aggregates: escrow-held fee sum and claim count are separate; total revenue includes completed platform-fee ledger rows; money-in-flight states are separate; unresolved payouts are not presented as safe to retry; payout-ineligible hub count uses the same eligibility resolver as settlement execution.
+- Confirmed the attention cards route to existing Agents, Ledger, Manual Review, Disputes and Payout Integrity sections; the activity zone opens Ledger. The queue cards do not perform mutations.
+- **UI defect repaired:** six peer terminal finance metrics were laid out in five desktop columns, leaving one isolated card. Changed to one/two/three columns at phone/small/desktop breakpoints; Money-in-Flight now follows the same mobile-safe progression. Added accessible labels for the two financial groups.
+- **Not yet accepted:** browser visual review of all Overview states, API failure/stale-state interactions, keyboard navigation through all shortcut buttons, and independent validation against real dashboard data.
