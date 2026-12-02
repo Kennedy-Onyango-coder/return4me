@@ -514,6 +514,7 @@ CREATE TABLE social_publications (
     publication_type VARCHAR(30) NOT NULL,
     status VARCHAR(30) NOT NULL DEFAULT 'awaiting_admin_approval' CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed')),
     provider_post_id VARCHAR(200),
+    graphic_photo_url TEXT,
     last_error TEXT,
     attempt_count INTEGER NOT NULL DEFAULT 1,
     next_attempt_at TIMESTAMP WITH TIME ZONE,
