@@ -453,7 +453,7 @@ export const SocialService = {
     // privacy transformations above (buildSafePublicClues) already decided
     // which values are safe; this only formats them. Phone numbers and
     // claimant data are not representable in SocialPostFacts, so they cannot
-    // leak. The item photo is handled separately below (never for sensitive).
+    // leak. Sensitive photos are handled separately through the blurred copy only.
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
@@ -631,8 +631,8 @@ export const SocialService = {
     });
     const text = approvedText ?? formatFacebookPost(facts);
 
-    // SAFETY: redundant, deliberate last-line-of-defense check — never attach a photo
-    // for a sensitive document, regardless of what the caller passes in.
+    // SAFETY: ordinary verified items may use their clear approved photo.
+    // Sensitive documents may use only the separate low-resolution blurred copy.
     const mediaUrl = approvedImageMode === 'none' ? undefined : approvedImageMode === 'sensitive_blurred_preview' ? (isSensitive ? item.sensitive_preview_photo_url : undefined) : approvedImageMode === 'sensitive_placeholder' ? resolveSensitivePlaceholderUrl(resolvePublicBaseUrl()) : approvedImageMode === 'verified_item_photo' ? (!isSensitive ? item.photo_url : undefined) : isSensitive ? (item.sensitive_preview_photo_url || resolveSensitivePlaceholderUrl(resolvePublicBaseUrl())) : item.photo_url;
     const canShowPhoto = !!mediaUrl;
 
