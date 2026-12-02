@@ -882,3 +882,63 @@ html[data-theme='dark'] .r4m-admin-overview-command {
     radial-gradient(circle at 88% 18%, rgba(236,154,54,0.14), transparent 25%),
     linear-gradient(125deg, #062f23 0%, #0a4331 58%, #102f25 100%);
 }
+
+/* Shared operational page grammar: toolbars, fields, tables and action surfaces. */
+.r4m-admin-page::before {
+  content: "";
+  display: block;
+  width: 42px;
+  height: 3px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--r4m-admin-forest-soft), var(--r4m-admin-amber));
+  margin-bottom: 0.05rem;
+}
+.r4m-admin-page :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  border-color: var(--r4m-admin-line);
+  border-radius: 10px;
+  background-color: var(--appearance-surface);
+  color: var(--appearance-text-primary);
+}
+.r4m-admin-page :is(input:not([type="checkbox"]):not([type="radio"]), select) {
+  min-height: 42px;
+}
+.r4m-admin-page textarea { min-height: 96px; }
+.r4m-admin-page :is(input, select, textarea)::placeholder { color: var(--r4m-admin-muted); opacity: 0.82; }
+.r4m-admin-page :is(input, select, textarea):disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+.r4m-admin-page [role="region"] {
+  border-radius: 14px;
+  border-color: var(--r4m-admin-line);
+  scrollbar-color: #a8b8ac transparent;
+}
+.r4m-admin-page table th { padding-top: 0.85rem; padding-bottom: 0.85rem; }
+.r4m-admin-page table td { line-height: 1.5; }
+.r4m-admin-page tbody tr { transition: background-color 120ms ease; }
+.r4m-admin-page :is(button, a) { outline-offset: 3px; }
+.r4m-admin-page button:focus-visible,
+.r4m-admin-page a:focus-visible {
+  outline: 2px solid var(--appearance-focus);
+}
+.r4m-admin-page > .flex.flex-wrap,
+.r4m-admin-page > .flex.flex-col {
+  align-items: center;
+}
+.r4m-admin-page > .grid[class*="rounded"],
+.r4m-admin-page > div[class*="rounded-xl"][class*="border"] {
+  border-color: var(--r4m-admin-line);
+  border-radius: 15px;
+}
+.r4m-admin-page :is(.r4m-scroll-x, [role="region"]):focus-visible {
+  outline: 2px solid var(--appearance-focus);
+  outline-offset: 2px;
+}
+.r4m-admin-mobile-drawer > div:first-child img {
+  max-width: 9rem;
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 639px) {
+  .r4m-admin-page::before { width: 34px; }
+  .r4m-admin-page :is(input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; }
+}
