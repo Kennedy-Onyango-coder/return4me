@@ -942,3 +942,13 @@ html[data-theme='dark'] .r4m-admin-overview-command {
   .r4m-admin-page::before { width: 34px; }
   .r4m-admin-page :is(input:not([type="checkbox"]):not([type="radio"]), select) { min-height: 44px; }
 }
+
+/* Keep the official logo artwork unmodified; use a light header surface so
+   the existing brand colours remain legible instead of inverting the asset. */
+.r4m-admin-mobile-drawer > div:first-child {
+  background: #fff;
+  border-color: #e2e8e1;
+}
+.r4m-admin-mobile-drawer > div:first-child > span { color: #14251d; }
+.r4m-admin-mobile-drawer > div:first-child button { color: #52645a; }
+.r4m-admin-mobile-drawer > div:first-child img { filter: none; }
