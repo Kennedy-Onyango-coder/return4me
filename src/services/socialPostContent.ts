@@ -302,7 +302,8 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
   const baseUrl = resolvePublicBaseUrl();
 
   return {
-    status: input.status,\n    referenceId: input.itemId,
+    status: input.status,
+    referenceId: input.itemId,
     categoryLabel: input.categoryLabel,
     // A sensitive document's user-entered label may itself disclose private identity.
     // Its verified category is the public label; never serialize itemName.
