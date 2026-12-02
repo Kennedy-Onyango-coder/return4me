@@ -282,3 +282,12 @@ A dry-run-first script is available at `scripts/migrate-legacy-document-identifi
 - The script requires a real PostgreSQL `DATABASE_URL` even for dry-run, refuses apply without an explicit `DOC_HASH_SALT`, prints counts only (never identity values), and runs updates in a transaction.
 - Set `DOC_HASH_SALT` to the exact same secret currently used to create existing document hashes; do not rotate it as part of this scrub.
 - **Not executed.** No production or live database has been touched by this source change.
+
+
+### Claimant matching and social retry closure
+
+- [x] The non-sensitive Finder item name now contributes to lost-report text corroboration, so the label submitted by the Finder can help a claimant's possible-match discovery when the free description is sparse.
+- [x] Finder-entered structured attributes (brand/model/colour/institution/qualification) remain visible only to Agent/Admin and are deliberately excluded from automated matching until an Agent-verified version exists.
+- [x] Global social publishing pause now creates idempotent retryable rows for each platform instead of silently skipping the notice. The Admin Social Publication Monitor can see the deferred attempt and the existing retry sweep can resume it after the pause is lifted.
+- [x] Social retries now refuse items not in Agent custody, still flagged for Admin review, or not physically verified. Missing Admin-priced fee/category is deferred for retry after configuration; rejected items are permanently blocked.
+- [x] The same durable pause/retry behaviour is applied to the later reunited notice, preserving the complete item lifecycle.

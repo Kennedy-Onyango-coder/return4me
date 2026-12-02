@@ -580,3 +580,11 @@ The existing five navigation groups and all 16 registered destinations were revi
 - Existing category proposal lifecycle remains Finder/Agent proposal → Admin/Owner decision → Admin-priced category creation → Agent refreshes categories on opening verification.
 
 **Still required before acceptance:** controlled historical plaintext scrub plan, exact-head CI, disposable PostgreSQL migration run, provider/sample-image tests, security and authorization tests, browser/device and accessibility acceptance, and confirmation that all social platforms record a successful/failed/paused attempt correctly. No production operation is authorised.
+
+
+### Claimant matching and social retry integrity (follow-on batch)
+
+- The Finder's non-sensitive item name is now included in claimant lost-report text corroboration. Finder structured attributes remain visible only to Agent/Admin and are not used as automated matching evidence until a separately Agent-verified attribute set exists.
+- Social publishing under the global pause now records idempotent retryable platform rows, visible in the Admin Social Publication Monitor. Automatic retries re-check Agent custody, Admin hold, physical verification, verified category and locked fee before any provider call.
+- Admin review cannot release an Agent-held item to publication until the verified category and positive locked recovery fee are present. A released held item re-enters the existing publisher; existing retryable rows remain subject to the idempotent retry sweep.
+- Both initial found notices and later reunited notices are visible to Admin when deferred by the global pause.
