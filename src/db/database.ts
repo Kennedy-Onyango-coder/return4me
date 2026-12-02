@@ -6878,6 +6878,9 @@ class DatabaseEngine {
         .where(and(
           eq(socialPublicationsTable.status, 'retryable_failure'),
           isNotNull(socialPublicationsTable.approved_at),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.preview_sensitive),
+          isNotNull(socialPublicationsTable.preview_image_mode),
           lte(socialPublicationsTable.next_attempt_at, new Date())
         ));
       return rows.map(r => ({
