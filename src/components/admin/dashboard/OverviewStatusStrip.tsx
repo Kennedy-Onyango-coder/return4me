@@ -33,7 +33,7 @@ export default function OverviewStatusStrip({
   dashboardLoading,
 }: OverviewStatusStripProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2" aria-live="polite">
+    <div className="r4m-admin-overview-status flex flex-wrap items-center justify-between gap-2" aria-live="polite">
       <p className="text-caption text-[var(--appearance-text-muted)]">
         {dashboardLoadedAt
           ? `Last updated ${new Date(dashboardLoadedAt).toLocaleTimeString()}${dashboardStale ? ' — the latest refresh failed, so this is an older reading' : ''}`
