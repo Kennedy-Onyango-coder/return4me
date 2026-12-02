@@ -5704,7 +5704,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           )}
                       </Select>
                       {selectedReviewItem.verified_category_id && (
-                        <p className="text-caption text-[var(--appearance-text-muted)]">The Agent-verified category is locked here. A correction requires Owner authorization and repricing; a dedicated correction screen is not yet available.</p>
+                        <div role="note" aria-label="Verified category correction restriction" className="r4m-admin-governance-notice">
+                          <ShieldAlert size={ICON_SIZE.ui} aria-hidden="true" />
+                          <p>The Agent-verified category is locked here. A correction requires Owner authorization and repricing; a dedicated correction screen is not yet available.</p>
+                        </div>
                       )}
 
                       {/* Reassign Agent Dropdown */}
