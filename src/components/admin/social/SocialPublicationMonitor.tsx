@@ -8,6 +8,22 @@ type PublicationPreview = {
   sensitive: boolean;
   image_mode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none';
   image_url?: string | null;
+  template_data?: {
+    status: 'FOUND' | 'LOST';
+    sensitivity: 'sensitive_document' | 'sensitive_item' | 'ordinary_item';
+    title: string;
+    category: string;
+    itemName: string | null;
+    description: string | null;
+    maskedName: string | null;
+    maskedNumber: string | null;
+    location: string;
+    foundDate: string | null;
+    timeReported: string | null;
+    heldByAgent: string | null;
+    referenceId: string;
+    claimUrl: string | null;
+  } | null;
   preview_hash: string;
 };
 
@@ -379,6 +395,45 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                   <p className="text-xs text-[var(--appearance-text-muted)]">Clear item photograph will accompany the public notice.</p>
                                 </div>
                               ) : null}
+                              {preview.template_data && (
+                                <div className="mb-4 overflow-hidden rounded-xl border border-[var(--appearance-border)] bg-[#F5F4EF] text-[#183B29]">
+                                  <div className="bg-[#054F31] p-4 text-white">
+                                    <div className="mb-3 flex items-center justify-between gap-3">
+                                      <span className="rounded bg-white px-3 py-1 text-sm font-extrabold tracking-tight text-[#054F31]">return4me</span>
+                                      <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#DCE9E0]">{preview.template_data.sensitivity === 'sensitive_document' ? 'Sensitive document' : preview.template_data.sensitivity === 'sensitive_item' ? 'Protected item' : preview.template_data.status === 'LOST' ? 'Lost property' : 'Found property'}</span>
+                                    </div>
+                                    <h3 className="text-xl font-extrabold leading-tight">{preview.template_data.title}</h3>
+                                    <p className="mt-1 text-xs text-[#DCE9E0]">A coordinated way to reconnect lost and found property.</p>
+                                  </div>
+                                  <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-[0.95fr_1.05fr]">
+                                    <div className="space-y-2">
+                                      {preview.image_url ? (
+                                        <img src={preview.image_url} alt={preview.template_data.sensitivity === 'ordinary_item' ? 'Clear item photograph' : 'Blurred protected item photograph'} draggable={false} className="pointer-events-none aspect-[4/3] w-full select-none rounded-lg border border-[#DDE3DC] bg-[#E8EBE5] object-cover" />
+                                      ) : (
+                                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg border border-[#DDE3DC] bg-[#E8EBE5] text-sm font-semibold text-[#53665A]">Protected item preview</div>
+                                      )}
+                                      <p className="text-[11px] leading-relaxed text-[#53665A]">{preview.template_data.sensitivity === 'sensitive_document' ? 'Identity details are masked. The original document image is not publicly accessible.' : preview.template_data.sensitivity === 'sensitive_item' ? 'Some identifying details and the original photograph are protected to prevent fraudulent claims.' : (preview.template_data.description || 'Approved item photograph for community recognition.')}</p>
+                                    </div>
+                                    <div className="space-y-2 rounded-lg bg-white p-3">
+                                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#53665A]">{preview.template_data.category}</p>
+                                      {preview.template_data.itemName && <h4 className="text-base font-bold text-[#183B29]">{preview.template_data.itemName}</h4>}
+                                      {preview.template_data.maskedName && <p className="text-xs"><span className="font-semibold text-[#53665A]">NAME</span> {preview.template_data.maskedName}</p>}
+                                      {preview.template_data.maskedNumber && <p className="text-xs"><span className="font-semibold text-[#53665A]">ID / SERIAL</span> {preview.template_data.maskedNumber}</p>}
+                                      <div className="border-t border-[#E5E8E3] pt-2 text-xs">
+                                        <p><span className="font-semibold text-[#53665A]">{preview.template_data.status === 'LOST' ? 'DATE REPORTED' : 'DATE FOUND'}</span> {preview.template_data.foundDate || 'Not recorded'}</p>
+                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">{preview.template_data.status === 'LOST' ? 'LAST SEEN' : 'WHERE FOUND'}</span> {preview.template_data.location}</p>
+                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">TIME REPORTED</span> {preview.template_data.timeReported ? `${preview.template_data.timeReported} EAT` : 'Not recorded'}</p>
+                                        {preview.template_data.heldByAgent && <p className="mt-1"><span className="font-semibold text-[#53665A]">HELD BY</span> {preview.template_data.heldByAgent}</p>}
+                                        <p className="mt-1"><span className="font-semibold text-[#53665A]">REFERENCE</span> {preview.template_data.referenceId}</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div className="flex flex-wrap items-center justify-between gap-2 bg-[#054F31] px-4 py-3 text-white">
+                                    <span className="text-xs font-bold uppercase tracking-wide">Check details securely</span>
+                                    <span className="text-xs text-[#DCE9E0]">return4me.co.ke</span>
+                                  </div>
+                                </div>
+                              )}
                               <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
                             </>
                           ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}
