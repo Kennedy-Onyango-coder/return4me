@@ -186,6 +186,23 @@ export interface SocialAgent {
   contact_phone: string;
 }
 
+export interface SocialPublicationTemplateData {
+  status: 'FOUND' | 'LOST';
+  sensitivity: 'sensitive_document' | 'sensitive_item' | 'ordinary_item';
+  title: string;
+  category: string;
+  itemName: string | null;
+  description: string | null;
+  maskedName: string | null;
+  maskedNumber: string | null;
+  location: string;
+  foundDate: string | null;
+  timeReported: string | null;
+  heldByAgent: string | null;
+  referenceId: string;
+  claimUrl: string | null;
+}
+
 export interface SocialCategory {
   id: string;
   name_en: string;
@@ -1026,7 +1043,7 @@ export const SocialService = {
     return outcome;
   },
 
-  async getPublicationPreview(itemId: string, platform: string, publicationType: string): Promise<{ text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; hash: string; photoHash: string | null; imageUrl: string | null } | null> {
+  async getPublicationPreview(itemId: string, platform: string, publicationType: string): Promise<{ text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; hash: string; photoHash: string | null; imageUrl: string | null; template: SocialPublicationTemplateData | null } | null> {
     if (!['telegram', 'facebook', 'twitter'].includes(platform)) return null;
     if (!['found_notice', 'reunited_notice'].includes(publicationType)) return null;
     const item = await db.getItem(itemId);
@@ -1047,7 +1064,7 @@ export const SocialService = {
       const imageMode = 'none' as const;
       const photoHash = null;
       const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode, photoHash })).digest('hex');
-      return { text, sensitive, imageMode, hash, photoHash, imageUrl: null };
+      return { text, sensitive, imageMode, hash, photoHash, imageUrl: null, template: null };
     }
 
     let clues;
@@ -1056,9 +1073,10 @@ export const SocialService = {
     } catch {
       return null;
     }
+    const categoryName = buildCategoryLabel(category);
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
-      categoryLabel: buildCategoryLabel(category),
+      categoryLabel: categoryName,
       itemName: item.item_name ?? null,
       isSensitive: sensitive,
       description: clues.description,
@@ -1085,7 +1103,24 @@ export const SocialService = {
       : imageMode === 'verified_item_photo' ? item.photo_url ?? null : null;
     const photoHash = imageUrl ? crypto.createHash('sha256').update(String(imageUrl).split('?')[0]).digest('hex') : null;
     const hash = crypto.createHash('sha256').update(JSON.stringify({ text, sensitive, imageMode, photoHash })).digest('hex');
-    return { text, sensitive, imageMode, hash, photoHash, imageUrl };
+    const isSensitiveDocument = sensitive && /\\b(?:document|national id|passport|certificate|licen[cs]e|logbook|credit card|debit card|bank card|student id)\\b/i.test(categoryName);
+    const template: SocialPublicationTemplateData = {
+      status: 'FOUND',
+      sensitivity: isSensitiveDocument ? 'sensitive_document' : sensitive ? 'sensitive_item' : 'ordinary_item',
+      title: isSensitiveDocument ? 'IMPORTANT DOCUMENT FOUND' : sensitive ? 'A PERSONAL ITEM HAS BEEN FOUND' : 'ITEM FOUND',
+      category: facts.categoryLabel,
+      itemName: facts.itemName,
+      description: facts.description,
+      maskedName: facts.nameClue,
+      maskedNumber: facts.documentNumberClue,
+      location: facts.location,
+      foundDate: facts.foundDate,
+      timeReported: facts.timeReported,
+      heldByAgent: facts.heldByAgent,
+      referenceId: facts.referenceId,
+      claimUrl: facts.claimUrl,
+    };
+    return { text, sensitive, imageMode, hash, photoHash, imageUrl, template };
   },
 
   async retryPublication(itemId: string, platform: string, publicationType: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null }): Promise<PublicationOutcome> {
