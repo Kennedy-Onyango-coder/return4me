@@ -6601,11 +6601,39 @@ class DatabaseEngine {
     }
   }
 
+  public async saveSocialPublicationPreview(
+    id: string,
+    preview: { text: string; hash: string; sensitive: boolean; imageMode: string },
+  ): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          preview_text: preview.text,
+          preview_hash: preview.hash,
+          preview_sensitive: preview.sensitive,
+          preview_image_mode: preview.imageMode,
+          previewed_at: new Date(),
+        })
+        .where(and(
+          eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
+          isNull(socialPublicationsTable.approved_at),
+          isNull(socialPublicationsTable.rejected_at),
+        ))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to persist Admin social publication preview:', error);
+      return false;
+    }
+  }
+
   /**
    * Atomically approves one queued platform publication. The compare-and-swap
    * makes duplicate or concurrent Admin requests incapable of sending twice.
    */
-  public async approveSocialPublicationForSend(id: string, actor: string, reason: string): Promise<{ item_id: string; platform: string; publication_type: string } | null> {
+  public async approveSocialPublicationForSend(id: string, actor: string, reason: string, expectedPreviewHash: string): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean } | null> {
     try {
       const rows = await drizzleDb
         .update(socialPublicationsTable)
@@ -6622,10 +6650,20 @@ class DatabaseEngine {
           eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
           isNull(socialPublicationsTable.approved_at),
           isNull(socialPublicationsTable.rejected_at),
+          eq(socialPublicationsTable.preview_hash, expectedPreviewHash),
+          isNotNull(socialPublicationsTable.preview_text),
+          isNotNull(socialPublicationsTable.previewed_at),
+          isNotNull(socialPublicationsTable.preview_sensitive),
         ))
         .returning();
       if (!rows.length) return null;
-      return { item_id: rows[0].item_id, platform: rows[0].platform, publication_type: rows[0].publication_type };
+      return {
+        item_id: rows[0].item_id,
+        platform: rows[0].platform,
+        publication_type: rows[0].publication_type,
+        preview_text: rows[0].preview_text || '',
+        preview_sensitive: Boolean(rows[0].preview_sensitive),
+      };
     } catch (error) {
       console.error('Failed to approve social publication:', error);
       return null;
