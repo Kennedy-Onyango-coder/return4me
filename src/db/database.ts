@@ -6807,7 +6807,7 @@ class DatabaseEngine {
     }
   }
 
-  public async getSocialPublicationForPreview(id: string): Promise<{ id: string; item_id: string; platform: string; publication_type: string; status: string } | null> {
+  public async getSocialPublicationForPreview(id: string): Promise<{ id: string; item_id: string; platform: string; publication_type: string; status: string; provider_post_id: string | null; preview_text: string | null; preview_hash: string | null } | null> {
     try {
       const rows = await drizzleDb
         .select({
@@ -6816,6 +6816,9 @@ class DatabaseEngine {
           platform: socialPublicationsTable.platform,
           publication_type: socialPublicationsTable.publication_type,
           status: socialPublicationsTable.status,
+          provider_post_id: socialPublicationsTable.provider_post_id,
+          preview_text: socialPublicationsTable.preview_text,
+          preview_hash: socialPublicationsTable.preview_hash,
         })
         .from(socialPublicationsTable)
         .where(eq(socialPublicationsTable.id, id))
@@ -6826,6 +6829,47 @@ class DatabaseEngine {
       return null;
     }
   }
+
+  public async recordSocialPublicationEdit(id: string, text: string, hash: string, status: 'edited' | 'unknown'): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status,
+          preview_text: text,
+          preview_hash: hash,
+          last_error: status === 'unknown' ? 'Provider edit outcome could not be confirmed; reconcile the live post.' : null,
+          completed_at: new Date(),
+          next_attempt_at: null,
+        })
+        .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, 'published')))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to record social publication edit:', error);
+      return false;
+    }
+  }
+
+  public async recordSocialPublicationTakedown(id: string, status: 'taken_down' | 'unknown'): Promise<boolean> {
+    try {
+      const rows = await drizzleDb
+        .update(socialPublicationsTable)
+        .set({
+          status,
+          last_error: status === 'unknown' ? 'Provider takedown outcome could not be confirmed; reconcile the live post.' : null,
+          completed_at: new Date(),
+          next_attempt_at: null,
+        })
+        .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, 'published')))
+        .returning({ id: socialPublicationsTable.id });
+      return rows.length > 0;
+    } catch (error) {
+      console.error('Failed to record social publication takedown:', error);
+      return false;
+    }
+  }
+
 
   /**
    * Read-only, bounded operational view for the Admin social-publication monitor.
@@ -6845,6 +6889,7 @@ class DatabaseEngine {
     completed_at: string | null;
     has_error: boolean;
     approved: boolean;
+    preview_text: string | null;
   }>> {
     try {
       const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
@@ -6870,6 +6915,7 @@ class DatabaseEngine {
         completed_at: iso(row.completed_at),
         has_error: Boolean(row.last_error),
         approved: Boolean(row.approved_at),
+        preview_text: row.preview_text ?? null,
       }));
     } catch (error) {
       console.error('Failed to list recent social publications:', error);
