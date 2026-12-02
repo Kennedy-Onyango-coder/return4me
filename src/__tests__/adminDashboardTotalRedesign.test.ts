@@ -76,6 +76,7 @@ describe('Admin dashboard total redesign contracts', () => {
   it('keeps Overview financial metrics balanced and readable at phone and desktop widths', () => {
     const moneyZone = fs.readFileSync(path.join(root, 'src/components/admin/dashboard/OverviewMoneyZone.tsx'), 'utf8');
     expect(moneyZone).toContain('r4m-admin-overview-metric-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3');
+    expect(moneyZone).toContain('r4m-admin-finance-metric-card');
     expect(moneyZone).toContain('r4m-admin-money-flight-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3');
     expect(moneyZone).toContain('aria-labelledby="admin-overview-financial-position-title"');
     expect(moneyZone).toContain('aria-labelledby="admin-overview-money-in-flight-title"');
