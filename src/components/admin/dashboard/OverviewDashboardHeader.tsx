@@ -18,7 +18,7 @@ export default function OverviewDashboardHeader({ onOpenSection }: OverviewDashb
   return (
     <section
       aria-labelledby="admin-overview-command-title"
-      className="relative overflow-hidden rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 shadow-raised sm:p-7"
+      className="r4m-admin-overview-command relative overflow-hidden rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 shadow-raised sm:p-7"
     >
       <div className="absolute inset-y-0 left-0 w-1 bg-[var(--appearance-primary)]" aria-hidden="true" />
       <div className="flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
