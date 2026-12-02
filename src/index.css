@@ -805,3 +805,80 @@ html[data-theme='dark'] .r4m-admin-mobile-drawer nav button[aria-current='page']
   background: #1d392c;
   border-color: #31523f;
 }
+
+/* Overview command centre: a strong, editorial start to the Admin workspace. */
+.r4m-admin-overview-command {
+  min-height: 218px;
+  padding: clamp(1.4rem, 3vw, 2.25rem);
+  border-color: #174f3c;
+  background:
+    radial-gradient(circle at 88% 18%, rgba(236,154,54,0.18), transparent 25%),
+    linear-gradient(125deg, #073d2d 0%, #0b5139 58%, #123f31 100%);
+  box-shadow: 0 16px 36px rgba(5, 47, 35, 0.16);
+}
+.r4m-admin-overview-command::after {
+  content: "";
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  right: -86px;
+  bottom: -168px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50%;
+  box-shadow: 0 0 0 28px rgba(255,255,255,0.025), 0 0 0 58px rgba(255,255,255,0.02);
+  pointer-events: none;
+}
+.r4m-admin-overview-command > div:first-child {
+  width: 4px;
+  background: var(--r4m-admin-amber);
+}
+.r4m-admin-overview-command p:first-child { color: #ffd18d; letter-spacing: 0.18em; }
+.r4m-admin-overview-command h2 { color: #fff; font-size: clamp(1.55rem, 2.5vw, 2.2rem); letter-spacing: -0.04em; }
+.r4m-admin-overview-command p:not(:first-child) { color: rgba(245,250,246,0.78); }
+.r4m-admin-overview-command nav { position: relative; z-index: 1; }
+.r4m-admin-overview-command nav button {
+  border-color: rgba(255,255,255,0.22);
+  color: #fff;
+  background: rgba(255,255,255,0.09);
+  backdrop-filter: blur(8px);
+}
+.r4m-admin-overview-command nav button:hover { background: rgba(255,255,255,0.17); color: #fff; }
+.r4m-admin-overview-attention { padding: 0; border: 0; background: transparent; box-shadow: none; }
+.r4m-admin-overview-attention > div:first-child h3,
+.r4m-admin-overview-money h3,
+.r4m-admin-overview-activity h3 { font-size: 0.78rem; letter-spacing: 0.12em; }
+.r4m-admin-overview-attention > div:first-child p { color: var(--r4m-admin-muted); }
+.r4m-admin-overview-attention .grid > div {
+  border-radius: 15px;
+  border: 1px solid var(--r4m-admin-line);
+  border-top: 3px solid var(--r4m-admin-forest-soft);
+  box-shadow: 0 5px 18px rgba(14, 48, 31, 0.045);
+}
+.r4m-admin-overview-attention .grid > div:nth-child(2) { border-top-color: var(--r4m-admin-amber); }
+.r4m-admin-overview-money {
+  padding: 1.2rem;
+  border: 1px solid var(--r4m-admin-line);
+  border-radius: 18px;
+  background: var(--appearance-surface);
+}
+.r4m-admin-overview-money > div:first-child h3 { font-size: 0.8rem; }
+.r4m-admin-overview-money > div:nth-child(2) > div,
+.r4m-admin-overview-money > div:last-child {
+  border-radius: 15px;
+  border-color: var(--r4m-admin-line);
+  box-shadow: 0 4px 15px rgba(14, 48, 31, 0.04);
+}
+.r4m-admin-overview-activity { border-color: var(--r4m-admin-line); border-radius: 18px; }
+.r4m-admin-overview-status { min-height: 32px; padding-inline: 0.15rem; }
+.r4m-admin-audit-panel { border-radius: 18px; border-color: var(--r4m-admin-line); }
+.r4m-admin-audit-panel > div:first-child { align-items: center; }
+.r4m-admin-audit-panel .r4m-scroll-x { border-radius: 12px; }
+@media (max-width: 639px) {
+  .r4m-admin-overview-command { min-height: 0; }
+  .r4m-admin-overview-money { padding: 0.85rem; }
+}
+html[data-theme='dark'] .r4m-admin-overview-command {
+  background:
+    radial-gradient(circle at 88% 18%, rgba(236,154,54,0.14), transparent 25%),
+    linear-gradient(125deg, #062f23 0%, #0a4331 58%, #102f25 100%);
+}
