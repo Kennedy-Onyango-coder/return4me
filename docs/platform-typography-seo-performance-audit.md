@@ -43,3 +43,30 @@
 - Deployed HTTP/HTTPS and Googlebot response validation: pending live hosting/Search Console evidence.
 - No live provider posts, database migrations, financial actions, deployment or production configuration changes.
 - Source implementation is not equivalent to independent acceptance or production readiness.
+
+
+## Batch UX-16A — cross-dashboard typography consistency
+
+**Branch:** `feat/cross-dashboard-typography-consistency`  
+**Baseline:** `main` at `57efe8c7c4b264a6886bc87f2aaeeb6e736da2bd` (PR #50 merge)  
+**Status:** Source changes and regression guard added; exact-head CI and rendered acceptance pending.
+
+### Source audit and change
+
+- Audited the primary Home, Finder, Claimant, Agent, Agent workspace, Admin, Dashboard shell and public navigation source surfaces.
+- Confirmed all eight surfaces already reference the shared semantic typography ladder; Finder and Claimant retain some legacy Tailwind `text-xs` / `text-sm` classes, which resolve to the same 12px / 14px scale.
+- Found one remaining arbitrary `text-[10px]` class in the Claimant Agent-rating star numeral. Replaced it with the explicit `text-caption` token so the component no longer depends on the global legacy-size normalizer.
+- Preserved the established 12px legacy compatibility floor for any remaining unaudited components; no font family, brand colour, control geometry, business logic or permission behaviour changed.
+- Added `src/__tests__/platformTypographyConsistency.test.ts` to guard semantic-ladder usage, prohibit arbitrary 9px / 10px / 11px text utilities in the eight audited surfaces, and retain the 12px compatibility rule.
+
+### Verification and acceptance
+
+- [ ] Exact-head TypeScript/lint, full Vitest, build and secret guard: pending.
+- [ ] Rendered Home/Finder/Claimant/Agent/Admin checks in light and dark themes: pending.
+- [ ] Mobile/tablet/desktop wrapping, long-label and data-table review: pending.
+- [ ] Independent manual visual acceptance and local Windows verification: pending.
+- [ ] Production deployment or configuration changes: not performed or authorised.
+
+### Next
+
+Complete exact-head CI, then use the available browser audit to verify representative Home and dashboard screens at mobile, tablet and desktop sizes in both themes. Expand the source audit only where rendered evidence identifies a real defect; do not mechanically rewrite valid 12px / 14px legacy utilities.
