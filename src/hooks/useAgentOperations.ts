@@ -115,7 +115,10 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
 
   const openVerificationPanel = (item: any) => {
     refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.suggested_category_id || item.verified_category_id || item.category_id || '');
-    setVerifyName(item.ocr_extracted_name || ''); setVerifyDocNumber(item.ocr_extracted_number || '');
+    // Finder-entered holder names and raw document numbers remain in the
+    // Finder's browser session; the Agent starts with blank fields and verifies
+    // identity directly from the physical document.
+    setVerifyName(''); setVerifyDocNumber('');
     setVerifyDescription(item.description || ''); setVerifyFoundArea(item.location_description || '');
     setVerifyPhysicallyChecked(false); setVerifyReason(!item.category_id && !item.verified_category_id ? 'Finder information incomplete' : 'Finder entered wrong information');
     setVerifyReasonDetail(''); setVerifyError(''); setActionSuccessMsg('');
@@ -144,7 +147,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     }
   };
 
-  const hasCorrections = (item: any) => Boolean(item) && (verifyCategoryId !== (item.category_id || '') || verifyName !== (item.ocr_extracted_name || '') || verifyDocNumber !== (item.ocr_extracted_number || '') || verifyDescription !== (item.description || '') || verifyFoundArea !== (item.location_description || ''));
+  const hasCorrections = (item: any) => Boolean(item) && (verifyCategoryId !== (item.category_id || '') || Boolean(verifyName.trim()) || Boolean(verifyDocNumber.trim()) || verifyDescription !== (item.description || '') || verifyFoundArea !== (item.location_description || ''));
 
   const handleSubmitVerification = async (item: any, outcome: 'confirmed' | 'corrected') => {
     setVerifyError(''); setActionSuccessMsg(''); setActionProcessing(true); setProcessingItemId(item?.id ?? null);

@@ -871,9 +871,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
   const startReview = (item: any) => {
     setSelectedReviewItem(item);
-    setReviewCategoryId(item.category_id || 'national-id');
-    setReviewOcrNumber(item.ocr_extracted_number || '');
-    setReviewOcrName(item.ocr_extracted_name || '');
+    setReviewCategoryId(item.verified_category_id || item.category_id || item.finder_selected_category_id || item.suggested_category_id || 'national-id');
+    setReviewOcrNumber('');
+    setReviewOcrName('');
     setReviewIsDescriptionOnly(item.isDescriptionOnly || false);
     setReviewDescription(item.description || '');
     setReviewAssignedAgentId(item.assigned_agent_id || '');
@@ -4633,16 +4633,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   const query = itemSearch.toLowerCase().trim();
                   const matchesSearch = !query ||
                     (item.id && item.id.toLowerCase().includes(query)) ||
-                    (item.ocr_extracted_number && item.ocr_extracted_number.toLowerCase().includes(query)) ||
-                    (item.ocr_extracted_name && item.ocr_extracted_name.toLowerCase().includes(query)) ||
-                    (item.verified_document_number && item.verified_document_number.toLowerCase().includes(query)) ||
+                    (item.item_name && item.item_name.toLowerCase().includes(query)) ||
+                    (item.reported_document_type && item.reported_document_type.toLowerCase().includes(query)) ||
+                    (item.document_name_fuzzy && item.document_name_fuzzy.toLowerCase().includes(query)) ||
                     (item.verified_name && item.verified_name.toLowerCase().includes(query)) ||
                     (item.location_description && item.location_description.toLowerCase().includes(query)) ||
                     (item.finder_phone && item.finder_phone.toLowerCase().includes(query)) ||
                     (item.description && item.description.toLowerCase().includes(query));
 
                   const matchesStatus = itemStatusFilter === 'all' || item.status === itemStatusFilter;
-                  const matchesCategory = itemCategoryFilter === 'all' || item.category_id === itemCategoryFilter;
+                  const effectiveCategoryId = item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id;
+                  const matchesCategory = itemCategoryFilter === 'all' || effectiveCategoryId === itemCategoryFilter;
                   const matchesFlag = itemFlagFilter === 'all' || 
                     (itemFlagFilter === 'flagged' && item.flaggedForReview) ||
                     (itemFlagFilter === 'normal' && !item.flaggedForReview);
@@ -4746,7 +4747,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <div>
                                   <span className="text-caption text-[var(--appearance-text-muted)] block">Category</span>
                                   <span className="font-bold text-[var(--appearance-text-primary)]">
-                                    {categories.find((c: any) => c.id === item.category_id)?.name_en || item.category_id || 'Awaiting Agent verification'}
+                                    {categories.find((c: any) => c.id === (item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id))?.name_en || item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || 'Awaiting Agent verification'}
                                     {item.finder_selected_category_id && (
                                       <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
                                         Finder selected: {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
@@ -4755,6 +4756,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                     {item.suggested_category_id && (
                                       <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
                                         Suggested item type: {categories.find((c: any) => c.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
+                                        {item.category_suggestion_confidence !== null && item.category_suggestion_confidence !== undefined ? ` · Confidence ${Math.round(Number(item.category_suggestion_confidence) * 100)}%` : ''}
                                       </span>
                                     )}
                                   </span>
@@ -4782,36 +4784,30 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         auditable, never silently overwritten. */}
                                     <div className="grid grid-cols-2 gap-2">
                                       <div>
-                                        <span className="text-caption text-[var(--appearance-text-muted)] block">
-                                          {item.verified_document_number ? 'Verified Number' : 'Extracted Number'}
+                                        <span className="text-caption text-[var(--appearance-text-muted)] block">Document identifier</span>
+                                        <span className="font-semibold text-[var(--appearance-text-primary)] break-words">
+                                          {item.has_document_number_hash ? 'Stored securely for matching (HMAC only)' : 'Not provided'}
                                         </span>
-                                        <span className="font-mono font-bold text-[var(--appearance-text-primary)] break-all">
-                                          {item.verified_document_number || item.ocr_extracted_number || 'None'}
-                                        </span>
-                                        {item.verified_document_number && item.ocr_extracted_number && item.verified_document_number !== item.ocr_extracted_number && (
-                                          <span className="text-caption text-[var(--appearance-text-muted)] block truncate">
-                                            Original OCR: {item.ocr_extracted_number}
-                                          </span>
-                                        )}
                                       </div>
                                       <div>
                                         <span className="text-caption text-[var(--appearance-text-muted)] block">
                                           {item.verified_name ? 'Verified Name' : 'Extracted Name'}
                                         </span>
                                         <span className="font-sans font-extrabold text-[var(--appearance-text-primary)] uppercase line-clamp-1">
-                                          {item.verified_name || item.ocr_extracted_name || 'None'}
+                                          {item.verified_name || item.document_name_fuzzy || 'Not stored'}
                                         </span>
-                                        {item.verified_name && item.ocr_extracted_name && item.verified_name !== item.ocr_extracted_name && (
-                                          <span className="text-caption text-[var(--appearance-text-muted)] block truncate">
-                                            Original OCR: {item.ocr_extracted_name}
-                                          </span>
-                                        )}
                                       </div>
                                     </div>
                                     </>
                                   )}
                                 </div>
 
+                                {(item.item_name || item.reported_document_type) && (
+                                  <div className="col-span-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
+                                    {item.item_name && <p className="text-sm font-semibold text-[var(--appearance-text-primary)]">Finder item name: {item.item_name}</p>}
+                                    {item.reported_document_type && <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">Finder-reported document type (unverified): {item.reported_document_type}</p>}
+                                  </div>
+                                )}
                                 {item.item_attributes && Object.keys(item.item_attributes).length > 0 && (
                                   <div className="col-span-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
                                     <p className="text-caption font-bold text-[var(--appearance-text-muted)]">Additional item details</p>
@@ -4820,7 +4816,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         ['Brand', item.item_attributes.brand],
                                         ['Model', item.item_attributes.model],
                                         ['Colour', item.item_attributes.colour],
-                                        ['Serial number', item.item_attributes.serialNumber],
+                                        
                                         ['Institution', item.item_attributes.institution],
                                         ['Qualification', item.item_attributes.qualification],
                                         ['Year of issue', item.item_attributes.issueYear],
@@ -5900,7 +5896,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             placeholder="e.g. 3841920"
                             required
                           />
-                          <p className="text-caption text-[var(--appearance-text-muted)]">Original OCR: {selectedReviewItem.ocr_extracted_number || 'None'}</p>
+                          <p className="text-caption text-[var(--appearance-text-muted)]">The full number is used only for matching; the server stores an HMAC, never the plaintext value.</p>
 
                           <Input
                             label="Full Name on Document"
@@ -5911,7 +5907,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             placeholder="e.g. JOHN DOE"
                             required
                           />
-                          <p className="text-caption text-[var(--appearance-text-muted)]">Original OCR: {selectedReviewItem.ocr_extracted_name || 'None'}</p>
+                          <p className="text-caption text-[var(--appearance-text-muted)]">Any name entered here is converted to a masked matching clue before storage.</p>
                         </>
                       )}
 
