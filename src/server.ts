@@ -5669,6 +5669,15 @@ async function createApp() {
       // previous holder is captured atomically by the database, never from this
       // route's pre-write read — a read-then-write would race.
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
+      // An item already in Agent custody may leave the review hold only when
+      // Agent verification and the Admin-priced recovery fee are both present.
+      // Pre-dropoff items may be released for the Agent to verify later.
+      const canReleaseAtAgentItem = existingItem.status !== 'at_agent' || (
+        Boolean(existingItem.verified_category_id) &&
+        ['confirmed_as_reported', 'corrected'].includes(existingItem.verification_status || '') &&
+        Number.isFinite(Number(existingItem.locked_total_fee)) &&
+        Number(existingItem.locked_total_fee) > 0
+      );
 
       const updates: any = {
         // Preserve the originally reported category after Agent verification.
@@ -5680,7 +5689,7 @@ async function createApp() {
         document_name_fuzzy: documentNameFuzzy,
         description: description || null,
         isDescriptionOnly: !!isDescriptionOnly,
-        flaggedForReview: false, // cleared flaggedForReview so it becomes normally searchable!
+        flaggedForReview: canReleaseAtAgentItem ? false : true,
       };
 
       if (assignedAgentId) {
@@ -5814,7 +5823,9 @@ async function createApp() {
 
       res.json({
         success: true,
-        message: 'Item manual review completed and saved.',
+        message: canReleaseAtAgentItem
+          ? 'Item manual review completed and saved.'
+          : 'Review saved. The item remains held until Agent verification, verified category and locked recovery fee are complete.',
         // STAGE 3B-6D — the geography behind this save, stated rather than
         // implied. `null` when no agent was assigned by this request.
         geography: assignmentGeography,

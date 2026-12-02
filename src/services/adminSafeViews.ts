@@ -382,6 +382,7 @@ export function toAdminSafeItemView(
     item_attributes: normalizeFoundItemAttributes(item.item_attributes),
     photo_url: item.photo_url,
     has_document_number_hash: Boolean(item.document_number_hash),
+    locked_total_fee: item.locked_total_fee ?? null,
     verified_name: item.verified_name ?? null,
     verified_description: item.verified_description ?? null,
     verified_found_area: item.verified_found_area ?? null,

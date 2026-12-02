@@ -3,6 +3,7 @@ export interface PublicationReviewItem {
   flaggedForReview?: boolean | null;
   verification_status?: string | null;
   verified_category_id?: string | null;
+  locked_total_fee?: number | string | null;
 }
 
 /**
@@ -21,6 +22,8 @@ export function shouldResumeFoundItemPublicationAfterAdminReview(
     after?.status === 'at_agent' &&
     after.flaggedForReview !== true &&
     ['confirmed_as_reported', 'corrected'].includes(after.verification_status || '') &&
-    after.verified_category_id,
+    after.verified_category_id &&
+    Number.isFinite(Number(after.locked_total_fee)) &&
+    Number(after.locked_total_fee) > 0,
   );
 }

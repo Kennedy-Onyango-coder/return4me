@@ -6,6 +6,7 @@ const eligible = {
   flaggedForReview: false,
   verification_status: 'confirmed_as_reported',
   verified_category_id: 'national-id',
+  locked_total_fee: 250,
 };
 
 describe('Admin review release to social publication', () => {
@@ -39,6 +40,10 @@ describe('Admin review release to social publication', () => {
     expect(shouldResumeFoundItemPublicationAfterAdminReview(
       { ...eligible, flaggedForReview: true },
       { ...eligible, verified_category_id: null },
+    )).toBe(false);
+    expect(shouldResumeFoundItemPublicationAfterAdminReview(
+      { ...eligible, flaggedForReview: true },
+      { ...eligible, locked_total_fee: null },
     )).toBe(false);
   });
 });
