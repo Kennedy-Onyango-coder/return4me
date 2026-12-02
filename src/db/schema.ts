@@ -435,10 +435,12 @@ export const items = pgTable("items", {
   fee_ceiling_applied: boolean("fee_ceiling_applied").default(false).notNull(),
   // --- AGENT VERIFICATION (kept fully separate from the Finder's original
   // submission above — ocr_extracted_name/ocr_extracted_number/description/
-  // location_description are NEVER overwritten by an Agent correction, so
-  // the original Finder data always remains intact for audit purposes).
+  // Non-identity Finder report fields remain intact for audit purposes.
+  // Finder OCR holder names and raw document numbers are deliberately cleared
+  // after physical Agent verification; the HMAC and masked clue are retained.
   // Every individual field-level change is additionally recorded in
-  // item_verification_changes with a reason. These verified_* fields hold
+  // item_verification_changes with identity values represented only by HMACs.
+  // These verified_* fields hold
   // the CURRENT agent-confirmed value, and db.recordItemVerification()
   // populates ALL of them on every successful verification (a field the
   // Agent did not correct keeps the Finder's value; a genuinely absent value

@@ -551,8 +551,8 @@ The existing five navigation groups and all 16 registered destinations were revi
 
 ### Source changes implemented
 - [x] Added separate untrusted photo suggestion ID and confidence fields, with runtime migration and SQL bootstrap parity.
-- [x] Finder report ignores client category, proposal and declared-value inputs; persists no category and no report-time price. Photo classification is performed server-side once and saved separately.
-- [x] Removed Finder category selector and fee presentation; Finder can report with item name, mandatory photo and optional private description.
+- [x] Finder report never trusts a client category or price; it persists no final category and no report-time price. Photo classification is performed server-side and saved separately. Optional Finder category proposals are stored separately after the report exists.
+- [x] Finder UI offers neutral item-type selection/suggestion and optional category proposals without displaying fees. The Finder-selected category and photo suggestion remain separate, unverified values.
 - [x] Removed category fees and payout shares from the public category DTO used by Finder/Agent.
 - [x] Agent verification pre-fills the photo suggestion, allows correction, requires physical inspection, and calculates the fee only from the active Admin/Owner category configuration.
 - [x] First verified category/price snapshot is stored with the item; historical locks are preserved. Sensitive-document handling follows the Agent-selected category.

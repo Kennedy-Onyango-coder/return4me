@@ -295,7 +295,7 @@ export interface FoundItem {
   photo_url: string;
   ocr_extracted_number: string | null;
   ocr_extracted_name: string | null;
-  document_number_hash: string | null; // Salted SHA-256 for secure privacy-masked matching
+  document_number_hash: string | null; // HMAC-SHA-256 for secure privacy-masked matching
   document_name_fuzzy: string | null; // Masked for search
   location_description: string;
   latitude: number | null;
