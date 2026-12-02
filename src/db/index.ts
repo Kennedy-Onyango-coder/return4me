@@ -1071,6 +1071,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // and stays readable. No backfill.
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_name VARCHAR(200)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_selected_category_id VARCHAR(50) REFERENCES categories(id)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS flagged_for_review BOOLEAN NOT NULL DEFAULT false`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS is_description_only BOOLEAN NOT NULL DEFAULT false`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS description TEXT`,
