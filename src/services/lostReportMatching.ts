@@ -28,20 +28,19 @@
 //                               finder-chosen — or NULL for legacy rows)
 //   location_area               location_description / verified_found_area
 //   location_landmark           location_description / verified_found_area
-//   brand                       (NO column)
-//   model                       (NO column)
-//   colour                      (NO column)
-//   material                    (NO column)
+//   item_name                   item_name (Finder label; free-text corroboration)
+//   brand / model / colour / material item_attributes (Finder-reported only;
+//                                  deliberately excluded from matching until
+//                                  separately Agent-verified)
 //   description                 description / verified_description
 //   distinctive_marks           description / verified_description
 //   lost_at_from / lost_at_to   created_at
 //
 // CONSEQUENCES, DELIBERATELY ACCEPTED:
-//  * There is NO structured attribute field on the found side. brand / model /
-//    colour / material can therefore only be CORROBORATED against the item's own
-//    free text. They can never contradict it, so they never produce a MISMATCH
-//    — only MATCH or UNKNOWN. (A missing mention is not evidence of a
-//    difference; see the MATCH/MISMATCH/UNKNOWN rule below.)
+//  * Structured Finder attributes exist but remain unverified until an Agent
+//    physically checks them. They are intentionally excluded from automated
+//    matching for now; only the non-sensitive item_name and description text
+//    contribute narrative evidence.
 //  * `document_type` has no counterpart. It is compared against the item's
 //    effective category as a CORROBORATING signal only. It is never allowed to
 //    MISMATCH, because a lost report legitimately may declare an identifier
@@ -414,6 +413,7 @@ function attributeSignal(value: unknown, itemTextTokens: Set<string>): MatchSign
 function itemTextTokens(item: any): Set<string> {
   const combined = [
     effectiveItemDescriptionText(item),
+    item?.item_name || '',
     effectiveItemNameText(item),
   ].join(' ');
   return new Set(tokenizeForMatch(combined));
@@ -427,6 +427,7 @@ function itemTextTokens(item: any): Set<string> {
 function itemNarrativeTokens(item: any): Set<string> {
   const combined = [
     effectiveItemDescriptionText(item),
+    item?.item_name || '',
     effectiveItemNameText(item),
   ].join(' ');
   return new Set(significantTokens(combined, TEXT_MIN_TOKEN_LENGTH, GENERIC_DESCRIPTION_WORDS));
