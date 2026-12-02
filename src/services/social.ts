@@ -851,6 +851,14 @@ export const SocialService = {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'retryable_failure', lastError: 'Agent-verified category is unavailable; retry deferred until restored.' });
       return 'retryable_failure';
     }
+    const currentSensitive = resolveSocialSensitivity(item.is_sensitive_document, category.is_sensitive_document);
+    if (approvedPreview && currentSensitive && !approvedPreview.sensitive) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'permanent_failure',
+        lastError: 'The item became sensitive after the Admin preview. Generate and review a fresh preview before publication.',
+      });
+      return 'permanent_failure';
+    }
 
     let outcome: PublicationOutcome;
     let providerPostId: string | null = null;
@@ -885,6 +893,14 @@ export const SocialService = {
     }
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
+    const currentSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    if (approvedPreview && currentSensitive && !approvedPreview.sensitive) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', {
+        status: 'permanent_failure',
+        lastError: 'The item became sensitive after the Admin preview. Generate and review a fresh preview before publication.',
+      });
+      return 'permanent_failure';
+    }
     const outcome = await this.broadcastItemReunited(item, category ?? undefined, true, platform, approvedPreview);
     if (!outcome) {
       await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'retryable_failure', lastError: 'Social publishing was paused before the provider request.' });
