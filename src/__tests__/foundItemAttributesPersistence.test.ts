@@ -24,6 +24,10 @@ describe('smart Finder item detail persistence boundaries', () => {
     const database = read('db/database.ts');
     expect(finder).not.toContain('extractedName: extractedName');
     expect(finder).not.toContain('extractedNumber: extractedNumber');
+    expect(finder).toContain('confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined');
+    expect(route).toContain('req.body.documentDetailsReviewed === true');
+    expect(route).toContain('hashDocument(confirmedDocumentNumber)');
+    expect(route).toContain('document_number_hash: saltedHash');
     expect(route).toContain('ocr_extracted_number: null');
     expect(route).toContain('ocr_extracted_name: null');
     expect(database).not.toContain('ocr_extracted_number: item.extractedNumber');
