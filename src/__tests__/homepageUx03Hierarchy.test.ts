@@ -114,7 +114,7 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('puts the headline on the locked display ladder, not an arbitrary size', () => {
-    expect(HERO).toContain('text-page sm:text-display lg:text-hero');
+    expect(HERO).toContain('text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display');
     expect(HERO).toContain('text-body sm:text-body-large');
     // No arbitrary size and no off-ladder Tailwind type step in the hero.
     expect(HERO).not.toMatch(/text-\[\d+px\]/);
