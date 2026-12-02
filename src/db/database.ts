@@ -276,6 +276,7 @@ export interface FoundItem {
   // Finder category selection is intentionally absent in the new flow.
   category_id: string | null;
   suggested_category_id?: string | null;
+  finder_selected_category_id?: string | null;
   category_suggestion_confidence?: number | string | null;
   /**
    * PHASE 16.1 (BATCH 1) — the name the FINDER typed for the item.
@@ -1155,6 +1156,8 @@ function parseFoundItem(row: any): FoundItem {
     // ("unclassified") and must not be flattened into an empty-string category
     // id that no row could ever match.
     category_id: row.category_id || null,
+    suggested_category_id: row.suggested_category_id ?? null,
+    finder_selected_category_id: row.finder_selected_category_id ?? null,
     item_name: row.item_name ?? null,
     item_attributes: row.item_attributes && typeof row.item_attributes === "object" && !Array.isArray(row.item_attributes) ? row.item_attributes : {},
     photo_url: row.photo_url || "",
@@ -4185,6 +4188,7 @@ class DatabaseEngine {
             // unclassified item indistinguishable from a broken one.
             category_id: item.category_id || null,
             suggested_category_id: item.suggested_category_id || null,
+            finder_selected_category_id: item.finder_selected_category_id || null,
             category_suggestion_confidence: item.category_suggestion_confidence !== undefined && item.category_suggestion_confidence !== null
               ? String(item.category_suggestion_confidence)
               : null,
