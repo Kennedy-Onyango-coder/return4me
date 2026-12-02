@@ -973,3 +973,29 @@ html[data-theme='dark'] .r4m-admin-governance-notice {
   color: #e8ddc7;
 }
 html[data-theme='dark'] .r4m-admin-governance-notice svg { color: #f0bb70; }
+
+.r4m-admin-emergency-control--social {
+  border-left-width: 4px;
+  border-left-color: var(--r4m-admin-amber);
+  padding: 0.9rem 1rem;
+}
+.r4m-admin-pause-grid { gap: 0.55rem; }
+.r4m-admin-pause-card {
+  min-width: 0;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  box-shadow: none;
+}
+.r4m-admin-pause-card > span { flex-wrap: wrap; }
+.r4m-admin-social-monitor {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--r4m-admin-line);
+  border-radius: 15px;
+  background: var(--appearance-surface);
+}
+.r4m-admin-social-monitor h2,
+.r4m-admin-social-monitor h3 { letter-spacing: -0.01em; }
+@media (max-width: 639px) {
+  .r4m-admin-pause-card { align-items: flex-start; flex-direction: column; }
+  .r4m-admin-pause-card button { width: 100%; }
+}
