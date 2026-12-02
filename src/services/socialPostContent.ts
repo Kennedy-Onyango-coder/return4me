@@ -404,31 +404,34 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     ? `CLAIM SECURELY: ${facts.claimUrl}`
     : 'Visit return4me.co.ke and search for this report.';
 
-  let nameLine = facts.itemName ? `ITEM: ${sanitizeSocialText(facts.itemName)}` : '';
-  let categoryLine = `CATEGORY: ${category}`;
-  let locationLine = `${locationLabel}: ${location}`;
-  let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
-  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\n');
+  // Keep the item name, category, location, privacy note and secure claim link
+  // in a predictable order. If X's 280-character budget is tight, the optional
+  // recognition clue is dropped first, then each descriptive value is bounded.
+  const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
+  const fixedLength = heading.length + privacy.length + claim.length + 5;
+  const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + 2;
+  const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
+  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(contentBudget * 0.34)) : 0;
+  const categoryBudget = Math.min(category.length, Math.floor((contentBudget - itemBudget) * 0.58));
+  const locationBudget = Math.max(0, contentBudget - itemBudget - categoryBudget);
+  const lines = [
+    heading,
+    itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
+    `CATEGORY: ${category.slice(0, categoryBudget)}`,
+    `${locationLabel}: ${location.slice(0, locationBudget)}`,
+    privacy,
+    claim,
+  ].filter(Boolean);
+  let text = lines.join('\\n');
 
+  // Very long mandatory provider links or labels are still bounded without
+  // ever removing the privacy statement or secure claim destination.
   if (text.length > TWITTER_POST_MAX_LENGTH) {
-    clueLine = '';
-    const fixedLength = heading.length + privacy.length + claim.length + 3;
-    const labelLength = 'CATEGORY: '.length + locationLabel.length + 2;
-    const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
-    const categoryBudget = Math.min(category.length, Math.ceil(contentBudget * 0.58));
-    const locationBudget = Math.max(0, contentBudget - categoryBudget);
-    categoryLine = `CATEGORY: ${category.slice(0, categoryBudget)}`;
-    locationLine = `${locationLabel}: ${location.slice(0, locationBudget)}`;
-    text = [heading, categoryLine, locationLine, privacy, claim].join('\n');
-  }
-
-  if (text.length > TWITTER_POST_MAX_LENGTH) {
-    const suffix = `\n${privacy}\n${claim}`;
-    const prefix = `${heading}\nCATEGORY: `;
+    const suffix = `\\n${privacy}\\n${claim}`;
+    const prefix = `${heading}\\nCATEGORY: `;
     const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
     text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
   }
-
   return text;
 }
 
