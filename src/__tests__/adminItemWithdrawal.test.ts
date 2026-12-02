@@ -69,6 +69,29 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(route).toContain('db.adminWithdrawLostReport');
   });
 
+  it('allows only narrow, reasoned corrections to active Lost Reports', () => {
+    const start = database.indexOf('public async adminEditLostReport(');
+    const end = database.indexOf('public async listAdminLostReports(', start);
+    const method = database.slice(start, end);
+    expect(method).toContain("report.status !== 'active' || report.withdrawn_at");
+    expect(method).toContain('logAuditInTx');
+    expect(method).toContain('ADMIN_EDIT_LOST_REPORT');
+    expect(method).not.toContain('document_number_hash');
+    expect(method).not.toContain('customer_id');
+    const routeStart = lostRoutes.indexOf("app.patch('/api/admin/lost-reports/:id/edit'");
+    expect(routeStart).toBeGreaterThanOrEqual(0);
+    const route = lostRoutes.slice(routeStart);
+    expect(route).toContain('authenticateJWT, requireCurrentAdminSession');
+    expect(route).toContain("req.user?.role !== 'admin'");
+    expect(route).toContain("new Set(['item_name', 'location_area', 'location_landmark', 'reason'])");
+  });
+
+  it('exposes Found Item editing beyond only the flagged-for-review state', () => {
+    const adminView = read('src/components/AdminView.tsx');
+    expect(adminView).toContain("item.flaggedForReview ? 'Fix Details / Reassign Hub' : 'Edit Details'");
+    expect(adminView).toContain("setActiveTab('review')");
+  });
+
   it('prevents new publication and retry for withdrawn found items', () => {
     const social = read('src/services/social.ts');
     expect(social).toContain('if (item.withdrawn_at)');
