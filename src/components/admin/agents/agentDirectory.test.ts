@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { filterAdminAgents, hasUsableCoordinates } from './agentDirectory';
 
 const agents = [
   { id: 'AG-001', business_name: 'Central Hub', contact_phone: '+254700111222', contact_email: 'central@example.test', mpesa_till_or_paybill: '123456', location_address: 'Nairobi CBD', status: 'active' },
