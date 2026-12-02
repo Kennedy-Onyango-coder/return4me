@@ -33,7 +33,7 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(handler).not.toContain('resolveCategoryId(');
     expect(handler).not.toContain('const categoryId');
     expect(finderView).toContain('Choose or correct the item type');
-    expect(finderView).toContain('value={categoryId || suggestedCategoryId}');
+    expect(finderView).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
     expect(finderView).toContain('setCategoryManuallySet(Boolean(nextId))');
   });
 
