@@ -99,7 +99,7 @@
 
 **Work branch:** `feat/finder-smart-item-reporting`  
 **Base:** `main` at `ee36bbbc90e34fe6b5020bab1f91983f46a931a7`  
-**Status:** Implementation in progress. No merge, production migration or deployment authorised.
+**Status:** Implementation in progress on the draft PR. No merge, production migration or deployment authorised.
 
 ### Owner-approved product decisions
 
@@ -122,7 +122,7 @@
 
 ### Combined group 1 — FD-01, FD-02 and FD-03
 
-**Status:** Source changes committed on the work branch; exact-head CI pending.
+**Status:** Source changes implemented. The first-group exact-head CI run passed at `694329ef2772810d7c4e9c23808a9d55942561ee`; combined group CI is running on the latest head.
 
 - [x] Finder calls the allow-listed category suggestion endpoint after photo selection for every item.
 - [x] Category suggestion is non-blocking and guarded against stale responses when photos are replaced or removed.
@@ -131,21 +131,23 @@
 - [x] Added editable name-on-document and document/reference-number fields, plus an explicit review checkbox when extracted values are present.
 - [x] Added conditional academic-document and electronics attributes to the Identify stage.
 - [x] Updated source-level tests for the revised Finder experience.
-- [ ] Structured item-attribute persistence, sensitive-data retention/access policy and Agent/Admin operational presentation: pending group 2.
+- [x] Structured item-attribute persistence, active-category validation and Agent/Admin operational presentation are implemented in group 2; raw document identifiers remain transient and are not persisted.
 - [ ] Verify all existing Finder form contracts, full TypeScript/test/build workflow and browser acceptance: pending.
 - [ ] Controlled non-production OCR provider smoke tests using approved sample documents: pending.
 
 ### Combined group 2 — FD-04, FD-05 and FD-06
 
-**Status:** Pending.
+**Status:** Source implementation complete; combined CI and independent acceptance pending.
 
-- [ ] Add robust image classification for every reportable item, with strict active-category allow-list validation and safe low-confidence handling.
-- [ ] Expand category-specific field definitions to cover documents, academic records, electronics and common personal belongings without hard-coded UI branching becoming the long-term taxonomy.
-- [ ] Add a versioned/idempotent JSONB attribute persistence migration; validate and allow-list every attribute server-side.
-- [ ] Keep identity-document names/numbers transient unless a separately approved encrypted/private persistence design is implemented. Public item views and notifications must never expose these values.
-- [ ] Integrate non-sensitive confirmed attributes into authorised Agent/Admin operational views with role-based masking and audit controls.
-- [ ] Add API, migration, persistence, privacy, accessibility, responsive and full journey regression coverage.
-- [ ] Confirm exact-head CI passes and perform independent browser acceptance. Run provider smoke tests only in non-production with approved synthetic/sample documents.
+- [x] Attempt allow-listed category detection immediately after every photo selection and again at report submission as a server-side fallback; low-confidence/unavailable results never block manual reporting.
+- [x] Store the model's category proposal separately from the Finder's explicitly selected/corrected category. Validate the Finder's selection against active categories on the server; the Agent remains the final physical verifier.
+- [x] Centralise academic-record and electronics field profiles by canonical category ID rather than matching display-name text in JSX.
+- [x] Add idempotent JSONB persistence for a strict non-sensitive item-attribute allow-list, with trimming, length bounds and issue-year validation.
+- [x] Keep extracted identity-document names and numbers transient in the Finder session; do not include them in the report payload, database writes, public listings, emails or logs.
+- [x] Show saved non-sensitive item attributes and category provenance in the assigned Agent workflow and Admin item review surface.
+- [x] Add unit/source-contract coverage for attribute validation, category profiles, persistence boundaries and neutral UI wording.
+- [ ] Confirm combined exact-head CI passes, inspect migration execution on a disposable PostgreSQL database, and perform independent browser/accessibility/responsive acceptance.
+- [ ] Run OCR/classification provider smoke tests only in non-production with approved synthetic/sample documents; live provider credentials/connectivity remain unverified.
 
 ### Acceptance and release gates
 
@@ -155,3 +157,13 @@
 - No raw document identifier is publicly exposed or persisted without approved protection.
 - Provider failure, malformed image, low confidence, timeout and manual correction all preserve the ability to report.
 - Source implementation, independent acceptance and production readiness must be recorded separately. Production deployment remains unauthorised.
+
+
+### Latest group 2 implementation evidence (2026-12-02)
+
+- Branch head before final CI: `b04079f751587b742858e804799c27804a455345` (subsequent CI/test commits may advance it).
+- Added `items.item_attributes` JSONB with an additive `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration and a strict server-side normalizer.
+- Added `finder_selected_category_id` separately from `suggested_category_id`; inactive or unknown Finder selections are rejected before photo upload or item creation.
+- Added canonical academic/electronics category profiles; item attributes are presented in the Agent queue/verification panel and Admin item review.
+- OCR-extracted personal names and document numbers remain transient; current report route continues writing NULL to legacy plaintext OCR columns.
+- Exact-head CI for the combined work is pending. No production migration, deployment, provider smoke test or live data action was performed.
