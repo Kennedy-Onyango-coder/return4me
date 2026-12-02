@@ -138,7 +138,7 @@ export function resolveSensitivePlaceholderUrl(baseUrl: string): string {
  * is never substituted for the report's original timestamp.
  */
 export function formatFoundDateKenya(dateOnly: string | null | undefined): string | null {
-  if (!dateOnly || !/^\\d{4}-\\d{2}-\\d{2}$/.test(dateOnly)) return null;
+  if (!dateOnly || !/^\d{4}-\d{2}-\d{2}$/.test(dateOnly)) return null;
   const date = new Date(`${dateOnly}T00:00:00.000Z`);
   if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== dateOnly) return null;
   return date.toLocaleDateString('en-GB', { timeZone: 'Africa/Nairobi', day: '2-digit', month: 'short', year: 'numeric' });
