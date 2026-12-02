@@ -8,7 +8,7 @@ describe('Agent queue item projection', () => {
       category_id: null, finder_selected_category_id: 'wallet-with-contents', suggested_category_id: 'empty-wallet',
       category_suggestion_confidence: '0.82', reported_document_type: 'National ID',
       item_attributes: { brand: 'Samsung', model: 'A55', colour: 'Black', serialNumber: 'SERIAL-SECRET', imei: 'IMEI-SECRET' },
-      photo_url: 'private-photo-key', location_description: 'Eastleigh, Nairobi', found_county: 'Nairobi',
+      photo_url: 'private-photo-key', found_date: '2026-12-01', location_description: 'Eastleigh, Nairobi', found_county: 'Nairobi',
       administrative_unit_id: null, created_at: '2026-12-02T08:00:00.000Z', status: 'awaiting_dropoff',
       is_sensitive_document: true, isDescriptionOnly: false, flaggedForReview: true, verification_status: 'pending',
       finder_phone: '+254700000000', finder_email: 'finder@example.test', document_number_hash: 'HMAC-SECRET',
@@ -21,6 +21,7 @@ describe('Agent queue item projection', () => {
     expect(dto.suggested_category_name).toBe('Empty wallet');
     expect(dto.category_suggestion_confidence).toBe(0.82);
     expect(dto.reported_document_type).toBe('National ID');
+    expect(dto.found_date).toBe('2026-12-01');
     expect(dto.item_attributes).toEqual({ brand: 'Samsung', model: 'A55', colour: 'Black' });
     for (const forbidden of ['finder_phone', 'finder_email', 'document_number_hash', 'verified_document_number',
       'ocr_extracted_number', 'ocr_extracted_name', 'tracking_token_hash', 'latitude', 'longitude',
