@@ -186,3 +186,14 @@ No logo, brand palette, hero photography, hero copy, navigation, registration ro
 - **Root causes:** stale test contracts still required the removed “M-Pesa Supported” trust-strip item; one expected the previous scrim comment; the hero hierarchy test required the former inverse button variant; the new regression assertion incorrectly rejected inverse buttons anywhere on the full homepage (a separate lower-page CTA legitimately still uses it).
 - **Repairs:** scope hero CTA assertions to actual carousel markup; assert the outline variant only for the hero's secondary action; update scrim wording and left-shift stop assertions; update trust-strip contract boundaries to the new final item (“In-person handovers”) without restoring the removed payment wording.
 - [ ] Exact-head CI rerun and all downstream browser/build checks: pending.
+
+### H-04 second CI failure analysis and repair — 2026-12-02
+
+- **Failed run:** [#46855271741](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46855271741) — TypeScript/lint passed; **396/397 test files passed, 6,960 tests passed and 10 skipped**; the build and browser acceptance steps were skipped after the test failure.
+- **Root cause:** `src/__tests__/homepageClarityPerformanceBatch6.test.ts` still asserted that `HomeView.tsx` must contain the removed `'M-Pesa Supported'` trust-strip label. This was an outdated contract, not an application defect.
+- [x] Updated the legacy payment-language test to assert that the removed trust-strip label is absent, while retaining checks for the remaining “In-person handovers” trust item and accurate M-Pesa fee-support wording.
+- [ ] Exact-head CI rerun; full tests, production build, browser keyboard/focus and responsive/route acceptance, browser evidence upload, and secret guard remain pending.
+- [ ] Independent rendered review and local Windows verification remain pending.
+- Production deployment remains unauthorised.
+
+**Repair commit:** `9611ec01ad81271301203fb0cf594d6ae4e4ab06`.
