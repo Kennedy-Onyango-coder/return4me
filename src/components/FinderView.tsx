@@ -243,6 +243,16 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setPhotoBase64(null);
     setExtractedNumber('');
     setExtractedName('');
+    setDocumentDetailsReviewed(false);
+    setSuggestedCategoryId('');
+    setCategorySuggestionStatus('');
+    setItemBrand('');
+    setItemModel('');
+    setItemColour('');
+    setItemSerialNumber('');
+    setDocumentInstitution('');
+    setDocumentQualification('');
+    setDocumentIssueYear('');
     setIsAnalyzing(false);
     setAnalysisStatus('');
     setErrorMsg('');
