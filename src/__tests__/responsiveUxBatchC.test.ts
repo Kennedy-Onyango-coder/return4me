@@ -385,31 +385,23 @@ describe('Batch C: the shared dialog stays usable on the smallest screen', () =>
 const SUB_CAPTION = /text-\[(?:9|10|11)px\]/g;
 
 /**
- * THE ONE DOCUMENTED RESIDUAL.
- *
- * OwnerView's star-rating badge is an explicitly recorded exception: it is the
- * single remaining `text-[…]` in that file, it is pinned by
- * `customerDashboardUx09.test.ts` ("leaves the documented residual exactly
- * where it was" — `count(OWNER_VIEW, /text-\[/g)` is `1`) and by
- * `publicExperience.test.ts` ("the arbitrary caption sizes are gone except the
- * documented micro-badge"). This batch therefore does NOT quietly change that
- * residual count — it names it, and proves it has not spread.
+ * The former OwnerView micro-badge exception has been removed: its rating
+ * numeral now uses the shared 12px text-caption token. No shipped view is
+ * allowed to retain 9px, 10px or 11px text utilities.
  */
-const DOCUMENTED_MICRO_BADGE = { file: 'src/components/OwnerView.tsx', expected: 1 };
+const FORMER_MICRO_BADGE_FILE = 'src/components/OwnerView.tsx';
 
 describe('Batch C: the 12px type floor holds in every shipped view', () => {
-  it('no shipped component renders 9px, 10px or 11px text, except the documented badge', () => {
+  it('no shipped component renders 9px, 10px or 11px text', () => {
     const offenders: string[] = [];
-    let badgeHits = 0;
     for (const file of FRONTEND_FILES) {
       const hits = code(file).match(SUB_CAPTION) || [];
-      if (rel(file) === DOCUMENTED_MICRO_BADGE.file) { badgeHits += hits.length; continue; }
       if (hits.length) offenders.push(`${rel(file)} -> ${hits.join(', ')}`);
     }
     expect(offenders).toEqual([]);
-    // The residual is still exactly one occurrence in exactly one file — so it
-    // cannot grow, and removing it must be a deliberate, documented act.
-    expect(badgeHits).toBe(DOCUMENTED_MICRO_BADGE.expected);
+    // The previously documented exception is now fully removed.
+    expect(code(FORMER_MICRO_BADGE_FILE).match(SUB_CAPTION)).toEqual(null);
+    expect(code(FORMER_MICRO_BADGE_FILE)).toMatch(/w-5 h-5 rounded-full[\\s\\S]{0,90}text-caption/);
   });
 
   it('the caption step is the replacement that was actually used', () => {
