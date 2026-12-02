@@ -286,6 +286,7 @@ export interface FoundItem {
    * allowance, not a relaxation of the product rule.
    */
   item_name?: string | null;
+  item_attributes?: Record<string, string> | null;
   photo_url: string;
   ocr_extracted_number: string | null;
   ocr_extracted_name: string | null;
@@ -1155,6 +1156,7 @@ function parseFoundItem(row: any): FoundItem {
     // id that no row could ever match.
     category_id: row.category_id || null,
     item_name: row.item_name ?? null,
+    item_attributes: row.item_attributes && typeof row.item_attributes === "object" && !Array.isArray(row.item_attributes) ? row.item_attributes : {},
     photo_url: row.photo_url || "",
     ocr_extracted_number: row.ocr_extracted_number,
     ocr_extracted_name: row.ocr_extracted_name,
@@ -4187,6 +4189,7 @@ class DatabaseEngine {
               ? String(item.category_suggestion_confidence)
               : null,
             item_name: item.item_name ?? null,
+            item_attributes: item.item_attributes ?? {},
             photo_url: item.photo_url,
             ocr_extracted_number: item.ocr_extracted_number,
             ocr_extracted_name: item.ocr_extracted_name,
