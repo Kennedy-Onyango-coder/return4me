@@ -1070,6 +1070,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // pre-Batch-1 item keeps NULL (its name lived only in `ocr_extracted_name`)
     // and stays readable. No backfill.
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_name VARCHAR(200)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS flagged_for_review BOOLEAN NOT NULL DEFAULT false`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS is_description_only BOOLEAN NOT NULL DEFAULT false`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS description TEXT`,
