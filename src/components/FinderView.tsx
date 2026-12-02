@@ -1556,6 +1556,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   label={'Place'}
                   value={[locationDescription.trim(), foundAdministrativeUnitName, foundCounty].filter(Boolean).join(', ')}
                 />
+                <SummaryRow label={'Date found'} value={foundDate || 'Not provided'} />
                 <SummaryRow
                   label={'Coordinates shared'}
                   value={latitude === null || longitude === null ? 'No' : 'Yes'}
