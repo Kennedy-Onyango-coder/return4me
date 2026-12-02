@@ -119,10 +119,9 @@ export function resolvePublicBaseUrl(env: NodeJS.ProcessEnv = process.env): stri
 }
 
 /**
- * The branded image used IN PLACE of a sensitive document's photo. The real
- * document image is never published; this placeholder uses an existing
- * first-party brand asset (the logo wordmark on its neutral background) so
- * the post reads as intentional rather than as a broken attachment.
+ * Fallback branded asset for historical sensitive items that do not yet have
+ * a protected blurred preview. New Finder reports carry a separate low-res
+ * blurred preview; the original document image is never published.
  */
 export const SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET = '/assets/logo_wordmark_white_bg.jpg';
 
@@ -250,7 +249,7 @@ export interface SocialPostFacts {
   reportedAt: string | null;
   /** Verified registered agent shop name, or null when absent. */
   shopName: string | null;
-  /** "Shop, address" collection point, or null when no verified agent. */
+  /** Verified public Agent business name only; no street address or contacts. */
   collectionPoint: string | null;
   /** The real supported public link, or null when it cannot be built safely. */
   claimUrl: string | null;
