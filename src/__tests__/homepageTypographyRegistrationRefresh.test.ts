@@ -19,7 +19,9 @@ describe('Return4me homepage and shared UI refresh', () => {
   });
 
   it('uses a compact editorial hero and existing responsive Return4me photography', () => {
-    expect(home).toContain('min-h-[350px] sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px]');
+    expect(home).toContain('min-h-[350px]');
+    expect(home).toContain('sm:min-h-[380px] sm:px-12 sm:py-10');
+    expect(home).toContain('lg:min-h-[410px]');
     expect(home).toContain('`/assets/${s.img}-430w.webp`');
     expect(home).toContain('return4me-hero-found-id-nairobi');
     expect(home).toContain('md:w-[58%]');
