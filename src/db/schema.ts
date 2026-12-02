@@ -1394,6 +1394,7 @@ export const social_publications = pgTable("social_publications", {
   preview_hash: varchar("preview_hash", { length: 64 }),
   preview_sensitive: boolean("preview_sensitive"),
   preview_image_mode: varchar("preview_image_mode", { length: 30 }),
+  preview_photo_hash: varchar("preview_photo_hash", { length: 64 }),
   previewed_at: timestamp("previewed_at", { withTimezone: true }),
 }, (table) => {
   return {
