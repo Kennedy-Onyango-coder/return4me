@@ -114,7 +114,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
   }, [token]);
 
   const openVerificationPanel = (item: any) => {
-    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.suggested_category_id || item.finder_selected_category_id || item.verified_category_id || item.category_id || '');
+    refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id || '');
     // Finder-entered holder names and raw document numbers remain in the
     // Finder's browser session; the Agent starts with blank fields and verifies
     // identity directly from the physical document.

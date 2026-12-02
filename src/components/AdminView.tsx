@@ -4746,21 +4746,18 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <div>
                                   <span className="text-caption text-[var(--appearance-text-muted)] block">Category</span>
                                   <span className="font-bold text-[var(--appearance-text-primary)]">
-                                    {categories.find((c: any) => c.id === (item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id))?.name_en || item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || 'Awaiting Agent verification'}
+                                    {item.verified_category_id
+                                      ? categories.find((c: any) => c.id === item.verified_category_id)?.name_en || item.verified_category_id
+                                      : 'Awaiting Agent verification'}
                                     {item.finder_selected_category_id && (
                                       <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
-                                        Finder selected: {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
+                                        Finder-selected category (unverified): {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
                                       </span>
                                     )}
                                     {item.suggested_category_id && (
                                       <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
-                                        Suggested item type: {categories.find((c: any) => c.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
+                                        Photo category suggestion (unverified): {categories.find((c: any) => c.id === item.suggested_category_id)?.name_en || item.suggested_category_id}
                                         {item.category_suggestion_confidence !== null && item.category_suggestion_confidence !== undefined ? ` · Confidence ${Math.round(Number(item.category_suggestion_confidence) * 100)}%` : ''}
-                                      </span>
-                                    )}
-                                    {item.finder_selected_category_id && (
-                                      <span className="mt-1 block text-caption font-medium text-[var(--appearance-text-muted)]">
-                                        Finder-selected category: {categories.find((c: any) => c.id === item.finder_selected_category_id)?.name_en || item.finder_selected_category_id}
                                       </span>
                                     )}
                                   </span>
