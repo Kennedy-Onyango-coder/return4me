@@ -154,10 +154,10 @@ describe('OwnerView design-system migration (Phase 8.3)', () => {
     expect(ownerViewTsx).toContain('bg-line-subtle');
   });
 
-  it('the arbitrary caption sizes are gone except the documented micro-badge', () => {
+  it('uses the semantic caption token for the rating badge with no arbitrary sizes', () => {
     const arbitrary = ownerViewTsx.match(/text-\[\d+px\]/g) || [];
-    expect(arbitrary.length).toBeLessThanOrEqual(1);
-    expect(ownerViewTsx).toMatch(/w-5 h-5 rounded-full[\s\S]{0,90}text-\[\d+px\]/);
+    expect(arbitrary).toEqual([]);
+    expect(ownerViewTsx).toMatch(/w-5 h-5 rounded-full[\s\S]{0,90}text-caption/);
   });
 
   it('keeps the shades that carry meaning instead of flattening them', () => {
