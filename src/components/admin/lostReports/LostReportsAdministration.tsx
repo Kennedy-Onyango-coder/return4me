@@ -310,7 +310,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         <SectionHeading
           eyebrow={'Operations'}
           title={'Lost Reports'}
-          description={'Reports customers have filed for something they lost, newest first. Read-only: this view never changes a report, an item or a claim.'}
+          description={'Customer lost reports, newest first. Classify reports and withdraw unmatched active test or duplicate reports with an audited reason; matched and closed cases stay protected.'}
         />
         <Button
           variant="ghost"
