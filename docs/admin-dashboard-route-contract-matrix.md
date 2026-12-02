@@ -78,3 +78,11 @@
 - Confirmed the attention cards route to existing Agents, Ledger, Manual Review, Disputes and Payout Integrity sections; the activity zone opens Ledger. The queue cards do not perform mutations.
 - **UI defect repaired:** six peer terminal finance metrics were laid out in five desktop columns, leaving one isolated card. Changed to one/two/three columns at phone/small/desktop breakpoints; Money-in-Flight now follows the same mobile-safe progression. Added accessible labels for the two financial groups.
 - **Not yet accepted:** browser visual review of all Overview states, API failure/stale-state interactions, keyboard navigation through all shortcut buttons, and independent validation against real dashboard data.
+
+
+## Agents Hub detailed audit — first interaction/accessibility pass
+
+- **Defect found:** the entire Agent card header was exposed as a `role="button"` and keyboard-operable disclosure container while also containing the real nested “View Details” button. This creates nested interactive semantics and duplicate focus/activation paths.
+- **Repair:** removed button semantics and click/keyboard handling from the non-interactive card container. The existing visible “View Details / Hide Details” control is now the sole disclosure button and exposes `aria-expanded`; the expanded content remains conditionally rendered. Existing data fetches, state transitions, agent actions, service geography controls and permission boundaries are unchanged.
+- Added dedicated Agent card/header/details/action styling hooks and mobile action sizing.
+- **Still under audit:** agent application data, document evidence fetch, location/geography editing, stranded-item read/release, warning/suspension/approval actions, payout eligibility context, all action error/success/loading states and the missing rejection lifecycle.
