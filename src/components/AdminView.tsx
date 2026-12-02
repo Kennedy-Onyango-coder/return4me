@@ -4916,7 +4916,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   Remove from public listings
                                 </Button>
                               )}
-                              <span className="text-xs text-[var(--appearance-text-muted)]">Report and custody history are retained.</span>
+                              <span className="text-caption text-[var(--appearance-text-muted)]">Report and custody history are retained.</span>
                             </div>
 
                             {/* Stolen-property state machine controls — the platform
