@@ -69,6 +69,14 @@ export function resolveAppearance(
   }
 }
 
+/** Toggle the effective theme; clicking while in system mode opts into the opposite explicit mode. */
+export function nextAppearancePreference(
+  preference: AppearancePreference,
+  host?: AppearanceQueryHost,
+): EffectiveAppearance {
+  return resolveAppearance(preference, host) === 'dark' ? 'light' : 'dark';
+}
+
 /** Subscribe only when preference is system; returns a safe cleanup function. */
 export function subscribeToSystemAppearance(
   preference: AppearancePreference,
