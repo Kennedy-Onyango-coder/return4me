@@ -108,6 +108,8 @@ CREATE TABLE items (
     -- here so every pre-Batch-1 row stays readable: historical items were named
     -- only by their OCR output (`ocr_extracted_name`) and are NOT rewritten.
     item_name VARCHAR(200),
+    found_date DATE,
+    sensitive_preview_photo_url TEXT,
     reported_document_type VARCHAR(100),
     item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb,
     photo_url TEXT NOT NULL, -- Secure bucket path
