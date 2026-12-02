@@ -53,6 +53,13 @@ describe('Admin social publication monitoring boundary', () => {
     expect(monitor).not.toContain('provider_post_id');
   });
 
+  it('removes live found notices after Admin withdrawal and successful claimant handover', () => {
+    expect(server).toContain('SocialService.takedownItemPublications(itemId, validatedReason.reason, actor)');
+    expect(server).toContain('social_takedown_warning');
+    expect(database).toContain('public async getLiveSocialPublicationsForItem');
+    expect(database).toContain("inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])");
+  });
+
   it('uses only a separate blurred preview for sensitive social media and a clear photo for ordinary items', () => {
     expect(monitor).toContain('sensitive_blurred_preview');
     expect(monitor).toContain('pointer-events-none');
