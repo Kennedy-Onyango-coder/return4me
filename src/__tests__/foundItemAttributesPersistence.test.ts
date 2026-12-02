@@ -45,8 +45,8 @@ describe('smart Finder item detail persistence boundaries', () => {
     const finder = read('components/FinderView.tsx');
     const agent = read('components/agent/AgentVerificationPanel.tsx');
     expect(finder).toContain('Possible item type:');
-    expect(finder).not.toMatch(/\\bAI\\b|artificial intelligence|robot assistant/i);
+    expect(finder).not.toMatch(/\bAI\b|artificial intelligence|robot assistant/i);
     expect(agent).toContain('Suggested item type — not verified');
-    expect(agent).not.toMatch(/\\bAI\\b|model confidence|robot assistant/i);
+    expect(agent).not.toMatch(/\bAI\b|model confidence|robot assistant/i);
   });
 });
