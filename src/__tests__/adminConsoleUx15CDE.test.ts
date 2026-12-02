@@ -279,17 +279,19 @@ describe('UX-15E: the item-review reason step is the shared Modal, not window.pr
     expect(REVIEW_MODAL).toContain('onClose={closeItemReviewPrompt}');
   });
 
-  it('rejects a blank reason for flag-stolen and legal-hold, with the original message', () => {
-    expect(REVIEW_FLOW).toContain("if ((action === 'flag-stolen' || action === 'legal-hold') && !reason.trim()) {");
+  it('rejects a blank reason for flag-stolen, legal-hold and withdrawal, with the original message', () => {
+    expect(REVIEW_FLOW).toContain("if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {");
     expect(REVIEW_FLOW).toContain("setItemReviewReasonError('A reason is required.');");
     // Rejected BEFORE the mutation is reached, so handleItemReviewStatusChange
     // can never be called with a blank reason.
-    const guardAt = REVIEW_FLOW.indexOf("if ((action === 'flag-stolen' || action === 'legal-hold') && !reason.trim()) {");
+    const guardAt = REVIEW_FLOW.indexOf("if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {");
     const messageAt = REVIEW_FLOW.indexOf("setItemReviewReasonError('A reason is required.');");
+    const withdrawAt = REVIEW_FLOW.indexOf('handleWithdrawFoundItem(itemId, reason.trim());');
     const mutationAt = REVIEW_FLOW.indexOf('handleItemReviewStatusChange(itemId, action, reason.trim());');
     expect(guardAt).toBeGreaterThan(-1);
     expect(messageAt).toBeGreaterThan(guardAt);
-    expect(mutationAt).toBeGreaterThan(messageAt);
+    expect(withdrawAt).toBeGreaterThan(messageAt);
+    expect(mutationAt).toBeGreaterThan(withdrawAt);
     // The message is announced INSIDE the dialog (the shared Banner is a live
     // region) instead of as a console-level error banner.
     expect(REVIEW_MODAL).toContain('{itemReviewReasonError && <Banner kind="error">{itemReviewReasonError}</Banner>}');
