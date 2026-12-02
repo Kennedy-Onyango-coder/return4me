@@ -16,6 +16,7 @@ import {
   formatFacebookPost,
   formatTelegramPost,
   formatTwitterPost,
+  resolveSocialSensitivity,
   type SocialPostStatus,
 } from './socialPostContent';
 
@@ -305,7 +306,7 @@ export const SocialService = {
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = buildCategoryLabel(category);
 
 
@@ -463,7 +464,7 @@ export const SocialService = {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = buildCategoryLabel(category);
 
 
@@ -597,7 +598,7 @@ export const SocialService = {
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
     const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = category?.name_en || 'Verified item category';
 
     // X uses the same privacy-transformed facts as Facebook and Telegram, with
