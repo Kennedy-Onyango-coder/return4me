@@ -189,3 +189,36 @@
 - Browser evidence upload and committed-secret guard: PASS.
 - The workflow uses synthetic data; it does not establish live Gemini/Groq credentials, OCR accuracy, or production provider availability. No production DB migration or deployment was performed.
 - PR #54 remains draft. Merge and production release are not authorised by this task.
+
+
+## Consolidated Smart Finder repair batch — FD-01R to FD-06R
+
+**Status:** In progress on `feat/finder-smart-reporting-repairs`, branched from merged PR #54 commit `2d3ec31d9fd6c40e85372311174cfadb60f7bf66`. This is one integrated batch; the six workstreams are acceptance sub-gates, not separate PRs.
+
+### Repair scope
+
+- **FD-01R OCR service:** complete provider configuration audit, Gemini primary/Groq fallback, bounded provider timeouts, response validation, MIME contract alignment and deterministic provider/failure tests; perform controlled non-production sample-image checks.
+- **FD-02R document review:** editable document type, holder name and reference number; explicit review/confirmation for all extracted document details.
+- **FD-03R dynamic forms:** validate the form-profile resolver against the complete active category catalogue, including newly-added and unknown categories.
+- **FD-04R classification:** active-category allow-list, provider fallback, explicit confidence thresholds and manual fallback for low-confidence/unavailable results.
+- **FD-05R privacy/persistence:** require a resolved sensitive-document category before accepting a confirmed document number; exclude unique device serial numbers unless separately approved; verify persistence and Agent/Admin-only access.
+- **FD-06R acceptance:** disposable PostgreSQL migration tests, security/regression tests, accessibility checks and real-browser acceptance.
+
+### Initial repairs in this batch
+
+- [x] Added a bounded timeout setting to Gemini requests and Groq fetch requests; default 20 seconds, clamped to 5–60 seconds.
+- [x] Added Groq fallback for image category classification using the same active-category allow-list and confidence normalizer.
+- [x] Corrected OCR route image-format wording to match actual JPEG/PNG/WEBP signature support; HEIC is not accepted by this endpoint.
+- [x] Made document-number hashing fail closed when no validated sensitive-document category is resolved.
+- [x] Added an editable document-type field to the Finder's transient review interface.
+- [x] Removed unique serial-number values from the persisted item-attribute allow-list and Finder payload/UI.
+- [ ] Validate all active category IDs and dynamic forms; add catalogue-driven tests.
+- [ ] Complete document-type/category correction mapping and review-state coverage.
+- [ ] Verify Agent/Admin-only attribute exposure and public DTO exclusion with route-level tests.
+- [ ] Run exact-head CI, disposable PostgreSQL migration tests, independent browser/accessibility review and controlled provider smoke tests.
+
+### Acceptance and release status
+
+- Prior exact-head CI: PR #54 head `65ecc0ab6e02dd44795ba4c746f93fe9f5e069a7`, run `46881379100`, all job steps passed.
+- Source implementation and independent acceptance remain separate. No production migration, deployment, live user-data action or payment action is authorised.
+- Preserve the original Return4me logo, colours, typography and existing components. No AI labels, badges, robot imagery, AI-styled surfaces or AI-branded notifications.

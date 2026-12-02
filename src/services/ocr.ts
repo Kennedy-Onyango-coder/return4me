@@ -1,5 +1,7 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
+const OCR_PROVIDER_TIMEOUT_MS = Math.max(5_000, Math.min(60_000, Number(process.env.OCR_PROVIDER_TIMEOUT_MS) || 20_000));
+
 export interface OcrResult {
   documentType: string | null;
   documentNumber: string | null;
@@ -53,7 +55,7 @@ export async function suggestItemCategory(
     const ai = new GoogleGenAI({
       apiKey,
       googleAuthOptions: { apiKey },
-      httpOptions: { headers: { 'User-Agent': 'return4me-category-suggestion/1.0' } },
+      httpOptions: { timeout: OCR_PROVIDER_TIMEOUT_MS, headers: { 'User-Agent': 'return4me-category-suggestion/1.0' } },
     });
     const cleanBase64 = base64Image.replace(/^data:[^,]*;base64,/i, '').replace(/\s/g, '');
     const choices = allowedCategories.map(category => ({ id: category.id, name: category.name }));
@@ -78,8 +80,36 @@ export async function suggestItemCategory(
     if (!response.text) return unavailable();
     const parsed = JSON.parse(response.text.trim()) as unknown;
     return normalizeItemCategorySuggestion(parsed, allowedCategories);
-  } catch (error) {
-    console.warn('[CATEGORY SUGGESTION] Visual classification unavailable; Finder may choose a category manually.');
+  } catch {
+    const groqKey = process.env.GROQ_API_KEY;
+    if (groqKey && groqKey !== 'MY_GROQ_API_KEY') {
+      try {
+        const cleanBase64 = base64Image.replace(/^data:[^,]*;base64,/i, '').replace(/\s/g, '');
+        const choices = allowedCategories.map(category => ({ id: category.id, name: category.name }));
+        const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${groqKey}` },
+          signal: AbortSignal.timeout(OCR_PROVIDER_TIMEOUT_MS),
+          body: JSON.stringify({
+            model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+            messages: [{ role: 'user', content: [
+              { type: 'text', text: `Choose one exact categoryId from this active allow-list: ${JSON.stringify(choices)}. If unclear or no fit, return empty categoryId and confidence 0. Return JSON only.` },
+              { type: 'image_url', image_url: { url: `data:${imageMimeType};base64,${cleanBase64}` } },
+            ] }],
+            temperature: 0.1,
+            response_format: { type: 'json_object' },
+          }),
+        });
+        if (!groqResponse.ok) throw new Error('Groq classification request failed');
+        const groqPayload = await groqResponse.json() as any;
+        const content = groqPayload?.choices?.[0]?.message?.content;
+        if (typeof content !== 'string') throw new Error('Empty Groq classification response');
+        return normalizeItemCategorySuggestion(JSON.parse(content), allowedCategories);
+      } catch {
+        // Manual category selection remains available if both providers fail.
+      }
+    }
+    console.warn('[CATEGORY SUGGESTION] Classification unavailable; Finder may choose a category manually.');
     return unavailable();
   }
 }
@@ -115,6 +145,7 @@ export const OcrService = {
         apiKey,
         googleAuthOptions: { apiKey },
         httpOptions: {
+          timeout: OCR_PROVIDER_TIMEOUT_MS,
           headers: {
             'User-Agent': 'return4me-ocr-service/1.0',
           },
@@ -258,6 +289,7 @@ Respond with ONLY a raw JSON object (no markdown fences, no prose) with exactly 
               'Content-Type': 'application/json',
               'Authorization': `Bearer ${groqKey}`,
             },
+            signal: AbortSignal.timeout(OCR_PROVIDER_TIMEOUT_MS),
             body: JSON.stringify({
               model: 'meta-llama/llama-4-scout-17b-16e-instruct',
               messages: [

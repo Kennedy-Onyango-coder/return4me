@@ -153,10 +153,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const [documentDetailsReviewed, setDocumentDetailsReviewed] = useState(false);
   const [extractedNumber, setExtractedNumber] = useState('');
   const [extractedName, setExtractedName] = useState('');
+  const [extractedDocumentType, setExtractedDocumentType] = useState('');
   const [itemBrand, setItemBrand] = useState('');
   const [itemModel, setItemModel] = useState('');
   const [itemColour, setItemColour] = useState('');
-  const [itemSerialNumber, setItemSerialNumber] = useState('');
   const [documentInstitution, setDocumentInstitution] = useState('');
   const [documentQualification, setDocumentQualification] = useState('');
   const [documentIssueYear, setDocumentIssueYear] = useState('');
@@ -200,6 +200,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setPhotoBase64(dataUrl);
     setExtractedNumber('');
     setExtractedName('');
+    setExtractedDocumentType('');
     setDocumentDetailsReviewed(false);
     categoryRequestRef.current += 1;
     setSuggestedCategoryId('');
@@ -207,7 +208,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setItemBrand('');
     setItemModel('');
     setItemColour('');
-    setItemSerialNumber('');
     setDocumentInstitution('');
     setDocumentQualification('');
     setDocumentIssueYear('');
@@ -243,13 +243,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     setPhotoBase64(null);
     setExtractedNumber('');
     setExtractedName('');
+    setExtractedDocumentType('');
     setDocumentDetailsReviewed(false);
     setSuggestedCategoryId('');
     setCategorySuggestionStatus('');
     setItemBrand('');
     setItemModel('');
     setItemColour('');
-    setItemSerialNumber('');
     setDocumentInstitution('');
     setDocumentQualification('');
     setDocumentIssueYear('');
@@ -449,6 +449,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     // OCR output never assigns a category. The Agent makes the final decision.
     setExtractedNumber(typeof data.documentNumber === 'string' ? data.documentNumber : (data.documentNumber || ''));
     setExtractedName(typeof data.fullName === 'string' ? data.fullName : (data.fullName || ''));
+    setExtractedDocumentType(typeof data.documentType === 'string' ? data.documentType.slice(0, 100) : '');
     setDocumentDetailsReviewed(false);
     const hasUseful = !!(resolved.applyId || resolved.suggestion || data.documentNumber || data.fullName);
     setAnalysisStage(hasUseful ? 'success' : 'empty');
@@ -803,7 +804,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           description: description.trim() || undefined,
           itemAttributes: {
             brand: itemBrand.trim() || undefined, model: itemModel.trim() || undefined,
-            colour: itemColour.trim() || undefined, serialNumber: itemSerialNumber.trim() || undefined,
+            colour: itemColour.trim() || undefined,
             institution: documentInstitution.trim() || undefined, qualification: documentQualification.trim() || undefined,
             issueYear: documentIssueYear.trim() || undefined,
           },
@@ -1210,14 +1211,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   <div>
                     <p className="text-sm font-semibold text-primary-green">Document details</p>
                     <p className="text-xs text-ink-muted">
-                      {(extractedName || extractedNumber)
+                      {(extractedDocumentType || extractedName || extractedNumber)
                         ? 'We read the details below from the document. Please confirm or correct anything the scan got wrong.'
                         : 'No details were read automatically. Enter any visible information if available.'}
                     </p>
                   </div>
+                  <Input id="finder-document-type" label="Document type" type="text" value={extractedDocumentType} onChange={(event) => { setExtractedDocumentType(event.target.value.slice(0, 100)); setDocumentDetailsReviewed(false); }} maxLength={100} />
                   <Input id="finder-extracted-name" label="Name on document" type="text" value={extractedName} onChange={(event) => { setExtractedName(event.target.value.slice(0, 200)); setDocumentDetailsReviewed(false); }} maxLength={200} />
                   <Input id="finder-extracted-number" label="Document or reference number" type="text" value={extractedNumber} onChange={(event) => { setExtractedNumber(event.target.value.slice(0, 120)); setDocumentDetailsReviewed(false); }} maxLength={120} />
-                  {(extractedName || extractedNumber) && <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" checked={documentDetailsReviewed} onChange={(event) => setDocumentDetailsReviewed(event.target.checked)} className="mt-1" /><span>I have checked these details and corrected anything that was wrong.</span></label>}
+                  {(extractedDocumentType || extractedName || extractedNumber) && <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" checked={documentDetailsReviewed} onChange={(event) => setDocumentDetailsReviewed(event.target.checked)} className="mt-1" /><span>I have checked these details and corrected anything that was wrong.</span></label>}
                   {analysisStage === 'empty' && <p className="text-xs text-ink-muted">No details were read. You can enter visible information yourself, or continue without it.</p>}
                 </div>
               )}
@@ -1235,7 +1237,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     <Input id="finder-item-brand" label="Brand or manufacturer" value={itemBrand} onChange={(event) => setItemBrand(event.target.value.slice(0, 100))} maxLength={100} />
                     <Input id="finder-item-model" label="Model" value={itemModel} onChange={(event) => setItemModel(event.target.value.slice(0, 120))} maxLength={120} />
                     <Input id="finder-item-colour" label="Colour" value={itemColour} onChange={(event) => setItemColour(event.target.value.slice(0, 60))} maxLength={60} />
-                    <Input id="finder-item-serial" label="Serial number (if visible)" value={itemSerialNumber} onChange={(event) => setItemSerialNumber(event.target.value.slice(0, 120))} maxLength={120} />
                   </>}
                 </div>;
               })()}
