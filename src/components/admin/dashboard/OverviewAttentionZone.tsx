@@ -99,7 +99,7 @@ export default function OverviewAttentionZone({
   const settlementQueue = classifySettlementQueue(dashboardData.pendingSettlements);
 
   return (
-    <section aria-labelledby="admin-overview-attention-title" className="min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/40 p-4 shadow-sm sm:p-6 space-y-4">
+    <section aria-labelledby="admin-overview-attention-title" className="r4m-admin-overview-attention min-w-0 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/40 p-4 shadow-sm sm:p-6 space-y-4">
       <div className="space-y-1">
         <h3 id="admin-overview-attention-title" className="font-extrabold text-caption text-[var(--appearance-text-primary)] uppercase tracking-widest flex items-center gap-2">
           <AlertTriangle size={ICON_SIZE.ui} aria-hidden="true" />

@@ -35,3 +35,20 @@ export function filterAdminAgents<T extends Record<string, unknown>>(
     return matchesSearch && matchesStatus;
   });
 }
+
+/**
+ * True when both stored coordinates are usable for the map/location view.
+ * Numeric zero is a valid coordinate; truthiness checks incorrectly hid
+ * locations on the equator or prime meridian.
+ */
+export function hasUsableCoordinates(latitude: unknown, longitude: unknown): boolean {
+  const read = (value: unknown): number | null => {
+    if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+    if (typeof value !== 'string' || value.trim() === '') return null;
+    const parsed = Number(value.trim());
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const lat = read(latitude);
+  const lon = read(longitude);
+  return lat !== null && lon !== null && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+}

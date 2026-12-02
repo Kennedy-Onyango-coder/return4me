@@ -1,0 +1,223 @@
+# Admin Dashboard Total Redesign Roadmap
+
+**Repository:** `Kennedy-Onyango-coder/return4me`  
+**Base branch:** `main`  
+**Base commit:** `6c88ebade69a57015ca3b944d84f6f6d40578dc0`  
+**Feature branch:** `feat/admin-dashboard-total-redesign`  
+**Scope:** Complete new template and page-by-page redesign of the authenticated Admin Console, from Overview through Audit Log.  
+**Release status:** In progress. Source implementation, CI acceptance, independent product/security acceptance and production readiness are separate gates.
+
+## Non-negotiable implementation rules
+
+1. Redesign every destination in the existing navigation registry; do not silently omit, rename, or invent a page.
+2. Preserve all existing working functionality, data fields, API contracts, filters, pagination, action semantics, loading/error/stale/empty states and audit attribution.
+3. Audit each page end-to-end: sidebar destination → page UI → client request/service → server route → permission/session guard → persistence/read model → response DTO → UI feedback.
+4. Fix broken links, dead buttons, missing UI affordances, missing backend support, misleading empty states and incomplete responsive/accessibility behaviour where evidence confirms a defect.
+5. Add backend routes or schema changes only when a real functional gap is established. Reuse existing services and policy checks; never invent placeholder data or weaken authorization.
+6. Preserve the current Admin-only authorization boundary pending a separately approved Owner/Admin role-policy reconciliation. Do not elevate Owner or change role checks as part of a visual redesign.
+7. Preserve financial controls: no implicit payout, settlement, refund, provider replay, payment mutation, or financial permission expansion.
+8. Preserve security controls: current-admin session checks, 2FA, provisioning constraints, session revocation, reason capture, audit logging and least-privilege DTOs.
+9. No customer-facing AI labels, AI badges, robot imagery, AI-styled UI, escrow claims, or new Swahili UI. Preserve the original Return4me logo, forest-green/amber/cream brand palette and Plus Jakarta Sans / JetBrains Mono typography. Maintain the 12px minimum text floor.
+10. No production deployment, production migration, live provider action, money movement, live social publishing or legacy-data scrub is included or implied.
+
+## Baseline inspection — 2026-12-02
+
+- Confirmed repository and default branch: `Kennedy-Onyango-coder/return4me`, `main`.
+- Confirmed exact base HEAD: `6c88ebade69a57015ca3b944d84f6f6d40578dc0` (merge of PR #56).
+- Created feature branch `feat/admin-dashboard-total-redesign` from that exact commit.
+- Existing navigation registry contains **16 destinations** across Overview, Finance & Payments, Recovery Operations, Platform Settings and Security & Access.
+- Existing `src/components/AdminView.tsx` is approximately **430 KB** and remains the integration owner for session/token state, request lifecycles, permissions and many page renderers. It must be decomposed incrementally behind regression contracts; a blind rewrite would risk losing financial/security workflows.
+- Existing reusable Admin modules include Claims, Lost Reports, Payout Integrity, Payment Webhooks, Notification Outbox, Account Security, Audit Log, Stranded Items, Social Publication Monitor, Overview zones, shared table frame and desktop/mobile navigation shells.
+- Existing roadmap `docs/admin-console-unified-redesign-roadmap.md` documents earlier partial work and outstanding table/state consistency tasks. This programme supersedes its unfinished visual scope but preserves all its security and financial constraints.
+- Confirmed pre-existing policy discrepancy: current endpoint guards explicitly require role `admin`; prior product discussions describe Owner as final authority. This redesign will not resolve that discrepancy by silently widening access.
+
+## Target design direction
+
+A distinct, premium operational workspace rather than a generic dashboard template:
+- Persistent forest-green navigation rail with clearly grouped destinations, active-page indicator, collapse support and accessible mobile drawer.
+- Warm neutral workspace canvas, crisp white content surfaces, restrained amber for attention, semantic status colours, clear typography and strong information hierarchy.
+- Consistent page header, breadcrumbs/context, action placement, filters, data-density rules, table frame, detail surfaces and feedback patterns.
+- Overview is an operational command centre: verified live metrics, priority queues, recovery activity and carefully separated financial facts; never fabricate missing figures.
+- Each page is designed around its real operator task and existing data, not forced into one generic card/table layout.
+- Responsive behaviour is designed for low-cost Android and narrow screens; dense tables retain every column through accessible horizontal scrolling rather than hiding data.
+- Keyboard navigation, visible focus, reduced motion, semantic landmarks, labels, announcements and touch-target sizing are part of the design contract.
+
+## Complete page inventory and acceptance ledger
+
+Every destination below is mandatory. Status values: **Not started**, **Auditing**, **Implementing**, **Implemented—CI pending**, **CI passed—independent acceptance pending**, **Accepted**.
+
+| # | Navigation destination | Section ID | Primary audit scope | Status |
+|---:|---|---|---|---|
+| 01 | Overview | `stats` | Dashboard metrics, attention queues, activity, finance truthfulness, refresh/stale states, shortcuts | Implementing — command-centre and zone redesign in progress |
+| 02 | Claims | `claims` | Search/filter, pagination, detail, claim lifecycle, settlement hand-off, privacy | Implementing — shared page surface applied; page audit pending |
+| 03 | Ledger | `ledger` | Ledger rows, pending settlements, readiness, approval vs payout actions, reconciliation | Implementing — shared page surface applied; page audit pending |
+| 04 | Disputes & Refunds | `disputes` | Dispute decisions, refund reconciliation, failure states, reason capture, no accidental retry | Implementing — shared page surface applied; page audit pending |
+| 05 | Payout Integrity | `payouts` | Hub eligibility, unresolved payouts, destination-change review, read/write boundaries | Implementing — shared page surface applied; page audit pending |
+| 06 | Payment Webhooks | `webhook_deliveries` | Provider callback diagnostics, filters, details, read-only boundary | Implementing — shared page surface applied; page audit pending |
+| 07 | Agents Hub | `agents` | Directory, search/status, profile expansion, verification, geography, assignment, payout eligibility | Implementing — shared page surface applied; page audit pending |
+| 08 | Found Items | `found_items` | Item queue, custody/verification, detail, review/hold actions, category provenance | Implementing — shared page surface applied; page audit pending |
+| 09 | Stranded Items | `stranded_items` | Eligibility explanation, safe unassignment, required reasons, custody locks | Implementing — shared page surface applied; page audit pending |
+| 10 | Lost Reports | `lost_reports` | Report lifecycle, matching context, status, claimant privacy and navigation | Implementing — shared page surface applied; page audit pending |
+| 11 | Manual Review | `review` | Review queue, safe detail, decisions, reason capture, verified-category protection | Implementing — shared page surface applied; page audit pending |
+| 12 | Notification Outbox | `notifications` | Delivery state, truthful read failures, retry eligibility, idempotency and feedback | Implementing — shared page surface applied; page audit pending |
+| 13 | Categories & Fees | `categories` | Category governance, fee engine preview, effective state, provenance, approval boundaries | Implementing — shared page surface applied; page audit pending |
+| 14 | Payment Strikes | `strikes` | Claimant payment-strike records, restriction context, safe actions and filters | Implementing — shared page surface applied; page audit pending |
+| 15 | Account Security | `security` | 2FA enrolment, provisioning, session/access controls, password/credential handling | Implementing — shared page surface applied; page audit pending |
+| 16 | Audit Log | `audit` | Bounded audit reads, filters, actor/target attribution, pagination, immutable/read-only semantics | Implementing — shared page surface applied; page audit pending |
+
+## Delivery phases
+
+### Phase 0 — Architecture, baseline and design system
+- [x] Inspect repository, exact main HEAD, existing Admin navigation registry and existing roadmap.
+- [x] Create the dedicated feature branch from the exact inspected main commit.
+- [x] Record all 16 pages and the safety/acceptance contract in this roadmap.
+- [ ] Map every section renderer and its service/API/backend dependencies.
+- [ ] Map every sidebar and in-page link/action to a real route or intentional state transition.
+- [ ] Establish the new shell, design tokens, page frame, page header, feedback patterns and responsive contracts.
+- [ ] Add cross-dashboard visual and route regression tests.
+
+### Phase 1 — Overview and shared shell
+- [ ] Rebuild the full desktop/tablet/mobile shell and navigation.
+- [ ] Rebuild Overview as the first complete page.
+- [ ] Verify all existing emergency controls, social-publishing pause state, global refresh, session identity and sign-out remain correctly scoped.
+- [ ] Verify metrics never default unknown/missing values to zero and no private or financial data leaks into inappropriate surfaces.
+
+### Phase 2 — Recovery operations
+- [ ] Redesign and audit Agents Hub.
+- [ ] Redesign and audit Found Items.
+- [ ] Redesign and audit Stranded Items.
+- [ ] Redesign and audit Lost Reports.
+- [ ] Redesign and audit Manual Review.
+- [ ] Redesign and audit Notification Outbox.
+- [ ] Verify Finder → Agent → Admin → Claimant workflow continuity where Admin actions affect that lifecycle.
+
+### Phase 3 — Finance & Payments
+- [ ] Redesign and audit Claims.
+- [ ] Redesign and audit Ledger.
+- [ ] Redesign and audit Disputes & Refunds.
+- [ ] Redesign and audit Payout Integrity.
+- [ ] Redesign and audit Payment Webhooks.
+- [ ] Verify all money-moving actions retain deliberate confirmation, re-authentication, readiness checks, permission gates and audit reasons.
+
+### Phase 4 — Platform Settings and Security
+- [ ] Redesign and audit Categories & Fees.
+- [ ] Redesign and audit Payment Strikes.
+- [ ] Redesign and audit Account Security.
+- [ ] Redesign and audit Audit Log.
+- [ ] Confirm all privileged actions remain Admin-gated; Owner policy discrepancy remains unchanged unless separately approved.
+
+### Phase 5 — Integration and acceptance
+- [ ] Complete page-by-page route/API/permission/DTO coverage matrix.
+- [ ] Fix all verified broken links, inert controls, missing states and backend gaps.
+- [ ] Run targeted tests for every changed page and every repaired backend contract.
+- [ ] Run exact-head TypeScript/lint, full Vitest suite, production build, browser keyboard/focus, responsive/route audit and secret guard.
+- [ ] Inspect browser evidence at phone, tablet, laptop and wide desktop sizes in light and dark themes.
+- [ ] Verify no page is missing from navigation, no route is orphaned, no control is decorative/inert, and no table data is hidden on mobile.
+- [ ] Record exact CI run, commit, test counts, browser evidence and remaining acceptance gaps.
+- [ ] Independent user/product/security acceptance remains separate from source implementation and CI success.
+
+## Page audit record template
+
+For each page, record:
+- Existing UI and all reachable controls/links.
+- Frontend components and local state ownership.
+- Client services, request/response shapes and error handling.
+- Backend routes, middleware, role/permission checks and persistence/read models.
+- Functional parity: retained, repaired, newly surfaced, intentionally read-only, or blocked.
+- Missing/broken controls and the exact source-level repair.
+- Loading, stale, error, empty, filtered-empty, success and retry state behaviour.
+- Accessibility and responsive evidence.
+- Focused regression tests and exact test outcomes.
+- Acceptance status and any blocked dependencies.
+
+## Current position
+
+- **Completed:** baseline repository/branch inspection, 16-page navigation inventory, initial constraints and delivery ledger; dedicated feature branch created.
+- **Current:** Phase 0 architecture and complete section-to-backend mapping; then Phase 1 shell/Overview implementation.
+- **Pending:** all 16 page redesigns, end-to-end audits, targeted regression tests, full CI and independent acceptance.
+- **Blocked:** none identified yet. Any newly discovered dependency or policy ambiguity will be recorded before implementation crosses that boundary.
+
+## Verification and local hand-off
+
+Do not claim a check passed unless its exact command/workflow completed successfully on the exact commit being reported. For local Windows verification after changes:
+
+```powershell
+git switch feat/admin-dashboard-total-redesign
+git pull --ff-only origin feat/admin-dashboard-total-redesign
+npm ci
+npm run lint
+npm test -- --run
+npm run build
+git rev-parse HEAD
+git status --short
+```
+
+If the repository scripts differ, inspect `package.json` and use the actual scripts; do not guess. Do not use destructive Git commands or overwrite existing local changes.
+
+
+## Phase 0/1 implementation record — first shell and page-surface slice
+
+**Branch HEAD at record time:** `b6847ca2311aabe6a089a20ebe2f47b9d1cb5064`.
+
+### Implemented in source
+- Added the new scoped Admin workspace design layer in `src/index.css`: forest-green persistent desktop navigation, grouped navigation labels, amber active indicator, warm neutral content canvas, cleaner top bar and page-heading hierarchy, consistent operational surfaces, table header treatment, focus styles, dark-theme adjustments, reduced-motion handling and responsive breakpoints.
+- Applied the new workspace/content/page classes in `src/components/AdminView.tsx` while leaving the existing 16 section IDs, event handlers, data bindings, API calls, action confirmation flows and permission/session ownership in place.
+- All 16 existing destinations now have explicit page-surface identities: `stats`, `claims`, `ledger`, `disputes`, `payouts`, `webhook_deliveries`, `agents`, `found_items`, `stranded_items`, `lost_reports`, `review`, `notifications`, `categories`, `strikes`, `security`, `audit`.
+- Updated `MobileDrawer` with a dedicated styling hook; its existing portal, Escape handling, focus trap/restore, scroll lock, accessible dialog semantics and section-selection callback remain intact.
+- Added `src/__tests__/adminDashboardTotalRedesign.test.ts` to assert all 16 page wrappers, new shell classes, mobile drawer accessibility wiring, global emergency controls, sign-out and refresh wiring.
+
+### First backend/route inventory findings
+- All 16 destinations are already registered and mounted in `AdminView.tsx`; the redesign does not need a parallel route tree.
+- Confirmed existing backend support includes:
+  - Overview/global controls: `GET /api/admin/dashboard`, pause-status and pause mutation, social-publication read/retry and publishing-pause mutation.
+  - Agents: dashboard-backed directory plus agent approval, location, geography, document, suspension/warning and stranded-item endpoints.
+  - Found Items/Manual Review: dashboard-backed item read plus review, reject, stolen-property and legal-hold transitions.
+  - Stranded Items: `GET /api/admin/stranded-items`, audited per-item unassign and existing agent-scoped stranded-item reads.
+  - Claims: permission-guarded `GET /api/admin/claims` and `GET /api/admin/claims/:claimId`.
+  - Disputes/Refunds: admin dispute evidence/resolve and refund-reconciliation read/finalize/revert endpoints.
+  - Ledger: dashboard/claim data plus settlement readiness, approval, initiate and approve-and-pay routes with existing permission/re-authentication controls.
+  - Categories: category list/create/update/active/delete plus category-proposal list/decision.
+  - Payment Strikes: list and clear endpoints.
+  - Payout Integrity: reconciliation and payout-destination-change read/attest/approve/reject endpoints.
+  - Payment Webhooks: read-only delivery diagnostics endpoint.
+  - Notification Outbox: bounded read and guarded single-row retry.
+  - Account Security: admin 2FA setup/confirm/disable and controlled additional-admin provisioning.
+  - Audit Log: bounded `GET /api/admin/audit-logs` read.
+- Existing role/session guards remain in the current server and extracted route modules. No new backend endpoint, schema, migration or role permission was added in this slice.
+- Known governance dependency remains: the dedicated Owner-only verified-category correction workflow is not present in the current scope; Admin review must not overwrite Agent-verified category. This redesign will surface the existing state clearly but will not invent or authorize an Owner endpoint.
+
+### Acceptance state
+- Source writes completed: AdminView page identities, scoped design CSS, mobile drawer styling hook and focused regression test.
+- **Not yet run:** TypeScript/lint, targeted Vitest, full test suite, production build, browser keyboard/focus, responsive/route acceptance, secret guard, rendered visual review and local Windows verification.
+- Workflow run for the current branch head has not yet been observed. A successful source commit is not evidence that CI passed.
+- Page-by-page functional/backend audit is still in progress; no page is marked accepted yet.
+
+### Next implementation actions
+1. Complete the section-by-section frontend → service → backend → permission → DTO map.
+2. Inspect each page's actual controls, state transitions, data/error states and internal links; record concrete defects before repairing.
+3. Complete the redesigned Overview and global shell details, then continue through all remaining pages in the inventory.
+4. Add targeted tests for each repaired page/backend contract and run exact-head CI before requesting review.
+
+
+## Additional audit evidence and CI failure repair — 2026-12-02
+
+### Page/backend contract inventory
+- Added `docs/admin-dashboard-route-contract-matrix.md`, mapping all 16 destinations to their existing frontend components, backend routes and operational/security guardrails.
+- Confirmed the settlement-refusal shortcut uses a real matching `settlement-row-<claimId>` target; the anchor is not broken.
+- Confirmed the Agent Hub's Google Maps links open external Maps search destinations with `noopener noreferrer`.
+- Confirmed the Agent Directory's previous truthiness check hid valid latitude/longitude values containing numeric zero. Replaced it with tested `hasUsableCoordinates` validation; zero, numeric strings and valid coordinate boundaries are accepted, while blank, malformed and out-of-range values are rejected.
+- Found an important category role nuance: category proposal list/decision and category creation allow Admin or a privileged platform Owner identity with username/tokenVersion claims; category list, update, active-state and delete remain Admin-only. This role split is documented in the contract matrix and is intentionally unchanged pending a deliberate role/route matrix review.
+- The Manual Review UI explicitly states that Agent-verified category corrections require Owner authorization and that a dedicated correction screen is not yet available. This remains a documented governance gap, not a feature to fake in the redesign.
+
+### Exact-head CI failure analysis
+- Initial PR #57 workflow [#46908293584](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46908293584), run #742, failed during TypeScript before tests/build/browser checks.
+- The sole typecheck failure was in `src/components/admin/agents/agentDirectory.test.ts`: the new coordinate regression cases referenced `filterAdminAgents` and `hasUsableCoordinates`, but a test-import cleanup had removed the module import.
+- Restored the import explicitly in commit `1ff6ffb2f5bc49f56391c1438794dd954f27b055`. No production code or authorization was changed to address the failure.
+- Subsequent runs #743–#747 were cancelled as newer commits superseded their tested heads; they are not passing evidence.
+- Workflow [#46909625493](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46909625493), run #748, was observed pending on the route-matrix commit. A newer source/test commit followed it, so it cannot certify that later head.
+- Current acceptance: the import correction is committed, but **no exact latest-head CI pass has yet been recorded**. TypeScript, tests, build, browser audits and secret guard remain pending for the latest branch head.
+
+### Updated implementation state
+- **Completed source slices:** dedicated programme roadmap, route-contract matrix, shared Admin shell redesign, page-surface identities on all 16 destinations, mobile drawer styling hook, Overview command-centre and zone styling, Audit Log surface styling, zero-coordinate fix and focused source regression tests.
+- **Current:** page-by-page audit and redesign, beginning with Overview and continuing through operational, finance, settings and security pages.
+- **Pending:** detailed UI/action/API/permission/DTO audit and repairs for every page; final latest-head CI; browser visual and accessibility acceptance; independent product/security acceptance.

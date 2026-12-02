@@ -64,7 +64,7 @@ import { trapModalFocus } from '../utils/modalFocus';
 // integration/navigation only. The Claims surface is read-only and talks to the
 // 6E API through that module; it never imports the database or the DTO layer.
 import ClaimsAdministration from './admin/claims/ClaimsAdministration';
-import { filterAdminAgents } from './admin/agents/agentDirectory';
+import { filterAdminAgents, hasUsableCoordinates } from './admin/agents/agentDirectory';
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
 // BATCH 2 — the rows BEHIND this overview's "Unresolved Payouts" figure. A
@@ -3622,7 +3622,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       {/* 3. ADMIN DASHBOARD WORKSPACE */}
       {token && dashboardData && (
-        <div className="space-y-6 fade-in">
+        <div className="r4m-admin-console space-y-6 fade-in">
           
           {/* The console's page-level heading is the section title band further
               down (inside the sidebar shell). The old standalone 3xl title
@@ -3635,7 +3635,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               token itself is never rendered. Sign out clears the session
               exactly as the navbar logout does (setToken(null)); the server-side
               revocation path is unchanged. */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3.5 shadow-sm">
+          <div className="r4m-admin-identity-bar flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3.5 shadow-sm">
             <div className="flex items-center gap-3 min-w-0">
               <span className="w-10 h-10 rounded-standard bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)] flex items-center justify-center shrink-0">
                 <ShieldCheck size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -3668,7 +3668,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               settings. See isSocialPublishingPaused() in server.ts: every
               broadcast call site checks this before posting, and a failed
               check fails safe (treated as paused). */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3 shadow-sm">
+          <div className="r4m-admin-emergency-control r4m-admin-emergency-control--social flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3 shadow-sm">
             <span className="flex items-center gap-2.5 min-w-0">
               <ShieldAlert size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 text-[var(--appearance-text-muted)]" />
               <span className="text-body font-bold text-[var(--appearance-text-primary)]">Social Media Publishing</span>
@@ -3694,7 +3694,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               PAUSABLE_SCOPES / isPlatformOperationPaused in server.ts), just
               rendered as a compact grid since there are five of them. */}
           {pauseStatuses && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="r4m-admin-pause-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {([
                 ['reports', 'New Reports'],
                 ['claims', 'New Claims'],
@@ -3707,7 +3707,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 return (
                   <div
                     key={scope}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3.5 py-2.5 shadow-sm"
+                    className="r4m-admin-pause-card flex items-center justify-between gap-2 rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3.5 py-2.5 shadow-sm"
                   >
                     <span className="flex items-center gap-2 min-w-0">
                       <ShieldAlert size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0 text-[var(--appearance-text-muted)]" />
@@ -3771,7 +3771,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               fixed sidebar. The layout rules live in .r4m-admin-nav
               (src/index.css). */}
           <div
-            className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8 lg:items-start r4m-admin-shell"
+            className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8 lg:items-start r4m-admin-shell r4m-admin-layout"
             data-sidebar={sidebarCollapsed ? 'collapsed' : 'expanded'}
           >
           {/* STAGE 3B — the desktop sidebar shell. `AdminSidebar` renders nothing
@@ -3815,7 +3815,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             ))}
           </nav>
           </AdminSidebar>
-          <div className="space-y-6 min-w-0">
+          <div className="space-y-6 min-w-0 r4m-admin-content-column">
 
           {/* STAGE 3B — the mobile navigation trigger. Below lg the sticky
               sidebar column is not presented, so this is the only route to
@@ -3852,7 +3852,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               and change with the active section. The
               the global refresh control lives in the contextual top bar, where
               it refreshes the console payload without duplicating an action here. */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--appearance-border)]">
+          <div className="r4m-admin-page-heading flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[var(--appearance-border)]">
             <div className="space-y-1 min-w-0">
               {/* UX-15B — the heading's approved semantic contract: the type
                   ladder's subsection step on small screens and its section step
@@ -3898,7 +3898,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 1: STATS WORKSPACE */}
           {activeTab === 'stats' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--stats space-y-6">
               {/* STAGE 4B — THE OVERVIEW IS FOUR CONTAINED ZONES.
                   AdminView keeps what only it can own: the dashboard fetch and its
                   coalescing/sequence-number guard, the stale-and-retry behaviour,
@@ -3968,7 +3968,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 2: AGENTS VETTING & DIRECTORY */}
           {activeTab === 'agents' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--agents space-y-6">
               <AdminSnapshotFreshness section="Agents Hub" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Search & Filters */}
               <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3 sm:items-end">
@@ -4045,6 +4045,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       // what it is still owed, read from the row already in hand
                       // by the same pure mapper the Payout Integrity table uses.
                       const payoutVerdict = readPayoutIntegrityHubRow(agent);
+                      const hasCoordinates = hasUsableCoordinates(agent.latitude, agent.longitude);
                       return (
                         <div 
                           key={agent.id} 
@@ -4171,7 +4172,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 <div className="min-w-0 space-y-2 break-words">
                                   <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Physical Coordinates</span>
                                   <p className="break-words"><b>Full Address:</b> {agent.location_address}</p>
-                                  {agent.latitude && agent.longitude ? (
+                                  {hasCoordinates ? (
                                     <>
                                       <p><b>Latitude:</b> {parseFloat(agent.latitude).toFixed(6)}</p>
                                       <p><b>Longitude:</b> {parseFloat(agent.longitude).toFixed(6)}</p>
@@ -4552,7 +4553,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT: ALL FOUND ITEMS REAL-TIME DIRECTORY */}
           {activeTab === 'found_items' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--found_items space-y-6">
               <AdminSnapshotFreshness section="Found Items" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Filters Panel */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm space-y-4">
@@ -4942,12 +4943,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               tab gets from its activeTab effect) and leaving it aborts any
               in-flight request. */}
           {activeTab === 'claims' && (
+            <div className="r4m-admin-page r4m-admin-page--claims">
             <ClaimsAdministration
               token={token}
               pendingSettlementClaimIds={pendingSettlementClaimIds}
               settlementQueueLoaded={settlementQueueLoaded}
               onOpenSettlement={openSettlementRow}
             />
+            </div>
           )}
 
           {/* TAB CONTENT: LOST REPORTS (PHASE 11A) */}
@@ -4956,12 +4959,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               it aborts any in-flight request. There is no admin action here:
               reports are visible, not editable. */}
           {activeTab === 'lost_reports' && (
+            <div className="r4m-admin-page r4m-admin-page--lost_reports">
             <LostReportsAdministration token={token} />
+            </div>
           )}
 
           {/* TAB CONTENT 3: OPEN DISPUTES CHECKOUT */}
           {activeTab === 'disputes' && (
-            <div className="space-y-4">
+            <div className="r4m-admin-page r4m-admin-page--disputes space-y-4">
               {/* REFUNDS REQUIRING RECONCILIATION (A1 unknown-outcome workflow) */}
               <div className="bg-[var(--appearance-surface)] border border-status-warning-border rounded-2xl p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3 mb-3">
@@ -5143,7 +5148,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 4: FINANCIAL IMMUTABLE LEDGER */}
           {activeTab === 'ledger' && (
-            <div className="space-y-4">
+            <div className="r4m-admin-page r4m-admin-page--ledger space-y-4">
               <AdminSnapshotFreshness section="Ledger" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Pending Settlements — claims that have physically handed over
                   the item but whose real M-Pesa payout is still inside the
@@ -5604,7 +5609,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 5: MANUAL REVIEW QUEUE */}
           {activeTab === 'review' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--review space-y-6">
               <AdminSnapshotFreshness section="Manual Review" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Supporting context for the review queue. The page-level h1 and
                   section description come from the console title band (the nav
@@ -5699,7 +5704,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           )}
                       </Select>
                       {selectedReviewItem.verified_category_id && (
-                        <p className="text-caption text-[var(--appearance-text-muted)]">The Agent-verified category is locked here. A correction requires Owner authorization and repricing; a dedicated correction screen is not yet available.</p>
+                        <div role="note" aria-label="Verified category correction restriction" className="r4m-admin-governance-notice">
+                          <ShieldAlert size={ICON_SIZE.ui} aria-hidden="true" />
+                          <p>The Agent-verified category is locked here. A correction requires Owner authorization and repricing; a dedicated correction screen is not yet available.</p>
+                        </div>
                       )}
 
                       {/* Reassign Agent Dropdown */}
@@ -6032,7 +6040,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 6: CATEGORIES & PRICING MANAGEMENT */}
           {activeTab === 'categories' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--categories space-y-6">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--appearance-border)] pb-4">
                 <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
                   Manage document categories, fees, and disbursement splits.
@@ -6772,7 +6780,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           )}
 
           {activeTab === 'strikes' && (
-            <div className="space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--strikes space-y-6">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                 <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
                   Manage users who failed to pay within the 24-hour claim payment window.
@@ -7032,7 +7040,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           and retrying a refused payout does not correct it — the same stored value
           is refused again. The rows below can re-READ a list and nothing else. */}
       {activeTab === 'payouts' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--payouts space-y-6">
           {/* F6 — FRESHNESS OF THE VERDICTS ON THIS SCREEN. Every verdict below is
               read out of the dashboard payload in hand, so its age is the
               payload's age. A reading whose refresh FAILED stays on screen (an
@@ -7118,7 +7126,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           error and no empty statement, because "no audit entries" would be a
           claim this console did not earn. */}
       {activeTab === 'audit' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--audit space-y-6">
           <AuditLogPanel token={token} />
         </div>
       )}
@@ -7143,14 +7151,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           destination unmounts this view, so no notification record and no retry
           control can remain on screen under a section that does not own it. */}
       {activeTab === 'notifications' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--notifications space-y-6">
           <NotificationOutboxPanel token={token} />
         </div>
       )}
 
       {/* Read-only payment-provider callback diagnostics. No replay or financial actions. */}
       {activeTab === 'webhook_deliveries' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--webhook_deliveries space-y-6">
           <AdminWebhookDeliveriesPanel token={token} />
         </div>
       )}
@@ -7164,14 +7172,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           confirmation dialog and its own re-read after any attempt, so this file
           still fetches nothing new and decides nothing about custody. */}
       {activeTab === 'stranded_items' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--stranded_items space-y-6">
           <StrandedItemsQueueSection token={token} />
         </div>
       )}
 
       {/* Security & Access: account 2FA and one-time administrator provisioning. */}
       {activeTab === 'security' && (
-        <div className="space-y-6">
+        <div className="r4m-admin-page r4m-admin-page--security space-y-6">
                         {/* Admin 2FA / Security */}
                         <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 shadow-sm space-y-4">
                           <div className="flex items-center justify-between gap-3">
