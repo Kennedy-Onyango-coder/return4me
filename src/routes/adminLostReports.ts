@@ -9,15 +9,12 @@
 // every other operational entity (items, claims, disputes, agents) is visible.
 // This module is that missing read.
 //
-// READ, PLUS EXACTLY ONE MUTATION.
+// BOUNDED READS AND THREE NARROW ADMIN MUTATIONS.
 //
-// Until Phase 16.1 Batch 1 this module was GET-only. It now also exposes
-//   PATCH /api/admin/lost-reports/:id/classify
-// and nothing else. That one endpoint exists because a lost report can be
-// submitted WITHOUT a category ("unclassified"), which makes classification a
-// necessary administrative action rather than an optional nicety: without it an
-// unclassified report could never become classifiable, and category-dependent
-// matching would be permanently deferred for it.
+// Classification is separate from item-name/location correction and withdrawal.
+// Each mutation has its own validation, active-state gate and transactional audit.
+// No mutation edits private document hashes, customer identity, claim history,
+// physical custody or resolved/match-review cases.
 //
 // It is deliberately the SMALLEST possible mutation: it changes `category_id`
 // (including back to NULL) and writes its audit row in the same transaction. There
@@ -59,6 +56,7 @@ import { loadClaimableItems } from './lostReports.ts';
 // alias table or a second set of strings of its own.
 import { resolveCountyName } from '../config/kenyaCounties.ts';
 import { FOUND_COUNTY_MESSAGES } from '../services/foundItemCounty.ts';
+import { validateAdminAssignmentReason } from '../config/adminAssignmentReasonPolicy.ts';
 
 export interface AdminLostReportRouteDeps {
   /** The real requireCurrentAdminSession from server.ts (not importable). */
@@ -331,4 +329,72 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       return sendServerError(res, e, 'ADMIN_LOST_REPORT_CLASSIFY_ERROR');
     }
   });
+  // POST /api/admin/lost-reports/:id/withdraw
+  // Removes an unmatched lost report from active matching while retaining the
+  // customer-owned record and its history. Reports already in match review,
+  // resolved or otherwise closed are protected for a separate case workflow.
+  app.post('/api/admin/lost-reports/:id/withdraw', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const validatedReason = validateAdminAssignmentReason(req.body?.reason);
+      if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
+      const reason = validatedReason.reason;
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const outcome = await db.adminWithdrawLostReport(String(req.params.id || '').trim(), reason, actor);
+      if (outcome === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This lost report has already been withdrawn.' });
+      if (outcome === 'protected_status') {
+        return res.status(409).json({ error: 'This report is already in matching review or a closed case. It cannot be withdrawn from this queue.' });
+      }
+      return res.json({ success: true, outcome, message: 'Lost report removed from active matching. Its history remains available to the report owner and administrators.' });
+    } catch (e: any) {
+      return sendServerError(res, e, 'ADMIN_LOST_REPORT_WITHDRAW_ERROR');
+    }
+  });
+
+  // PATCH /api/admin/lost-reports/:id/edit
+  // Narrow correction surface: item name and coarse location only. Category
+  // changes stay on the classification route; document hashes, customer
+  // identity, private descriptions and case state are never accepted here.
+  app.patch('/api/admin/lost-reports/:id/edit', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const body = req.body ?? {};
+      const allowed = new Set(['item_name', 'location_area', 'location_landmark', 'reason']);
+      if (Object.keys(body).some((key) => !allowed.has(key))) {
+        return res.status(400).json({ error: 'This edit contains unsupported fields.' });
+      }
+      const validatedReason = validateAdminAssignmentReason(body.reason);
+      if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
+      const reason = validatedReason.reason;
+      const updates: { item_name?: string; location_area?: string; location_landmark?: string | null } = {};
+      if (Object.prototype.hasOwnProperty.call(body, 'item_name')) {
+        if (typeof body.item_name !== 'string' || body.item_name.trim().length < 2 || body.item_name.trim().length > 120) {
+          return res.status(400).json({ error: 'Item name must be between 2 and 120 characters.' });
+        }
+        updates.item_name = body.item_name.trim();
+      }
+      if (Object.prototype.hasOwnProperty.call(body, 'location_area')) {
+        if (typeof body.location_area !== 'string' || body.location_area.trim().length < 2 || body.location_area.trim().length > 160) {
+          return res.status(400).json({ error: 'Location area must be between 2 and 160 characters.' });
+        }
+        updates.location_area = body.location_area.trim();
+      }
+      if (Object.prototype.hasOwnProperty.call(body, 'location_landmark')) {
+        if (body.location_landmark !== null && (typeof body.location_landmark !== 'string' || body.location_landmark.trim().length > 160)) {
+          return res.status(400).json({ error: 'Landmark must be 160 characters or fewer.' });
+        }
+        updates.location_landmark = typeof body.location_landmark === 'string' ? (body.location_landmark.trim() || null) : null;
+      }
+      if (Object.keys(updates).length === 0) return res.status(400).json({ error: 'Choose at least one field to update.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const outcome = await db.adminEditLostReport(String(req.params.id || '').trim(), updates, reason, actor);
+      if (outcome === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (outcome === 'protected_status') return res.status(409).json({ error: 'Only active, unmatched lost reports can be edited here.' });
+      return res.json({ success: true, message: 'Lost report updated and audit-logged.' });
+    } catch (e: any) {
+      return sendServerError(res, e, 'ADMIN_LOST_REPORT_EDIT_ERROR');
+    }
+  });
+
 }

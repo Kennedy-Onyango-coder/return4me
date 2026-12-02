@@ -16,6 +16,7 @@ import {
   formatFacebookPost,
   formatTelegramPost,
   formatTwitterPost,
+  resolveSocialSensitivity,
   type SocialPostStatus,
 } from './socialPostContent';
 
@@ -134,6 +135,8 @@ function buildOAuth1Header(
 
 export interface SocialItem {
   id: string;
+  withdrawn_at?: string | Date | null;
+  item_name?: string | null;
   category_id: string | null;
   verified_category_id?: string | null;
   flaggedForReview?: boolean;
@@ -303,7 +306,7 @@ export const SocialService = {
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);
     const channelId = sanitizeTelegramEnvValue(process.env.TELEGRAM_CHANNEL_ID);
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = buildCategoryLabel(category);
 
 
@@ -332,6 +335,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
@@ -460,7 +464,7 @@ export const SocialService = {
     const pageId = process.env.FACEBOOK_PAGE_ID;
     const pageAccessToken = process.env.FACEBOOK_PAGE_ACCESS_TOKEN;
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = buildCategoryLabel(category);
 
 
@@ -483,6 +487,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
@@ -593,7 +598,7 @@ export const SocialService = {
     const accessToken = process.env.TWITTER_ACCESS_TOKEN?.trim();
     const accessTokenSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET?.trim();
 
-    const isSensitive = item.is_sensitive_document || (category ? category.is_sensitive_document : false);
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
     const categoryName = category?.name_en || 'Verified item category';
 
     // X uses the same privacy-transformed facts as Facebook and Telegram, with
@@ -608,6 +613,7 @@ export const SocialService = {
     const facts = buildPostFacts({
       status: 'FOUND' as SocialPostStatus,
       categoryLabel: categoryName,
+      itemName: item.item_name ?? null,
       isSensitive,
       description: clues.description,
       nameClue: clues.nameClue,
@@ -787,6 +793,10 @@ export const SocialService = {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item no longer exists.' });
       return 'permanent_failure';
     }
+    if (item.withdrawn_at) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The item listing was withdrawn by an administrator; publication is blocked.' });
+      return 'permanent_failure';
+    }
     if (item.status !== 'at_agent' || item.flaggedForReview) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
         status: 'retryable_failure',
@@ -866,6 +876,10 @@ export const SocialService = {
   },
 
   async broadcastVerifiedItem(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<void> {
+    if (item.withdrawn_at) {
+      console.log(`[SOCIAL SERVICE] Refusing to publish withdrawn found item ${item.id}.`);
+      return;
+    }
     if (await this._isPublishingPaused()) {
       // A pause is a durable, retryable hold, not a silent skip. Claim one
       // idempotent row per platform so the Admin monitor can see it and the
@@ -958,9 +972,12 @@ export const SocialService = {
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
-    const safeLocation = sanitizeSocialText(item.location_description);
-    const text = `UPDATE: NOTICE CLOSED\n\n` +
-      `The ${categoryName} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\n\n` +
+    const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
+    const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
+    const itemLabel = safeItemName ? `${safeItemName} (${categoryName})` : categoryName;
+    const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
+    const text = `RETURN4ME | NOTICE CLOSED\\n\\n` +
+      `The ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\n` +
       `This listing is now closed and no longer available for claim.`;
 
     const botToken = sanitizeTelegramEnvValue(process.env.TELEGRAM_BOT_TOKEN);

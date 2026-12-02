@@ -310,7 +310,7 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 
 ### Current status
 - **Source:** two confirmed defects repaired; the other page audits document their existing safe read/action boundaries.
-- **Focused regression tests:** added; awaiting exact-head CI.
+- **Focused regression tests:** added.
 - **CI passed:** exact PR #59 head `09d7aa4ed20deea3433f39a95a3b8e7dbab2b85d` completed workflow run [#46921136693](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/46921136693): dependency install, TypeScript/lint, full test suite, production build, browser keyboard/focus acceptance, responsive/route acceptance, browser evidence upload and secret scan all passed.
 - **Pending:** independent real-data/product/security acceptance remains pending; continue the remaining Admin destinations in navigation order.
 
@@ -354,3 +354,51 @@ If the repository scripts differ, inspect `package.json` and use the actual scri
 - **Implemented in this audit branch:** documentation correction for PR #59 exact-head CI evidence and this Claims/Disputes/Ledger route-to-UI trace. No runtime source, API contract, schema, permission or payment behaviour changed in this documentation-only slice.
 - **Pending:** targeted exact-head CI for this branch; deeper UI/browser acceptance at mobile/tablet/desktop; verification against representative real Admin data; a focused review of refund reconciliation request races and route authorization tests; independent product/security acceptance.
 - **Blocked / explicitly out of scope:** live IntaSend reconciliation, money movement, production database changes, role-policy expansion, and production deployment.
+
+
+## 2026-12-02 — Admin item lifecycle and social publishing redesign (implementation in progress)
+
+**Base:** PR #60 merged at `32a4251cd094b9af187cb7df7de65b4fec56b480`  
+**Branch:** `feat/admin-item-lifecycle-social-redesign`
+
+### Admin Found Items — controlled removal from public discovery
+
+- Added `POST /api/admin/items/:id/withdraw`, protected by JWT, live Admin-session validation, explicit Admin-role check and a required 5–500 character reason.
+- The database operation is transactional and audit-logged. It writes the existing `items.withdrawn_at`, `withdrawn_by` and `withdrawal_reason` fields; it does not hard-delete the row or rewrite custody, item status, claims, payment or audit evidence.
+- The database refuses removal for claimed, suspected-stolen or legal-hold items, any item with claim history, and any item with an unresolved dispute. An item accepted at an Agent hub can have its public listing hidden, but its physical custody assignment remains unchanged.
+- Public status-based item listing excludes withdrawn rows, the central claimability rule refuses them, and new social broadcasts / manual found-notice retries are blocked after withdrawal.
+- Added an Admin card action with a reason modal, per-item in-flight protection, success/error feedback and dashboard refresh.
+- Exposed the existing Found Item review/edit workflow on every Found Item card, not only rows already flagged for review; the existing backend verification/category/custody guards still control which edits can be saved.
+- Regression coverage added in `src/__tests__/adminItemWithdrawal.test.ts`.
+
+### Admin Lost Reports — controlled withdrawal from active matching
+
+- Added `POST /api/admin/lost-reports/:id/withdraw`, protected by the current Admin session and explicit Admin-role check, with a required reason.
+- Only reports still in `active` status can be withdrawn through this action. Reports already in match review, resolved or otherwise closed are refused for separate case handling.
+- Withdrawal sets the existing `status='cancelled'` plus `withdrawn_at`, `withdrawn_by` and `withdrawal_reason`, with the write and audit record in one transaction. The customer-owned report remains stored; no hard delete occurs.
+- Added a reason-confirmation modal and action feedback in `LostReportsAdministration.tsx`.
+- Added a narrow Admin correction flow for active Lost Reports: item name, coarse location area and landmark. Every save requires a shared-policy reason, rejects contact/ID data in the reason, writes a transactional audit record and refuses non-active/withdrawn reports. Category classification remains separate; customer identity, document hashes, private descriptions and case status are not editable.
+
+### Social post content — item-specific and privacy-aware copy
+
+- Root cause found for ordinary items being labelled as documents: social sensitivity used `item.is_sensitive_document || category.is_sensitive_document`, while the historical item flag defaults to true. The verified category now authoritatively determines sensitivity when available; the item flag is only a fallback for legacy calls without a category. This prevents a stale item flag from forcing an ordinary category into the document template.
+- The canonical social facts now carry an optional public item name for non-sensitive items. Facebook, Telegram and X formats show the item name alongside the Agent-verified category.
+- Sensitive-document item names are deliberately omitted; the public category/document type is the label, and only existing masked recognition clues may appear. Sensitive document photos remain withheld.
+- The X formatter includes the item name when the 280-character budget permits while preserving the secure claim link and privacy statement.
+- The reunited/closed notice now uses the verified, generalized found-area field rather than raw Finder location text, and identifies a non-sensitive item by its item name and category.
+- Withdrawn found items cannot enter a new broadcast or be manually retried for a found notice.
+
+### Social publishing gaps still open — do not mark complete
+
+- Current publisher sends a new `reunited_notice` after successful handover; it does not edit the original Facebook/Telegram/X post. The closure text now names the non-sensitive item and category and uses a generalized verified area. Existing provider post IDs are not yet consistently captured and reconciled across all three provider transports.
+- Therefore this batch does **not** claim that an already-live external Facebook post is removed or edited when an item is withdrawn/claimed. Return4me public discovery and future publication/retry are blocked; external provider takedown/edit must be implemented and verified separately.
+- Lost reports remain private by default. No automatic social publication of a customer-owned Lost Report is enabled; explicit, durable, revocable publicity consent and moderation remain prerequisites.
+- A real provider post/image template is not yet rendered and uploaded by the production publisher. The visual reference is a design target; the next social batch must build the actual item-specific branded media composition, preview it in Admin, and validate provider-specific rendering.
+
+### Verification and acceptance
+
+- **Source implementation:** found/lost edit and withdrawal flows plus item-specific copy are implemented in this branch; exact-head CI pending.
+- **Independent browser acceptance:** pending at mobile, tablet and desktop widths, including Found/Lost removal modal, list refresh and public search/match disappearance.
+- **Data acceptance:** pending representative records; test items with claims, disputes, Agent custody, legal hold and claimed status must be verified against protected outcomes.
+- **External social acceptance:** pending provider post-ID persistence, original-post edit/takedown, claimed/returned closure, idempotency, and separate non-production provider smoke tests. No real provider call has been made in this batch.
+- **Production readiness:** not accepted; no deployment, production migration, payment, refund, payout or live social publication was performed.

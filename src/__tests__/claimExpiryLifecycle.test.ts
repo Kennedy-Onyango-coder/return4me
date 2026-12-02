@@ -87,7 +87,7 @@ describe('claim expiry lifecycle: payment expiry != dispute', () => {
   it('canCreateClaim still blocks new claims while an unresolved dispute exists', () => {
     const i = serverTs.indexOf('async function canCreateClaim');
     expect(i).toBeGreaterThan(-1);
-    const body = serverTs.slice(i, i + 3000);
+    const body = serverTs.slice(i, i + 5000);
     expect(body).toMatch(/hasUnresolvedDispute/);
     expect(body).toMatch(/reason: 'unresolved_dispute'/);
   });

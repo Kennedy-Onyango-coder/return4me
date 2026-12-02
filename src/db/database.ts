@@ -338,6 +338,9 @@ export interface FoundItem {
   finder_tracking_expires_at?: string | Date | null;
   finder_tracking_revoked_at?: string | Date | null;
   created_at: string;
+  withdrawn_at?: string | Date | null;
+  withdrawn_by?: string | null;
+  withdrawal_reason?: string | null;
   locked_total_fee?: number | null;
   locked_finder_share?: number | null;
   locked_agent_share?: number | null;
@@ -1491,6 +1494,9 @@ export interface LostReport {
   document_number_hash: string | null;
   created_at: string;
   updated_at: string;
+  withdrawn_at?: string | Date | null;
+  withdrawn_by?: string | null;
+  withdrawal_reason?: string | null;
 }
 
 // Normalizes a raw row (real Postgres returns Date objects for timestamptz;
@@ -2703,6 +2709,54 @@ class DatabaseEngine {
     }
   }
 
+  /**
+   * Admin-controlled public-listing withdrawal for a found report.
+   *
+   * This is NOT a physical-custody release and NOT a hard delete. The row,
+   * custody assignment, claims/payment evidence and audit history survive.
+   * Items with any linked claim, an unresolved dispute, a completed handover,
+   * suspected-theft flag or legal hold are refused for a separate case process.
+   */
+  public async adminWithdrawFoundItem(
+    id: string,
+    reason: string,
+    adminUser: string,
+  ): Promise<'withdrawn' | 'not_found' | 'already_withdrawn' | 'protected_status' | 'has_claim_history' | 'has_unresolved_dispute'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(itemsTable).where(eq(itemsTable.id, id)).for('update');
+        const item = rows[0];
+        if (!item) return 'not_found';
+        if (item.withdrawn_at) return 'already_withdrawn';
+        if (['claimed', 'suspected_stolen', 'legal_hold'].includes(String(item.status))) return 'protected_status';
+
+        const linkedClaims = await tx.select({ id: claimsTable.id }).from(claimsTable).where(eq(claimsTable.item_id, id));
+        if (linkedClaims.length > 0) return 'has_claim_history';
+
+        const linkedDisputes = await tx.select().from(disputesTable).where(eq(disputesTable.item_id, id));
+        if (linkedDisputes.some((dispute: any) => !dispute.resolved_at)) return 'has_unresolved_dispute';
+
+        const updated = await tx.update(itemsTable).set({
+          withdrawn_at: new Date(),
+          withdrawn_by: adminUser,
+          withdrawal_reason: reason.trim(),
+        }).where(and(eq(itemsTable.id, id), isNull(itemsTable.withdrawn_at))).returning({ id: itemsTable.id });
+        if (updated.length === 0) return 'already_withdrawn';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'ADMIN_WITHDRAW_FOUND_LISTING',
+          `Found item ${id} removed from public listings. Reason: ${reason.trim()}. Physical custody and financial history were preserved.`,
+        );
+        return 'withdrawn';
+      });
+    } catch (error) {
+      console.error('Failed to withdraw found-item listing:', error);
+      throw new Error('Failed to withdraw found-item listing.', { cause: error });
+    }
+  }
+
   public async getItems(): Promise<FoundItem[]> {
     try {
       const rows = await drizzleDb.select().from(itemsTable);
@@ -2728,7 +2782,7 @@ class DatabaseEngine {
   // and signs the rows that can actually be candidates.
   public async getItemsByStatus(status: FoundItem["status"]): Promise<FoundItem[]> {
     try {
-      const rows = await drizzleDb.select().from(itemsTable).where(eq(itemsTable.status, status));
+      const rows = await drizzleDb.select().from(itemsTable).where(and(eq(itemsTable.status, status), isNull(itemsTable.withdrawn_at)));
       const items = rows.map(parseFoundItem);
       return Promise.all(items.map(signFoundItem));
     } catch (error) {
@@ -11641,6 +11695,89 @@ await drizzleDb.transaction(async (tx) => {
     } catch (error) {
       console.error("Failed to classify lost report:", error);
       throw new Error("Failed to classify lost report.", { cause: error });
+    }
+  }
+
+  /**
+   * Admin withdrawal of an unmatched lost report. The report is retained for
+   * the owner and audit history; status=cancelled removes it from active
+   * matching. Reports already in match review or resolved states are protected
+   * for a separately reviewed case action.
+   */
+  public async adminWithdrawLostReport(
+    id: string,
+    reason: string,
+    adminUser: string,
+  ): Promise<'withdrawn' | 'not_found' | 'already_withdrawn' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.withdrawn_at || report.status === 'cancelled') return 'already_withdrawn';
+        if (report.status !== 'active') return 'protected_status';
+
+        const updated = await tx.update(lostReportsTable).set({
+          status: 'cancelled',
+          withdrawn_at: new Date(),
+          withdrawn_by: adminUser,
+          withdrawal_reason: reason.trim(),
+          updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at))).returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'protected_status';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'ADMIN_WITHDRAW_LOST_REPORT',
+          `Lost report ${id} cancelled and withdrawn from active matching. Reason: ${reason.trim()}.`,
+        );
+        return 'withdrawn';
+      });
+    } catch (error) {
+      console.error('Failed to withdraw lost report:', error);
+      throw new Error('Failed to withdraw lost report.', { cause: error });
+    }
+  }
+
+  /**
+   * Admin correction of the reporter-visible lost-item label and coarse
+   * location. Only active, unmatched reports can be edited here; private
+   * document hashes, customer identity, category governance and case status
+   * are intentionally outside this mutation.
+   */
+  public async adminEditLostReport(
+    id: string,
+    updates: { item_name?: string; location_area?: string; location_landmark?: string | null },
+    reason: string,
+    adminUser: string,
+  ): Promise<'updated' | 'not_found' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+
+        const changedFields = Object.keys(updates).filter((field) => Object.prototype.hasOwnProperty.call(updates, field));
+        if (changedFields.length === 0) throw new Error('At least one editable field is required.');
+        const written = await tx.update(lostReportsTable).set({
+          ...updates,
+          updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at))).returning({ id: lostReportsTable.id });
+        if (written.length === 0) return 'protected_status';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'ADMIN_EDIT_LOST_REPORT',
+          `Lost report ${id} corrected fields [${changedFields.join(', ')}]. Reason: ${reason.trim()}.`,
+        );
+        return 'updated';
+      });
+    } catch (error) {
+      console.error('Failed to edit lost report:', error);
+      throw new Error('Failed to edit lost report.', { cause: error });
     }
   }
 

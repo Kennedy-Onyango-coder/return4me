@@ -119,7 +119,7 @@
 
 ### Verification status
 - Focused regression tests added for Agent evidence-request cleanup and Lost Reports failed-read/empty-state distinction.
-- Exact-head lint, full tests, build, browser acceptance and secret scan are pending CI. Independent product/security and real-data acceptance remain separate gates.
+- Exact PR #59 head CI run #46921136693 passed lint/typecheck, full tests, production build, browser keyboard/focus acceptance, responsive/route acceptance, evidence upload and secret scan. Independent product/security and real-data acceptance remain separate gates.
 
 
 ## Claims, Disputes & Ledger audit — 2026-12-02
@@ -161,3 +161,36 @@
 - Claims routes have named read/detail permission guards; Disputes retains its existing explicit inline Admin-role guard. This is documented as a contract difference, not changed without a separate authorization-policy decision.
 - Claims/Disputes/Ledger runtime behaviour was not changed in this documentation slice.
 - No confirmed runtime defect is recorded yet. Mobile/browser acceptance, representative-data validation and a deeper refund reconciliation concurrency/authorization test review remain pending.
+
+
+## Admin item withdrawal and social content redesign — 2026-12-02
+
+### Found item listing removal
+
+| Layer | Implementation | Contract / guard |
+|---|---|---|
+| UI | Found Items cards in `AdminView.tsx` | Existing review/edit workflow now exposed on every card; required withdrawal reason modal; per-item in-flight guard; refresh after confirmed server response |
+| Route | `POST /api/admin/items/:id/withdraw` in `server.ts` | JWT + live Admin session + explicit Admin role; reason 5–500 chars |
+| Data | `db.adminWithdrawFoundItem` in `database.ts` | Transaction; existing withdrawal audit fields; audit row commits with withdrawal; no hard delete or custody/status rewrite |
+| Public eligibility | `getItemsByStatus` and central `canCreateClaim` | Withdrawn rows excluded from public status listings and claim creation |
+| Protected states | DB transaction | Refuses claimed, suspected-stolen, legal-hold, any claim history and unresolved disputes; accepted custody remains in place |
+| Social | `SocialService.broadcastVerifiedItem`, `retryFoundNoticePost` | Blocks new found notices and manual retry after withdrawal; does not yet remotely remove a post already live at a provider |
+
+### Lost report withdrawal
+
+| Layer | Implementation | Contract / guard |
+|---|---|---|
+| UI | `LostReportsAdministration.tsx` / `WithdrawLostReportControl` | Reason modal; success/error feedback; list refresh |
+| Route | `POST /api/admin/lost-reports/:id/withdraw` in `routes/adminLostReports.ts` | JWT + live Admin session + explicit Admin role; reason 5–500 chars |
+| Data | `db.adminWithdrawLostReport` | Transaction sets `status='cancelled'` and existing withdrawal actor/time/reason; audit record in same transaction |
+| Edit | `PATCH /api/admin/lost-reports/:id/edit`, `db.adminEditLostReport` | Active reports only; item name and coarse area/landmark only; shared safe reason policy; transaction + audit; no customer identity, document hash, private description or status edits |
+| Lifecycle | Active reports only | `match_review`, resolved, cancelled and lapsed reports are refused; report history remains stored |
+
+### Social copy and state lifecycle
+
+- Social sensitivity is now resolved from the Agent-verified category when available, rather than OR-ing the historical item boolean (which defaults to true). This fixes ordinary categories being labelled as documents due to a stale item-level flag.
+- Canonical post facts now include a non-sensitive item name plus category; sensitive-document names are omitted and category/document type is used instead.
+- Facebook and Telegram show the item name/category and privacy-safe verified clues. X uses the same facts within 280 characters and preserves the secure link.
+- Reunited notice uses `verified_found_area`, not raw Finder location text, and names non-sensitive items by item name/category.
+- Current claimed/returned behavior is a **new closure notice**, not an edit of the original provider post. The closure copy includes non-sensitive item name/category and uses only the generalized verified area. Provider post IDs and remote edit/delete are still an open implementation gap.
+- Lost-report social publishing remains disabled until explicit owner publicity consent and revocation are implemented.

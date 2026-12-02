@@ -44,6 +44,21 @@
 // label each requires — so any future lost-report publisher reuses this one
 // pipeline instead of assembling text again.
 
+/**
+ * The Agent-verified category is the authority for whether a public notice is
+ * a sensitive document. Historical item-level flags can be stale (the column
+ * defaults to true); allowing that stale flag to override a verified
+ * non-sensitive category incorrectly labels ordinary objects as documents.
+ */
+export function resolveSocialSensitivity(
+  itemSensitiveFlag: boolean | null | undefined,
+  verifiedCategorySensitive: boolean | null | undefined,
+): boolean {
+  return typeof verifiedCategorySensitive === 'boolean'
+    ? verifiedCategorySensitive
+    : itemSensitiveFlag === true;
+}
+
 /** Report status rendered at the top of every post. */
 export type SocialPostStatus = 'FOUND' | 'LOST';
 
@@ -198,6 +213,8 @@ export interface SocialPostFacts {
   status: SocialPostStatus;
   /** English category label, sourced from the Agent-verified Admin category. */
   categoryLabel: string;
+  /** Public-facing item label from the Finder report; omitted for sensitive documents. */
+  itemName: string | null;
   /** True when the item is a sensitive document (server-classified). */
   isSensitive: boolean;
   /** Verified description clue; only ever populated for non-sensitive items. */
@@ -220,6 +237,8 @@ export interface SocialPostFacts {
 export interface SocialPostFactsInput {
   status: SocialPostStatus;
   categoryLabel: string;
+  /** Finder's item name, used only for non-sensitive items. */
+  itemName?: string | null;
   isSensitive: boolean;
   /** Sanitised description clue (never raw Finder text — caller's contract). */
   description: string | null;
@@ -262,6 +281,9 @@ export function buildPostFacts(input: SocialPostFactsInput): SocialPostFacts {
   return {
     status: input.status,
     categoryLabel: input.categoryLabel,
+    // A sensitive document's user-entered label may itself disclose private identity.
+    // Its verified category is the public label; never serialize itemName.
+    itemName: input.isSensitive || !input.itemName?.trim() ? null : sanitizeSocialText(input.itemName),
     isSensitive: input.isSensitive,
     description: input.description,
     nameClue: input.nameClue,
@@ -291,7 +313,10 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
 
   lines.push(`RETURN4ME  |  ${statusHeading(facts.status, kind)}`);
   lines.push('');
-  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push(facts.status === 'FOUND'
+    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
+    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
+  if (facts.itemName) lines.push(`ITEM NAME  ${sanitizeSocialText(facts.itemName)}`);
   lines.push('');
   lines.push(`ITEM CATEGORY  ${sanitizeSocialText(facts.categoryLabel)}`);
   if (facts.nameClue) lines.push(`RECOGNITION CLUE  ${sanitizeSocialText(facts.nameClue)}`);
@@ -330,7 +355,10 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
 
   lines.push(`<b>RETURN4ME  |  ${esc(statusHeading(facts.status, kind))}</b>`);
   lines.push('');
-  lines.push('A found item has been physically checked and is held through an authorized Return4me Agent hub.');
+  lines.push(facts.status === 'FOUND'
+    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
+    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
+  if (facts.itemName) lines.push(`<b>Item name</b>  ${safe(facts.itemName)}`);
   lines.push('');
   lines.push(`<b>Item category</b>  ${esc(sanitizeSocialText(facts.categoryLabel))}`);
   if (facts.nameClue) lines.push(`<b>Recognition clue</b>  <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
@@ -376,30 +404,39 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
     ? `CLAIM SECURELY: ${facts.claimUrl}`
     : 'Visit return4me.co.ke and search for this report.';
 
-  let categoryLine = `CATEGORY: ${category}`;
-  let locationLine = `${locationLabel}: ${location}`;
-  let clueLine = facts.nameClue ? `CLUE: ${sanitizeSocialText(facts.nameClue)}` : '';
-  let text = [heading, categoryLine, locationLine, clueLine, privacy, claim].filter(Boolean).join('\n');
+  // Keep the item name, category, location, privacy note and secure claim link
+  // in a predictable order. If X's 280-character budget is tight, the optional
+  // recognition clue is dropped first, then each descriptive value is bounded.
+  const itemName = facts.itemName ? sanitizeSocialText(facts.itemName) : '';
+  const clue = facts.nameClue ? sanitizeSocialText(facts.nameClue) : '';
+  const lineCount = 1 + (itemName ? 1 : 0) + 1 + 1 + (clue ? 1 : 0) + 1 + 1;
+  const fixedLength = heading.length + privacy.length + claim.length + lineCount - 1;
+  const labelLength = (itemName ? 'ITEM: '.length : 0) + 'CATEGORY: '.length + locationLabel.length + (clue ? 'CLUE: '.length : 0) + 2;
+  const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
+  const clueBudget = clue ? Math.min(clue.length, Math.min(32, Math.floor(contentBudget * 0.2))) : 0;
+  const remainingBudget = Math.max(0, contentBudget - clueBudget);
+  const itemBudget = itemName ? Math.min(itemName.length, Math.floor(remainingBudget * 0.36)) : 0;
+  const categoryBudget = Math.min(category.length, Math.floor((remainingBudget - itemBudget) * 0.58));
+  const locationBudget = Math.max(0, remainingBudget - itemBudget - categoryBudget);
+  const lines = [
+    heading,
+    itemName && itemBudget > 0 ? `ITEM: ${itemName.slice(0, itemBudget)}` : '',
+    `CATEGORY: ${category.slice(0, categoryBudget)}`,
+    `${locationLabel}: ${location.slice(0, locationBudget)}`,
+    clue && clueBudget > 0 ? `CLUE: ${clue.slice(0, clueBudget)}` : '',
+    privacy,
+    claim,
+  ].filter(Boolean);
+  let text = lines.join('\\n');
 
+  // Very long mandatory provider links or labels are still bounded without
+  // ever removing the privacy statement or secure claim destination.
   if (text.length > TWITTER_POST_MAX_LENGTH) {
-    clueLine = '';
-    const fixedLength = heading.length + privacy.length + claim.length + 3;
-    const labelLength = 'CATEGORY: '.length + locationLabel.length + 2;
-    const contentBudget = Math.max(0, TWITTER_POST_MAX_LENGTH - fixedLength - labelLength);
-    const categoryBudget = Math.min(category.length, Math.ceil(contentBudget * 0.58));
-    const locationBudget = Math.max(0, contentBudget - categoryBudget);
-    categoryLine = `CATEGORY: ${category.slice(0, categoryBudget)}`;
-    locationLine = `${locationLabel}: ${location.slice(0, locationBudget)}`;
-    text = [heading, categoryLine, locationLine, privacy, claim].join('\n');
-  }
-
-  if (text.length > TWITTER_POST_MAX_LENGTH) {
-    const suffix = `\n${privacy}\n${claim}`;
-    const prefix = `${heading}\nCATEGORY: `;
+    const suffix = `\\n${privacy}\\n${claim}`;
+    const prefix = `${heading}\\nCATEGORY: `;
     const remaining = Math.max(0, TWITTER_POST_MAX_LENGTH - prefix.length - suffix.length - 1);
     text = `${prefix}${category.slice(0, remaining)}…${suffix}`;
   }
-
   return text;
 }
 

@@ -8,6 +8,7 @@ import {
   resolvePublicBaseUrl,
   formatReportTimestampKenya,
   resolveSensitivePlaceholderUrl,
+  resolveSocialSensitivity,
   locationLabelFor,
   CANONICAL_PUBLIC_BASE_URL,
   SENSITIVE_DOCUMENT_PLACEHOLDER_ASSET,
@@ -39,6 +40,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
   return buildPostFacts({
     status: 'FOUND',
     categoryLabel: 'National ID Card',
+    itemName: 'National ID belonging to Kennedy Onyango',
     isSensitive: true,
     description: null,
     nameClue: 'K****** O*****',
@@ -55,7 +57,8 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
 function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> = {}) {
   return buildPostFacts({
     status: 'FOUND',
-    categoryLabel: 'Backpack',
+    categoryLabel: 'Bags & Personal Belongings',
+    itemName: 'Black backpack',
     isSensitive: false,
     description: 'Black backpack with a red zipper.',
     nameClue: null,
@@ -68,6 +71,29 @@ function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> 
     ...overrides,
   });
 }
+
+describe('verified category controls social document sensitivity', () => {
+  it('lets a verified non-sensitive category override the historical item flag default', () => {
+    expect(resolveSocialSensitivity(true, false)).toBe(false);
+    const facts = ordinaryFacts();
+    expect(facts.isSensitive).toBe(false);
+    expect(formatFacebookPost(facts)).toContain('FOUND ITEM');
+    expect(formatFacebookPost(facts)).not.toContain('FOUND DOCUMENT');
+  });
+
+  it('lets a verified sensitive category override a stale false item flag', () => {
+    expect(resolveSocialSensitivity(false, true)).toBe(true);
+    const facts = sensitiveFacts();
+    expect(facts.isSensitive).toBe(true);
+    expect(formatFacebookPost(facts)).toContain('FOUND DOCUMENT');
+    expect(formatFacebookPost(facts)).not.toContain('ITEM NAME');
+  });
+
+  it('uses the legacy item flag only when the verified category sensitivity is unavailable', () => {
+    expect(resolveSocialSensitivity(true, undefined)).toBe(true);
+    expect(resolveSocialSensitivity(false, null)).toBe(false);
+  });
+});
 
 describe('found versus lost wording and location labels', () => {
   it('labels the location "Location found" for a FOUND item', () => {
@@ -88,6 +114,17 @@ describe('found versus lost wording and location labels', () => {
     const lostFb = formatFacebookPost(ordinaryFacts({ status: 'LOST' }));
     expect(foundFb).toContain('FOUND');
     expect(lostFb).toContain('LOST');
+  });
+
+  it('uses the item name and category for ordinary items, but never exposes a sensitive item name', () => {
+    const ordinary = ordinaryFacts();
+    const sensitive = sensitiveFacts();
+    expect(formatFacebookPost(ordinary)).toContain('ITEM NAME  Black backpack');
+    expect(formatTelegramPost(ordinary)).toContain('Black backpack');
+    expect(formatFacebookPost(ordinary)).toContain('Bags & Personal Belongings');
+    expect(formatFacebookPost(sensitive)).not.toContain('Kennedy Onyango');
+    expect(formatTelegramPost(sensitive)).not.toContain('Kennedy Onyango');
+    expect(sensitive.itemName).toBeNull();
   });
 
   it('marks a sensitive post as a DOCUMENT and an ordinary post as an ITEM, on both platforms', () => {
@@ -248,7 +285,8 @@ describe('no emoji in generated post copy', () => {
 describe('X/Twitter uses the same privacy-safe verified post facts', () => {
   it('includes the verified category, coarse location and secure claim link within 280 characters', () => {
     const text = formatTwitterPost(ordinaryFacts());
-    expect(text).toContain('CATEGORY: Backpack');
+    expect(text).toContain('CATEGORY: Bags & Personal Belongings');
+    expect(text).toContain('ITEM: Black backpack');
     expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
     expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
     expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);

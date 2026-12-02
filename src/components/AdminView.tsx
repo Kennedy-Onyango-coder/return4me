@@ -2662,7 +2662,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // ---------------------------------------------------------------------------
   const [itemReviewPrompt, setItemReviewPrompt] = useState<null | {
     itemId: string;
-    action: 'flag-stolen' | 'legal-hold' | 'clear-hold';
+    action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw';
     promptLabel: string;
   }>(null);
   const [itemReviewReason, setItemReviewReason] = useState('');
@@ -2678,7 +2678,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
   /** Opens the shared dialog. No request and no mutation yet, exactly like the
    *  prompt it replaces, which also did nothing until the operator submitted. */
-  const promptItemReviewStatusChange = (itemId: string, action: 'flag-stolen' | 'legal-hold' | 'clear-hold', promptLabel: string) => {
+  const promptItemReviewStatusChange = (itemId: string, action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw', promptLabel: string) => {
     setItemReviewReason('');
     setItemReviewReasonError('');
     setItemReviewPrompt({ itemId, action, promptLabel });
@@ -2687,7 +2687,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   /**
    * Submits the collected reason. The required-reason rule is IDENTICAL to the
    * one the prompt enforced — a blank or whitespace-only reason for
-   * `flag-stolen` / `legal-hold` is rejected with the same
+   * `flag-stolen`, `legal-hold` and `withdraw` is rejected with the same
    * 'A reason is required.' message and the mutation is never called; only the
    * PLACE that message appears changed (inside the dialog, where the operator is
    * looking, instead of the console-level error banner). `clear-hold` stays
@@ -2698,12 +2698,38 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     if (!itemReviewPrompt) return;
     const { itemId, action } = itemReviewPrompt;
     const reason = itemReviewReason;
-    if ((action === 'flag-stolen' || action === 'legal-hold') && !reason.trim()) {
+    if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {
       setItemReviewReasonError('A reason is required.');
       return;
     }
     closeItemReviewPrompt();
+    if (action === 'withdraw') {
+      void handleWithdrawFoundItem(itemId, reason.trim());
+      return;
+    }
     handleItemReviewStatusChange(itemId, action, reason.trim());
+  };
+
+  const handleWithdrawFoundItem = async (itemId: string, reason: string) => {
+    const key = `found-listing-withdraw:${itemId}`;
+    applyConsoleAction({ type: 'begin', key });
+    setDataError('');
+    setActionSuccess('');
+    try {
+      const response = await fetch(`/api/admin/items/${encodeURIComponent(itemId)}/withdraw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The found listing could not be removed.');
+      setActionSuccess(data.message || 'Found listing removed from public discovery.');
+      await fetchDashboardData();
+    } catch (error: any) {
+      setDataError(error?.message || 'The found listing could not be removed.');
+    } finally {
+      applyConsoleAction({ type: 'finish', key });
+    }
   };
 
   const handleReleaseSettlementNow = async (claimId: string) => {
@@ -4861,21 +4887,37 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               </div>
                             </div>
 
-                            {/* Action to correct / review */}
-                            {item.flaggedForReview && (
-                              <div className="pt-2 border-t border-[var(--appearance-border)] flex justify-end">
+                            {/* Admin item editing is available for every found report;
+                                server-side state/verification/custody guards still decide
+                                which fields may be changed. */}
+                            <div className="pt-2 border-t border-[var(--appearance-border)] flex justify-end">
+                              <Button
+                                variant="primary"
+                                size="sm"
+                                onClick={() => {
+                                  setActiveTab('review');
+                                  startReview(item);
+                                }}
+                              >
+                                {item.flaggedForReview ? 'Fix Details / Reassign Hub' : 'Edit Details'}
+                              </Button>
+                            </div>
+
+                            <div className="pt-2 border-t border-[var(--appearance-border)] flex flex-wrap items-center justify-between gap-2">
+                              {item.withdrawn_at ? (
+                                <Badge variant="neutral">Removed from public listings</Badge>
+                              ) : (
                                 <Button
-                                  variant="primary"
+                                  variant="outline"
                                   size="sm"
-                                  onClick={() => {
-                                    setActiveTab('review');
-                                    startReview(item);
-                                  }}
+                                  disabled={item.status === 'claimed' || item.status === 'suspected_stolen' || item.status === 'legal_hold' || isActionInFlight(consoleActions.inFlight, `found-listing-withdraw:${item.id}`)}
+                                  onClick={() => promptItemReviewStatusChange(item.id, 'withdraw', 'Remove found listing from public pages')}
                                 >
-                                  Fix Details / Reassign Hub
+                                  Remove from public listings
                                 </Button>
-                              </div>
-                            )}
+                              )}
+                              <span className="text-caption text-[var(--appearance-text-muted)]">Report and custody history are retained.</span>
+                            </div>
 
                             {/* Stolen-property state machine controls — the platform
                                 never publishes an accusation; this only ever changes
@@ -6930,7 +6972,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               {'Cancel'}
             </Button>
             <Button
-              variant={itemReviewPrompt?.action === 'legal-hold' ? 'danger' : 'primary'}
+              variant={itemReviewPrompt?.action === 'legal-hold' || itemReviewPrompt?.action === 'withdraw' ? 'danger' : 'primary'}
               size="sm"
               onClick={confirmItemReviewStatusChange}
             >
@@ -6938,7 +6980,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 ? ('Clear hold')
                 : itemReviewPrompt?.action === 'legal-hold'
                   ? ('Place Legal Hold')
-                  : ('Flag Suspected Stolen')}
+                  : itemReviewPrompt?.action === 'withdraw'
+                    ? ('Remove listing')
+                    : ('Flag Suspected Stolen')}
             </Button>
           </div>
         }
@@ -6957,7 +7001,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             required={itemReviewPrompt?.action !== 'clear-hold'}
             hint={itemReviewPrompt?.action === 'clear-hold'
               ? ('Optional — clearing a hold only restores claimability.')
-              : ('Required — recorded against your administrator session.')}
+              : itemReviewPrompt?.action === 'withdraw'
+                ? ('Required — public listing will be hidden. Custody, claims and financial history are preserved.')
+                : ('Required — recorded against your administrator session.')}
           />
         </div>
       </Modal>

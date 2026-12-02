@@ -6,6 +6,8 @@ import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
 import SectionHeading from '../../ui/SectionHeading';
 import Skeleton from '../../ui/Skeleton';
+import Modal from '../../ui/Modal';
+import Textarea from '../../ui/Textarea';
 import { getLostReportItemNameDisplay, getLostReportStatusDisplay } from '../../../config/lostReportPresentation';
 // PHASE 16.1 (GEO-16-04): the county filter's 47 options come from the ONE
 // canonical county source. This component keeps no county list of its own.
@@ -29,9 +31,10 @@ import {
 // =============================================================================
 // PHASE 11A — LOST REPORTS (ADMIN CONSOLE SECTION)
 // =============================================================================
-// Read-only operational visibility for lost reports. The Phase 11 forensic
-// audit found administrators had no lost-report surface at all; this section is
-// that surface and nothing more.
+// Operational Admin surface for customer lost reports: bounded reads,
+// category classification, narrow item-name/coarse-location corrections and
+// controlled withdrawal of unmatched active reports. Private document hashes,
+// customer identity and closed/matched cases remain outside this surface.
 //
 // REQUEST DISCIPLINE (mirrors the Claims Administration container)
 //   - server-side paging: only one bounded page is ever held in memory;
@@ -102,6 +105,12 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   // is working in.
   const [classifyError, setClassifyError] = useState<string | null>(null);
   const [classifyNotice, setClassifyNotice] = useState<string | null>(null);
+  const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+  const [withdrawError, setWithdrawError] = useState<string | null>(null);
+  const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [editNotice, setEditNotice] = useState<string | null>(null);
 
   // Only the newest request may commit its result.
   const requestId = useRef(0);
@@ -232,6 +241,60 @@ export default function LostReportsAdministration({ token }: {  token: string | 
     }
   };
 
+  const handleWithdraw = async (reportId: string, reason: string) => {
+    if (!token) {
+      setWithdrawError('An active Admin session is required.');
+      return;
+    }
+    setWithdrawingId(reportId);
+    setWithdrawError(null);
+    setWithdrawNotice(null);
+    try {
+      const response = await fetch(`/api/admin/lost-reports/${encodeURIComponent(reportId)}/withdraw`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The lost report could not be withdrawn.');
+      setWithdrawNotice(data.message || `Report ${reportId} removed from active matching.`);
+      setReloadToken((n) => n + 1);
+    } catch (e: any) {
+      setWithdrawError(e?.message || 'The lost report could not be withdrawn.');
+    } finally {
+      setWithdrawingId(null);
+    }
+  };
+
+  const handleEdit = async (
+    reportId: string,
+    updates: { item_name?: string; location_area?: string; location_landmark?: string | null },
+    reason: string,
+  ) => {
+    if (!token) {
+      setEditError('An active Admin session is required.');
+      return;
+    }
+    setEditingId(reportId);
+    setEditError(null);
+    setEditNotice(null);
+    try {
+      const response = await fetch(`/api/admin/lost-reports/${encodeURIComponent(reportId)}/edit`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ ...updates, reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The lost report could not be updated.');
+      setEditNotice(data.message || `Report ${reportId} updated.`);
+      setReloadToken((n) => n + 1);
+    } catch (e: any) {
+      setEditError(e?.message || 'The lost report could not be updated.');
+    } finally {
+      setEditingId(null);
+    }
+  };
+
   // Category names are cosmetic here (the raw category id is shown otherwise),
   // so a failure is silently tolerated — exactly as the customer section does.
   useEffect(() => {
@@ -280,7 +343,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         <SectionHeading
           eyebrow={'Operations'}
           title={'Lost Reports'}
-          description={'Reports customers have filed for something they lost, newest first. Read-only: this view never changes a report, an item or a claim.'}
+          description={'Customer lost reports, newest first. Classify reports and withdraw unmatched active test or duplicate reports with an audited reason; matched and closed cases stay protected.'}
         />
         <Button
           variant="ghost"
@@ -345,6 +408,10 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           list error above: a refused reclassification must not look like a
           failed page load, and it must not blank the table. */}
       {classifyError && <Banner kind="error">{classifyError}</Banner>}
+      {editError && <Banner kind="error">{editError}</Banner>}
+      {editNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{editNotice}</p>}
+      {withdrawError && <Banner kind="error">{withdrawError}</Banner>}
+      {withdrawNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{withdrawNotice}</p>}
       {classifyNotice && (
         <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">
           {classifyNotice}
@@ -378,6 +445,10 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           categories={categories}
           classifyingId={classifyingId}
           onClassify={handleClassify}
+          onWithdraw={handleWithdraw}
+          withdrawingId={withdrawingId}
+          onEdit={handleEdit}
+          editingId={editingId}
           thClass={thClass}
           tdClass={tdClass}
         />
@@ -418,7 +489,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
  * the screen without someone deliberately adding a column for it.
  */
 function ReportsTable({
-  rows, categoryName, categories, classifyingId, onClassify, thClass, tdClass,
+  rows, categoryName, categories, classifyingId, onClassify, onWithdraw, withdrawingId, onEdit, editingId, thClass, tdClass,
 }: {
   rows: AdminLostReportListView[];
   categoryName: (id: string) => string;
@@ -428,6 +499,10 @@ function ReportsTable({
   classifyingId: string | null;
   /** Classify to an id, or clear to null (return to unclassified). */
   onClassify: (reportId: string, categoryId: string | null) => void;
+  onWithdraw: (reportId: string, reason: string) => void;
+  withdrawingId: string | null;
+  onEdit: (reportId: string, updates: { item_name?: string; location_area?: string; location_landmark?: string | null }, reason: string) => void;
+  editingId: string | null;
   thClass: string;
   tdClass: string;
 }) {
@@ -451,6 +526,7 @@ function ReportsTable({
             <th scope="col" className={thClass}>{'Created'}</th>
             <th scope="col" className={thClass}>{'Status'}</th>
             <th scope="col" className={thClass}>{'Possible Matches'}</th>
+            <th scope="col" className={thClass}>{'Actions'}</th>
           </tr>
         </thead>
         <tbody>
@@ -524,6 +600,25 @@ function ReportsTable({
                         <FileSearch size={12} aria-hidden="true" className="text-accent-orange" />
                         {report.possible_match_count}
                       </span>}
+                </td>
+                <td className={tdClass}>
+                  {report.status === 'active' ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                    <EditLostReportControl
+                      reportId={report.id}
+                      itemName={report.item_name}
+                      locationArea={report.location_area}
+                      locationLandmark={report.location_landmark}
+                      busy={editingId === report.id}
+                      onEdit={onEdit}
+                    />
+                    <WithdrawLostReportControl
+                      reportId={report.id}
+                      busy={withdrawingId === report.id}
+                      onWithdraw={onWithdraw}
+                    />
+                    </div>
+                  ) : <span className="text-stone-400">No action</span>}
                 </td>
               </tr>
             );
@@ -615,5 +710,102 @@ function ClassifyControl({
         </Button>
       )}
     </div>
+  );
+}
+
+function WithdrawLostReportControl({ reportId, busy, onWithdraw }: {
+  reportId: string;
+  busy: boolean;
+  onWithdraw: (reportId: string, reason: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
+  const close = () => { setOpen(false); setReason(''); setReasonError(''); };
+  const submit = () => {
+    const trimmed = reason.trim();
+    if (trimmed.length < 5 || trimmed.length > 500) {
+      setReasonError('Enter a reason between 5 and 500 characters.');
+      return;
+    }
+    close();
+    onWithdraw(reportId, trimmed);
+  };
+  return (
+    <>
+      <Button variant="danger" size="sm" disabled={busy} onClick={() => setOpen(true)}>
+        {busy ? 'Removing…' : 'Remove'}
+      </Button>
+      <Modal
+        open={open}
+        onClose={close}
+        title={`Remove lost report ${reportId}?`}
+        closeLabel="Close"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="danger" size="sm" onClick={submit}>Remove from matching</Button></div>}
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--appearance-text-secondary)]">This closes the active report and stops future matching. The customer’s report history and audit record are retained. Reports already in match review or closed cases cannot be removed here.</p>
+          {reasonError && <Banner kind="error">{reasonError}</Banner>}
+          <Textarea label="Reason (required and audit-logged)" id={`withdraw-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} />
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function EditLostReportControl({ reportId, itemName, locationArea, locationLandmark, busy, onEdit }: {
+  reportId: string;
+  itemName: string | null;
+  locationArea: string;
+  locationLandmark: string | null;
+  busy: boolean;
+  onEdit: (reportId: string, updates: { item_name?: string; location_area?: string; location_landmark?: string | null }, reason: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(itemName || '');
+  const [area, setArea] = useState(locationArea || '');
+  const [landmark, setLandmark] = useState(locationLandmark || '');
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
+  const close = () => { setOpen(false); setReason(''); setReasonError(''); };
+  const submit = () => {
+    const trimmedReason = reason.trim();
+    if (trimmedReason.length < 5 || trimmedReason.length > 500) {
+      setReasonError('Enter a reason between 5 and 500 characters.');
+      return;
+    }
+    if (name.trim().length < 2 || name.trim().length > 120 || area.trim().length < 2 || area.trim().length > 160 || landmark.trim().length > 160) {
+      setReasonError('Check the item name and location lengths before saving.');
+      return;
+    }
+    close();
+    onEdit(reportId, {
+      item_name: name.trim(),
+      location_area: area.trim(),
+      location_landmark: landmark.trim() || null,
+    }, trimmedReason);
+  };
+  return (
+    <>
+      <Button variant="secondary" size="sm" disabled={busy} onClick={() => { setName(itemName || ''); setArea(locationArea || ''); setLandmark(locationLandmark || ''); setOpen(true); }}>
+        {busy ? 'Saving…' : 'Edit'}
+      </Button>
+      <Modal
+        open={open}
+        onClose={close}
+        title={`Edit lost report ${reportId}`}
+        closeLabel="Close"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="primary" size="sm" onClick={submit}>Save changes</Button></div>}
+      >
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--appearance-text-secondary)]">Only the item label and coarse location can be corrected here. Category classification remains a separate action; private document identifiers and owner details are not editable.</p>
+          <label className="block space-y-1 text-sm font-semibold">Item name<input className="w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} /></label>
+          <label className="block space-y-1 text-sm font-semibold">Location area<input className="w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" value={area} maxLength={160} onChange={(e) => setArea(e.target.value)} /></label>
+          <label className="block space-y-1 text-sm font-semibold">Landmark (optional)<input className="w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" value={landmark} maxLength={160} onChange={(e) => setLandmark(e.target.value)} /></label>
+          <Textarea label="Reason (required and audit-logged)" id={`edit-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} />
+          {reasonError && <Banner kind="error">{reasonError}</Banner>}
+        </div>
+      </Modal>
+    </>
   );
 }

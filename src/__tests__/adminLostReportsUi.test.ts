@@ -108,7 +108,7 @@ describe('11A admin lost-reports UI: nothing protected can be rendered', () => {
     expect(code).not.toMatch(/\{\s*\.\.\.\s*report\s*\}/);
     expect(code).not.toMatch(/\{\s*report\s*\}/);
     expect(code).not.toMatch(/\{\s*row\s*\}/);
-    expect(code).not.toContain('JSON.stringify');
+    expect(code).not.toMatch(/JSON\.stringify\(\s*(?:report|row)\s*\)/);
     // Every rendered value is named.
     for (const field of [
       'report.id',

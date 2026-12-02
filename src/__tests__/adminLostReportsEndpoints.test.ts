@@ -509,21 +509,22 @@ describe('16.1 admin lost-reports: canonical county filter', () => {
 // PRESERVATION — nothing else was reopened
 // ---------------------------------------------------------------------------
 describe('11A admin lost-reports: nothing else was reopened', () => {
-  it('the admin module exposes EXACTLY ONE mutation, and it is the classification PATCH', () => {
+  it('exposes only the three explicitly scoped, reasoned Admin mutations', () => {
     const source = read('src/routes/adminLostReports.ts');
-    // PHASE 16.1 (BATCH 1) deliberately added ONE write to this module. This
-    // asserts the precise shape rather than a blanket "no mutations": there is
-    // one PATCH, no POST/PUT/DELETE at all, it targets the per-report classify
-    // sub-resource, and it carries the SAME authorization chain as the read.
+    // Classification, narrow active-report correction and active-report
+    // withdrawal are separate endpoints. No broad PUT or DELETE is exposed.
     const mutations = [...source.matchAll(/app\.(post|put|patch|delete)\(/g)].map((m) => m[1]);
-    expect(mutations).toEqual(['patch']);
-    expect(source).not.toMatch(/app\.(post|put|delete)\(/);
+    expect(mutations).toEqual(['patch', 'post', 'patch']);
+    expect(source).not.toMatch(/app\.(put|delete)\(/);
     expect(source).toContain(
       "app.patch('/api/admin/lost-reports/:id/classify', authenticateJWT, requireCurrentAdminSession",
     );
-    // The inline role check — required because authenticateJWT does not look at
-    // the role — is present on BOTH routes (the read and the write).
-    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(2);
+    expect(source).toContain("app.post('/api/admin/lost-reports/:id/withdraw', authenticateJWT, requireCurrentAdminSession");
+    expect(source).toContain("app.patch('/api/admin/lost-reports/:id/edit', authenticateJWT, requireCurrentAdminSession");
+    expect(source).toContain("new Set(['item_name', 'location_area', 'location_landmark', 'reason'])");
+    expect(source).toContain('validateAdminAssignmentReason');
+    // The read plus all three writes independently enforce the admin role.
+    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(4);
   });
 
   it('the lost-report router still guards every route with requireCustomerAuth', () => {
