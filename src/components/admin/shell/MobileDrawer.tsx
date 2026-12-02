@@ -172,7 +172,7 @@ export function MobileDrawer({
           width: adminDrawerWidth,
           transitionDuration: `${adminShellTransitionMs}ms`,
         }}
-        className="absolute inset-y-0 left-0 flex max-w-[85vw] flex-col border-r border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-[var(--shadow-raised)]"
+        className="r4m-admin-mobile-drawer absolute inset-y-0 left-0 flex max-w-[85vw] flex-col border-r border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-[var(--shadow-raised)]"
       >
         <div className="flex items-center justify-between gap-3 border-b border-[var(--appearance-border)] px-4 py-3">
           <span className="truncate text-body font-extrabold text-[var(--appearance-text-primary)]">
