@@ -146,10 +146,11 @@ const category = (over: Partial<SocialCategory> = {}): SocialCategory => ({
   ...over,
 });
 
-  it('Finder reporting does not expose a category selector or require a category choice', () => {
+  it('Finder reporting keeps category optional while allowing the Finder to correct a suggestion', () => {
     const finder = read('src/components/FinderView.tsx');
-    expect(finder).not.toContain('id="finder-category"');
-    expect(finder).toContain('No category selection is needed.');
+    expect(finder).toContain('id="finder-category-choice"');
+    expect(finder).toContain('Choose or correct the item type');
+    expect(finder).toContain('value={categoryId || suggestedCategoryId}');
     expect(finder).toContain('Category not listed? Suggest one (optional)');
     expect(finder).toContain('Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.');
   });
