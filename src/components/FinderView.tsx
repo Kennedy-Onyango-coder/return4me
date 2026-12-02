@@ -1197,7 +1197,14 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   Finder review. They are not identity or ownership verification. */}
               {photoBase64 && Boolean(categories.find((category: any) => category.id === (categoryManuallySet ? categoryId : suggestedCategoryId))?.is_sensitive_document) && (
                 <div className="rounded-xl border border-line-subtle bg-white p-4 space-y-3">
-                  <div><p className="text-sm font-semibold text-primary-green">Document details</p><p className="text-xs text-ink-muted">Please check the details and correct anything the scan got wrong.</p></div>
+                  <div>
+                    <p className="text-sm font-semibold text-primary-green">Document details</p>
+                    <p className="text-xs text-ink-muted">
+                      {(extractedName || extractedNumber)
+                        ? 'We read the details below from the document. Please confirm or correct them.'
+                        : 'No details were read automatically. Enter any visible information if available.'}
+                    </p>
+                  </div>
                   <Input id="finder-extracted-name" label="Name on document" type="text" value={extractedName} onChange={(event) => { setExtractedName(event.target.value.slice(0, 200)); setDocumentDetailsReviewed(false); }} maxLength={200} />
                   <Input id="finder-extracted-number" label="Document or reference number" type="text" value={extractedNumber} onChange={(event) => { setExtractedNumber(event.target.value.slice(0, 120)); setDocumentDetailsReviewed(false); }} maxLength={120} />
                   {(extractedName || extractedNumber) && <label className="flex items-start gap-2 text-sm text-ink"><input type="checkbox" checked={documentDetailsReviewed} onChange={(event) => setDocumentDetailsReviewed(event.target.checked)} className="mt-1" /><span>I have checked these details and corrected anything that was wrong.</span></label>}
