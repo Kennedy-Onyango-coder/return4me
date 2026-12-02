@@ -787,6 +787,27 @@ export const SocialService = {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item no longer exists.' });
       return 'permanent_failure';
     }
+    if (item.status !== 'at_agent' || item.flaggedForReview) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'retryable_failure',
+        lastError: 'Item is not yet released from Admin review in Agent custody; retry deferred.',
+      });
+      return 'retryable_failure';
+    }
+    if (!item.verification_status || item.verification_status === 'pending') {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'retryable_failure',
+        lastError: 'Agent physical verification is still pending; retry deferred.',
+      });
+      return 'retryable_failure';
+    }
+    if (item.verification_status === 'rejected') {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'permanent_failure',
+        lastError: 'Agent rejected the item; publication is not permitted.',
+      });
+      return 'permanent_failure';
+    }
     const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
     if (!item.verified_category_id || !Number.isFinite(Number(item.locked_total_fee)) || Number(item.locked_total_fee) <= 0) {
       await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'Item is missing its Agent-verified category or positive locked Admin recovery price.' });
@@ -850,7 +871,20 @@ export const SocialService = {
 
   async broadcastVerifiedItem(item: SocialItem, agent?: SocialAgent, category?: SocialCategory): Promise<void> {
     if (await this._isPublishingPaused()) {
-      console.log(`[SOCIAL SERVICE] Publishing is paused — skipping broadcast for item ID: ${item.id}.`);
+      // A pause is a durable, retryable hold, not a silent skip. Claim one
+      // idempotent row per platform so the Admin monitor can see it and the
+      // existing retry sweep can resume it after the pause is lifted.
+      const pauseReason = 'Social publishing is paused; retry deferred.';
+      await Promise.all(['telegram', 'facebook', 'twitter'].map(async platform => {
+        const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'found_notice');
+        if (claimed) {
+          await db.recordSocialPublicationResult(item.id, platform, 'found_notice', {
+            status: 'retryable_failure',
+            lastError: pauseReason,
+          });
+        }
+      }));
+      console.log(`[SOCIAL SERVICE] Publishing is paused — deferred item ${item.id} into the retry monitor.`);
       return;
     }
 

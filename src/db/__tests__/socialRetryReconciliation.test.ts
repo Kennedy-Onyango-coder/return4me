@@ -232,6 +232,18 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
   });
 
+  it('records a retryable per-platform row when the initial found notice is held by the global pause', () => {
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'found_notice')");
+    expect(socialTs).toContain("status: 'retryable_failure'");
+    expect(socialTs).toContain('deferred item');
+  });
+
+  it('refuses retry while the item is flagged or not yet in Agent custody/verified', () => {
+    expect(socialTs).toContain("if (item.status !== 'at_agent' || item.flaggedForReview)");
+    expect(socialTs).toContain("item.verification_status === 'pending'");
+    expect(socialTs).toContain("item.verification_status === 'rejected'");
+  });
+
   it('applies the emergency publishing pause to retry execution', () => {
     expect(socialTs).toContain("if (await this._isPublishingPaused()) {");
     expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
