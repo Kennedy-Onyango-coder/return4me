@@ -396,7 +396,7 @@ export default function CustomerDashboard({
 
             {claim.item && (
               <p className="text-body font-extrabold text-[var(--appearance-text-primary)] break-words">
-                {claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id}
+                {claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id}
               </p>
             )}
 

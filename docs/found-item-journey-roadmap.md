@@ -286,7 +286,7 @@ A dry-run-first script is available at `scripts/migrate-legacy-document-identifi
 
 ### Claimant matching and social retry closure
 
-- [x] The non-sensitive Finder item name now contributes to lost-report text corroboration, so the label submitted by the Finder can help a claimant's possible-match discovery when the free description is sparse.
+- [x] The non-sensitive Finder item name contributes to lost-report text corroboration, appears on claimant possible-match cards, and is shown in the authenticated Customer Dashboard claim summary. Sensitive-document labels are excluded from matching and customer display.
 - [x] Finder-entered structured attributes (brand/model/colour/institution/qualification) remain visible only to Agent/Admin and are deliberately excluded from automated matching until an Agent-verified version exists.
 - [x] Global social publishing pause now creates idempotent retryable rows for each platform instead of silently skipping the notice. The Admin Social Publication Monitor can see the deferred attempt and the existing retry sweep can resume it after the pause is lifted.
 - [x] Social retries now refuse items not in Agent custody, still flagged for Admin review, or not physically verified. Missing Admin-priced fee/category is deferred for retry after configuration; rejected items are permanently blocked.

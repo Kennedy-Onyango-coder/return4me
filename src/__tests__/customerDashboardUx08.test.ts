@@ -401,6 +401,7 @@ describe('UX-08 keeps the customer privacy boundary exactly where it was', () =>
     }
     // ...and the allowlisted display fields are exactly what it renders.
     for (const field of [
+      'claim.item.item_name',
       'claim.item.document_name_fuzzy',
       'claim.item.category_id',
       'claim.item.location_description',
