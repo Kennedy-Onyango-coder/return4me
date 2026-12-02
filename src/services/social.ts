@@ -876,6 +876,7 @@ export const SocialService = {
     if (!item) return null;
     const categoryId = item.verified_category_id || item.category_id;
     const category = categoryId ? await db.getCategory(categoryId) : undefined;
+    const agent = item.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : undefined;
     const sensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document);
 
     if (publicationType === 'reunited_notice') {
@@ -905,8 +906,8 @@ export const SocialService = {
       documentNumberClue: clues.documentNumberClue,
       location: clues.location,
       createdAtIso: item.created_at ?? null,
-      shopName: undefined,
-      agentAddress: undefined,
+      shopName: agent?.business_name ?? null,
+      agentAddress: agent?.location_address ?? null,
       itemId: item.id,
     });
     const text = platform === 'telegram'
