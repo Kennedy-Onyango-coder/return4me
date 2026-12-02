@@ -365,7 +365,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   wider than it needed to be; the shared `min-w-24` floor (96px,
                   the 8-point rhythm's 24 step) keeps it from collapsing. */}
           <div className="hidden xl:flex shrink-0 items-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-1 shadow-raised">
-            <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} minWidth="min-w-24" />
+            <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
           </div>
 
           {/* UX-02 — SIGN IN, WHERE THE LOCKED IA PUTS IT (after Language and
@@ -454,7 +454,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               actually left over on a narrow phone, and the language toggle keeps
               its FULL visible word and its 44px `md` size (Batch B/C pin both). */}
           <div className="flex xl:hidden items-center gap-1 md:gap-2">
-            <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} minWidth="min-w-0 flex-1 sm:min-w-24 sm:flex-none" />
+            <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
             <button
               ref={menuTriggerRef}
               type="button"
@@ -652,7 +652,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
 
               {/* Drawer Footer Controls */}
               <div className="space-y-4 border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5">
-                <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} fullWidth />
+                <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
 
                 {/* Account (Phase 2) — opens the customer account / dashboard.
                     A single restrained entry point rather than a new section:
