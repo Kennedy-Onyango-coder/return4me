@@ -272,8 +272,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                 {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
                               </div>
                               {preview.image_mode === 'sensitive_placeholder' ? (
-                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-dashed border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-5 text-center text-xs text-[var(--appearance-text-muted)]">
-                                  Document photo withheld. A privacy-safe branded placeholder is intended for this notice.
+                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-[var(--appearance-border)] bg-white px-4 py-3">
+                                  <img src="/assets/logo_wordmark_white_bg.jpg" alt="Return4me privacy-safe document placeholder" className="max-h-20 max-w-full object-contain" />
                                 </div>
                               ) : preview.image_mode === 'verified_item_photo' ? (
                                 <p className="mb-3 text-xs text-[var(--appearance-text-muted)]">Verified item photo is eligible for this non-sensitive notice; the private storage URL is not exposed here.</p>
