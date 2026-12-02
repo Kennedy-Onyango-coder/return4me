@@ -238,6 +238,11 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('deferred item');
   });
 
+  it('records a retryable per-platform row when the reunited notice is held by the global pause', () => {
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
+    expect(socialTs).toContain('deferred reunited notice');
+  });
+
   it('refuses retry while the item is flagged or not yet in Agent custody/verified', () => {
     expect(socialTs).toContain("if (item.status !== 'at_agent' || item.flaggedForReview)");
     expect(socialTs).toContain("item.verification_status === 'pending'");

@@ -945,7 +945,20 @@ export const SocialService = {
    */
   async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string): Promise<PublicationOutcome | void> {
     if (await this._isPublishingPaused()) {
-      console.log(`[SOCIAL SERVICE] Publishing is paused — skipping reunited-notice for item ID: ${item.id}.`);
+      // Keep the closure notice visible in the same Admin retry monitor.
+      // Retry invocations are handled by retryReunitedNoticePost's pause
+      // guard; this branch is for the initial publication event.
+      const pauseReason = 'Social publishing is paused; retry deferred.';
+      await Promise.all(['telegram', 'facebook', 'twitter'].map(async platform => {
+        const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice');
+        if (claimed) {
+          await db.recordSocialPublicationResult(item.id, platform, 'reunited_notice', {
+            status: 'retryable_failure',
+            lastError: pauseReason,
+          });
+        }
+      }));
+      console.log(`[SOCIAL SERVICE] Publishing is paused — deferred reunited notice for item ${item.id} into the retry monitor.`);
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
