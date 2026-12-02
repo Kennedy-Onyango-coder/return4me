@@ -971,7 +971,7 @@ export const SocialService = {
       return;
     }
     const categoryName = buildCategoryLabel(category, 'Item');
-    const safeLocation = sanitizeSocialText(item.location_description);
+    const safeLocation = sanitizeSocialText(item.verified_found_area || 'the reported area');
     const text = `UPDATE: NOTICE CLOSED\n\n` +
       `The ${categoryName} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\n\n` +
       `This listing is now closed and no longer available for claim.`;
