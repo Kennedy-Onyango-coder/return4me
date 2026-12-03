@@ -78,7 +78,7 @@ async function approveTestPublication(itemId: string, platform: string, publicat
     sensitive: false,
     imageMode: 'none',
   })).toBe(true);
-  const approved = await db.approveSocialPublicationForSend(publicationId!, 'test-admin', 'Synthetic test approval', previewHash);
+  const approved = await db.approveSocialPublicationForSend(publicationId!, 'test-admin', 'Synthetic test approval', previewHash, 'social-graphics/synthetic-test.png');
   expect(approved).not.toBeNull();
   return { publicationId: publicationId!, previewHash };
 }
