@@ -807,13 +807,13 @@ export const PaymentService = {
     verified: boolean;
     reason: string;
     providerTrackingId: string | null;
-    transactions: Array<{ transactionId: string | null; providerStatus: string | null; verdict: PayoutTransactionVerdict }>;
+    transactions: Array<{ transactionId: string | null; providerStatus: string | null; statusCode: string | null; providerReference: string | null; account: string | null; amount: string | null; currency: string | null; narrative: string | null; verdict: PayoutTransactionVerdict }>;
   }> {
     type BatchStatusView = {
       verified: boolean;
       reason: string;
       providerTrackingId: string | null;
-      transactions: Array<{ transactionId: string | null; providerStatus: string | null; verdict: PayoutTransactionVerdict }>;
+      transactions: Array<{ transactionId: string | null; providerStatus: string | null; statusCode: string | null; providerReference: string | null; account: string | null; amount: string | null; currency: string | null; narrative: string | null; verdict: PayoutTransactionVerdict }>;
     };
     const unverified = (reason: string, extra: Partial<BatchStatusView> = {}): BatchStatusView => ({
       verified: false,
@@ -889,6 +889,15 @@ export const PaymentService = {
       return {
         transactionId,
         providerStatus,
+        statusCode: entry?.status_code != null ? String(entry.status_code) : null,
+        // Provider receipt (M-Pesa TRANS ID) is not the IntaSend transaction_id.
+        providerReference: entry?.provider_reference != null
+          ? String(entry.provider_reference)
+          : entry?.provider_ref != null ? String(entry.provider_ref) : null,
+        account: entry?.account != null ? String(entry.account) : null,
+        amount: entry?.amount != null ? String(entry.amount) : null,
+        currency: entry?.currency != null ? String(entry.currency) : (data?.currency != null ? String(data.currency) : null),
+        narrative: entry?.narrative != null ? String(entry.narrative) : null,
         verdict,
       };
     });
