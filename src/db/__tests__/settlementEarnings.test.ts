@@ -155,6 +155,50 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     expect(pending.reviewRequiredEarnings).toBe(0);
   });
 
+  it('attributes a payout to the immutable booked Agent even if the item is assigned to someone else later', async () => {
+    const originalAgentId = await makeAgent('HIST-A');
+    const currentAgentId = await makeAgent('HIST-B');
+    const categoryId = await makeCategory('HIST');
+    const itemId = `TEST-ITEM-EARNINGS-HIST-${testRunId}`;
+    await db.createItem({
+      id: itemId,
+      category_id: categoryId,
+      photo_url: 'test-photo.jpg',
+      ocr_extracted_number: null,
+      ocr_extracted_name: null,
+      document_number_hash: null,
+      document_name_fuzzy: null,
+      location_description: 'Test location',
+      latitude: null,
+      longitude: null,
+      finder_phone: '+254700000039',
+      assigned_agent_id: currentAgentId,
+      status: 'at_agent',
+      flaggedForReview: false,
+      isDescriptionOnly: false,
+      description: null,
+      is_sensitive_document: false,
+      rejection_reason: null,
+      locked_total_fee: 1000,
+      locked_finder_share: 250,
+      locked_agent_share: 350,
+      locked_platform_share: 400,
+    } as any);
+    await db.logTransaction({
+      claim_id: null,
+      item_id: itemId,
+      type: 'agent_payout',
+      amount: 125,
+      phone_or_till: '+254700000038',
+      status: 'completed',
+      agent_recipient_id: originalAgentId,
+      payout_outcome: 'completed',
+    } as any);
+
+    expect((await db.getAgentEarnings(originalAgentId)).totalEarned).toBe(125);
+    expect((await db.getAgentEarnings(currentAgentId)).totalEarned).toBe(0);
+  });
+
   it('a disputed claim moves its pending payout into the explicit hold figure', async () => {
     const { claimId, agentId } = await makeEscrowHeldClaim('DISPUTED');
     await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
