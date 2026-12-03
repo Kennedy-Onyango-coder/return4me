@@ -400,6 +400,9 @@ export function toAdminSafeItemView(
     finder_phone: item.finder_phone,
     assigned_agent_id: item.assigned_agent_id ?? null,
     status: item.status,
+    // Admin-only lifecycle metadata: never copy these fields into public, Agent or claimant views.
+    withdrawn_at: item.withdrawn_at ?? null,
+    withdrawal_reason: item.withdrawal_reason ?? null,
     flaggedForReview: item.flaggedForReview ?? false,
     isDescriptionOnly: item.isDescriptionOnly ?? false,
     description: item.description ?? null,
