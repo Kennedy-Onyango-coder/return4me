@@ -6903,7 +6903,13 @@ class DatabaseEngine {
    * bodies can echo credential-bearing request URLs and provider IDs are not
    * needed to decide whether an operator should reconcile a row.
    */
-  public async getRecentSocialPublications(limit = 50): Promise<Array<{
+  public async getRecentSocialPublications(opts: {
+    limit?: number;
+    offset?: number;
+    search?: string | null;
+    platform?: string | null;
+    status?: string | null;
+  } = {}): Promise<{ publications: Array<{
     id: string;
     item_id: string;
     platform: string;
@@ -6916,33 +6922,46 @@ class DatabaseEngine {
     has_error: boolean;
     approved: boolean;
     preview_text: string | null;
-  }>> {
+  }>; hasMore: boolean }> {
     try {
-      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
+      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(opts.limit) || 50)));
+      const offset = Math.max(0, Math.trunc(Number(opts.offset) || 0));
+      const conditions: any[] = [];
+      if (opts.platform) conditions.push(eq(socialPublicationsTable.platform, opts.platform));
+      if (opts.status) conditions.push(eq(socialPublicationsTable.status, opts.status));
+      const search = typeof opts.search === 'string' ? opts.search.trim() : '';
+      if (search) conditions.push(ilike(socialPublicationsTable.item_id, '%' + search + '%'));
+      const where = conditions.length === 0 ? undefined : conditions.length === 1 ? conditions[0] : and(...conditions);
       const rows = await drizzleDb
         .select()
         .from(socialPublicationsTable)
-        .orderBy(desc(socialPublicationsTable.created_at))
-        .limit(boundedLimit);
+        .where(where)
+        .orderBy(desc(socialPublicationsTable.created_at), desc(socialPublicationsTable.id))
+        .limit(offset + boundedLimit + 1);
+      const page = rows.slice(offset, offset + boundedLimit);
+      const hasMore = rows.length > offset + boundedLimit;
       const iso = (value: any): string | null => {
         if (!value) return null;
         const date = new Date(value);
         return Number.isNaN(date.getTime()) ? null : date.toISOString();
       };
-      return rows.map((row) => ({
-        id: row.id,
-        item_id: row.item_id,
-        platform: row.platform,
-        publication_type: row.publication_type,
-        status: row.status,
-        attempt_count: row.attempt_count ?? 1,
-        next_attempt_at: iso(row.next_attempt_at),
-        created_at: iso(row.created_at),
-        completed_at: iso(row.completed_at),
-        has_error: Boolean(row.last_error),
-        approved: Boolean(row.approved_at),
-        preview_text: row.preview_text ?? null,
-      }));
+      return {
+        publications: page.map((row) => ({
+          id: row.id,
+          item_id: row.item_id,
+          platform: row.platform,
+          publication_type: row.publication_type,
+          status: row.status,
+          attempt_count: row.attempt_count ?? 1,
+          next_attempt_at: iso(row.next_attempt_at),
+          created_at: iso(row.created_at),
+          completed_at: iso(row.completed_at),
+          has_error: Boolean(row.last_error),
+          approved: Boolean(row.approved_at),
+          preview_text: row.preview_text ?? null,
+        })),
+        hasMore,
+      };
     } catch (error) {
       console.error('Failed to list recent social publications:', error);
       throw new Error('Failed to list recent social publications.');
