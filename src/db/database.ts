@@ -1506,6 +1506,7 @@ export interface LostReport {
   withdrawn_at?: string | Date | null;
   withdrawn_by?: string | null;
   withdrawal_reason?: string | null;
+  archived_at?: string | null;
 }
 
 // Normalizes a raw row (real Postgres returns Date objects for timestamptz;
