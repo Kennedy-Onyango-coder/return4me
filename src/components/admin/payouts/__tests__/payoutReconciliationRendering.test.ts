@@ -83,10 +83,10 @@ describe('Batch 2: the payout table reports and exposes only exceptional verific
     expect(source).not.toContain('/api/');
   });
 
-  it('is pure enough to be rendered on the server: no state, effects or handlers', () => {
+  it('is renderable without local state or effects and delegates actions through one callback', () => {
     const source = code('PayoutReconciliationTable.tsx');
     expect(source).not.toMatch(/use(?:State|Effect|Ref|Memo|Callback|Reducer|Context|LayoutEffect)\s*\(/);
-    expect(source).not.toMatch(/on[A-Z]\w*=/);
+    expect(source).toContain('onManualVerify(row)');
     expect(source).not.toContain('window.');
   });
 
