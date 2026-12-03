@@ -343,6 +343,8 @@ export interface FoundItem {
   withdrawn_at?: string | Date | null;
   withdrawn_by?: string | null;
   withdrawal_reason?: string | null;
+  archived_at?: string | Date | null;
+  archive_reason?: string | null;
   locked_total_fee?: number | null;
   locked_finder_share?: number | null;
   locked_agent_share?: number | null;
