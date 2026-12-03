@@ -72,7 +72,7 @@ describe('premium appearance selector', () => {
   });
 
   it('preserves the five public destinations and mounts no language control', () => {
-    for (const destination of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
     expect(navbar).not.toMatch(/t\.agentBtn/);
