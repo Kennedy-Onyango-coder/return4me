@@ -6420,6 +6420,41 @@ async function createApp() {
     }
   });
 
+  // MANUAL RECONCILIATION — records what an Admin has independently verified
+  // on the external platform. This route deliberately makes NO provider call.
+  app.post('/api/admin/social/:id/reconcile', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const outcome = typeof req.body?.outcome === 'string' ? req.body.outcome : '';
+      const verificationBasis = typeof req.body?.verification_basis === 'string' ? req.body.verification_basis.trim() : '';
+      const liveText = typeof req.body?.live_text === 'string' ? req.body.live_text.trim() : null;
+      const allowed = ['edit_applied', 'edit_not_applied', 'takedown_removed', 'takedown_still_live'];
+      if (!allowed.includes(outcome)) return res.status(400).json({ error: 'Choose a valid reconciliation outcome.' });
+      if (verificationBasis.length < 5 || verificationBasis.length > 500) {
+        return res.status(400).json({ error: 'External verification basis must be between 5 and 500 characters.' });
+      }
+      if ((outcome === 'edit_applied' || outcome === 'edit_not_applied') &&
+        (!liveText || liveText.length > 6000)) {
+        return res.status(400).json({ error: 'Enter the exact live post text you verified (1–6,000 characters).' });
+      }
+      if (liveText !== null && liveText.length > 6000) {
+        return res.status(400).json({ error: 'Verified live post text must be 6,000 characters or fewer.' });
+      }
+      const liveTextHash = liveText !== null
+        ? crypto.createHash('sha256').update(liveText).digest('hex')
+        : null;
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.reconcileSocialPublication(id, outcome as any, liveText, liveTextHash, verificationBasis, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Social publication not found.' });
+      if (result === 'wrong_state') return res.status(409).json({ error: 'This publication is no longer in the uncertain state for that reconciliation outcome. Refresh the monitor.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'reconciled', outcome });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_RECONCILIATION_ERROR');
+    }
+  });
+
   app.post('/api/admin/social/:id/retry', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
