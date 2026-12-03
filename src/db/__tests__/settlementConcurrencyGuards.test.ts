@@ -167,7 +167,7 @@ describe('automatic settlement approval', () => {
 
     const approval = await db.approveSettlement(
       claimId,
-      'SYSTEM',
+      'SYSTEM_AUTO_REVIEW_WINDOW',
       'Automatic approval after the review period; test fixture.',
     );
     expect(approval.ok).toBe(true);
@@ -186,7 +186,7 @@ describe('automatic settlement approval', () => {
 
     const approval = await db.approveSettlement(
       claimId,
-      'SYSTEM',
+      'SYSTEM_AUTO_REVIEW_WINDOW',
       'Automatic approval must wait for the review deadline.',
     );
     expect(approval.ok).toBe(false);
