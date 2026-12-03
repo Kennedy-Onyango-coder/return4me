@@ -8,6 +8,7 @@ const database = read('../db/database.ts');
 const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
 const graphicPreview = read('../components/admin/social/SocialPostGraphicPreview.tsx');
 const admin = read('../components/AdminView.tsx');
+const safeViews = read('../services/adminSafeViews.ts');
 
 describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
@@ -68,7 +69,10 @@ describe('Admin social publication monitoring boundary', () => {
     expect(graphicPreview).toContain('template.sensitivity !== \'ordinary_item\'');
     expect(graphicPreview).toContain('drawCover(ctx, photo, photoX, photoY, photoW, photoH,');
     expect(database).toContain('sensitive_preview_photo_url');
-    expect(database).not.toContain('sensitive_preview_photo_url: row.sensitive_preview_photo_url');
+    const itemViewStart = safeViews.indexOf('export function toAdminSafeItemView(');
+    const itemViewEnd = safeViews.indexOf('\n}', itemViewStart);
+    expect(itemViewStart).toBeGreaterThan(-1);
+    expect(safeViews.slice(itemViewStart, itemViewEnd)).not.toContain('sensitive_preview_photo_url');
   });
 
   it('warns before retrying an unknown provider outcome and does not render raw provider error text', () => {
