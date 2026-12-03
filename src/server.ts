@@ -6156,20 +6156,61 @@ async function createApp() {
       if (req.user?.role !== 'admin') {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
-      const rawLimit = req.query.limit;
-      let limit = 50;
-      if (rawLimit !== undefined) {
-        if (typeof rawLimit !== 'string' || !/^\d+$/.test(rawLimit)) {
-          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
-        }
-        limit = Number(rawLimit);
-        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
-          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
-        }
+      const q = (req.query ?? {}) as Record<string, unknown>;
+      const boundedInteger = (raw: unknown, fallback: number, maximum: number): number | null => {
+        if (raw === undefined) return fallback;
+        if (typeof raw !== 'string' || !/^\\d+$/.test(raw)) return null;
+        const value = Number(raw);
+        return Number.isSafeInteger(value) && value >= 0 && value <= maximum ? value : null;
+      };
+      const limit = boundedInteger(q.limit, 50, 100);
+      const offset = boundedInteger(q.offset, 0, 1000000);
+      if (limit === null || limit < 1 || offset === null) {
+        return res.status(400).json({ error: 'Invalid social publication page. Limit must be 1–100 and offset must be non-negative.' });
       }
-      const publications = await db.getRecentSocialPublications(limit);
+      const single = (value: unknown): string | null | false => {
+        if (value === undefined) return null;
+        if (typeof value !== 'string') return false;
+        return value;
+      };
+      const rawSearch = single(q.search);
+      const rawPlatform = single(q.platform);
+      const rawStatus = single(q.status);
+      if (rawSearch === false || rawPlatform === false || rawStatus === false) {
+        return res.status(400).json({ error: 'Social publication filters must be single text values.' });
+      }
+      const search = rawSearch?.trim() || '';
+      if (search.length > 80 || search.includes('%') || search.includes('_') || search.split('').some(character => {
+        const code = character.charCodeAt(0);
+        return code <= 0x1f || code === 0x7f;
+      })) {
+        return res.status(400).json({ error: 'Item reference search must be 80 characters or fewer and contain ordinary text only.' });
+      }
+      const platform = rawPlatform?.trim() || '';
+      if (platform && !['facebook', 'telegram', 'twitter'].includes(platform)) {
+        return res.status(400).json({ error: 'Unsupported social platform filter.' });
+      }
+      const status = rawStatus?.trim() || '';
+      const allowedStatuses = [
+        'awaiting_admin_approval', 'approved', 'published', 'edited', 'taken_down',
+        'edit_unknown', 'takedown_unknown', 'retryable_failure', 'permanent_failure',
+        'unknown', 'rejected_by_admin', 'retrying', 'failed',
+      ];
+      if (status && !allowedStatuses.includes(status)) {
+        return res.status(400).json({ error: 'Unsupported social publication status filter.' });
+      }
+      const result = await db.getRecentSocialPublications({
+        limit,
+        offset,
+        search,
+        platform: platform || null,
+        status: status || null,
+      });
       res.setHeader('Cache-Control', 'no-store');
-      return res.json({ publications });
+      return res.json({
+        publications: result.publications,
+        pagination: { limit, offset, hasMore: result.hasMore },
+      });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATIONS_READ_ERROR');
     }
