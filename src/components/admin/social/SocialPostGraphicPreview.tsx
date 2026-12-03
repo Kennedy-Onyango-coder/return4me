@@ -197,7 +197,8 @@ function drawCard(canvas: HTMLCanvasElement, template: SocialPublicationTemplate
   ctx.fillText('Continue through the secure Return4me claim process.', 600, footerY + 122);
   ctx.font = 'bold 24px Arial, sans-serif';
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillText('return4me.co.ke', 600, footerY + 188);
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.fillText(template.claimUrl || 'return4me.co.ke', 600, footerY + 188, 980);
   ctx.font = '16px Arial, sans-serif';
   ctx.fillStyle = '#DCE9E0';
   ctx.fillText(template.sensitivity === 'ordinary_item'
