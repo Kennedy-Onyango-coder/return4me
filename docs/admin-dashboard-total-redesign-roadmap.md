@@ -506,3 +506,12 @@ The approval gate does not retroactively remove or edit posts already live on pr
 - Updated the social post time label to explicitly read `EAT (Kenya time)` in the long-form Facebook and Telegram previews; X retains the compact EAT label to preserve its 280-character cap.
 - No production logic was weakened, no authorization checks were relaxed, and no social provider call or production action was made.
 - **Rerun:** CI run #885 is now in progress against HEAD `43d8d6084cc7fadd7adf17e6d6b9c67a604555bd`. Full acceptance remains pending.
+
+
+### CI run #886 failure analysis and repair
+
+- Run #886 on commit `b33ac2c7de121579982f12a569d206caf1c80d88`: dependency installation and TypeScript/lint passed; Vitest reported **7,106 passed, 10 skipped, 1 failed** across 411 files.
+- The sole failure was `src/__tests__/dashboardCrossSurfaceBatch8.test.ts`: the Admin navigation registry correctly added the new **Publishing** group for Publication Activity, but the older expected group-label list still omitted it.
+- Updated the regression assertion to include `Publishing` between `Recovery Operations` and `Platform Settings`. This aligns the test with the actual navigation structure; no application behaviour or authorization was changed.
+- Build, browser keyboard/focus acceptance, responsive/route acceptance and secret scan were skipped by CI after the test failure. They remain unverified until a complete exact-head run passes.
+- **Repair commit:** `02a2f98ae4e63c62d2556a5843007f40962240fc`. Awaiting exact-head CI; PR #66 remains open and unmerged.
