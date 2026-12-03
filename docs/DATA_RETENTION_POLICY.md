@@ -59,10 +59,17 @@ the retention period for the *entire record* has genuinely expired.
   This document governs what Return4me's own database retains, not what those
   processors independently keep. Return4me currently sends notifications by
   email only; SMS delivery is disabled.
-- **Legal holds.** Any record subject to an active legal hold, subpoena, or
-  ongoing dispute/investigation is retained regardless of the schedule
-  above until the hold is lifted. No automated sweep should ever purge a
-  record with `legal_hold` status set.
+- **Legal holds.** The policy requirement is to preserve records subject to an
+  active legal hold, subpoena or ongoing dispute/investigation until the hold is
+  lifted. **Known implementation gap:** the current handover-photo sweep selects
+  old photos by `claims.status = 'released'`, non-null photo URL and the claim's
+  `updated_at`; it does not join the related item to check `items.status =
+  'legal_hold'` or independently check for a preservation request. Therefore the
+  current code does not prove that every handover photo under a legal hold is
+  excluded from purging. Keep this schedule in draft and do not claim the hold
+  exception is fully enforced until the query and its tests are repaired.
+  Other retention paths must be reviewed for the same exclusion before this
+  schedule is approved.
 
 ## 4. Implementation status
 
