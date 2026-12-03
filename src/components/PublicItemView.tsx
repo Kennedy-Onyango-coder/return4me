@@ -150,18 +150,33 @@ export default function PublicItemView({
   // public DTO names, and the coarse public area. Parts the item does not have
   // are dropped rather than rendered as an empty separator, and an item with no
   // location at all simply has no location row.
-  const locationLine = [item?.found_county, item?.administrative_unit_name, item?.location_description]
+  const isSensitiveDocument = item?.is_sensitive_document !== false;
+  const locationLine = [
+    item?.found_county,
+    item?.administrative_unit_name,
+    isSensitiveDocument ? null : item?.location_description,
+  ]
     .filter((part: any) => typeof part === 'string' && part.trim().length > 0)
     .join(' · ');
 
-  // WHEN it was found: created_at is the only date the public read model
-  // publishes, and it is the same value the owner-facing match card shows as
-  // the approximate found date (services/lostReportMatchView.ts -> found_at).
-  const foundDate = item?.created_at
-    ? new Date(item.created_at).toLocaleDateString('en-US', {
+  // The Finder's declared found date is distinct from the report timestamp.
+  const foundDate = item?.found_date
+    ? new Date(item.found_date).toLocaleDateString('en-KE', {
         month: 'short',
         day: 'numeric',
         year: 'numeric',
+      })
+    : '';
+
+  // created_at records when Return4me received the report, not when the item
+  // was found. Keep it as a separately labelled timestamp.
+  const reportedAt = item?.created_at
+    ? new Date(item.created_at).toLocaleString('en-KE', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
       })
     : '';
 
@@ -410,6 +425,13 @@ export default function PublicItemView({
                       <div>
                         <dt className={factLabelClass}>{'Found date'}</dt>
                         <dd className={factValueClass}>{foundDate}</dd>
+                      </div>
+                    ) : null}
+
+                    {reportedAt ? (
+                      <div>
+                        <dt className={factLabelClass}>{'Reported'}</dt>
+                        <dd className={factValueClass}>{reportedAt}</dd>
                       </div>
                     ) : null}
 
