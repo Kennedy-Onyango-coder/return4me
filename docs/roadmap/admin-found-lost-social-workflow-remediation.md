@@ -3,7 +3,7 @@
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Implementation branch:** `fix/admin-archive-social-reconciliation-national-id-submit`  
 **Base:** `main` at `c1f28c9c8e228dbbfa06c63cc1973026a34bfbfd`  
-**Status:** In progress — National ID fix, F-01 DTO correction and F-05 search/status controls implemented; remaining archive/social work and exact-head CI acceptance pending.
+**Status:** In progress — National ID fix, F-01 DTO correction, F-03 reconciliation, F-04 social pagination/filters and F-05 Lost Reports search/status controls implemented; reversible archive/restore and exact-head CI acceptance pending.
 
 ## Completed in this batch
 
@@ -38,8 +38,8 @@
 | National ID validator root cause and regression | Implemented; CI pending | `src/services/documentNumberValidation.ts`, `src/services/__tests__/documentNumberValidation.test.ts` |
 | F-01 withdrawn DTO/UI | Partially implemented | Admin-only DTO now carries withdrawn_at and withdrawal_reason; existing UI reads withdrawn_at. Filter and regression acceptance pending |
 | F-02 reversible archive/restore | Pending | Not yet implemented |
-| F-03 social reconciliation | Pending | Not yet implemented |
-| F-04 social pagination/search/filters | Pending | Not yet implemented |
+| F-03 social reconciliation | Implemented; CI pending | Admin-only route, transaction/CAS DB transition, required verification basis, audit event and UI outcome controls; no provider calls |
+| F-04 social pagination/search/filters | Implemented; CI pending | Bounded DB page, server filter validation, UI controls and page navigation; focused source-contract test updated |
 | F-05 Lost Reports search/status filters | Implemented; CI pending | Server query, route validation, GET client, UI controls, endpoint and UI regression assertions updated |
 | Full Finder-to-social regression | Pending | Not yet run |
 
