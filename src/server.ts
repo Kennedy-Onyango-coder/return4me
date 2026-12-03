@@ -162,7 +162,7 @@ import { INACTIVE_CLAIM_STATUSES, isPickupEligibleClaimStatus, CLAIM_UNAVAILABLE
 // E3A - the ONE payout retry-eligibility rule. The settlement executor must not
 // re-derive "is this payout safe to send?" locally: it asks this predicate,
 // which is also what the data layer's unresolved-payout query uses.
-import { isPayoutSubmittable } from './config/payoutOutcomes';
+import { isPayoutSubmittable, isPayoutConfirmable } from './config/payoutOutcomes';
 // BATCH 1 — the phone-only payout destination policy. Like isPayoutSubmittable
 // above, the executor must not re-derive this rule locally: it asks the ONE
 // pure predicate, which is exhaustively unit-tested without booting this file.
@@ -5268,6 +5268,105 @@ async function createApp() {
       sendServerError(res, e, 'UNHANDLED_ROUTE_ERROR');
     }
   });
+
+  // Exceptional one-Admin reconciliation after the administrator has
+  // independently checked the IntaSend merchant dashboard. This records a
+  // human attestation only: it does not call IntaSend or initiate any transfer.
+  app.post(
+    '/api/admin/payout-reconciliation/:ledgerEntryId/manual-verify',
+    authenticateJWT,
+    requireCurrentAdminSession,
+    requireAdminPermission(ADMIN_PERMISSIONS.CLAIMS_PAYOUT_MANUAL_VERIFY),
+    async (req, res) => {
+      try {
+        if (req.user?.role !== 'admin') {
+          return res.status(403).json({ error: 'Administrator access required.' });
+        }
+        const body = req.body && typeof req.body === 'object' ? req.body : {};
+        const ledgerEntryId = String(req.params?.ledgerEntryId || '').trim();
+        const providerBatchId = typeof body.providerBatchId === 'string' ? body.providerBatchId.trim() : '';
+        const providerTransactionId = typeof body.providerTransactionId === 'string' ? body.providerTransactionId.trim() : '';
+        const providerReference = typeof body.providerReference === 'string' ? body.providerReference.trim() : '';
+        const account = typeof body.account === 'string' ? body.account.trim() : '';
+        const narrative = typeof body.narrative === 'string' ? body.narrative.trim() : '';
+        const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
+        const amount = typeof body.amount === 'number' ? body.amount : Number(body.amount);
+        const currency = typeof body.currency === 'string' ? body.currency.trim().toUpperCase() : '';
+        const statusCode = typeof body.statusCode === 'string' ? body.statusCode.trim().toUpperCase() : '';
+        const digits = (value: string) => value.replace(/\D/g, '');
+
+        if (!ledgerEntryId || !providerBatchId || !providerTransactionId || !providerReference ||
+            !account || !narrative || !reason || reason.length > 500 ||
+            body.confirmedInProviderDashboard !== true || statusCode !== 'TS100' ||
+            currency !== 'KES' || !Number.isFinite(amount) || amount < 0) {
+          return res.status(400).json({
+            error: 'Complete the provider evidence fields, confirm the IntaSend dashboard check, and provide a reason (maximum 500 characters).',
+          });
+        }
+        if (providerBatchId.length > 100 || providerTransactionId.length > 100 ||
+            providerReference.length > 100 || account.length > 30 || narrative.length > 200) {
+          return res.status(400).json({ error: 'One or more provider evidence fields exceed the allowed length.' });
+        }
+
+        const ledgerRows = await db.getLedger();
+        const row = ledgerRows.find((entry) => entry.id === ledgerEntryId);
+        if (!row || (row.type !== 'finder_payout' && row.type !== 'agent_payout')) {
+          return res.status(404).json({ error: 'Payout ledger row not found.' });
+        }
+        if (!isPayoutConfirmable(row)) {
+          return res.status(409).json({ error: 'This payout is not in a state that can be manually verified.' });
+        }
+        // The stored value is the provider tracking_id, not the dashboard's
+        // BATCH/file label. Do not let an operator substitute a PF_* file id.
+        if (!row.provider_batch_id || row.provider_batch_id !== providerBatchId) {
+          return res.status(409).json({ error: 'The provider tracking ID does not match the one recorded for this payout.' });
+        }
+        if (row.provider_transaction_id && row.provider_transaction_id !== providerTransactionId) {
+          return res.status(409).json({ error: 'The IntaSend transaction ID conflicts with the transaction already recorded.' });
+        }
+        const expectedNarrative = row.claim_id
+          ? `R4M-${row.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${row.claim_id}`
+          : '';
+        if (!expectedNarrative || narrative !== expectedNarrative ||
+            digits(account) === '' || digits(account) !== digits(row.phone_or_till) ||
+            Math.round(amount * 100) !== Math.round(Number(row.amount) * 100)) {
+          return res.status(409).json({ error: 'The recipient, amount or claim reference does not match the payout ledger.' });
+        }
+        const duplicate = ledgerRows.some((entry) =>
+          entry.id !== row.id && (
+            entry.provider_transaction_id === providerTransactionId ||
+            entry.provider_reference === providerReference
+          )
+        );
+        if (duplicate) {
+          return res.status(409).json({ error: 'This provider transaction ID or M-Pesa receipt is already linked to another ledger row.' });
+        }
+
+        const reauthentication = await checkAdminPayoutReauthentication(req, body.password);
+        if (reauthentication) return res.status(reauthentication.status).json(reauthentication.body);
+        const actor = String(req.user?.username || req.user?.userId || '').trim();
+        if (!actor) return res.status(403).json({ error: 'A named administrator identity is required.' });
+
+        const confirmed = await db.confirmPayoutVerified(row.id, {
+          providerBatchId,
+          providerTransactionId,
+          providerReference,
+          auditActor: actor,
+          auditAction: 'ADMIN_PAYOUT_MANUAL_VERIFIED',
+          auditDetails:
+            `Administrator ${actor} manually verified payout ledger row ${row.id} against the IntaSend merchant dashboard. ` +
+            `Batch tracking ID ${providerBatchId}; IntaSend transaction ${providerTransactionId}; M-Pesa receipt ${providerReference}; ` +
+            `amount KES ${amount.toFixed(2)}; status TS100; narrative ${narrative}. Reason: ${reason}`,
+        });
+        if (!confirmed) {
+          return res.status(409).json({ error: 'The payout changed while it was being verified. Reload the reconciliation list.' });
+        }
+        return res.json({ success: true, message: 'The payout verification was recorded. No payment was sent.' });
+      } catch (error) {
+        sendServerError(res, error, 'UNHANDLED_MANUAL_PAYOUT_VERIFICATION');
+      }
+    },
+  );
 
   // ============================================================
   // AUDIT LOG WINDOW (PROGRAMME 1 / WS4 — bounded, read-only)
