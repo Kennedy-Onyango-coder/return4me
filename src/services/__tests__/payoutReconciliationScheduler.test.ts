@@ -73,7 +73,7 @@ describe('PayoutReconciliationScheduler', () => {
       reconcile,
     });
     const first = scheduler.runOnce(1_000);
-    await Promise.resolve();
+    await vi.waitFor(() => expect(reconcile).toHaveBeenCalledTimes(1));
     const overlapping = await scheduler.runOnce(1_001);
     expect(overlapping.checked).toBe(0);
     release({ handled: true, unresolvedLegIds: ['leg-1'] });
