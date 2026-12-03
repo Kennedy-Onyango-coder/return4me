@@ -321,7 +321,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
               {rows.map((row) => {
                 const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
                 const awaitingApproval = row.status === 'awaiting_admin_approval';
-                const livePost = ['published', 'edited'].includes(row.status);
+                const livePost = ['published', 'edited', 'edit_unknown'].includes(row.status);
+                const takedownUnknown = row.status === 'takedown_unknown';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
                     <td className="px-3 py-3">
@@ -362,12 +363,14 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         </button>
                       ) : livePost ? (
                         <div className="flex flex-wrap gap-2">
-                          {row.platform !== 'twitter' ? (
+                          {row.status === 'edit_unknown' ? (
+                            <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">Edit outcome uncertain — reconcile the live post before editing again.</span>
+                          ) : row.platform !== 'twitter' ? (
                             <button type="button" onClick={() => { setEditingId(row.id); setEditDraft(row.preview_text || ''); setError(''); }} disabled={actingOn !== null || loading || !row.preview_text} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Edit post</button>
                           ) : <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">X does not support in-place edits.</span>}
                           <button type="button" onClick={() => void takeDown(row)} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-danger)] px-3 py-2 text-xs font-semibold text-[var(--appearance-danger)] disabled:opacity-50">Take down</button>
                         </div>
-                      ) : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>
+                      ) : takedownUnknown ? <span className="max-w-56 text-xs text-[var(--appearance-text-muted)]">Takedown outcome uncertain — verify the external post manually. No automatic retry will be sent.</span> : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>
                       </div>
                       {editingId === row.id && (
                         <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3 space-y-2">
