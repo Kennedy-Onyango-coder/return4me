@@ -2,12 +2,12 @@
 // SETTLEMENT QUEUE — CLASSIFIED FROM THE PUBLISHED CLAIM, APPROVAL AND LEDGER FACTS.
 // =============================================================================
 //
-// The current policy requires a reasoned Admin approval immediately after
-// handover, followed by a fixed 30-minute review window. Once the deadline passes,
-// the automatic executor initiates only an approved claim through the atomic
-// release CAS. The queue distinguishes a due claim awaiting approval, an approved
-// claim waiting for its deadline/executor, a claim already in the executor, and
-// rows whose ledger or approval evidence is incomplete.
+// The current policy starts a 30-minute review period after handover. When it
+// expires, the system records a durable approval for an eligible claim and the
+// automatic executor initiates payout through the atomic release CAS. Admins may
+// record an optional early approval or recover an exception. The queue distinguishes
+// due claims awaiting automatic approval, claims with approval awaiting initiation,
+// claims already in the executor, and rows whose ledger or approval evidence is incomplete.
 //
 // The classifier is pure and read-only. It never approves, initiates, retries,
 // releases or reconciles a payout. Server-side guards decide every real action.
