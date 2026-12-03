@@ -52,11 +52,13 @@ the retention period for the *entire record* has genuinely expired.
   (a purged record in production reappearing from a 3-year-old backup
   restore would violate the intent of this document even though no
   application code did anything wrong).
-- **Third-party processor data.** IntaSend (payments), Africa's Talking
-  (SMS), and the social platforms (Telegram/Facebook/X) each have their own
-  retention policies for data that passes through them. This document
-  governs what Return4me's own database retains, not what those processors
-  independently keep.
+- **Third-party processor data.** IntaSend (M-Pesa collections and payouts),
+  Resend (email), Google AI services (document analysis), S3-compatible object
+  storage, geocoding/location providers and any enabled social publishing
+  provider may retain information under their own terms and retention rules.
+  This document governs what Return4me's own database retains, not what those
+  processors independently keep. Return4me currently sends notifications by
+  email only; SMS delivery is disabled.
 - **Legal holds.** Any record subject to an active legal hold, subpoena, or
   ongoing dispute/investigation is retained regardless of the schedule
   above until the hold is lifted. No automated sweep should ever purge a
