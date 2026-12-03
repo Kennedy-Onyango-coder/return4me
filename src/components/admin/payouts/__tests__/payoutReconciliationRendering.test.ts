@@ -36,7 +36,8 @@ const DEFAULT_DTO: AdminPayoutReconciliationItemDto = {
   amount: 1500,
   status: 'pending',
   payoutOutcome: 'accepted',
-  providerBatchId: 'batch-9',
+  providerBatchId: 'tracking-9',
+  providerFileId: 'file-9',
   providerTransactionId: 'txn-1',
   recipient: '0712345678',
   reason: null,
@@ -70,9 +71,9 @@ describe('Batch 2: the payout table reports and exposes only exceptional verific
   });
 
   it('does not offer manual verification when the provider tracking ID is missing', () => {
-    const html = renderTable([row({ providerBatchId: null })]);
+    const html = renderTable([row({ providerBatchId: null, providerFileId: null })]);
     expect(html).not.toContain('Manual verification');
-    expect(html).toContain('Provider tracking ID required');
+    expect(html).toContain('Provider tracking or file ID required');
   });
 
   it('never offers to resend, retry, refund or mark a payout paid', () => {
@@ -105,7 +106,8 @@ describe('Batch 2: a row is rendered field by field, and money is never invented
     expect(html).toContain('KES 1500.00');
     expect(html).toContain('Finder payout');
     expect(html).toContain('pending');
-    expect(html).toContain('batch-9');
+    expect(html).toContain('tracking-9');
+    expect(html).toContain('file-9');
     expect(html).toContain('txn-1');
     expect(html).toContain('claim-1');
     expect(html).toContain('item-1');
