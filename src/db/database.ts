@@ -3961,7 +3961,14 @@ class DatabaseEngine {
       });
       const reviewRequired = pendingRows.filter((row) => {
         const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
-        return status !== 'pending_settlement' && status !== 'releasing' && status !== 'disputed';
+        if (status === 'disputed') return false;
+        if (status === 'pending_settlement' || status === 'releasing') {
+          // An ambiguous/accepted provider outcome is still pending in the
+          // ledger, but it is NOT an untouched payout awaiting the scheduler.
+          // Keep it visible in the review-required bucket until reconciliation.
+          return row.payout_outcome !== 'not_submitted';
+        }
+        return true;
       });
 
       return {
