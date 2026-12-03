@@ -118,6 +118,17 @@ describe('the four states a settlement row can be in', () => {
   });
 });
 
+describe('automatic settlement execution state', () => {
+  it('classifies a claim holding the release lock as advancing before provider outcomes arrive', () => {
+    const entry = classifySettlementQueueRow(
+      row({ claimStatus: 'releasing' }),
+      NOW,
+    );
+    expect(entry.state).toBe('advancing');
+    expect(entry.approvalSource).toBeNull();
+  });
+});
+
 describe('precedence — a moving leg outranks every other fact', () => {
   it('counts a row that is BOTH approved and advancing only as advancing', () => {
     const entry = classifySettlementQueueRow(

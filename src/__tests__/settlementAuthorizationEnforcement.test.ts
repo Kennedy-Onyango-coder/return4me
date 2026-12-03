@@ -74,6 +74,12 @@ describe('the executor pays only what the approval covered', () => {
 });
 
 describe('the approval write captures the snapshot transactionally', () => {
+  it('permits approval during the review period but still requires a real handover deadline', () => {
+    expect(APPROVAL).toContain('isNotNull(claimsTable.settle_at)');
+    expect(APPROVAL).not.toContain('lte(claimsTable.settle_at');
+    expect(APPROVAL).toContain('eq(claimsTable.status, "pending_settlement")');
+  });
+
   it('writes both snapshot columns', () => {
     expect(APPROVAL).toContain('settlement_authorized_total:');
     expect(APPROVAL).toContain('settlement_authorized_ledger_ids:');

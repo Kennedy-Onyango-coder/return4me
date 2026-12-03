@@ -35,6 +35,7 @@ const ADMIN2_USERNAME = `b1-admin2-${RUN}`;
 const ADMIN_PASSWORD = 'MY_TEST_ONLY_B1_ADMIN_PASSWORD';
 const FAKE_INTASEND_KEY = 'MY_TEST_ONLY_INTASEND_KEY_b1_settlement';
 
+const APPROVE = (id: string) => `/api/admin/claims/${id}/settlement/approve`;
 const APPROVE_AND_PAY = (id: string) => `/api/admin/claims/${id}/settlement/approve-and-pay`;
 const INITIATE = (id: string) => `/api/admin/claims/${id}/settlement/initiate`;
 const RELEASE = (id: string) => `/api/admin/claims/${id}/release-settlement`;
@@ -499,14 +500,34 @@ describe('BATCH 1 — a rejected password writes NOTHING', () => {
 // ===========================================================================
 // C. ELIGIBILITY: the settle_at window is decided by the database.
 // ===========================================================================
-describe('BATCH 1 — settlement eligibility is enforced on the combined action', () => {
-  it('refuses a claim still inside its settle_at window (409) and writes no approval', async () => {
-    const { claimId } = await makeClaim('window-open', { windowMs: 60 * 60 * 1000, approve: false });
-    const before = await claimState(claimId);
-    const r = await http(APPROVE_AND_PAY(claimId), { token: adminToken, body: { reason: 'too early', password: ADMIN_PASSWORD } });
-    expect(r.status).toBe(409);
-    expect(r.body?.code).toBe('outside_review_window');
-    expect(await claimState(claimId)).toEqual(before);
+describe('30-minute review window and Admin authorization', () => {
+  it('allows Admin to authorize during the review period but submits no payout', async () => {
+    const { claimId } = await makeClaim('early-approval', { windowMs: 60 * 60 * 1000, approve: false });
+    const r = await http(APPROVE(claimId), { token: adminToken, body: { reason: 'Verified handover and recipient ledger rows.' } });
+    expect(r.status).toBe(200);
+    expect(r.body?.success).toBe(true);
+    const state = await claimState(claimId);
+    expect(state.status).toBe('pending_settlement');
+    expect(state.approvedAt).toBeTruthy();
+    expect(state.approvedBy).toBe(ADMIN_USERNAME);
+    expect(state.ledger.every((row: any) => row.status === 'pending' && row.outcome === 'not_submitted')).toBe(true);
+    expect(payout.calls.length).toBe(0);
+  });
+
+  it('records combined-action approval as scheduled, but never submits before settle_at', async () => {
+    const { claimId } = await makeClaim('combined-window-open', { windowMs: 60 * 60 * 1000, approve: false });
+    const r = await http(APPROVE_AND_PAY(claimId), {
+      token: adminToken,
+      body: { reason: 'Admin reviewed the booked payout rows.', password: ADMIN_PASSWORD },
+    });
+    expect(r.status).toBe(202);
+    expect(r.body?.success).toBe(true);
+    expect(r.body?.approval).toBe('recorded');
+    expect(r.body?.payout).toBe('scheduled');
+    const state = await claimState(claimId);
+    expect(state.status).toBe('pending_settlement');
+    expect(state.approvedAt).toBeTruthy();
+    expect(state.ledger.every((row: any) => row.status === 'pending' && row.outcome === 'not_submitted')).toBe(true);
     expect(payout.calls.length).toBe(0);
   });
 
