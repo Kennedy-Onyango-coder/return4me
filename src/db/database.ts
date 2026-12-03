@@ -6370,6 +6370,8 @@ class DatabaseEngine {
           // invoice, so it stays unresolved rather than being completed by
           // assumption.
           provider_transaction_id: entry.provider_transaction_id ?? null,
+          provider_reference: entry.provider_reference ?? null,
+          agent_recipient_id: entry.agent_recipient_id ?? null,
           // E3A — the caller states the payout submission history when it has
           // one. Anything that does NOT pass a value is written as NULL, which
           // the settlement executor reads as "unknown history" and never
