@@ -888,7 +888,7 @@ function ArchiveLostReportControl({ reportId, busy, canArchive, onArchive }: {
         footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="primary" size="sm" onClick={submit}>Archive record</Button></div>}>
         <div className="space-y-3">
           <p className="text-sm text-[var(--appearance-text-secondary)]">This hides the report from the active Admin operational list but keeps the customer record and audit history. Only classified reports with no possible found-item matches can be archived. This does not delete the report.</p>
-          {!canArchive && <Banner kind="warning">Resolve possible matches or classify this report before archiving.</Banner>}
+          {!canArchive && <Banner kind="error">Resolve possible matches or classify this report before archiving.</Banner>}
           {error && <Banner kind="error">{error}</Banner>}
           <Textarea label="Reason (required and audit-logged)" id={`archive-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(''); }} />
         </div>
