@@ -370,7 +370,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                           ) : <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">X does not support in-place edits.</span>}
                           <button type="button" onClick={() => void takeDown(row)} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-danger)] px-3 py-2 text-xs font-semibold text-[var(--appearance-danger)] disabled:opacity-50">Take down</button>
                         </div>
-                      ) : takedownUnknown ? <span className="max-w-56 text-xs text-[var(--appearance-text-muted)]">Takedown outcome uncertain — verify the external post manually. No automatic retry will be sent.</span> : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>
+                      ) : takedownUnknown ? <span className="max-w-56 text-xs text-[var(--appearance-text-muted)]">Takedown outcome uncertain — verify the external post manually. No automatic retry will be sent.</span> : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
                       </div>
                       {editingId === row.id && (
                         <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3 space-y-2">
