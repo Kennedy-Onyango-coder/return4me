@@ -210,19 +210,23 @@ describe('Batch C: completed earnings and pending settlement stay distinct', () 
     expect(hub).toContain("'completed handovers paid out'");
   });
 
-  it('labels pending settlement as not yet paid, with the dispute window named', () => {
-    expect(hub).toContain("'Pending settlement (not yet paid — dispute window running)'");
+  it('labels pending payout as not yet provider-confirmed and names the Admin/30-minute gates', () => {
+    expect(hub).toContain("'Pending payout (not yet provider-confirmed)'");
+    expect(hub).toContain('Admin authorization is required');
+    expect(hub).toContain('30-minute review period');
     expect(hub).toContain("'handovers awaiting settlement'");
     // The pending card may not borrow the earned/paid vocabulary.
     const pendingCard = hub.slice(
-      hub.indexOf("'Pending settlement (not yet paid"),
+      hub.indexOf("'Pending payout (not yet provider-confirmed)",
       hub.indexOf("'handovers awaiting settlement'"),
     );
     expect(pendingCard).not.toMatch(/Total Earned|\bearned\b/i);
   });
 
-  it('renders the pending card only when a payout is actually pending', () => {
+  it('renders pending, dispute-hold and review-required cards only when their ledger counts exist', () => {
     expect(hub).toMatch(/agentEarnings\?\.pendingSettlementsCount\s*>\s*0/);
+    expect(hub).toContain('disputedSettlementsCount');
+    expect(hub).toContain('reviewRequiredCount');
   });
 });
 

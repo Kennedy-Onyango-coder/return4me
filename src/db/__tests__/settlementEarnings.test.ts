@@ -253,7 +253,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
 });
 
 // ===========================================================================
-// TEST 5 — the 48-hour dispute window is honoured (and only then released)
+// TEST 5 — the 30-minute review window is honoured (and only then released)
 // ===========================================================================
 describe('TEST 5 — a claim inside its dispute window is never paid out', () => {
   it('settle_at in the FUTURE is not selected by the sweep and cannot be released', async () => {
@@ -266,11 +266,10 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
     expect(new Date(claim!.settle_at!).getTime()).toBeGreaterThan(Date.now());
 
     // The two decision points that protect the window:
-    //   1. getClaimsDueForSettlement() — the reporting queue (settle_at <= now).
-    //   2. attemptSettlementRelease(id) — the approval-and-deadline CAS. D-2B-B-E
-    //      removed the force/approval flags, so BOTH preconditions are
-    //      unconditional: the deadline cannot be skipped and the approval cannot
-    //      be waived anywhere in the codebase.
+    //   1. getClaimsDueForSettlement() — only claims whose stored deadline elapsed.
+    //   2. attemptSettlementRelease(id) — the separate Admin-approval-and-deadline CAS.
+    //      Approval may be recorded now, but this claim cannot acquire the release
+    //      lock or reach the provider while settle_at remains in the future.
     expect((await db.getClaimsDueForSettlement()).some((c) => c.id === claimId)).toBe(false);
     expect(await db.attemptSettlementRelease(claimId)).toBe(false);
     // Admin approval is allowed immediately, but the release CAS still refuses
@@ -287,8 +286,7 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
 
   it('settle_at in the PAST is selected by the reporting queue and IS releasable once approved', async () => {
     const { claimId } = await makeEscrowHeldClaim('G');
-    // A window that has already elapsed (the 48h wait is a policy the fixtures
-    // do not have to sit through; this one only has to be due now).
+    // A window that has already elapsed; the fixture does not wait 30 minutes.
     const settlement = await db.enterPendingSettlement(claimId, -1000);
     expect(settlement.success, settlement.message).toBe(true);
 

@@ -1922,6 +1922,8 @@ const financialSnapshot = async (id: string) => {
     paid_at: c?.paid_at ?? null,
     payment_reference: c?.payment_reference ?? null,
     settle_at: c?.settle_at ?? null,
+    settlement_approved_at: c?.settlement_approved_at ?? null,
+    settlement_approved_by: c?.settlement_approved_by ?? null,
     ledger,
   };
 };
