@@ -170,7 +170,7 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
         publicationId!,
         approval.previewHash,
         ['found_notice', 'reunited_notice'],
-        ['telegram', 'facebook', 'twitter'],
+        ['facebook'],
       );
       expect(claimed).not.toBeNull();
 

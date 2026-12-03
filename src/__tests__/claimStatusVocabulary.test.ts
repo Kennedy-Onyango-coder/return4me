@@ -59,13 +59,13 @@ describe('claim status vocabulary', () => {
 
   it('22. pending_settlement has a human-readable English label', () => {
     const display = getClaimStatusDisplay('pending_settlement');
-    expect(display.label).toBe('Awaiting Payout Release');
+    expect(display.label).toBe('Awaiting Automatic Payout');
     expect(display.label).not.toContain('pending_settlement');
   });
 
   it('23. releasing has a human-readable English label', () => {
     const display = getClaimStatusDisplay('releasing');
-    expect(display.label).toBe('Payout In Progress');
+    expect(display.label).toBe('Payout Processing');
     expect(display.label).not.toContain('releasing');
   });
 

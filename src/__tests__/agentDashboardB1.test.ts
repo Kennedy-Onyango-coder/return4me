@@ -157,10 +157,12 @@ describe('Batch 1 — earnings stay truthful when a figure cannot be read', () =
     expect(total).toBeGreaterThan(-1);
     expect(pending).toBeGreaterThan(total);
     // Exactly one render site each: no figure is invented or duplicated.
-    expect(count(HUB_CODE, 'formatEarnings(')).toBe(2);
+    expect(count(HUB_CODE, 'formatEarnings(')).toBe(4);
     expect(HUB_CODE).toContain('not yet paid');
     expect(HUB_CODE).toContain('completed handovers paid out');
     expect(HUB_CODE).toContain('handovers awaiting settlement');
+    expect(HUB_CODE).toContain('Payout on hold — claim under dispute review');
+    expect(HUB_CODE).toContain('Payout needs Return4me review');
   });
 
   it('explains an unreadable figure instead of printing a made-up zero', () => {

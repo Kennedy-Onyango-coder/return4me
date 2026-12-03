@@ -520,7 +520,7 @@ describe('the card copy the classification drives', () => {
       }),
     ]);
     expect(text).toBe(
-      '2 ready now · 1 in window · 2 approved, not initiated (1 automatic, 1 by an administrator)',
+      '2 Admin approval needed · 1 in window · 2 approved, automatic payout pending (1 automatic, 1 by an administrator)',
     );
     // A group with no rows is not mentioned at all.
     expect(text).not.toContain('payout activity recorded');
