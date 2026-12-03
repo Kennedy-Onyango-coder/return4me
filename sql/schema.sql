@@ -512,7 +512,7 @@ CREATE TABLE social_publications (
     item_id VARCHAR(50) NOT NULL REFERENCES items(id) ON DELETE CASCADE,
     platform VARCHAR(20) NOT NULL,
     publication_type VARCHAR(30) NOT NULL,
-    status VARCHAR(30) NOT NULL DEFAULT 'awaiting_admin_approval' CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed')),
+    status VARCHAR(30) NOT NULL DEFAULT 'awaiting_admin_approval' CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'edited', 'edit_unknown', 'taken_down', 'takedown_unknown', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed')),
     provider_post_id VARCHAR(200),
     graphic_photo_url TEXT,
     last_error TEXT,
