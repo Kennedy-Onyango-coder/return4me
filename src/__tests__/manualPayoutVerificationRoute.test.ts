@@ -23,8 +23,8 @@ describe('exceptional manual payout verification route', () => {
 
   it('compares the provider tracking id, transaction, receipt, recipient, amount, currency and narrative', () => {
     for (const field of [
-      'row.provider_batch_id !== providerBatchId',
-      'row.provider_file_id !== providerFileId',
+      '(row.provider_batch_id || \'\') !== providerBatchId',
+      '(row.provider_file_id || \'\') !== providerFileId',
       'providerFileId: providerFileId || null',
       'row.provider_transaction_id !== providerTransactionId',
       'entry.provider_reference === providerReference',
