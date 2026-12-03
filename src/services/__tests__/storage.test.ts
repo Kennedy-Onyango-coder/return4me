@@ -10,6 +10,7 @@ const ORIGINAL_ENV = { ...process.env };
 
 afterEach(() => {
   process.env = { ...ORIGINAL_ENV };
+  vi.doUnmock('@aws-sdk/s3-request-presigner');
   vi.resetModules();
 });
 
@@ -37,5 +38,22 @@ describe('production storage fail-closed guarantee', () => {
     const { uploadBase64Image } = await import('../storage');
     const result = await uploadBase64Image(TINY_PNG_BASE64, 'photos');
     expect(result).toMatch(/^data:image\/png;base64,/);
+  });
+});
+
+describe('private photo signing failure', () => {
+  it('keeps the opaque object key instead of guessing a public bucket URL', async () => {
+    vi.resetModules();
+    process.env.NODE_ENV = 'production';
+    process.env.STORAGE_ENDPOINT = 'https://s3.us-west-004.backblazeb2.com';
+    process.env.STORAGE_BUCKET = 'return4me-private';
+    process.env.STORAGE_KEY = 'test-access-key';
+    process.env.STORAGE_SECRET = 'test-secret-key';
+    vi.doMock('@aws-sdk/s3-request-presigner', () => ({
+      getSignedUrl: vi.fn().mockRejectedValue(new Error('signing unavailable')),
+    }));
+
+    const { getSignedPhotoUrl } = await import('../storage');
+    await expect(getSignedPhotoUrl('photos/item-photo.jpg')).resolves.toBe('photos/item-photo.jpg');
   });
 });
