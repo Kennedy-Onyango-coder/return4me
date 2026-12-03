@@ -348,7 +348,8 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
 
   it('the handover uses the fixed 30-minute policy and does not submit money itself', () => {
     const policy = read('src/config/settlementPolicy.ts');
-    expect(policy).toContain('SETTLEMENT_DISPUTE_WINDOW_MS = 30 * 60 * 1000');
+    expect(policy).toContain('DEFAULT_SETTLEMENT_REVIEW_WINDOW_MINUTES = 30');
+    expect(policy).toContain('RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES');
     expect(SERVER_TS).toContain('const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;');
     expect(AGENT_OPS_TS).toContain('db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS)');
     expect(AGENT_OPS_TS).not.toContain('executeClaimSettlement');
@@ -434,13 +435,13 @@ describe('TEST 6 — settlement execution is idempotent', () => {
 // functions the sweep calls; the wiring is pinned here, exactly as the repo already
 // does for other inline code in server.ts.
 describe('the settlement sweep and its executor keep their safety guarantees (E3A reviewed them)', () => {
-  it('B — the sweep initiates only Admin-approved due claims through the guarded executor', () => {
+  it('B — the sweep automatically approves eligible due claims before guarded initiation', () => {
     const sweep = SERVER_TS.slice(
       SERVER_TS.indexOf('async function releaseDueSettlements()'),
       SERVER_TS.indexOf('// Social-media emergency stop'),
     );
     expect(sweep).toContain('const due = await db.getClaimsDueForSettlement();');
-    expect(sweep).toContain('isAutomaticSettlementCandidate(claim, Date.now())');
+    expect(sweep).toContain('isAutomaticSettlementCandidate(eligibleClaim, Date.now())');
     expect(sweep).toContain('db.attemptSettlementRelease(claim.id)');
     expect(sweep).toContain("executeClaimSettlement(claim.id, 'SYSTEM')");
     expect(sweep.indexOf('db.attemptSettlementRelease(claim.id)'))
@@ -449,7 +450,9 @@ describe('the settlement sweep and its executor keep their safety guarantees (E3
     expect(sweep).toContain("row.payout_outcome !== 'not_submitted'");
     expect(sweep).toContain('no automatic resubmission was attempted');
     expect(sweep).not.toContain('PaymentService.triggerIntasendPayout');
-    expect(sweep).toContain('awaitingReview');
+    expect(sweep).toContain('preApprovalReadiness');
+    expect(sweep).toContain('db.approveSettlement(');
+    expect(sweep).toContain("'SYSTEM_AUTO_REVIEW_WINDOW'");
     expect(sweep).toContain("claim.status === 'releasing'");
   });
 
@@ -569,7 +572,7 @@ describe('I — the Agent Hub publishes paid, pending, disputed and review-requi
     expect(HUB).toContain('formatEarnings(props.agentEarnings?.pendingSettlementEarnings)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.completedPayoutsCount)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.pendingSettlementsCount)');
-    expect(HUB).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
+    expect(HUB).toContain('The system automatically approves and initiates eligible payouts after the configured review period, provided no dispute or hold is active.');
     expect(HUB).toContain('Payout on hold — claim under dispute review');
     expect(HUB).toContain('Payout needs Return4me review');
     expect(HUB).toContain('handovers awaiting settlement');
