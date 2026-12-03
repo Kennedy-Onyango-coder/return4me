@@ -212,7 +212,7 @@ export default function HomeView(props: HomeViewProps) {
     },
     {
       title: 'Review the fee',
-      desc: 'Any applicable claim fee is shown before payment. M-Pesa is the supported payment method.',
+      desc: 'M-Pesa supports applicable fees. Any applicable claim fee is shown before payment.',
     },
     {
       title: 'Collect in person',
