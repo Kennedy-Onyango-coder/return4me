@@ -228,7 +228,8 @@ export async function reconcilePayoutBatchStatus(
       const parsed = typeof value === 'number' ? value : (typeof value === 'string' ? Number(value) : NaN);
       return Number.isFinite(parsed) ? Math.round(parsed * 100) : null;
     };
-    const expectedNarrative = legForEvidence && legForEvidence.claim_id
+    const expectedNarrative = legForEvidence && legForEvidence.claim_id &&
+      (legForEvidence.type === 'agent_payout' || legForEvidence.type === 'finder_payout')
       ? `R4M-${legForEvidence.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${legForEvidence.claim_id}`
       : null;
     if (!legForEvidence) {
