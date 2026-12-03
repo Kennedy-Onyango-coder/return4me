@@ -37,7 +37,7 @@ interface NavbarProps {
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
 // The unauthenticated public destinations are exactly:
-//   Home · I Lost Something · I Found Something · Become an Agent · Sign In
+//   Home · Browse Found Items · I Found Something · Become an Agent · Sign In
 // "Agent Portal" is deliberately NOT a public destination any more. Agent
 // ACCESS is unchanged and still lives at /agent_portal — it is now reached
 // through "Become an Agent" (the public explanation of the role) and through
@@ -324,7 +324,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               {navLinkUnderline('home')}
             </button>
             <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner')} aria-current={currentView === 'owner' ? 'page' : undefined}>
-              {t.ownerBtn}
+              {'Browse found items'}
               {navLinkUnderline('owner')}
             </button>
             <button onClick={() => handleNavClick('finder')} className={navLinkClass('finder')} aria-current={currentView === 'finder' ? 'page' : undefined}>
@@ -560,7 +560,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                     }`}
                   >
                     <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
-                    <span>{t.ownerBtn}</span>
+                    <span>{'Browse found items'}</span>
                   </button>
 
                   {/* Finder (Found) */}
