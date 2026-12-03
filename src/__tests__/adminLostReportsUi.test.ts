@@ -208,7 +208,7 @@ describe('16.1 admin lost-reports UI: the county filter is canonical', () => {
   it('returns to the first page whenever the county changes', () => {
     expect(sectionTsx).toMatch(/const handleCountyChange[\s\S]{0,120}setCounty\(value\);[\s\S]{0,60}setOffset\(0\)/);
     // ...and the reload goes through the ONE existing effect.
-    expect(sectionTsx).toMatch(/\\[offset, reloadToken, token, county, search, status, archive\\]/);
+    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county, search, status, archive\]/);
   });
 
   it('adds no second county list, no second request path and no new dependency', () => {
