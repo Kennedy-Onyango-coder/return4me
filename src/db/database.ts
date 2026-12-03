@@ -7950,7 +7950,7 @@ class DatabaseEngine {
 
           const refreshed = await tx.select().from(claimsTable).where(eq(claimsTable.id, claimId));
 
-          const automaticApproval = adminIdentifier === 'SYSTEM';
+          const automaticApproval = adminIdentifier === 'SYSTEM_AUTO_REVIEW_WINDOW';
           await this.logAuditInTx(
             tx,
             adminIdentifier,
