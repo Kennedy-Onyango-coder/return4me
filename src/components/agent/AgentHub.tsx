@@ -903,7 +903,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                   {'Pending payout (not yet provider-confirmed)'}
                 </span>
                 <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
-                  {'Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.'}
+                  {'The system automatically approves and initiates eligible payouts after the configured review period, provided no dispute or hold is active.'}
                 </p>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}
