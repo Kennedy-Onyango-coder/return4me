@@ -403,6 +403,8 @@ export function toAdminSafeItemView(
     // Admin-only lifecycle metadata: never copy these fields into public, Agent or claimant views.
     withdrawn_at: item.withdrawn_at ?? null,
     withdrawal_reason: item.withdrawal_reason ?? null,
+    archived_at: item.archived_at ?? null,
+    archive_reason: item.archive_reason ?? null,
     flaggedForReview: item.flaggedForReview ?? false,
     isDescriptionOnly: item.isDescriptionOnly ?? false,
     description: item.description ?? null,
