@@ -258,7 +258,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li>
-              <strong>Performance of a Contract:</strong> Necessary to match found documents with their owners, facilitate physical drop-off and pickup, and coordinate the processing of retrieval fee escrows.
+              <strong>Performance of a Contract:</strong> Necessary to match found documents with their owners, facilitate physical drop-off and pickup, and coordinate the processing of M-Pesa payments and related payouts.
             </li>
             <li>
               <strong>Legitimate Interest:</strong> Facilitating platform security, monitoring for fraudulent claims or duplicate drop-offs, and resolving disputes. This basis is carefully balanced against your privacy expectations.
@@ -267,7 +267,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
               <strong>Legal Obligation:</strong> Maintaining financial transaction records in compliance with standard commercial practice and Kenyan statutory requirements.
             </li>
             <li>
-              <strong>Explicit Consent:</strong> Explicit, active opt-in consent is requested before any Tier 3 verification step involving the upload of a government ID copy.
+              <strong>Consent:</strong> Where consent is the appropriate legal basis for an optional use of personal data, we ask for it before that use and explain how it may be withdrawn. Consent does not replace other lawful bases where they apply.
             </li>
           </ul>
         </section>
