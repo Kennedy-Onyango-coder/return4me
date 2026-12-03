@@ -219,7 +219,7 @@ describe('11A admin lost-reports: bounded retrieval', () => {
     for (const query of [
       'search=%25',
       'search=%5F',
-      'search=' + encodeURIComponent('bad\\u0000value'),
+      'search=' + encodeURIComponent('bad\u0000value'),
       'search=' + encodeURIComponent('x'.repeat(81)),
       'status=deleted',
       'status=active&status=withdrawn',
