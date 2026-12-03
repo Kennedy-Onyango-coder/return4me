@@ -25,3 +25,9 @@
 - [ ] Controlled IntaSend sandbox transaction remains separate and is not performed by this batch.
 
 **Status:** implementation prepared on the feature branch; CI and acceptance pending. No production provider call, money movement, Render change, migration or deployment.
+
+
+### CI run #1 failure and correction
+- First PR check: dependency installation passed; TypeScript stopped before tests with TS2367 because the Facebook-only guard narrowed the platform type, while the legacy found-notice transport still contained Telegram/X branches.
+- Corrected the found-notice retry path to call the Facebook transport directly after the explicit Facebook-only guard. This removes unreachable provider branches rather than suppressing the type error.
+- The remaining test, build, browser and secret-scan steps did not run in that attempt. Awaiting a fresh exact-head run.

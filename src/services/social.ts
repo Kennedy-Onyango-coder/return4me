@@ -1011,16 +1011,19 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
-    let outcome: PublicationOutcome;
     let providerPostId: string | null = null;
     const captureProviderPostId = (id: string) => { providerPostId = id; };
-    if (platform === 'telegram') {
-      outcome = await this.postToTelegram(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
-    } else if (platform === 'facebook') {
-      outcome = await this.postToFacebook(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
-    } else {
-      outcome = await this.postToTwitter(item, agent ?? undefined, category ?? undefined, captureProviderPostId, approvedPreview?.text, approvedPreview?.sensitive, approvedPreview?.imageMode, approvedGraphicUrl);
-    }
+    // The service guard above narrows this path to Facebook only.
+    const outcome = await this.postToFacebook(
+      item,
+      agent ?? undefined,
+      category ?? undefined,
+      captureProviderPostId,
+      approvedPreview?.text,
+      approvedPreview?.sensitive,
+      approvedPreview?.imageMode,
+      approvedGraphicUrl,
+    );
 
     await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: outcome, providerPostId });
     return outcome;
