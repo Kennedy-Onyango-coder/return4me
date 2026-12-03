@@ -338,32 +338,31 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const lines: string[] = [];
 
-  lines.push(`RETURN4ME  |  ${statusHeading(facts.status, kind)}`);
+  lines.push(`RETURN4ME | FOUND ${kind}`);
   lines.push('');
   lines.push(facts.status === 'FOUND'
-    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
-    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
-  if (facts.itemName) lines.push(`ITEM NAME  ${sanitizeSocialText(facts.itemName)}`);
+    ? 'A found item is being held by a verified Return4me Agent.'
+    : 'A customer has reported this item lost. Its details are shared with the report owner’s permission.');
   lines.push('');
-  lines.push(`ITEM CATEGORY  ${sanitizeSocialText(facts.categoryLabel)}`);
-  if (facts.nameClue) lines.push(`RECOGNITION CLUE  ${sanitizeSocialText(facts.nameClue)}`);
-  if (facts.documentNumberClue) lines.push(`DOCUMENT CLUE  ${sanitizeSocialText(facts.documentNumberClue)}`);
-  if (facts.description) {
-    lines.push('');
-    lines.push(`ITEM DETAILS  ${sanitizeSocialText(facts.description)}`);
-  }
+  if (facts.itemName) lines.push(`Item: ${sanitizeSocialText(facts.itemName)}`);
+  lines.push(`Category: ${sanitizeSocialText(facts.categoryLabel)}`);
+  if (facts.nameClue) lines.push(`Name clue: ${sanitizeSocialText(facts.nameClue)}`);
+  if (facts.documentNumberClue) lines.push(`Document clue: ${sanitizeSocialText(facts.documentNumberClue)}`);
+  if (facts.description) lines.push(`Details: ${sanitizeSocialText(facts.description)}`);
   lines.push('');
-  lines.push(`DATE FOUND  ${facts.foundDate || 'Not recorded'}`);
-  lines.push(`${locationLabelFor(facts.status).toUpperCase()}  ${sanitizeSocialText(facts.location)}`);
-  lines.push(`TIME REPORTED  ${facts.timeReported ? `${facts.timeReported} (Kenya time, EAT)` : 'Not recorded'}`);
-  lines.push(`HELD BY  ${sanitizeSocialText(facts.heldByAgent || 'Return4me Hub')}`);
+  if (facts.foundDate) lines.push(`Date found: ${facts.foundDate}`);
+  lines.push(`${locationLabelFor(facts.status)}: ${sanitizeSocialText(facts.location)}`);
+  if (facts.timeReported) lines.push(`Time reported: ${facts.timeReported} EAT`);
+  lines.push(`Held by: ${sanitizeSocialText(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
-  lines.push(privacyNote(facts));
+  lines.push(facts.isSensitive
+    ? 'The original document image and full identity details remain private. Only masked recognition details are shown. Ownership must be verified privately through Return4me.'
+    : 'Think this item may belong to you? Submit a claim through Return4me. Ownership is verified privately before handover.');
   lines.push('');
-  if (facts.claimUrl) lines.push(`SECURE CLAIM PAGE  ${facts.claimUrl}`);
+  if (facts.claimUrl) lines.push(`View item and submit a claim: ${facts.claimUrl}`);
   else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
   lines.push('');
-  lines.push('Please do not post personal details or ownership documents in comments.');
+  lines.push('Please do not share personal details or ownership documents in public comments.');
 
   const text = lines.join('\n');
   return text.length > FACEBOOK_POST_MAX_LENGTH ? `${text.slice(0, FACEBOOK_POST_MAX_LENGTH - 1)}…` : text;
@@ -381,32 +380,31 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   const safe = (raw: string) => escapeTelegramHtml(sanitizeSocialText(raw));
   const lines: string[] = [];
 
-  lines.push(`<b>RETURN4ME  |  ${esc(statusHeading(facts.status, kind))}</b>`);
+  lines.push(`<b>RETURN4ME | FOUND ${kind}</b>`);
   lines.push('');
   lines.push(facts.status === 'FOUND'
-    ? 'This item has been physically checked and is held through an authorized Return4me Agent hub.'
-    : 'This is a customer-reported lost item. Its details are shared only with the report owner’s permission.');
-  if (facts.itemName) lines.push(`<b>Item name</b>  ${safe(facts.itemName)}`);
+    ? 'A found item is being held by a verified Return4me Agent.'
+    : 'A customer has reported this item lost. Its details are shared with the report owner’s permission.');
   lines.push('');
-  lines.push(`<b>Item category</b>  ${esc(sanitizeSocialText(facts.categoryLabel))}`);
-  if (facts.nameClue) lines.push(`<b>Recognition clue</b>  <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
-  if (facts.documentNumberClue) lines.push(`<b>Document clue</b>  <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
-  if (facts.description) {
-    lines.push('');
-    lines.push(`<b>Item details</b>  ${safe(facts.description)}`);
-  }
+  if (facts.itemName) lines.push(`<b>Item:</b> ${safe(facts.itemName)}`);
+  lines.push(`<b>Category:</b> ${esc(sanitizeSocialText(facts.categoryLabel))}`);
+  if (facts.nameClue) lines.push(`<b>Name clue:</b> <code>${esc(sanitizeSocialText(facts.nameClue))}</code>`);
+  if (facts.documentNumberClue) lines.push(`<b>Document clue:</b> <code>${esc(sanitizeSocialText(facts.documentNumberClue))}</code>`);
+  if (facts.description) lines.push(`<b>Details:</b> ${safe(facts.description)}`);
   lines.push('');
-  lines.push(`<b>Date found</b>  ${esc(facts.foundDate || 'Not recorded')}`);
-  lines.push(`<b>${esc(locationLabelFor(facts.status))}</b>  ${safe(facts.location)}`);
-  lines.push(`<b>Time reported</b>  ${facts.timeReported ? `${esc(facts.timeReported)} (Kenya time, EAT)` : 'Not recorded'}`);
-  lines.push(`<b>Held by</b>  ${safe(facts.heldByAgent || 'Return4me Hub')}`);
+  if (facts.foundDate) lines.push(`<b>Date found:</b> ${esc(facts.foundDate)}`);
+  lines.push(`<b>${esc(locationLabelFor(facts.status))}:</b> ${safe(facts.location)}`);
+  if (facts.timeReported) lines.push(`<b>Time reported:</b> ${esc(facts.timeReported)} EAT`);
+  lines.push(`<b>Held by:</b> ${safe(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
-  lines.push(esc(privacyNote(facts)));
+  lines.push(facts.isSensitive
+    ? 'The original document image and full identity details remain private. Only masked recognition details are shown. Ownership must be verified privately through Return4me.'
+    : 'Think this item may belong to you? Submit a claim through Return4me. Ownership is verified privately before handover.');
   lines.push('');
-  if (facts.claimUrl) lines.push(`<b>Secure claim page</b>  <a href="${esc(facts.claimUrl)}">Open Return4me</a>`);
+  if (facts.claimUrl) lines.push(`<b>View item and submit a claim:</b> <a href="${esc(facts.claimUrl)}">Open Return4me</a>`);
   else lines.push('Visit return4me.co.ke and search for this report to begin a claim.');
   lines.push('');
-  lines.push('Please do not post personal details or ownership documents in comments.');
+  lines.push('Please do not share personal details or ownership documents in public comments.');
 
   const text = lines.join('\n');
   return text.length > TELEGRAM_POST_MAX_LENGTH ? `${text.slice(0, TELEGRAM_POST_MAX_LENGTH - 1)}…` : text;
@@ -430,21 +428,21 @@ export function formatTwitterPost(facts: SocialPostFacts): string {
   let clue = facts.isSensitive
     ? [facts.nameClue, facts.documentNumberClue].filter(Boolean).map(value => sanitizeSocialText(value!)).join(' / ')
     : '';
-  const locationLabel = locationLabelFor(facts.status).toUpperCase();
+  const locationLabel = locationLabelFor(facts.status);
   const dateFound = facts.foundDate || 'Not recorded';
   const timeReported = facts.timeReported ? `${facts.timeReported} EAT` : 'Not recorded';
   const privacy = facts.isSensitive ? 'Sensitive details withheld.' : 'Ownership verified privately.';
-  const claim = facts.claimUrl ? `CLAIM: ${facts.claimUrl}` : 'CLAIM: return4me.co.ke';
+  const claim = facts.claimUrl ? `Claim: ${facts.claimUrl}` : 'Claim: return4me.co.ke';
 
   const render = () => [
     heading,
-    itemName ? `ITEM: ${itemName}` : '',
-    `CATEGORY: ${category}`,
+    itemName ? `Item: ${itemName}` : '',
+    `Category: ${category}`,
     `${locationLabel}: ${location}`,
-    clue ? `CLUE: ${clue}` : '',
-    `DATE FOUND: ${dateFound}`,
-    `TIME REPORTED: ${timeReported}`,
-    `HELD BY: ${heldBy}`,
+    clue ? `Recognition: ${clue}` : '',
+    `Date found: ${dateFound}`,
+    `Time reported: ${timeReported}`,
+    `Held by: ${heldBy}`,
     privacy,
     claim,
   ].filter(Boolean).join('\n');
@@ -480,5 +478,5 @@ function privacyNote(facts: SocialPostFacts): string {
   if (!facts.isSensitive) {
     return 'Think this item is yours? Start the secure claim below. This post alone is never enough to claim an item — ownership is verified privately through Return4me.';
   }
-  return 'The original document image and full identity details remain private. A low-resolution blurred preview may be shown for recognition only; verify ownership privately through Return4me, and never share documents in replies.';
+  return 'The original document image and full identity details remain private. Only masked recognition details are shown. Ownership must be verified privately through Return4me; never share documents in replies.';
 }
