@@ -11,7 +11,7 @@ export function hasSettlementWindowElapsed(
   now: number = Date.now(),
 ): boolean {
   if (!settleAt) return false;
-  const timestamp = new Date(settleAt).getTime();
+  const timestamp = settleAt instanceof Date ? settleAt.getTime() : new Date(settleAt).getTime();
   return Number.isFinite(timestamp) && timestamp <= now;
 }
 
