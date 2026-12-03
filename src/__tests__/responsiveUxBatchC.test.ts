@@ -217,7 +217,7 @@ describe('Batch C: completed earnings and pending settlement stay distinct', () 
     expect(hub).toContain("'handovers awaiting settlement'");
     // The pending card may not borrow the earned/paid vocabulary.
     const pendingCard = hub.slice(
-      hub.indexOf("'Pending payout (not yet provider-confirmed)",
+      hub.indexOf("'Pending payout (not yet provider-confirmed)'"),
       hub.indexOf("'handovers awaiting settlement'"),
     );
     expect(pendingCard).not.toMatch(/Total Earned|\bearned\b/i);
