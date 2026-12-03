@@ -324,6 +324,9 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <li>
               <strong>Document Image Processing (OCR)</strong> When a document photograph is uploaded, the image itself is sent to an external Google Gemini / Google AI service, which performs the text extraction used to suggest details such as names and document numbers. Return4me does not run its own offline OCR scanner on these images.
             </li>
+            <li>
+              <strong>Public social notices:</strong> The currently supported public publishing flow uses Facebook. When an eligible found-item notice is approved for publication, limited public item details (such as category, found date, generalized location, approved Agent business name, masked recognition clues and a public item link) and an approved image may be sent to Meta. Sensitive-document notices use only masked clues and a blurred preview or neutral placeholder; the original document image and private Finder or claimant contact details are not included in the post.
+            </li>
           </ul>
           <p className="text-xs text-stone-500 mt-3">
             The table below lists external services used for core platform functions and the categories of information involved. Return4me currently sends account, verification and operational notifications by email only; it does not send SMS messages.
@@ -362,6 +365,11 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   <td className="px-4 py-3 font-bold text-stone-900">S3-compatible object storage</td>
                   <td className="px-4 py-3 text-stone-600">File storage</td>
                   <td className="px-4 py-3 text-stone-600">Uploaded images and documents</td>
+                </tr>
+                <tr>
+                  <td className="px-4 py-3 font-bold text-stone-900">Meta / Facebook</td>
+                  <td className="px-4 py-3 text-stone-600">Admin-approved public found-item notices</td>
+                  <td className="px-4 py-3 text-stone-600">Approved public item details, generalized location, masked clues, public item link and approved image or blurred preview</td>
                 </tr>
               </tbody>
             </table>
