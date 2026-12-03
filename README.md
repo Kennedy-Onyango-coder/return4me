@@ -1,9 +1,10 @@
 # Return4me
 
 Return4me is a national lost and found registry. Someone who finds an item
-reports it; someone who loses an item searches for it. A claim is verified,
-payment is taken into escrow, a registered agent hands the item over at a
-designated collection point, and funds are released once the handover is done.
+reports it; someone who loses an item searches for it. A claim is verified, the owner pays through M-Pesa, and an approved Agent hands
+the item over at a designated collection point. After a configurable review
+period (30 minutes by default), eligible claims are automatically approved and
+the guarded payout process is initiated.
 
 Reported items are matched through OCR-assisted document analysis, so a claimant
 can be shown a probable match even when the reporter does not remember the
@@ -37,9 +38,10 @@ pays, the payment is held in escrow, and a pickup code is issued. See
 [docs/claims-and-payments.md](docs/claims-and-payments.md).
 
 **Collection and settlement** — the agent confirms the owner viewed the item,
-then confirms handover. Handover puts the claim into settlement, which releases
-the disbursement split. A dispute window runs before release; a disputed claim is
-adjudicated by an administrator.
+then confirms handover. A 30-minute review period applies by default. Once it
+elapses, eligible claims are automatically approved and the payout process is
+initiated. Disputes, holds, payout pauses and integrity or provider exceptions
+block automatic completion and are surfaced for review or reconciliation.
 
 **Agent onboarding** — an agent registers with a phone number, verifies a
 one-time code, activates their email, submits business and location details, and
@@ -138,11 +140,11 @@ separate linter. See [docs/development.md](docs/development.md) and
 | [architecture.md](docs/architecture.md) | System structure, service boundaries, decisions that shape them |
 | [api.md](docs/api.md) | Route reference, grouped by actor |
 | [authentication.md](docs/authentication.md) | Roles, both session models, activation and OTP flows |
-| [claims-and-payments.md](docs/claims-and-payments.md) | Claim lifecycle, escrow, settlement, disputes |
+| [claims-and-payments.md](docs/claims-and-payments.md) | Claim lifecycle, M-Pesa payments, settlement and disputes |
 | [agent-workflows.md](docs/agent-workflows.md) | Agent onboarding through handover |
 | [notifications.md](docs/notifications.md) | Notification events, idempotency, failure classification, retry |
 | [data-and-privacy.md](docs/data-and-privacy.md) | Personal data handling, hashing, erasure |
-| [DATA_RETENTION_POLICY.md](docs/DATA_RETENTION_POLICY.md) | Authoritative retention schedule (draft, awaiting legal sign-off) |
+| [DATA_RETENTION_POLICY.md](docs/DATA_RETENTION_POLICY.md) | Engineering retention schedule (draft, awaiting legal sign-off) |
 | [database.md](docs/database.md) | Tables, relationships, correctness constraints |
 | [configuration.md](docs/configuration.md) | Every environment variable |
 | [development.md](docs/development.md) | Working with the repository |
