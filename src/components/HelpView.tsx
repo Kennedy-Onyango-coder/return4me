@@ -115,7 +115,7 @@ export default function HelpView({ setView }: HelpViewProps) {
           {'Every message Return4me uses to verify you is delivered to the email address on the account: signing in, filing a claim, linking a claim to your account, and asking to change your number or delete your data. Registering is the one exception to the shape of the message, not to the address — it emails an activation link rather than a code. Nothing is sent to your phone. Check that mailbox, including the spam folder, and open the message from Return4me.'}
         </p>
         <p className="text-body leading-relaxed text-[var(--appearance-text-muted)]">
-          {'A code is valid for five minutes and accepts five attempts. If it does not arrive, request a new one rather than waiting on the old one.'}
+          {'Most verification codes expire after five minutes. Some account-change codes have a different validity period, and pickup codes are single-use rather than time-limited. If a code expires, request a new one from the relevant screen.'}
         </p>
         <ul className="space-y-2">
           {emailFacts.map((fact) => (
