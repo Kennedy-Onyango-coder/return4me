@@ -82,7 +82,7 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
     // from within /lost, not from a sixth nav item.
     expect(navbarTsx).not.toContain('report-lost');
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
-    expect(navbarTsx).toContain('t.ownerBtn');
+    expect(navbarTsx).toContain("{'Browse found items'}");
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');
