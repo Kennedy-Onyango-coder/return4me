@@ -3,7 +3,7 @@
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Implementation branch:** `fix/admin-archive-social-reconciliation-national-id-submit`  
 **Base:** `main` at `c1f28c9c8e228dbbfa06c63cc1973026a34bfbfd`  
-**Status:** In progress — implementation and exact-head CI acceptance pending.
+**Status:** In progress — National ID fix, F-01 DTO correction and F-05 search/status controls implemented; remaining archive/social work and exact-head CI acceptance pending.
 
 ## Completed in this batch
 
@@ -36,11 +36,11 @@
 | Workstream | Status | Evidence |
 |---|---|---|
 | National ID validator root cause and regression | Implemented; CI pending | `src/services/documentNumberValidation.ts`, `src/services/__tests__/documentNumberValidation.test.ts` |
-| F-01 withdrawn DTO/UI | Pending | Not yet implemented |
+| F-01 withdrawn DTO/UI | Partially implemented | Admin-only DTO now carries withdrawn_at and withdrawal_reason; existing UI reads withdrawn_at. Filter and regression acceptance pending |
 | F-02 reversible archive/restore | Pending | Not yet implemented |
 | F-03 social reconciliation | Pending | Not yet implemented |
 | F-04 social pagination/search/filters | Pending | Not yet implemented |
-| F-05 Lost Reports search/status filters | Pending | Not yet implemented |
+| F-05 Lost Reports search/status filters | Implemented; CI pending | Server query, route validation, GET client, UI controls, endpoint and UI regression assertions updated |
 | Full Finder-to-social regression | Pending | Not yet run |
 
 **Release distinction:** implementation, exact-head CI, independent acceptance and production readiness are separate gates. This branch is not merged and no production action is authorised.
