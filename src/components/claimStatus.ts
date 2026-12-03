@@ -46,7 +46,7 @@ const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
   // Handover is complete and payout rows are booked. An Admin must authorize
   // the exact recipient rows; the automatic executor starts only after the
   // 30-minute review deadline and only if no dispute or hold is active.
-  pending_settlement: { en: 'Awaiting Automatic Payout', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your handover is recorded. An administrator reviews and authorizes the payout; if no dispute or hold is raised, Return4me automatically starts payout processing after the 30-minute review period.' },
+  pending_settlement: { en: 'Awaiting Automatic Payout', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your handover is recorded. An administrator reviews and authorizes the payout; if no dispute or hold is raised, Return4me automatically starts payout processing after the configured review period.' },
   // The automatic executor has acquired the claim lock and is checking/submitting
   // the approved payout. Provider confirmation remains a separate fact.
   releasing: { en: 'Payout Processing', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The approved payout is being processed. The provider must confirm the transfers before the claim is marked complete.' },
