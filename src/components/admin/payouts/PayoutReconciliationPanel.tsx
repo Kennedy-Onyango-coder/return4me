@@ -159,7 +159,7 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
           titleId={HEADING_ID}
           eyebrow={'Operations'}
           title={'Unresolved payouts'}
-          description={'Every finder and agent payout that is not confirmed paid. Provider checks run automatically; one authorized Admin may exceptionally record a verified result after checking IntaSend. Nothing here can resend, refund or initiate a payout.'}
+          description={'Every finder and agent payout that is not confirmed paid. Provider checks run automatically. The exceptional verification path is restricted to one authorized Admin, who may record a verified result only after checking IntaSend. Nothing here can resend, refund or initiate a payout.'}
         />
         <Button
           variant="secondary"
