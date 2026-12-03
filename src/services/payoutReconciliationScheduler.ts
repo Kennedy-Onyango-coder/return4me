@@ -55,6 +55,10 @@ export class PayoutReconciliationScheduler {
       const ids = [...new Set(rows
         .map((row) => typeof row.provider_batch_id === 'string' ? row.provider_batch_id.trim() : '')
         .filter(Boolean))].sort();
+      const activeIds = new Set(ids);
+      for (const scheduledId of this.schedule.keys()) {
+        if (!activeIds.has(scheduledId)) this.schedule.delete(scheduledId);
+      }
       result.considered = ids.length;
 
       const due = ids.filter((id) => (this.schedule.get(id)?.nextAt ?? 0) <= now);
