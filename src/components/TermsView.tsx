@@ -212,7 +212,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             <li>Do not contact Finders or Owners privately to bypass the Platform or disclose their contact details.</li>
             <li>Do not collect unofficial fees or ask users to pay an Agent outside the displayed M-Pesa process.</li>
             <li>Keep the registered personal M-Pesa payout destination accurate and do not misrepresent payout status.</li>
-            <li>Follow the Agent Code of Conduct and report custody, safety, fraud or privacy concerns promptly.</li>
+            <li>Follow the Platform's written procedures for custody, verification, handover and incident reporting.</li>
           </ul>
           <p>
             A breach may lead to warnings, restricted access, suspension or termination after review, and may be referred to competent authorities where appropriate. Any payment or payout consequence is handled under the applicable payment, dispute and refund process.
