@@ -129,4 +129,15 @@ describe('Admin social publication monitoring boundary', () => {
     expect(monitor).not.toContain('graphicBase64');
   });
 
+  it('publishes approved text-first Facebook notices without requiring a generated graphic', () => {
+    expect(socialService).toContain("if (platform !== 'facebook')");
+    expect(socialService).toContain('const approvedGraphicUrl = approvedPreview?.graphicPhotoUrl');
+    expect(socialService).toContain("approvedImageMode === 'none' ? undefined");
+    expect(socialService).toContain('if (canShowPhoto)');
+    expect(socialService).not.toContain('The Admin-approved branded social graphic is missing');
+    expect(socialService).toContain("const platforms = ['facebook'];");
+    expect(monitor).toContain("const platformEnabled = row.platform === 'facebook'");
+    expect(monitor).toContain('Telegram and X publishing are deferred');
+  });
+
 });

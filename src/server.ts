@@ -6344,10 +6344,10 @@ async function createApp() {
         return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
       }
       if (!['found_notice', 'reunited_notice'].includes(approved.publication_type) ||
-          !['telegram', 'facebook', 'twitter'].includes(approved.platform)) {
+          approved.platform !== 'facebook') {
         await db.recordSocialPublicationResult(approved.item_id, approved.platform, approved.publication_type, {
           status: 'permanent_failure',
-          lastError: 'Unsupported social publication type or platform.',
+          lastError: 'Only Facebook publication is enabled in this phase.',
         });
         return res.status(400).json({ error: 'This publication type or platform is not supported.' });
       }

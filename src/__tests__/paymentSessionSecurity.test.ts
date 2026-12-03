@@ -49,6 +49,27 @@ describe('payment session: creation endpoint', () => {
     expect(b).not.toMatch(/req\.body\.amount/);
     expect(b).toMatch(/const \{ phone, payerPhone \} = req\.body;/);
   });
+
+  it('does not reuse an active payment session for a different payer number', () => {
+    const b = routeBody("app.post('/api/claims/:id/payment-session', claimGuessLimiter");
+    expect(b).toContain('activePayer !== normalizedPayer');
+    expect(b).toContain("activeSession.status === 'created'");
+    expect(b).toContain('await db.expirePaymentSession(activeSession.id)');
+    expect(b).toContain('return res.status(409)');
+    expect(b).toContain('different M-Pesa number');
+  });
+
+  it('keeps the locked item fee authoritative over later category price changes', () => {
+    const b = routeBody("app.post('/api/claims/:id/payment-session', claimGuessLimiter");
+    // The resolver is a module-level helper immediately before the route,
+    // therefore assert against the complete route module, not the sliced handler.
+    expect(CLAIM_PAYMENTS_TS).toContain('function resolveAuthoritativePaymentFee(item: any, category: any): number');
+    expect(CLAIM_PAYMENTS_TS).toContain('const hasLockedFee = item?.locked_total_fee !== undefined && item?.locked_total_fee !== null');
+    expect(CLAIM_PAYMENTS_TS).toContain('return Number.isFinite(lockedFee) && lockedFee > 0 ? lockedFee : 0');
+    expect(CLAIM_PAYMENTS_TS).toContain('const configuredFee = Number(category?.total_fee)');
+    expect(b).toContain('const resolvedFee = resolveAuthoritativePaymentFee(item, category)');
+    expect(b).not.toContain('req.body.amount');
+  });
 });
 
 describe('payment session: initiation endpoint', () => {

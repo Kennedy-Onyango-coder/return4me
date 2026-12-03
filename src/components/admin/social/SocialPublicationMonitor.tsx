@@ -389,7 +389,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
             </thead>
             <tbody>
               {rows.map((row) => {
-                const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
+                const platformEnabled = row.platform === 'facebook';
+                const canRetry = platformEnabled && row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
                 const awaitingApproval = row.status === 'awaiting_admin_approval';
                 const livePost = ['published', 'edited'].includes(row.status);
                 const editUnknown = row.status === 'edit_unknown';
@@ -414,7 +415,9 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         <button type="button" onClick={() => void loadPreview(row)} disabled={previewLoading !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
                           {previewLoading === row.id ? 'Loading…' : previewId === row.id ? 'Hide preview' : 'Preview post'}
                         </button>
-                        {awaitingApproval ? (
+                        {!platformEnabled && (awaitingApproval || row.approved) ? (
+                          <p className="max-w-xs text-xs text-[var(--appearance-text-muted)]">Telegram and X publishing are deferred. Facebook is the only enabled platform in this phase.</p>
+                        ) : awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
                           <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
