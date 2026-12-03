@@ -169,7 +169,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         {/* Section 7 */}
         <section className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
-            <span className="text-accent-orange">7.</span> Refund Guarantees
+            <span className="text-accent-orange">7.</span> Refunds and Payment Reversals
           </h2>
           <p>
             If a paid claim cannot proceed, support will review the available claim, handover and payment evidence and explain the available resolution.
