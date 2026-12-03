@@ -53,7 +53,7 @@ import { lostReportIpLimiter, lostReportCustomerLimiter, lostReportMatchIpLimite
 // Phase 9B: the deterministic, explainable matching engine and its
 // customer-facing (privacy-bounded) view.
 import { selectLostReportCandidates, isLostReportClassified } from '../services/lostReportMatching.ts';
-import { buildLostReportMatchesResponse, REPORT_NOT_ACTIVE_NOTICE } from '../services/lostReportMatchView.ts';
+import { buildLostReportMatchesResponse, REPORT_NOT_ACTIVE_NOTICE, REPORT_ARCHIVED_NOTICE } from '../services/lostReportMatchView.ts';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService.ts';
 import { renderSendLostReportSubmittedEmail } from '../services/email.ts';
 
@@ -609,6 +609,13 @@ export function registerLostReportRoutes(app: any, deps: LostReportRouteDeps): v
           return res.status(400).json({ error: FOUND_COUNTY_MESSAGES.invalid });
         }
         filteredCounty = canonicalCounty;
+      }
+
+      // An Admin archive preserves owner access and history, but removes the
+      // report from matching. The customer still sees their own report and gets
+      // an explicit explanation instead of a misleading empty candidate list.
+      if (lostReport.archived_at) {
+        return res.json(buildLostReportMatchesResponse(lostReport, [], REPORT_ARCHIVED_NOTICE));
       }
 
       // A closed report (resolved / cancelled / lapsed) must not keep producing
