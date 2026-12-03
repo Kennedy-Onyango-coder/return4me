@@ -903,7 +903,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                   {'Pending payout (not yet provider-confirmed)'}
                 </span>
                 <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
-                  {'Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.'}
+                  {'The 30-minute review period starts after confirmed handover. If no dispute or hold is active and payout checks pass, Return4me automatically approves eligible settlement and initiates payout. Provider confirmation is shown separately.'}
                 </p>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}
