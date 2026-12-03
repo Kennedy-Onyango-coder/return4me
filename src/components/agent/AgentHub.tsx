@@ -900,8 +900,11 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             <div className="bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div>
                 <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] block">
-                  {'Awaiting automatic payout (not yet paid — 30-minute review period)'}
+                  {'Pending payout (not yet provider-confirmed)'}
                 </span>
+                <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
+                  {'Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.'}
+                </p>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}
                 </span>

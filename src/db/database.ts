@@ -3902,43 +3902,15 @@ class DatabaseEngine {
   // THE DEFECT THIS CLOSES: a claim whose handover has been confirmed sits in
   // 'pending_settlement' for the whole dispute window, with its agent_payout
   // ledger row booked as 'pending' and NOTHING disbursed yet. The Hub showed
-  // "Total Earned: KES 0" for that agent the entire time, even though a real,
-  // booked payout was already owed to them — so an agent could not tell "we owe
-  // you this, the dispute window is still running" from "you have earned
-  // nothing".
-  //
-  // WHAT IS COUNTED WHERE (authoritative ledger rows only — never client state):
-  //   pendingSettlementEarnings -> type 'agent_payout' AND status 'pending'
-  //   totalEarned               -> type 'agent_payout' AND status 'completed'
-  //   completedPayoutsCount     -> how many of those completed rows
-  //   pendingSettlementsCount   -> how many of those pending rows
-  //
-  // 'failed' rows are deliberately in NEITHER figure: a failed disbursement is
-  // not money the agent has been paid, and it is not money currently on its way
-  // either — it is an outstanding operational problem, and it must not inflate
-  // either number.
-  //
-  // E3A UPDATE — what an accepted-or-uncertain payout counts as. Provider
-  // outcomes 'accepted' and 'unknown' are stored by recordPayoutAttempt() as a
-  // 'pending' ledger status (the money may already be on its way, and it is
-  // certainly not paid), so they land in the PENDING figure and can never be
-  // mistaken for completed earnings. They used to be described here as "the one
-  // provider failure this codebase treats as safely retryable"; that is no
-  // longer true — a 'pending' row that carries a submission outcome is never
-  // resubmitted automatically (see src/config/payoutOutcomes.ts). The
-  // agent-facing figure is unchanged by that: it was, and remains, money that
-  // has NOT been confirmed as paid.
-  //
-  // PAYMENT TIMING IS UNCHANGED BY ANY OF THIS: 'completed' still means a real
-  // provider confirmation was recorded, nothing is disbursed earlier, and the
-  // 48-hour dispute/settlement window is untouched. This is a visibility change
-  // only.
-  //
-  // Total earned by a specific agent: sum of completed agent_payout ledger
-  // entries for items assigned to them. Done as two simple queries plus an
-  // in-app filter/sum, rather than a SQL join, since it's small enough data
-  // to be trivial either way and this keeps it safe against limited join
-  // support in the local sandbox/mock database mode used for testing.
+  // AGENT EARNINGS — authoritative payout ledger rows reconciled with claim state.
+  //   totalEarned                 provider-confirmed completed agent payouts
+  //   pendingSettlementEarnings   pending rows for pending_settlement/releasing claims
+  //   disputedSettlementEarnings  pending rows frozen by a disputed claim
+  //   reviewRequiredEarnings      pending rows whose claim state is missing or inconsistent
+  // Failed rows are not counted as paid or pending. Accepted/unknown provider
+  // outcomes remain pending but are never treated as completed or automatically
+  // resubmitted. Claim status is used only to label the pending money safely; the
+  // ledger remains the source of every amount.
   public async getAgentEarnings(agentId: string): Promise<{
     /** Completed (genuinely provider-confirmed and paid) agent earnings. */
     totalEarned: number;
@@ -3969,7 +3941,7 @@ class DatabaseEngine {
       if (agentItemIds.size === 0) return noEarnings;
 
       const [ledgerEntries, claims] = await Promise.all([this.getLedger(), this.getClaims()]);
-      const claimById = new Map(claims.map((claim) => [claim.id, claim]));
+      const claimById = new Map<string, Claim>(claims.map((claim) => [claim.id, claim] as const));
       const agentPayoutRows = ledgerEntries.filter(
         (row) => row.type === 'agent_payout' && row.item_id && agentItemIds.has(row.item_id),
       );

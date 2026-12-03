@@ -1,70 +1,17 @@
 // =============================================================================
-// STAGE 4B (F-04) — THE SETTLEMENT QUEUE, CLASSIFIED FROM THE FACTS THE PAYLOAD
-// ALREADY PUBLISHES.
+// SETTLEMENT QUEUE — CLASSIFIED FROM THE PUBLISHED CLAIM, APPROVAL AND LEDGER FACTS.
 // =============================================================================
 //
-// THE DEFECT
-//   The Overview's settlement card counted `pendingSettlements.length` — every
-//   claim in `pending_settlement`, whether its review window was still open,
-//   whether an approval was already on file, or whether a payout leg had already
-//   been submitted. Under D6 (the platform approves automatically once
-//   `claims.settle_at` elapses; payout initiation stays a separate, manual,
-//   administrator-authorised step) that single number overstates the work in
-//   front of an operator and cannot say which settlements need them NOW.
+// The current policy requires a reasoned Admin approval immediately after
+// handover, followed by a fixed 30-minute review window. Once the deadline passes,
+// the automatic executor initiates only an approved claim through the atomic
+// release CAS. The queue distinguishes a due claim awaiting approval, an approved
+// claim waiting for its deadline/executor, a claim already in the executor, and
+// rows whose ledger or approval evidence is incomplete.
 //
-// WHY NO SERVER CHANGE IS NEEDED
-//   `GET /api/admin/dashboard` already publishes everything the split needs, per
-//   row (src/server.ts, pendingSettlements map):
-//     settleAt                     the elapsed/not-elapsed fact
-//     hasSettlementApproval        the persisted approval column, fail-closed
-//     settlementApprovalSource     'system_auto_review_window' | 'administrator'
-//                                  | 'unknown' | null  (D6, derived from the two
-//                                  persisted columns only)
-//     settlementApproval.state      'not_approved' | 'authorized' | 'legacy'
-//                                  | 'incomplete' | 'unreadable'
-//     payoutRecipients[].status / .payoutOutcome
-//                                  the per-leg submission history
+// The classifier is pure and read-only. It never approves, initiates, retries,
+// releases or reconciles a payout. Server-side guards decide every real action.
 //
-// THE FIVE BUCKETS, AND THE PRECEDENCE BETWEEN THEM
-//   A row lands in EXACTLY ONE bucket, decided in this order:
-//
-//     1. advancing            — at least one payout leg proves an attempt or a
-//                               completion. This outranks everything: a row that
-//                               is both approved and moving is NOT "approved, not
-//                               initiated", because saying so would invite a
-//                               second initiation of money that may already be
-//                               moving.
-//     2. undetermined         — the legs were not published (a row that publishes
-//                               no leg at all included), a leg's state cannot be
-//                               read, `settleAt` cannot be dated, the approval
-//                               record contradicts itself, or the approval on file
-//                               cannot be verified against the booked rows. Never
-//                               presented as actionable, never guessed at.
-//     3. approved_not_initiated — a durable approval is on file and nothing has
-//                               been submitted. Approval is NOT payment: this
-//                               bucket exists precisely because the initiation
-//                               step is still outstanding.
-//     4. ready_now            — the review window has elapsed and no approval is
-//                               on file yet. The window no longer blocks
-//                               anything; the approval does.
-//     5. in_window            — the review window has not elapsed. Nothing to do.
-//
-//   `ready_now + in_window + approved_not_initiated + advancing + undetermined
-//   === pendingSettlements.length` is an invariant enforced by test.
-//
-// WHY "undetermined" EXISTS AT ALL
-//   Missing is not zero and unknown is not a state: a legacy payout leg with no
-//   recorded submission history cannot be proven never-submitted, so it can
-//   neither be called "not initiated" (that implies initiation is available) nor
-//   "advancing" (that claims an attempt happened). Rows like that are named as
-//   unclassified and count for nothing actionable.
-//
-// WHAT THIS MODULE CANNOT DO
-//   It is PURE and READ-ONLY. It approves nothing, initiates nothing, retries
-//   nothing, releases nothing and reconciles nothing — it has no I/O at all. The
-//   server re-decides every condition on any real initiation request; the
-//   console's classification is a reading of the current payload, never an
-//   authority.
 // =============================================================================
 
 import { isPayoutOutcome, isPayoutSubmittable, isUnresolvedPayoutOutcome } from '../../../config/payoutOutcomes';
@@ -76,7 +23,7 @@ import { isPayoutOutcome, isPayoutSubmittable, isUnresolvedPayoutOutcome } from 
  * within the published tree: the console's settlement-queue classification must not
  * depend on the settlement auto-approval policy module. The three members are the
  * settlement approval contract —
- *   * `system_auto_review_window` — the platform recorded it (reserved actor on file);
+ *   * `system_auto_review_window` — a legacy actor value only; new approvals are Admin-only;
  *   * `administrator`            — a named administrator recorded it;
  *   * `unknown`                  — an approval IS on file but carries no usable actor
  *                                  (a legacy row). Reported as such, never assumed
@@ -128,7 +75,7 @@ export const SETTLEMENT_QUEUE_STATE_LABELS: Record<SettlementQueueState, string>
   undetermined: 'need review',
 };
 
-/** How an approval came to exist, in operator-facing words (the D6 distinction). */
+/** How an approval came to exist, including legacy system-authored rows. */
 export const SETTLEMENT_APPROVAL_SOURCE_LABELS: Record<SettlementApprovalSource, string> = {
   system_auto_review_window: 'automatic',
   administrator: 'by an administrator',
