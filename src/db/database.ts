@@ -984,6 +984,8 @@ export interface LedgerEntry {
   status: "pending" | "completed" | "failed";
   provider_batch_id?: string | null;
   provider_transaction_id?: string | null;
+  /** M-Pesa/provider receipt reference, distinct from IntaSend transaction id. */
+  provider_reference?: string | null;
   failure_reason?: string | null;
   /**
    * E3A — what the PROVIDER did with this row's payout attempt, recorded
@@ -1375,6 +1377,7 @@ function parseLedgerEntry(row: any): LedgerEntry {
     status: row.status as any,
     provider_batch_id: row.provider_batch_id || null,
     provider_transaction_id: row.provider_transaction_id || null,
+    provider_reference: row.provider_reference || null,
     failure_reason: row.failure_reason || null,
     // E3A — normalized to a real vocabulary value or null. An unrecognized
     // stored value (impossible through this codebase, but not through a manual
@@ -3265,6 +3268,7 @@ class DatabaseEngine {
     confirmation: {
       providerBatchId?: string | null;
       providerTransactionId?: string | null;
+      providerReference?: string | null;
       failureReason?: string | null;
     } = {},
   ): Promise<boolean> {
@@ -3280,6 +3284,7 @@ class DatabaseEngine {
           payout_outcome: "completed",
           provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
           provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
+          provider_reference: confirmation.providerReference ?? existing.provider_reference ?? null,
           // BATCH 1B — see failureReasonAfterCompletion(). A completion that
           // supplies no new reason must NOT erase the failure evidence already on
           // the row (which is exactly what `?? null` used to do).
