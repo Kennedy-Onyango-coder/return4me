@@ -2862,7 +2862,7 @@ class DatabaseEngine {
   // and signs the rows that can actually be candidates.
   public async getItemsByStatus(status: FoundItem["status"]): Promise<FoundItem[]> {
     try {
-      const rows = await drizzleDb.select().from(itemsTable).where(and(eq(itemsTable.status, status), isNull(itemsTable.withdrawn_at)));
+      const rows = await drizzleDb.select().from(itemsTable).where(and(eq(itemsTable.status, status), isNull(itemsTable.withdrawn_at), isNull(itemsTable.archived_at)));
       const items = rows.map(parseFoundItem);
       return Promise.all(items.map(signFoundItem));
     } catch (error) {
