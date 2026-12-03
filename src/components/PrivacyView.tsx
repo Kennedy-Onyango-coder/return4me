@@ -316,6 +316,9 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li>
+              <strong>Public found-item listings:</strong> Approved found-item listings and their public item pages can be viewed by anyone. They show limited recognition details such as the public item label, found date, generalized location and approved Agent business name. Private contact details and full sensitive-document identifiers are not published.
+            </li>
+            <li>
               <strong>Return4me Agents:</strong> Vetted physical agents receive only the minimum data required to facilitate a physical pickup (such as the claimant's name and verification code). They never receive the owner's phone number or raw document photos.
             </li>
             <li>
