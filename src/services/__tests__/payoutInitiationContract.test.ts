@@ -105,6 +105,55 @@ describe('BATCH 1B-C1 — payout initiation uses the documented endpoint', () =>
     expect(calls[0].url).toBe('https://sandbox.intasend.com/api/v1/send-money/status/');
   });
 
+  it('does not guess transaction identity from generic IDs or undocumented array names', async () => {
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-GUESS',
+      transactions: [{ id: 'NOT-TRANSACTION-ID', status: 'Successful', status_code: 'TS100' }],
+    });
+    const genericId = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-GUESS');
+    expect(genericId.verified).toBe(true);
+    expect(genericId.transactions[0].transactionId).toBeNull();
+
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-GUESS-2',
+      disbursements: [{ transaction_id: 'UNDOCUMENTED-ARRAY-ID', status: 'Successful', status_code: 'TS100' }],
+    });
+    const undocumentedArray = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-GUESS-2');
+    expect(undocumentedArray.verified).toBe(false);
+    expect(undocumentedArray.reason).toBe('provider_response_unrecognised');
+  });
+
+  it('retains the distinct provider receipt, account, amount, currency and narrative fields for reconciliation', async () => {
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-EVIDENCE',
+      currency: 'KES',
+      transactions: [{
+        transaction_id: 'INTA-TXN-1',
+        status: 'Successful',
+        status_code: 'TS100',
+        provider_reference: 'MPESA-RECEIPT-1',
+        account: '254712345678',
+        amount: '50.00',
+        narrative: 'R4M-FINDER-CLAIM-1',
+      }],
+    });
+    const result = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-EVIDENCE');
+    expect(result.verified).toBe(true);
+    expect(result.transactions[0]).toMatchObject({
+      transactionId: 'INTA-TXN-1',
+      statusCode: 'TS100',
+      providerReference: 'MPESA-RECEIPT-1',
+      account: '254712345678',
+      amount: '50.00',
+      currency: 'KES',
+      narrative: 'R4M-FINDER-CLAIM-1',
+      verdict: 'completed',
+    });
+  });
+
   it('keeps the documented batch-level fields exactly as they were', async () => {
     useRealKey();
     const calls = stubProvider({ tracking_id: 'TRK-1', transactions: [] });
@@ -197,6 +246,20 @@ describe('BATCH 1B-C1 — response binding is exact, unique and fail-closed', ()
     const result = await PaymentService.triggerIntasendPayout('CLAIM-1', twoLegs());
     return { calls, result };
   };
+
+  it('keeps tracking_id and file_id separate and never treats batch_reference as tracking_id', async () => {
+    useRealKey();
+    const calls = stubProvider({ tracking_id: 'TRK-1', file_id: 'PF_FILE_1', batch_reference: 'WRONG-FALLBACK', transactions: [] });
+    const result = await PaymentService.triggerIntasendPayout('CLAIM-1', twoLegs());
+    expect(result.batchId).toBe('TRK-1');
+    expect(result.fileId).toBe('PF_FILE_1');
+
+    useRealKey();
+    stubProvider({ file_id: 'PF_FILE_2', batch_reference: 'NOT-A-TRACKING-ID', transactions: [] });
+    const withoutTrackingId = await PaymentService.triggerIntasendPayout('CLAIM-2', twoLegs());
+    expect(withoutTrackingId.batchId).toBeNull();
+    expect(withoutTrackingId.fileId).toBe('PF_FILE_2');
+  });
 
   it('records each leg OWN transaction id from a valid, unambiguous response', async () => {
     const { result } = await respondWith([

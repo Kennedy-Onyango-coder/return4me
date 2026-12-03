@@ -48,6 +48,7 @@
 
 import { db } from '../db/database';
 import { PaymentService } from './payments';
+import { normalizePayoutRecipientForEvidence, payoutAmountToCents } from '../config/payoutEvidence';
 import {
   matchPayoutTransactionToLegs,
   type PayoutLegIdentity,
@@ -62,6 +63,12 @@ export interface PayoutBatchStatusView {
   transactions: Array<{
     transactionId: string | null;
     providerStatus: string | null;
+    statusCode: string | null;
+    providerReference: string | null;
+    account: string | null;
+    amount: string | null;
+    currency: string | null;
+    narrative: string | null;
     verdict: PayoutTransactionVerdict;
   }>;
 }
@@ -70,7 +77,8 @@ export interface PayoutBatchStatusView {
 export type PayoutSkipReason =
   | 'provider_verdict_not_completed'
   | 'unmatched_provider_transaction'
-  | 'leg_not_confirmable';
+  | 'leg_not_confirmable'
+  | 'provider_identity_mismatch';
 
 export interface PayoutReconciliationResult {
   /** The provider was asked AND answered about this batch. */
@@ -102,7 +110,7 @@ export interface PayoutReconciliationPorts {
   ) => Promise<Array<PayoutLegIdentity & { status?: string | null; payout_outcome?: string | null }>>;
   confirmVerified: (
     legId: string,
-    ids: { providerBatchId: string; providerTransactionId: string },
+    ids: { providerBatchId: string; providerTransactionId: string; providerReference: string },
   ) => Promise<boolean>;
   audit: (action: string, details: string) => Promise<void>;
 }
@@ -119,6 +127,7 @@ export const payoutReconciliationPorts: PayoutReconciliationPorts = {
     db.confirmPayoutVerified(legId, {
       providerBatchId: ids.providerBatchId,
       providerTransactionId: ids.providerTransactionId,
+      providerReference: ids.providerReference,
       failureReason: null,
     }),
   audit: (action, details) => db.logAudit('SYSTEM', action, details),
@@ -207,6 +216,56 @@ export async function reconcilePayoutBatchStatus(
       continue;
     }
 
+    // A transaction id alone is not sufficient evidence. Require the distinct
+    // M-Pesa receipt, exact submitted recipient, exact KES amount, KES currency,
+    // and the role+claim narrative recorded by this application.
+    const matchingLeg = legs.filter((leg) =>
+      leg.provider_batch_id === status.providerTrackingId &&
+      leg.provider_transaction_id === transaction.transactionId
+    );
+    const legForEvidence = matchingLeg.length === 1 ? matchingLeg[0] : null;
+    const normalizedAccount = normalizePayoutRecipientForEvidence(transaction.account);
+    const normalizedLedgerAccount = normalizePayoutRecipientForEvidence(legForEvidence?.phone_or_till);
+    const expectedNarrative = legForEvidence && legForEvidence.claim_id &&
+      (legForEvidence.type === 'agent_payout' || legForEvidence.type === 'finder_payout')
+      ? `R4M-${legForEvidence.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${legForEvidence.claim_id}`
+      : null;
+    if (!legForEvidence) {
+      result.skipped.push({
+        transactionId: transaction.transactionId,
+        verdict: transaction.verdict,
+        reason: 'unmatched_provider_transaction',
+      });
+      await ports.audit(
+        'PAYOUT_VERIFICATION_UNMATCHED',
+        `Payout batch ${trimmed}: provider transaction ${transaction.transactionId || '(none)'} did not match exactly one local ledger leg. No ledger row was changed.`,
+      );
+      continue;
+    }
+    const evidenceMatches = Boolean(
+      transaction.statusCode === 'TS100' &&
+      transaction.providerReference?.trim() &&
+      transaction.currency?.trim().toUpperCase() === 'KES' &&
+      normalizedAccount &&
+      normalizedAccount === normalizedLedgerAccount &&
+      payoutAmountToCents(transaction.amount) !== null &&
+      payoutAmountToCents(transaction.amount) === payoutAmountToCents(legForEvidence.amount) &&
+      expectedNarrative &&
+      transaction.narrative?.trim() === expectedNarrative
+    );
+    if (!evidenceMatches) {
+      result.skipped.push({
+        transactionId: transaction.transactionId,
+        verdict: transaction.verdict,
+        reason: 'provider_identity_mismatch',
+      });
+      await ports.audit(
+        'PAYOUT_VERIFICATION_IDENTITY_MISMATCH',
+        `Payout batch ${trimmed}: provider transaction ${transaction.transactionId || '(none)'} did not match the ledger recipient, amount, currency, claim reference, or receipt evidence. No ledger row was changed.`,
+      );
+      continue;
+    }
+
     const legId = matchPayoutTransactionToLegs(
       { batchId: status.providerTrackingId, transactionId: transaction.transactionId },
       legs,
@@ -232,14 +291,12 @@ export async function reconcilePayoutBatchStatus(
     const won = await ports.confirmVerified(legId, {
       providerBatchId: status.providerTrackingId as string,
       providerTransactionId: transaction.transactionId as string,
+      providerReference: transaction.providerReference as string,
     });
 
     if (won) {
       result.confirmedLegIds.push(legId);
-      await ports.audit(
-        'PAYOUT_VERIFIED_COMPLETED',
-        `Payout batch ${trimmed}: ledger leg ${legId} confirmed completed from the authoritative provider status for transaction ${transaction.transactionId}.`,
-      );
+      // The database CAS writes its immutable audit row in the same transaction.
     } else {
       // The CAS lost: the row was already resolved, or it is in a state that
       // positively says no submission was ever made, or its history is NULL

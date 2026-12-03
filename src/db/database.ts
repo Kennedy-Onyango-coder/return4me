@@ -984,6 +984,12 @@ export interface LedgerEntry {
   status: "pending" | "completed" | "failed";
   provider_batch_id?: string | null;
   provider_transaction_id?: string | null;
+  /** M-Pesa/provider receipt reference, distinct from IntaSend transaction id. */
+  provider_reference?: string | null;
+  /** IntaSend file identifier; distinct from the send-money tracking_id. */
+  provider_file_id?: string | null;
+  /** Immutable agent recipient identity captured when the payout is booked. */
+  agent_recipient_id?: string | null;
   failure_reason?: string | null;
   /**
    * E3A — what the PROVIDER did with this row's payout attempt, recorded
@@ -1375,6 +1381,9 @@ function parseLedgerEntry(row: any): LedgerEntry {
     status: row.status as any,
     provider_batch_id: row.provider_batch_id || null,
     provider_transaction_id: row.provider_transaction_id || null,
+    provider_reference: row.provider_reference || null,
+    provider_file_id: row.provider_file_id || null,
+    agent_recipient_id: row.agent_recipient_id || null,
     failure_reason: row.failure_reason || null,
     // E3A — normalized to a real vocabulary value or null. An unrecognized
     // stored value (impossible through this codebase, but not through a manual
@@ -3082,7 +3091,7 @@ class DatabaseEngine {
   // which would make the guarantee untestable.
   public async recordPayoutAttempt(
     ledgerEntryId: string,
-    result: { status: 'success' | 'pending' | 'failed' | 'unknown'; providerBatchId: string | null; providerTransactionId: string | null; failureReason?: string | null }
+    result: { status: 'success' | 'pending' | 'failed' | 'unknown'; providerBatchId: string | null; providerTransactionId: string | null; providerFileId?: string | null; failureReason?: string | null }
   ): Promise<void> {
     try {
       const newStatus: "pending" | "completed" | "failed" =
@@ -3103,6 +3112,7 @@ class DatabaseEngine {
           payout_outcome: newOutcome,
           provider_batch_id: result.providerBatchId ?? existing?.provider_batch_id ?? null,
           provider_transaction_id: result.providerTransactionId ?? existing?.provider_transaction_id ?? null,
+          provider_file_id: result.providerFileId ?? existing?.provider_file_id ?? null,
           failure_reason: result.failureReason ?? null,
         })
         .where(eq(ledgerTable.id, ledgerEntryId));
@@ -3265,34 +3275,56 @@ class DatabaseEngine {
     confirmation: {
       providerBatchId?: string | null;
       providerTransactionId?: string | null;
+      providerReference?: string | null;
+      providerFileId?: string | null;
       failureReason?: string | null;
+      auditActor?: string | null;
+      auditAction?: string | null;
+      auditDetails?: string | null;
     } = {},
   ): Promise<boolean> {
     try {
-      const existingRows = await drizzleDb.select().from(ledgerTable).where(eq(ledgerTable.id, ledgerEntryId));
-      const existing = existingRows[0];
-      if (!existing) return false;
+      // Completion and its immutable audit record are one transaction. If the
+      // audit insert fails, the ledger CAS rolls back rather than leaving a
+      // completed payout with no corresponding audit evidence.
+      return await drizzleDb.transaction(async (tx: any) => {
+        const existingRows = await tx.select().from(ledgerTable).where(eq(ledgerTable.id, ledgerEntryId));
+        const existing = existingRows[0];
+        if (!existing) return false;
 
-      const rows = await drizzleDb
-        .update(ledgerTable)
-        .set({
-          status: "completed",
-          payout_outcome: "completed",
-          provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
-          provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
-          // BATCH 1B — see failureReasonAfterCompletion(). A completion that
-          // supplies no new reason must NOT erase the failure evidence already on
-          // the row (which is exactly what `?? null` used to do).
-          failure_reason: failureReasonAfterCompletion(confirmation.failureReason, existing.failure_reason),
-        })
-        .where(and(
-          eq(ledgerTable.id, ledgerEntryId),
-          eq(ledgerTable.status, "pending"),
-          inArray(ledgerTable.payout_outcome, [...CONFIRMABLE_PAYOUT_OUTCOMES]),
-        ))
-        .returning({ id: ledgerTable.id });
+        const rows = await tx
+          .update(ledgerTable)
+          .set({
+            status: "completed",
+            payout_outcome: "completed",
+            provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
+            provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
+            provider_reference: confirmation.providerReference ?? existing.provider_reference ?? null,
+            provider_file_id: confirmation.providerFileId ?? existing.provider_file_id ?? null,
+            // Preserve prior failure diagnostics unless positive replacement evidence is supplied.
+            failure_reason: failureReasonAfterCompletion(confirmation.failureReason, existing.failure_reason),
+          })
+          .where(and(
+            eq(ledgerTable.id, ledgerEntryId),
+            eq(ledgerTable.status, "pending"),
+            inArray(ledgerTable.payout_outcome, [...CONFIRMABLE_PAYOUT_OUTCOMES]),
+          ))
+          .returning({ id: ledgerTable.id });
 
-      return rows.length > 0;
+        if (!rows[0]) return false;
+        await tx.insert(auditLogTable).values({
+          id: "AUD-" + Math.random().toString(36).substr(2, 9).toUpperCase(),
+          admin_user: confirmation.auditActor || "SYSTEM",
+          action: confirmation.auditAction || "PAYOUT_VERIFIED_COMPLETED",
+          details: confirmation.auditDetails ||
+            `Payout ledger leg ${ledgerEntryId} was confirmed completed from provider evidence. ` +
+            `Tracking ID ${confirmation.providerBatchId || existing.provider_batch_id || "(not recorded)"}; ` +
+            `File ID ${confirmation.providerFileId || existing.provider_file_id || "(not recorded)"}; ` +
+            `IntaSend transaction ${confirmation.providerTransactionId || existing.provider_transaction_id || "(not recorded)"}; ` +
+            `M-Pesa receipt ${confirmation.providerReference || existing.provider_reference || "(not recorded)"}.`,
+        });
+        return true;
+      });
     } catch (error) {
       console.error("Database update failed:", error);
       throw new Error("Failed to confirm payout from provider evidence.", { cause: error });
@@ -3936,14 +3968,40 @@ class DatabaseEngine {
       reviewRequiredCount: 0,
     };
     try {
-      const items = await this.getItems();
-      const agentItemIds = new Set(items.filter(i => i.assigned_agent_id === agentId).map(i => i.id));
-      if (agentItemIds.size === 0) return noEarnings;
-
       const [ledgerEntries, claims] = await Promise.all([this.getLedger(), this.getClaims()]);
       const claimById = new Map<string, Claim>(claims.map((claim) => [claim.id, claim] as const));
-      const agentPayoutRows = ledgerEntries.filter(
-        (row) => row.type === 'agent_payout' && row.item_id && agentItemIds.has(row.item_id),
+      const allAgentPayoutRows = ledgerEntries.filter(
+        (row) => row.type === 'agent_payout' && row.item_id,
+      );
+
+      // New payout rows carry the immutable recipient captured at booking.
+      // Older rows have NULL and are attributed only when append-only assignment
+      // history proves who held the item at the payout row's recorded time.
+      // Current item assignment is deliberately NOT a fallback: an item may
+      // have been reassigned after the payout was earned.
+      const legacyItemIds = [...new Set(allAgentPayoutRows
+        .filter((row) => !row.agent_recipient_id && row.item_id)
+        .map((row) => row.item_id as string))];
+      const histories = new Map<string, ItemAgentAssignment[]>();
+      await Promise.all(legacyItemIds.map(async (itemId) => {
+        histories.set(itemId, await this.getItemAssignmentHistory(itemId));
+      }));
+      const historicalRecipient = (row: LedgerEntry): string | null => {
+        if (row.agent_recipient_id) return row.agent_recipient_id;
+        if (!row.item_id) return null;
+        const payoutAt = Date.parse(row.created_at);
+        if (!Number.isFinite(payoutAt)) return null;
+        const history = histories.get(row.item_id) ?? [];
+        let holder: string | null = null;
+        for (const event of history) {
+          const assignedAt = Date.parse(event.created_at);
+          if (!Number.isFinite(assignedAt) || assignedAt > payoutAt) break;
+          holder = event.new_agent_id;
+        }
+        return holder;
+      };
+      const agentPayoutRows = allAgentPayoutRows.filter(
+        (row) => historicalRecipient(row) === agentId,
       );
       const sumOf = (rows: LedgerEntry[]) =>
         rows.reduce((sum, row) => sum + (typeof row.amount === 'string' ? parseFloat(row.amount) : row.amount), 0);
@@ -6319,6 +6377,9 @@ class DatabaseEngine {
           // invoice, so it stays unresolved rather than being completed by
           // assumption.
           provider_transaction_id: entry.provider_transaction_id ?? null,
+          provider_reference: entry.provider_reference ?? null,
+          provider_file_id: entry.provider_file_id ?? null,
+          agent_recipient_id: entry.agent_recipient_id ?? null,
           // E3A — the caller states the payout submission history when it has
           // one. Anything that does NOT pass a value is written as NULL, which
           // the settlement executor reads as "unknown history" and never
@@ -7727,6 +7788,7 @@ class DatabaseEngine {
           claim_id: claimId,
           item_id: item.id,
           type: "agent_payout",
+          agent_recipient_id: agent.id,
           amount: String(agentShare),
           phone_or_till: agent.mpesa_till_or_paybill,
           status: "pending",

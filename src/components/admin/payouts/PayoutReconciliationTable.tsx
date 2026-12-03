@@ -1,6 +1,7 @@
 import React from 'react';
 import AdminTableFrame from '../shared/AdminTableFrame';
 import Badge from '../../ui/Badge';
+import Button from '../../ui/Button';
 import type { PayoutReconciliationRow } from '../../../services/adminPayoutReconciliationApi';
 
 // =============================================================================
@@ -15,12 +16,12 @@ import type { PayoutReconciliationRow } from '../../../services/adminPayoutRecon
 //   approach components/admin/settlement/SettlementPayoutConfirmation.tsx takes
 //   for the payout confirmation, whose rendering test covers it the same way.
 //
-// READ-ONLY BY CONSTRUCTION
-//   There is no <button>, no <input>, no <select> and no <form> here. Nothing in
-//   this file can retry, resubmit, refund or mark a payout paid, and nothing calls
-//   a handler: the rows are visible, not actionable. The one mutation the
-//   reconciliation workflow has (a manual provider check) happens OUTSIDE this
-//   platform, which is exactly why this surface only reports.
+// CONTROLLED BY CONSTRUCTION
+//   The only action is a callback for exceptional manual verification. This
+//   table performs no request and cannot alter ledger state; the parent panel
+//   submits a password-reauthenticated attestation to a server route that checks
+//   provider facts and performs an atomic ledger/audit compare-and-swap. There is
+//   no retry, resubmit, refund or payout-initiation control.
 //
 // TRUTHFULNESS
 //   Every cell is written out field by field from the typed row — the table never
@@ -62,8 +63,10 @@ function rowKey(row: PayoutReconciliationRow, index: number): string {
  */
 export default function PayoutReconciliationTable({
   rows,
+  onManualVerify = () => {},
 }: {
   rows: readonly PayoutReconciliationRow[];
+  onManualVerify?: (row: PayoutReconciliationRow) => void;
 }) {
   return (
     <AdminTableFrame label="Unresolved payouts table">
@@ -80,6 +83,7 @@ export default function PayoutReconciliationTable({
             <th scope="col" className={TH_CLASS}>{'Recipient'}</th>
             <th scope="col" className={TH_CLASS}>{'Provider references'}</th>
             <th scope="col" className={TH_CLASS}>{'Recorded'}</th>
+            <th scope="col" className={TH_CLASS}>{'Exceptional action'}</th>
           </tr>
         </thead>
         <tbody>
@@ -125,7 +129,8 @@ export default function PayoutReconciliationTable({
               </td>
 
               <td className={TD_CLASS}>
-                <SubLine label={'Batch'} value={row.providerBatchId} mono />
+                <SubLine label={'Tracking ID'} value={row.providerBatchId} mono />
+                <SubLine label={'File ID'} value={row.providerFileId} mono />
                 <SubLine label={'Transaction'} value={row.providerTransactionId} mono />
               </td>
 
@@ -143,6 +148,15 @@ export default function PayoutReconciliationTable({
                       <span className={`block mt-1 ${MUTED_CLASS}`}>{'Age unknown'}</span>
                     </span>
                   )}
+              </td>
+              <td className={TD_CLASS}>
+                {row.ledgerEntryId && (row.providerBatchId || row.providerFileId) && row.outcome.mayHaveMovedMoney ? (
+                  <Button size="sm" variant="secondary" onClick={() => onManualVerify(row)}>
+                    {'Manual verification'}
+                  </Button>
+                ) : (
+                  <span className={MUTED_CLASS}>{'Provider tracking or file ID required'}</span>
+                )}
               </td>
             </tr>
           ))}

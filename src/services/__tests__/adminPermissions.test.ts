@@ -21,6 +21,7 @@ describe('adminPermissions', () => {
     // the single admin role holds both (the flat model, unchanged).
     expect(perms).toContain(ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_APPROVE);
     expect(perms).toContain(ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_INITIATE);
+    expect(perms).toContain(ADMIN_PERMISSIONS.CLAIMS_PAYOUT_MANUAL_VERIFY);
   });
 
   it('exactly the defined permissions exist and `claims.manage` is still deliberately absent', () => {
@@ -39,6 +40,7 @@ describe('adminPermissions', () => {
     expect(Object.values(ADMIN_PERMISSIONS)).not.toContain('claims.manage');
     expect(Object.keys(ADMIN_PERMISSIONS).sort()).toEqual([
       'CLAIMS_DETAIL',
+      'CLAIMS_PAYOUT_MANUAL_VERIFY',
       'CLAIMS_PAYOUT_REPAIR_CONFIRM',
       'CLAIMS_PAYOUT_REPAIR_PROPOSE',
       'CLAIMS_READ',

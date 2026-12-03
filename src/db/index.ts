@@ -1325,6 +1325,12 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // changes in the same pass this time, rather than as a follow-up fix.
     `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS provider_batch_id VARCHAR(100)`,
     `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS provider_transaction_id VARCHAR(100)`,
+    // The M-Pesa receipt/reference is distinct from IntaSend's transaction id.
+    `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS provider_reference VARCHAR(100)`,
+    // IntaSend file identifier, kept distinct from provider tracking_id.
+    `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS provider_file_id VARCHAR(100)`,
+    // Immutable Agent recipient identity for new payout rows; historical rows remain NULL.
+    `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS agent_recipient_id VARCHAR(50) REFERENCES agents(id)`,
     `ALTER TABLE ledger ADD COLUMN IF NOT EXISTS failure_reason TEXT`,
     // PAYOUT SUBMISSION OUTCOME (E3A) — see the matching comment in schema.ts
     // and src/config/payoutOutcomes.ts. Additive, nullable, NO backfill: every

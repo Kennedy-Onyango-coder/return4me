@@ -55,6 +55,7 @@ export interface AdminPayoutReconciliationItemDto {
    */
   payoutOutcome: string | null;
   providerBatchId: string | null;
+  providerFileId: string | null;
   providerTransactionId: string | null;
   /** Already masked by the server. Masked again before display. */
   recipient: string | null;
@@ -123,6 +124,7 @@ export interface PayoutReconciliationRow {
   ledgerStatus: string | null;
   outcome: PayoutOutcomePresentation;
   providerBatchId: string | null;
+  providerFileId: string | null;
   providerTransactionId: string | null;
   /** Masked here as well as on the server. Never a raw number. */
   recipientMasked: string | null;
@@ -335,6 +337,7 @@ export function mapPayoutReconciliationItem(dto: unknown): PayoutReconciliationR
     ledgerStatus: optionalText(item.status),
     outcome: resolvePayoutOutcome(item.payoutOutcome),
     providerBatchId: optionalText(item.providerBatchId),
+    providerFileId: optionalText(item.providerFileId),
     providerTransactionId: optionalText(item.providerTransactionId),
     recipientMasked: maskRecipientForDisplay(item.recipient),
     reason: safeReasonText(item.reason),
@@ -375,8 +378,8 @@ export interface FetchUnresolvedPayoutsOptions {
 }
 
 /**
- * Reads the unresolved-payout list. THE ONLY exported network call in this
- * module, and it is a GET.
+ * Reads the unresolved-payout list. The companion manual-attestation call is
+ * the only POST and cannot initiate, retry, approve or release a payout.
  *
  * Failure messages are fixed strings chosen here, not text echoed from the
  * response body: the console never renders arbitrary server output, and an HTML
@@ -439,6 +442,60 @@ export async function fetchUnresolvedPayouts(
       .map(mapPayoutReconciliationItem)
       .filter((row): row is PayoutReconciliationRow => row !== null),
   );
+}
+
+export interface ManualPayoutVerificationInput {
+  providerBatchId: string;
+  providerFileId: string;
+  providerTransactionId: string;
+  providerReference: string;
+  account: string;
+  amount: string;
+  currency: 'KES';
+  narrative: string;
+  statusCode: 'TS100';
+  reason: string;
+  password: string;
+  confirmedInProviderDashboard: true;
+}
+
+/** Exceptional manual attestation. This endpoint records evidence; it never sends money. */
+export async function submitManualPayoutVerification(
+  token: string | null,
+  ledgerEntryId: string,
+  input: ManualPayoutVerificationInput,
+): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`${PAYOUT_RECONCILIATION_PATH}/${encodeURIComponent(ledgerEntryId)}/manual-verify`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: JSON.stringify(input),
+    });
+  } catch {
+    throw new AdminPayoutReconciliationApiError('network', 0, 'The manual verification request could not be sent.');
+  }
+  if (!response.ok) {
+    const kind = errorKindForStatus(response.status);
+    const message = response.status === 401
+      ? 'Your admin session or password could not be verified.'
+      : response.status === 403
+        ? 'This account is not allowed to verify payouts.'
+        : response.status === 409
+          ? 'The provider evidence did not match the current payout record. Reload and review the row.'
+          : 'The payout verification could not be recorded.';
+    throw new AdminPayoutReconciliationApiError(kind, response.status, message);
+  }
+  let body: any;
+  try { body = await response.json(); } catch {
+    throw new AdminPayoutReconciliationApiError('malformed', response.status, 'The verification response could not be read.');
+  }
+  if (body?.success !== true) {
+    throw new AdminPayoutReconciliationApiError('malformed', response.status, 'The verification response could not be confirmed.');
+  }
 }
 
 /** Operator-facing text per failure class. Fixed strings, never server output. */

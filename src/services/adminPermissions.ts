@@ -63,6 +63,8 @@ export const ADMIN_PERMISSIONS = {
    * GRANTED TO NO ROLE. See ADMIN_ROLE_GRANTS below — deliberately absent.
    */
   CLAIMS_PAYOUT_REPAIR_CONFIRM: 'claims.payout_repair_confirm',
+  /** Exceptional one-Admin attestation after independently checking the IntaSend merchant dashboard. */
+  CLAIMS_PAYOUT_MANUAL_VERIFY: 'claims.payout_manual_verify',
   /**
    * GATE C / STAGE C2 — read the read-only webhook-delivery log.
    *
@@ -89,7 +91,7 @@ export type AdminPermission = (typeof ADMIN_PERMISSIONS)[keyof typeof ADMIN_PERM
  * construction, so they grant nothing.
  */
 const ADMIN_ROLE_GRANTS: Record<string, readonly string[]> = {
-  admin: [ADMIN_PERMISSIONS.CLAIMS_READ, ADMIN_PERMISSIONS.CLAIMS_DETAIL, ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_APPROVE, ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_INITIATE, ADMIN_PERMISSIONS.PAYMENTS_WEBHOOK_READ],
+  admin: [ADMIN_PERMISSIONS.CLAIMS_READ, ADMIN_PERMISSIONS.CLAIMS_DETAIL, ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_APPROVE, ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_INITIATE, ADMIN_PERMISSIONS.CLAIMS_PAYOUT_MANUAL_VERIFY, ADMIN_PERMISSIONS.PAYMENTS_WEBHOOK_READ],
   // PHASE 1 (payout readiness) — INTENTIONALLY ABSENT:
   //   claims.payout_repair_propose
   //   claims.payout_repair_confirm

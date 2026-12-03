@@ -22,7 +22,7 @@ import {
 // privacy-bounded type and the table are exercised together.
 //
 // The properties pinned here, in order of consequence:
-//   1. the table is READ-ONLY — no button, input, select or form exists in it;
+//   1. the table offers only a controlled exceptional-verification action; it cannot send or retry a payout;
 //   2. a raw recipient number can never be rendered (only the masked value);
 //   3. a value the row does not carry says so, and never renders as blank or 0;
 //   4. an 'accepted' outcome is never presented as a completed payment;
@@ -36,7 +36,8 @@ const DEFAULT_DTO: AdminPayoutReconciliationItemDto = {
   amount: 1500,
   status: 'pending',
   payoutOutcome: 'accepted',
-  providerBatchId: 'batch-9',
+  providerBatchId: 'tracking-9',
+  providerFileId: 'file-9',
   providerTransactionId: 'txn-1',
   recipient: '0712345678',
   reason: null,
@@ -59,16 +60,20 @@ const readSource = (file: string) => readFileSync(new URL(file, SOURCE_DIR), 'ut
 const code = (file: string) =>
   readSource(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
 
-describe('Batch 2: the payout table reports, and offers nothing to click', () => {
-  it('renders no control of any kind — the rows are visible, not actionable', () => {
+describe('Batch 2: the payout table reports and exposes only exceptional verification', () => {
+  it('offers a manual verification action only for an unresolved row with a provider tracking ID', () => {
     const html = renderTable([row()]);
-    expect(html).not.toContain('<button');
-    expect(html).not.toContain('<input');
-    expect(html).not.toContain('<select');
-    expect(html).not.toContain('<textarea');
-    expect(html).not.toContain('<form');
-    expect(html).not.toContain('type="checkbox"');
-    expect(html).not.toContain('href=');
+    expect(html).toContain('Manual verification');
+    expect(html).toContain('Exceptional action');
+    expect(html).not.toContain('Resend');
+    expect(html).not.toContain('Retry payout');
+    expect(html).not.toContain('Refund payout');
+  });
+
+  it('does not offer manual verification when the provider tracking ID is missing', () => {
+    const html = renderTable([row({ providerBatchId: null, providerFileId: null })]);
+    expect(html).not.toContain('Manual verification');
+    expect(html).toContain('Provider tracking or file ID required');
   });
 
   it('never offers to resend, retry, refund or mark a payout paid', () => {
@@ -79,16 +84,16 @@ describe('Batch 2: the payout table reports, and offers nothing to click', () =>
     expect(source).not.toContain('/api/');
   });
 
-  it('is pure enough to be rendered on the server: no state, effects or handlers', () => {
+  it('is renderable without local state or effects and delegates actions through one callback', () => {
     const source = code('PayoutReconciliationTable.tsx');
     expect(source).not.toMatch(/use(?:State|Effect|Ref|Memo|Callback|Reducer|Context|LayoutEffect)\s*\(/);
-    expect(source).not.toMatch(/on[A-Z]\w*=/);
+    expect(source).toContain('onManualVerify(row)');
     expect(source).not.toContain('window.');
   });
 
   it('labels every column, so a figure is never ambiguous', () => {
     const html = renderTable([]);
-    for (const heading of ['Payout', 'Amount', 'Ledger status', 'Provider outcome', 'Recipient', 'Provider references', 'Recorded']) {
+    for (const heading of ['Payout', 'Amount', 'Ledger status', 'Provider outcome', 'Recipient', 'Provider references', 'Recorded', 'Exceptional action']) {
       expect(html, heading).toContain(heading);
     }
   });
@@ -101,7 +106,8 @@ describe('Batch 2: a row is rendered field by field, and money is never invented
     expect(html).toContain('KES 1500.00');
     expect(html).toContain('Finder payout');
     expect(html).toContain('pending');
-    expect(html).toContain('batch-9');
+    expect(html).toContain('tracking-9');
+    expect(html).toContain('file-9');
     expect(html).toContain('txn-1');
     expect(html).toContain('claim-1');
     expect(html).toContain('item-1');
@@ -194,12 +200,12 @@ describe('Batch 2: the panel names itself, and is labelled by its own heading', 
     expect(html).toContain('<h2');
   });
 
-  it('says what it is and that it is read-only', () => {
+  it('explains the restricted exceptional verification workflow', () => {
     const html = renderPanel();
     expect(html).toContain('Unresolved payouts');
     expect(html).toContain('Operations');
-    expect(html).toContain('Read-only');
-    expect(html).toContain('check each row with the provider');
+    expect(html).toContain('exceptional verification');
+    expect(html).toContain('after checking IntaSend');
   });
 });
 

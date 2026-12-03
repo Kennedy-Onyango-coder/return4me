@@ -31,6 +31,10 @@ const LEG_FINDER = {
   provider_transaction_id: 'TX-F',
   status: 'pending',
   payout_outcome: 'accepted',
+  claim_id: 'CLAIM-1',
+  type: 'finder_payout',
+  amount: 100,
+  phone_or_till: '0700000099',
 };
 const LEG_AGENT = {
   id: 'TXN-A',
@@ -38,12 +42,27 @@ const LEG_AGENT = {
   provider_transaction_id: 'TX-A',
   status: 'pending',
   payout_outcome: 'accepted',
+  claim_id: 'CLAIM-1',
+  type: 'agent_payout',
+  amount: 100,
+  phone_or_till: '0700000098',
 };
 
 type ProviderTxn = PayoutBatchStatusView['transactions'][number];
 
 function txn(transactionId: string | null, verdict: ProviderTxn['verdict'], providerStatus: string | null = null): ProviderTxn {
-  return { transactionId, providerStatus, verdict };
+  const agent = transactionId === 'TX-A';
+  return {
+    transactionId,
+    providerStatus,
+    statusCode: providerStatus,
+    providerReference: transactionId ? `MPESA-${transactionId}` : null,
+    account: agent ? '254700000098' : '254700000099',
+    amount: '100.00',
+    currency: 'KES',
+    narrative: `R4M-${agent ? 'AGENT' : 'FINDER'}-CLAIM-1`,
+    verdict,
+  };
 }
 
 function verified(transactions: ProviderTxn[]): PayoutBatchStatusView {
@@ -107,6 +126,7 @@ describe('BATCH 1 — reconcilePayoutBatchStatus confirms only proven transfers'
     expect(confirmVerified).toHaveBeenCalledWith('TXN-F', {
       providerBatchId: 'TRK-1',
       providerTransactionId: 'TX-F',
+      providerReference: 'MPESA-TX-F',
     });
     expect(result.confirmedLegIds).toEqual(['TXN-F']);
     expect(result.unresolvedLegIds).toEqual(['TXN-A']);
@@ -127,6 +147,25 @@ describe('BATCH 1 — reconcilePayoutBatchStatus confirms only proven transfers'
     expect(confirmVerified).not.toHaveBeenCalled();
     expect(result.confirmedLegIds).toEqual([]);
     expect(result.unresolvedLegIds).toEqual(['TXN-F', 'TXN-A']);
+  });
+
+  it('refuses completion when the provider receipt, recipient, amount, currency or narrative differs', async () => {
+    const mutations = [
+      { providerReference: null },
+      { account: '254700000000' },
+      { amount: '99.99' },
+      { currency: 'USD' },
+      { narrative: 'R4M-AGENT-CLAIM-1' },
+      { statusCode: 'TS101' },
+    ];
+    for (const mutation of mutations) {
+      const { ports, lookupBatchStatus, listLegsByBatchId, confirmVerified } = stubPorts();
+      lookupBatchStatus.mockResolvedValue(verified([{ ...txn('TX-F', 'completed', 'TS100'), ...mutation }]));
+      listLegsByBatchId.mockResolvedValue([LEG_FINDER]);
+      const result = await reconcilePayoutBatchStatus('TRK-1', ports);
+      expect(confirmVerified, JSON.stringify(mutation)).not.toHaveBeenCalled();
+      expect(result.skipped[0]?.reason, JSON.stringify(mutation)).toBe('provider_identity_mismatch');
+    }
   });
 
   it('refuses a "completed" transaction that carries no transaction id', async () => {

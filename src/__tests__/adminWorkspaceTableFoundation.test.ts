@@ -50,6 +50,17 @@ describe('Admin workspace table foundation', () => {
     const payouts = read('src/components/admin/payouts/PayoutReconciliationTable.tsx');
     expect(webhook).not.toMatch(/fetch\([^)]*,\s*\{[^}]*method\s*:/s);
     expect(claims).not.toMatch(/on(?:Approve|Reject|Refund|Settle)|\/api\/admin\/(?:claims\/.*(?:approve|reject|refund|settle))/i);
-    expect(payouts).not.toMatch(/<button\\s|<input\\s|<select\\s|<form\\s|onClick=/);
+    expect(payouts).toContain('onClick={() => onManualVerify(row)}');
+    expect(payouts).toContain("{'Manual verification'}");
+    expect(payouts).toContain('onClick={() => onManualVerify(row)}');
+    expect(payouts).toContain("{'Manual verification'}");
+    expect(payouts).not.toContain('fetch(');
+    expect(payouts).not.toContain('axios.');
+    expect(payouts).not.toContain("method: 'POST'");
+    expect(payouts).not.toContain('/api/');
+    // Ignore explanatory comments: safety assertions must inspect executable/rendered code,
+    // not prose that documents controls which are intentionally absent.
+    const payoutCode = payouts.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+    expect(payoutCode).not.toMatch(/resubmit|re-?send|refund|mark as paid|retry payout/i);
   });
 });

@@ -890,6 +890,12 @@ export const ledger = pgTable("ledger", {
   // webhook/status callback back to the correct ledger row.
   provider_batch_id: varchar("provider_batch_id", { length: 100 }),
   provider_transaction_id: varchar("provider_transaction_id", { length: 100 }),
+  // M-Pesa receipt/reference returned by the provider; never overload the IntaSend transaction id.
+  provider_reference: varchar("provider_reference", { length: 100 }),
+  // IntaSend file identifier; distinct from the send-money tracking_id.
+  provider_file_id: varchar("provider_file_id", { length: 100 }),
+  // Immutable recipient attribution for Agent earnings, captured at booking.
+  agent_recipient_id: varchar("agent_recipient_id", { length: 50 }).references(() => agents.id),
   failure_reason: text("failure_reason"),
   // PAYOUT SUBMISSION OUTCOME (E3A) — the durable record of what happened at
   // the provider boundary for THIS row, independent of the internal `status`

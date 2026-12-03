@@ -143,6 +143,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     // Handover confirmed: the three payout rows are booked as 'pending'.
     const settlement = await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
     expect(settlement.success, settlement.message).toBe(true);
+    expect((await ledgerRow(claimId, 'agent_payout'))?.agent_recipient_id).toBe(agentId);
     expect((await db.getClaim(claimId))?.status).toBe('pending_settlement');
 
     const pending = await db.getAgentEarnings(agentId);
@@ -153,6 +154,50 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     expect(pending.pendingSettlementsCount).toBe(1);
     expect(pending.disputedSettlementEarnings).toBe(0);
     expect(pending.reviewRequiredEarnings).toBe(0);
+  });
+
+  it('attributes a payout to the immutable booked Agent even if the item is assigned to someone else later', async () => {
+    const originalAgentId = await makeAgent('XHIST');
+    const currentAgentId = await makeAgent('YHIST');
+    const categoryId = await makeCategory('HIST');
+    const itemId = `TEST-ITEM-EARNINGS-HIST-${testRunId}`;
+    await db.createItem({
+      id: itemId,
+      category_id: categoryId,
+      photo_url: 'test-photo.jpg',
+      ocr_extracted_number: null,
+      ocr_extracted_name: null,
+      document_number_hash: null,
+      document_name_fuzzy: null,
+      location_description: 'Test location',
+      latitude: null,
+      longitude: null,
+      finder_phone: '+254700000039',
+      assigned_agent_id: currentAgentId,
+      status: 'at_agent',
+      flaggedForReview: false,
+      isDescriptionOnly: false,
+      description: null,
+      is_sensitive_document: false,
+      rejection_reason: null,
+      locked_total_fee: 1000,
+      locked_finder_share: 250,
+      locked_agent_share: 350,
+      locked_platform_share: 400,
+    } as any);
+    await db.logTransaction({
+      claim_id: null,
+      item_id: itemId,
+      type: 'agent_payout',
+      amount: 125,
+      phone_or_till: '+254700000038',
+      status: 'completed',
+      agent_recipient_id: originalAgentId,
+      payout_outcome: 'completed',
+    } as any);
+
+    expect((await db.getAgentEarnings(originalAgentId)).totalEarned).toBe(125);
+    expect((await db.getAgentEarnings(currentAgentId)).totalEarned).toBe(0);
   });
 
   it('a disputed claim moves its pending payout into the explicit hold figure', async () => {
@@ -471,7 +516,7 @@ describe('the settlement sweep and its executor keep their safety guarantees (E3
     // Eligibility is no longer inferred from 'pending' alone: the executor asks
     // the ONE shared predicate, so an accepted/uncertain row cannot be re-sent.
     expect(SERVER_TS).toContain('const submittable = candidates.filter(c => isPayoutSubmittable(c.row));');
-    expect(SERVER_TS).toContain("import { isPayoutSubmittable } from './config/payoutOutcomes';");
+    expect(SERVER_TS).toContain("import { isPayoutSubmittable, isPayoutConfirmable } from './config/payoutOutcomes';");
     // The old status-only gate must NOT come back.
     expect(SERVER_TS).not.toContain("if (finderRow && finderRow.status === 'pending') {");
     expect(SERVER_TS).not.toContain("if (agentRow && agentRow.status === 'pending') {");

@@ -807,13 +807,13 @@ export const PaymentService = {
     verified: boolean;
     reason: string;
     providerTrackingId: string | null;
-    transactions: Array<{ transactionId: string | null; providerStatus: string | null; verdict: PayoutTransactionVerdict }>;
+    transactions: Array<{ transactionId: string | null; providerStatus: string | null; statusCode: string | null; providerReference: string | null; account: string | null; amount: string | null; currency: string | null; narrative: string | null; verdict: PayoutTransactionVerdict }>;
   }> {
     type BatchStatusView = {
       verified: boolean;
       reason: string;
       providerTrackingId: string | null;
-      transactions: Array<{ transactionId: string | null; providerStatus: string | null; verdict: PayoutTransactionVerdict }>;
+      transactions: Array<{ transactionId: string | null; providerStatus: string | null; statusCode: string | null; providerReference: string | null; account: string | null; amount: string | null; currency: string | null; narrative: string | null; verdict: PayoutTransactionVerdict }>;
     };
     const unverified = (reason: string, extra: Partial<BatchStatusView> = {}): BatchStatusView => ({
       verified: false,
@@ -865,7 +865,7 @@ export const PaymentService = {
       return unverified('provider_tracking_identity_mismatch', { providerTrackingId });
     }
 
-    const rawTransactions = data?.transactions ?? data?.disbursements;
+    const rawTransactions = data?.transactions;
     if (!Array.isArray(rawTransactions)) {
       // Guessing at a shape we do not control is the failure mode this method
       // exists to close, so an unexpected body is unverified, never inferred.
@@ -882,13 +882,19 @@ export const PaymentService = {
       // forever. See readProviderTransactionStatus() in config/payoutOutcomes.ts
       // for the precedence rule and the fail-closed label-only behaviour.
       const { providerStatus, verdict } = readProviderTransactionStatus(entry);
-      const transactionId =
-        entry?.transaction_id != null ? String(entry.transaction_id)
-          : entry?.id != null ? String(entry.id)
-            : null;
+      const transactionId = entry?.transaction_id != null ? String(entry.transaction_id) : null;
       return {
         transactionId,
         providerStatus,
+        statusCode: entry?.status_code != null ? String(entry.status_code) : null,
+        // Provider receipt (M-Pesa TRANS ID) is not the IntaSend transaction_id.
+        providerReference: entry?.provider_reference != null
+          ? String(entry.provider_reference)
+          : entry?.provider_ref != null ? String(entry.provider_ref) : null,
+        account: entry?.account != null ? String(entry.account) : null,
+        amount: entry?.amount != null ? String(entry.amount) : null,
+        currency: entry?.currency != null ? String(entry.currency) : (data?.currency != null ? String(data.currency) : null),
+        narrative: entry?.narrative != null ? String(entry.narrative) : null,
         verdict,
       };
     });
@@ -951,7 +957,7 @@ export const PaymentService = {
   async triggerIntasendPayout(
     claimId: string,
     payouts: Array<{ destination: string; amount: number; payoutMethodType?: string; recipientType: 'finder' | 'agent' }>
-  ): Promise<{ batchId: string | null; results: Array<{ recipientType: 'finder' | 'agent'; destination: string; providerTransactionId: string | null; status: 'success' | 'pending' | 'failed' | 'unknown' }> }> {
+  ): Promise<{ batchId: string | null; fileId?: string | null; results: Array<{ recipientType: 'finder' | 'agent'; destination: string; providerTransactionId: string | null; status: 'success' | 'pending' | 'failed' | 'unknown' }> }> {
     const secretKey = process.env.INTASEND_SECRET_KEY;
     // BATCH 1 CORRECTION A — the ONE predicate for "this attempt would have to
     // be simulated", shared with the executor's preflight so the two cannot
@@ -1178,7 +1184,7 @@ export const PaymentService = {
       // without live IntaSend credentials. Log only what's actually used
       // plus the response's top-level shape, not verbatim PII-bearing
       // content from a third party.
-      console.log('[INTASEND DISBURSEMENT] Response received. Top-level keys:', Object.keys(data || {}), 'tracking_id:', data?.tracking_id || data?.batch_reference || '(none)');
+      console.log('[INTASEND DISBURSEMENT] Response received. Top-level keys:', Object.keys(data || {}), 'tracking_id:', data?.tracking_id ?? '(none)', 'file_id:', data?.file_id ?? '(none)');
 
       // Safe audit log: record ONLY the wallet_id the provider debited from.
       // No balances, no PII, and no full response body are logged here.
@@ -1188,7 +1194,10 @@ export const PaymentService = {
       );
 
 
-      const batchId: string | null = data?.tracking_id || data?.batch_reference || null;
+      const trackingValue = data?.tracking_id != null ? String(data.tracking_id).trim() : '';
+      const fileValue = data?.file_id != null ? String(data.file_id).trim() : '';
+      const batchId: string | null = trackingValue || null;
+      const fileId: string | null = fileValue || null;
 
       // BATCH P2 — BP103 IS NOT AN ACCEPTED BATCH, AND NEVER A COMPLETED ONE.
       //
@@ -1201,8 +1210,8 @@ export const PaymentService = {
       //   * every leg is reported 'unknown' — the UNRESOLVED, never-auto-resubmitted
       //     state — so executeClaimSettlement returns the claim to pending_settlement
       //     and flags it for provider reconciliation instead of finalizing;
-      //   * the provider batch reference is preserved (batchId is returned) so the
-      //     operator can locate the exact batch in IntaSend;
+      //   * tracking_id and file_id are preserved separately so the operator can
+      //     locate the batch without confusing the status-lookup key with a file id;
       //   * we do NOT call an undocumented approval endpoint and do NOT retry —
       //     approval is a human/account action, and a retry could double-pay.
       //
@@ -1218,6 +1227,7 @@ export const PaymentService = {
         );
         return {
           batchId,
+          fileId,
           results: payouts.map(p => ({
             recipientType: p.recipientType,
             destination: p.destination,
@@ -1286,7 +1296,7 @@ export const PaymentService = {
         );
       }
 
-      return { batchId, results };
+      return { batchId, fileId, results };
     } catch (error: any) {
       console.warn('[INTASEND DISBURSEMENT] Disbursement split exception:', error.message);
       // 'unknown', not 'failed' — a network/timeout error here means we
