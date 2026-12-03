@@ -171,7 +171,7 @@ describe('automatic settlement approval', () => {
       'Automatic approval after the review period; test fixture.',
     );
     expect(approval.ok).toBe(true);
-    expect(approval.claim?.settlement_approved_by).toBe('SYSTEM');
+    expect(approval.claim?.settlement_approved_by).toBe('SYSTEM_AUTO_REVIEW_WINDOW');
     expect(approval.claim?.settlement_authorized_total).toBe('600.00');
     expect(approval.claim?.settlement_authorized_ledger_ids).toContain('finder:');
     expect(approval.claim?.settlement_authorized_ledger_ids).toContain('agent:');
