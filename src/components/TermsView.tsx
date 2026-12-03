@@ -140,7 +140,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             The owner pays the quoted retrieval fee through the M-Pesa payment flow provided by IntaSend. Elligrace Technologies Limited does not provide a customer wallet or invite users to maintain a stored balance. Payment confirmation is based on provider evidence reconciled with the claim and payment records.
           </p>
           <p>
-            <strong>Settlement review:</strong> After the Agent records a successful handover, the claim enters a 30-minute review period by default. The period can be changed by the Platform operator. When the period ends, the system may record automatic approval and initiate the payout process only if the claim and all required payout checks remain eligible.
+            <strong>Settlement review:</strong> After the Agent records a successful handover, the claim enters a 30-minute review period by default. The period can be changed by the Platform operator. When the period ends, the system records automatic approval and initiates the payout process if the claim and all required payout checks remain eligible.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li>The handover has been recorded by the assigned Agent;</li>
