@@ -99,6 +99,46 @@ export function registerPublicItemRoutes(
   const { canCreateClaim, sendServerError } = deps;
 
   // ---------------------------------------------------------------------------
+  // PUBLIC FOUND-ITEM PHOTO — GET /api/items/:id/photo
+  //
+  // Public search cards can remain open longer than an S3 presigned URL's
+  // lifetime. This stable item URL renews the signature on each image request,
+  // but only while the item is still publicly claimable and non-sensitive.
+  // Storage keys and signing failures are never returned to the browser.
+  // ---------------------------------------------------------------------------
+  app.get('/api/items/:id/photo', async (req: any, res: any) => {
+    const itemId = String(req.params.id || '').trim();
+    try {
+      if (!ITEM_ID_PATTERN.test(itemId)) {
+        return res.status(404).json({ error: MESSAGES.itemNotPublic });
+      }
+
+      const item = await db.getItem(itemId);
+      if (!item || item.is_sensitive_document !== false || !item.photo_url) {
+        return res.status(404).json({ error: MESSAGES.itemNotPublic });
+      }
+
+      const disputes = await db.getDisputesByItem(item.id);
+      const claimability = await canCreateClaim(item, disputes ?? []);
+      if (!claimability.allowed) {
+        return res.status(404).json({ error: MESSAGES.itemNotPublic });
+      }
+
+      // db.getItem signs private object keys. Only a genuine SigV4 URL is
+      // eligible for redirect; raw keys and unsigned fallbacks fail closed.
+      if (!/^https:\/\//i.test(item.photo_url) || !/[?&]X-Amz-Signature=/i.test(item.photo_url)) {
+        return res.status(503).json({ error: 'This photo is temporarily unavailable.' });
+      }
+
+      res.setHeader('Cache-Control', 'no-store, max-age=0');
+      res.setHeader('Referrer-Policy', 'no-referrer');
+      return res.redirect(302, item.photo_url);
+    } catch (e: any) {
+      return sendServerError(res, e, 'PUBLIC_ITEM_PHOTO_ERROR');
+    }
+  });
+
+  // ---------------------------------------------------------------------------
   // PUBLIC ITEM DETAIL — GET /api/items/:id/public
   //
   // Returns the same masked shape GET /api/items/search returns for one item,
