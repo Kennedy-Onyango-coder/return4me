@@ -5296,7 +5296,7 @@ async function createApp() {
         const digits = (value: string) => value.replace(/\D/g, '');
 
         if (!ledgerEntryId || !providerBatchId || !providerTransactionId || !providerReference ||
-            !account || !narrative || !reason || reason.length > 500 ||
+            !account || !narrative || !reason || reason.length > 500 || body.amount === null || body.amount === undefined || String(body.amount).trim() === '' ||
             body.confirmedInProviderDashboard !== true || statusCode !== 'TS100' ||
             currency !== 'KES' || !Number.isFinite(amount) || amount < 0) {
           return res.status(400).json({
