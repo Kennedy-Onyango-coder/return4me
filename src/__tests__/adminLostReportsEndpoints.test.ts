@@ -355,6 +355,7 @@ describe('11A admin lost-reports: DTO safety', () => {
     expect(Object.keys(row).sort()).toEqual([
       'administrative_unit_id',
       'administrative_unit_name',
+      'archived_at',
       'category_id',
       'county',
       'created_at',
