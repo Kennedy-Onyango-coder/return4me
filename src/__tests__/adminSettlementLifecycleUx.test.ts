@@ -20,7 +20,7 @@ const between = (source: string, start: string, end: string) => {
 const approval = between(database, 'public async approveSettlement(', 'public async getClaimsEligibleForSettlementReview(');
 const sweep = between(server, 'async function releaseDueSettlements()', '// Social-media emergency stop:');
 const dashboardRows = between(admin, 'dashboardData.pendingSettlements.map(', 'Recent ledger transactions');
-const reunited = social.slice(social.indexOf('async broadcastItemReunited('));
+const reunited = between(social, 'async broadcastItemReunited(', 'async postToTelegram(');
 
 describe('30-minute Admin-authorized automatic settlement', () => {
   it('uses the fixed 30-minute review window and a one-minute executor cadence', () => {

@@ -188,11 +188,11 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
 describe('resetSocialPublicationForManualRetry', () => {
   it('atomically claims an eligible row as retrying and returns its item/platform/type', async () => {
     const itemId = await makeTestItem();
-    await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
-    const approval = await approveTestPublication(itemId, 'telegram', 'found_notice');
-    await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', { status: 'unknown', lastError: 'simulated timeout' });
+    await db.claimSocialPublicationSlot(itemId, 'facebook', 'found_notice');
+    const approval = await approveTestPublication(itemId, 'facebook', 'found_notice');
+    await db.recordSocialPublicationResult(itemId, 'facebook', 'found_notice', { status: 'unknown', lastError: 'simulated timeout' });
 
-    const publicationId = await db.getSocialPublicationId(itemId, 'telegram', 'found_notice');
+    const publicationId = await db.getSocialPublicationId(itemId, 'facebook', 'found_notice');
     expect(publicationId).not.toBeNull();
 
     // 'unknown' rows are never picked up by the automatic sweep query.
@@ -202,7 +202,7 @@ describe('resetSocialPublicationForManualRetry', () => {
     const reset = await db.resetSocialPublicationForManualRetry(publicationId!, approval.previewHash);
     expect(reset).toMatchObject({
       item_id: itemId,
-      platform: 'telegram',
+      platform: 'facebook',
       publication_type: 'found_notice',
       preview_text: 'Approved synthetic test notice',
       preview_sensitive: false,
@@ -216,6 +216,21 @@ describe('resetSocialPublicationForManualRetry', () => {
     expect(secondReset).toBeNull();
   });
 
+  it('refuses manual retry for historical Telegram/X rows without changing their state', async () => {
+    const itemId = await makeTestItem();
+    await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
+    const approval = await approveTestPublication(itemId, 'telegram', 'found_notice');
+    await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', { status: 'retryable_failure', lastError: 'historical row' });
+    const publicationId = await db.getSocialPublicationId(itemId, 'telegram', 'found_notice');
+    expect(publicationId).not.toBeNull();
+
+    const reset = await db.resetSocialPublicationForManualRetry(publicationId!, approval.previewHash);
+    expect(reset).toBeNull();
+    const row = (await db.getRecentSocialPublications({ limit: 100 })).publications.find((entry) => entry.id === publicationId);
+    expect(row?.platform).toBe('telegram');
+    expect(row?.status).toBe('retryable_failure');
+  });
+
   it('returns null for a publication id that does not exist', async () => {
     const result = await db.resetSocialPublicationForManualRetry('TEST-NONEXISTENT-PUBLICATION-ID', 'a'.repeat(64));
     expect(result).toBeNull();
@@ -224,6 +239,7 @@ describe('resetSocialPublicationForManualRetry', () => {
 
 const serverTs = fs.readFileSync(path.resolve(__dirname, '../../server.ts'), 'utf8');
 const socialTs = fs.readFileSync(path.resolve(__dirname, '../../services/social.ts'), 'utf8');
+const databaseTs = fs.readFileSync(path.resolve(__dirname, '../database.ts'), 'utf8');
 
 describe('socialRetrySweep only retries retryable_failure, never unknown or permanent_failure', () => {
   it('the sweep function is defined and scheduled', () => {
