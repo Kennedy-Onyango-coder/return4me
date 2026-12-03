@@ -6194,7 +6194,7 @@ async function createApp() {
       const q = (req.query ?? {}) as Record<string, unknown>;
       const boundedInteger = (raw: unknown, fallback: number, maximum: number): number | null => {
         if (raw === undefined) return fallback;
-        if (typeof raw !== 'string' || !/^\\d+$/.test(raw)) return null;
+        if (typeof raw !== 'string' || ! /^[0-9]+$/.test(raw)) return null;
         const value = Number(raw);
         return Number.isSafeInteger(value) && value >= 0 && value <= maximum ? value : null;
       };
