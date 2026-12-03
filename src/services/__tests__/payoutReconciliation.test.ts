@@ -31,6 +31,10 @@ const LEG_FINDER = {
   provider_transaction_id: 'TX-F',
   status: 'pending',
   payout_outcome: 'accepted',
+  claim_id: 'CLAIM-1',
+  type: 'finder_payout',
+  amount: 100,
+  phone_or_till: '254700000099',
 };
 const LEG_AGENT = {
   id: 'TXN-A',
@@ -38,12 +42,27 @@ const LEG_AGENT = {
   provider_transaction_id: 'TX-A',
   status: 'pending',
   payout_outcome: 'accepted',
+  claim_id: 'CLAIM-1',
+  type: 'agent_payout',
+  amount: 100,
+  phone_or_till: '254700000098',
 };
 
 type ProviderTxn = PayoutBatchStatusView['transactions'][number];
 
 function txn(transactionId: string | null, verdict: ProviderTxn['verdict'], providerStatus: string | null = null): ProviderTxn {
-  return { transactionId, providerStatus, verdict };
+  const agent = transactionId === 'TX-A';
+  return {
+    transactionId,
+    providerStatus,
+    statusCode: providerStatus,
+    providerReference: transactionId ? `MPESA-${transactionId}` : null,
+    account: agent ? '254700000098' : '254700000099',
+    amount: '100.00',
+    currency: 'KES',
+    narrative: `R4M-${agent ? 'AGENT' : 'FINDER'}-CLAIM-1`,
+    verdict,
+  };
 }
 
 function verified(transactions: ProviderTxn[]): PayoutBatchStatusView {
