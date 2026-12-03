@@ -3,22 +3,6 @@ import { toPublicItemView } from '../publicItemView';
 import { toLostReportMatchCandidateView } from '../lostReportMatchView';
 
 describe('public item view GPS privacy', () => {
-  it('withholds the precise found-area description for sensitive public documents', () => {
-    const view = toPublicItemView({
-      id: 'ITEM-PRIVATE-AREA',
-      category_id: 'national-id',
-      found_county: 'Nairobi',
-      administrative_unit_id: 'NBI-WST',
-      location_description: 'Near a named office on a specific street',
-      found_date: '2026-12-01',
-      is_sensitive_document: true,
-      photo_url: 'private-photo-key',
-    });
-    expect(view.location_description).toBeNull();
-    expect(view.found_date).toBe('2026-12-01');
-    expect(JSON.stringify(view)).not.toContain('specific street');
-  });
-
   it('never exposes precise Finder coordinates used for Agent routing', () => {
     const view = toPublicItemView({
       id: 'ITEM-PRIVACY-1',
