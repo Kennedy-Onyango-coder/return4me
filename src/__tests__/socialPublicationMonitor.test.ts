@@ -9,6 +9,7 @@ const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
 const graphicPreview = read('../components/admin/social/SocialPostGraphicPreview.tsx');
 const admin = read('../components/AdminView.tsx');
 const safeViews = read('../services/adminSafeViews.ts');
+const schema = read('../db/schema.ts');
 
 describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
@@ -58,7 +59,7 @@ describe('Admin social publication monitoring boundary', () => {
   it('removes live found notices after Admin withdrawal and successful claimant handover', () => {
     expect(server).toContain('SocialService.takedownItemPublications(itemId, validatedReason.reason, actor)');
     expect(server).toContain('social_takedown_warning');
-    expect(database).toContain("'taken_down', 'takedown_unknown'");
+    expect(schema).toContain("'taken_down', 'takedown_unknown'");
     expect(graphicPreview).toContain('template.claimUrl');
     expect(database).toContain('public async getLiveSocialPublicationsForItem');
     expect(database).toContain("inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])");
