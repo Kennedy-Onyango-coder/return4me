@@ -167,7 +167,10 @@ export default function PublicFooter({
 
         <div className="flex flex-col gap-3 pt-5 text-caption text-[var(--appearance-text-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} Return4me. All rights reserved.</p>
-          <p className="font-medium">Designed for clearer lost-and-found coordination in Kenya.</p>
+          <div className="flex flex-col gap-1 sm:items-end">
+            <p className="font-medium">Return4me is operated by Elligrace Technologies Limited.</p>
+            <p>Designed for clearer lost-and-found coordination in Kenya.</p>
+          </div>
         </div>
       </div>
     </footer>
