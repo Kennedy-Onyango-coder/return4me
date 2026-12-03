@@ -9,8 +9,9 @@ directly, and no agent handles an item they are not assigned to.
 
 ## Registration
 
-Approved Agents must follow the [Agent Code of Conduct](AGENT_CODE_OF_CONDUCT.md)
-for custody, verification, claimant privacy, handover and payout-related conduct.
+The draft [Agent Code of Conduct](AGENT_CODE_OF_CONDUCT.md) documents the
+proposed custody, verification, claimant privacy, handover and payout-related
+standards. Incorporate it into Agent onboarding/partner terms after legal review.
 
 Registration runs through the general auth endpoints with `role: 'agent'`, which
 carries business name and location address alongside the phone number.
