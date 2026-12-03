@@ -61,7 +61,7 @@ describe('Request 03 — homepage marketing describes real capability only', () 
     .replace(/className=\{`[\s\S]*?`\}/g, '')
     .replace(/className="[^"]*"/g, '');
   const start = copyOnly.indexOf('One network, four roles');
-  const end = copyOnly.indexOf('Ready to get started?');
+  const end = copyOnly.indexOf('Questions people often ask', start);
   const section = copyOnly.slice(start, end);
 
   it('the section exists and covers all four audiences', () => {
