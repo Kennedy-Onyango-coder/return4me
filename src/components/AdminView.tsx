@@ -2810,7 +2810,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   };
 
   // ---------------------------------------------------------------------------
-  // SETTLEMENT POLICY — Admin authorization first, automatic payout after 30m.
+  // SETTLEMENT POLICY — automatic approval and payout after the configured review period.
   //
   // The Admin may approve the exact booked finder/agent payout rows as soon as
   // handover is recorded. Approval is a durable human decision with a reason;
@@ -5222,17 +5222,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               <AdminSnapshotFreshness section="Ledger" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Pending Settlements — claims that have physically handed over
                   the item but whose real M-Pesa payout is still inside the
-                  dispute window. Since D-2B-B a payout is TWO deliberate steps:
-                  recording the approval (a reason is required and is
-                  audit-logged) and then initiating the payout, which the server
-                  accepts only for a claim that already carries that durable
-                  approval once settle_at has elapsed. Nothing auto-releases, and
-                  neither step triggers the other. */}
+                  dispute window. The server now records automatic approval
+                  after the configured review period, then starts eligible payouts
+                  through the existing release lock and final safety checks.
+                  Admin approval and manual recovery remain available for
+                  exceptional cases; neither is required for ordinary claims. */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm p-5 space-y-3">
                 <div>
                   <h3 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Pending Settlements</h3>
                   <p className="text-caption text-[var(--appearance-text-muted)]">
-                    Handover confirmed, payout booked, dispute window still open. Settlement is two separate steps: record the approval (a reason is required and audit-logged), then initiate the payout, which the server accepts only once the review window has elapsed and the approval is on file. Neither step triggers the other, no payout is automatic, and both payout actions ask you to confirm the exact settlement and re-enter your own password first — a submitted request is not reported as a completed payout.
+                    Handover confirmed, payout booked, and the configured review period running. When it ends, the server records approval and initiates eligible payouts automatically if every safety check passes. Admins can monitor progress, pause payouts and investigate exceptions. Manual approval and recovery remain available for exceptional cases; a submitted transfer is never reported as paid until the provider confirms it.
                   </p>
                 </div>
 
@@ -5267,7 +5266,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </div>
                 )}
                 {(!dashboardData.pendingSettlements || dashboardData.pendingSettlements.length === 0) ? (
-                  <p className="text-center text-[var(--appearance-text-muted)] text-caption py-4">No claims currently in the dispute window.</p>
+                  <p className="text-center text-[var(--appearance-text-muted)] text-caption py-4">No claims currently in the settlement review or payout queue.</p>
                 ) : (
                   <div className="min-w-0 space-y-2 break-words">
                     {dashboardData.pendingSettlements.map((ps: any) => {
