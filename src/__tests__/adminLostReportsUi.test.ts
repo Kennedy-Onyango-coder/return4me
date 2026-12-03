@@ -159,6 +159,19 @@ describe('11A admin lost-reports UI: states and status handling', () => {
     expect(clientTs).toContain("const LIST_PATH = '/api/admin/lost-reports'");
     expect(clientTs).toContain('encodeURIComponent');
   });
+
+  it('offers bounded safe-name/reference search and active/withdrawn filters', () => {
+    expect(sectionTsx).toContain('id="admin-lost-search"');
+    expect(sectionTsx).toContain('maxLength={80}');
+    expect(sectionTsx).toContain('Report reference or item name');
+    expect(sectionTsx).toContain('id="admin-lost-status"');
+    expect(sectionTsx).toContain('<option value="active">Active</option>');
+    expect(sectionTsx).toContain('<option value="withdrawn">Withdrawn</option>');
+    expect(clientTs).toContain("if (opts.search?.trim()) url += ");
+    expect(clientTs).toContain("if (opts.status && opts.status !== 'all') url += ");
+    expect(codeOnly(SECTION)).not.toContain('description');
+    expect(codeOnly(SECTION)).not.toContain('document_number_hash');
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -184,7 +197,7 @@ describe('16.1 admin lost-reports UI: the county filter is canonical', () => {
   it('returns to the first page whenever the county changes', () => {
     expect(sectionTsx).toMatch(/const handleCountyChange[\s\S]{0,120}setCounty\(value\);[\s\S]{0,60}setOffset\(0\)/);
     // ...and the reload goes through the ONE existing effect.
-    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county\]/);
+    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county, search, status\]/);
   });
 
   it('adds no second county list, no second request path and no new dependency', () => {
@@ -234,7 +247,7 @@ describe('16.1 Batch 1: the console shows and resolves unclassified reports', ()
     expect(clientTs).toContain("if (opts.unclassifiedOnly) url += '&unclassified=true'");
     // The pinned load-effect dependency list is unchanged (offset/reload/token/
     // county); a filter change re-queries through `reloadToken`.
-    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county\]/);
+    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county, search, status\]/);
     expect(sectionTsx).toMatch(/const handleUnclassifiedChange[\s\S]{0,220}setReloadToken/);
   });
 
