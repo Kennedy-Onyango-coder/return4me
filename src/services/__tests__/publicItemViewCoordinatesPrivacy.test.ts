@@ -106,3 +106,43 @@ describe('public item identity and attribute privacy', () => {
     expect(JSON.stringify(view)).not.toContain('Private institution');
   });
 });
+
+describe('public item photo delivery', () => {
+  it('uses a stable item-scoped route for S3 keys and expiring signatures', () => {
+    const keyView = toPublicItemView({
+      id: 'R4M-PHOTO01',
+      photo_url: 'photos/item-photo.jpg',
+      is_sensitive_document: false,
+      status: 'at_agent',
+    });
+    expect(keyView.photo_url).toBe('/api/items/R4M-PHOTO01/photo');
+
+    const signedView = toPublicItemView({
+      id: 'R4M-PHOTO02',
+      photo_url: 'https://s3.example.test/bucket/photo.jpg?X-Amz-Signature=abc',
+      is_sensitive_document: false,
+      status: 'at_agent',
+    });
+    expect(signedView.photo_url).toBe('/api/items/R4M-PHOTO02/photo');
+  });
+
+  it('keeps data URIs and existing public URLs, but never publishes sensitive photos', () => {
+    expect(toPublicItemView({
+      id: 'R4M-PHOTO03',
+      photo_url: 'https://images.example.test/item.jpg',
+      is_sensitive_document: false,
+    }).photo_url).toBe('https://images.example.test/item.jpg');
+
+    expect(toPublicItemView({
+      id: 'R4M-PHOTO04',
+      photo_url: 'data:image/jpeg;base64,AA==',
+      is_sensitive_document: false,
+    }).photo_url).toBe('data:image/jpeg;base64,AA==');
+
+    expect(toPublicItemView({
+      id: 'R4M-PHOTO05',
+      photo_url: 'photos/private-id.jpg',
+      is_sensitive_document: true,
+    }).photo_url).toBeNull();
+  });
+});
