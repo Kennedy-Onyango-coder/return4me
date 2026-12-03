@@ -163,6 +163,7 @@ import { INACTIVE_CLAIM_STATUSES, isPickupEligibleClaimStatus, CLAIM_UNAVAILABLE
 // re-derive "is this payout safe to send?" locally: it asks this predicate,
 // which is also what the data layer's unresolved-payout query uses.
 import { isPayoutSubmittable, isPayoutConfirmable } from './config/payoutOutcomes';
+import { normalizePayoutRecipientForEvidence, payoutAmountToCents } from './config/payoutEvidence';
 // BATCH 1 — the phone-only payout destination policy. Like isPayoutSubmittable
 // above, the executor must not re-derive this rule locally: it asks the ONE
 // pure predicate, which is exhaustively unit-tested without booting this file.
@@ -5295,7 +5296,6 @@ async function createApp() {
         const amount = typeof body.amount === 'number' ? body.amount : Number(body.amount);
         const currency = typeof body.currency === 'string' ? body.currency.trim().toUpperCase() : '';
         const statusCode = typeof body.statusCode === 'string' ? body.statusCode.trim().toUpperCase() : '';
-        const digits = (value: string) => value.replace(/\D/g, '');
 
         if (!ledgerEntryId || (!providerBatchId && !providerFileId) || !providerTransactionId || !providerReference ||
             !account || !narrative || !reason || reason.length > 500 || body.amount === null || body.amount === undefined || String(body.amount).trim() === '' ||
@@ -5333,8 +5333,9 @@ async function createApp() {
           ? `R4M-${row.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${row.claim_id}`
           : '';
         if (!expectedNarrative || narrative !== expectedNarrative ||
-            digits(account) === '' || digits(account) !== digits(row.phone_or_till) ||
-            Math.round(amount * 100) !== Math.round(Number(row.amount) * 100)) {
+            !normalizePayoutRecipientForEvidence(account) ||
+            normalizePayoutRecipientForEvidence(account) !== normalizePayoutRecipientForEvidence(row.phone_or_till) ||
+            payoutAmountToCents(amount) !== payoutAmountToCents(row.amount)) {
           return res.status(409).json({ error: 'The recipient, amount or claim reference does not match the payout ledger.' });
         }
         const duplicate = ledgerRows.some((entry) =>
