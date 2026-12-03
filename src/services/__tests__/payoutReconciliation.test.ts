@@ -34,7 +34,7 @@ const LEG_FINDER = {
   claim_id: 'CLAIM-1',
   type: 'finder_payout',
   amount: 100,
-  phone_or_till: '254700000099',
+  phone_or_till: '0700000099',
 };
 const LEG_AGENT = {
   id: 'TXN-A',
@@ -45,7 +45,7 @@ const LEG_AGENT = {
   claim_id: 'CLAIM-1',
   type: 'agent_payout',
   amount: 100,
-  phone_or_till: '254700000098',
+  phone_or_till: '0700000098',
 };
 
 type ProviderTxn = PayoutBatchStatusView['transactions'][number];
