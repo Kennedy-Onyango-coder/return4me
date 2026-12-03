@@ -64,6 +64,7 @@ async function seedClaim(opts: { claimId: string; ownerPhone: string; status: st
     await drizzleDb.insert(itemsTable).values({
       id: opts.itemId,
       description: 'Batch 3 fixture item',
+      found_date: '2026-12-03',
       status: 'at_agent',
     } as any);
   }
