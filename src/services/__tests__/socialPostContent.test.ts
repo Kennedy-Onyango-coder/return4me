@@ -123,7 +123,7 @@ describe('found versus lost wording and location labels', () => {
   it('uses the item name and category for ordinary items, but never exposes a sensitive item name', () => {
     const ordinary = ordinaryFacts();
     const sensitive = sensitiveFacts();
-    expect(formatFacebookPost(ordinary)).toContain('ITEM NAME  Black backpack');
+    expect(formatFacebookPost(ordinary)).toContain('Item: Black backpack');
     expect(formatTelegramPost(ordinary)).toContain('Black backpack');
     expect(formatFacebookPost(ordinary)).toContain('Bags & Personal Belongings');
     expect(formatFacebookPost(sensitive)).not.toContain('Kennedy Onyango');
@@ -317,9 +317,9 @@ describe('X/Twitter uses the same privacy-safe verified post facts', () => {
     expect(text).toContain('CATEGORY: Bags & Personal Belongings');
     expect(text).toContain('ITEM: Black backpack');
     expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
-    expect(text).toContain('DATE FOUND: 01 Jan 2026');
-    expect(text).toContain('TIME REPORTED: 12:15 EAT');
-    expect(text).toContain('HELD BY: Westlands Recovery Hub');
+    expect(text).toContain('Date found: 01 Jan 2026');
+    expect(text).toContain('Time reported: 12:15 EAT');
+    expect(text).toContain('Held by: Westlands Recovery Hub');
     expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
     expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
   });
