@@ -184,12 +184,14 @@ describe('4: an unauthorized or declined attempt fails safe', () => {
   it('sends the account phone so the server can authorize it', () => {
     expect(bodies(ACTION)).toEqual([
       '{ phone }',
-      '{ phone, payerPhone: phone }',
+      '{ phone, payerPhone: normalizePayerPhone(payerPhone) }',
       '{ paymentAuthToken: authData?.paymentAuthToken }',
     ]);
     // The payer is the account holder itself — the flow never lets the caller
     // name an arbitrary payer.
-    expect(ACTION).toContain('payerPhone: phone');
+    expect(ACTION).toContain('payerPhone: normalizePayerPhone(payerPhone)');
+    expect(ACTION).toContain('id="claim-payment-payer-phone"');
+    expect(ACTION).toContain('You may use a different Kenyan M-Pesa number');
   });
 
   it('NEVER puts an amount in a request body', () => {
@@ -410,7 +412,7 @@ describe('6: E2-B — the client polling ceiling is not a payment dead end', () 
     expect(ACTION).toMatch(/if \(!payable \|\| busy\) return;/);
     expect(bodies(ACTION)).toEqual([
       '{ phone }',
-      '{ phone, payerPhone: phone }',
+      '{ phone, payerPhone: normalizePayerPhone(payerPhone) }',
       '{ paymentAuthToken: authData?.paymentAuthToken }',
     ]);
   });

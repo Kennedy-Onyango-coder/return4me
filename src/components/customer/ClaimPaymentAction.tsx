@@ -85,6 +85,14 @@ function maskPhone(phone: string): string {
   return '0' + d.slice(0, 3) + ' *** ' + d.slice(6);
 }
 
+function normalizePayerPhone(value: string): string {
+  const digits = String(value || '').replace(/\D/g, '');
+  if (digits.startsWith('254') && digits.length === 12) return `+${digits}`;
+  if (digits.startsWith('0') && digits.length === 10) return `+254${digits.slice(1)}`;
+  if (/^[17]\d{8}$/.test(digits)) return `+254${digits}`;
+  return '';
+}
+
 function formatAmount(value: number): string {
   return `KES ${Math.round(value).toLocaleString('en-KE')}`;
 }
@@ -103,6 +111,7 @@ export default function ClaimPaymentAction({
 }: ClaimPaymentActionProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [busy, setBusy] = useState(false);
+  const [payerPhone, setPayerPhone] = useState(phone);
   const [amount, setAmount] = useState<number | null>(null);
   const [sessionId, setSessionId] = useState('');
   const [note, setNote] = useState('');
@@ -227,7 +236,7 @@ export default function ClaimPaymentAction({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ phone, payerPhone: phone }),
+        body: JSON.stringify({ phone, payerPhone: normalizePayerPhone(payerPhone) }),
       });
       const sessionData = await sessionRes.json().catch(() => ({}));
       if (!sessionRes.ok) {
@@ -283,7 +292,7 @@ export default function ClaimPaymentAction({
     } finally {
       setBusy(false);
     }
-  }, [claimId, phone, payable, busy, readAmount]);
+  }, [claimId, phone, payerPhone, payable, busy, readAmount]);
 
   // ---------------------------------------------------------------------------
   // "Check payment status" — asks the BACKEND, never trusts the browser. It can
@@ -375,9 +384,35 @@ export default function ClaimPaymentAction({
         <>
           <p className="text-small text-[var(--appearance-text-secondary)]">
             {'Pay with M-Pesa to keep this claim active. An M-Pesa prompt will be sent to '}
-            <span className="font-semibold text-[var(--appearance-text-primary)]">{maskPhone(phone)}</span>
+            <span className="font-semibold text-[var(--appearance-text-primary)]">{maskPhone(normalizePayerPhone(payerPhone)) || 'your selected number'}</span>
             {'.'}
           </p>
+
+          <div className="space-y-1.5">
+            <label htmlFor="claim-payment-payer-phone" className="block text-small font-semibold text-[var(--appearance-text-primary)]">
+              {'M-Pesa number for the payment prompt'}
+            </label>
+            <input
+              id="claim-payment-payer-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              value={payerPhone}
+              onChange={(event) => setPayerPhone(event.target.value)}
+              disabled={busy || phase === 'awaiting'}
+              aria-invalid={payerPhone.trim() !== '' && !normalizePayerPhone(payerPhone)}
+              className="min-h-11 w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2 text-body text-[var(--appearance-text-primary)]"
+              placeholder="e.g. 0712 345 678"
+            />
+            <p className="text-caption text-[var(--appearance-text-muted)]">
+              {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
+            </p>
+            {payerPhone.trim() !== '' && !normalizePayerPhone(payerPhone) && (
+              <p className="text-caption text-[var(--appearance-danger)]" role="alert">
+                {'Enter a valid Kenyan M-Pesa number.'}
+              </p>
+            )}
+          </div>
 
           {amount !== null && (
             <div className="flex items-center justify-between gap-3 text-small">
@@ -424,7 +459,7 @@ export default function ClaimPaymentAction({
                 </Button>
               </>
             ) : (
-              <Button variant="accent" size="md" onClick={payNow} loading={busy} loadingLabel={'Sending the M-Pesa prompt'}>
+              <Button variant="accent" size="md" onClick={payNow} disabled={!normalizePayerPhone(payerPhone)} loading={busy} loadingLabel={'Sending the M-Pesa prompt'}>
                 {phase === 'error' ? 'Try again' : 'Pay with M-Pesa'}
               </Button>
             )}

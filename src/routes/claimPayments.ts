@@ -252,10 +252,26 @@ export function registerClaimPaymentRoutes(
         // session is created below, while the CLAIM stays in pending_payment for
         // the whole 24-hour claim window.
         const nowMs = Date.now();
-        const activeSession = (await db.listPaymentSessionsForClaim(claimId))
+        let activeSession = (await db.listPaymentSessionsForClaim(claimId))
           .find((s: any) => !['confirmed', 'failed', 'cancelled', 'expired'].includes(s.status));
         if (activeSession && new Date(activeSession.expires_at).getTime() >= nowMs) {
-          return res.json({ success: true, paymentSession: toSafePaymentSession(activeSession), reused: true });
+          const activePayer = toE164Kenyan(String(activeSession.payer_phone || '').replace(/\s+/g, ''));
+          if (activePayer !== normalizedPayer) {
+            // A 'created' session has not reserved an STK initiation yet, so it
+            // can be expired and replaced safely. Once reserved/initiated, the
+            // provider outcome may be in flight or uncertain: never create a
+            // second prompt merely to change the payer number.
+            if (activeSession.status === 'created') {
+              await db.expirePaymentSession(activeSession.id);
+              activeSession = undefined;
+            } else {
+              return res.status(409).json({
+                error: 'A payment request is already active for a different M-Pesa number. Check its status or wait for it to expire before changing the number.',
+              });
+            }
+          } else {
+            return res.json({ success: true, paymentSession: toSafePaymentSession(activeSession), reused: true });
+          }
         }
         if (activeSession) {
           // Stale attempt: expire it so it can never be re-initiated or reused,

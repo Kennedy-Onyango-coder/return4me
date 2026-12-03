@@ -930,7 +930,7 @@ export const SocialService = {
   // accepted the original request. The reunited flow reuses its original
   // formatter and transport closures via _runOrRetryPost.
   async retryFoundNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome> {
-    if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
+    if (platform !== 'facebook') {
       return 'permanent_failure';
     }
     if (await this._isPublishingPaused()) {
@@ -997,13 +997,18 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
-    if (!approvedPreview?.graphicPhotoUrl) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The Admin-approved branded social graphic is missing; regenerate the preview and approve it again.' });
-      return 'permanent_failure';
-    }
-    const approvedGraphicUrl = await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl);
-    if (!approvedGraphicUrl) {
-      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', { status: 'permanent_failure', lastError: 'The Admin-approved social graphic could not be resolved for provider upload.' });
+    // Text-first approval does not require a generated graphic. Facebook can
+    // use the approved item photo/blurred preview selected by imageMode, or be
+    // text-only when imageMode is 'none'. Resolve an optional approved graphic
+    // only when one was explicitly selected in the reviewed preview.
+    const approvedGraphicUrl = approvedPreview?.graphicPhotoUrl
+      ? await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl)
+      : undefined;
+    if (approvedPreview?.graphicPhotoUrl && !approvedGraphicUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'found_notice', {
+        status: 'permanent_failure',
+        lastError: 'The optional Admin-approved publication media could not be resolved. Review the media selection and approve a fresh preview.',
+      });
       return 'permanent_failure';
     }
     let outcome: PublicationOutcome;
@@ -1022,7 +1027,7 @@ export const SocialService = {
   },
 
   async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome> {
-    if (platform !== 'telegram' && platform !== 'facebook' && platform !== 'twitter') {
+    if (platform !== 'facebook') {
       return 'permanent_failure';
     }
     if (await this._isPublishingPaused()) {
@@ -1037,13 +1042,18 @@ export const SocialService = {
       });
       return 'permanent_failure';
     }
-    if (!approvedPreview?.graphicPhotoUrl) {
-      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'permanent_failure', lastError: 'The Admin-approved branded social graphic is missing; regenerate the preview and approve it again.' });
-      return 'permanent_failure';
-    }
-    const approvedGraphicUrl = await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl);
-    if (!approvedGraphicUrl) {
-      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', { status: 'permanent_failure', lastError: 'The Admin-approved social graphic could not be resolved for provider upload.' });
+    // Text-first approval does not require a generated graphic. Facebook can
+    // use the approved item photo/blurred preview selected by imageMode, or be
+    // text-only when imageMode is 'none'. Resolve an optional approved graphic
+    // only when one was explicitly selected in the reviewed preview.
+    const approvedGraphicUrl = approvedPreview?.graphicPhotoUrl
+      ? await getSignedPhotoUrl(approvedPreview.graphicPhotoUrl)
+      : undefined;
+    if (approvedPreview?.graphicPhotoUrl && !approvedGraphicUrl) {
+      await db.recordSocialPublicationResult(itemId, platform, 'reunited_notice', {
+        status: 'permanent_failure',
+        lastError: 'The optional Admin-approved publication media could not be resolved. Review the media selection and approve a fresh preview.',
+      });
       return 'permanent_failure';
     }
     const categoryId = item.verified_category_id || item.category_id;
@@ -1207,11 +1217,11 @@ export const SocialService = {
     // eligible for review, never permission to contact a provider. Claim one
     // durable approval row per platform. This code path deliberately contains
     // no provider transport call; only the Admin approval route may send.
-    const platforms = ['telegram', 'facebook', 'twitter'];
+    const platforms = ['facebook'];
     const queued = await Promise.all(platforms.map(platform =>
       db.claimSocialPublicationSlot(item.id, platform, 'found_notice')
     ));
-    console.log(`[SOCIAL SERVICE] Queued item ${item.id} for Admin approval on ${queued.filter(Boolean).length}/3 platforms. No provider requests were made.`);
+    console.log(`[SOCIAL SERVICE] Queued item ${item.id} for Facebook Admin approval on ${queued.filter(Boolean).length}/1 platform. No provider requests were made.`);
     return;
   },
 
@@ -1254,7 +1264,7 @@ export const SocialService = {
     await this.takedownItemPublications(item.id, 'The found item was handed over to its verified claimant.', 'system');
     // New closure notices remain behind the same Admin approval and graphic gate.
     if (!retryExisting) {
-      const platforms = onlyPlatform ? [onlyPlatform] : ['telegram', 'facebook', 'twitter'];
+      const platforms = onlyPlatform ? [onlyPlatform] : ['facebook'];
       const queued = await Promise.all(platforms.map(platform =>
         db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')
       ));
