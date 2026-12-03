@@ -54,8 +54,10 @@ the retention period for the *entire record* has genuinely expired.
   application code did anything wrong).
 - **Third-party processor data.** IntaSend (M-Pesa collections and payouts),
   Resend (email), Google AI services (document analysis), S3-compatible object
-  storage, geocoding/location providers and any enabled social publishing
-  provider may retain information under their own terms and retention rules.
+  storage, geocoding/location providers and Meta/Facebook (currently used for
+  Admin-approved public found-item notices) may retain information under their
+  own terms and retention rules. Other social channels are not part of the
+  current public publishing workflow.
   This document governs what Return4me's own database retains, not what those
   processors independently keep. Return4me currently sends notifications by
   email only; SMS delivery is disabled.
