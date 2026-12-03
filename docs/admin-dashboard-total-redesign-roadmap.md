@@ -496,3 +496,13 @@ The approval gate does not retroactively remove or edit posts already live on pr
 - [ ] Confirm each platform preview renders readable text and the item-media privacy policy remains enforced.
 
 **Status:** Source implementation committed to the feature branch; exact-head CI and independent product acceptance pending. No merge or deployment is authorised by this roadmap update.
+
+
+### CI run #880 failure analysis and repair
+
+- Run #880: TypeScript passed; tests failed with 8 assertions across 5 files (7,099 passed, 10 skipped). Build and browser steps were skipped because the test step failed.
+- Root cause: the new `social` destination had been added to the canonical registry and rendered with a page guard, but the AdminView wired-section inventory and responsive browser-audit tab list still reflected the previous 16-section set. Several older regression tests also hard-coded the previous section count/order.
+- Corrected the AdminView wired inventory, responsive audit tab list, and regression expectations to include **Publication Activity** as the 17th section.
+- Updated the social post time label to explicitly read `EAT (Kenya time)` in the long-form Facebook and Telegram previews; X retains the compact EAT label to preserve its 280-character cap.
+- No production logic was weakened, no authorization checks were relaxed, and no social provider call or production action was made.
+- **Rerun:** CI run #885 is now in progress against HEAD `43d8d6084cc7fadd7adf17e6d6b9c67a604555bd`. Full acceptance remains pending.
