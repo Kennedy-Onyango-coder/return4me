@@ -198,6 +198,20 @@ describe('BATCH 1B-C1 — response binding is exact, unique and fail-closed', ()
     return { calls, result };
   };
 
+  it('keeps tracking_id and file_id separate and never treats batch_reference as tracking_id', async () => {
+    useRealKey();
+    const calls = stubProvider({ tracking_id: 'TRK-1', file_id: 'PF_FILE_1', batch_reference: 'WRONG-FALLBACK', transactions: [] });
+    const result = await PaymentService.triggerIntasendPayout('CLAIM-1', twoLegs());
+    expect(result.batchId).toBe('TRK-1');
+    expect(result.fileId).toBe('PF_FILE_1');
+
+    useRealKey();
+    stubProvider({ file_id: 'PF_FILE_2', batch_reference: 'NOT-A-TRACKING-ID', transactions: [] });
+    const withoutTrackingId = await PaymentService.triggerIntasendPayout('CLAIM-2', twoLegs());
+    expect(withoutTrackingId.batchId).toBeNull();
+    expect(withoutTrackingId.fileId).toBe('PF_FILE_2');
+  });
+
   it('records each leg OWN transaction id from a valid, unambiguous response', async () => {
     const { result } = await respondWith([
       { account: '254712345678', transaction_id: 'KQ9PLXR' },
