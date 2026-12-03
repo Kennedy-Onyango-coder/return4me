@@ -187,8 +187,8 @@ describe('4: an unauthorized or declined attempt fails safe', () => {
       '{ phone, payerPhone: normalizePayerPhone(payerPhone) }',
       '{ paymentAuthToken: authData?.paymentAuthToken }',
     ]);
-    // The payer is the account holder itself — the flow never lets the caller
-    // name an arbitrary payer.
+    // The registered account phone still proves claim ownership; the separate
+    // payer number is the destination for the STK prompt.
     expect(ACTION).toContain('payerPhone: normalizePayerPhone(payerPhone)');
     expect(ACTION).toContain('id="claim-payment-payer-phone"');
     expect(ACTION).toContain('You may use a different Kenyan M-Pesa number');

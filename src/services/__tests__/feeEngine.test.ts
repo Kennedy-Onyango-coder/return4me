@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { computeRecoveryFee, FeeEngineCategoryInput } from '../feeEngine';
+import {
+  computeRecoveryFee,
+  FeeEngineCategoryInput,
+  resolveItemLockedPricing,
+  PRICING_MODE_FLAT_ADMIN_OVERRIDE,
+  PRICING_MODE_RECOVERY_FEE_ENGINE,
+} from '../feeEngine';
 
 // The Recovery Fee Engine is the single source of truth for how much an
 // owner pays and how it's split — a bug here either overcharges an owner,
@@ -109,5 +115,41 @@ describe('computeRecoveryFee', () => {
     expect(computeRecoveryFee(baseCategory, 0).totalFee).toBe(450);
     expect(computeRecoveryFee(baseCategory, -500).totalFee).toBe(450);
     expect(computeRecoveryFee(baseCategory, NaN).totalFee).toBe(450);
+  });
+});
+
+
+describe('resolveItemLockedPricing — the price and split locked onto a new item', () => {
+  const completeCategory = {
+    ...baseCategory,
+    total_fee: 900,
+    finder_share: 180,
+    agent_share: 270,
+    platform_share: 450,
+    is_admin_modified: false,
+  };
+
+  it('uses the recovery fee engine when the category is not in Admin override mode', () => {
+    const locked = resolveItemLockedPricing(completeCategory, null);
+    expect(locked.mode).toBe(PRICING_MODE_RECOVERY_FEE_ENGINE);
+    expect(locked.totalFee).toBe(450);
+    expect(locked.finderShare + locked.agentShare + locked.platformShare).toBeCloseTo(locked.totalFee, 2);
+  });
+
+  it('uses the explicit Admin flat override when is_admin_modified is true', () => {
+    const locked = resolveItemLockedPricing({ ...completeCategory, is_admin_modified: true }, null);
+    expect(locked.mode).toBe(PRICING_MODE_FLAT_ADMIN_OVERRIDE);
+    expect(locked.totalFee).toBe(900);
+    expect(locked.finderShare).toBe(180);
+    expect(locked.agentShare).toBe(270);
+    expect(locked.platformShare).toBe(450);
+    expect(locked.finderShare + locked.agentShare + locked.platformShare).toBe(locked.totalFee);
+  });
+
+  it('keeps the declared-value ceiling and share reconciliation together', () => {
+    const locked = resolveItemLockedPricing(completeCategory, 1000);
+    expect(locked.totalFee).toBe(120);
+    expect(locked.ceilingApplied).toBe(true);
+    expect(locked.finderShare + locked.agentShare + locked.platformShare).toBeCloseTo(locked.totalFee, 2);
   });
 });

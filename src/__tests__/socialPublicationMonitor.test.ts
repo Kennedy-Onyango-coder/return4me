@@ -136,6 +136,8 @@ describe('Admin social publication monitoring boundary', () => {
     expect(socialService).toContain('if (canShowPhoto)');
     expect(socialService).not.toContain('The Admin-approved branded social graphic is missing');
     expect(socialService).toContain("const platforms = ['facebook'];");
+    expect(monitor).toContain("const platformEnabled = row.platform === 'facebook'");
+    expect(monitor).toContain('Telegram and X publishing are deferred');
   });
 
 });

@@ -87,8 +87,8 @@ function maskPhone(phone: string): string {
 
 function normalizePayerPhone(value: string): string {
   const digits = String(value || '').replace(/\D/g, '');
-  if (digits.startsWith('254') && digits.length === 12) return `+${digits}`;
-  if (digits.startsWith('0') && digits.length === 10) return `+254${digits.slice(1)}`;
+  if (digits.startsWith('254') && digits.length === 12 && /^[17]\d{8}$/.test(digits.slice(3))) return `+${digits}`;
+  if (digits.startsWith('0') && digits.length === 10 && /^[17]\d{8}$/.test(digits.slice(1))) return `+254${digits.slice(1)}`;
   if (/^[17]\d{8}$/.test(digits)) return `+254${digits}`;
   return '';
 }
@@ -454,7 +454,7 @@ export default function ClaimPaymentAction({
                 <Button variant="accent" size="md" onClick={checkStatus} loading={busy} loadingLabel={'Checking the payment status'}>
                   {'Check payment status'}
                 </Button>
-                <Button variant="secondary" size="md" onClick={payNow} disabled={busy}>
+                <Button variant="secondary" size="md" onClick={payNow} disabled={busy || !normalizePayerPhone(payerPhone)}>
                   {'Try again'}
                 </Button>
               </>
