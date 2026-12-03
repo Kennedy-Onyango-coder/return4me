@@ -402,33 +402,37 @@ describe('BATCH 1B — two OVERLAPPING confirmations of the SAME payout leg', ()
 
     // Bind the REAL implementation before installing the spy, so held statements
     // still execute for real and each caller's read sees the true row.
-    const realQuery = pool.query.bind(pool);
+    const realConnect = pool.connect.bind(pool);
     const heldReads: string[] = [];
     let held = 0;
     let releaseHeld: (() => void) | null = null;
     const bothReadsDone = new Promise<void>((resolve) => { releaseHeld = resolve; });
 
-    // If the second read never arrives this test fails on vitest's timeout rather
-    // than passing silently — the barrier cannot quietly degrade into a
-    // sequential test.
-    // Classify a statement the SAME way executeMockQuery() does (src/db/index.ts):
-    // drizzle hands the pool a `{ text, values }` object, not a string, so the
-    // kind of statement has to be read out of `sql.text`.
+    // Drizzle's transaction path checks out a client and calls client.query().
+    // Intercept that connection-level method (not pool.query(), which is bypassed
+    // by transactions) and hold the first two SELECT results until both callers
+    // have read the same pending row.
     const statementKind = (sql: any): string => {
       const text = sql && typeof sql === 'object' ? (sql.text || '') : String(sql || '');
-      return text.replace(/\s+/g, ' ').trim().toLowerCase().split(' ')[0];
+      return text.replace(/\\s+/g, ' ').trim().toLowerCase().split(' ')[0];
     };
 
-    const spy = vi.spyOn(pool, 'query').mockImplementation((async (sql: any, params?: any[]) => {
-      const result = await realQuery(sql, params);
-      if (held < 2) {
-        held += 1;
-        heldReads.push(statementKind(sql));
-        if (held === 2) releaseHeld!();
-        // Neither caller may return from its read until BOTH reads have run.
-        await bothReadsDone;
-      }
-      return result;
+    const spy = vi.spyOn(pool, 'connect').mockImplementation((async () => {
+      const client = await realConnect();
+      const realClientQuery = client.query.bind(client);
+      client.query = (async (sql: any, params?: any[]) => {
+        const result = await realClientQuery(sql, params);
+        if (statementKind(sql) === 'select' && held < 2) {
+          held += 1;
+          heldReads.push(statementKind(sql));
+          if (held === 2) releaseHeld!();
+          // Neither caller returns from its read until BOTH transactions have
+          // observed the still-pending row.
+          await bothReadsDone;
+        }
+        return result;
+      }) as any;
+      return client;
     }) as any);
 
     let outcomes: boolean[] = [];
