@@ -124,6 +124,7 @@ export interface PayoutReconciliationRow {
   ledgerStatus: string | null;
   outcome: PayoutOutcomePresentation;
   providerBatchId: string | null;
+  providerFileId: string | null;
   providerTransactionId: string | null;
   /** Masked here as well as on the server. Never a raw number. */
   recipientMasked: string | null;
@@ -336,6 +337,7 @@ export function mapPayoutReconciliationItem(dto: unknown): PayoutReconciliationR
     ledgerStatus: optionalText(item.status),
     outcome: resolvePayoutOutcome(item.payoutOutcome),
     providerBatchId: optionalText(item.providerBatchId),
+    providerFileId: optionalText(item.providerFileId),
     providerTransactionId: optionalText(item.providerTransactionId),
     recipientMasked: maskRecipientForDisplay(item.recipient),
     reason: safeReasonText(item.reason),
@@ -376,8 +378,8 @@ export interface FetchUnresolvedPayoutsOptions {
 }
 
 /**
- * Reads the unresolved-payout list. THE ONLY exported network call in this
- * module, and it is a GET.
+ * Reads the unresolved-payout list. The companion manual-attestation call is
+ * the only POST and cannot initiate, retry, approve or release a payout.
  *
  * Failure messages are fixed strings chosen here, not text echoed from the
  * response body: the console never renders arbitrary server output, and an HTML
