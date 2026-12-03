@@ -48,6 +48,7 @@
 
 import { db } from '../db/database';
 import { PaymentService } from './payments';
+import { normalizePayoutRecipientForEvidence, payoutAmountToCents } from '../config/payoutEvidence';
 import {
   matchPayoutTransactionToLegs,
   type PayoutLegIdentity,
@@ -223,11 +224,8 @@ export async function reconcilePayoutBatchStatus(
       leg.provider_transaction_id === transaction.transactionId
     );
     const legForEvidence = matchingLeg.length === 1 ? matchingLeg[0] : null;
-    const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
-    const cents = (value: unknown) => {
-      const parsed = typeof value === 'number' ? value : (typeof value === 'string' ? Number(value) : NaN);
-      return Number.isFinite(parsed) ? Math.round(parsed * 100) : null;
-    };
+    const normalizedAccount = normalizePayoutRecipientForEvidence(transaction.account);
+    const normalizedLedgerAccount = normalizePayoutRecipientForEvidence(legForEvidence?.phone_or_till);
     const expectedNarrative = legForEvidence && legForEvidence.claim_id &&
       (legForEvidence.type === 'agent_payout' || legForEvidence.type === 'finder_payout')
       ? `R4M-${legForEvidence.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${legForEvidence.claim_id}`
@@ -248,10 +246,10 @@ export async function reconcilePayoutBatchStatus(
       transaction.statusCode === 'TS100' &&
       transaction.providerReference?.trim() &&
       transaction.currency?.trim().toUpperCase() === 'KES' &&
-      digits(transaction.account) &&
-      digits(transaction.account) === digits(legForEvidence.phone_or_till) &&
-      cents(transaction.amount) !== null &&
-      cents(transaction.amount) === cents(legForEvidence.amount) &&
+      normalizedAccount &&
+      normalizedAccount === normalizedLedgerAccount &&
+      payoutAmountToCents(transaction.amount) !== null &&
+      payoutAmountToCents(transaction.amount) === payoutAmountToCents(legForEvidence.amount) &&
       expectedNarrative &&
       transaction.narrative?.trim() === expectedNarrative
     );
