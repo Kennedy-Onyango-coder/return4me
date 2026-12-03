@@ -523,7 +523,7 @@ export default function HomeView(props: HomeViewProps) {
                 titleClassName="text-section"
                 eyebrow={'How it works'}
                 title={'Four simple steps'}
-                description={'From report to recovery — we handle the hard parts.'}
+                description={'From reporting to a verified in-person handover, here is what to expect.'}
               />
               <ol className="mt-6 space-y-5">
                 {steps.map((step, i) => (
@@ -713,7 +713,7 @@ export default function HomeView(props: HomeViewProps) {
             titleId="roles-heading"
             eyebrow={'How it fits together'}
             title={'One network, four roles'}
-            description={'Return4me only works when the person who lost something, the person who found it and the agent who handles the handover can all reach each other safely.'}
+            description={'Return4me connects the person who lost something, the person who found it and the approved agent through one verified process — without publishing private contact details.'}
           />
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
