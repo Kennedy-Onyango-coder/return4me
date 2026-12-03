@@ -157,6 +157,47 @@ function countType(entries: any[], type: string) {
 }
 
 // ---------------------------------------------------------------------------
+// AUTOMATIC APPROVAL — durable SYSTEM approval after the review deadline
+// ---------------------------------------------------------------------------
+describe('automatic settlement approval', () => {
+  it('records a SYSTEM approval and the exact payout snapshot after the deadline', async () => {
+    const { claimId } = await makeEscrowHeldClaim('F');
+    const entered = await db.enterPendingSettlement(claimId, 0);
+    expect(entered.success).toBe(true);
+
+    const approval = await db.approveSettlement(
+      claimId,
+      'SYSTEM',
+      'Automatic approval after the review period; test fixture.',
+    );
+    expect(approval.ok).toBe(true);
+    expect(approval.claim?.settlement_approved_by).toBe('SYSTEM');
+    expect(approval.claim?.settlement_authorized_total).toBe('600.00');
+    expect(approval.claim?.settlement_authorized_ledger_ids).toContain('finder:');
+    expect(approval.claim?.settlement_authorized_ledger_ids).toContain('agent:');
+    expect(await auditRowsForClaim('CLAIM_SETTLEMENT_AUTO_APPROVED', claimId)).toHaveLength(1);
+    expect(await auditRowsForClaim('CLAIM_SETTLEMENT_APPROVED', claimId)).toHaveLength(0);
+  });
+
+  it('refuses to record automatic approval before settle_at has elapsed', async () => {
+    const { claimId } = await makeEscrowHeldClaim('G');
+    const entered = await db.enterPendingSettlement(claimId, 30 * 60 * 1000);
+    expect(entered.success).toBe(true);
+
+    const approval = await db.approveSettlement(
+      claimId,
+      'SYSTEM',
+      'Automatic approval must wait for the review deadline.',
+    );
+    expect(approval.ok).toBe(false);
+    expect(approval.code).toBe('outside_review_window');
+    const stored = await db.getClaim(claimId);
+    expect(stored?.settlement_approved_at).toBeFalsy();
+    expect(await auditRowsForClaim('CLAIM_SETTLEMENT_AUTO_APPROVED', claimId)).toHaveLength(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // SEC-2B-03 — two concurrent finalizeSettlement() calls, one claim
 // ---------------------------------------------------------------------------
 /** A claim in 'releasing' whose finder/agent payouts are already confirmed. */
