@@ -39,7 +39,7 @@ export function isAutomaticApprovalCandidate(
     && hasSettlementWindowElapsed(claim.settle_at, now);
 }
 
-/** Only a pending handover with a real deadline and a persisted Admin approval is eligible. */
+/** Only a pending handover with an elapsed deadline and a persisted approval is eligible for payout initiation. */
 export function isAutomaticSettlementCandidate(
   claim: { status?: string | null; settle_at?: Date | string | null; settlement_approved_at?: Date | string | null },
   now: number = Date.now(),
