@@ -10,7 +10,7 @@ const database = fs.readFileSync(path.join(root, 'src/db/database.ts'), 'utf8');
 
 describe('payout evidence and immutable Agent attribution schema parity', () => {
   it('declares both evidence columns in Drizzle, bootstrap SQL and incremental runtime DDL', () => {
-    for (const column of ['provider_reference', 'agent_recipient_id']) {
+    for (const column of ['provider_reference', 'provider_file_id', 'agent_recipient_id']) {
       expect(schema).toContain(`${column}: `);
       expect(runtime).toContain(`ADD COLUMN IF NOT EXISTS ${column}`);
       expect(bootstrap).toContain(`${column} `);
