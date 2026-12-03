@@ -326,9 +326,9 @@ describe('UX-03 page hierarchy, grid and theme', () => {
   it('puts every major section heading on the section step', () => {
     // Three sections are headed by the shared SectionHeading, which is passed the
     // opt-in 24/32 step instead of its 18px card-heading default.
-    expect((homeCode.match(/titleClassName="text-section"/g) || []).length).toBe(2);
+    expect((homeCode.match(/titleClassName="text-section"/g) || []).length).toBe(3);
     // Three are hand-written and carry the same step directly.
-    for (const id of ['earn-heading', 'returns-heading', 'final-cta-heading']) {
+    for (const id of ['earn-heading', 'final-cta-heading']) {
       expect(homeCode, `${id} must sit on the section step`).toContain(`<h2 id="${id}" className="text-section`);
     }
     // The primitive stays additive: its default output is unchanged.
