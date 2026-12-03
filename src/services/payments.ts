@@ -865,7 +865,7 @@ export const PaymentService = {
       return unverified('provider_tracking_identity_mismatch', { providerTrackingId });
     }
 
-    const rawTransactions = data?.transactions ?? data?.disbursements;
+    const rawTransactions = data?.transactions;
     if (!Array.isArray(rawTransactions)) {
       // Guessing at a shape we do not control is the failure mode this method
       // exists to close, so an unexpected body is unverified, never inferred.
@@ -882,10 +882,7 @@ export const PaymentService = {
       // forever. See readProviderTransactionStatus() in config/payoutOutcomes.ts
       // for the precedence rule and the fail-closed label-only behaviour.
       const { providerStatus, verdict } = readProviderTransactionStatus(entry);
-      const transactionId =
-        entry?.transaction_id != null ? String(entry.transaction_id)
-          : entry?.id != null ? String(entry.id)
-            : null;
+      const transactionId = entry?.transaction_id != null ? String(entry.transaction_id) : null;
       return {
         transactionId,
         providerStatus,
