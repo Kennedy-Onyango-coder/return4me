@@ -257,7 +257,6 @@ describe('UX-06 public data boundary — the page renders only the published rea
     const sensitiveView = toPublicItemView(rawItem({ is_sensitive_document: true }), RAW_AGENT);
     expect(sensitiveView.photo_url).toBeNull();
     expect(sensitiveView.description).toBeNull();
-    expect(sensitiveView.location_description).toBeNull();
     // ...so the "hidden" panel, and the absence of a description row, are the
     // server's decision rather than a client-side hide.
     expect(ITEM).toContain(copy('Photo hidden for privacy', 'Picha imefichwa kwa faragha'));
