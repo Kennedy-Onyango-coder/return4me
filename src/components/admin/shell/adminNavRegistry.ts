@@ -43,6 +43,7 @@ import {
 
 export type AdminSectionId =
   | 'stats'
+  | 'social'
   | 'agents'
   | 'found_items'
   | 'stranded_items'
@@ -205,6 +206,19 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         icon: BellRing,
         title: 'Notification Outbox',
         description: 'Read failed, undelivered and unknown-outcome notifications, and retry the ones the server can rebuild and send again.',
+      },
+    ],
+  },
+  {
+    id: 'publishing',
+    label: 'Publishing',
+    items: [
+      {
+        id: 'social',
+        label: 'Publication Activity',
+        icon: Activity,
+        title: 'Publication Activity',
+        description: 'Review text-first social posts, approve each platform separately, and manage publication history.',
       },
     ],
   },
