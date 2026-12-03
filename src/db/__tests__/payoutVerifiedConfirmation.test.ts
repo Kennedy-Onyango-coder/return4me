@@ -133,6 +133,7 @@ describe('BATCH 1 — confirmPayoutVerified completes ONLY a positively in-fligh
     expect(row?.status).toBe('completed');
     expect(row?.provider_batch_id).toBe('TRK-KEEP-B1');
     expect(row?.provider_transaction_id).toBe('TX-KEEP-B1');
+    expect(row?.provider_file_id).toBe('PF-KEEP-B1');
   });
 
   it('refuses an unknown ledger id', async () => {
