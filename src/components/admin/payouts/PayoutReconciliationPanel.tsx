@@ -16,7 +16,7 @@ import {
 } from '../../../services/adminPayoutReconciliationApi';
 
 // =============================================================================
-// BATCH 2 — UNRESOLVED PAYOUTS (ADMIN CONSOLE PANEL, READ-ONLY)
+// PAYOUT RECONCILIATION — automatic provider checks and exceptional Admin attestation
 // =============================================================================
 // The one place the console reads GET /api/admin/payout-reconciliation. It is
 // deliberately a DISCLOSED panel rather than a tab: the overview already reports
@@ -33,12 +33,11 @@ import {
 //     one (a cancelled refresh would otherwise look like a failure);
 //   * nothing is logged.
 //
-// WHAT IT MAY NOT DO
-//   There is no retry, no resubmit, no "mark as paid" and no refund control here,
-//   and the client it uses cannot express one. The Refresh control re-READS the
-//   list; it never re-sends a payout. That distinction is the whole point of the
-//   surface: a payout whose provider outcome is unresolved may already have moved
-//   money, so the only correct action is a manual check with the provider.
+// FINANCIAL ACTION BOUNDARY
+//   Refresh only re-reads the list. The separate exceptional action records an
+//   administrator attestation after an independent IntaSend dashboard check; it
+//   cannot submit, retry, approve, refund or release a payout. The server checks
+//   the provider facts again and requires password reauthentication.
 //
 // MISSING NEVER MEANS ZERO
 //   A read that failed leaves the last successfully-read rows in place and says
