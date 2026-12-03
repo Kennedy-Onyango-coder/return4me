@@ -2788,8 +2788,10 @@ class DatabaseEngine {
         if (linkedClaims.length > 0) return 'has_claim_history';
         const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
         if (linkedDisputes.length > 0) return 'has_dispute_history';
-        const custodyEvents = await tx.select({ id: itemAgentAssignmentsTable.id }).from(itemAgentAssignmentsTable)
-          .where(eq(itemAgentAssignmentsTable.item_id, id));
+        // Reuse the canonical append-only history reader. Do not add a
+        // third direct table-read site: assignment history has exactly two
+        // declared application readers plus the writer's chronology lookup.
+        const custodyEvents = await this.getItemAssignmentHistory(id);
         if (custodyEvents.length > 0) return 'has_custody_history';
 
         const updated = await tx.update(itemsTable).set({
@@ -2821,8 +2823,10 @@ class DatabaseEngine {
         if (linkedClaims.length > 0) return 'has_claim_history';
         const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
         if (linkedDisputes.length > 0) return 'has_dispute_history';
-        const custodyEvents = await tx.select({ id: itemAgentAssignmentsTable.id }).from(itemAgentAssignmentsTable)
-          .where(eq(itemAgentAssignmentsTable.item_id, id));
+        // Reuse the canonical append-only history reader. Do not add a
+        // third direct table-read site: assignment history has exactly two
+        // declared application readers plus the writer's chronology lookup.
+        const custodyEvents = await this.getItemAssignmentHistory(id);
         if (custodyEvents.length > 0) return 'has_custody_history';
         const updated = await tx.update(itemsTable).set({
           archived_at: null, archived_by: null, archive_reason: null,
