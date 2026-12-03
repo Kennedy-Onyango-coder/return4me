@@ -6742,6 +6742,7 @@ class DatabaseEngine {
         })
         .where(and(
           eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.platform, 'facebook'),
           eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
           isNull(socialPublicationsTable.approved_at),
           isNull(socialPublicationsTable.rejected_at),
@@ -7115,6 +7116,7 @@ class DatabaseEngine {
         .from(socialPublicationsTable)
         .where(and(
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          eq(socialPublicationsTable.platform, 'facebook'),
           isNotNull(socialPublicationsTable.approved_at),
           isNotNull(socialPublicationsTable.preview_text),
           isNotNull(socialPublicationsTable.preview_sensitive),
@@ -7212,7 +7214,7 @@ class DatabaseEngine {
     id: string,
     expectedPreviewHash: string,
     allowedPublicationTypes: string[] = ['found_notice'],
-    allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
+    allowedPlatforms: string[] = ['facebook'],
   ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null; graphic_photo_url: string } | null> {
     try {
       if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;

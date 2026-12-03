@@ -665,13 +665,14 @@ export function registerAgentOperationalRoutes(
 
 
 
-      // The M-Pesa split is booked as pending. An Admin can authorize the exact
-      // finder/agent ledger rows immediately, with a reason recorded in the audit
-      // log. The automatic settlement executor starts only after settle_at (30
-      // minutes after this handover), and only if no dispute or hold is active.
-      // It rechecks the approval snapshot, recipient destinations, wallet routing
-      // and provider outcomes before submitting. This handover request itself
-      // never moves money.
+      // NOTE: the actual M-Pesa split disbursement does NOT happen here.
+      // This route records the completed physical handover and books the finder,
+      // agent and platform ledger rows as pending. An Admin can authorize the
+      // exact finder/agent rows immediately; the automatic executor waits until
+      // the 30-minute settle_at deadline and rechecks dispute/hold state,
+      // recipient destinations, wallet routing and provider outcomes before
+      // submitting. The handover request itself never moves money.
+
 
       // Close out the public listing with a short, privacy-safe follow-up notice.
       // Fired asynchronously so a social platform outage never blocks the actual

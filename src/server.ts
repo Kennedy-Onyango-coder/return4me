@@ -6336,9 +6336,14 @@ async function createApp() {
       if (await SocialService._isPublishingPaused()) {
         return res.status(409).json({ error: 'Social publishing is paused. The approval has not been recorded; resume publishing before approving this post.' });
       }
+      const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
+      if (!publication) return res.status(404).json({ error: 'Social publication not found.' });
+      if (publication.platform !== 'facebook' || !['found_notice', 'reunited_notice'].includes(publication.publication_type)) {
+        return res.status(400).json({ error: 'Only Facebook found and reunited notices are enabled in this phase.' });
+      }
       const previewHash = typeof req.body?.preview_hash === 'string' ? req.body.preview_hash.trim() : '';
       if (!/^[a-f0-9]{64}$/.test(previewHash)) {
-        return res.status(400).json({ error: 'Load the current platform preview before approving this post.' });
+        return res.status(400).json({ error: 'Load the current Facebook preview before approving this post.' });
       }
       // Approval is based on the exact text preview. The verified item photo,
       // or its protected blurred/placeholder variant, remains selected by the
@@ -6511,7 +6516,7 @@ async function createApp() {
         return res.status(409).json({ error: 'Social publishing is paused. Resume publishing before requesting a retry.' });
       }
       const publicationId = req.params.id;
-      const reset = await db.resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter']);
+      const reset = await db.resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['facebook']);
       if (!reset) {
         return res.status(409).json({ error: 'The publication is no longer eligible for retry or its preview has changed. Refresh the preview and reconcile the provider outcome before retrying.' });
       }
@@ -6520,8 +6525,8 @@ async function createApp() {
           error: `Manual retry is not supported for publication_type '${reset.publication_type}'.`
         });
       }
-      if (reset.platform !== 'telegram' && reset.platform !== 'facebook' && reset.platform !== 'twitter') {
-        return res.status(400).json({ error: 'Unsupported social platform.' });
+      if (reset.platform !== 'facebook') {
+        return res.status(400).json({ error: 'Only Facebook publication is enabled in this phase.' });
       }
       const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {
         text: reset.preview_text,

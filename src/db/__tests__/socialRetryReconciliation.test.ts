@@ -264,9 +264,14 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?');
     expect(socialTs).toContain('this.broadcastItemReunited(item, category ?? undefined, true, platform, { ...approvedPreview, graphicPhotoUrl: approvedGraphicUrl })');
     expect(socialTs).toContain('async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?');
-    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'facebook\', \'reunited_notice\'');
-    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+    expect(socialTs).not.toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
+    expect(socialTs).not.toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+  });
+
+  it('selects only Facebook for automatic retry and refuses other platforms in both notice handlers', () => {
+    expect(databaseTs).toContain("eq(socialPublicationsTable.platform, 'facebook')");
+    expect(socialTs).toContain("if (platform !== 'facebook') {");
   });
 
   it('defers missing verified category or locked recovery fee for automatic retry after Admin configuration', () => {
@@ -284,7 +289,7 @@ describe('social retry covers found and reunited publication types', () => {
   });
 
   it('records a retryable per-platform row when the reunited notice is held by the global pause', () => {
-    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, 'facebook', 'reunited_notice')");
     expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
   });
 
@@ -319,7 +324,7 @@ describe('the admin manual-retry route enforces admin auth and rejects unsupport
     expect(start).toBeGreaterThan(-1);
     const body = serverTs.slice(start, start + 3600);
     expect(body).toContain("publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice'");
-    expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter'])");
+    expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['facebook'])");
     expect(body).toContain('SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {');
     expect(body).toContain("if (await SocialService._isPublishingPaused())");
   });
