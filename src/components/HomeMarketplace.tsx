@@ -109,6 +109,7 @@ export default function HomeMarketplace({
         if (normalizedQuery) {
           const publicText = [
             getCategoryName(item.category_id),
+            item.item_name,
             item.description,
             item.location_description,
             item.administrative_unit_name,
