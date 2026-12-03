@@ -194,9 +194,9 @@ describe('E2-A — the two windows are named separately, and by their real numbe
   });
 
   it('names the 24-hour deadline as the CLAIM window everywhere it is decided', () => {
-    expect(TERMSVIEW).toContain('Physical Verification & 24-Hour Payment Window');
-    expect(TERMSVIEW).toContain('24-Hour Claim Window, 15-Minute M-Pesa Prompt');
-    expect(TERMSVIEW).toContain('within the 24-hour claim window');
+    expect(TERMSVIEW).toContain('Physical Verification, Payment Window and Settlement Review');
+    expect(TERMSVIEW).toContain('Payment and prompt expiry:');
+    expect(TERMSVIEW).toContain('the claim payment window remains open');
 
     expect(OWNERVIEW).toContain('${CLAIM_PAYMENT_WINDOW_LABEL} payment window has expired');
     expect(OWNERVIEW).toContain('within ${CLAIM_PAYMENT_WINDOW_LABEL} of in-person verification');

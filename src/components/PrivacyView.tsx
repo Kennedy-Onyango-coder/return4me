@@ -84,7 +84,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
       if (!res.ok) {
         throw new Error(data.error || ('Verification or deletion failed'));
       }
-      setSuccessMessage(data.message || ('Data successfully erased.'));
+      setSuccessMessage(data.message || ('Your request has been processed for eligible personal data. Some records may be retained where required by law or for security, payment, dispute or audit purposes.'));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -114,7 +114,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
           {'Privacy Policy'}
         </h1>
         <p className="text-stone-500 text-sm mt-2 font-mono">
-          {'Last Updated: July 2026'} | Elligrace Technologies Limited
+          {'Last Updated: December 3, 2026'} | Elligrace Technologies Limited
         </p>
       </div>
 
@@ -197,13 +197,13 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   <td className="px-4 py-3 text-stone-500">Finders, Owners, Agents</td>
                 </tr>
                 <tr className="bg-stone-50/40">
-                  <td className="px-4 py-3 font-bold text-stone-900">Sensitive / Special Category</td>
+                  <td className="px-4 py-3 font-bold text-stone-900">High-sensitivity identity data</td>
                   <td className="px-4 py-3 text-stone-600">National ID number, passport number, other physical document identifiers, photographic copies of government ID.</td>
                   <td className="px-4 py-3 text-stone-500">Owners (disputes/Tier 3), Agents (KYC)</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3 font-bold text-stone-900">Financial</td>
-                  <td className="px-4 py-3 text-stone-600">M-Pesa transaction references, till numbers, payment amounts, payout bank/mobile money details.</td>
+                  <td className="px-4 py-3 text-stone-600">M-Pesa payment references, amounts, payer phone number and personal M-Pesa payout phone numbers where required for a Finder or Agent payment.</td>
                   <td className="px-4 py-3 text-stone-500">Owners, Finders, Agents</td>
                 </tr>
                 <tr className="bg-stone-50/40">
@@ -258,7 +258,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li>
-              <strong>Performance of a Contract:</strong> Necessary to match found documents with their owners, facilitate physical drop-off and pickup, and coordinate the processing of retrieval fee escrows.
+              <strong>Performance of a Contract:</strong> Necessary to match found documents with their owners, facilitate physical drop-off and pickup, and coordinate the processing of M-Pesa payments and related payouts.
             </li>
             <li>
               <strong>Legitimate Interest:</strong> Facilitating platform security, monitoring for fraudulent claims or duplicate drop-offs, and resolving disputes. This basis is carefully balanced against your privacy expectations.
@@ -267,7 +267,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
               <strong>Legal Obligation:</strong> Maintaining financial transaction records in compliance with standard commercial practice and Kenyan statutory requirements.
             </li>
             <li>
-              <strong>Explicit Consent:</strong> Explicit, active opt-in consent is requested before any Tier 3 verification step involving the upload of a government ID copy.
+              <strong>Consent:</strong> Where consent is the appropriate legal basis for an optional use of personal data, we ask for it before that use and explain how it may be withdrawn. Consent does not replace other lawful bases where they apply.
             </li>
           </ul>
         </section>
@@ -281,7 +281,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             When a finder uploads a photo of a found document, our platform runs automated text extraction (optical character recognition, or OCR) over that image and suggests document details (such as a name and a document type).
           </p>
           <p>
-            This automated tool is purely advisory. To prevent "decisions based solely on automated processing" (restricted under Section 35 of the Data Protection Act, 2019), <strong>all critical outcomes (including owner claims and dispute handovers) require active human intervention</strong> by the claimant, independent agents, or our administration team.
+            OCR and image analysis produce suggestions that can be incomplete or wrong. They do not establish legal ownership, decide a dispute or authorize physical release of an item. Claimants provide ownership information, Agents perform the physical checks and handover, and administrators review disputes and exceptions. The Platform also applies configured settlement rules after a recorded handover; a claim is not automatically paid if a dispute, hold or other eligibility check blocks it.
           </p>
         </section>
 
@@ -301,7 +301,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
               <strong>Masked Search:</strong> Public search queries never reveal full document numbers, names, or finder details. We display masked placeholders (e.g., "ID card ending in **456") to protect the owner's privacy.
             </li>
             <li>
-              <strong>Ephemeral Proof Storage:</strong> Government ID photos uploaded for Tier 3 dispute resolution are stored in access-controlled object storage that only vetting administrators can read, and the images are purged 90 days after the claim is resolved — or 2 years where the claim was disputed or flagged for fraud, as set out in Section 7.
+              <strong>Restricted proof access:</strong> Government ID images and other ownership evidence are stored in access-controlled storage and made available only to authorized personnel for the relevant verification or dispute purpose. Retention depends on the purpose, any active dispute or legal hold, and applicable legal requirements; do not assume an uploaded proof image is deleted immediately after a claim closes.
             </li>
           </ul>
         </section>
@@ -312,21 +312,27 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <span className="text-accent-orange">6.</span> Third-Party Sharing and Cross-Border Transfers
           </h2>
           <p>
-            We never sell, rent, or monetize your personal information. Data sharing is strictly restricted to functional operations:
+            We do not sell personal information. We share data only where it is needed to operate the Platform, process payments, provide support, protect users or meet legal requirements. Some service providers may store or process information in countries outside Kenya. Where a cross-border transfer occurs, we assess the applicable legal requirements and safeguards. Contact privacy@return4me.co.ke for questions about a particular provider or transfer:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
+            <li>
+              <strong>Public found-item listings:</strong> Approved found-item listings and their public item pages can be viewed by anyone. They show limited recognition details such as the public item label, found date, generalized location and approved Agent business name. Private contact details and full sensitive-document identifiers are not published.
+            </li>
             <li>
               <strong>Return4me Agents:</strong> Vetted physical agents receive only the minimum data required to facilitate a physical pickup (such as the claimant's name and verification code). They never receive the owner's phone number or raw document photos.
             </li>
             <li>
-              <strong>Payment Provider:</strong> Transaction details and phone numbers are sent directly to our payment provider (IntaSend) to process secure escrow payments. We do not hold or touch your escrow funds directly.
+              <strong>Payment Provider:</strong> The payer phone number, amount and transaction references are shared with IntaSend to initiate and reconcile M-Pesa collections and, where applicable, recipient payout instructions. Return4me records claim and ledger information; it does not provide a customer wallet or represent provider acceptance as proof that a payout completed.
             </li>
             <li>
               <strong>Document Image Processing (OCR)</strong> When a document photograph is uploaded, the image itself is sent to an external Google Gemini / Google AI service, which performs the text extraction used to suggest details such as names and document numbers. Return4me does not run its own offline OCR scanner on these images.
             </li>
+            <li>
+              <strong>Public social notices:</strong> The currently supported public publishing flow uses Facebook. When an eligible found-item notice is approved for publication, limited public item details (such as category, found date, generalized location, approved Agent business name, masked recognition clues and a public item link) and an approved image may be sent to Meta. Sensitive-document notices use only masked clues and a blurred preview or neutral placeholder; the original document image and private Finder or claimant contact details are not included in the post.
+            </li>
           </ul>
           <p className="text-xs text-stone-500 mt-3">
-            The table below lists the external services that process information on Return4me's behalf, and the categories of information involved. It describes what each service receives; it does not address the legal status of any provider. SMS delivery is currently switched off: Return4me sends no text messages, so our SMS provider receives nothing about you while it remains disabled.
+            The table below lists external services used for core platform functions and the categories of information involved. Return4me currently sends account, verification and operational notifications by email only; it does not send SMS messages.
           </p>
           <div className="r4m-scroll-x r4m-scroll-x-on-white border border-stone-200 rounded-xl mt-2" role="region" aria-label={'External services that process information'} tabIndex={0}>
             <table className="min-w-full divide-y divide-stone-200 text-xs">
@@ -342,11 +348,6 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   <td className="px-4 py-3 font-bold text-stone-900">Resend</td>
                   <td className="px-4 py-3 text-stone-600">Email delivery</td>
                   <td className="px-4 py-3 text-stone-600">Recipient email address and the content of the message being sent</td>
-                </tr>
-                <tr className="bg-stone-50/40">
-                  <td className="px-4 py-3 font-bold text-stone-900">Africa's Talking</td>
-                  <td className="px-4 py-3 text-stone-600">SMS delivery (optional channel — currently disabled)</td>
-                  <td className="px-4 py-3 text-stone-600">Phone number and the text of the message being sent</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3 font-bold text-stone-900">IntaSend</td>
@@ -368,6 +369,11 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   <td className="px-4 py-3 text-stone-600">File storage</td>
                   <td className="px-4 py-3 text-stone-600">Uploaded images and documents</td>
                 </tr>
+                <tr>
+                  <td className="px-4 py-3 font-bold text-stone-900">Meta / Facebook</td>
+                  <td className="px-4 py-3 text-stone-600">Admin-approved public found-item notices</td>
+                  <td className="px-4 py-3 text-stone-600">Approved public item details, generalized location, masked clues, public item link and approved image or blurred preview</td>
+                </tr>
               </tbody>
             </table>
           </div>
@@ -382,36 +388,18 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <span className="text-accent-orange">7.</span> Data Retention Schedule
           </h2>
           <p>
-            We retain data only as long as necessary to fulfill the purposes of document recovery and comply with financial regulations:
+            We retain personal data only for as long as it is reasonably necessary for the purposes described in this Policy, to administer claims and payments, resolve disputes, protect the Platform and meet applicable legal obligations. Retention varies by data category. Where applicable law or an active legal preservation requirement requires a record to be kept longer, we assess and apply that requirement. Contact us promptly if you need a record preserved for a dispute or legal matter.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
-            <li>
-              <strong>Unmatched Found-Item Reports:</strong> Retained for 2 years from the report's final status (claimed, expired or rejected). After that, raw photographs are deleted and the remaining index data is anonymized.
-            </li>
-            <li>
-              <strong>Matched / Completed Transactions:</strong> Payment amounts, dates and references are retained for 7 years to meet Kenyan tax and financial record-keeping expectations; the contact details attached to them are anonymized after 2 years.
-            </li>
-            <li>
-              <strong>Government ID Uploads (Tier 3):</strong> The uploaded images are deleted 90 days after the claim is resolved — 2 years where the claim was disputed or flagged for fraud.
-            </li>
-            <li>
-              <strong>Dispute Evidence:</strong> Retained for 2 years after the dispute is resolved.
-            </li>
-            <li>
-              <strong>Handover Evidence Photos:</strong> Automatically purged 2 years after the handover is completed.
-            </li>
-            <li>
-              <strong>Agent KYC and Application Records:</strong> Retained for the duration of the agent partnership, then archived for 2 years after the partnership ends (shop premises photos for 1 year).
-            </li>
-            <li>
-              <strong>Fraud and Reputation Signals:</strong> Retained for 1 year on a rolling basis, and deleted immediately when a verified erasure request is honoured.
-            </li>
-            <li>
-              <strong>Audit and Security Records:</strong> Retained for 7 years in a form that is never edited or deleted, so that our handling of access and erasure requests stays verifiable.
-            </li>
+            <li><strong>Account and contact information:</strong> Kept while needed to operate the account and handle reports or claims. After a verified self-service erasure request, the account is suspended and its name is redacted, but the registered phone number remains on the suspended account record.</li>
+            <li><strong>Found-item reports and images:</strong> Kept while the report is active and for a proportionate period afterwards for traceability, disputes, fraud prevention and legal obligations.</li>
+            <li><strong>Claim, payment and payout records:</strong> Claim history, transaction references, amounts, ledger entries, status changes and related accounting records may be retained for security, dispute, audit and applicable financial or legal requirements, even after direct contact fields have been redacted.</li>
+            <li><strong>Identity and dispute evidence:</strong> Access is restricted. Evidence is retained only for the verification, dispute, safety or legal purpose for which it was collected, subject to any legal hold.</li>
+            <li><strong>Handover evidence:</strong> Handover photos are subject to an automated retention process for completed claims. If a dispute or legal matter requires preservation, contact us promptly so the request can be reviewed; do not assume a photo remains available indefinitely.</li>
+            <li><strong>Security and audit records:</strong> Some records may be retained to investigate incidents, demonstrate actions taken and protect the rights of users and the Platform.</li>
           </ul>
           <p>
-            These periods are the ones the Platform actually applies; the implementation reference is the published data retention policy, and this section is kept in step with it.
+            The self-service erasure process redacts the account name and eligible contact and evidence fields, removes account-to-claim links and clears certain reputation and payment-strike records. It does not delete the suspended account's registered phone number, claim/payment/ledger history or the audit record of the request. New erasure audit events use a masked phone reference; historical audit records may contain identifiers recorded before that change. We do not promise that every category is automatically erased on a single fixed timetable. The detailed engineering retention schedule is maintained separately and is subject to legal and compliance review. To ask about a particular record or retention period, contact privacy@return4me.co.ke.
           </p>
         </section>
 
@@ -432,7 +420,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <li>Lodge a formal complaint directly with the Office of the Data Protection Commissioner (odpc.go.ke).</li>
           </ul>
           <p>
-            To exercise these rights, please contact our privacy team at <a href="mailto:privacy@return4me.co.ke" className="text-primary-green font-bold hover:underline">privacy@return4me.co.ke</a>. We will respond to and address your request within 30 days.
+            To exercise these rights, please contact our privacy team at <a href="mailto:privacy@return4me.co.ke" className="text-primary-green font-bold hover:underline">privacy@return4me.co.ke</a>. We will verify the request where reasonably necessary and respond within the time required by applicable data-protection law.
           </p>
 
           {/* Interactive DPA Section 40 Self-Service Portal */}
@@ -446,7 +434,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   {'Section 40 Data Erasure Portal (Self-Service)'}
                 </h3>
                 <p className="text-xs text-stone-500 leading-relaxed">
-                  {'Request the immediate permanent deletion or anonymization of your personal record. We use your registered phone number to find your account, and we send the verification code to the verified email address on that account.'}
+                  {'Submit a request to delete or anonymize personal data that is eligible for erasure. We use your registered phone number to locate the account and send the verification code to the verified email address on that account. The request suspends the account and redacts eligible fields, but the registered phone number remains on the suspended account record and claim, payment, ledger and audit records may be retained.'}
                 </p>
               </div>
             </div>
@@ -545,7 +533,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                         className="mt-0.5 border-stone-300 rounded text-red-600 cursor-pointer"
                       />
                       <label htmlFor="consentCheck" className="text-xs text-stone-700 font-semibold leading-relaxed cursor-pointer select-none">
-                        {'I understand that this will permanently delete or anonymize all my personal data from Return4me systems. This action is irreversible under Section 40 of the Kenya Data Protection Act 2019.'}
+                        {'I am requesting deletion or anonymization of personal data that is eligible for erasure. I understand that my registered phone number remains on the suspended account record and claim, payment, ledger and audit records may be retained for security, accounting, dispute and legal purposes.'}
                       </label>
                     </div>
 
@@ -590,7 +578,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <span className="text-accent-orange">9.</span> Security Safeguards & Breach Management
           </h2>
           <p>
-            We protect your data using industry-standard security measures, including HTTPS/TLS encryption in transit, encryption of sensitive fields at rest, strict database access controls, rate-limiting on sensitive endpoints (login, OTP, and payment), and one-way cryptographic hashing of national ID and document numbers so that raw identifiers are never stored in readable form.
+            We protect your data using industry-standard security measures, including HTTPS/TLS encryption in transit, access controls for application and stored files, rate-limiting on sensitive endpoints (including login, OTP and payment), and one-way keyed hashing of national ID and document numbers so raw identifiers are not stored in readable form.
           </p>
           <p>
             <strong>How we handle attempted or successful hacking incidents:</strong> If we detect unauthorized access, an attempted intrusion, or suspicious activity targeting the Platform, our incident response process includes: (1) immediately containing the affected system or account (including temporary suspension of affected agent or admin accounts where necessary), (2) investigating the scope and cause of the incident, (3) patching the vulnerability that enabled it, and (4) determining whether any personal data was actually accessed or exfiltrated, as opposed to merely being at risk.
@@ -599,10 +587,10 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             In compliance with Section 43 of the DPA, 2019, in the event of a data breach presenting a real risk of harm to your rights and freedoms, we will notify the ODPC within 72 hours of becoming aware of it, and will inform affected users without undue delay, describing: what happened, what categories of data were involved, what we have done in response, and what steps you can take to protect yourself (for example, requesting a new OTP-based login, or monitoring for suspicious M-Pesa activity).
           </p>
           <p>
-            <strong>Responsible disclosure:</strong> If you are a security researcher or member of the public and believe you have found a vulnerability in the Platform (including but not limited to authentication bypass, data exposure, or payment manipulation), please report it privately to <a href="mailto:security@return4me.co.ke" className="text-primary-green font-bold hover:underline">security@return4me.co.ke</a> before disclosing it publicly. We commit to acknowledging good-faith reports within 5 business days and will not pursue legal action against researchers who report vulnerabilities responsibly, do not access other users' data beyond what is strictly necessary to demonstrate the issue, and do not disrupt the Platform for other users.
+            <strong>Responsible disclosure:</strong> If you are a security researcher or member of the public and believe you have found a vulnerability in the Platform (including but not limited to authentication bypass, data exposure, or payment manipulation), please report it privately to <a href="mailto:security@return4me.co.ke" className="text-primary-green font-bold hover:underline">security@return4me.co.ke</a> before disclosing it publicly. We review good-faith reports and may contact the reporter for clarification. Do not access another person's data, test against accounts you do not own, disrupt the Platform, or disclose a vulnerability publicly before giving us a reasonable opportunity to investigate. This reporting channel does not authorize testing that would otherwise be unlawful.
           </p>
           <p>
-            <strong>Your role in keeping your account secure:</strong> OTP codes and claim pickup codes are single-use and time-limited, and Return4me staff, agents, or administrators will never ask you to read out or share an OTP or pickup code with them over the phone, WhatsApp, email, or SMS outside of the app flow itself. Requests of that kind, even if the caller claims to be from Return4me, are a sign of an attempted scam — do not share the code, and report the incident to us immediately.
+            <strong>Your role in keeping your account secure:</strong> OTP codes are single-use and time-limited. Claim pickup codes are single-use and are checked by the assigned Agent at the collection location; they are not login or email-verification OTPs. Return4me staff, Agents or administrators will never ask you to send an OTP or pickup code over the phone, WhatsApp, email or SMS. Requests of that kind, even if the caller claims to be from Return4me, are a sign of an attempted scam — do not share the code, and report the incident to us immediately.
           </p>
         </section>
 

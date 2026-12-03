@@ -133,19 +133,18 @@ describe('Batch 13 public Help & FAQ: the answers match the implementation', () 
   });
 
   it('describes the fee and the handover the way the flow already behaves', () => {
-    expect(helpCode).toContain('is shown in the payment step before you pay anything');
-    expect(helpCode).toContain('holds the payment until the handover is confirmed');
-    expect(helpCode).toContain('A dispute window runs before the agent is paid');
-    // Handover CONFIRMATION gates the agent's money, but it is settlement that
-    // pays it out (claims-and-payments.md), so the page may not say the
-    // confirmation itself releases the payment.
-    expect(helpCode).toContain('nothing is paid to the agent before that confirmation');
+    expect(helpCode).toContain('The exact amount is shown in the payment step before you pay');
+    expect(helpCode).toContain('After the Agent records handover, a 30-minute review period applies by default');
+    expect(helpCode).toContain('A dispute, hold, payout pause or payment-integrity issue stops automatic payout');
+    // The review period triggers conditional automatic approval and payout
+    // initiation; it is not a guarantee of a completed provider transfer.
+    expect(helpCode).toContain('Payout processing follows the 30-minute review period and eligibility checks');
     expect(helpCode).not.toContain('that confirmation is what releases the payment');
-    // The resend is a self-service action on the claim page, under its own
-    // cooldown, and a dispute is decided by an administrator — so the page may
-    // not promise that support hands out codes or hours it does not publish.
+    // The pickup-code resend is self-service, while disputes are referred for
+    // administrator review; the Help page must not promise that support issues codes.
     expect(helpCode).toContain('A pickup code can be requested again from the claim page');
-    expect(helpCode).toContain('pass a disputed claim to the administrator who decides it');
+    expect(helpCode).toContain('refer a disputed claim for administrator review');
+    expect(helpCode).toContain('A disputed or held claim is not automatically paid out');
     expect(helpCode).not.toContain('Support can reissue a code');
     expect(helpCode).not.toContain('working hours');
     // "escrow" is the INTERNAL money vocabulary (claims-and-payments.md: the claim
@@ -278,9 +277,8 @@ describe('Batch 13 regulatory wording: payment claims stay inside the evidence',
   it('describes the role the code actually implements: a payment provider', () => {
     // The provider is named in the PrivacyView processor table and in
     // src/services/payments.ts, so the legal pages must agree with them.
-    expect(privacyTs).toContain('our payment provider (IntaSend)');
-    expect(termsTs).toContain('processed securely through our payment provider');
-    expect(termsTs).toContain('processed by our payment provider');
-    expect(termsTs).toContain('held by our payment provider');
+    expect(privacyTs).toContain('shared with IntaSend to initiate and reconcile M-Pesa collections');
+    expect(termsTs).toContain('M-Pesa payment flow provided by IntaSend');
+    expect(termsTs).toContain('Payment confirmation is based on provider evidence reconciled with the claim and payment records');
   });
 });

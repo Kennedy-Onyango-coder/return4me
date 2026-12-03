@@ -77,28 +77,20 @@ Most rows in this system carry two different kinds of information at once: who
 the person is, and what the transaction was. Retention and erasure treat those
 differently.
 
-Erasure operates on the identity layer. Financial and audit facts — amounts,
-timestamps, claim identifiers, ledger entries, status transitions — are
-preserved, because a payment record that has lost the fact of what it paid for
-cannot answer a financial question or support an audit.
+Erasure operates on eligible identity fields, not as a complete account wipe. The customer name is redacted and the account is suspended; claim owner contact fields and Finder contact/evidence fields are redacted or removed; account-to-claim links and selected reputation/strike rows are deleted. The registered `customers.phone` remains on the suspended account record. Financial and audit facts — amounts, timestamps, claim identifiers, ledger entries and status transitions — are preserved.
 
 This is the same principle [DATA_RETENTION_POLICY.md](DATA_RETENTION_POLICY.md)
 formalizes. It is implemented in `db.purgeUserData`.
 
 ## Erasure
 
-`POST /api/auth/request-data-deletion` triggers `purgeUserData`, which removes or
-anonymizes the caller's identity-layer data while preserving the financial and
-audit facts described above.
+`POST /api/auth/request-data-deletion` triggers `purgeUserData`. It redacts the customer name, suspends the account, redacts `claims.owner_phone` and `items.finder_phone`, clears associated email/proof/photo fields, removes customer-to-claim links and deletes the account's reputation and payment-strike rows. It does **not** delete `customers.phone`; that identifier remains on the suspended account record. Claim, payment, ledger and audit records are retained.
 
 Erasure also removes behavioural signals — `phone_reputations` and
 `claim_payment_strikes` are deleted outright rather than anonymized, because a
 scored identity with no identity attached has no remaining purpose.
 
-The `audit_log` is an explicit exception and survives erasure. Its purpose is to
-be the proof that erasure requests were honoured, so it cannot itself be removed
-by the erasure it records. See
-[DATA_RETENTION_POLICY.md](DATA_RETENTION_POLICY.md) for the reasoning.
+The `audit_log` is an explicit exception and survives erasure. New self-service erasure events use actor `SYSTEM` and a masked phone reference; historical erasure events written by the previous route may contain the full phone number. The historical entries are not rewritten by a new erasure request. This is a known data-minimization issue requiring review. See [DATA_RETENTION_POLICY.md](DATA_RETENTION_POLICY.md).
 
 ## Audit records
 

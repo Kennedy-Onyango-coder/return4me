@@ -3245,15 +3245,16 @@ async function createApp() {
       // Perform technical erasure of personal data associated with this phone
       await db.purgeUserData(phone);
 
+      const maskedPhone = maskPhoneForLog(phone);
       await db.logAudit(
-        phone,
+        'SYSTEM',
         'DATA_DELETION_REQUESTED',
-        `User ${phone} completed OTP-verified personal data deletion under Section 40 of Kenya DPA 2019.`
+        `OTP-verified personal data erasure request processed for account ${maskedPhone} under Section 40 of Kenya DPA 2019.`
       );
 
       res.json({
         success: true,
-        message: 'Your data erasure request has been executed successfully. All your personal data has been completely removed or anonymized in our systems in accordance with the Kenya Data Protection Act, 2019.'
+        message: 'Your erasure request was processed. The account has been suspended and its name and eligible claim, contact and evidence fields have been redacted or removed. Your registered phone number remains on the suspended account record, and claim, payment, ledger and audit records may be retained for security, accounting, dispute and legal purposes. For questions, contact privacy@return4me.co.ke.'
       });
     } catch (e: any) {
       console.error('[DATA DELETION ERROR]', e);

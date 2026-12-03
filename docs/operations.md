@@ -5,7 +5,7 @@ what to do when something has failed.
 
 ## Background sweeps
 
-Five sweeps run on timers, started when the server begins listening. Each is
+Six background sweeps run on timers, started when the server begins listening. Each is
 wrapped in its own try/catch so one failure does not stop the others or kill the
 timer.
 
@@ -13,7 +13,7 @@ timer.
 |---|---|---|
 | `expireStaleClaims` | 60 seconds | Moves unpaid, agent-confirmed claims past their 24-hour payment window to `payment_window_expired` and records a payment strike |
 | `reconcilePendingPaymentSessions` | 60 seconds | Recovers a completed M-Pesa payment whose webhook was missed or delayed, via the authoritative IntaSend status API. It also repairs a payment session stranded in `confirmed` against an unpaid claim, a bounded number of times per process |
-| `releaseDueSettlements` | 5 minutes | Reports settlement-review status for claims whose dispute window has closed (who is approved and awaiting an explicit initiation, and what is stranded in `releasing`). It submits no payout and moves no money |
+| `releaseDueSettlements` | 60 seconds (also once at startup) | After the configured handover review deadline, records automatic approval for eligible claims and initiates the guarded payout process; reports blocked and stranded claims without blindly retrying uncertain payouts |
 | `socialRetrySweep` | 5 minutes | Retries failed found-notice social publications |
 | `notificationRetrySweep` | 5 minutes | Re-dispatches due retryable notifications |
 | `handoverEvidenceRetentionSweep` | 24 hours | Purges handover evidence photos past their retention window |
@@ -31,74 +31,50 @@ the conditional update is the only writer that acts.
 
 ### Settlement
 
-The sweep is reporting-only. It selects the claims in `pending_settlement` whose
-`settle_at` deadline has passed and reports the ones that need attention: those
-already carrying a durable approval and awaiting an explicit initiation, those
-still awaiting review, and any claim stranded in `releasing`. It never calls the
-provider, writes no claim status, ledger row or audit row, and submits no payout.
+The settlement worker runs once when the server starts and then every 60 seconds.
+The default handover review period is **30 minutes**. It can be adjusted with
+`RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES` (accepted range: 1–1,440
+minutes). The selected duration is captured in each claim's `settle_at`
+deadline; changing the environment setting affects newly created deadlines and
+does not rewrite existing claims.
 
-Payout initiation therefore happens only through an authorized administrator
-action — `POST /api/admin/claims/:id/settlement/initiate`, the legacy
-`POST /api/admin/claims/:id/release-settlement` that delegates to the same rule,
-or the combined `POST /api/admin/claims/:id/settlement/approve-and-pay` that
-records the approval and initiates the payout in one password-confirmed step —
-and only subject to a durable settlement approval already on file, an elapsed
-`settle_at` window, and the server-side safeguards described below (the global
-payout pause, an item legal hold, and per-recipient payout submission state).
+For each due claim in `pending_settlement`, the worker first runs the shared
+read-only readiness policy. It checks the claim and item state, Agent and
+category availability, dispute and legal/operational holds, exactly two untouched
+Finder/Agent payout legs, readable amounts and destinations, booked-ledger
+integrity, the durable approval snapshot, payout pause, simulation policy and
+wallet routing. A blocked preflight does not create an approval or initiate a
+payout.
 
-**Every one of those three routes re-authenticates the operator.** Each requires
-the caller's own password in the JSON body (`{ "password": "…" }`), compared with
-`bcrypt` against the authenticated administrator's stored hash *before* any
-write, any release lock and any provider call. The password is never logged,
-echoed, persisted or placed in a URL, and it must be at most 200 characters
-(`400 password_too_long`). A missing password is `400 password_required`; a wrong
-one is `401 password_incorrect`. Failed confirmations are rate-limited per
-**administrator account** (10 failures / 15 minutes, successes not counted), so
-one operator's failures cannot lock out colleagues behind the same NAT.
+If no approval exists and all pre-approval checks pass, the worker records a
+durable approval attributed to `SYSTEM_AUTO_REVIEW_WINDOW`, including the exact
+payout total and ledger rows covered. It then acquires the release lock with a
+database compare-and-swap and calls the same payout executor used by the
+authorized Admin recovery routes. The executor re-reads the claim, approval,
+item, payout rows and provider safeguards immediately before submission.
 
-That bucket lives in process memory (`express-rate-limit`'s default store), so the
-ceiling is **per instance**, not per deployment: with N instances an administrator
-effectively gets N × 10 failures per 15 minutes, and a restart clears the budget.
-It is a backstop against password guessing, not a durable lockout. See
-[deployment.md](deployment.md) before running more than one instance.
+This is the normal settlement path: **a routine eligible claim does not require
+an administrator to be online or click Approve**. Admin controls remain
+important for visibility, pausing payouts, investigating blockers and
+reconciling exceptions. The review period is configurable; existing claim
+deadlines remain unchanged when the setting is adjusted.
 
-> **Compatibility note (Batch 1):** the legacy `release-settlement` route and the
-> supported `settlement/initiate` route previously accepted no body. They now
-> require `password`. This is a deliberate breaking change: a stolen admin token
-> could otherwise submit a real payout through them, which made the combined
-> route's password check decorative.
+The worker does not override a dispute, suspected-stolen/legal hold, payout pause,
+invalid recipient, amount/destination mismatch, approval-snapshot mismatch,
+unreadable ledger or unsafe wallet configuration. A payout row with any previous
+submission state other than `not_submitted` is not automatically resubmitted.
+Provider acceptance and ambiguous responses are not treated as confirmed
+payment; provider status reconciliation and ledger finalization remain
+authoritative.
 
+The Admin routes
+(`POST /api/admin/claims/:id/settlement/approve`,
+`.../settlement/initiate`, the legacy `.../release-settlement` and
+`.../settlement/approve-and-pay`) are retained for authorized exceptional
+intervention and recovery. They require the relevant settlement permissions and
+operator re-authentication as implemented. They must not be treated as a way to
+bypass readiness, ledger integrity, payout pause or provider-outcome safeguards.
 
-The combined route changes no rule and no money path: it requires **both**
-settlement permissions plus the operator's own password (bcrypt-compared, never
-logged), runs the identical approval compare-and-swap and then the identical
-release compare-and-swap and executor. If the approval commits and the payout is
-then refused (pause, legal hold, eligibility, provider), the response is a
-recoverable partial outcome — `recoverable: true` and `next: { initiate }` — with
-`code: 'payout_not_eligible'` (409) when the release lock itself could not be won
-and `reasons[]` naming the durable condition, or `code: 'payout_not_confirmed'`
-(500) when the lock was won but the attempt did not complete. Either way the
-operator retries only the payout step; the approval
-is never recorded twice and the claim is never paid twice.
-
-A recipient is submitted to the provider only when its ledger row positively
-records that it has never been submitted (`ledger.payout_outcome =
-'not_submitted'`). Before the provider is called, each row is marked
-`submitting` by a compare-and-swap, so two workers cannot submit the same payout
-attempt and a process that dies mid-call cannot cause a duplicate on restart.
-See [claims-and-payments.md](claims-and-payments.md) for the outcome model.
-
-Settlement is partial-tolerant, but only for payouts that were never submitted.
-If one leg succeeds and the other is accepted by the provider but not confirmed,
-or its outcome is unknown, or the provider refuses it, the claim returns to
-`pending_settlement` and the unresolved leg is **not** resubmitted
-automatically. An administrator can either record a durable, queryable approval
-(POST /api/admin/claims/:id/settlement/approve) and then deliberately initiate
-the payout (POST /api/admin/claims/:id/settlement/initiate), or mask the claim
-back to a non-review state through the normal lifecycle transitions. Either way,
-the same durable eligibility rule applies: a payout that may already have moved
-money is never re-sent. Unresolved payouts are listed by `GET
-/api/admin/payout-reconciliation`.
 
 #### Settlement audit trail (what each row actually claims)
 
@@ -109,7 +85,8 @@ removed or renamed.
 
 | Action | Written when | What it proves |
 |---|---|---|
-| `CLAIM_SETTLEMENT_APPROVED` | Inside the approval transaction | The durable approval and its reason committed. No money moved. |
+| `CLAIM_SETTLEMENT_APPROVED` | Inside the approval transaction | A durable approval (system or authorized Admin) and its reason committed. No money moved yet. |
+| `CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED` | After the automatic worker records/observes approval and wins the release lock | The system worker acquired the guarded payout path; provider submission and outcome are recorded separately. |
 | `CLAIM_SETTLEMENT_APPROVE_AND_PAY` | After the approval and after the release lock is won | The operator approved **and authorized** submission. **No provider request has been made yet** (the text says so explicitly). |
 | `CLAIM_SETTLEMENT_INITIATED` | After the release lock is won (`initiate` route) | The submission is authorized — not that it was attempted. |
 | `ADMIN_RELEASE_SETTLEMENT` | After the release lock is won (legacy route) | Same meaning, legacy route. |

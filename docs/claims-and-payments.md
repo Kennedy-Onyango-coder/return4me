@@ -233,136 +233,83 @@ single-use credential read aloud at the counter by the agent.
 The agent confirms the owner viewed the item, then confirms handover. Handover is
 the operational end of the claim and the trigger for settlement.
 
+### Fee allocation and booked payout shares
+
+The Admin-managed category configuration supplies the fee and the Finder, Agent
+and Platform shares. The database constraint requires the three booked shares to
+sum to the claim's total fee; it does not enforce one universal percentage split.
+The claim/ledger booking records the amounts used for that claim, and later
+category changes must not silently rewrite an in-flight claim's booked amounts.
+
+**Do not publish a fixed Finder/Agent/Platform percentage in customer policy until
+the live category configuration has been audited.** The current code comments
+describe a 25% Finder / 35% Agent / 40% Platform convention, while the separately
+approved business policy is 33% / 25% / 42%. The code comments are not proof of
+the live production category rows, because categories are created and managed
+through Admin rather than seeded as a fixed dataset. The pricing-to-payment audit
+must read the active category values, compare them with the approved business
+policy, and trace each share through claim booking, ledger and provider payout.
+Until that audit is complete, customer-facing Terms describe the applicable
+quoted fee and confirmed payout process without promising a universal split.
+
 ### Settlement
 
-After the dispute window closes, the claim enters `pending_settlement`. That is as
-far as anything automatic goes: reaching `releasing` and paying the disbursement
-split requires a durable administrator approval, an elapsed `settle_at` window,
-and the guarded initiation path described next.
+A successful Agent handover moves the claim to `pending_settlement` and records
+the review deadline in `claims.settle_at`. The default review period is **30
+minutes** from the recorded handover. The duration is configurable with
+`RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES` (1–1,440 minutes); the selected
+deadline is stored on each claim, so changing the setting does not rewrite
+deadlines already recorded for existing claims.
 
-Settlement is a durable, human-gated process. A claim does not leave
-`pending_settlement` because of a timer or a shared "escrow" that a second
-button can release. The operator must first record a **durable approval**
-(POST /api/admin/claims/:id/settlement/approve) and then deliberately **initiate**
-the payout (POST /api/admin/claims/:id/settlement/initiate). Each step is a
-separate, permissioned action with its own eligibility checks. The combined
-`POST /api/admin/claims/:id/settlement/approve-and-pay` performs those two steps
-in that order for a single operator decision — it is a wrapper over them, not a
-third money path.
+The settlement worker runs at startup and then every 60 seconds. Once a claim's
+deadline has elapsed, the worker:
 
-- **Approval** does not change claim status and never touches the provider.
-  It records who approved and when (settlement_approved_at /
-  settlement_approved_by) plus the required reason in the approval's own
-  `CLAIM_SETTLEMENT_APPROVED` audit row, which commits in the same transaction
-  as the approval itself. The approval is CAS-guarded: the claim must still be
-  unapproved, still in `pending_settlement`, and still inside an elapsed
-  settle_at window at the moment of the write, so two concurrent approvals
-  produce exactly one approval and a claim that has already been approved cannot
-  be re-approved.
-- **Initiated payout** requires the durable approval to already exist in the
-  database and the settle_at deadline to have elapsed — both as write-time
-  conditions of the release itself. Global payout pause, an item
-  suspected-stolen/legal-hold review and any per-recipient payout row that has
-  already been submitted are enforced by the executor, which re-reads the claim,
-  the approval and the item from the database immediately before it calls the
-  provider. If all conditions hold the route atomically claims the release lock
-  and calls executeClaimSettlement(). On success the claim moves to `released`
-  and the ledger rows are completed. On failure the lock is reverted and the
-  claim returns to `pending_settlement`; no money moves.
+1. Re-reads the claim, item, assigned Agent, category and payout ledger rows.
+2. Runs the same read-only readiness checks used by the Admin settlement view.
+   It requires exactly one Finder payout row and one Agent payout row, both
+   untouched, readable amounts and destinations, consistent booked ledger data,
+   a valid approval snapshot, eligible recipients, an unpaused payout service and
+   safe wallet routing. Disputes, fraud flags, legal/operational holds and other
+   blockers prevent automatic processing.
+3. If no durable approval exists and the checks pass, records an approval under
+   `SYSTEM_AUTO_REVIEW_WINDOW`, including the exact payout total and ledger rows
+   covered by that approval.
+4. Acquires the release lock with a database compare-and-swap, rechecks the
+   relevant conditions in the payout executor and initiates the payout process.
 
-  **The payout must match the ledger it was booked against.** Before any
-  submission marker is written, the executor compares each planned leg with its
-  own booked ledger row: the amount at `NUMERIC(10,2)` precision and the
-  destination in canonical phone form. Any difference — an edited category for an
-  item booked before shares were locked, or a payout destination activated after
-  the booking — refuses the **whole** claim payout. No leg is sent, no ledger
-  amount is rewritten, and the claim returns to `pending_settlement`, so a later
-  initiation can pay once the data agrees with the ledger again.
+Routine eligible claims therefore do not depend on an administrator being
+available to click Approve or Initiate. The Admin dashboard remains the place to
+inspect readiness, pauses, exceptions and reconciliation work. Authorized
+administrators may use the supported manual controls for exceptional recovery;
+they are not the normal trigger for an eligible claim.
 
-  **And it must be the payout an administrator approved.** The approval write
-  records *what* it authorized, in the same transaction as the sign-off: the
-  payout total (`settlement_authorized_total`) and the exact payout ledger rows
-  it covers (`settlement_authorized_ledger_ids`, canonical `role:id` pairs).
-  Before submission the executor compares that snapshot with the claim's payout
-  rows. A changed amount, a different/re-booked row, a half-written snapshot or
-  unreadable rows refuses the whole payout (`SETTLEMENT_AUTHORIZATION_MISMATCH`)
-  through the same `abandonRelease()` path: nothing is sent, nothing is marked as
-  submitted and no provider request is made. Approvals recorded before this
-  snapshot existed carry neither column; they are audited as
-  `SETTLEMENT_AUTHORIZATION_SNAPSHOT_MISSING` and remain bound to their booked
-  ledger rows rather than being refused (approval is immutable, so refusing would
-  strand a legitimately approved payout forever). Destinations are not copied
-  onto `claims`: each leg is bound to its ledger row, whose `phone_or_till` is
-  the immutable booking-time destination snapshot.
+**Automatic approval is not a guarantee that money will be paid at the deadline.**
+A dispute, suspected-stolen/legal hold, payout pause, invalid or changed
+recipient, missing or mismatched ledger row, approval-snapshot mismatch, unsafe
+wallet routing or provider uncertainty blocks completion. A payout request being
+sent or accepted is not proof that a recipient has been paid. Only confirmed
+provider outcomes recorded against the payout ledger can finalize the claim as
+`released`.
 
-  **Initiation re-authenticates.** The operator supplies their own password in
-  the request body; it is bcrypt-compared against the authenticated
-  administrator's stored hash *before* the release lock is attempted, so a wrong
-  password takes no lock, writes nothing and reaches no provider. A missing
-  password is `400 password_required`, an over-long one `400 password_too_long`
-  (the ceiling is 200 characters), and a mismatch `401 password_incorrect`.
-  Failed confirmations are rate-limited per administrator account, not per IP
-  address, so one operator cannot lock colleagues out behind a shared NAT. That
-  bucket is process-local (`express-rate-limit`'s default store): the ceiling is
-  per instance, not per deployment, and a restart clears it — see
-  [deployment.md](deployment.md).
+The payout executor is deliberately conservative:
 
+- The two payout legs must match the booked ledger rows and the approval snapshot.
+- The release lock and per-leg submission state prevent concurrent workers from
+  submitting the same payout.
+- A payout leg with a prior submission, accepted or unknown outcome is not
+  automatically resubmitted. It is surfaced for reconciliation.
+- If the provider's outcome is ambiguous, the claim remains unresolved until
+  reliable provider evidence is available; the system does not guess that money
+  moved or send it again.
 
-- **Combined approval + payout** (POST
-  /api/admin/claims/:id/settlement/approve-and-pay) is offered in the admin
-  console as "Approve & pay" for a due settlement that has no approval on file.
-  It requires **both** settlement permissions and the operator's own password,
-  which is bcrypt-compared before anything is written and is never logged,
-  echoed back, or stored. It then takes exactly the two steps above in order:
-  the same approval CAS, then the same release CAS and executor. Consequences
-  worth knowing:
+The internal status name `escrow_held` describes the state after a collection is
+confirmed and before the physical collection process is completed. It is an
+implementation status, not a customer-facing promise that Return4me operates a
+stored-value wallet.
 
-  - it cannot shortcut a claim that is already approved (the approval reads as
-    `already_on_file` and the payout proceeds), cannot pay inside the settle_at
-    window, and cannot stand in for the separate `initiate` route's checks;
-  - a fee/pause/eligibility refusal *after* the approval row committed is
-    reported as a partial outcome — `recoverable: true` with `reasons[]` and
-    `next: { initiate }` — because the approval is durable and the payout is
-    still outstanding;
-  - a wrong password, a missing reason, or a caller lacking either permission
-    writes nothing at all.
-
-  **Refusals are specific, stable and actionable.** A settlement failure carries
-  `reason_code` from one closed catalog (for example `submission_history_unknown`,
-  `provider_refused`, `provider_accepted_unconfirmed`,
-  `provider_outcome_ambiguous`, `payout_already_sent`,
-  `approval_snapshot_mismatch`, `ledger_amount_mismatch`,
-  `ledger_destination_mismatch`, `destination_not_eligible`,
-  `simulation_not_permitted`, `disbursement_wallet_missing`,
-  `wallet_routing_refused`, `item_on_hold`, `payout_paused`) plus
-  `operator_message`, `next_action` and `automatic_retry: false`. A legacy row
-  with no submission history is never described as "failed" and never
-  "resubmitted automatically": it is a reconciliation item until positive
-  evidence of non-execution is obtained through the audited repair process.
-
-  The console also reads
-  `GET /api/admin/claims/:id/settlement-readiness` before initiation. That
-  endpoint is strictly local: claim state, ledger rows, approval snapshot,
-  destination policy, payout pause and wallet configuration only. It performs no
-  provider call and reads no wallet balance. Its checklist disables the
-  initiation control while a condition fails, and the initiation route re-checks
-  every condition independently.
-
-The legacy `POST /api/admin/claims/:id/release-settlement` route is retained for
-compatibility and delegates to exactly the same rule. It cannot force anything:
-there is no `force`/override parameter left in the data layer, so a claim with
-no durable approval, or one still inside its settle_at window, is refused with a
-clear non-success response that points at the two supported actions.
-
-The settlement sweep does not call the provider and moves no money. It is a
-reporting sweep: it counts the claims past their settle_at deadline (split into
-"approved, awaiting an explicit initiation" and "awaiting review") and flags any
-claim stranded in `releasing` for manual reconciliation. Recovering a stranded
-claim is deliberately left to an operator, because its provider outcome may be
-unknown — the sweep never resets or retries a payout.
-
-For the ledger outcome model and the payment_received / finder_payout /
-agent_payout / platform_fee row types, see [claims-and-payments.md](claims-and-payments.md#ledger-outcomes).
+For operational recovery, see [operations.md](operations.md). The Admin
+readiness and reconciliation endpoints remain guarded and do not bypass the
+executor's final checks.
 
 ## Where collections land, and which wallet pays out
 
@@ -574,12 +521,3 @@ no-op, so a retried request that re-asserts the current state is not an error.
 `*` is honoured only as a source, never as a destination.
 
 
-## Automatic settlement after Admin authorization
-
-A successful in-person handover moves the claim to `pending_settlement` and books the finder and agent payout rows. The review deadline is fixed at 30 minutes after that handover. An Admin can record approval immediately during that period; the approval requires a reason and snapshots the exact booked payout rows and total. Approval is a human authorization, not a provider request.
-
-When the deadline has elapsed, the one-minute settlement executor considers only claims that are still `pending_settlement`, have a persisted Admin approval, and have a readable `settle_at`. A database compare-and-swap on claim status, approval and deadline permits only one server instance to acquire the release lock. The executor re-reads the item, dispute/hold state, recipient destinations, booked ledger amounts, approval snapshot, payout pause and wallet routing before contacting IntaSend.
-
-The executor does not auto-approve. A dispute, suspected-stolen/legal hold, paused payouts, invalid or changed recipient, mismatched approval snapshot, unsafe wallet configuration, or unreadable ledger blocks submission. Any payout row with submission history other than `not_submitted` is sent to reconciliation and is never automatically resubmitted. Provider acceptance or an unknown response is not treated as payment; only confirmed completed payout ledger rows can finalize the claim as `released`. The existing Admin manual initiation endpoint remains a guarded recovery path, not the normal payout trigger.
-
-No production environment, provider credentials, database migration, live payout or deployment is changed by the source implementation alone. Independent acceptance and operator/provider verification remain required before release.

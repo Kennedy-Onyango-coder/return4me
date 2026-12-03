@@ -20,8 +20,9 @@ import type { PublicViewName } from '../utils/publicRoutes';
 // HONESTY RULES APPLIED HERE
 //   * Every statement is one an existing implementation already makes true:
 //     the code is emailed, the phone number is an account identifier, the
-//     retrieval fee is shown before payment and is released to the agent after
-//     the handover is confirmed, and a dispute window precedes that release.
+//     retrieval fee is shown before payment, a 30-minute default review follows
+//     recorded handover, and disputes, holds, pauses or integrity failures block
+//     automatic payout.
 //   * No amount, timing, statistic or earned-outcome claim is invented: the
 //     fee depends on the item category and is quoted in the payment step.
 //   * Nothing here routes a visitor into a second flow. Every navigation
@@ -36,10 +37,8 @@ import type { PublicViewName } from '../utils/publicRoutes';
 //   5. what to do when something goes wrong (escalation)
 //   6. who to contact, and the two real actions that leave this page
 //
-// BILINGUAL BY CONSTRUCTION: every rendered string goes through `t(en, sw)`.
-// helpViewBilingualParity (publicHelpBatch13.test.ts) asserts that the number
-// of `t(...)` calls equals the number of two-literal pairs, so an
-// English-only string cannot be added here unnoticed.
+// PUBLIC COPY IS ENGLISH-ONLY. Keep the answers aligned with the live
+// workflows and avoid introducing unsupported service promises.
 
 interface HelpViewProps {
   /** The App-owned, URL-aware navigator (App.tsx `goToView`). Passing it in
@@ -55,7 +54,7 @@ export default function HelpView({ setView }: HelpViewProps) {
   /** The order a visitor reads them in: identity, then money, then the item,
    *  then what to do when it does not go to plan. */
   const emailFacts: string[] = [
-    'The code is a secret. Return4me staff will never ask you for it.',
+    'The code is a secret. Return4me staff will never ask you to send it by email or chat.',
     'If the account has no verified email address we say so, instead of pretending a message was sent.',
     'You never need a code to report a found item.',
   ];
@@ -67,20 +66,20 @@ export default function HelpView({ setView }: HelpViewProps) {
 
   const feeFacts: string[] = [
     'Payment is made by M-Pesa from the claim screen.',
-    'Return4me holds the payment until the handover is confirmed, then pays the agent their share.',
-    'A dispute window runs before the agent is paid, and a disputed claim is reviewed by an administrator.',
+    'After the Agent records handover, a 30-minute review period applies by default. Eligible claims are automatically approved and the payout process is initiated after the period ends.',
+    'A dispute, hold, payout pause or payment-integrity issue stops automatic payout while the claim is reviewed.',
   ];
 
   const collectFacts: string[] = [
     'Never hand the item, or the code, to anyone outside an approved agent location.',
-    'The code is checked before the item is released, and never after.',
+    'The Agent checks the code before releasing the item. Never share it with anyone outside the assigned Agent handover.',
   ];
 
   const escalationSteps: string[] = [
     'Contact support with the claim reference shown on your claim (the CLM- code).',
     'Describe what happened, and attach a photo if the item is not as described.',
     'If a handover cannot be completed at the agent location, tell support before you leave it.',
-    'A pickup code can be requested again from the claim page, and support can explain a payment state and pass a disputed claim to the administrator who decides it.',
+    'A pickup code can be requested again from the claim page, and support can explain a payment state and refer a disputed claim for administrator review. A disputed or held claim is not automatically paid out.',
   ];
 
   const contacts: Array<{ address: string; purpose: string }> = [
@@ -116,7 +115,7 @@ export default function HelpView({ setView }: HelpViewProps) {
           {'Every message Return4me uses to verify you is delivered to the email address on the account: signing in, filing a claim, linking a claim to your account, and asking to change your number or delete your data. Registering is the one exception to the shape of the message, not to the address — it emails an activation link rather than a code. Nothing is sent to your phone. Check that mailbox, including the spam folder, and open the message from Return4me.'}
         </p>
         <p className="text-body leading-relaxed text-[var(--appearance-text-muted)]">
-          {'A code is valid for five minutes and accepts five attempts. If it does not arrive, request a new one rather than waiting on the old one.'}
+          {'Most verification codes expire after five minutes. Some account-change codes have a different validity period, and pickup codes are single-use rather than time-limited. If a code expires, request a new one from the relevant screen.'}
         </p>
         <ul className="space-y-2">
           {emailFacts.map((fact) => (
@@ -164,7 +163,7 @@ export default function HelpView({ setView }: HelpViewProps) {
           titleId="help-fee-title"
         />
         <p className="text-body leading-relaxed text-[var(--appearance-text-muted)]">
-          {'Reporting a found item is free, and searching, viewing an item and filing a claim cost nothing. The retrieval fee is paid by the owner, and only once an agent has confirmed the item is physically at their location. The exact amount depends on the item category and is shown in the payment step before you pay anything.'}
+          {'Reporting a found item is free, and searching, viewing an item and filing a claim cost nothing. The retrieval fee is paid by the owner, and only once an agent has confirmed the item is physically at their location. The exact amount is shown in the payment step before you pay.'}
         </p>
         <ul className="space-y-2">
           {feeFacts.map((fact) => (
@@ -188,7 +187,7 @@ export default function HelpView({ setView }: HelpViewProps) {
           titleId="help-collect-title"
         />
         <p className="text-body leading-relaxed text-[var(--appearance-text-muted)]">
-          {'After payment is confirmed, Return4me emails a pickup code for that claim. Take the code to the agent at the location named on the claim. The agent checks the code against the claim, records the handover with a photo, and confirms it — and nothing is paid to the agent before that confirmation.'}
+          {'After payment is confirmed, Return4me emails a pickup code for that claim. Take the code to the agent at the location named on the claim. The Agent checks the code against the claim, records the required handover evidence and confirms it. Payout processing follows the 30-minute review period and eligibility checks; provider acceptance is not the same as confirmed payment.'}
         </p>
         <ul className="space-y-2">
           {collectFacts.map((fact) => (

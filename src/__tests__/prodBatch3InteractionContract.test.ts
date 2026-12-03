@@ -128,10 +128,10 @@ describe('P2-01 / P2-02 — customer-facing terminology', () => {
   it('internal status identifiers and legal documents are deliberately untouched', () => {
     // These are code identifiers and the machine state machine, not copy.
     expect(ownerSource).toContain("'escrow_held'");
-    // Legal/regulatory usage in Terms/Privacy is a separate category.
+    // Public Terms and Privacy copy must not reintroduce the retired escrow wording.
     const terms = readFileSync(new URL('../components/TermsView.tsx', import.meta.url), 'utf8');
     const privacy = readFileSync(new URL('../components/PrivacyView.tsx', import.meta.url), 'utf8');
-    expect(terms.toLowerCase()).toContain('escrow');
-    expect(privacy.toLowerCase()).toContain('escrow');
+    expect(terms.toLowerCase()).not.toContain('escrow');
+    expect(privacy.toLowerCase()).not.toContain('escrow');
   });
 });
