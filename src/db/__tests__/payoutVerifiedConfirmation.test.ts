@@ -126,6 +126,7 @@ describe('BATCH 1 — confirmPayoutVerified completes ONLY a positively in-fligh
       status: 'pending',
       providerBatchId: 'TRK-KEEP-B1',
       providerTransactionId: 'TX-KEEP-B1',
+      providerFileId: 'PF-KEEP-B1',
     });
     expect(await db.confirmPayoutVerified(id, {})).toBe(true);
     const row = await readLedgerRow(FIXTURE_CLAIM, id);
