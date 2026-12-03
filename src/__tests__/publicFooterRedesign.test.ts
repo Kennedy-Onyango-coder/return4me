@@ -10,6 +10,7 @@ describe('premium public footer redesign', () => {
   it('establishes a distinct brand-led hierarchy and responsive information grid', () => {
     expect(footer).toContain('Lost &amp; found coordination');
     expect(footer).toContain('A more considered way to bring lost and found together.');
+    expect(footer).toContain('Return4me is operated by Elligrace Technologies Limited.');
     expect(footer).toContain('lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]');
     expect(footer).toContain('sm:grid-cols-3');
   });
