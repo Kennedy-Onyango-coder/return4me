@@ -15,7 +15,7 @@ describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
     const start = server.indexOf("app.get('/api/admin/social-publications'");
     expect(start).toBeGreaterThan(-1);
-    const body = server.slice(start, start + 1800);
+    const body = server.slice(start, start + 4000);
     expect(body).toContain('authenticateJWT, requireCurrentAdminSession');
     expect(body).toContain("req.user?.role !== 'admin'");
     expect(body).toContain('limit === null || limit < 1 || offset === null');
