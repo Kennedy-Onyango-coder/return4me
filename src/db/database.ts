@@ -3318,7 +3318,8 @@ class DatabaseEngine {
           action: confirmation.auditAction || "PAYOUT_VERIFIED_COMPLETED",
           details: confirmation.auditDetails ||
             `Payout ledger leg ${ledgerEntryId} was confirmed completed from provider evidence. ` +
-            `Batch ${confirmation.providerBatchId || existing.provider_batch_id || "(not recorded)"}; ` +
+            `Tracking ID ${confirmation.providerBatchId || existing.provider_batch_id || "(not recorded)"}; ` +
+            `File ID ${confirmation.providerFileId || existing.provider_file_id || "(not recorded)"}; ` +
             `IntaSend transaction ${confirmation.providerTransactionId || existing.provider_transaction_id || "(not recorded)"}; ` +
             `M-Pesa receipt ${confirmation.providerReference || existing.provider_reference || "(not recorded)"}.`,
         });
