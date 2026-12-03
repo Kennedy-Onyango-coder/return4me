@@ -391,15 +391,15 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             We retain personal data only for as long as it is reasonably necessary for the purposes described in this Policy, to administer claims and payments, resolve disputes, protect the Platform and meet applicable legal obligations. Retention varies by data category. Where applicable law or an active legal preservation requirement requires a record to be kept longer, we assess and apply that requirement. Contact us promptly if you need a record preserved for a dispute or legal matter.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
-            <li><strong>Account and contact information:</strong> Kept while needed to operate the account, communicate about reports or claims, prevent misuse and handle support requests.</li>
+            <li><strong>Account and contact information:</strong> Kept while needed to operate the account and handle reports or claims. After a verified self-service erasure request, the account is suspended and its name is redacted, but the registered phone number remains on the suspended account record.</li>
             <li><strong>Found-item reports and images:</strong> Kept while the report is active and for a proportionate period afterwards for traceability, disputes, fraud prevention and legal obligations.</li>
-            <li><strong>Claim, payment and payout records:</strong> Transaction references, amounts, status changes and related accounting records may be retained for the period required by applicable financial, tax and other laws.</li>
+            <li><strong>Claim, payment and payout records:</strong> Claim history, transaction references, amounts, ledger entries, status changes and related accounting records may be retained for security, dispute, audit and applicable financial or legal requirements, even after direct contact fields have been redacted.</li>
             <li><strong>Identity and dispute evidence:</strong> Access is restricted. Evidence is retained only for the verification, dispute, safety or legal purpose for which it was collected, subject to any legal hold.</li>
             <li><strong>Handover evidence:</strong> Handover photos are subject to an automated retention process for completed claims. If a dispute or legal matter requires preservation, contact us promptly so the request can be reviewed; do not assume a photo remains available indefinitely.</li>
             <li><strong>Security and audit records:</strong> Some records may be retained to investigate incidents, demonstrate actions taken and protect the rights of users and the Platform.</li>
           </ul>
           <p>
-            We do not promise that every category is automatically erased on a single fixed timetable. The detailed engineering retention schedule is maintained separately and is subject to legal and compliance review. To ask about a particular record or retention period, contact privacy@return4me.co.ke. A request is assessed against applicable law, the purpose of the record and any active legal hold.
+            The self-service erasure process redacts the account name and eligible contact and evidence fields, removes account-to-claim links and clears certain reputation and payment-strike records. It does not delete the suspended account's registered phone number, claim/payment/ledger history or the audit record of the request. New erasure audit events use a masked phone reference; historical audit records may contain identifiers recorded before that change. We do not promise that every category is automatically erased on a single fixed timetable. The detailed engineering retention schedule is maintained separately and is subject to legal and compliance review. To ask about a particular record or retention period, contact privacy@return4me.co.ke.
           </p>
         </section>
 
@@ -434,7 +434,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   {'Section 40 Data Erasure Portal (Self-Service)'}
                 </h3>
                 <p className="text-xs text-stone-500 leading-relaxed">
-                  {'Submit a request to delete or anonymize personal data that is eligible for erasure. We use your registered phone number to find your account, and we send the verification code to the verified email address on that account.'}
+                  {'Submit a request to delete or anonymize personal data that is eligible for erasure. We use your registered phone number to locate the account and send the verification code to the verified email address on that account. The request suspends the account and redacts eligible fields, but the registered phone number remains on the suspended account record and claim, payment, ledger and audit records may be retained.'}
                 </p>
               </div>
             </div>
@@ -533,7 +533,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                         className="mt-0.5 border-stone-300 rounded text-red-600 cursor-pointer"
                       />
                       <label htmlFor="consentCheck" className="text-xs text-stone-700 font-semibold leading-relaxed cursor-pointer select-none">
-                        {'I am requesting deletion or anonymization of personal data that is eligible for erasure. I understand that some records may be retained where required or permitted for legal, financial, security, dispute or audit purposes.'}
+                        {'I am requesting deletion or anonymization of personal data that is eligible for erasure. I understand that my registered phone number remains on the suspended account record and claim, payment, ledger and audit records may be retained for security, accounting, dispute and legal purposes.'}
                       </label>
                     </div>
 
