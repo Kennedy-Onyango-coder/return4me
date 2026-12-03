@@ -11,6 +11,7 @@ import {
   resolvePayoutOutcome,
   safeReasonText,
   sortPayoutRowsOldestFirst,
+  submitManualPayoutVerification,
 } from '../adminPayoutReconciliationApi';
 
 // =============================================================================
@@ -337,6 +338,49 @@ describe('fetchUnresolvedPayouts — how it fails, and that it never fails open'
     );
     expect(error!.message).not.toContain('<script>');
     expect(error!.message).toBe(failureMessageForStatus(500));
+  });
+});
+
+describe('submitManualPayoutVerification — exceptional attestation only', () => {
+  it('POSTs the explicit provider evidence to the one manual verification route', async () => {
+    const mock = stubFetch(jsonResponse({ success: true }));
+    await submitManualPayoutVerification('admin-token', 'ledger-1', {
+      providerBatchId: 'TRK-1',
+      providerFileId: 'PF-1',
+      providerTransactionId: 'TX-1',
+      providerReference: 'MPESA-1',
+      account: '254700000001',
+      amount: '50.00',
+      currency: 'KES',
+      narrative: 'R4M-FINDER-CLAIM-1',
+      statusCode: 'TS100',
+      reason: 'Independently checked in the IntaSend merchant dashboard.',
+      password: 'admin-password',
+      confirmedInProviderDashboard: true,
+    });
+    const [url, init] = mock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('/api/admin/payout-reconciliation/ledger-1/manual-verify');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toMatchObject({
+      Authorization: 'Bearer admin-token',
+      'Content-Type': 'application/json',
+    });
+    expect(JSON.parse(String(init.body))).toMatchObject({
+      providerTransactionId: 'TX-1',
+      providerReference: 'MPESA-1',
+      statusCode: 'TS100',
+      confirmedInProviderDashboard: true,
+    });
+  });
+
+  it('fails closed when the server refuses the manual attestation', async () => {
+    stubFetch(jsonResponse({ error: 'private provider detail' }, 409));
+    await expect(submitManualPayoutVerification('t', 'ledger-1', {
+      providerBatchId: 'TRK-1', providerFileId: '', providerTransactionId: 'TX-1',
+      providerReference: 'MPESA-1', account: '254700000001', amount: '50',
+      currency: 'KES', narrative: 'R4M-FINDER-CLAIM-1', statusCode: 'TS100',
+      reason: 'Checked', password: 'secret', confirmedInProviderDashboard: true,
+    })).rejects.toMatchObject({ kind: 'invalid', status: 409 });
   });
 });
 
