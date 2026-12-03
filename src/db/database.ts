@@ -1219,6 +1219,10 @@ function parseFoundItem(row: any): FoundItem {
     verified_found_area: row.verified_found_area ?? null,
     verification_status: row.verification_status ?? "pending",
     physically_verified_at: row.physically_verified_at ? new Date(row.physically_verified_at).toISOString() : null,
+    withdrawn_at: row.withdrawn_at ? new Date(row.withdrawn_at).toISOString() : null,
+    withdrawal_reason: row.withdrawal_reason ?? null,
+    archived_at: row.archived_at ? new Date(row.archived_at).toISOString() : null,
+    archive_reason: row.archive_reason ?? null,
   };
 }
 
