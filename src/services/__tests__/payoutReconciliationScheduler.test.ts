@@ -51,12 +51,19 @@ describe('PayoutReconciliationScheduler', () => {
     expect(reconcile).toHaveBeenCalledTimes(2);
   });
 
-  it('removes a batch from its schedule after every leg is resolved', async () => {
-    const reconcile = vi.fn()
-      .mockResolvedValueOnce({ handled: true, unresolvedLegIds: ['leg-1'] })
-      .mockResolvedValueOnce({ handled: true, unresolvedLegIds: [] });
+  it('stops polling after every leg is resolved and the batch leaves the DB queue', async () => {
+    let batchStillUnresolved = true;
+    let reconciliationCount = 0;
+    const reconcile = vi.fn(async () => {
+      reconciliationCount += 1;
+      if (reconciliationCount === 1) {
+        return { handled: true, unresolvedLegIds: ['leg-1'] };
+      }
+      batchStillUnresolved = false;
+      return { handled: true, unresolvedLegIds: [] };
+    });
     const scheduler = new PayoutReconciliationScheduler({
-      listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-1' }],
+      listUnresolvedPayouts: async () => batchStillUnresolved ? [{ provider_batch_id: 'B-1' }] : [],
       reconcile,
     }, { baseBackoffMs: 1_000 });
     await scheduler.runOnce(1_000);
