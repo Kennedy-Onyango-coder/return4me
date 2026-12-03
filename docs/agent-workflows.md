@@ -9,6 +9,9 @@ directly, and no agent handles an item they are not assigned to.
 
 ## Registration
 
+Approved Agents must follow the [Agent Code of Conduct](AGENT_CODE_OF_CONDUCT.md)
+for custody, verification, claimant privacy, handover and payout-related conduct.
+
 Registration runs through the general auth endpoints with `role: 'agent'`, which
 carries business name and location address alongside the phone number.
 
