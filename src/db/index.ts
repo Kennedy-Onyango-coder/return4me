@@ -243,11 +243,11 @@ function evaluateWhere(row: any, whereClause: string, params: any[]): boolean {
   // Match the bounded contains-search shape used by Admin ILIKE queries.
   // The route rejects user-supplied SQL wildcards, so the only wildcards here
   // are the '%' delimiters added around the parameter by the query builder.
-  const likeMatch = cleanExpr.match(/^([\\w.]+)\\s+(ilike|like)\\s+(.+)$/i);
+  const likeMatch = cleanExpr.match(/^([\w.]+)\s+(ilike|like)\s+(.+)$/i);
   if (likeMatch) {
-    const col = likeMatch[1].replace(/^\\w+\\./, '').trim();
+    const col = likeMatch[1].replace(/^\w+\./, '').trim();
     const valueExpr = likeMatch[3].trim();
-    const paramMatch = valueExpr.match(/^\\$(\\d+)$/);
+    const paramMatch = valueExpr.match(/^\$(\d+)$/);
     const pattern = paramMatch
       ? params[parseInt(paramMatch[1]) - 1]
       : valueExpr.replace(/^'|'$/g, '').trim();
