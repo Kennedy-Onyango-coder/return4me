@@ -35,14 +35,14 @@ describe('30-minute automatic settlement approval and payout', () => {
     expect(approval).toContain('isNull(claimsTable.settlement_approved_at)');
     expect(approval).toContain('isNotNull(claimsTable.settle_at)');
     expect(approval).toContain('lte(claimsTable.settle_at, approvedAt)');
-    expect(approval).toContain("adminIdentifier === 'SYSTEM'");
+    expect(approval).toContain("adminIdentifier === 'SYSTEM_AUTO_REVIEW_WINDOW'");
     expect(approval).toContain('CLAIM_SETTLEMENT_AUTO_APPROVED');
     expect(approval).toContain('buildSettlementAuthorizationSnapshot');
   });
 
   it('automatically approves due claims before selecting payout candidates', () => {
     expect(sweep).toContain('db.approveSettlement(');
-    expect(sweep).toContain("'SYSTEM'");
+    expect(sweep).toContain("'SYSTEM_AUTO_REVIEW_WINDOW'");
     expect(sweep).toContain('isAutomaticSettlementCandidate(eligibleClaim, Date.now())');
     expect(sweep).toContain('no payout was initiated');
     expect(sweep).not.toContain('awaiting Admin approval');
