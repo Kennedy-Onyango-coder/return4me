@@ -141,7 +141,7 @@ separate linter. See [docs/development.md](docs/development.md) and
 | [api.md](docs/api.md) | Route reference, grouped by actor |
 | [authentication.md](docs/authentication.md) | Roles, both session models, activation and OTP flows |
 | [claims-and-payments.md](docs/claims-and-payments.md) | Claim lifecycle, M-Pesa payments, settlement and disputes |
-| [agent-workflows.md](docs/agent-workflows.md) | Agent onboarding through handover |
+| [agent-workflows.md](docs/agent-workflows.md) | Agent onboarding through handover |\n| [AGENT_CODE_OF_CONDUCT.md](docs/AGENT_CODE_OF_CONDUCT.md) | Agent custody, verification, privacy and conduct requirements |
 | [notifications.md](docs/notifications.md) | Notification events, idempotency, failure classification, retry |
 | [data-and-privacy.md](docs/data-and-privacy.md) | Personal data handling, hashing, erasure |
 | [DATA_RETENTION_POLICY.md](docs/DATA_RETENTION_POLICY.md) | Engineering retention schedule (draft, awaiting legal sign-off) |
