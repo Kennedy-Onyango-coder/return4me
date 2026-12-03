@@ -105,6 +105,26 @@ describe('BATCH 1B-C1 — payout initiation uses the documented endpoint', () =>
     expect(calls[0].url).toBe('https://sandbox.intasend.com/api/v1/send-money/status/');
   });
 
+  it('does not guess transaction identity from generic IDs or undocumented array names', async () => {
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-GUESS',
+      transactions: [{ id: 'NOT-TRANSACTION-ID', status: 'Successful', status_code: 'TS100' }],
+    });
+    const genericId = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-GUESS');
+    expect(genericId.verified).toBe(true);
+    expect(genericId.transactions[0].transactionId).toBeNull();
+
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-GUESS-2',
+      disbursements: [{ transaction_id: 'UNDOCUMENTED-ARRAY-ID', status: 'Successful', status_code: 'TS100' }],
+    });
+    const undocumentedArray = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-GUESS-2');
+    expect(undocumentedArray.verified).toBe(false);
+    expect(undocumentedArray.reason).toBe('provider_response_unrecognised');
+  });
+
   it('retains the distinct provider receipt, account, amount, currency and narrative fields for reconciliation', async () => {
     useRealKey();
     stubProvider({
