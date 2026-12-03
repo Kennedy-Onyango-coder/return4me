@@ -6,6 +6,7 @@ const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, relat
 const server = read('../server.ts');
 const database = read('../db/database.ts');
 const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
+const graphicPreview = read('../components/admin/social/SocialPostGraphicPreview.tsx');
 const admin = read('../components/AdminView.tsx');
 
 describe('Admin social publication monitoring boundary', () => {
@@ -64,7 +65,8 @@ describe('Admin social publication monitoring boundary', () => {
 
   it('uses only a separate blurred preview for sensitive social media and a clear photo for ordinary items', () => {
     expect(monitor).toContain('sensitive_blurred_preview');
-    expect(monitor).toContain('pointer-events-none');
+    expect(graphicPreview).toContain('template.sensitivity !== \'ordinary_item\'');
+    expect(graphicPreview).toContain('drawCover(ctx, photo, photoX, photoY, photoW, photoH,');
     expect(database).toContain('sensitive_preview_photo_url');
     expect(database).not.toContain('sensitive_preview_photo_url: row.sensitive_preview_photo_url');
   });
