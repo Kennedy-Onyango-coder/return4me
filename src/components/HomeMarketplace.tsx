@@ -389,15 +389,26 @@ export default function HomeMarketplace({
                             >
                               <div className="relative aspect-[4/3] overflow-hidden bg-[var(--appearance-surface-muted)]">
                                 {hasPhoto ? (
-                                  <img
-                                    src={item.photo_url}
-                                    alt={`Public photo of ${title}`}
-                                    width="400"
-                                    height="300"
-                                    loading="lazy"
-                                    decoding="async"
-                                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
-                                  />
+                                  <>
+                                    <img
+                                      src={item.photo_url}
+                                      alt={`Public photo of ${title}`}
+                                      width="400"
+                                      height="300"
+                                      loading="lazy"
+                                      decoding="async"
+                                      onError={(event) => {
+                                        event.currentTarget.hidden = true;
+                                        const fallback = event.currentTarget.nextElementSibling as HTMLDivElement | null;
+                                        if (fallback) fallback.hidden = false;
+                                      }}
+                                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                                    />
+                                    <div hidden className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--appearance-text-muted)]">
+                                      <Lock size={ICON_SIZE.feature} aria-hidden="true" />
+                                      <span className="text-caption font-semibold">Photo temporarily unavailable</span>
+                                    </div>
+                                  </>
                                 ) : (
                                   <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--appearance-text-muted)]">
                                     <Lock size={ICON_SIZE.feature} aria-hidden="true" />
