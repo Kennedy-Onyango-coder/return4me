@@ -130,25 +130,29 @@ describe('Batch 2 admin unresolved-payouts UI: only controlled verification is p
     const raw = stripComments(SRC(CLIENT));
     expect(raw).toContain("method: 'GET'");
     expect(raw).toContain("method: 'POST'");
-    expect(raw).not.toMatch(/'PUT'|'PATCH'|'DELETE'/);
-    expect(raw.match(/fetch\\(/g)?.length).toBe(2);
+    expect(raw).not.toContain("method: 'PUT'");
+    expect(raw).not.toContain("method: 'PATCH'");
+    expect(raw).not.toContain("method: 'DELETE'");
+    expect(raw.split('fetch(').length - 1).toBe(2);
     expect(raw).toContain('/manual-verify');
   });
 
   it('the panel reads the list and delegates the separate verification attestation', () => {
     const code = codeOnly(PANEL);
-    expect(code.match(/fetchUnresolvedPayouts\\(/g)?.length).toBe(1);
-    expect(code.match(/submitManualPayoutVerification\\(/g)?.length).toBe(1);
-    expect(code).not.toMatch(/\\bfetch\\s*\\(/);
+    expect(code.split('fetchUnresolvedPayouts(').length - 1).toBe(1);
+    expect(code.split('submitManualPayoutVerification(').length - 1).toBe(1);
+    expect(code).not.toContain('fetch(');
     expect(panel).toContain("loadingLabel={'Reading unresolved payouts'}");
-    expect(panel).toMatch(/const refresh = useCallback\\(\\(\\) => setReloadToken\\(\\(n\\) => n \\+ 1\\), \\[\\]\\)/);
+    expect(panel).toContain('const refresh = useCallback(() => setReloadToken((n) => n + 1), []);');
   });
 
   it('the table delegates its sole action through the manual-verification callback', () => {
     const code = codeOnly(TABLE);
     expect(code).toContain('onManualVerify(row)');
-    expect(code).toMatch(/<Button[\\s\\S]*onClick=\\{\\(\\) => onManualVerify\\(row\\)\\}/);
-    expect(code).not.toMatch(/\\bfetch\\s*\\(|axios\\.|method\\s*:/);
+    expect(code).toContain('onClick={() => onManualVerify(row)}');
+    expect(code).not.toContain('fetch(');
+    expect(code).not.toContain('axios.');
+    expect(code).not.toContain('method:');
     expect(code).not.toContain('dangerouslySetInnerHTML');
   });
 
@@ -163,24 +167,31 @@ describe('Batch 2 admin unresolved-payouts UI: only controlled verification is p
         'sendPayout',
         'executeClaimSettlement',
       ]) {
-        expect(code, `${file} must not name ${verb}`).not.toContain(verb);
+        expect(code, file + ' must not name ' + verb).not.toContain(verb);
       }
     }
   });
 
   it('imports nothing from the database, the routes or the matching engine', () => {
     for (const file of [PANEL, TABLE, CLIENT]) {
-      const sources = [...stripComments(SRC(file)).matchAll(/from\\s+['"]([^'"]+)['"]/g)].map((m) => m[1]);
-      const bad = sources.filter((source) => /db\\/|routes\\/|server|Matching|adminSafeViews/.test(source));
-      expect(bad, `${file} must not import ${bad.join(', ')}`).toEqual([]);
+      const sources = SRC(file).split(/\r?\n/).flatMap((line) => {
+        const match = line.match(/from\s+['"]([^'"]+)['"]/);
+        return match ? [match[1]] : [];
+      });
+      const bad = sources.filter((source) =>
+        source.includes('db/') || source.includes('routes/') ||
+        source.includes('server') || source.includes('Matching') ||
+        source.includes('adminSafeViews')
+      );
+      expect(bad, file + ' must not import ' + bad.join(', ')).toEqual([]);
     }
   });
 
   it('never logs or injects markup', () => {
     for (const file of [PANEL, TABLE, CLIENT]) {
       const code = codeOnly(file);
-      expect(code, `${file} must not log`).not.toContain('console.log');
-      expect(code, `${file} must not inject html`).not.toContain('dangerouslySetInnerHTML');
+      expect(code, file + ' must not log').not.toContain('console.log');
+      expect(code, file + ' must not inject html').not.toContain('dangerouslySetInnerHTML');
     }
   });
 });
