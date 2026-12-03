@@ -312,7 +312,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <span className="text-accent-orange">6.</span> Third-Party Sharing and Cross-Border Transfers
           </h2>
           <p>
-            We never sell, rent, or monetize your personal information. Data sharing is strictly restricted to functional operations:
+            We do not sell personal information. We share data only where it is needed to operate the Platform, process payments, provide support, protect users or meet legal requirements. Some service providers may store or process information in countries outside Kenya. Where a cross-border transfer occurs, we assess the applicable legal requirements and safeguards. Contact privacy@return4me.co.ke for questions about a particular provider or transfer:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li>
