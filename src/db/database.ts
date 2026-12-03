@@ -6868,7 +6868,7 @@ class DatabaseEngine {
           completed_at: new Date(),
           next_attempt_at: null,
         })
-        .where(and(eq(socialPublicationsTable.id, id), inArray(socialPublicationsTable.status, ['published', 'edited'])))
+        .where(and(eq(socialPublicationsTable.id, id), inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])))
         .returning({ id: socialPublicationsTable.id });
       return rows.length > 0;
     } catch (error) {
