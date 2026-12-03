@@ -114,6 +114,9 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             <strong>Agent relationship:</strong> Agents are approved collection partners who operate assigned collection locations. Their approval does not make them employees or legal representatives of Elligrace Technologies Limited. Agents must follow the Platform's verification, custody, privacy and handover requirements. Return4me provides the technology and coordination process; physical custody remains with the assigned Agent until handover.
           </p>
           <p>
+            <strong>Finder and Owner responsibilities:</strong> A Finder may submit a found-item report without creating an account, but must provide accurate item, found-date and location details and a current email address and M-Pesa phone number for report updates and any eligible Finder payout. Reporting an item does not make the Finder its owner or guarantee a reward. An Owner must provide truthful ownership information, pay only the quoted amount through the Platform's M-Pesa flow after an Agent confirms the item is available, and use the pickup code at the assigned collection location. Users must not attempt to bypass the Platform by seeking another party's private contact details.
+          </p>
+          <p>
             <strong>Safe handover:</strong> Agents must verify the claimant using the Platform's claim and pickup-code process, inspect the item and record the required handover evidence. Agents must not knowingly release an item to a person they reasonably believe is not entitled to collect it. Users must report suspected fraud, loss, coercion or improper disclosure to support promptly. Return4me may restrict accounts, preserve relevant records and refer suspected unlawful conduct to competent authorities where appropriate. A Platform review does not replace the right to seek legal remedies.
           </p>
         </section>
