@@ -12076,8 +12076,7 @@ await drizzleDb.transaction(async (tx) => {
       if (opts.unclassifiedOnly) conditions.push(isNull(lostReportsTable.category_id));
       const search = typeof opts.search === 'string' ? opts.search.trim() : '';
       if (search) {
-        const pattern = `%${search.replace(/[\\%_]/g, '\\      if (county) conditions.push(eq(lostReportsTable.county, county));
-      if (opts.unclassifiedOnly) conditions.push(isNull(lostReportsTable.category_id));')}%`;
+        const pattern = '%' + search + '%';
         conditions.push(or(
           ilike(lostReportsTable.id, pattern),
           ilike(lostReportsTable.item_name, pattern),
