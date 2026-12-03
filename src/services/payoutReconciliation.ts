@@ -231,8 +231,19 @@ export async function reconcilePayoutBatchStatus(
     const expectedNarrative = legForEvidence && legForEvidence.claim_id
       ? `R4M-${legForEvidence.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${legForEvidence.claim_id}`
       : null;
+    if (!legForEvidence) {
+      result.skipped.push({
+        transactionId: transaction.transactionId,
+        verdict: transaction.verdict,
+        reason: 'unmatched_provider_transaction',
+      });
+      await ports.audit(
+        'PAYOUT_VERIFICATION_UNMATCHED',
+        `Payout batch ${trimmed}: provider transaction ${transaction.transactionId || '(none)'} did not match exactly one local ledger leg. No ledger row was changed.`,
+      );
+      continue;
+    }
     const evidenceMatches = Boolean(
-      legForEvidence &&
       transaction.statusCode === 'TS100' &&
       transaction.providerReference?.trim() &&
       transaction.currency?.trim().toUpperCase() === 'KES' &&
