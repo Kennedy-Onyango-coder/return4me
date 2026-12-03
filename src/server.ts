@@ -8950,10 +8950,47 @@ async function releaseDueSettlements() {
     for (const claim of due) {
       let eligibleClaim: any = claim;
       if (eligibleClaim.settlement_approved_at == null) {
+        // Automatic approval is not a shortcut around the payout preflight.
+        // Run the same read-only checks used by the Admin readiness screen,
+        // excluding only the approval that this transaction is about to create.
+        const item = await db.getItem(claim.item_id);
+        const agent = item?.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : null;
+        const category = item?.category_id ? await db.getCategory(item.category_id) : null;
+        const ledgerRows = await db.getLedgerEntriesForClaim(claim.id);
+        const payoutsPaused = await isPlatformOperationPaused(pauseSettingKey('payouts'));
+        const routing = resolveConfiguredPayoutWalletRouting();
+        const preApprovalReadiness = evaluateSettlementReadiness({
+          claim,
+          item: item ?? null,
+          agent: agent ?? null,
+          category: category ?? null,
+          ledgerRows,
+          payoutsPaused,
+          simulation: {
+            required: isPayoutSimulationRequired(),
+            permitted: isPaymentSimulationEnvironment(process.env.NODE_ENV),
+          },
+          wallet: {
+            disbursementConfigured:
+              process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
+            routingOk: routing.ok,
+            routingCode: routing.code,
+          },
+          automaticApprovalPending: true,
+          now: new Date(),
+        });
+        if (!preApprovalReadiness.ready) {
+          approvalBlocked++;
+          console.warn(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval held by preflight condition(s) [${preApprovalReadiness.blockers.join(', ')}]; no payout was initiated.`,
+          );
+          continue;
+        }
+
         const approval = await db.approveSettlement(
           claim.id,
           'SYSTEM',
-          `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed; all dispute, hold, ledger, recipient, wallet and provider safeguards remain mandatory.`,
+          `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed and all local payout preflight checks passed.`,
         );
         if (!approval.ok && !approval.alreadyApproved) {
           approvalBlocked++;
