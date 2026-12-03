@@ -141,13 +141,18 @@ export function evaluateSettlementReadiness(
     ),
   );
 
-  conditions.push(
-    condition(
-      'durable_approval_missing',
-      claim.settlement_approved_at != null,
-      'A durable settlement approval is on file',
-    ),
-  );
+  const approvalRecorded = claim.settlement_approved_at != null;
+  conditions.push({
+    code: 'durable_approval_missing',
+    ok: approvalRecorded,
+    label: 'Automatic settlement approval is recorded',
+    detail: approvalRecorded
+      ? ''
+      : 'The automatic settlement worker has not yet recorded approval for this due claim.',
+    next_action: approvalRecorded
+      ? ''
+      : 'The server will record approval automatically; no administrator action is required.',
+  });
 
   const finderRow = rows.find((row) => row?.type === 'finder_payout');
   const agentRow = rows.find((row) => row?.type === 'agent_payout');
