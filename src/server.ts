@@ -8957,6 +8957,21 @@ async function releaseDueSettlements() {
         const agent = item?.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : null;
         const category = item?.category_id ? await db.getCategory(item.category_id) : null;
         const ledgerRows = await db.getLedgerEntriesForClaim(claim.id);
+        const approvalPayoutRows = ledgerRows.filter(
+          (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
+        );
+        if (
+          approvalPayoutRows.length !== 2 ||
+          approvalPayoutRows.some(
+            (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
+          )
+        ) {
+          approvalBlocked++;
+          console.warn(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval requires exactly two untouched payout legs; provider or ledger reconciliation is required first.`,
+          );
+          continue;
+        }
         const payoutsPaused = await isPlatformOperationPaused(pauseSettingKey('payouts'));
         const routing = resolveConfiguredPayoutWalletRouting();
         const preApprovalReadiness = evaluateSettlementReadiness({
