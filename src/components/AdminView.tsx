@@ -5453,7 +5453,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               never inferred from the presence of a control. */}
                           <p className="text-caption text-[var(--appearance-text-muted)]">
                             {hasApproval
-                              ? `${ps.settlementApprovedBy === 'SYSTEM' ? 'Automatically approved by Return4me' : `Manually approved by ${ps.settlementApprovedBy || 'an administrator'}`}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Automatic payout initiation remains subject to the server's final safety checks.`
+                              ? `${ps.settlementApprovedBy === 'SYSTEM_AUTO_REVIEW_WINDOW' ? 'Automatically approved by Return4me' : `Manually approved by ${ps.settlementApprovedBy || 'an administrator'}`}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Automatic payout initiation remains subject to the server's final safety checks.`
                               : 'Automatic approval has not yet been recorded. The settlement worker will record it and initiate payout when all checks pass; no routine Admin action is required.'}
                           </p>
 
