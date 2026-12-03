@@ -40,7 +40,13 @@ const CONFIG_AREA_FILES = [
  *   GCE_METADATA_HOST   — forced to 'none' by services/ocr.ts (an internal
  *   GCP_METADATA_HOST     guard, not a user-facing setting)
  */
-const ALLOW_LISTED_INTERNAL = ['NODE_ENV', 'GCE_METADATA_HOST', 'GCP_METADATA_HOST'];
+const ALLOW_LISTED_INTERNAL = [
+  'NODE_ENV',
+  'GCE_METADATA_HOST',
+  'GCP_METADATA_HOST',
+  // Render injects this service identity; operators must not copy it into .env.
+  'RENDER_SERVICE_ID',
+];
 
 function documentedKeys(text: string): Set<string> {
   const keys = new Set<string>();
