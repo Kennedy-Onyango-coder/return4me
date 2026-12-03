@@ -10,6 +10,7 @@ import PayoutReconciliationTable from './PayoutReconciliationTable';
 import {
   AdminPayoutReconciliationApiError,
   fetchUnresolvedPayouts,
+  submitManualPayoutVerification,
   formatRecordedAt,
   type PayoutReconciliationRow,
 } from '../../../services/adminPayoutReconciliationApi';
@@ -56,6 +57,11 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
   const [lastReadAt, setLastReadAt] = useState('');
+  const [manualRow, setManualRow] = useState<PayoutReconciliationRow | null>(null);
+  const [manualError, setManualError] = useState<string | null>(null);
+  const [manualLoading, setManualLoading] = useState(false);
+  const [manualConfirmed, setManualConfirmed] = useState(false);
+  const [manualFields, setManualFields] = useState({ providerTransactionId: '', providerReference: '', account: '', amount: '', narrative: '', reason: '', password: '' });
   // Only the newest read may write state.
   const requestIdRef = useRef(0);
 
@@ -90,6 +96,57 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
   /** The ONE re-read control. It reads; it never re-sends a payout. */
   const refresh = useCallback(() => setReloadToken((n) => n + 1), []);
   const hasRows = rows.length > 0;
+
+  const openManualVerification = useCallback((row: PayoutReconciliationRow) => {
+    setManualRow(row);
+    setManualError(null);
+    setManualConfirmed(false);
+    setManualFields({
+      providerTransactionId: row.providerTransactionId ?? '',
+      providerReference: '',
+      account: '',
+      amount: row.amountReported ? row.amountLabel.replace(/^KES\\s*/, '') : '',
+      narrative: 'R4M-' + (row.payoutType === 'agent_payout' ? 'AGENT' : 'FINDER') + '-' + (row.claimId ?? ''),
+      reason: '',
+      password: '',
+    });
+  }, []);
+
+  const updateManualField = (field: keyof typeof manualFields, value: string) => {
+    setManualFields((current) => ({ ...current, [field]: value }));
+  };
+
+  const submitManualVerification = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!manualRow?.ledgerEntryId || !manualRow.providerBatchId || !manualConfirmed) return;
+    setManualLoading(true);
+    setManualError(null);
+    try {
+      await submitManualPayoutVerification(token, manualRow.ledgerEntryId, {
+        providerBatchId: manualRow.providerBatchId,
+        providerTransactionId: manualFields.providerTransactionId.trim(),
+        providerReference: manualFields.providerReference.trim(),
+        account: manualFields.account.trim(),
+        amount: manualFields.amount.trim(),
+        currency: 'KES',
+        narrative: manualFields.narrative.trim(),
+        statusCode: 'TS100',
+        reason: manualFields.reason.trim(),
+        password: manualFields.password,
+        confirmedInProviderDashboard: true,
+      });
+      setManualRow(null);
+      setManualFields({ providerTransactionId: '', providerReference: '', account: '', amount: '', narrative: '', reason: '', password: '' });
+      setManualConfirmed(false);
+      setReloadToken((n) => n + 1);
+    } catch (err) {
+      setManualError(err instanceof AdminPayoutReconciliationApiError
+        ? err.message
+        : 'The payout verification could not be recorded.');
+    } finally {
+      setManualLoading(false);
+    }
+  };
 
   return (
     <section
@@ -137,7 +194,7 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
           <Skeleton shape="card" className="w-full" />
         </div>
       ) : hasRows ? (
-        <PayoutReconciliationTable rows={rows} />
+        <PayoutReconciliationTable rows={rows} onManualVerify={openManualVerification} />
       ) : error ? null : (
         // Reached only after a SUCCESSFUL read that returned no rows: an empty
         // list is stated only when it was actually read.
@@ -146,6 +203,70 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
           title={'No unresolved payouts'}
           description={'Nothing is waiting on a provider check right now. Every finder and agent payout is either confirmed paid or still waiting for its first submission.'}
         />
+      )}
+
+      {manualRow && (
+        <form onSubmit={submitManualVerification} className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-semibold text-[var(--appearance-text-primary)]">{'Exceptional payout verification'}</h3>
+              <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
+                {'Ledger row ' + manualRow.ledgerEntryId + ' · ' + manualRow.payoutTypeLabel + ' · ' + manualRow.amountLabel}
+              </p>
+            </div>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setManualRow(null)}>{'Close'}</Button>
+          </div>
+
+          <Banner kind="warning">
+            {'Use this only after independently checking the IntaSend merchant dashboard. An Agent SMS or screenshot alone is not proof. This records an administrator attestation; it does not send or repeat a payment.'}
+          </Banner>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block text-caption">
+              <span className="block mb-1">{'Provider tracking ID'}</span>
+              <input value={manualRow.providerBatchId ?? ''} readOnly className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'IntaSend transaction ID'}</span>
+              <input required value={manualFields.providerTransactionId} onChange={(e) => updateManualField('providerTransactionId', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'M-Pesa receipt / TRANS ID'}</span>
+              <input required value={manualFields.providerReference} onChange={(e) => updateManualField('providerReference', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'Recipient account shown by IntaSend'}</span>
+              <input required inputMode="tel" value={manualFields.account} onChange={(e) => updateManualField('account', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'Amount (KES)'}</span>
+              <input required type="number" min="0" step="0.01" value={manualFields.amount} onChange={(e) => updateManualField('amount', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'Provider narrative / REF'}</span>
+              <input required value={manualFields.narrative} onChange={(e) => updateManualField('narrative', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+          </div>
+
+          <p className="text-caption text-[var(--appearance-text-muted)]">{'Provider status code required: TS100 (Successful). Currency required: KES.'}</p>
+          <label className="block text-caption">
+            <span className="block mb-1">{'Reason for exceptional manual verification'}</span>
+            <textarea required maxLength={500} rows={3} value={manualFields.reason} onChange={(e) => updateManualField('reason', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+          </label>
+          <label className="block text-caption">
+            <span className="block mb-1">{'Confirm administrator password'}</span>
+            <input required type="password" autoComplete="current-password" value={manualFields.password} onChange={(e) => updateManualField('password', e.target.value)} className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+          </label>
+          <label className="flex items-start gap-2 text-caption">
+            <input type="checkbox" checked={manualConfirmed} onChange={(e) => setManualConfirmed(e.target.checked)} className="mt-0.5" />
+            <span>{'I personally checked the IntaSend merchant dashboard and confirmed this exact transaction is Successful (TS100), with the same recipient, amount, currency, transaction ID, M-Pesa receipt and claim reference.'}</span>
+          </label>
+          {manualError && <Banner kind="error">{manualError}</Banner>}
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" loading={manualLoading} disabled={!manualConfirmed || manualLoading}>{'Record verified payout'}</Button>
+            <Button type="button" variant="secondary" onClick={() => setManualRow(null)} disabled={manualLoading}>{'Cancel'}</Button>
+          </div>
+        </form>
       )}
     </section>
   );
