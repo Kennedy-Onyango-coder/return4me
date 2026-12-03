@@ -81,6 +81,7 @@ export function toPublicItemView(item: any, agent?: any | null): any {
     administrative_unit_id: item.administrative_unit_id ?? null,
     administrative_unit_name: administrativeUnitById(item.administrative_unit_id)?.name ?? null,
     location_description: item.location_description ?? null,
+    found_date: item.found_date ?? null,
     description: (item.isDescriptionOnly || !isSensitive) ? (item.description ?? null) : null,
     isDescriptionOnly: !!item.isDescriptionOnly,
     created_at: item.created_at ?? null,
