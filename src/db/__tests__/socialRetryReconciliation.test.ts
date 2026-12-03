@@ -144,7 +144,7 @@ describe('automatic retry claims are single-winner across concurrent sweep worke
         db.claimSocialPublicationForRetry(row!.id),
         db.claimSocialPublicationForRetry(row!.id),
       ]);
-      expect(first).toMatchObject({ item_id: itemId, platform: 'telegram', publication_type: 'found_notice' });
+      expect(first).toMatchObject({ item_id: itemId, platform: 'facebook', publication_type: 'found_notice' });
       expect(second).toBeNull();
     } finally {
       vi.useRealTimers();
