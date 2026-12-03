@@ -34,7 +34,7 @@ item before it is surfaced publicly.
 **Finding and claiming an item** — an owner searches, submits a claim, and
 receives a one-time verification code by email. Once verified, an agent confirms
 the item is at their location, which opens a short payment window. The owner
-pays, the payment is held in escrow, and a pickup code is issued. See
+pays through M-Pesa, provider confirmation is reconciled, and a pickup code is issued by email. See
 [docs/claims-and-payments.md](docs/claims-and-payments.md).
 
 **Collection and settlement** — the agent confirms the owner viewed the item,
