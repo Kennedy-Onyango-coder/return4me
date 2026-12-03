@@ -581,10 +581,10 @@ describe('16.1 admin lost-reports: canonical county filter', () => {
 describe('11A admin lost-reports: nothing else was reopened', () => {
   it('exposes only the three explicitly scoped, reasoned Admin mutations', () => {
     const source = read('src/routes/adminLostReports.ts');
-    // Classification, narrow active-report correction and active-report
-    // withdrawal are separate endpoints. No broad PUT or DELETE is exposed.
+    // Classification, narrow correction, withdrawal and reversible archive/restore
+    // are separately reasoned endpoints. No broad PUT or DELETE is exposed.
     const mutations = [...source.matchAll(/app\.(post|put|patch|delete)\(/g)].map((m) => m[1]);
-    expect(mutations).toEqual(['patch', 'post', 'patch']);
+    expect(mutations).toEqual(['post', 'post', 'patch', 'post', 'patch']);
     expect(source).not.toMatch(/app\.(put|delete)\(/);
     expect(source).toContain(
       "app.patch('/api/admin/lost-reports/:id/classify', authenticateJWT, requireCurrentAdminSession",
@@ -593,8 +593,8 @@ describe('11A admin lost-reports: nothing else was reopened', () => {
     expect(source).toContain("app.patch('/api/admin/lost-reports/:id/edit', authenticateJWT, requireCurrentAdminSession");
     expect(source).toContain("new Set(['item_name', 'location_area', 'location_landmark', 'reason'])");
     expect(source).toContain('validateAdminAssignmentReason');
-    // The read plus all three writes independently enforce the admin role.
-    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(4);
+    // The read plus all five writes independently enforce the admin role.
+    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(6);
   });
 
   it('the lost-report router still guards every route with requireCustomerAuth', () => {
