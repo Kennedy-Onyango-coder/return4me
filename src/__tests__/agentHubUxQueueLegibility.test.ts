@@ -143,8 +143,9 @@ describe('AgentHub UX Batch 3 — UX-05 truthful refreshing signal', () => {
     expect(HUB_CODE).not.toMatch(/lastUpdated|last_updated|As of|as of/);
     // No animation timer and no background refresh loop.
     expect(HUB_CODE).not.toMatch(/setInterval\(|setTimeout\(/);
-    // Refresh stays the single existing callback; no new fetch was added.
-    expect((HUB_CODE.match(/props\.retryQueue/g) ?? []).length).toBe(2);
+    // The existing queue refresh plus the new earnings refresh both reuse
+    // the same callback; no independent fetch or transport was added.
+    expect((HUB_CODE.match(/props\.retryQueue/g) ?? []).length).toBe(3);
     expect(HUB_CODE).not.toMatch(/agentApi|fetch\(/);
     // The hook still owns the only fetch, keyed to the token alone.
     expect(OPS).toContain('queueRequestSequenceRef.current += 1;');
