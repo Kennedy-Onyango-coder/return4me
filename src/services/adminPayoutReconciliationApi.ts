@@ -55,6 +55,7 @@ export interface AdminPayoutReconciliationItemDto {
    */
   payoutOutcome: string | null;
   providerBatchId: string | null;
+  providerFileId: string | null;
   providerTransactionId: string | null;
   /** Already masked by the server. Masked again before display. */
   recipient: string | null;
@@ -443,6 +444,7 @@ export async function fetchUnresolvedPayouts(
 
 export interface ManualPayoutVerificationInput {
   providerBatchId: string;
+  providerFileId: string;
   providerTransactionId: string;
   providerReference: string;
   account: string;
