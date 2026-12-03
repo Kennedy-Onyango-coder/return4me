@@ -5353,7 +5353,7 @@ async function createApp() {
         if (!actor) return res.status(403).json({ error: 'A named administrator identity is required.' });
 
         const confirmed = await db.confirmPayoutVerified(row.id, {
-          providerBatchId,
+          providerBatchId: providerBatchId || null,
           providerTransactionId,
           providerReference,
           providerFileId: providerFileId || null,
