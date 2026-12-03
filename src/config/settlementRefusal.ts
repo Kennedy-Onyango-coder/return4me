@@ -108,8 +108,8 @@ const CATALOG: Record<SettlementRefusalCode, CatalogEntry> = {
     retry_after_fix: true,
   },
   durable_approval_missing: {
-    operator_message: 'No durable administrator approval is recorded for this claim, so the payout was not submitted.',
-    next_action: 'Record the settlement approval, or use the combined approve-and-pay action, after checking the payout details.',
+    operator_message: 'Automatic settlement approval has not yet been recorded for this claim, so payout initiation remains blocked.',
+    next_action: 'The settlement worker will record approval after the review window once the payout snapshot is readable; no routine administrator action is required.',
     retry_after_fix: true,
   },
   settlement_window_open: {
