@@ -262,7 +262,7 @@ describe('social retry covers found and reunited publication types', () => {
 
   it('reuses the original reunited notice transport and existing publication slot', () => {
     expect(socialTs).toContain('async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?');
-    expect(socialTs).toContain('this.broadcastItemReunited(item, category ?? undefined, true, platform, approvedPreview)');
+    expect(socialTs).toContain('this.broadcastItemReunited(item, category ?? undefined, true, platform, { ...approvedPreview, graphicPhotoUrl: approvedGraphicUrl })');
     expect(socialTs).toContain('async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'facebook\', \'reunited_notice\'');
@@ -285,7 +285,7 @@ describe('social retry covers found and reunited publication types', () => {
 
   it('records a retryable per-platform row when the reunited notice is held by the global pause', () => {
     expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
-    expect(socialTs).toContain('deferred reunited notice');
+    expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
   });
 
   it('refuses retry while the item is flagged or not yet in Agent custody/verified', () => {
