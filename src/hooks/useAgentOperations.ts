@@ -113,6 +113,23 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     if (token) void fetchQueues();
   }, [token]);
 
+  // Payout status can change after an agent has opened the Hub (for example,
+  // when IntaSend later confirms a transfer). Refresh the authoritative queue
+  // and earnings projection when the agent returns to this tab; the explicit
+  // Refresh earnings control remains available for an immediate check.
+  useEffect(() => {
+    if (!token) return;
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') void fetchQueues();
+    };
+    window.addEventListener('focus', refreshWhenVisible);
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      window.removeEventListener('focus', refreshWhenVisible);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+    };
+  }, [token]);
+
   const openVerificationPanel = (item: any) => {
     refreshCategories?.(); setVerifyingItemId(item.id); setVerifyCategoryId(item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id || '');
     // Finder-entered holder names and raw document numbers remain in the

@@ -801,13 +801,26 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               still read-only, and the wrapped markup is unchanged (its
               indentation is left as it was so the diff stays reviewable). */}
           <section id="agent-earnings" aria-labelledby="agent-payout-earnings-heading" className="space-y-4 scroll-mt-24">
-            <div className="space-y-1">
-              <h2 id="agent-payout-earnings-heading" className="text-subsection font-extrabold text-[var(--appearance-text-primary)]">
-                {t.agentEarningsSectionTitle}
-              </h2>
-              <p className="max-w-2xl text-small text-[var(--appearance-text-muted)]">
-                {t.agentEarningsSectionIntro}
-              </p>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <h2 id="agent-payout-earnings-heading" className="text-subsection font-extrabold text-[var(--appearance-text-primary)]">
+                  {t.agentEarningsSectionTitle}
+                </h2>
+                <p className="max-w-2xl text-small text-[var(--appearance-text-muted)]">
+                  {t.agentEarningsSectionIntro}
+                </p>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={props.retryQueue}
+                loading={props.queueLoading}
+                loadingLabel="Refreshing earnings"
+                aria-label="Refresh agent earnings and payout status"
+              >
+                {!props.queueLoading && <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />}
+                {'Refresh earnings'}
+              </Button>
             </div>
 
           {/* Hub Profile Banner */}

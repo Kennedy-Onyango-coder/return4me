@@ -170,8 +170,11 @@ export async function getSignedPhotoUrl(objectKey: string): Promise<string> {
     // Securely sign the request to expire in 3600 seconds (1 hour)
     return await getSignedUrl(client as any, command as any, { expiresIn: 3600 });
   } catch (err) {
-    console.error(`[STORAGE SERVICE] S3 presigning failed for key: ${objectKey}. Falling back to public link format.`, err);
-    const cleanedEndpoint = endpoint!.replace(/\/$/, '');
-    return `${cleanedEndpoint}/${bucket}/${objectKey}`;
+    // A guessed endpoint/bucket/key URL is not proof that the object is
+    // publicly readable. Backblaze buckets are commonly private, so returning
+    // that URL creates a browser-visible broken image. Preserve the opaque key:
+    // public DTOs can withhold it and owner-only views can fall back safely.
+    console.error(`[STORAGE SERVICE] S3 presigning failed for key: ${objectKey}. Keeping the private key unavailable to browsers.`, err);
+    return objectKey;
   }
 }
