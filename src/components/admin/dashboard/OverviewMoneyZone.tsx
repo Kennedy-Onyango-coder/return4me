@@ -151,7 +151,7 @@ export default function OverviewMoneyZone({
             label={'Awaiting Payout'}
             value={amountLabel(dashboardData.stats?.settlementPendingAmount)}
             description={isReported(dashboardData.stats?.settlementPendingCount)
-              ? (`Dispute window closed; ${dashboardData.stats.settlementPendingCount} claim(s) awaiting settlement approval or payout initiation.`)
+              ? (`Review window closed; ${dashboardData.stats.settlementPendingCount} claim(s) awaiting automatic approval or payout initiation.`)
               : ('The claim count was not reported by this server build.')}
           />
           <StatCard
