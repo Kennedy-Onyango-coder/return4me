@@ -157,8 +157,8 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
   });
 
   it('attributes a payout to the immutable booked Agent even if the item is assigned to someone else later', async () => {
-    const originalAgentId = await makeAgent('HIST-A');
-    const currentAgentId = await makeAgent('HIST-B');
+    const originalAgentId = await makeAgent('XHIST');
+    const currentAgentId = await makeAgent('YHIST');
     const categoryId = await makeCategory('HIST');
     const itemId = `TEST-ITEM-EARNINGS-HIST-${testRunId}`;
     await db.createItem({
