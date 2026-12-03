@@ -233,6 +233,25 @@ single-use credential read aloud at the counter by the agent.
 The agent confirms the owner viewed the item, then confirms handover. Handover is
 the operational end of the claim and the trigger for settlement.
 
+### Fee allocation and booked payout shares
+
+The Admin-managed category configuration supplies the fee and the Finder, Agent
+and Platform shares. The database constraint requires the three booked shares to
+sum to the claim's total fee; it does not enforce one universal percentage split.
+The claim/ledger booking records the amounts used for that claim, and later
+category changes must not silently rewrite an in-flight claim's booked amounts.
+
+**Do not publish a fixed Finder/Agent/Platform percentage in customer policy until
+the live category configuration has been audited.** The current code comments
+describe a 25% Finder / 35% Agent / 40% Platform convention, while the separately
+approved business policy is 33% / 25% / 42%. The code comments are not proof of
+the live production category rows, because categories are created and managed
+through Admin rather than seeded as a fixed dataset. The pricing-to-payment audit
+must read the active category values, compare them with the approved business
+policy, and trace each share through claim booking, ledger and provider payout.
+Until that audit is complete, customer-facing Terms describe the applicable
+quoted fee and confirmed payout process without promising a universal split.
+
 ### Settlement
 
 A successful Agent handover moves the claim to `pending_settlement` and records
