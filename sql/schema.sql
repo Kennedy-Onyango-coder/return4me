@@ -196,7 +196,11 @@ CREATE TABLE items (
     -- history are untouched — this is not an erasure.
     withdrawn_at TIMESTAMP WITH TIME ZONE,
     withdrawn_by VARCHAR(100),
-    withdrawal_reason TEXT
+    withdrawal_reason TEXT,
+    -- Reversible Admin operational archive; all underlying record/history is retained.
+    archived_at TIMESTAMP WITH TIME ZONE,
+    archived_by VARCHAR(100),
+    archive_reason TEXT
 );
 
 -- Field-level Agent-correction audit trail — see matching comment in schema.ts.
@@ -956,7 +960,11 @@ CREATE TABLE lost_reports (
     -- never withdrawn.
     withdrawn_at TIMESTAMP WITH TIME ZONE,
     withdrawn_by VARCHAR(100),
-    withdrawal_reason TEXT
+    withdrawal_reason TEXT,
+    -- Reversible Admin operational archive; customer ownership/history is retained.
+    archived_at TIMESTAMP WITH TIME ZONE,
+    archived_by VARCHAR(100),
+    archive_reason TEXT
 );
 CREATE INDEX idx_lost_reports_customer ON lost_reports(customer_id);
 CREATE INDEX idx_lost_reports_category ON lost_reports(category_id);
