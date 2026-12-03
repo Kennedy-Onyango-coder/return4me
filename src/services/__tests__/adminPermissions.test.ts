@@ -40,9 +40,9 @@ describe('adminPermissions', () => {
     expect(Object.values(ADMIN_PERMISSIONS)).not.toContain('claims.manage');
     expect(Object.keys(ADMIN_PERMISSIONS).sort()).toEqual([
       'CLAIMS_DETAIL',
+      'CLAIMS_PAYOUT_MANUAL_VERIFY',
       'CLAIMS_PAYOUT_REPAIR_CONFIRM',
       'CLAIMS_PAYOUT_REPAIR_PROPOSE',
-      'CLAIMS_PAYOUT_MANUAL_VERIFY',
       'CLAIMS_READ',
       'CLAIMS_SETTLEMENT_APPROVE',
       'CLAIMS_SETTLEMENT_INITIATE',
