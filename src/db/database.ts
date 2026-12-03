@@ -7997,6 +7997,121 @@ class DatabaseEngine {
   }
 
   /**
+   * Record the system's automatic settlement approval once the complete review
+   * period has elapsed. The database write is the decision: status, absent prior
+   * approval and elapsed deadline are checked in one conditional UPDATE. The
+   * approval snapshot and audit record are committed in the same transaction.
+   *
+   * This method does not submit a payout. The existing release CAS and executor
+   * remain the only path to IntaSend, and they re-check every payout safeguard.
+   */
+  public async autoApproveSettlement(claimId: string): Promise<{
+    ok: boolean;
+    code: 'approved' | 'already_approved' | 'claim_not_found' | 'not_pending_settlement' | 'no_review_window' | 'outside_review_window' | 'payout_ledger_unreadable' | 'error';
+    claim: Claim | null;
+  }> {
+    const systemActor = 'SYSTEM_AUTO_REVIEW_WINDOW';
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const approvedAt = new Date();
+        const rows = await tx
+          .update(claimsTable)
+          .set({
+            settlement_approved_at: approvedAt,
+            settlement_approved_by: systemActor,
+          })
+          .where(and(
+            eq(claimsTable.id, claimId),
+            eq(claimsTable.status, "pending_settlement"),
+            isNull(claimsTable.settlement_approved_at),
+            isNotNull(claimsTable.settle_at),
+            lte(claimsTable.settle_at, approvedAt),
+          ))
+          .returning();
+
+        if (rows.length > 0) {
+          const payoutRows = await tx
+            .select()
+            .from(ledgerTable)
+            .where(and(
+              eq(ledgerTable.claim_id, claimId),
+              inArray(ledgerTable.type, ["finder_payout", "agent_payout"]),
+            ));
+
+          // A normal handover has exactly one Finder leg and one Agent leg.
+          // Both must still be untouched; an incomplete or attempted payout is
+          // not eligible for automatic approval.
+          const roleSet = new Set(payoutRows.map((row) => row.type));
+          if (
+            payoutRows.length !== 2 ||
+            !roleSet.has('finder_payout') ||
+            !roleSet.has('agent_payout') ||
+            payoutRows.some((row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted')
+          ) {
+            throw new SettlementAuthorizationSnapshotUnreadable('no_payout_legs');
+          }
+
+          const authorization = buildSettlementAuthorizationSnapshot(
+            payoutRows.map((row) => ({
+              ledgerEntryId: row.id,
+              recipientType: row.type === "agent_payout" ? ("agent" as const) : ("finder" as const),
+              amount: row.amount,
+            })),
+          );
+          if (!authorization.readable) {
+            throw new SettlementAuthorizationSnapshotUnreadable(authorization.reason ?? 'unknown');
+          }
+
+          await tx
+            .update(claimsTable)
+            .set({
+              settlement_authorized_total: ((authorization.totalMinorUnits ?? 0) / 100).toFixed(2),
+              settlement_authorized_ledger_ids: authorization.serializedLedgerIds,
+            })
+            .where(eq(claimsTable.id, claimId));
+
+          const refreshed = await tx.select().from(claimsTable).where(eq(claimsTable.id, claimId));
+          await this.logAuditInTx(
+            tx,
+            'SYSTEM',
+            'CLAIM_SETTLEMENT_AUTO_APPROVED',
+            'Claim ' + claimId + ': automatically approved by policy actor ' + systemActor +
+              ' after the ' + Math.round(SETTLEMENT_DISPUTE_WINDOW_MS / 60000) +
+              '-minute handover review period elapsed. Approved payout total KES ' +
+              ((authorization.totalMinorUnits ?? 0) / 100).toFixed(2) +
+              ' across rows [' + authorization.ledgerIds.join(', ') +
+              ']. No Admin action was required; payout submission remains subject to the settlement executor safeguards.',
+          );
+          return { ok: true, code: 'approved' as const, claim: parseClaim(refreshed[0] ?? rows[0]) };
+        }
+
+        const claimRows = await tx.select().from(claimsTable).where(eq(claimsTable.id, claimId));
+        if (claimRows.length === 0) {
+          return { ok: false, code: 'claim_not_found' as const, claim: null };
+        }
+        const claim = claimRows[0];
+        if (claim.settlement_approved_at != null) {
+          return { ok: false, code: 'already_approved' as const, claim: parseClaim(claim) };
+        }
+        if (claim.status !== 'pending_settlement') {
+          return { ok: false, code: 'not_pending_settlement' as const, claim: parseClaim(claim) };
+        }
+        if (!claim.settle_at) {
+          return { ok: false, code: 'no_review_window' as const, claim: parseClaim(claim) };
+        }
+        return { ok: false, code: 'outside_review_window' as const, claim: parseClaim(claim) };
+      });
+    } catch (error) {
+      if (error instanceof SettlementAuthorizationSnapshotUnreadable) {
+        console.error("Automatic settlement approval refused: payout snapshot unreadable:", error.reason);
+        return { ok: false, code: 'payout_ledger_unreadable', claim: null };
+      }
+      console.error("Failed to record automatic settlement approval:", error);
+      return { ok: false, code: 'error', claim: null };
+    }
+  }
+
+  /**
    * D-2B-B — the review window that the manual initiation action is scoped to.
    * Returns every claim that is still pending human approval and still inside
    * its settle_at review window (pending_settlement, settle_at set and already
