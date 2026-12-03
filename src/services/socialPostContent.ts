@@ -338,7 +338,7 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   const kind = facts.isSensitive ? 'DOCUMENT' : 'ITEM';
   const lines: string[] = [];
 
-  lines.push(`RETURN4ME | FOUND ${kind}`);
+  lines.push(`RETURN4ME | ${statusHeading(facts.status, kind)}`);
   lines.push('');
   lines.push(facts.status === 'FOUND'
     ? 'A found item is being held by a verified Return4me Agent.'
@@ -380,7 +380,7 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   const safe = (raw: string) => escapeTelegramHtml(sanitizeSocialText(raw));
   const lines: string[] = [];
 
-  lines.push(`<b>RETURN4ME | FOUND ${kind}</b>`);
+  lines.push(`<b>RETURN4ME | ${esc(statusHeading(facts.status, kind))}</b>`);
   lines.push('');
   lines.push(facts.status === 'FOUND'
     ? 'A found item is being held by a verified Return4me Agent.'
