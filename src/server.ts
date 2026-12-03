@@ -5910,6 +5910,41 @@ async function createApp() {
   //                                    assignment it did not read.
   // Nothing is written, audited, recorded or sent before step 5 commits.
   // =========================================================================
+  app.post('/api/admin/items/:id/archive', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Archive reason must be between 5 and 500 characters.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminArchiveFoundItem(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
+      if (result !== 'archived') return res.status(409).json({ error: 'This found item is protected or has linked claim, dispute or custody history and cannot be archived.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Found item archived from Admin operational views. Its record and history remain intact.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_FOUND_ITEM_ARCHIVE_ERROR');
+    }
+  });
+
+  app.post('/api/admin/items/:id/restore', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Restore reason must be between 5 and 500 characters.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminRestoreFoundItem(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
+      if (result === 'not_archived') return res.status(409).json({ error: 'This found item is not archived.' });
+      if (result !== 'restored') return res.status(409).json({ error: 'This found item is protected or has linked claim, dispute or custody history and cannot be restored.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Found item restored to Admin operational views.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_FOUND_ITEM_RESTORE_ERROR');
+    }
+  });
+
   app.post('/api/admin/items/:id/unassign', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const itemId = req.params.id;
     const { reason } = req.body ?? {};
@@ -6156,20 +6191,61 @@ async function createApp() {
       if (req.user?.role !== 'admin') {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
-      const rawLimit = req.query.limit;
-      let limit = 50;
-      if (rawLimit !== undefined) {
-        if (typeof rawLimit !== 'string' || !/^\d+$/.test(rawLimit)) {
-          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
-        }
-        limit = Number(rawLimit);
-        if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
-          return res.status(400).json({ error: 'limit must be a whole number between 1 and 100.' });
-        }
+      const q = (req.query ?? {}) as Record<string, unknown>;
+      const boundedInteger = (raw: unknown, fallback: number, maximum: number): number | null => {
+        if (raw === undefined) return fallback;
+        if (typeof raw !== 'string' || ! /^[0-9]+$/.test(raw)) return null;
+        const value = Number(raw);
+        return Number.isSafeInteger(value) && value >= 0 && value <= maximum ? value : null;
+      };
+      const limit = boundedInteger(q.limit, 50, 100);
+      const offset = boundedInteger(q.offset, 0, 1000000);
+      if (limit === null || limit < 1 || offset === null) {
+        return res.status(400).json({ error: 'Invalid social publication page. Limit must be 1–100 and offset must be non-negative.' });
       }
-      const publications = await db.getRecentSocialPublications(limit);
+      const single = (value: unknown): string | null | false => {
+        if (value === undefined) return null;
+        if (typeof value !== 'string') return false;
+        return value;
+      };
+      const rawSearch = single(q.search);
+      const rawPlatform = single(q.platform);
+      const rawStatus = single(q.status);
+      if (rawSearch === false || rawPlatform === false || rawStatus === false) {
+        return res.status(400).json({ error: 'Social publication filters must be single text values.' });
+      }
+      const search = rawSearch?.trim() || '';
+      if (search.length > 80 || search.includes('%') || search.includes('_') || search.split('').some(character => {
+        const code = character.charCodeAt(0);
+        return code <= 0x1f || code === 0x7f;
+      })) {
+        return res.status(400).json({ error: 'Item reference search must be 80 characters or fewer and contain ordinary text only.' });
+      }
+      const platform = rawPlatform?.trim() || '';
+      if (platform && !['facebook', 'telegram', 'twitter'].includes(platform)) {
+        return res.status(400).json({ error: 'Unsupported social platform filter.' });
+      }
+      const status = rawStatus?.trim() || '';
+      const allowedStatuses = [
+        'awaiting_admin_approval', 'approved', 'published', 'edited', 'taken_down',
+        'edit_unknown', 'takedown_unknown', 'retryable_failure', 'permanent_failure',
+        'unknown', 'rejected_by_admin', 'retrying', 'failed',
+      ];
+      if (status && !allowedStatuses.includes(status)) {
+        return res.status(400).json({ error: 'Unsupported social publication status filter.' });
+      }
+      const result = await db.getRecentSocialPublications({
+        limit,
+        offset,
+        search,
+        platform: platform || null,
+        status: status || null,
+      });
       res.setHeader('Cache-Control', 'no-store');
-      return res.json({ publications });
+      return res.json({
+        publications: result.publications,
+        pagination: { limit, offset, hasMore: result.hasMore },
+      });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATIONS_READ_ERROR');
     }
@@ -6376,6 +6452,41 @@ async function createApp() {
       return res.json({ success: true, status: 'taken_down' });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_TAKEDOWN_ERROR');
+    }
+  });
+
+  // MANUAL RECONCILIATION — records what an Admin has independently verified
+  // on the external platform. This route deliberately makes NO provider call.
+  app.post('/api/admin/social/:id/reconcile', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const outcome = typeof req.body?.outcome === 'string' ? req.body.outcome : '';
+      const verificationBasis = typeof req.body?.verification_basis === 'string' ? req.body.verification_basis.trim() : '';
+      const liveText = typeof req.body?.live_text === 'string' ? req.body.live_text.trim() : null;
+      const allowed = ['edit_applied', 'edit_not_applied', 'takedown_removed', 'takedown_still_live'];
+      if (!allowed.includes(outcome)) return res.status(400).json({ error: 'Choose a valid reconciliation outcome.' });
+      if (verificationBasis.length < 5 || verificationBasis.length > 500) {
+        return res.status(400).json({ error: 'External verification basis must be between 5 and 500 characters.' });
+      }
+      if ((outcome === 'edit_applied' || outcome === 'edit_not_applied') &&
+        (!liveText || liveText.length > 6000)) {
+        return res.status(400).json({ error: 'Enter the exact live post text you verified (1–6,000 characters).' });
+      }
+      if (liveText !== null && (!liveText || liveText.length > 6000)) {
+        return res.status(400).json({ error: 'Verified live post text must contain 1–6,000 characters.' });
+      }
+      const liveTextHash = liveText !== null
+        ? crypto.createHash('sha256').update(liveText).digest('hex')
+        : null;
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.reconcileSocialPublication(id, outcome as any, liveText, liveTextHash, verificationBasis, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Social publication not found.' });
+      if (result === 'wrong_state') return res.status(409).json({ error: 'This publication is no longer in the uncertain state for that reconciliation outcome. Refresh the monitor.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'reconciled', outcome });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_RECONCILIATION_ERROR');
     }
   });
 

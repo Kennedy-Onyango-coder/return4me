@@ -54,6 +54,7 @@ export interface AdminLostReportListView {
   possible_match_count: number | null;
   created_at: string | null;
   updated_at: string | null;
+  archived_at?: string | null;
 }
 
 export interface AdminLostReportsPagination {
@@ -125,6 +126,9 @@ export async function fetchAdminLostReports(
     offset?: number;
     county?: string | null;
     unclassifiedOnly?: boolean;
+    search?: string;
+    status?: 'all' | 'active' | 'withdrawn';
+    archive?: 'active' | 'archived' | 'all';
     signal?: AbortSignal;
   } = {},
 ): Promise<{ items: AdminLostReportListView[]; pagination: AdminLostReportsPagination }> {
@@ -136,6 +140,9 @@ export async function fetchAdminLostReports(
   // spelling "no filter" and there is no reason to send bytes the server must
   // then re-interpret.
   if (opts.unclassifiedOnly) url += '&unclassified=true';
+  if (opts.search?.trim()) url += `&search=${encodeURIComponent(opts.search.trim())}`;
+  if (opts.status && opts.status !== 'all') url += `&status=${encodeURIComponent(opts.status)}`;
+  if (opts.archive && opts.archive !== 'active') url += `&archive=${encodeURIComponent(opts.archive)}`;
 
   let res: Response;
   try {

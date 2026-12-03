@@ -15,20 +15,24 @@ describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
     const start = server.indexOf("app.get('/api/admin/social-publications'");
     expect(start).toBeGreaterThan(-1);
-    const body = server.slice(start, start + 1800);
+    const body = server.slice(start, start + 4000);
     expect(body).toContain('authenticateJWT, requireCurrentAdminSession');
     expect(body).toContain("req.user?.role !== 'admin'");
-    expect(body).toContain('limit < 1 || limit > 100');
+    expect(body).toContain('limit === null || limit < 1 || offset === null');
+    expect(body).toContain('allowedStatuses.includes(status)');
     expect(body).toContain("res.setHeader('Cache-Control', 'no-store')");
-    expect(body).toContain('db.getRecentSocialPublications(limit)');
+    expect(body).toContain('db.getRecentSocialPublications({');
+    expect(body).toContain('pagination: { limit, offset, hasMore: result.hasMore }');
   });
 
   it('returns only bounded operational metadata and never exposes raw provider errors or provider post IDs', () => {
     const start = database.indexOf('public async getRecentSocialPublications(');
     expect(start).toBeGreaterThan(-1);
     const body = database.slice(start, start + 2400);
-    expect(body).toContain('.orderBy(desc(socialPublicationsTable.created_at))');
-    expect(body).toContain('.limit(boundedLimit)');
+    expect(body).toContain('.orderBy(desc(socialPublicationsTable.created_at), desc(socialPublicationsTable.id))');
+    expect(body).toContain('.limit(offset + boundedLimit + 1)');
+    expect(body).toContain('hasMore');
+    expect(body).toContain('ilike(socialPublicationsTable.item_id');
     expect(body).toContain('has_error: Boolean(row.last_error)');
     expect(body).not.toContain('provider_post_id:');
     expect(body).not.toContain('last_error: row.last_error');
@@ -37,10 +41,31 @@ describe('Admin social publication monitoring boundary', () => {
   it('wires a manually refreshed operations monitor into the Admin console', () => {
     expect(admin).toContain("import SocialPublicationMonitor from './admin/social/SocialPublicationMonitor';");
     expect(admin).toContain('<SocialPublicationMonitor token={token} />');
-    expect(monitor).toContain("fetch('/api/admin/social-publications?limit=50'");
+    expect(monitor).toContain("new URLSearchParams({ limit: '50', offset: String(offset) })");
+    expect(monitor).toContain('id="social-publication-search"');
+    expect(monitor).toContain('id="social-publication-platform"');
+    expect(monitor).toContain('id="social-publication-status"');
+    expect(monitor).toContain('setOffset((value) => value + 50)');
     expect(monitor).toContain('cache: \'no-store\'');
     expect(monitor).toContain('Review / retry');
     expect(monitor).toContain('Unknown outcomes are never retried automatically.');
+  });
+
+  it('lets Admin reconcile uncertain provider outcomes without replaying provider actions', () => {
+    const start = server.indexOf("app.post('/api/admin/social/:id/reconcile'");
+    expect(start).toBeGreaterThan(-1);
+    const body = server.slice(start, start + 2600);
+    expect(body).toContain("req.user?.role !== 'admin'");
+    expect(body).toContain('verification_basis');
+    expect(body).toContain('db.reconcileSocialPublication');
+    expect(body).not.toContain('SocialService.');
+    expect(database).toContain('public async reconcileSocialPublication(');
+    expect(database).toContain("'SOCIAL_PUBLICATION_RECONCILED'");
+    expect(monitor).toContain("reconcile(row, 'edit_applied')");
+    expect(monitor).toContain("reconcile(row, 'edit_not_applied')");
+    expect(monitor).toContain("reconcile(row, 'takedown_removed')");
+    expect(monitor).toContain("reconcile(row, 'takedown_still_live')");
+    expect(monitor).toContain('This records your verification only; it will not contact the provider.');
   });
 
   it('supports audited live-post editing and takedown without exposing provider identifiers', () => {

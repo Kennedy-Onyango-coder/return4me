@@ -31,6 +31,7 @@ export const POSSIBLE_MATCH_NOTICE = 'possible_matches_do_not_confirm_ownership'
 
 /** Returned when the lost report is closed (resolved/cancelled/lapsed). */
 export const REPORT_NOT_ACTIVE_NOTICE = 'lost_report_not_active';
+export const REPORT_ARCHIVED_NOTICE = 'This report is archived and is no longer being matched.';
 
 /**
  * The conservative, canonical wording for this feature. It deliberately says

@@ -71,6 +71,10 @@ export interface FoundItem {
   description: string | null;
   is_sensitive_document: boolean;
   rejection_reason: string | null;
+  withdrawn_at?: string | null;
+  withdrawal_reason?: string | null;
+  archived_at?: string | null;
+  archive_reason?: string | null;
   created_at: string;
   locked_total_fee?: number | null;
   locked_finder_share?: number | null;

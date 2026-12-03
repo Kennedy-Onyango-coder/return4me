@@ -215,6 +215,76 @@ describe('11A admin lost-reports: bounded retrieval', () => {
     expect(res.status).toBe(400);
   });
 
+  it('validates search and status filters without accepting wildcards or controls', async () => {
+    for (const query of [
+      'search=%25',
+      'search=%5F',
+      'search=' + encodeURIComponent('bad\u0000value'),
+      'search=' + encodeURIComponent('x'.repeat(81)),
+      'status=deleted',
+      'status=active&status=withdrawn',
+    ]) {
+      const res = await api('GET', '/api/admin/lost-reports?' + query, adminToken);
+      expect(res.status, query).toBe(400);
+    }
+    expect((await api('GET', '/api/admin/lost-reports?status=active', adminToken)).status).toBe(200);
+    expect((await api('GET', '/api/admin/lost-reports?status=withdrawn', adminToken)).status).toBe(200);
+  });
+
+  it('archives and restores an eligible unmatched report without deleting its history', async () => {
+    const archiveCategory = 'archive-cat-' + RUN;
+    await ensureTestCategory(archiveCategory);
+    const id = await makeLostReport('archive-restore', {
+      category_id: archiveCategory,
+      item_name: 'Archive fixture ' + RUN,
+      county: 'Marsabit',
+      location_area: 'Unique archive test location ' + RUN,
+      lost_at_from: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+      lost_at_to: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+    });
+    const archived = await api('POST', `/api/admin/lost-reports/${id}/archive`, adminToken, {
+      reason: 'Remove isolated test report from operations',
+    });
+    expect(archived.status).toBe(200);
+    const stored = await db.getLostReportById(id);
+    expect(stored).toBeDefined();
+    expect(stored?.archived_at).toBeTruthy();
+    expect(stored?.customer_id).toBe(CUSTOMER_ID);
+
+    const operational = await api('GET', '/api/admin/lost-reports?archive=active&search=' + encodeURIComponent(id), adminToken);
+    expect(operational.body.data.some((row: any) => row.id === id)).toBe(false);
+    const archiveList = await api('GET', '/api/admin/lost-reports?archive=archived&search=' + encodeURIComponent(id), adminToken);
+    expect(archiveList.body.data.some((row: any) => row.id === id && row.archived_at)).toBe(true);
+
+    const restored = await api('POST', `/api/admin/lost-reports/${id}/restore`, adminToken, {
+      reason: 'Restore isolated test report after cleanup check',
+    });
+    expect(restored.status).toBe(200);
+    const afterRestore = await db.getLostReportById(id);
+    expect(afterRestore?.archived_at).toBeNull();
+    expect(afterRestore?.customer_id).toBe(CUSTOMER_ID);
+  });
+
+  it('refuses to archive an unclassified Lost Report because no-match status is unknown', async () => {
+    const id = await makeLostReport('archive-unclassified', { category_id: null });
+    const response = await api('POST', `/api/admin/lost-reports/${id}/archive`, adminToken, {
+      reason: 'Attempt to archive an unclassified report',
+    });
+    expect(response.status).toBe(409);
+    expect((await db.getLostReportById(id))?.archived_at).toBeNull();
+  });
+
+  it('searches only the public reference and safe item name', async () => {
+    const uniqueName = 'Safe search fixture ' + RUN;
+    const id = await makeLostReport('search', { item_name: uniqueName });
+    const byName = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(uniqueName), adminToken);
+    expect(byName.status).toBe(200);
+    expect(byName.body.data.map((row: any) => row.id)).toEqual([id]);
+    const byReference = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(id), adminToken);
+    expect(byReference.status).toBe(200);
+    expect(byReference.body.data.map((row: any) => row.id)).toEqual([id]);
+  });
+
   it('an empty (or small) dataset returns a safe empty list, never an error', async () => {
     // A very large offset is the deterministic way to observe the empty page
     // shape without depending on how many reports other suites have created.
@@ -285,6 +355,7 @@ describe('11A admin lost-reports: DTO safety', () => {
     expect(Object.keys(row).sort()).toEqual([
       'administrative_unit_id',
       'administrative_unit_name',
+      'archived_at',
       'category_id',
       'county',
       'created_at',
@@ -511,10 +582,10 @@ describe('16.1 admin lost-reports: canonical county filter', () => {
 describe('11A admin lost-reports: nothing else was reopened', () => {
   it('exposes only the three explicitly scoped, reasoned Admin mutations', () => {
     const source = read('src/routes/adminLostReports.ts');
-    // Classification, narrow active-report correction and active-report
-    // withdrawal are separate endpoints. No broad PUT or DELETE is exposed.
+    // Classification, narrow correction, withdrawal and reversible archive/restore
+    // are separately reasoned endpoints. No broad PUT or DELETE is exposed.
     const mutations = [...source.matchAll(/app\.(post|put|patch|delete)\(/g)].map((m) => m[1]);
-    expect(mutations).toEqual(['patch', 'post', 'patch']);
+    expect(mutations).toEqual(['post', 'post', 'patch', 'post', 'patch']);
     expect(source).not.toMatch(/app\.(put|delete)\(/);
     expect(source).toContain(
       "app.patch('/api/admin/lost-reports/:id/classify', authenticateJWT, requireCurrentAdminSession",
@@ -523,8 +594,8 @@ describe('11A admin lost-reports: nothing else was reopened', () => {
     expect(source).toContain("app.patch('/api/admin/lost-reports/:id/edit', authenticateJWT, requireCurrentAdminSession");
     expect(source).toContain("new Set(['item_name', 'location_area', 'location_landmark', 'reason'])");
     expect(source).toContain('validateAdminAssignmentReason');
-    // The read plus all three writes independently enforce the admin role.
-    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(4);
+    // The read plus all five writes independently enforce the admin role.
+    expect((source.match(/if \(req\.user\?\.role !== 'admin'\)/g) || []).length).toBe(6);
   });
 
   it('the lost-report router still guards every route with requireCustomerAuth', () => {

@@ -280,11 +280,11 @@ describe('UX-15E: the item-review reason step is the shared Modal, not window.pr
   });
 
   it('rejects a blank reason for flag-stolen, legal-hold and withdrawal, with the original message', () => {
-    expect(REVIEW_FLOW).toContain("if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {");
+    expect(REVIEW_FLOW).toMatch(/if \(\(action === 'flag-stolen' \|\| action === 'legal-hold' \|\| action === 'withdraw'[^\n]*\) && !reason\.trim\(\)\) \{/);
     expect(REVIEW_FLOW).toContain("setItemReviewReasonError('A reason is required.');");
     // Rejected BEFORE the mutation is reached, so handleItemReviewStatusChange
     // can never be called with a blank reason.
-    const guardAt = REVIEW_FLOW.indexOf("if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {");
+    const guardAt = REVIEW_FLOW.indexOf("if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw'");
     const messageAt = REVIEW_FLOW.indexOf("setItemReviewReasonError('A reason is required.');");
     const withdrawAt = REVIEW_FLOW.indexOf('handleWithdrawFoundItem(itemId, reason.trim());');
     const mutationAt = REVIEW_FLOW.indexOf('handleItemReviewStatusChange(itemId, action, reason.trim());');

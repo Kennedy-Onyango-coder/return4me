@@ -240,6 +240,25 @@ function evaluateWhere(row: any, whereClause: string, params: any[]): boolean {
   if (cleanExpr.toLowerCase() === 'true') return true;
   if (cleanExpr.toLowerCase() === 'false') return false;
   
+  // Match the bounded contains-search shape used by Admin ILIKE queries.
+  // The route rejects user-supplied SQL wildcards, so the only wildcards here
+  // are the '%' delimiters added around the parameter by the query builder.
+  const likeMatch = cleanExpr.match(/^([\w.]+)\s+(ilike|like)\s+(.+)$/i);
+  if (likeMatch) {
+    const col = likeMatch[1].replace(/^\w+\./, '').trim();
+    const valueExpr = likeMatch[3].trim();
+    const paramMatch = valueExpr.match(/^\$(\d+)$/);
+    const pattern = paramMatch
+      ? params[parseInt(paramMatch[1]) - 1]
+      : valueExpr.replace(/^'|'$/g, '').trim();
+    const rowVal = row[col];
+    if (rowVal === null || rowVal === undefined || pattern === null || pattern === undefined) return false;
+    const needle = String(pattern).replace(/^%|%$/g, '');
+    return likeMatch[2].toLowerCase() === 'ilike'
+      ? String(rowVal).toLowerCase().includes(needle.toLowerCase())
+      : String(rowVal).includes(needle);
+  }
+
   if (cleanExpr.toLowerCase().endsWith('is null')) {
     const col = cleanExpr.substring(0, cleanExpr.toLowerCase().lastIndexOf('is null')).trim().replace(/^\w+\./, '');
     return row[col] === null || row[col] === undefined;
@@ -1942,6 +1961,9 @@ created_at TIMESTAMP WITH TIME ZONE NOT NULL
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ`,
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawn_by VARCHAR(100)`,
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawal_reason TEXT`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archived_by VARCHAR(100)`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archive_reason TEXT`,
 
     // --- B13: found-item withdrawal audit fields --------------------------
     // Same shape as B12. NO new items.status value: items_status_check is a
@@ -1952,6 +1974,9 @@ created_at TIMESTAMP WITH TIME ZONE NOT NULL
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawn_by VARCHAR(100)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawal_reason TEXT`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archived_by VARCHAR(100)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archive_reason TEXT`,
 
     // --- AGENT DASHBOARD BATCH 2: payout destination changes ----------------
     // ONE new table, additive and idempotent. A proposed payout destination is

@@ -638,6 +638,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [itemStatusFilter, setItemStatusFilter] = useState('all');
   const [itemCategoryFilter, setItemCategoryFilter] = useState('all');
   const [itemFlagFilter, setItemFlagFilter] = useState('all');
+  const [itemArchiveFilter, setItemArchiveFilter] = useState<'active' | 'archived' | 'all'>('active');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const lightboxCloseRef = useRef<HTMLDivElement | null>(null);
 
@@ -2662,7 +2663,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // ---------------------------------------------------------------------------
   const [itemReviewPrompt, setItemReviewPrompt] = useState<null | {
     itemId: string;
-    action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw';
+    action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw' | 'archive' | 'restore';
     promptLabel: string;
   }>(null);
   const [itemReviewReason, setItemReviewReason] = useState('');
@@ -2678,7 +2679,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
   /** Opens the shared dialog. No request and no mutation yet, exactly like the
    *  prompt it replaces, which also did nothing until the operator submitted. */
-  const promptItemReviewStatusChange = (itemId: string, action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw', promptLabel: string) => {
+  const promptItemReviewStatusChange = (itemId: string, action: 'flag-stolen' | 'legal-hold' | 'clear-hold' | 'withdraw' | 'archive' | 'restore', promptLabel: string) => {
     setItemReviewReason('');
     setItemReviewReasonError('');
     setItemReviewPrompt({ itemId, action, promptLabel });
@@ -2698,13 +2699,21 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     if (!itemReviewPrompt) return;
     const { itemId, action } = itemReviewPrompt;
     const reason = itemReviewReason;
-    if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw') && !reason.trim()) {
+    if ((action === 'flag-stolen' || action === 'legal-hold' || action === 'withdraw' || action === 'archive' || action === 'restore') && !reason.trim()) {
       setItemReviewReasonError('A reason is required.');
       return;
     }
     closeItemReviewPrompt();
     if (action === 'withdraw') {
       void handleWithdrawFoundItem(itemId, reason.trim());
+      return;
+    }
+    if (action === 'archive') {
+      void handleArchiveFoundItem(itemId, reason.trim());
+      return;
+    }
+    if (action === 'restore') {
+      void handleRestoreFoundItem(itemId, reason.trim());
       return;
     }
     handleItemReviewStatusChange(itemId, action, reason.trim());
@@ -2727,6 +2736,48 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       await fetchDashboardData();
     } catch (error: any) {
       setDataError(error?.message || 'The found listing could not be removed.');
+    } finally {
+      applyConsoleAction({ type: 'finish', key });
+    }
+  };
+
+  const handleArchiveFoundItem = async (itemId: string, reason: string) => {
+    const key = `found-item-archive:${itemId}`;
+    applyConsoleAction({ type: 'begin', key });
+    setDataError(''); setActionSuccess('');
+    try {
+      const response = await fetch(`/api/admin/items/${encodeURIComponent(itemId)}/archive`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The found item could not be archived.');
+      setActionSuccess(data.message || 'Found item archived from Admin operational views.');
+      await fetchDashboardData();
+    } catch (error: any) {
+      setDataError(error?.message || 'The found item could not be archived.');
+    } finally {
+      applyConsoleAction({ type: 'finish', key });
+    }
+  };
+
+  const handleRestoreFoundItem = async (itemId: string, reason: string) => {
+    const key = `found-item-restore:${itemId}`;
+    applyConsoleAction({ type: 'begin', key });
+    setDataError(''); setActionSuccess('');
+    try {
+      const response = await fetch(`/api/admin/items/${encodeURIComponent(itemId)}/restore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The found item could not be restored.');
+      setActionSuccess(data.message || 'Found item restored to Admin operational views.');
+      await fetchDashboardData();
+    } catch (error: any) {
+      setDataError(error?.message || 'The found item could not be restored.');
     } finally {
       applyConsoleAction({ type: 'finish', key });
     }
@@ -4597,6 +4648,18 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <option value="legal_hold">Legal Hold</option>
                   </Select>
 
+                  {/* Reversible archive filter */}
+                  <Select
+                    label="Archive"
+                    id="item-archive-filter"
+                    value={itemArchiveFilter}
+                    onChange={(e) => setItemArchiveFilter(e.target.value as 'active' | 'archived' | 'all')}
+                  >
+                    <option value="active">Operational Items</option>
+                    <option value="archived">Archived</option>
+                    <option value="all">All Items</option>
+                  </Select>
+
                   {/* Flagged filter */}
                   <Select
                     label="Review Flag"
@@ -4656,11 +4719,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   const matchesStatus = itemStatusFilter === 'all' || item.status === itemStatusFilter;
                   const effectiveCategoryId = item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id;
                   const matchesCategory = itemCategoryFilter === 'all' || effectiveCategoryId === itemCategoryFilter;
+                  const matchesArchive = itemArchiveFilter === 'all' || (itemArchiveFilter === 'archived' ? Boolean(item.archived_at) : !item.archived_at);
                   const matchesFlag = itemFlagFilter === 'all' || 
                     (itemFlagFilter === 'flagged' && item.flaggedForReview) ||
                     (itemFlagFilter === 'normal' && !item.flaggedForReview);
 
-                  return matchesSearch && matchesStatus && matchesCategory && matchesFlag;
+                  return matchesSearch && matchesStatus && matchesCategory && matchesFlag && matchesArchive;
                 });
 
                 // ACCESSIBLE RESULT-COUNT ANNOUNCEMENT — derived from the SAME
@@ -4904,6 +4968,28 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             </div>
 
                             <div className="pt-2 border-t border-[var(--appearance-border)] flex flex-wrap items-center justify-between gap-2">
+                              {item.archived_at ? (
+                                <>
+                                  <Badge variant="neutral">Archived from Admin operations</Badge>
+                                  <Button
+                                    variant="secondary"
+                                    size="sm"
+                                    disabled={isActionInFlight(consoleActions.inFlight, `found-item-restore:${item.id}`)}
+                                    onClick={() => promptItemReviewStatusChange(item.id, 'restore', 'Reason for restoring this found item to Admin operational views (required):')}
+                                  >
+                                    Restore
+                                  </Button>
+                                </>
+                              ) : (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  disabled={Boolean(item.assigned_agent_id) || !['awaiting_dropoff', 'rejected'].includes(item.status) || isActionInFlight(consoleActions.inFlight, `found-item-archive:${item.id}`)}
+                                  onClick={() => promptItemReviewStatusChange(item.id, 'archive', 'Reason for archiving this found item from Admin operational views (required):')}
+                                >
+                                  Archive from Admin
+                                </Button>
+                              )}
                               {item.withdrawn_at ? (
                                 <Badge variant="neutral">Removed from public listings</Badge>
                               ) : (
@@ -6982,7 +7068,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   ? ('Place Legal Hold')
                   : itemReviewPrompt?.action === 'withdraw'
                     ? ('Remove listing')
-                    : ('Flag Suspected Stolen')}
+                    : itemReviewPrompt?.action === 'archive'
+                      ? ('Archive from Admin')
+                      : itemReviewPrompt?.action === 'restore'
+                        ? ('Restore to Admin')
+                        : ('Flag Suspected Stolen')}
             </Button>
           </div>
         }

@@ -75,7 +75,7 @@ import {
   // rewritten.
   intasend_webhook_deliveries as webhookDeliveriesTable,
 } from "./schema.ts";
-import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, gt, ne, desc, asc, sql, like } from "drizzle-orm";
+import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, gt, ne, desc, asc, sql, like, ilike } from "drizzle-orm";
 import bcrypt from 'bcryptjs';
 import { isAllowedClaimTransition, TERMINAL_CLAIM_STATUSES } from "../config/claimStatuses";
 // E3A — the single source of truth for the payout submission-outcome
@@ -343,6 +343,8 @@ export interface FoundItem {
   withdrawn_at?: string | Date | null;
   withdrawn_by?: string | null;
   withdrawal_reason?: string | null;
+  archived_at?: string | Date | null;
+  archive_reason?: string | null;
   locked_total_fee?: number | null;
   locked_finder_share?: number | null;
   locked_agent_share?: number | null;
@@ -1219,6 +1221,10 @@ function parseFoundItem(row: any): FoundItem {
     verified_found_area: row.verified_found_area ?? null,
     verification_status: row.verification_status ?? "pending",
     physically_verified_at: row.physically_verified_at ? new Date(row.physically_verified_at).toISOString() : null,
+    withdrawn_at: row.withdrawn_at ? new Date(row.withdrawn_at).toISOString() : null,
+    withdrawal_reason: row.withdrawal_reason ?? null,
+    archived_at: row.archived_at ? new Date(row.archived_at).toISOString() : null,
+    archive_reason: row.archive_reason ?? null,
   };
 }
 
@@ -1502,6 +1508,7 @@ export interface LostReport {
   withdrawn_at?: string | Date | null;
   withdrawn_by?: string | null;
   withdrawal_reason?: string | null;
+  archived_at?: string | null;
 }
 
 // Normalizes a raw row (real Postgres returns Date objects for timestamptz;
@@ -1540,6 +1547,7 @@ function parseLostReport(row: any): LostReport {
     document_number_hash: row.document_number_hash ?? null,
     created_at: iso(row.created_at) || new Date().toISOString(),
     updated_at: iso(row.updated_at) || new Date().toISOString(),
+    archived_at: iso(row.archived_at),
   };
 }
 
@@ -2762,6 +2770,79 @@ class DatabaseEngine {
     }
   }
 
+  public async adminArchiveFoundItem(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'archived' | 'not_found' | 'already_archived' | 'protected_status' | 'has_claim_history' | 'has_dispute_history' | 'has_custody_history'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(itemsTable).where(eq(itemsTable.id, id)).for('update');
+        const item = rows[0];
+        if (!item) return 'not_found';
+        if (item.archived_at) return 'already_archived';
+        // Only pre-custody operational records can be archived. Agent-assigned,
+        // verified, claimed, held and other active custody states are protected.
+        if (item.assigned_agent_id || !['awaiting_dropoff', 'rejected'].includes(String(item.status))) {
+          return 'protected_status';
+        }
+        const linkedClaims = await tx.select({ id: claimsTable.id }).from(claimsTable).where(eq(claimsTable.item_id, id));
+        if (linkedClaims.length > 0) return 'has_claim_history';
+        const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
+        if (linkedDisputes.length > 0) return 'has_dispute_history';
+        // Reuse the canonical append-only history reader. Do not add a
+        // third direct table-read site: assignment history has exactly two
+        // declared application readers plus the writer's chronology lookup.
+        const custodyEvents = await this.getItemAssignmentHistory(id);
+        if (custodyEvents.length > 0) return 'has_custody_history';
+
+        const updated = await tx.update(itemsTable).set({
+          archived_at: new Date(), archived_by: adminUser, archive_reason: reason.trim(),
+        }).where(and(eq(itemsTable.id, id), isNull(itemsTable.archived_at)))
+          .returning({ id: itemsTable.id });
+        if (updated.length === 0) return 'already_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_ARCHIVE_FOUND_ITEM',
+          `Found item ${id} archived from operational views. Reason: ${reason.trim()}. Record, photo references and history retained.`);
+        return 'archived';
+      });
+    } catch (error) {
+      console.error('Failed to archive found item:', error);
+      throw new Error('Failed to archive found item.', { cause: error });
+    }
+  }
+
+  public async adminRestoreFoundItem(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'restored' | 'not_found' | 'not_archived' | 'protected_status' | 'has_claim_history' | 'has_dispute_history' | 'has_custody_history'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(itemsTable).where(eq(itemsTable.id, id)).for('update');
+        const item = rows[0];
+        if (!item) return 'not_found';
+        if (!item.archived_at) return 'not_archived';
+        if (item.assigned_agent_id || !['awaiting_dropoff', 'rejected'].includes(String(item.status))) return 'protected_status';
+        const linkedClaims = await tx.select({ id: claimsTable.id }).from(claimsTable).where(eq(claimsTable.item_id, id));
+        if (linkedClaims.length > 0) return 'has_claim_history';
+        const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
+        if (linkedDisputes.length > 0) return 'has_dispute_history';
+        // Reuse the canonical append-only history reader. Do not add a
+        // third direct table-read site: assignment history has exactly two
+        // declared application readers plus the writer's chronology lookup.
+        const custodyEvents = await this.getItemAssignmentHistory(id);
+        if (custodyEvents.length > 0) return 'has_custody_history';
+        const updated = await tx.update(itemsTable).set({
+          archived_at: null, archived_by: null, archive_reason: null,
+        }).where(and(eq(itemsTable.id, id), isNotNull(itemsTable.archived_at)))
+          .returning({ id: itemsTable.id });
+        if (updated.length === 0) return 'not_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_RESTORE_FOUND_ITEM',
+          `Found item ${id} restored to operational views. Reason: ${reason.trim()}.`);
+        return 'restored';
+      });
+    } catch (error) {
+      console.error('Failed to restore found item:', error);
+      throw new Error('Failed to restore found item.', { cause: error });
+    }
+  }
+
   public async getItems(): Promise<FoundItem[]> {
     try {
       const rows = await drizzleDb.select().from(itemsTable);
@@ -2787,7 +2868,7 @@ class DatabaseEngine {
   // and signs the rows that can actually be candidates.
   public async getItemsByStatus(status: FoundItem["status"]): Promise<FoundItem[]> {
     try {
-      const rows = await drizzleDb.select().from(itemsTable).where(and(eq(itemsTable.status, status), isNull(itemsTable.withdrawn_at)));
+      const rows = await drizzleDb.select().from(itemsTable).where(and(eq(itemsTable.status, status), isNull(itemsTable.withdrawn_at), isNull(itemsTable.archived_at)));
       const items = rows.map(parseFoundItem);
       return Promise.all(items.map(signFoundItem));
     } catch (error) {
@@ -6898,12 +6979,81 @@ class DatabaseEngine {
 
 
   /**
+   * Records an Admin's manual reconciliation of an uncertain provider action.
+   * This is an internal state transition only: it NEVER calls a social provider.
+   * The row is locked and the update is compare-and-swap guarded by its uncertain
+   * status, so a stale Admin view cannot overwrite a newer moderation decision.
+   */
+  public async reconcileSocialPublication(
+    id: string,
+    outcome: 'edit_applied' | 'edit_not_applied' | 'takedown_removed' | 'takedown_still_live',
+    liveText: string | null,
+    liveTextHash: string | null,
+    verificationBasis: string,
+    adminUser: string,
+  ): Promise<'reconciled' | 'not_found' | 'wrong_state'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(socialPublicationsTable)
+          .where(eq(socialPublicationsTable.id, id)).for('update');
+        const publication = rows[0];
+        if (!publication) return 'not_found';
+
+        const isEditUnknown = publication.status === 'edit_unknown';
+        const isTakedownUnknown = publication.status === 'takedown_unknown';
+        if (!isEditUnknown && !isTakedownUnknown) return 'wrong_state';
+        if (isEditUnknown && !['edit_applied', 'edit_not_applied'].includes(outcome)) return 'wrong_state';
+        if (isTakedownUnknown && !['takedown_removed', 'takedown_still_live'].includes(outcome)) return 'wrong_state';
+        if ((outcome === 'edit_applied' || outcome === 'edit_not_applied') &&
+          (!liveText || !liveText.trim() || !liveTextHash)) return 'wrong_state';
+
+        const nextStatus = outcome === 'edit_applied'
+          ? 'edited'
+          : outcome === 'edit_not_applied' || outcome === 'takedown_still_live'
+            ? 'published'
+            : 'taken_down';
+        const patch: any = {
+          status: nextStatus,
+          last_error: null,
+          completed_at: new Date(),
+          next_attempt_at: null,
+        };
+        if (liveText !== null && liveTextHash !== null) {
+          patch.preview_text = liveText;
+          patch.preview_hash = liveTextHash;
+        }
+        const updated = await tx.update(socialPublicationsTable).set(patch)
+          .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, publication.status)))
+          .returning({ id: socialPublicationsTable.id });
+        if (updated.length === 0) return 'wrong_state';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'SOCIAL_PUBLICATION_RECONCILED',
+          `Admin reconciled ${publication.platform} publication ${id}: ${outcome}. External verification basis: ${verificationBasis.trim()}.`,
+        );
+        return 'reconciled';
+      });
+    } catch (error) {
+      console.error('Failed to reconcile social publication:', error);
+      throw new Error('Failed to reconcile social publication.', { cause: error });
+    }
+  }
+
+  /**
    * Read-only, bounded operational view for the Admin social-publication monitor.
    * Provider error text and provider post IDs are deliberately omitted: error
    * bodies can echo credential-bearing request URLs and provider IDs are not
    * needed to decide whether an operator should reconcile a row.
    */
-  public async getRecentSocialPublications(limit = 50): Promise<Array<{
+  public async getRecentSocialPublications(opts: {
+    limit?: number;
+    offset?: number;
+    search?: string | null;
+    platform?: string | null;
+    status?: string | null;
+  } = {}): Promise<{ publications: Array<{
     id: string;
     item_id: string;
     platform: string;
@@ -6916,33 +7066,46 @@ class DatabaseEngine {
     has_error: boolean;
     approved: boolean;
     preview_text: string | null;
-  }>> {
+  }>; hasMore: boolean }> {
     try {
-      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(limit) || 50)));
+      const boundedLimit = Math.max(1, Math.min(100, Math.trunc(Number(opts.limit) || 50)));
+      const offset = Math.max(0, Math.trunc(Number(opts.offset) || 0));
+      const conditions: any[] = [];
+      if (opts.platform) conditions.push(eq(socialPublicationsTable.platform, opts.platform));
+      if (opts.status) conditions.push(eq(socialPublicationsTable.status, opts.status));
+      const search = typeof opts.search === 'string' ? opts.search.trim() : '';
+      if (search) conditions.push(ilike(socialPublicationsTable.item_id, '%' + search + '%'));
+      const where = conditions.length === 0 ? undefined : conditions.length === 1 ? conditions[0] : and(...conditions);
       const rows = await drizzleDb
         .select()
         .from(socialPublicationsTable)
-        .orderBy(desc(socialPublicationsTable.created_at))
-        .limit(boundedLimit);
+        .where(where)
+        .orderBy(desc(socialPublicationsTable.created_at), desc(socialPublicationsTable.id))
+        .limit(offset + boundedLimit + 1);
+      const page = rows.slice(offset, offset + boundedLimit);
+      const hasMore = rows.length > offset + boundedLimit;
       const iso = (value: any): string | null => {
         if (!value) return null;
         const date = new Date(value);
         return Number.isNaN(date.getTime()) ? null : date.toISOString();
       };
-      return rows.map((row) => ({
-        id: row.id,
-        item_id: row.item_id,
-        platform: row.platform,
-        publication_type: row.publication_type,
-        status: row.status,
-        attempt_count: row.attempt_count ?? 1,
-        next_attempt_at: iso(row.next_attempt_at),
-        created_at: iso(row.created_at),
-        completed_at: iso(row.completed_at),
-        has_error: Boolean(row.last_error),
-        approved: Boolean(row.approved_at),
-        preview_text: row.preview_text ?? null,
-      }));
+      return {
+        publications: page.map((row) => ({
+          id: row.id,
+          item_id: row.item_id,
+          platform: row.platform,
+          publication_type: row.publication_type,
+          status: row.status,
+          attempt_count: row.attempt_count ?? 1,
+          next_attempt_at: iso(row.next_attempt_at),
+          created_at: iso(row.created_at),
+          completed_at: iso(row.completed_at),
+          has_error: Boolean(row.last_error),
+          approved: Boolean(row.approved_at),
+          preview_text: row.preview_text ?? null,
+        })),
+        hasMore,
+      };
     } catch (error) {
       console.error('Failed to list recent social publications:', error);
       throw new Error('Failed to list recent social publications.');
@@ -12020,6 +12183,60 @@ await drizzleDb.transaction(async (tx) => {
     }
   }
 
+  public async adminArchiveLostReport(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'archived' | 'not_found' | 'already_archived' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.archived_at) return 'already_archived';
+        // Active and not withdrawn is the only archive-eligible Lost Report state.
+        // The route independently checks current candidate matches before calling.
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+        const updated = await tx.update(lostReportsTable).set({
+          archived_at: new Date(), archived_by: adminUser, archive_reason: reason.trim(), updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'),
+          isNull(lostReportsTable.withdrawn_at), isNull(lostReportsTable.archived_at)))
+          .returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'protected_status';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_ARCHIVE_LOST_REPORT',
+          `Lost report ${id} archived from Admin operational views. Reason: ${reason.trim()}. Customer ownership and report history retained.`);
+        return 'archived';
+      });
+    } catch (error) {
+      console.error('Failed to archive lost report:', error);
+      throw new Error('Failed to archive lost report.', { cause: error });
+    }
+  }
+
+  public async adminRestoreLostReport(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'restored' | 'not_found' | 'not_archived' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (!report.archived_at) return 'not_archived';
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+        const updated = await tx.update(lostReportsTable).set({
+          archived_at: null, archived_by: null, archive_reason: null, updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'),
+          isNull(lostReportsTable.withdrawn_at), isNotNull(lostReportsTable.archived_at)))
+          .returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'not_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_RESTORE_LOST_REPORT',
+          `Lost report ${id} restored to Admin operational views. Reason: ${reason.trim()}.`);
+        return 'restored';
+      });
+    } catch (error) {
+      console.error('Failed to restore lost report:', error);
+      throw new Error('Failed to restore lost report.', { cause: error });
+    }
+  }
+
   /**
    * PHASE 11A — a BOUNDED page of lost reports for the admin console.
    *
@@ -12061,6 +12278,9 @@ await drizzleDb.transaction(async (tx) => {
     offset: number;
     county?: string | null;
     unclassifiedOnly?: boolean;
+    search?: string | null;
+    status?: 'all' | 'active' | 'withdrawn';
+    archive?: 'active' | 'archived' | 'all';
   }): Promise<{ rows: LostReport[]; hasMore: boolean }> {
     try {
       const limit = opts.limit;
@@ -12072,6 +12292,24 @@ await drizzleDb.transaction(async (tx) => {
       const conditions: any[] = [];
       if (county) conditions.push(eq(lostReportsTable.county, county));
       if (opts.unclassifiedOnly) conditions.push(isNull(lostReportsTable.category_id));
+      const search = typeof opts.search === 'string' ? opts.search.trim() : '';
+      if (search) {
+        const pattern = '%' + search + '%';
+        conditions.push(or(
+          ilike(lostReportsTable.id, pattern),
+          ilike(lostReportsTable.item_name, pattern),
+        ));
+      }
+      if (opts.status === 'active') {
+        conditions.push(and(eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at)));
+      } else if (opts.status === 'withdrawn') {
+        conditions.push(isNotNull(lostReportsTable.withdrawn_at));
+      }
+      if (opts.archive === 'archived') {
+        conditions.push(isNotNull(lostReportsTable.archived_at));
+      } else if (opts.archive !== 'all') {
+        conditions.push(isNull(lostReportsTable.archived_at));
+      }
       // `undefined` (no filter) is what the query builder treats as "no WHERE
       // clause", so the unfiltered request stays byte-for-byte the pre-existing
       // one rather than gaining an always-true predicate.

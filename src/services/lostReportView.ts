@@ -76,6 +76,7 @@ export function toCustomerSafeLostReportView(report: any): any {
     has_document_number: Boolean(report.document_number_hash),
     created_at: toIso(report.created_at),
     updated_at: toIso(report.updated_at),
+    archived_at: toIso(report.archived_at),
   };
 }
 
@@ -143,5 +144,7 @@ export function toAdminSafeLostReportView(report: any, possibleMatchCount?: numb
     possible_match_count: typeof possibleMatchCount === 'number' ? possibleMatchCount : null,
     created_at: toIso(report.created_at),
     updated_at: toIso(report.updated_at),
+    // Admin operational lifecycle metadata; no private report text or identity is exposed.
+    archived_at: toIso(report.archived_at),
   };
 }

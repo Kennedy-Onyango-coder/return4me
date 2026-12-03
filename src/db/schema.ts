@@ -510,6 +510,10 @@ export const items = pgTable("items", {
   withdrawn_at: timestamp("withdrawn_at", { withTimezone: true }),
   withdrawn_by: varchar("withdrawn_by", { length: 100 }),
   withdrawal_reason: text("withdrawal_reason"),
+  // Reversible operational archive metadata. The row and every linked history record survive.
+  archived_at: timestamp("archived_at", { withTimezone: true }),
+  archived_by: varchar("archived_by", { length: 100 }),
+  archive_reason: text("archive_reason"),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
 }, (table) => {
   return {
@@ -2202,6 +2206,10 @@ export const lost_reports = pgTable("lost_reports", {
   withdrawn_at: timestamp("withdrawn_at", { withTimezone: true }),
   withdrawn_by: varchar("withdrawn_by", { length: 100 }),
   withdrawal_reason: text("withdrawal_reason"),
+  // Reversible Admin archive; customer ownership and report history are retained.
+  archived_at: timestamp("archived_at", { withTimezone: true }),
+  archived_by: varchar("archived_by", { length: 100 }),
+  archive_reason: text("archive_reason"),
 }, (table) => {
   return {
     // Every owner-scoped read (the only read path that exists) filters on this.

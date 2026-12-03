@@ -196,11 +196,39 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       const unclassifiedOnly = unclassifiedFilter(q.unclassified);
       if (unclassifiedOnly.error) return res.status(400).json({ error: unclassifiedOnly.error });
 
+      const rawSearch = q.search;
+      if (rawSearch !== undefined && (
+        typeof rawSearch !== 'string' ||
+        rawSearch.length > 80 ||
+        rawSearch.includes('%') ||
+        rawSearch.includes('_') ||
+        rawSearch.split('').some((character) => {
+          const code = character.charCodeAt(0);
+          return code <= 0x1f || code === 0x7f;
+        })
+      )) {
+        return res.status(400).json({ error: 'Search must be 80 characters or fewer and contain ordinary text only.' });
+      }
+      const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
+      const rawStatus = q.status;
+      if (rawStatus !== undefined && !['all', 'active', 'withdrawn'].includes(String(rawStatus))) {
+        return res.status(400).json({ error: 'Status must be all, active or withdrawn.' });
+      }
+      const status = (rawStatus === 'active' || rawStatus === 'withdrawn') ? rawStatus : 'all';
+      const rawArchive = q.archive;
+      if (rawArchive !== undefined && !['active', 'archived', 'all'].includes(String(rawArchive))) {
+        return res.status(400).json({ error: 'Archive filter must be active, archived or all.' });
+      }
+      const archive = rawArchive === 'archived' || rawArchive === 'all' ? rawArchive : 'active';
+
       const { rows, hasMore } = await db.listAdminLostReports({
         limit: limit.value,
         offset: offset.value,
         county: county.value,
         unclassifiedOnly: unclassifiedOnly.value,
+        search,
+        status,
+        archive,
       });
 
       // POSSIBLE-MATCH COUNTS.
@@ -221,7 +249,7 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       // the same as the customer-facing matches route: one indexed query plus one
       // batched dispute lookup, then a deterministic in-memory comparison per row.
       const activeRows = rows.filter(
-        (report) => report.status === DEFAULT_LOST_REPORT_STATUS && isLostReportClassified(report),
+        (report) => report.status === DEFAULT_LOST_REPORT_STATUS && !report.archived_at && isLostReportClassified(report),
       );
       let matchCounts = new Map<string, number>();
       if (activeRows.length > 0) {
@@ -270,6 +298,54 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
   // successful no-op, so a doubled request cannot corrupt anything. The console
   // additionally guards against duplicate submission per row.
   // ---------------------------------------------------------------------------
+  app.post('/api/admin/lost-reports/:id/archive', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Archive reason must be between 5 and 500 characters.' });
+      const report = await db.getLostReportById(id);
+      if (!report) return res.status(404).json({ error: 'Lost report not found.' });
+      if (report.status !== 'active' || report.withdrawn_at || report.archived_at) {
+        return res.status(409).json({ error: 'Only an active, non-withdrawn Lost Report can be archived.' });
+      }
+      if (!isLostReportClassified(report)) {
+        return res.status(409).json({ error: 'Classify this Lost Report before archiving it so the platform can check for possible matches.' });
+      }
+      const claimableItems = await loadClaimableItems(canCreateClaim);
+      const candidates = selectLostReportCandidates(report, claimableItems);
+      if (candidates.length > 0) {
+        return res.status(409).json({ error: 'This report has possible found-item matches. Resolve the matching workflow before archiving it.' });
+      }
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminArchiveLostReport(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (result !== 'archived') return res.status(409).json({ error: 'This Lost Report is no longer eligible for archiving.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Lost Report archived from Admin operational views. Its record and history remain intact.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_LOST_REPORT_ARCHIVE_ERROR');
+    }
+  });
+
+  app.post('/api/admin/lost-reports/:id/restore', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Access denied.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Restore reason must be between 5 and 500 characters.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminRestoreLostReport(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Lost report not found.' });
+      if (result === 'not_archived') return res.status(409).json({ error: 'This Lost Report is not archived.' });
+      if (result !== 'restored') return res.status(409).json({ error: 'This Lost Report is no longer eligible for restoration.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Lost Report restored to Admin operational views.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_LOST_REPORT_RESTORE_ERROR');
+    }
+  });
+
   app.patch('/api/admin/lost-reports/:id/classify', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {

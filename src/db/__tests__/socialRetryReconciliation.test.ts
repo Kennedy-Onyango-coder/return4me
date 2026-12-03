@@ -176,8 +176,8 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
 
       vi.advanceTimersByTime(31 * 60 * 1000);
       expect(await db.markStaleSocialPublicationAttemptsUnknown(new Date())).toBeGreaterThanOrEqual(1);
-      const recent = await db.getRecentSocialPublications(100);
-      expect(recent.find((row) => row.id === publicationId)?.status).toBe('unknown');
+      const recent = await db.getRecentSocialPublications({ limit: 100 });
+      expect(recent.publications.find((row) => row.id === publicationId)?.status).toBe('unknown');
       expect((await db.getSocialPublicationsDueForRetry()).find((row) => row.id === publicationId)).toBeUndefined();
     } finally {
       vi.useRealTimers();
