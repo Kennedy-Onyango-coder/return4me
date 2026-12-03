@@ -7891,6 +7891,7 @@ class DatabaseEngine {
       return { ok: false, alreadyApproved: false, code: 'reason_required', claim: null };
     }
     const adminIdentifier = adminUser && adminUser !== 'admin' ? adminUser : 'admin';
+    const automaticApproval = adminIdentifier === 'SYSTEM_AUTO_REVIEW_WINDOW';
     try {
       return await drizzleDb.transaction(async (tx) => {
         const approvedAt = new Date();
@@ -7904,8 +7905,9 @@ class DatabaseEngine {
             eq(claimsTable.id, claimId),
             eq(claimsTable.status, "pending_settlement"),
             isNull(claimsTable.settlement_approved_at),
-            isNotNull(claimsTable.settle_at),
-            lte(claimsTable.settle_at, approvedAt)
+            automaticApproval
+              ? lte(claimsTable.settle_at, approvedAt)
+              : isNotNull(claimsTable.settle_at)
           ))
           .returning();
 
@@ -7950,7 +7952,6 @@ class DatabaseEngine {
 
           const refreshed = await tx.select().from(claimsTable).where(eq(claimsTable.id, claimId));
 
-          const automaticApproval = adminIdentifier === 'SYSTEM_AUTO_REVIEW_WINDOW';
           await this.logAuditInTx(
             tx,
             adminIdentifier,
