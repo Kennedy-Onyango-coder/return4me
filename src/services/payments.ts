@@ -1197,8 +1197,10 @@ export const PaymentService = {
       );
 
 
-      const batchId: string | null = data?.tracking_id != null ? String(data.tracking_id) : null;
-      const fileId: string | null = data?.file_id != null ? String(data.file_id) : null;
+      const trackingValue = data?.tracking_id != null ? String(data.tracking_id).trim() : '';
+      const fileValue = data?.file_id != null ? String(data.file_id).trim() : '';
+      const batchId: string | null = trackingValue || null;
+      const fileId: string | null = fileValue || null;
 
       // BATCH P2 — BP103 IS NOT AN ACCEPTED BATCH, AND NEVER A COMPLETED ONE.
       //
