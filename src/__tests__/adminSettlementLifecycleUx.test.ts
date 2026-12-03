@@ -18,13 +18,14 @@ const between = (source: string, start: string, end: string) => {
   return a < 0 || b < 0 ? '' : source.slice(a, b);
 };
 const approval = between(database, 'public async approveSettlement(', 'public async getClaimsEligibleForSettlementReview(');
-const sweep = between(server, 'async function releaseDueSettlements()', '// Social-media emergency stop:');
+const sweep = between(server, 'export async function releaseDueSettlements', '// Social-media emergency stop:');
 const dashboardRows = between(admin, 'dashboardData.pendingSettlements.map(', 'Recent ledger transactions');
 const reunited = between(social, 'async broadcastItemReunited(', '\n};');
 
-describe('30-minute Admin-authorized automatic settlement', () => {
+describe('30-minute automatically approved settlement', () => {
   it('uses the fixed 30-minute review window and a one-minute executor cadence', () => {
-    expect(policy).toContain('SETTLEMENT_DISPUTE_WINDOW_MS = 30 * 60 * 1000');
+    expect(policy).toContain('SETTLEMENT_DISPUTE_WINDOW_MS = SETTLEMENT_REVIEW_WINDOW_MINUTES * 60 * 1000');
+    expect(policy).toContain('SETTLEMENT_AUTO_APPROVAL_ENABLED');
     expect(policy).toContain('SETTLEMENT_SWEEP_INTERVAL_MS = 60 * 1000');
     expect(server).toContain('setInterval(releaseDueSettlements, SETTLEMENT_SWEEP_INTERVAL_MS)');
   });
@@ -34,16 +35,16 @@ describe('30-minute Admin-authorized automatic settlement', () => {
     expect(approval).toContain('isNull(claimsTable.settlement_approved_at)');
     expect(approval).toContain('isNotNull(claimsTable.settle_at)');
     expect(approval).not.toContain('lte(claimsTable.settle_at');
-    expect(dashboardRows).toContain("'Approve settlement'");
-    expect(dashboardRows).toContain('Admin approval is recorded');
-    expect(dashboardRows).toContain('30-minute review period');
+    expect(dashboardRows).toContain('Record early approval (optional)');
+    expect(dashboardRows).toContain('Settlement approval is recorded');
+    expect(dashboardRows).toContain('settlementReviewWindowMinutes');
   });
 
-  it('never treats elapsed time alone as authorization and never auto-approves', () => {
+  it('requires a due pending claim for system approval and keeps the release CAS guarded', () => {
     expect(policy).toContain("claim?.status === 'pending_settlement'");
-    expect(policy).toContain('Boolean(claim.settlement_approved_at)');
+    expect(policy).toContain('isAutomaticApprovalCandidate');
+    expect(sweep).toContain('db.autoApproveSettlement(claim.id)');
     expect(sweep).toContain('isAutomaticSettlementCandidate(claim, Date.now())');
-    expect(sweep).not.toContain('approveSettlement(');
   });
 
   it('acquires the existing database release CAS before the guarded executor', () => {
@@ -64,7 +65,7 @@ describe('30-minute Admin-authorized automatic settlement', () => {
     expect(server).toContain('claimStatus: c.status');
     expect(dashboardRows).toContain("ps.claimStatus === 'releasing'");
     expect(claimStatus).toContain('30-minute review period');
-    expect(agentHub).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
+    expect(agentHub).toContain('automatically approves eligible settlements after the review period');
   });
 
   it('closes the found listing and queues/retries reunited notices only on Facebook for Admin approval', () => {
