@@ -3,7 +3,7 @@
 **Repository:** `Kennedy-Onyango-coder/return4me`  
 **Implementation branch:** `fix/admin-archive-social-reconciliation-national-id-submit`  
 **Base:** `main` at `c1f28c9c8e228dbbfa06c63cc1973026a34bfbfd`  
-**Status:** In progress — National ID fix, F-01 DTO correction, F-03 reconciliation, F-04 social pagination/filters and F-05 Lost Reports search/status controls implemented; reversible archive/restore and exact-head CI acceptance pending.
+**Status:** Implementation complete for F-01–F-05 and National ID submission defect; exact-head CI and independent acceptance pending. No production migration or deployment performed.
 
 ## Completed in this batch
 
@@ -36,8 +36,8 @@
 | Workstream | Status | Evidence |
 |---|---|---|
 | National ID validator root cause and regression | Implemented; CI pending | `src/services/documentNumberValidation.ts`, `src/services/__tests__/documentNumberValidation.test.ts` |
-| F-01 withdrawn DTO/UI | Partially implemented | Admin-only DTO now carries withdrawn_at and withdrawal_reason; existing UI reads withdrawn_at. Filter and regression acceptance pending |
-| F-02 reversible archive/restore | Pending | Not yet implemented |
+| F-01 withdrawn DTO/UI | Implemented; CI pending | Admin DTO and parser now preserve withdrawn_at/withdrawal_reason; existing withdrawn-state UI renders correctly |
+| F-02 reversible archive/restore | Implemented; CI pending | Additive schema + idempotent sync, Admin routes/UI, audit events, strict eligibility guards, operational filters, owner access preserved, matching excludes archived reports/items |
 | F-03 social reconciliation | Implemented; CI pending | Admin-only route, transaction/CAS DB transition, required verification basis, audit event and UI outcome controls; no provider calls |
 | F-04 social pagination/search/filters | Implemented; CI pending | Bounded DB page, server filter validation, UI controls and page navigation; focused source-contract test updated |
 | F-05 Lost Reports search/status filters | Implemented; CI pending | Server query, route validation, GET client, UI controls, endpoint and UI regression assertions updated |
