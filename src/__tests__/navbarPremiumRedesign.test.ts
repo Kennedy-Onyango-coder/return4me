@@ -53,6 +53,6 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain('const signedIn = Boolean(token) || accountSignedIn;');
     expect(navbar).toContain('const isTokenOnlySession = Boolean(token) && !accountSignedIn && !isAccountView;');
     expect(navbar).toContain('{isAdmin && (');
-    expect(navbar).not.toMatch(/handleNavClick\\('agent'\\)/);
+    expect(navbar).not.toContain("handleNavClick('agent')");
   });
 });
