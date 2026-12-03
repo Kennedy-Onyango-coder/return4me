@@ -462,7 +462,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               aria-expanded={isOpen}
               aria-controls="public-nav-menu"
               aria-label={'Open menu'}
-              className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] text-[var(--appearance-text-primary)] transition-colors hover:border-[var(--appearance-primary)] hover:text-[var(--appearance-primary)] cursor-pointer md:inline-flex"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] text-[var(--appearance-text-primary)] transition-colors hover:border-[var(--appearance-primary)] hover:text-[var(--appearance-primary)] cursor-pointer"
             >
               <Menu size={ICON_SIZE.heading} aria-hidden="true" />
             </button>
