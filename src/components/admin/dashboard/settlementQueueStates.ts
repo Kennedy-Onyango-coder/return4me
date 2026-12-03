@@ -68,7 +68,7 @@ export const SETTLEMENT_QUEUE_STATES: readonly SettlementQueueState[] = [
  * of all five outcomes and still keeps these rows out of the actionable figure.
  */
 export const SETTLEMENT_QUEUE_STATE_LABELS: Record<SettlementQueueState, string> = {
-  ready_now: 'Admin approval needed',
+  ready_now: 'Automatic approval pending',
   in_window: 'in window',
   approved_not_initiated: 'approved, automatic payout pending',
   advancing: 'payout activity recorded',
