@@ -522,7 +522,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                         className="mt-0.5 border-stone-300 rounded text-red-600 cursor-pointer"
                       />
                       <label htmlFor="consentCheck" className="text-xs text-stone-700 font-semibold leading-relaxed cursor-pointer select-none">
-                        {'I understand that this will permanently delete or anonymize all my personal data from Return4me systems. Some records may be retained where required or permitted for legal, financial, security, dispute or audit purposes, and a completed erasure action may not be reversible.'}
+                        {'I am requesting deletion or anonymization of personal data that is eligible for erasure. I understand that some records may be retained where required or permitted for legal, financial, security, dispute or audit purposes.'}
                       </label>
                     </div>
 
