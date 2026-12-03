@@ -114,7 +114,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(database).toContain('withdrawn_at: row.withdrawn_at ? new Date(row.withdrawn_at).toISOString() : null');
     expect(database).toContain('archived_at: row.archived_at ? new Date(row.archived_at).toISOString() : null');
     expect(read('src/services/adminSafeViews.ts')).toContain('archived_at: item.archived_at ?? null');
-    expect(read('../services/adminSafeViews.ts')).toContain('withdrawn_at: item.withdrawn_at ?? null');
+    expect(read('src/services/adminSafeViews.ts')).toContain('withdrawn_at: item.withdrawn_at ?? null');
   });
 
   it('archives only eligible Found Items and never deletes records or linked history', () => {
