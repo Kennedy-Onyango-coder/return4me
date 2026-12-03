@@ -55,6 +55,7 @@ import { isValidImageSignature } from '../services/imageSignature.ts';
 import { toE164Kenyan } from '../services/auth.ts';
 import { normalizeFoundItemAttributes } from '../services/foundItemAttributes.ts';
 import { hashDocument } from '../services/documentHash.ts';
+import { isValidConfirmedDocumentNumber } from '../services/documentNumberValidation.ts';
 import { isValidSensitiveBlurPreviewDataUrl } from '../services/sensitiveBlurPreviewValidation.ts';
 
 export function registerFinderReportRoutes(
@@ -295,7 +296,7 @@ export function registerFinderReportRoutes(
       if (confirmedDocumentNumber && !documentDetailsReviewed) {
         return res.status(400).json({ error: 'Please confirm the document details before submitting.' });
       }
-      if (confirmedDocumentNumber.length > 120 || /[\\u0000-\\u001f\\u007f]/.test(confirmedDocumentNumber)) {
+      if (!isValidConfirmedDocumentNumber(confirmedDocumentNumber)) {
         return res.status(400).json({ error: 'Please check the document number and try again.' });
       }
       if (confirmedDocumentNumber && !isDocumentCategory) {
