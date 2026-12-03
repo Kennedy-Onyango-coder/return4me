@@ -309,6 +309,9 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       if (report.status !== 'active' || report.withdrawn_at || report.archived_at) {
         return res.status(409).json({ error: 'Only an active, non-withdrawn Lost Report can be archived.' });
       }
+      if (!isLostReportClassified(report)) {
+        return res.status(409).json({ error: 'Classify this Lost Report before archiving it so the platform can check for possible matches.' });
+      }
       const claimableItems = await loadClaimableItems(canCreateClaim);
       const candidates = selectLostReportCandidates(report, claimableItems);
       if (candidates.length > 0) {
