@@ -57,12 +57,13 @@ describe('BATCH 1 — confirmPayoutVerified completes ONLY a positively in-fligh
       const id = await makeLedgerRow({ payout_outcome: outcome });
       const batch = nextId('TRK-B1');
       const txn = nextId('TX-B1');
-      expect(await db.confirmPayoutVerified(id, { providerBatchId: batch, providerTransactionId: txn }), outcome).toBe(true);
+      expect(await db.confirmPayoutVerified(id, { providerBatchId: batch, providerTransactionId: txn, providerReference: `MPESA-${txn}` }), outcome).toBe(true);
       const row = await readLedgerRow(FIXTURE_CLAIM, id);
       expect(row?.status, outcome).toBe('completed');
       expect(row?.payout_outcome, outcome).toBe('completed');
       expect(row?.provider_batch_id, outcome).toBe(batch);
       expect(row?.provider_transaction_id, outcome).toBe(txn);
+      expect(row?.provider_reference, outcome).toBe(`MPESA-${txn}`);
     }
   });
 
