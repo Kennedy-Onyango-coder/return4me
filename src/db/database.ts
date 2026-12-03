@@ -6898,6 +6898,69 @@ class DatabaseEngine {
 
 
   /**
+   * Records an Admin's manual reconciliation of an uncertain provider action.
+   * This is an internal state transition only: it NEVER calls a social provider.
+   * The row is locked and the update is compare-and-swap guarded by its uncertain
+   * status, so a stale Admin view cannot overwrite a newer moderation decision.
+   */
+  public async reconcileSocialPublication(
+    id: string,
+    outcome: 'edit_applied' | 'edit_not_applied' | 'takedown_removed' | 'takedown_still_live',
+    liveText: string | null,
+    liveTextHash: string | null,
+    verificationBasis: string,
+    adminUser: string,
+  ): Promise<'reconciled' | 'not_found' | 'wrong_state'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(socialPublicationsTable)
+          .where(eq(socialPublicationsTable.id, id)).for('update');
+        const publication = rows[0];
+        if (!publication) return 'not_found';
+
+        const isEditUnknown = publication.status === 'edit_unknown';
+        const isTakedownUnknown = publication.status === 'takedown_unknown';
+        if (!isEditUnknown && !isTakedownUnknown) return 'wrong_state';
+        if (isEditUnknown && !['edit_applied', 'edit_not_applied'].includes(outcome)) return 'wrong_state';
+        if (isTakedownUnknown && !['takedown_removed', 'takedown_still_live'].includes(outcome)) return 'wrong_state';
+        if ((outcome === 'edit_applied' || outcome === 'edit_not_applied') &&
+          (!liveText || !liveText.trim() || !liveTextHash)) return 'wrong_state';
+
+        const nextStatus = outcome === 'edit_applied'
+          ? 'edited'
+          : outcome === 'edit_not_applied' || outcome === 'takedown_still_live'
+            ? 'published'
+            : 'taken_down';
+        const patch: Record<string, unknown> = {
+          status: nextStatus,
+          last_error: null,
+          completed_at: new Date(),
+          next_attempt_at: null,
+        };
+        if (liveText !== null && liveTextHash !== null) {
+          patch.preview_text = liveText;
+          patch.preview_hash = liveTextHash;
+        }
+        const updated = await tx.update(socialPublicationsTable).set(patch)
+          .where(and(eq(socialPublicationsTable.id, id), eq(socialPublicationsTable.status, publication.status)))
+          .returning({ id: socialPublicationsTable.id });
+        if (updated.length === 0) return 'wrong_state';
+
+        await this.logAuditInTx(
+          tx,
+          adminUser,
+          'SOCIAL_PUBLICATION_RECONCILED',
+          `Admin reconciled ${publication.platform} publication ${id}: ${outcome}. External verification basis: ${verificationBasis.trim()}.`,
+        );
+        return 'reconciled';
+      });
+    } catch (error) {
+      console.error('Failed to reconcile social publication:', error);
+      throw new Error('Failed to reconcile social publication.', { cause: error });
+    }
+  }
+
+  /**
    * Read-only, bounded operational view for the Admin social-publication monitor.
    * Provider error text and provider post IDs are deliberately omitted: error
    * bodies can echo credential-bearing request URLs and provider IDs are not
