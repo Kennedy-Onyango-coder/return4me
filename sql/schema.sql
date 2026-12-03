@@ -354,6 +354,8 @@ CREATE TABLE ledger (
     provider_transaction_id VARCHAR(100),
     -- M-Pesa receipt/reference, distinct from the IntaSend transaction id.
     provider_reference VARCHAR(100),
+    -- IntaSend file identifier, distinct from the send-money tracking_id.
+    provider_file_id VARCHAR(100),
     -- Immutable Agent recipient identity captured when the payout is booked.
     agent_recipient_id VARCHAR(50) REFERENCES agents(id),
     failure_reason TEXT,
