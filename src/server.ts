@@ -8943,6 +8943,7 @@ async function executeClaimSettlement(
         await db.recordPayoutAttempt(candidate.row.id, {
           status: result.status,
           providerBatchId: payoutResult.batchId ?? candidate.row.provider_batch_id ?? null,
+          providerFileId: payoutResult.fileId ?? candidate.row.provider_file_id ?? null,
           providerTransactionId: result.providerTransactionId ?? candidate.row.provider_transaction_id ?? null,
           failureReason:
             result.status === 'failed'
