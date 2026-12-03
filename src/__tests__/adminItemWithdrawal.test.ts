@@ -93,6 +93,23 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(adminView).toContain("setActiveTab('review')");
   });
 
+  it('adds reversible archive/restore with strict custody, claim and dispute protections', () => {
+    expect(database).toContain('public async adminArchiveFoundItem(');
+    expect(database).toContain('public async adminRestoreFoundItem(');
+    expect(database).toContain("if (item.assigned_agent_id || !['awaiting_dropoff', 'rejected'].includes(String(item.status)))");
+    expect(database).toContain('has_claim_history');
+    expect(database).toContain('has_dispute_history');
+    expect(database).toContain('has_custody_history');
+    expect(database).toContain('archived_at: new Date()');
+    expect(database).toContain('ADMIN_ARCHIVE_FOUND_ITEM');
+    expect(database).toContain('ADMIN_RESTORE_FOUND_ITEM');
+    expect(database).not.toContain('DELETE FROM items');
+    const adminView = read('src/components/AdminView.tsx');
+    expect(adminView).toContain('item-archive-filter');
+    expect(adminView).toContain('Archive from Admin');
+    expect(adminView).toContain('found-item-restore:');
+  });
+
   it('prevents new publication and retry for withdrawn found items', () => {
     const social = read('src/services/social.ts');
     expect(social).toContain('if (item.withdrawn_at)');
