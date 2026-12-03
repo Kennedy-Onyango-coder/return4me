@@ -12171,6 +12171,60 @@ await drizzleDb.transaction(async (tx) => {
     }
   }
 
+  public async adminArchiveLostReport(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'archived' | 'not_found' | 'already_archived' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (report.archived_at) return 'already_archived';
+        // Active and not withdrawn is the only archive-eligible Lost Report state.
+        // The route independently checks current candidate matches before calling.
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+        const updated = await tx.update(lostReportsTable).set({
+          archived_at: new Date(), archived_by: adminUser, archive_reason: reason.trim(), updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'),
+          isNull(lostReportsTable.withdrawn_at), isNull(lostReportsTable.archived_at)))
+          .returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'protected_status';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_ARCHIVE_LOST_REPORT',
+          `Lost report ${id} archived from Admin operational views. Reason: ${reason.trim()}. Customer ownership and report history retained.`);
+        return 'archived';
+      });
+    } catch (error) {
+      console.error('Failed to archive lost report:', error);
+      throw new Error('Failed to archive lost report.', { cause: error });
+    }
+  }
+
+  public async adminRestoreLostReport(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'restored' | 'not_found' | 'not_archived' | 'protected_status'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(lostReportsTable).where(eq(lostReportsTable.id, id)).for('update');
+        const report = rows[0];
+        if (!report) return 'not_found';
+        if (!report.archived_at) return 'not_archived';
+        if (report.status !== 'active' || report.withdrawn_at) return 'protected_status';
+        const updated = await tx.update(lostReportsTable).set({
+          archived_at: null, archived_by: null, archive_reason: null, updated_at: new Date(),
+        }).where(and(eq(lostReportsTable.id, id), eq(lostReportsTable.status, 'active'),
+          isNull(lostReportsTable.withdrawn_at), isNotNull(lostReportsTable.archived_at)))
+          .returning({ id: lostReportsTable.id });
+        if (updated.length === 0) return 'not_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_RESTORE_LOST_REPORT',
+          `Lost report ${id} restored to Admin operational views. Reason: ${reason.trim()}.`);
+        return 'restored';
+      });
+    } catch (error) {
+      console.error('Failed to restore lost report:', error);
+      throw new Error('Failed to restore lost report.', { cause: error });
+    }
+  }
+
   /**
    * PHASE 11A — a BOUNDED page of lost reports for the admin console.
    *
