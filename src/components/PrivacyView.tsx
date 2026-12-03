@@ -377,14 +377,14 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
             <span className="text-accent-orange">7.</span> Data Retention Schedule
           </h2>
           <p>
-            We retain personal data only for as long as it is reasonably necessary for the purposes described in this Policy, to administer claims and payments, resolve disputes, protect the Platform and meet applicable legal obligations. Retention varies by data category. A legal hold, active dispute or investigation may require relevant records to be kept longer.
+            We retain personal data only for as long as it is reasonably necessary for the purposes described in this Policy, to administer claims and payments, resolve disputes, protect the Platform and meet applicable legal obligations. Retention varies by data category. Where applicable law or an active legal preservation requirement requires a record to be kept longer, we assess and apply that requirement. Contact us promptly if you need a record preserved for a dispute or legal matter.
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs text-stone-600">
             <li><strong>Account and contact information:</strong> Kept while needed to operate the account, communicate about reports or claims, prevent misuse and handle support requests.</li>
             <li><strong>Found-item reports and images:</strong> Kept while the report is active and for a proportionate period afterwards for traceability, disputes, fraud prevention and legal obligations.</li>
             <li><strong>Claim, payment and payout records:</strong> Transaction references, amounts, status changes and related accounting records may be retained for the period required by applicable financial, tax and other laws.</li>
             <li><strong>Identity and dispute evidence:</strong> Access is restricted. Evidence is retained only for the verification, dispute, safety or legal purpose for which it was collected, subject to any legal hold.</li>
-            <li><strong>Handover evidence:</strong> Handover photos are subject to an automated retention process; records under an active legal hold are not purged by that process.</li>
+            <li><strong>Handover evidence:</strong> Handover photos are subject to an automated retention process for completed claims. If a dispute or legal matter requires preservation, contact us promptly so the request can be reviewed; do not assume a photo remains available indefinitely.</li>
             <li><strong>Security and audit records:</strong> Some records may be retained to investigate incidents, demonstrate actions taken and protect the rights of users and the Platform.</li>
           </ul>
           <p>
