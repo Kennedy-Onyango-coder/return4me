@@ -1,6 +1,6 @@
 # Return4me Agent Code of Conduct
 
-**Status:** Operational policy for approved Agents. This document should be incorporated into the Agent onboarding/partner agreement after review by Kenyan counsel.
+**Status:** Draft operational policy for approved Agents. It requires review by Kenyan counsel and incorporation into the Agent onboarding/partner agreement before it is treated as a binding contractual policy.
 
 ## 1. Purpose and scope
 
