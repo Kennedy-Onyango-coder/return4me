@@ -129,7 +129,8 @@ export default function PayoutReconciliationTable({
               </td>
 
               <td className={TD_CLASS}>
-                <SubLine label={'Batch'} value={row.providerBatchId} mono />
+                <SubLine label={'Tracking ID'} value={row.providerBatchId} mono />
+                <SubLine label={'File ID'} value={row.providerFileId} mono />
                 <SubLine label={'Transaction'} value={row.providerTransactionId} mono />
               </td>
 
@@ -149,12 +150,12 @@ export default function PayoutReconciliationTable({
                   )}
               </td>
               <td className={TD_CLASS}>
-                {row.ledgerEntryId && row.providerBatchId && row.outcome.mayHaveMovedMoney ? (
+                {row.ledgerEntryId && (row.providerBatchId || row.providerFileId) && row.outcome.mayHaveMovedMoney ? (
                   <Button size="sm" variant="secondary" onClick={() => onManualVerify(row)}>
                     {'Manual verification'}
                   </Button>
                 ) : (
-                  <span className={MUTED_CLASS}>{'Provider tracking ID required'}</span>
+                  <span className={MUTED_CLASS}>{'Provider tracking or file ID required'}</span>
                 )}
               </td>
             </tr>
