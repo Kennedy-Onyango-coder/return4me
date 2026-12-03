@@ -314,9 +314,9 @@ describe('no emoji in generated post copy', () => {
 describe('X/Twitter uses the same privacy-safe verified post facts', () => {
   it('includes the verified category, coarse location and secure claim link within 280 characters', () => {
     const text = formatTwitterPost(ordinaryFacts());
-    expect(text).toContain('CATEGORY: Bags & Personal Belongings');
-    expect(text).toContain('ITEM: Black backpack');
-    expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
+    expect(text).toContain('Category: Bags & Personal Belongings');
+    expect(text).toContain('Item: Black backpack');
+    expect(text).toContain('Location found: Westlands, Nairobi');
     expect(text).toContain('Date found: 01 Jan 2026');
     expect(text).toContain('Time reported: 12:15 EAT');
     expect(text).toContain('Held by: Westlands Recovery Hub');
