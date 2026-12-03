@@ -10,7 +10,7 @@ export const PAYOUT_RECONCILIATION_MAX_BACKOFF_MS = 6 * 60 * 60 * 1000;
 
 export interface PayoutReconciliationSchedulerPorts {
   listUnresolvedPayouts: () => Promise<Array<{ provider_batch_id?: string | null }>>;
-  reconcile: (trackingId: string) => Promise<{ unresolvedLegIds?: string[] }>;
+  reconcile: (trackingId: string) => Promise<{ handled?: boolean; unresolvedLegIds?: string[] }>;
 }
 
 export interface PayoutReconciliationSweepResult {
@@ -64,7 +64,7 @@ export class PayoutReconciliationScheduler {
         try {
           const outcome = await this.ports.reconcile(trackingId);
           result.checked += 1;
-          if (!outcome || !Array.isArray(outcome.unresolvedLegIds) || outcome.unresolvedLegIds.length === 0) {
+          if (outcome?.handled === true && Array.isArray(outcome.unresolvedLegIds) && outcome.unresolvedLegIds.length === 0) {
             this.schedule.delete(trackingId);
             continue;
           }
