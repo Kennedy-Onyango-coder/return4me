@@ -52,7 +52,12 @@ describe('Admin workspace table foundation', () => {
     expect(claims).not.toMatch(/on(?:Approve|Reject|Refund|Settle)|\/api\/admin\/(?:claims\/.*(?:approve|reject|refund|settle))/i);
     expect(payouts).toContain('onClick={() => onManualVerify(row)}');
     expect(payouts).toContain("{'Manual verification'}");
-    expect(payouts).not.toMatch(/\\bfetch\\s*\\(|axios\\.|method:\\s*'(POST|PUT|PATCH|DELETE)'|\\/api\\//);
+    expect(payouts).toContain('onClick={() => onManualVerify(row)}');
+    expect(payouts).toContain("{'Manual verification'}");
+    expect(payouts).not.toContain('fetch(');
+    expect(payouts).not.toContain('axios.');
+    expect(payouts).not.toContain("method: 'POST'");
+    expect(payouts).not.toContain('/api/');
     expect(payouts).not.toMatch(/resubmit|re-?send|refund|mark as paid|retry payout/i);
   });
 });
