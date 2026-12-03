@@ -351,9 +351,7 @@ describe('the batch stays in its lane', () => {
     expect(ADMIN_VIEW_TSX).toContain('open={itemReviewPrompt !== null}');
     expect(ADMIN_VIEW_TSX).toContain('onClose={closeItemReviewPrompt}');
     expect(ADMIN_VIEW_TSX).toContain('onClick={confirmItemReviewStatusChange}');
-    expect(ADMIN_VIEW_TSX).toContain(
-      /if \(\(action === 'flag-stolen' \|\| action === 'legal-hold' \|\| action === 'withdraw'[^\n]*\) && !reason\.trim\(\)\) \{/ ,
-    );
+    expect(ADMIN_VIEW_TSX).toMatch(/if \(\(action === 'flag-stolen' \|\| action === 'legal-hold' \|\| action === 'withdraw'[^\n]*\) && !reason\.trim\(\)\) \{/);
     expect(ADMIN_VIEW_TSX).toContain("setItemReviewReasonError('A reason is required.');");
     expect(ADMIN_VIEW_TSX).toContain('handleItemReviewStatusChange(itemId, action, reason.trim());');
     // The two shared dialogs stay independent of one another.
