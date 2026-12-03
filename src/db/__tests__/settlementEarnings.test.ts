@@ -210,7 +210,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     expect(after.pendingSettlementsCount).toBe(0);
   });
 
-  it('an UNCONFIRMED (unknown) provider outcome stays pending and is never completed', async () => {
+  it('an UNCONFIRMED provider outcome is review-required and is never completed', async () => {
     const { claimId, agentId } = await makeEscrowHeldClaim('D');
     await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
 
@@ -221,8 +221,9 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
       providerTransactionId: null,
       failureReason: 'Network/timeout error contacting IntaSend — outcome unconfirmed.',
     });
-    // recordPayoutAttempt maps 'unknown' to a PENDING row: the money may be on
-    // its way, and it is certainly not paid.
+    // recordPayoutAttempt maps 'unknown' to a PENDING ledger row. The provider
+    // result is ambiguous, so the Agent Hub must show review-required, not a
+    // normal not-yet-submitted settlement.
     expect((await ledgerRow(claimId, 'agent_payout'))?.status).toBe('pending');
     // E3A — the provider outcome is recorded alongside it, and that is what
     // makes the row NOT eligible for another automatic submission: it is
@@ -233,8 +234,10 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     const after = await db.getAgentEarnings(agentId);
     expect(after.totalEarned, 'an unconfirmed outcome must never read as completed').toBe(0);
     expect(after.completedPayoutsCount).toBe(0);
-    expect(after.pendingSettlementEarnings).toBe(350);
-    expect(after.pendingSettlementsCount).toBe(1);
+    expect(after.pendingSettlementEarnings).toBe(0);
+    expect(after.pendingSettlementsCount).toBe(0);
+    expect(after.reviewRequiredEarnings).toBe(350);
+    expect(after.reviewRequiredCount).toBe(1);
   });
 
   it("another recipient's row never changes this agent's figures", async () => {

@@ -3952,7 +3952,8 @@ class DatabaseEngine {
       const pendingRows = agentPayoutRows.filter((row) => row.status === 'pending');
       const pendingSettlements = pendingRows.filter((row) => {
         const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
-        return status === 'pending_settlement' || status === 'releasing';
+        return (status === 'pending_settlement' || status === 'releasing')
+          && row.payout_outcome === 'not_submitted';
       });
       const disputedSettlements = pendingRows.filter((row) => {
         const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;

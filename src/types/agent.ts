@@ -23,7 +23,7 @@ export type AgentHoldingPickup = FoundItem & {
 
 /**
  * The Agent Hub's read-only payout projection. Amounts come from ledger rows;
- * claim status separates normal settlement, dispute holds and rows needing review.
+ * claim status and provider outcome separate normal settlement, dispute holds and rows needing review.
  */
 export interface AgentEarnings {
   totalEarned: number;

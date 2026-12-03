@@ -944,7 +944,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                   {formatEarnings(props.agentEarnings?.reviewRequiredEarnings)}
                 </span>
                 <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
-                  {'These pending payout rows do not match an active settlement or dispute state. They are not reported as paid; contact Return4me support for review.'}
+                  {'These rows have an unresolved provider outcome or a claim/ledger mismatch. Return4me must reconcile them before another payout attempt; they are not counted as paid.'}
                 </p>
               </div>
               <div className="bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border border-[var(--appearance-border)] rounded-standard px-4 py-2 text-caption font-bold">
