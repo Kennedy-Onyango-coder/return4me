@@ -196,11 +196,24 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       const unclassifiedOnly = unclassifiedFilter(q.unclassified);
       if (unclassifiedOnly.error) return res.status(400).json({ error: unclassifiedOnly.error });
 
+      const rawSearch = q.search;
+      if (rawSearch !== undefined && (typeof rawSearch !== 'string' || rawSearch.length > 80 || /[%_\\u0000-\\u001f\\u007f]/.test(rawSearch))) {
+        return res.status(400).json({ error: 'Search must be 80 characters or fewer and contain ordinary text only.' });
+      }
+      const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
+      const rawStatus = q.status;
+      if (rawStatus !== undefined && !['all', 'active', 'withdrawn'].includes(String(rawStatus))) {
+        return res.status(400).json({ error: 'Status must be all, active or withdrawn.' });
+      }
+      const status = (rawStatus === 'active' || rawStatus === 'withdrawn') ? rawStatus : 'all';
+
       const { rows, hasMore } = await db.listAdminLostReports({
         limit: limit.value,
         offset: offset.value,
         county: county.value,
         unclassifiedOnly: unclassifiedOnly.value,
+        search,
+        status,
       });
 
       // POSSIBLE-MATCH COUNTS.
