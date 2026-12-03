@@ -128,9 +128,9 @@ describe('automatic retry claims are single-winner across concurrent sweep worke
     vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
     try {
       const itemId = await makeTestItem();
-      await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
-      await approveTestPublication(itemId, 'telegram', 'found_notice');
-      await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', {
+      await db.claimSocialPublicationSlot(itemId, 'facebook', 'found_notice');
+      await approveTestPublication(itemId, 'facebook', 'found_notice');
+      await db.recordSocialPublicationResult(itemId, 'facebook', 'found_notice', {
         status: 'retryable_failure',
         lastError: 'simulated 503',
       });
