@@ -9004,7 +9004,7 @@ async function releaseDueSettlements() {
 
         const approval = await db.approveSettlement(
           claim.id,
-          'SYSTEM',
+          'SYSTEM_AUTO_REVIEW_WINDOW',
           `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed and all local payout preflight checks passed.`,
         );
         if (!approval.ok && !approval.alreadyApproved) {
