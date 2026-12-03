@@ -6931,7 +6931,7 @@ class DatabaseEngine {
           : outcome === 'edit_not_applied' || outcome === 'takedown_still_live'
             ? 'published'
             : 'taken_down';
-        const patch: Record<string, unknown> = {
+        const patch: any = {
           status: nextStatus,
           last_error: null,
           completed_at: new Date(),
