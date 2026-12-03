@@ -118,12 +118,13 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
 
   const submitManualVerification = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!manualRow?.ledgerEntryId || !manualRow.providerBatchId || !manualConfirmed) return;
+    if (!manualRow?.ledgerEntryId || (!manualRow.providerBatchId && !manualRow.providerFileId) || !manualConfirmed) return;
     setManualLoading(true);
     setManualError(null);
     try {
       await submitManualPayoutVerification(token, manualRow.ledgerEntryId, {
-        providerBatchId: manualRow.providerBatchId,
+        providerBatchId: manualRow.providerBatchId ?? '',
+        providerFileId: manualRow.providerFileId ?? '',
         providerTransactionId: manualFields.providerTransactionId.trim(),
         providerReference: manualFields.providerReference.trim(),
         account: manualFields.account.trim(),
@@ -223,8 +224,12 @@ export default function PayoutReconciliationPanel({ token }: { token: string | n
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label className="block text-caption">
-              <span className="block mb-1">{'Provider tracking ID'}</span>
+              <span className="block mb-1">{'Provider tracking ID (status lookup)'}</span>
               <input value={manualRow.providerBatchId ?? ''} readOnly className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
+            </label>
+            <label className="block text-caption">
+              <span className="block mb-1">{'IntaSend file ID (dashboard batch)'}</span>
+              <input value={manualRow.providerFileId ?? ''} readOnly className="w-full rounded border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2" />
             </label>
             <label className="block text-caption">
               <span className="block mb-1">{'IntaSend transaction ID'}</span>
