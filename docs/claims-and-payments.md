@@ -291,6 +291,7 @@ stored-value wallet.
 For operational recovery, see [operations.md](operations.md). The Admin
 readiness and reconciliation endpoints remain guarded and do not bypass the
 executor's final checks.
+
 ## Where collections land, and which wallet pays out
 
 Two provider wallets are involved and they are **not interchangeable**.
