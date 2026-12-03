@@ -462,7 +462,7 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'review',
   'notifications',
   'social',
-  'categories,
+  'categories',
   'strikes',
   'security',
   'audit',
