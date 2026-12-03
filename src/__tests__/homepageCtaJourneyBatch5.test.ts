@@ -193,10 +193,10 @@ describe('BATCH 5 — preservation: routing and public IA', () => {
   });
 
   it('exposes exactly the five public destinations in the Navbar', () => {
-    // Home · I Lost Something · I Found Something · Become an Agent · Sign In
+    // Home · Browse Found Items · I Found Something · Become an Agent · Sign In
     for (const binding of [
       "handleNavClick('home')",
-      't.ownerBtn',
+      "{'Browse found items'}",
       't.finderBtn',
       't.becomeAgentBtn',
       't.signInBtn',
