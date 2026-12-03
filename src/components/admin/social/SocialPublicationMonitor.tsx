@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import SocialPostGraphicPreview from './SocialPostGraphicPreview';
 
 type PublicationPreview = {
   platform: string;
@@ -8,23 +7,6 @@ type PublicationPreview = {
   text: string;
   sensitive: boolean;
   image_mode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none';
-  image_proxy_url?: string | null;
-  template_data?: {
-    status: 'FOUND' | 'LOST';
-    sensitivity: 'sensitive_document' | 'sensitive_item' | 'ordinary_item';
-    title: string;
-    category: string;
-    itemName: string | null;
-    description: string | null;
-    maskedName: string | null;
-    maskedNumber: string | null;
-    location: string;
-    foundDate: string | null;
-    timeReported: string | null;
-    heldByAgent: string | null;
-    referenceId: string;
-    claimUrl: string | null;
-  } | null;
   preview_hash: string;
 };
 
@@ -78,8 +60,6 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   const [notice, setNotice] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
-  const [graphicBase64, setGraphicBase64] = useState<string | null>(null);
-  const [graphicError, setGraphicError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -118,14 +98,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     if (previewId === row.id && preview) {
       setPreviewId(null);
       setPreview(null);
-      setGraphicBase64(null);
-      setGraphicError('');
       return;
     }
     setPreviewId(row.id);
     setPreview(null);
-    setGraphicBase64(null);
-    setGraphicError('');
     setPreviewLoading(row.id);
     setError('');
     try {
@@ -145,10 +121,6 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   };
 
   const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
-    if (action === 'approve' && !graphicBase64) {
-      setError(graphicError || 'Wait for the branded social graphic to finish rendering before approval.');
-      return;
-    }
     const reason = window.prompt(
       action === 'approve'
         ? 'Record why this exact platform post is approved (5–500 characters):'
@@ -176,7 +148,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         },
         body: JSON.stringify({
           reason: reason.trim(),
-          ...(action === 'approve' ? { preview_hash: preview?.preview_hash, graphic_base64: graphicBase64 } : {}),
+          ...(action === 'approve' ? { preview_hash: preview?.preview_hash } : {}),
         }),
       });
       const data = await response.json();
@@ -444,7 +416,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         </button>
                         {awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview || !graphicBase64 || !!graphicError} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
                           </button>
                           <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
@@ -501,18 +473,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                 <span>{statusLabel(preview.publication_type)}</span>
                                 {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
                               </div>
-                              {preview.template_data && (
-                                <SocialPostGraphicPreview
-                                  token={token || ''}
-                                  imageProxyUrl={preview.image_proxy_url}
-                                  template={preview.template_data}
-                                  onReady={setGraphicBase64}
-                                  onError={setGraphicError}
-                                />
-                              )}
-                              {graphicError && <p role="alert" className="mt-2 text-xs text-[var(--appearance-danger)]">{graphicError}</p>}
-                              {!preview.template_data && <p className="text-xs text-[var(--appearance-danger)]">A safe branded graphic template is not available for this publication; approval is blocked.</p>}
-                              <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
+                              <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5">
+                                <p className="mb-3 text-caption font-bold uppercase tracking-wide text-[var(--appearance-text-muted)]">Post text</p>
+                                <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-sans text-sm leading-6 text-[var(--appearance-text-primary)]">{preview.platform === 'telegram' ? preview.text.replace(/<\/?(?:b|code)>/g, '').replace(/<a href="([^"]+)">([^<]*)<\/a>/g, '$2 ($1)') : preview.text}</pre>
+                              </div>
                             </>
                           ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}
                         </div>
