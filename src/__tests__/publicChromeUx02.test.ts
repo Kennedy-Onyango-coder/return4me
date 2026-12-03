@@ -285,7 +285,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     ]) {
       expect(drawer, `drawer must offer ${binding}`).toContain(binding);
     }
-    expect(drawer).toContain('t.ownerBtn');
+    expect(drawer).toContain("{'Browse found items'}");
     expect(drawer).toContain('t.finderBtn');
     expect(drawer).toContain('t.becomeAgentBtn');
     expect(drawer).not.toMatch(/<LanguageControl/);
