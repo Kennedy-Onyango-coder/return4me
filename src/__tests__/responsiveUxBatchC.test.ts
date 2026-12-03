@@ -212,8 +212,8 @@ describe('Batch C: completed earnings and pending settlement stay distinct', () 
 
   it('labels pending payout as not yet provider-confirmed and names the automatic review-window and payout safeguards', () => {
     expect(hub).toContain("'Pending payout (not yet provider-confirmed)'");
-    expect(hub).toContain('automatic approval is recorded by the server');
-    expect(hub).toContain('30-minute review period');
+    expect(hub).toContain('automatically approves and initiates eligible payouts');
+    expect(hub).toContain('configured review period');
     expect(hub).toContain("'handovers awaiting settlement'");
     // The pending card may not borrow the earned/paid vocabulary.
     const pendingCard = hub.slice(
