@@ -115,7 +115,7 @@ a staging operator may choose them deliberately.
 | `INTASEND_DISBURSEMENT_WALLET_ID` | Working wallet that payout batches debit (required in production) | No |
 | `INTASEND_SETTLEMENT_WALLET_ID` | Optional identity of the wallet that receives collections (identity check only) | No |
 | `INTASEND_COLLECTION_WALLET_ID` | Optional STK `wallet_id` selector for collection settlement (default off, production only) | No |
-| `DISPUTE_WINDOW_HOURS` | Hours between handover and settlement eligibility | No |
+| `RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES` | Handover review period before automatic settlement approval and payout initiation; defaults to 30 minutes and accepts 1–1,440 | No |
 | `ENABLE_DEV_PAYMENT_SIMULATION` | Enables the payment simulation routes | No |
 
 `INTASEND_WEBHOOK_CHALLENGE` is what makes a webhook trustworthy. IntaSend's
@@ -129,9 +129,15 @@ The former `INTASEND_WEBHOOK_SECRET` variable (HMAC-SHA256 signature) is no
 longer read. It is retained only as a documented deprecation in `.env.example` so
 an existing deployment is told exactly what changed.
 
-`DISPUTE_WINDOW_HOURS` sets how long a completed handover waits before money is
-released. A longer window protects the platform from fraudulent handovers; a
-shorter one pays agents faster.
+`RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES` sets the review period after a
+recorded Agent handover. The default is 30 minutes; valid values are whole minutes
+from 1 through 1,440. When the deadline elapses, the automatic settlement worker
+runs eligibility checks, records system approval for eligible claims and initiates
+the guarded payout process. A longer period provides more time for concerns to be
+raised before automatic processing. The deadline is stored per claim: changing the
+environment setting does not rewrite deadlines already recorded on existing claims.
+Disputes, holds, payout pauses, ledger or recipient mismatches and uncertain
+provider outcomes still block completion.
 
 `ENABLE_DEV_PAYMENT_SIMULATION` must not be set in production. The simulation
 routes are additionally guarded by `NODE_ENV`, but the flag is the primary
