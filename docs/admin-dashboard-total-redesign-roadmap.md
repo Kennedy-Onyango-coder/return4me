@@ -457,3 +457,61 @@ The approval gate does not retroactively remove or edit posts already live on pr
 - In progress: implement the durable per-platform approval lifecycle and Admin review experience.
 - Pending: provider ID capture, external edit/takedown controls, remaining Admin page audits through Audit Log, integrated acceptance and exact-head CI.
 - Blocked: no known blocker. No production provider calls or data migrations are authorized by this phase.
+
+
+## Phase 1 follow-on — Overview, Publication Activity and text-first post templates
+
+**Implementation branch:** `feat/admin-overview-publication-text-templates`  
+**Base:** `main` at `1ce0b15d15d8744763ac693b371c1c753ce7c699` (PR #65 merge)  
+**Scope:** Reorganise publication operations into a dedicated Admin page, simplify the Found Items category filter, and replace generated social graphics with clean platform-formatted text previews.
+
+### Implemented in source
+
+- Added `social` to the canonical Admin navigation registry as a dedicated **Publication Activity** destination under a Publishing group.
+- Removed the publication monitor from the global console shell so it no longer appears scattered across every Admin section.
+- Added a clear Overview link card to Publication Activity. The global social-publishing emergency pause remains in the shell and keeps its existing server-enforced behaviour.
+- Mounted the existing bounded monitor on its own page; search, platform/status filters, pagination, per-platform approvals, edit/takedown, retries, reconciliation, audit reasons and hidden provider error details remain intact.
+- Removed the generated 1200 × 1200 branded graphic from the approval path. Admin now reviews the exact text preview and approves it with the existing preview hash and reason.
+- Kept the existing item-media policy: ordinary items may use their verified item photo; sensitive documents may use only the separate blurred preview or approved placeholder. No original sensitive document image is sent.
+- Reworked Facebook and Telegram copy into a readable text hierarchy with a clear heading, short introduction, concise labelled facts, privacy note and claim call-to-action. X remains within its 280-character limit and uses the same facts.
+- Replaced the Found Items `Quick Categories` chip row with one labelled dropdown. It retains the same `itemCategoryFilter` state and the same filtering behaviour.
+
+### Safety and behaviour retained
+
+- Every platform publication remains `awaiting_admin_approval` until an Admin approves that platform.
+- Approval still requires the current preview hash, a 5–500 character reason, the current Admin session and an unpaused publishing state.
+- No provider send occurs before the approval transition.
+- Sensitive names/document numbers remain masked; private contact details remain excluded; the original sensitive image remains protected.
+- The social emergency pause remains global and fail-safe.
+- No provider error details, provider identifiers, payout, payment or settlement controls were exposed or changed.
+- No production migration, live provider action, production configuration change or deployment was performed.
+
+### Acceptance evidence to collect
+
+- [ ] Targeted social formatter and publication monitor regression tests.
+- [ ] Admin navigation/Overview/Quick Categories regression tests.
+- [ ] Exact-head TypeScript/lint, full Vitest suite and production build.
+- [ ] Browser keyboard/focus and responsive/route acceptance.
+- [ ] Secret scan.
+- [ ] Confirm each platform preview renders readable text and the item-media privacy policy remains enforced.
+
+**Status:** Source implementation committed to the feature branch; exact-head CI and independent product acceptance pending. No merge or deployment is authorised by this roadmap update.
+
+
+### CI run #880 failure analysis and repair
+
+- Run #880: TypeScript passed; tests failed with 8 assertions across 5 files (7,099 passed, 10 skipped). Build and browser steps were skipped because the test step failed.
+- Root cause: the new `social` destination had been added to the canonical registry and rendered with a page guard, but the AdminView wired-section inventory and responsive browser-audit tab list still reflected the previous 16-section set. Several older regression tests also hard-coded the previous section count/order.
+- Corrected the AdminView wired inventory, responsive audit tab list, and regression expectations to include **Publication Activity** as the 17th section.
+- Updated the social post time label to explicitly read `EAT (Kenya time)` in the long-form Facebook and Telegram previews; X retains the compact EAT label to preserve its 280-character cap.
+- No production logic was weakened, no authorization checks were relaxed, and no social provider call or production action was made.
+- **Rerun:** CI run #885 is now in progress against HEAD `43d8d6084cc7fadd7adf17e6d6b9c67a604555bd`. Full acceptance remains pending.
+
+
+### CI run #886 failure analysis and repair
+
+- Run #886 on commit `b33ac2c7de121579982f12a569d206caf1c80d88`: dependency installation and TypeScript/lint passed; Vitest reported **7,106 passed, 10 skipped, 1 failed** across 411 files.
+- The sole failure was `src/__tests__/dashboardCrossSurfaceBatch8.test.ts`: the Admin navigation registry correctly added the new **Publishing** group for Publication Activity, but the older expected group-label list still omitted it.
+- Updated the regression assertion to include `Publishing` between `Recovery Operations` and `Platform Settings`. This aligns the test with the actual navigation structure; no application behaviour or authorization was changed.
+- Build, browser keyboard/focus acceptance, responsive/route acceptance and secret scan were skipped by CI after the test failure. They remain unverified until a complete exact-head run passes.
+- **Repair commit:** `02a2f98ae4e63c62d2556a5843007f40962240fc`. Awaiting exact-head CI; PR #66 remains open and unmerged.

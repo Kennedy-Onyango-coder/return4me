@@ -6,10 +6,10 @@ const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, relat
 const server = read('../server.ts');
 const database = read('../db/database.ts');
 const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
-const graphicPreview = read('../components/admin/social/SocialPostGraphicPreview.tsx');
 const admin = read('../components/AdminView.tsx');
 const safeViews = read('../services/adminSafeViews.ts');
 const socialService = read('../services/social.ts');
+const postContent = read('../services/socialPostContent.ts');
 
 describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
@@ -40,7 +40,10 @@ describe('Admin social publication monitoring boundary', () => {
 
   it('wires a manually refreshed operations monitor into the Admin console', () => {
     expect(admin).toContain("import SocialPublicationMonitor from './admin/social/SocialPublicationMonitor';");
-    expect(admin).toContain('<SocialPublicationMonitor token={token} />');
+    expect(admin).toContain("activeTab === 'social'");
+    expect(admin).toContain("setActiveTab('social')");
+    expect((admin.match(/<SocialPublicationMonitor token={token} \/>/g) || []).length).toBe(1);
+    expect(admin).not.toMatch(/<SocialPublicationMonitor token=\{token\} \/>\s*<SocialPublicationMonitor/);
     expect(monitor).toContain("new URLSearchParams({ limit: '50', offset: String(offset) })");
     expect(monitor).toContain('id="social-publication-search"');
     expect(monitor).toContain('id="social-publication-platform"');
@@ -86,15 +89,19 @@ describe('Admin social publication monitoring boundary', () => {
     expect(server).toContain('social_takedown_warning');
     expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'taken_down')");
     expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'takedown_unknown')");
-    expect(graphicPreview).toContain('template.claimUrl');
+    expect(postContent).toContain('View item and submit a claim');
+    expect(monitor).toContain('Post text');
+    expect(monitor).not.toContain('SocialPostGraphicPreview');
+    expect(monitor).not.toContain('graphic_base64');
     expect(database).toContain('public async getLiveSocialPublicationsForItem');
     expect(database).toContain("inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])");
   });
 
   it('uses only a separate blurred preview for sensitive social media and a clear photo for ordinary items', () => {
     expect(monitor).toContain('sensitive_blurred_preview');
-    expect(graphicPreview).toContain('template.sensitivity !== \'ordinary_item\'');
-    expect(graphicPreview).toContain('drawCover(ctx, photo, photoX, photoY, photoW, photoH,');
+    expect(socialService).toContain("approvedImageMode === 'sensitive_blurred_preview'");
+    expect(socialService).toContain('item.sensitive_preview_photo_url');
+    expect(socialService).toContain("approvedImageMode === 'verified_item_photo'");
     expect(database).toContain('sensitive_preview_photo_url');
     const itemViewStart = safeViews.indexOf('export function toAdminSafeItemView(');
     const itemViewEnd = safeViews.indexOf('\n}', itemViewStart);
@@ -109,4 +116,17 @@ describe('Admin social publication monitoring boundary', () => {
     expect(monitor).not.toContain('row.last_error');
     expect(monitor).not.toContain('provider_post_id');
   });
+  it('approves the exact text preview without requiring or uploading a generated graphic', () => {
+    const start = server.indexOf("app.post('/api/admin/social/:id/approve'");
+    const end = server.indexOf("app.post('/api/admin/social/:id/reject'", start);
+    const approval = server.slice(start, end);
+    expect(approval).toContain('previewHash');
+    expect(approval).toContain("approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash, '')");
+    expect(approval).not.toContain('graphic_base64');
+    expect(approval).not.toContain('isValidSocialGraphicDataUrl');
+    expect(approval).not.toContain("uploadBase64Image(graphicBase64");
+    expect(monitor).not.toContain('branded social graphic');
+    expect(monitor).not.toContain('graphicBase64');
+  });
+
 });

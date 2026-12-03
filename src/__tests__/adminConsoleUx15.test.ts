@@ -301,7 +301,7 @@ describe('the responsive browser audit follows the live Admin navigation registr
 
 describe('UX-15B: the console section navigation', () => {
   it('renders exactly the registry-owned sections in the Admin navigation landmark', () => {
-    expect(ADMIN_SECTION_IDS).toHaveLength(16);
+    expect(ADMIN_SECTION_IDS).toHaveLength(17);
     expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.id))).toEqual(ADMIN_SECTION_IDS);
     expect(NAV).toContain('ADMIN_NAV_GROUPS.map((group)');
     expect(NAV).toContain('aria-label="Admin sections"');
@@ -313,7 +313,7 @@ describe('UX-15B: the console section navigation', () => {
     expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.label))).toEqual([
       'Overview', 'Claims', 'Ledger', 'Disputes & Refunds', 'Payout Integrity', 'Payment Webhooks',
       'Agents Hub', 'Found Items', 'Stranded Items', 'Lost Reports', 'Manual Review',
-      'Notification Outbox', 'Categories & Fees', 'Payment Strikes', 'Account Security', 'Audit Log',
+      'Notification Outbox', 'Publication Activity', 'Categories & Fees', 'Payment Strikes', 'Account Security', 'Audit Log',
     ]);
     expect(NAV).toContain('const Icon = item.icon;');
     expect(NAV).toContain('{item.label}');

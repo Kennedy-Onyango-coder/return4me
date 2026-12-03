@@ -48,6 +48,7 @@ const REAL_SECTIONS = [
   'payouts', 'webhook_deliveries',
   'stranded_items',
   'notifications',
+  'social',
   'security', 'audit',
 ] as const;
 

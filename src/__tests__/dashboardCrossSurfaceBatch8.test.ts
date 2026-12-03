@@ -61,13 +61,14 @@ describe('Combined dashboard Batch 8 — Agent handover evidence usability', () 
   });
 });
 
-describe('Combined dashboard Batch 8 — Admin 16-section operations centre', () => {
-  it('keeps all 16 registered sections and renders a guarded surface for each', () => {
-    expect(ADMIN_SECTION_IDS).toHaveLength(16);
+describe('Combined dashboard Batch 8 — Admin 17-section operations centre', () => {
+  it('keeps all 17 registered sections and renders a guarded surface for each', () => {
+    expect(ADMIN_SECTION_IDS).toHaveLength(17);
     expect(ADMIN_NAV_GROUPS.map((group) => group.label)).toEqual([
       'Overview',
       'Finance & Payments',
       'Recovery Operations',
+      'Publishing',
       'Platform Settings',
       'Security & Access',
     ]);

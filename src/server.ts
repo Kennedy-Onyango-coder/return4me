@@ -90,7 +90,6 @@ import {
 import { OcrService } from './services/ocr';
 import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
-import { isValidSocialGraphicDataUrl } from './services/socialGraphicValidation';
 import { shouldResumeFoundItemPublicationAfterAdminReview } from './services/socialPublicationEligibility';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
@@ -6335,14 +6334,12 @@ async function createApp() {
       if (!/^[a-f0-9]{64}$/.test(previewHash)) {
         return res.status(400).json({ error: 'Load the current platform preview before approving this post.' });
       }
-      const graphicBase64 = req.body?.graphic_base64;
-      if (!isValidSocialGraphicDataUrl(graphicBase64)) {
-        return res.status(400).json({ error: 'The branded social graphic is missing, invalid, or not a 1200 × 1200 PNG. Reopen the preview and wait for it to render.' });
-      }
-      const graphicPhotoUrl = await uploadBase64Image(graphicBase64, 'social-graphics');
-      if (!graphicPhotoUrl) return res.status(500).json({ error: 'The branded social graphic could not be stored. The post was not approved or published.' });
+      // Approval is based on the exact text preview. The verified item photo,
+      // or its protected blurred/placeholder variant, remains selected by the
+      // existing publication media policy in SocialService; no generated
+      // branded graphic is required or uploaded.
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash, graphicPhotoUrl);
+      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash, '');
       if (!approved) {
         return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
       }
