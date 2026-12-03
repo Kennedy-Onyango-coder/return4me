@@ -41,7 +41,7 @@ const EXECUTOR = (() => {
 const APPROVAL = (() => {
   const start = DATABASE.indexOf('public async approveSettlement(');
   expect(start, 'approveSettlement must exist').toBeGreaterThan(-1);
-  const end = DATABASE.indexOf('public async getClaimsEligibleForSettlementReview(', start);
+  const end = DATABASE.indexOf('public async autoApproveSettlement(', start);
   expect(end, 'the method after approveSettlement must exist').toBeGreaterThan(start);
   return DATABASE.slice(start, end);
 })();
@@ -101,6 +101,37 @@ describe('the approval write captures the snapshot transactionally', () => {
     // ...and the catch turns that rollback into a refusal the route can report.
     expect(DATABASE).toContain("code: 'payout_ledger_unreadable'");
     expect(DATABASE).toContain('class SettlementAuthorizationSnapshotUnreadable extends Error');
+  });
+});
+
+describe('automatic settlement approval is a separate deadline-guarded system decision', () => {
+  const AUTO_APPROVAL = (() => {
+    const start = DATABASE.indexOf('public async autoApproveSettlement(');
+    expect(start, 'autoApproveSettlement must exist').toBeGreaterThan(-1);
+    const end = DATABASE.indexOf('public async getClaimsEligibleForSettlementReview(', start);
+    expect(end, 'the method after autoApproveSettlement must exist').toBeGreaterThan(start);
+    return DATABASE.slice(start, end);
+  })();
+
+  it('requires a due pending claim with no existing approval in one conditional update', () => {
+    expect(AUTO_APPROVAL).toContain('eq(claimsTable.status, "pending_settlement")');
+    expect(AUTO_APPROVAL).toContain('isNull(claimsTable.settlement_approved_at)');
+    expect(AUTO_APPROVAL).toContain('isNotNull(claimsTable.settle_at)');
+    expect(AUTO_APPROVAL).toContain('lte(claimsTable.settle_at, approvedAt)');
+    expect(AUTO_APPROVAL).toContain("'SYSTEM_AUTO_REVIEW_WINDOW'");
+  });
+
+  it('writes the exact two-leg snapshot and audit record in the same transaction', () => {
+    expect(AUTO_APPROVAL).toContain('buildSettlementAuthorizationSnapshot(');
+    expect(AUTO_APPROVAL).toContain('settlement_authorized_total:');
+    expect(AUTO_APPROVAL).toContain('settlement_authorized_ledger_ids:');
+    expect(AUTO_APPROVAL).toContain("'CLAIM_SETTLEMENT_AUTO_APPROVED'");
+    expect(AUTO_APPROVAL).toContain('this.logAuditInTx(');
+  });
+
+  it('does not submit a provider payout from the approval method', () => {
+    expect(AUTO_APPROVAL).not.toContain('triggerIntasendPayout(');
+    expect(AUTO_APPROVAL).not.toContain('executeClaimSettlement(');
   });
 });
 
