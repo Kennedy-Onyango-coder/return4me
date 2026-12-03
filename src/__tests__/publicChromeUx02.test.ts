@@ -51,12 +51,12 @@ const tabBar = bound(navbar, 'className="fixed bottom-0', '</>', 'tab bar');
 
 describe('UX-02 public navigation (locked information architecture)', () => {
   it('exposes the four public destinations on desktop and routes Sign In through the chooser', () => {
-    // Home · I Lost Something · I Found Something · Become an Agent
+    // Home · Browse Found Items · I Found Something · Become an Agent
     expect(desktopNav).toContain("handleNavClick('home')");
     expect(desktopNav).toContain("handleNavClick('owner')");
     expect(desktopNav).toContain("handleNavClick('finder')");
     expect(desktopNav).toContain("handleNavClick('becomeAgent')");
-    expect(desktopNav).toContain('t.ownerBtn');
+    expect(desktopNav).toContain("{'Browse found items'}");
     expect(desktopNav).toContain('t.finderBtn');
     expect(desktopNav).toContain('t.becomeAgentBtn');
     // Sign In sits in the header (after the utilities), not inside the link group.
