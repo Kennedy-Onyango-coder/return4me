@@ -197,7 +197,16 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       if (unclassifiedOnly.error) return res.status(400).json({ error: unclassifiedOnly.error });
 
       const rawSearch = q.search;
-      if (rawSearch !== undefined && (typeof rawSearch !== 'string' || rawSearch.length > 80 || /[%_\\u0000-\\u001f\\u007f]/.test(rawSearch))) {
+      if (rawSearch !== undefined && (
+        typeof rawSearch !== 'string' ||
+        rawSearch.length > 80 ||
+        rawSearch.includes('%') ||
+        rawSearch.includes('_') ||
+        rawSearch.split('').some((character) => {
+          const code = character.charCodeAt(0);
+          return code <= 0x1f || code === 0x7f;
+        })
+      )) {
         return res.status(400).json({ error: 'Search must be 80 characters or fewer and contain ordinary text only.' });
       }
       const search = typeof rawSearch === 'string' ? rawSearch.trim() : '';
