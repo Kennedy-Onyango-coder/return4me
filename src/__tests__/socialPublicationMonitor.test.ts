@@ -9,6 +9,7 @@ const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
 const admin = read('../components/AdminView.tsx');
 const safeViews = read('../services/adminSafeViews.ts');
 const socialService = read('../services/social.ts');
+const postContent = read('../services/socialPostContent.ts');
 
 describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
@@ -88,7 +89,7 @@ describe('Admin social publication monitoring boundary', () => {
     expect(server).toContain('social_takedown_warning');
     expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'taken_down')");
     expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'takedown_unknown')");
-    expect(monitor).toContain('View item and submit a claim');
+    expect(postContent).toContain('View item and submit a claim');
     expect(monitor).toContain('Post text');
     expect(monitor).not.toContain('SocialPostGraphicPreview');
     expect(monitor).not.toContain('graphic_base64');
