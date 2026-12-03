@@ -150,12 +150,7 @@ export default function PublicItemView({
   // public DTO names, and the coarse public area. Parts the item does not have
   // are dropped rather than rendered as an empty separator, and an item with no
   // location at all simply has no location row.
-  const isSensitiveDocument = item?.is_sensitive_document !== false;
-  const locationLine = [
-    item?.found_county,
-    item?.administrative_unit_name,
-    isSensitiveDocument ? null : item?.location_description,
-  ]
+  const locationLine = [item?.found_county, item?.administrative_unit_name, item?.location_description]
     .filter((part: any) => typeof part === 'string' && part.trim().length > 0)
     .join(' · ');
 
