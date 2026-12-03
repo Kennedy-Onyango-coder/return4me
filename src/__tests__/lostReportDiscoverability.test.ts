@@ -77,7 +77,7 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
     expect(appTsx).toContain('ReportLostView');
   });
 
-  it('the public navbar is unchanged — no new destination was added', () => {
+  it('the public navbar retains five destinations and prioritises found-item browsing', () => {
     // The brief fixes the public IA at five destinations; reporting is reached
     // from within /lost, not from a sixth nav item.
     expect(navbarTsx).not.toContain('report-lost');
