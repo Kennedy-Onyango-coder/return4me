@@ -36,10 +36,8 @@ import type { PublicViewName } from '../utils/publicRoutes';
 //   5. what to do when something goes wrong (escalation)
 //   6. who to contact, and the two real actions that leave this page
 //
-// BILINGUAL BY CONSTRUCTION: every rendered string goes through `t(en, sw)`.
-// helpViewBilingualParity (publicHelpBatch13.test.ts) asserts that the number
-// of `t(...)` calls equals the number of two-literal pairs, so an
-// English-only string cannot be added here unnoticed.
+// PUBLIC COPY IS ENGLISH-ONLY. Keep the answers aligned with the live
+// workflows and avoid introducing unsupported service promises.
 
 interface HelpViewProps {
   /** The App-owned, URL-aware navigator (App.tsx `goToView`). Passing it in
