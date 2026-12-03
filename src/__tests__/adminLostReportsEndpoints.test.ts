@@ -279,10 +279,10 @@ describe('11A admin lost-reports: bounded retrieval', () => {
     const id = await makeLostReport('search', { item_name: uniqueName });
     const byName = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(uniqueName), adminToken);
     expect(byName.status).toBe(200);
-    expect(byName.body.data.some((row: any) => row.id === id)).toBe(true);
+    expect(byName.body.data.map((row: any) => row.id)).toEqual([id]);
     const byReference = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(id), adminToken);
     expect(byReference.status).toBe(200);
-    expect(byReference.body.data.some((row: any) => row.id === id)).toBe(true);
+    expect(byReference.body.data.map((row: any) => row.id)).toEqual([id]);
   });
 
   it('an empty (or small) dataset returns a safe empty list, never an error', async () => {
