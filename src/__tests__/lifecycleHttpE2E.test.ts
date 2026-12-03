@@ -999,7 +999,7 @@ describe('stage 5 â€” payment authorization, session and authoritative amou
   });
 
   it('reuses the same active session on repeat (no duplicate sessions)', async () => {
-    const r = await http(`/api/claims/${claimId}/payment-session`, { body: { phone: OWNER_PHONE } });
+    const r = await http(`/api/claims/${claimId}/payment-session`, { body: { phone: OWNER_PHONE, payerPhone: PAYER_PHONE } });
     expect(r.status).toBe(200);
     expect(r.body?.reused).toBe(true);
     expect(String(r.body?.paymentSession?.id)).toBe(sessionId);

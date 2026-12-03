@@ -31,3 +31,10 @@
 - First PR check: dependency installation passed; TypeScript stopped before tests with TS2367 because the Facebook-only guard narrowed the platform type, while the legacy found-notice transport still contained Telegram/X branches.
 - Corrected the found-notice retry path to call the Facebook transport directly after the explicit Facebook-only guard. This removes unreachable provider branches rather than suppressing the type error.
 - The remaining test, build, browser and secret-scan steps did not run in that attempt. Awaiting a fresh exact-head run.
+
+
+### CI run #2 failure analysis and correction
+- TypeScript passed. The full suite reported 2 failures out of 7,123 tests (7,111 passed, 10 skipped).
+- The real HTTP repeat-session test created a session for the explicit alternate payer number, then omitted `payerPhone` on the repeat request. The endpoint correctly treated omission as the registered owner number and refused to silently reuse the alternate-number session. Corrected the test to repeat with the same explicit payer number; no security guard was weakened.
+- The locked-fee assertion sliced only the payment route body, but the resolver is a module-level helper immediately before the route. Corrected the assertion to inspect the complete route module for the helper and the route body for its call. No production logic change was required.
+- All other tests passed in that run. Build/browser/secret checks were skipped because the test step failed. Awaiting a fresh CI run on the corrected head.
