@@ -343,10 +343,10 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   const B6C = {
     labelled: [
       'earn-heading', 'how-heading',
-      'platform-heading', 'returns-heading', 'roles-heading', 'final-cta-heading',
+      'platform-heading', 'roles-heading', 'faq-heading', 'final-cta-heading',
     ],
-    titleIds: ['how-heading', 'platform-heading', 'roles-heading'],
-    h2Ids: ['earn-heading', 'returns-heading', 'final-cta-heading'],
+    titleIds: ['how-heading', 'platform-heading', 'roles-heading', 'faq-heading'],
+    h2Ids: ['earn-heading', 'final-cta-heading'],
   };
 
   it('BATCH 6C — names all six major sections from their own heading', () => {
