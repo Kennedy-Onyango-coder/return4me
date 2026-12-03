@@ -231,6 +231,46 @@ describe('11A admin lost-reports: bounded retrieval', () => {
     expect((await api('GET', '/api/admin/lost-reports?status=withdrawn', adminToken)).status).toBe(200);
   });
 
+  it('archives and restores an eligible unmatched report without deleting its history', async () => {
+    const id = await makeLostReport('archive-restore', {
+      item_name: 'Archive fixture ' + RUN,
+      county: 'Marsabit',
+      location_area: 'Unique archive test location ' + RUN,
+      lost_at_from: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
+      lost_at_to: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
+    });
+    const archived = await api('POST', `/api/admin/lost-reports/${id}/archive`, adminToken, {
+      reason: 'Remove isolated test report from operations',
+    });
+    expect(archived.status).toBe(200);
+    const stored = await db.getLostReportById(id);
+    expect(stored).toBeDefined();
+    expect(stored?.archived_at).toBeTruthy();
+    expect(stored?.customer_id).toBe(CUSTOMER_ID);
+
+    const operational = await api('GET', '/api/admin/lost-reports?archive=active&search=' + encodeURIComponent(id), adminToken);
+    expect(operational.body.data.some((row: any) => row.id === id)).toBe(false);
+    const archiveList = await api('GET', '/api/admin/lost-reports?archive=archived&search=' + encodeURIComponent(id), adminToken);
+    expect(archiveList.body.data.some((row: any) => row.id === id && row.archived_at)).toBe(true);
+
+    const restored = await api('POST', `/api/admin/lost-reports/${id}/restore`, adminToken, {
+      reason: 'Restore isolated test report after cleanup check',
+    });
+    expect(restored.status).toBe(200);
+    const afterRestore = await db.getLostReportById(id);
+    expect(afterRestore?.archived_at).toBeNull();
+    expect(afterRestore?.customer_id).toBe(CUSTOMER_ID);
+  });
+
+  it('refuses to archive an unclassified Lost Report because no-match status is unknown', async () => {
+    const id = await makeLostReport('archive-unclassified', { category_id: null });
+    const response = await api('POST', `/api/admin/lost-reports/${id}/archive`, adminToken, {
+      reason: 'Attempt to archive an unclassified report',
+    });
+    expect(response.status).toBe(409);
+    expect((await db.getLostReportById(id))?.archived_at).toBeNull();
+  });
+
   it('searches only the public reference and safe item name', async () => {
     const uniqueName = 'Safe search fixture ' + RUN;
     const id = await makeLostReport('search', { item_name: uniqueName });
