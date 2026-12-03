@@ -5256,6 +5256,7 @@ async function createApp() {
         // than re-sent.
         payoutOutcome: row.payout_outcome ?? null,
         providerBatchId: row.provider_batch_id ?? null,
+        providerFileId: row.provider_file_id ?? null,
         providerTransactionId: row.provider_transaction_id ?? null,
         // Masked: an operator needs to identify the row, not to read customer
         // PII off a reconciliation list.
@@ -5285,6 +5286,7 @@ async function createApp() {
         const body = req.body && typeof req.body === 'object' ? req.body : {};
         const ledgerEntryId = String(req.params?.ledgerEntryId || '').trim();
         const providerBatchId = typeof body.providerBatchId === 'string' ? body.providerBatchId.trim() : '';
+        const providerFileId = typeof body.providerFileId === 'string' ? body.providerFileId.trim() : '';
         const providerTransactionId = typeof body.providerTransactionId === 'string' ? body.providerTransactionId.trim() : '';
         const providerReference = typeof body.providerReference === 'string' ? body.providerReference.trim() : '';
         const account = typeof body.account === 'string' ? body.account.trim() : '';
@@ -5295,7 +5297,7 @@ async function createApp() {
         const statusCode = typeof body.statusCode === 'string' ? body.statusCode.trim().toUpperCase() : '';
         const digits = (value: string) => value.replace(/\D/g, '');
 
-        if (!ledgerEntryId || !providerBatchId || !providerTransactionId || !providerReference ||
+        if (!ledgerEntryId || (!providerBatchId && !providerFileId) || !providerTransactionId || !providerReference ||
             !account || !narrative || !reason || reason.length > 500 || body.amount === null || body.amount === undefined || String(body.amount).trim() === '' ||
             body.confirmedInProviderDashboard !== true || statusCode !== 'TS100' ||
             currency !== 'KES' || !Number.isFinite(amount) || amount < 0) {
@@ -5303,7 +5305,7 @@ async function createApp() {
             error: 'Complete the provider evidence fields, confirm the IntaSend dashboard check, and provide a reason (maximum 500 characters).',
           });
         }
-        if (providerBatchId.length > 100 || providerTransactionId.length > 100 ||
+        if (providerBatchId.length > 100 || providerFileId.length > 100 || providerTransactionId.length > 100 ||
             providerReference.length > 100 || account.length > 30 || narrative.length > 200) {
           return res.status(400).json({ error: 'One or more provider evidence fields exceed the allowed length.' });
         }
@@ -5316,10 +5318,13 @@ async function createApp() {
         if (!isPayoutConfirmable(row)) {
           return res.status(409).json({ error: 'This payout is not in a state that can be manually verified.' });
         }
-        // The stored value is the provider tracking_id, not the dashboard's
-        // BATCH/file label. Do not let an operator substitute a PF_* file id.
-        if (!row.provider_batch_id || row.provider_batch_id !== providerBatchId) {
-          return res.status(409).json({ error: 'The provider tracking ID does not match the one recorded for this payout.' });
+        // IntaSend tracking_id and file_id are different identifiers. Match
+        // each value to its own stored column; never accept a PF_* file id as a
+        // send-money tracking_id.
+        if ((!row.provider_batch_id && !row.provider_file_id) ||
+            (row.provider_batch_id && row.provider_batch_id !== providerBatchId) ||
+            (row.provider_file_id && row.provider_file_id !== providerFileId)) {
+          return res.status(409).json({ error: 'The provider tracking ID or file ID does not match the identifiers recorded for this payout.' });
         }
         if (row.provider_transaction_id && row.provider_transaction_id !== providerTransactionId) {
           return res.status(409).json({ error: 'The IntaSend transaction ID conflicts with the transaction already recorded.' });
@@ -5351,11 +5356,12 @@ async function createApp() {
           providerBatchId,
           providerTransactionId,
           providerReference,
+          providerFileId: providerFileId || null,
           auditActor: actor,
           auditAction: 'ADMIN_PAYOUT_MANUAL_VERIFIED',
           auditDetails:
             `Administrator ${actor} manually verified payout ledger row ${row.id} against the IntaSend merchant dashboard. ` +
-            `Batch tracking ID ${providerBatchId}; IntaSend transaction ${providerTransactionId}; M-Pesa receipt ${providerReference}; ` +
+            `Tracking ID ${providerBatchId || '(not recorded)'}; file ID ${providerFileId || '(not recorded)'}; IntaSend transaction ${providerTransactionId}; M-Pesa receipt ${providerReference}; ` +
             `amount KES ${amount.toFixed(2)}; status TS100; narrative ${narrative}. Reason: ${reason}`,
         });
         if (!confirmed) {
