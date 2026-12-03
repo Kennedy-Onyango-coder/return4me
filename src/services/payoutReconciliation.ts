@@ -298,10 +298,7 @@ export async function reconcilePayoutBatchStatus(
 
     if (won) {
       result.confirmedLegIds.push(legId);
-      await ports.audit(
-        'PAYOUT_VERIFIED_COMPLETED',
-        `Payout batch ${trimmed}: ledger leg ${legId} confirmed completed from the authoritative provider status for transaction ${transaction.transactionId}.`,
-      );
+      // The database CAS writes its immutable audit row in the same transaction.
     } else {
       // The CAS lost: the row was already resolved, or it is in a state that
       // positively says no submission was ever made, or its history is NULL
