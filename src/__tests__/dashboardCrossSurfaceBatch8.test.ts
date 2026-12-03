@@ -68,6 +68,7 @@ describe('Combined dashboard Batch 8 — Admin 17-section operations centre', ()
       'Overview',
       'Finance & Payments',
       'Recovery Operations',
+      'Publishing',
       'Platform Settings',
       'Security & Access',
     ]);
