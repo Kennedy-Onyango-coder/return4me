@@ -215,7 +215,9 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
     expect(DISCOVERY).toContain('getCategoryName(item.category_id)');
     expect(DISCOVERY).toContain('item.description');
     expect(DISCOVERY).toContain('item.location_description');
-    expect(DISCOVERY).toContain('formatReportDate(item.created_at)');
+    expect(DISCOVERY).toContain('formatReportDate(item.found_date)');
+    expect(DISCOVERY).toContain('formatReportDateTime(item.created_at)');
+    expect(DISCOVERY).toContain('item.agent?.business_name');
     expect(DISCOVERY).toContain("String(item.id || '').substring(0, 8).toUpperCase()");
     // The location row only renders when the payload actually carries one.
     expect(DISCOVERY).toContain('!isSensitive && location && (');
