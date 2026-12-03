@@ -22,35 +22,37 @@ const sweep = between(server, 'async function releaseDueSettlements()', '// Soci
 const dashboardRows = between(admin, 'dashboardData.pendingSettlements.map(', 'Recent ledger transactions');
 const reunited = between(social, 'async broadcastItemReunited(', '\n};');
 
-describe('30-minute Admin-authorized automatic settlement', () => {
-  it('uses the fixed 30-minute review window and a one-minute executor cadence', () => {
-    expect(policy).toContain('SETTLEMENT_DISPUTE_WINDOW_MS = 30 * 60 * 1000');
+describe('30-minute automatic settlement approval and payout', () => {
+  it('defaults to 30 minutes, supports a bounded future setting and runs every minute', () => {
+    expect(policy).toContain('DEFAULT_SETTLEMENT_REVIEW_WINDOW_MINUTES = 30');
+    expect(policy).toContain('RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES');
     expect(policy).toContain('SETTLEMENT_SWEEP_INTERVAL_MS = 60 * 1000');
     expect(server).toContain('setInterval(releaseDueSettlements, SETTLEMENT_SWEEP_INTERVAL_MS)');
   });
 
-  it('allows Admin approval as soon as handover has a real settle_at, without making a payout call', () => {
+  it('records automatic approval through the durable approval transaction with a due-time CAS', () => {
     expect(approval).toContain('eq(claimsTable.status, "pending_settlement")');
     expect(approval).toContain('isNull(claimsTable.settlement_approved_at)');
     expect(approval).toContain('isNotNull(claimsTable.settle_at)');
-    expect(approval).not.toContain('lte(claimsTable.settle_at');
-    expect(dashboardRows).toContain("'Approve settlement'");
-    expect(dashboardRows).toContain('Admin approval is recorded');
-    expect(dashboardRows).toContain('30-minute review period');
+    expect(approval).toContain('lte(claimsTable.settle_at, approvedAt)');
+    expect(approval).toContain("adminIdentifier === 'SYSTEM'");
+    expect(approval).toContain('CLAIM_SETTLEMENT_AUTO_APPROVED');
+    expect(approval).toContain('buildSettlementAuthorizationSnapshot');
   });
 
-  it('never treats elapsed time alone as authorization and never auto-approves', () => {
-    expect(policy).toContain("claim?.status === 'pending_settlement'");
-    expect(policy).toContain('Boolean(claim.settlement_approved_at)');
-    expect(sweep).toContain('isAutomaticSettlementCandidate(claim, Date.now())');
-    expect(sweep).not.toContain('approveSettlement(');
+  it('automatically approves due claims before selecting payout candidates', () => {
+    expect(sweep).toContain('db.approveSettlement(');
+    expect(sweep).toContain("'SYSTEM'");
+    expect(sweep).toContain('isAutomaticSettlementCandidate(eligibleClaim, Date.now())');
+    expect(sweep).toContain('no payout was initiated');
+    expect(sweep).not.toContain('awaiting Admin approval');
   });
 
   it('acquires the existing database release CAS before the guarded executor', () => {
     expect(sweep).toContain('db.attemptSettlementRelease(claim.id)');
-    expect(sweep).toContain('executeClaimSettlement(claim.id, \'SYSTEM\')');
+    expect(sweep).toContain("executeClaimSettlement(claim.id, 'SYSTEM')");
     expect(sweep.indexOf('db.attemptSettlementRelease(claim.id)'))
-      .toBeLessThan(sweep.indexOf('executeClaimSettlement(claim.id, \'SYSTEM\')'));
+      .toBeLessThan(sweep.indexOf("executeClaimSettlement(claim.id, 'SYSTEM')"));
   });
 
   it('never automatically resubmits provider outcomes or legacy payout rows', () => {
@@ -59,12 +61,13 @@ describe('30-minute Admin-authorized automatic settlement', () => {
     expect(sweep).toContain('no automatic resubmission was attempted');
   });
 
-  it('projects releasing claims and explains the same lifecycle to Admin, Agent and Claimant', () => {
-    expect(server).toContain("c.status === 'pending_settlement' || c.status === 'releasing'");
-    expect(server).toContain('claimStatus: c.status');
-    expect(dashboardRows).toContain("ps.claimStatus === 'releasing'");
-    expect(claimStatus).toContain('30-minute review period');
-    expect(agentHub).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
+  it('keeps manual controls exceptional and explains automatic processing across dashboards', () => {
+    expect(dashboardRows).toContain('Record manual approval');
+    expect(dashboardRows).toContain('Manual payout recovery');
+    expect(dashboardRows).toContain('No Admin action is required');
+    expect(dashboardRows).toContain('automatically records approval and initiates eligible payouts');
+    expect(claimStatus).toContain('configured review period');
+    expect(agentHub).toContain('automatically approves and initiates eligible payouts');
   });
 
   it('closes the found listing and queues/retries reunited notices only on Facebook for Admin approval', () => {
