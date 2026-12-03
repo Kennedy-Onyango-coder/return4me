@@ -30,7 +30,7 @@ describe('Batch B — the public bar is English-only (no language control)', () 
   });
 
   it('does not alter the five-item public information architecture', () => {
-    for (const destination of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
     expect(navbar).not.toMatch(/t\.agentBtn/);
