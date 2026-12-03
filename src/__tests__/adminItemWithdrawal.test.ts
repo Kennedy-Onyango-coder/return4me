@@ -125,7 +125,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(method).toContain("item.assigned_agent_id");
     expect(method).toContain('claimsTable');
     expect(method).toContain('disputesTable');
-    expect(method).toContain('itemAgentAssignmentsTable');
+    expect(method).toContain('getItemAssignmentHistory(id)');
     expect(method).toContain('ADMIN_ARCHIVE_FOUND_ITEM');
     expect(method).not.toContain('.delete(');
     const routeStart = server.indexOf("app.post('/api/admin/items/:id/archive'");
