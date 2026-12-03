@@ -6473,8 +6473,8 @@ async function createApp() {
         (!liveText || liveText.length > 6000)) {
         return res.status(400).json({ error: 'Enter the exact live post text you verified (1–6,000 characters).' });
       }
-      if (liveText !== null && liveText.length > 6000) {
-        return res.status(400).json({ error: 'Verified live post text must be 6,000 characters or fewer.' });
+      if (liveText !== null && (!liveText || liveText.length > 6000)) {
+        return res.status(400).json({ error: 'Verified live post text must contain 1–6,000 characters.' });
       }
       const liveTextHash = liveText !== null
         ? crypto.createHash('sha256').update(liveText).digest('hex')
