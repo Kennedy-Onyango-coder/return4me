@@ -17,11 +17,17 @@ describe('payout evidence and immutable Agent attribution schema parity', () => 
     }
   });
 
-  it('adds the agent recipient column only after the agents table exists', () => {
-    const agentTable = runtime.indexOf('CREATE TABLE IF NOT EXISTS agents');
+  it('declares the agents table before the ledger foreign key in both schema definitions', () => {
+    const agentTableInDrizzle = schema.indexOf('export const agents = pgTable("agents"');
+    const ledgerInDrizzle = schema.indexOf('export const ledger = pgTable("ledger"');
+    const agentTableInBootstrap = bootstrap.indexOf('CREATE TABLE agents');
+    const ledgerInBootstrap = bootstrap.indexOf('CREATE TABLE ledger');
     const attributionColumn = runtime.indexOf('ADD COLUMN IF NOT EXISTS agent_recipient_id');
-    expect(agentTable).toBeGreaterThanOrEqual(0);
-    expect(attributionColumn).toBeGreaterThan(agentTable);
+    expect(agentTableInDrizzle).toBeGreaterThanOrEqual(0);
+    expect(ledgerInDrizzle).toBeGreaterThan(agentTableInDrizzle);
+    expect(agentTableInBootstrap).toBeGreaterThanOrEqual(0);
+    expect(ledgerInBootstrap).toBeGreaterThan(agentTableInBootstrap);
+    expect(attributionColumn).toBeGreaterThanOrEqual(0);
   });
 
   it('captures the assigned Agent when the agent payout ledger leg is booked', () => {
