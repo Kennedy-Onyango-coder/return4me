@@ -457,3 +457,42 @@ The approval gate does not retroactively remove or edit posts already live on pr
 - In progress: implement the durable per-platform approval lifecycle and Admin review experience.
 - Pending: provider ID capture, external edit/takedown controls, remaining Admin page audits through Audit Log, integrated acceptance and exact-head CI.
 - Blocked: no known blocker. No production provider calls or data migrations are authorized by this phase.
+
+
+## Phase 1 follow-on — Overview, Publication Activity and text-first post templates
+
+**Implementation branch:** `feat/admin-overview-publication-text-templates`  
+**Base:** `main` at `1ce0b15d15d8744763ac693b371c1c753ce7c699` (PR #65 merge)  
+**Scope:** Reorganise publication operations into a dedicated Admin page, simplify the Found Items category filter, and replace generated social graphics with clean platform-formatted text previews.
+
+### Implemented in source
+
+- Added `social` to the canonical Admin navigation registry as a dedicated **Publication Activity** destination under a Publishing group.
+- Removed the publication monitor from the global console shell so it no longer appears scattered across every Admin section.
+- Added a clear Overview link card to Publication Activity. The global social-publishing emergency pause remains in the shell and keeps its existing server-enforced behaviour.
+- Mounted the existing bounded monitor on its own page; search, platform/status filters, pagination, per-platform approvals, edit/takedown, retries, reconciliation, audit reasons and hidden provider error details remain intact.
+- Removed the generated 1200 × 1200 branded graphic from the approval path. Admin now reviews the exact text preview and approves it with the existing preview hash and reason.
+- Kept the existing item-media policy: ordinary items may use their verified item photo; sensitive documents may use only the separate blurred preview or approved placeholder. No original sensitive document image is sent.
+- Reworked Facebook and Telegram copy into a readable text hierarchy with a clear heading, short introduction, concise labelled facts, privacy note and claim call-to-action. X remains within its 280-character limit and uses the same facts.
+- Replaced the Found Items `Quick Categories` chip row with one labelled dropdown. It retains the same `itemCategoryFilter` state and the same filtering behaviour.
+
+### Safety and behaviour retained
+
+- Every platform publication remains `awaiting_admin_approval` until an Admin approves that platform.
+- Approval still requires the current preview hash, a 5–500 character reason, the current Admin session and an unpaused publishing state.
+- No provider send occurs before the approval transition.
+- Sensitive names/document numbers remain masked; private contact details remain excluded; the original sensitive image remains protected.
+- The social emergency pause remains global and fail-safe.
+- No provider error details, provider identifiers, payout, payment or settlement controls were exposed or changed.
+- No production migration, live provider action, production configuration change or deployment was performed.
+
+### Acceptance evidence to collect
+
+- [ ] Targeted social formatter and publication monitor regression tests.
+- [ ] Admin navigation/Overview/Quick Categories regression tests.
+- [ ] Exact-head TypeScript/lint, full Vitest suite and production build.
+- [ ] Browser keyboard/focus and responsive/route acceptance.
+- [ ] Secret scan.
+- [ ] Confirm each platform preview renders readable text and the item-media privacy policy remains enforced.
+
+**Status:** Source implementation committed to the feature branch; exact-head CI and independent product acceptance pending. No merge or deployment is authorised by this roadmap update.
