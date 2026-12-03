@@ -344,7 +344,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         </button>
                         {awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || !graphicBase64 || !!graphicError} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview || !graphicBase64 || !!graphicError} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
                           </button>
                           <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
