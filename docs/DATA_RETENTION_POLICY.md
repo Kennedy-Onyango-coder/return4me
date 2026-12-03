@@ -35,7 +35,8 @@ the retention period for the *entire record* has genuinely expired.
 |---|---|---|---|
 | **Finder contact data** (`items.finder_phone`, `finder_email`) | Phone/email of the person who reported a found item | Anonymized 2 years after the item's final status (claimed/expired/rejected) **[NEEDS LEGAL SIGN-OFF]** | No ongoing operational need once an item's lifecycle is over; a 2-year window covers the realistic dispute/reopening window. |
 | **Owner contact data** (`claims.owner_phone`, `owner_email`, `owner_identifying_details`) | Phone/email/identity details of a claimant | On a verified self-service erasure request, `claims.owner_phone` is redacted, `owner_email` is cleared, the ID-proof URL is cleared and identifying details are replaced with an erasure marker. The current code does not retain `claims.owner_phone` for the 7-year financial period. | The claim and financial records remain; direct owner contact fields are redacted by the erasure operation. |
-| **Customer account phone** (`customers.phone`) | Registered phone used to identify the customer account | Currently remains on the customer row after a verified erasure request; the account is suspended and the account name is redacted. No time-based deletion is implemented for this retained identifier **[NEEDS LEGAL SIGN-OFF]** | This is current code behaviour, not a confirmed legal retention requirement. Confirm the lawful basis and a defined retention/deletion period before approving the policy. |\n| **ID proof photos** (`claims.owner_id_proof_url`, uploaded ID images) | Government ID / passport images submitted as ownership proof | Deleted (not just anonymized — the image itself) 90 days after claim resolution, **except** claims that were disputed or flagged for fraud, held 2 years **[NEEDS LEGAL SIGN-OFF]** | ID document images are the single most sensitive artifact in this system; minimize the retention window aggressively once their purpose (verifying a claim) is served. |
+| **Customer account phone** (`customers.phone`) | Registered phone used to identify the customer account | Currently remains on the customer row after a verified erasure request; the account is suspended and the account name is redacted. No time-based deletion is implemented for this retained identifier **[NEEDS LEGAL SIGN-OFF]** | This is current code behaviour, not a confirmed legal retention requirement. Confirm the lawful basis and a defined retention/deletion period before approving the policy. |
+| **ID proof photos** (`claims.owner_id_proof_url`, uploaded ID images) | Government ID / passport images submitted as ownership proof | Deleted (not just anonymized — the image itself) 90 days after claim resolution, **except** claims that were disputed or flagged for fraud, held 2 years **[NEEDS LEGAL SIGN-OFF]** | ID document images are the single most sensitive artifact in this system; minimize the retention window aggressively once their purpose (verifying a claim) is served. |
 | **Agent ID documents** (`agents.id_document_photo_url`) | National ID used to vet an Agent partner | Retained for the duration of the Agent relationship + 2 years after termination **[NEEDS LEGAL SIGN-OFF — likely has a KYC/AML-adjacent retention obligation]** | Agents are business partners, not consumer end users; this is a vetting/compliance record, not consumer PII in the same sense. |
 | **Agent shop photos** (`agents.shop_photo_url`) | Photo of the Agent's physical premises | Retained for the duration of the Agent relationship + 1 year | Lower sensitivity; kept for dispute/verification reference during and shortly after the relationship. |
 | **Dispute evidence** (`dispute_evidence` table, claimant ID proofs submitted during a dispute) | Evidence submitted when two people claim the same item | Retained 2 years after dispute resolution **[NEEDS LEGAL SIGN-OFF]** | Disputes are the highest-fraud-risk workflow; a longer window protects against reopened/escalated disputes and potential legal action. |
@@ -75,9 +76,14 @@ the retention period for the *entire record* has genuinely expired.
 
 ## 4. Implementation status
 
-- **On-demand user erasure:** implemented (`purgeUserData`), already
-  follows the PII-vs-financial-record separation principle this document
-  formalizes.
+- **On-demand user erasure:** implemented (`purgeUserData`), but it is
+  selective rather than a complete account wipe: the customer name is redacted,
+  the account is suspended, claim/item contact and evidence fields are redacted
+  or removed, account-to-claim links and selected reputation/strike rows are
+  deleted, while `customers.phone`, claim/payment/ledger history and the audit
+  log remain. New erasure audit events use a masked phone reference; older audit
+  entries may contain the full phone. The retained account phone and historical
+  audit identifiers require legal/compliance review.
 - **Automated, time-based sweeps:** as of this document, one category has
   a real automated sweep implemented as a concrete proof of the pattern —
   see `handoverEvidenceRetentionSweep` in `server.ts`, which purges
