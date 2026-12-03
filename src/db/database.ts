@@ -986,6 +986,8 @@ export interface LedgerEntry {
   provider_transaction_id?: string | null;
   /** M-Pesa/provider receipt reference, distinct from IntaSend transaction id. */
   provider_reference?: string | null;
+  /** Immutable agent recipient identity captured when the payout is booked. */
+  agent_recipient_id?: string | null;
   failure_reason?: string | null;
   /**
    * E3A — what the PROVIDER did with this row's payout attempt, recorded
@@ -1378,6 +1380,7 @@ function parseLedgerEntry(row: any): LedgerEntry {
     provider_batch_id: row.provider_batch_id || null,
     provider_transaction_id: row.provider_transaction_id || null,
     provider_reference: row.provider_reference || null,
+    agent_recipient_id: row.agent_recipient_id || null,
     failure_reason: row.failure_reason || null,
     // E3A — normalized to a real vocabulary value or null. An unrecognized
     // stored value (impossible through this codebase, but not through a manual
@@ -7749,6 +7752,7 @@ class DatabaseEngine {
           claim_id: claimId,
           item_id: item.id,
           type: "agent_payout",
+          agent_recipient_id: agent.id,
           amount: String(agentShare),
           phone_or_till: agent.mpesa_till_or_paybill,
           status: "pending",
