@@ -554,9 +554,11 @@ describe('I — the Agent Hub publishes paid, pending, disputed and review-requi
   it('the earnings projection carries all four fields through the client boundary', () => {
     for (const field of ['pendingSettlementEarnings', 'pendingSettlementsCount', 'disputedSettlementEarnings', 'disputedSettlementsCount', 'reviewRequiredEarnings', 'reviewRequiredCount']) {
       expect(TYPES, `${field} missing from AgentEarnings`).toContain(field);
-      expect(HOOK, `${field} missing from the hook state`).toContain(field);
+
       expect(HUB, `${field} missing from the Hub`).toContain(field);
     }
+    // The hook stores the complete server-owned earnings projection as one typed object.
+    expect(HOOK).toContain('useState<AgentEarnings | null>');
   });
 
   it('the Hub keeps paid earnings and pending settlement visually distinct', () => {
@@ -567,7 +569,7 @@ describe('I — the Agent Hub publishes paid, pending, disputed and review-requi
     expect(HUB).toContain('formatEarnings(props.agentEarnings?.pendingSettlementEarnings)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.completedPayoutsCount)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.pendingSettlementsCount)');
-    expect(HUB).toContain('Awaiting automatic payout');
+    expect(HUB).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
     expect(HUB).toContain('Payout on hold — claim under dispute review');
     expect(HUB).toContain('Payout needs Return4me review');
     expect(HUB).toContain('handovers awaiting settlement');
