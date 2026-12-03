@@ -62,6 +62,12 @@ export interface PayoutBatchStatusView {
   transactions: Array<{
     transactionId: string | null;
     providerStatus: string | null;
+    statusCode: string | null;
+    providerReference: string | null;
+    account: string | null;
+    amount: string | null;
+    currency: string | null;
+    narrative: string | null;
     verdict: PayoutTransactionVerdict;
   }>;
 }
@@ -70,7 +76,8 @@ export interface PayoutBatchStatusView {
 export type PayoutSkipReason =
   | 'provider_verdict_not_completed'
   | 'unmatched_provider_transaction'
-  | 'leg_not_confirmable';
+  | 'leg_not_confirmable'
+  | 'provider_identity_mismatch';
 
 export interface PayoutReconciliationResult {
   /** The provider was asked AND answered about this batch. */
@@ -102,7 +109,7 @@ export interface PayoutReconciliationPorts {
   ) => Promise<Array<PayoutLegIdentity & { status?: string | null; payout_outcome?: string | null }>>;
   confirmVerified: (
     legId: string,
-    ids: { providerBatchId: string; providerTransactionId: string },
+    ids: { providerBatchId: string; providerTransactionId: string; providerReference: string },
   ) => Promise<boolean>;
   audit: (action: string, details: string) => Promise<void>;
 }
@@ -119,6 +126,7 @@ export const payoutReconciliationPorts: PayoutReconciliationPorts = {
     db.confirmPayoutVerified(legId, {
       providerBatchId: ids.providerBatchId,
       providerTransactionId: ids.providerTransactionId,
+      providerReference: ids.providerReference,
       failureReason: null,
     }),
   audit: (action, details) => db.logAudit('SYSTEM', action, details),
@@ -207,6 +215,47 @@ export async function reconcilePayoutBatchStatus(
       continue;
     }
 
+    // A transaction id alone is not sufficient evidence. Require the distinct
+    // M-Pesa receipt, exact submitted recipient, exact KES amount, KES currency,
+    // and the role+claim narrative recorded by this application.
+    const matchingLeg = legs.filter((leg) =>
+      leg.provider_batch_id === status.providerTrackingId &&
+      leg.provider_transaction_id === transaction.transactionId
+    );
+    const legForEvidence = matchingLeg.length === 1 ? matchingLeg[0] : null;
+    const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\\D/g, '') : '';
+    const cents = (value: unknown) => {
+      const parsed = typeof value === 'number' ? value : (typeof value === 'string' ? Number(value) : NaN);
+      return Number.isFinite(parsed) ? Math.round(parsed * 100) : null;
+    };
+    const expectedNarrative = legForEvidence && legForEvidence.claim_id
+      ? `R4M-${legForEvidence.type === 'agent_payout' ? 'AGENT' : 'FINDER'}-${legForEvidence.claim_id}`
+      : null;
+    const evidenceMatches = Boolean(
+      legForEvidence &&
+      transaction.statusCode === 'TS100' &&
+      transaction.providerReference?.trim() &&
+      transaction.currency?.trim().toUpperCase() === 'KES' &&
+      digits(transaction.account) &&
+      digits(transaction.account) === digits(legForEvidence.phone_or_till) &&
+      cents(transaction.amount) !== null &&
+      cents(transaction.amount) === cents(legForEvidence.amount) &&
+      expectedNarrative &&
+      transaction.narrative?.trim() === expectedNarrative
+    );
+    if (!evidenceMatches) {
+      result.skipped.push({
+        transactionId: transaction.transactionId,
+        verdict: transaction.verdict,
+        reason: 'provider_identity_mismatch',
+      });
+      await ports.audit(
+        'PAYOUT_VERIFICATION_IDENTITY_MISMATCH',
+        `Payout batch ${trimmed}: provider transaction ${transaction.transactionId || '(none)'} did not match the ledger recipient, amount, currency, claim reference, or receipt evidence. No ledger row was changed.`,
+      );
+      continue;
+    }
+
     const legId = matchPayoutTransactionToLegs(
       { batchId: status.providerTrackingId, transactionId: transaction.transactionId },
       legs,
@@ -232,6 +281,7 @@ export async function reconcilePayoutBatchStatus(
     const won = await ports.confirmVerified(legId, {
       providerBatchId: status.providerTrackingId as string,
       providerTransactionId: transaction.transactionId as string,
+      providerReference: transaction.providerReference as string,
     });
 
     if (won) {
