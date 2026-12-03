@@ -36,6 +36,21 @@ describe('PayoutReconciliationScheduler', () => {
     expect(reconcile).toHaveBeenCalledTimes(2);
   });
 
+  it('backs off unverified provider lookups instead of treating an empty report as resolved', async () => {
+    const reconcile = vi.fn()
+      .mockResolvedValueOnce({ handled: false, unresolvedLegIds: [] })
+      .mockResolvedValueOnce({ handled: true, unresolvedLegIds: [] });
+    const scheduler = new PayoutReconciliationScheduler({
+      listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-UNVERIFIED' }],
+      reconcile,
+    }, { baseBackoffMs: 2_000 });
+    await scheduler.runOnce(5_000);
+    await scheduler.runOnce(6_999);
+    expect(reconcile).toHaveBeenCalledTimes(1);
+    await scheduler.runOnce(7_000);
+    expect(reconcile).toHaveBeenCalledTimes(2);
+  });
+
   it('removes a batch from its schedule after every leg is resolved', async () => {
     const reconcile = vi.fn()
       .mockResolvedValueOnce({ handled: true, unresolvedLegIds: ['leg-1'] })
