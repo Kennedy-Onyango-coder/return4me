@@ -405,6 +405,11 @@ export interface PayoutLegIdentity {
   id: string;
   provider_batch_id?: string | null;
   provider_transaction_id?: string | null;
+  /** Local payout facts used for full provider-evidence comparison. */
+  claim_id?: string | null;
+  type?: string | null;
+  amount?: number | string | null;
+  phone_or_till?: string | null;
 }
 
 /** One provider-reported transaction, keyed by the two ids we correlate on. */
