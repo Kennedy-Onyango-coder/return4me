@@ -258,7 +258,7 @@ describe('16.1 Batch 1: the console shows and resolves unclassified reports', ()
     expect(clientTs).toContain("if (opts.unclassifiedOnly) url += '&unclassified=true'");
     // The pinned load-effect dependency list is unchanged (offset/reload/token/
     // county); a filter change re-queries through `reloadToken`.
-    expect(sectionTsx).toMatch(/\\[offset, reloadToken, token, county, search, status, archive\\]/);
+    expect(sectionTsx).toMatch(/\[offset, reloadToken, token, county, search, status, archive\]/);
     expect(sectionTsx).toMatch(/const handleUnclassifiedChange[\s\S]{0,220}setReloadToken/);
   });
 
