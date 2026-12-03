@@ -108,6 +108,7 @@ export function evaluateSettlementReadiness(
 
   const dataComplete = Boolean(item && agent && category);
   const itemNotOnHold = Boolean(item) &&
+    typeof item.status === 'string' &&
     item.status !== 'suspected_stolen' &&
     item.status !== 'legal_hold';
   conditions.push(
