@@ -879,7 +879,9 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                   readable and keeps the real zero value the ledger holds. Nothing
                   is summed, coerced or reconstructed here. */}
               {(!isFiniteNumber(props.agentEarnings?.totalEarned) ||
-                !isFiniteNumber(props.agentEarnings?.pendingSettlementsCount)) && (
+                !isFiniteNumber(props.agentEarnings?.pendingSettlementsCount) ||
+                !isFiniteNumber(props.agentEarnings?.disputedSettlementsCount) ||
+                !isFiniteNumber(props.agentEarnings?.reviewRequiredCount)) && (
                 <span className="mt-1 block text-small font-semibold text-[var(--appearance-text-muted)]">
                   {t.agentEarningsUnavailableNote}
                 </span>
@@ -898,7 +900,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             <div className="bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div>
                 <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] block">
-                  {'Pending settlement (not yet paid — Admin approval and 30-minute review period)'}
+                  {'Awaiting automatic payout (not yet paid — 30-minute review period)'}
                 </span>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}
@@ -906,6 +908,44 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               </div>
               <div className="bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border border-[var(--appearance-border)] rounded-standard px-4 py-2 text-caption font-bold">
                 {props.agentEarnings?.pendingSettlementsCount} {'handovers awaiting settlement'}
+              </div>
+            </div>
+          )}
+
+          {isFiniteNumber(props.agentEarnings?.disputedSettlementsCount) && props.agentEarnings?.disputedSettlementsCount > 0 && (
+            <div className="bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+              <div>
+                <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-warning)] block">
+                  {'Payout on hold — claim under dispute review'}
+                </span>
+                <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
+                  {formatEarnings(props.agentEarnings?.disputedSettlementEarnings)}
+                </span>
+                <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
+                  {'This amount is not paid and is excluded from the normal pending-settlement figure until the dispute is resolved.'}
+                </p>
+              </div>
+              <div className="bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border border-[var(--appearance-border)] rounded-standard px-4 py-2 text-caption font-bold">
+                {props.agentEarnings?.disputedSettlementsCount} {'payouts on hold'}
+              </div>
+            </div>
+          )}
+
+          {isFiniteNumber(props.agentEarnings?.reviewRequiredCount) && props.agentEarnings?.reviewRequiredCount > 0 && (
+            <div className="bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+              <div>
+                <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-warning)] block">
+                  {'Payout needs Return4me review'}
+                </span>
+                <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
+                  {formatEarnings(props.agentEarnings?.reviewRequiredEarnings)}
+                </span>
+                <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
+                  {'These pending payout rows do not match an active settlement or dispute state. They are not reported as paid; contact Return4me support for review.'}
+                </p>
+              </div>
+              <div className="bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border border-[var(--appearance-border)] rounded-standard px-4 py-2 text-caption font-bold">
+                {props.agentEarnings?.reviewRequiredCount} {'payouts requiring review'}
               </div>
             </div>
           )}

@@ -3942,40 +3942,64 @@ class DatabaseEngine {
   public async getAgentEarnings(agentId: string): Promise<{
     /** Completed (genuinely provider-confirmed and paid) agent earnings. */
     totalEarned: number;
-    /** How many completed agent payouts make up `totalEarned`. */
     completedPayoutsCount: number;
-    /** Booked agent payouts still inside their settlement window — not yet paid. */
+    /** Pending rows on claims still in settlement or payout processing. */
     pendingSettlementEarnings: number;
-    /** How many pending agent payouts make up `pendingSettlementEarnings`. */
     pendingSettlementsCount: number;
+    /** Pending rows frozen because the claim is under dispute. */
+    disputedSettlementEarnings: number;
+    disputedSettlementsCount: number;
+    /** Pending rows whose claim state is inconsistent or unavailable. */
+    reviewRequiredEarnings: number;
+    reviewRequiredCount: number;
   }> {
     const noEarnings = {
       totalEarned: 0,
       completedPayoutsCount: 0,
       pendingSettlementEarnings: 0,
       pendingSettlementsCount: 0,
+      disputedSettlementEarnings: 0,
+      disputedSettlementsCount: 0,
+      reviewRequiredEarnings: 0,
+      reviewRequiredCount: 0,
     };
     try {
       const items = await this.getItems();
       const agentItemIds = new Set(items.filter(i => i.assigned_agent_id === agentId).map(i => i.id));
-      if (agentItemIds.size === 0) {
-        return noEarnings;
-      }
-      const ledgerEntries = await this.getLedger();
+      if (agentItemIds.size === 0) return noEarnings;
+
+      const [ledgerEntries, claims] = await Promise.all([this.getLedger(), this.getClaims()]);
+      const claimById = new Map(claims.map((claim) => [claim.id, claim]));
       const agentPayoutRows = ledgerEntries.filter(
-        l => l.type === 'agent_payout' && l.item_id && agentItemIds.has(l.item_id)
+        (row) => row.type === 'agent_payout' && row.item_id && agentItemIds.has(row.item_id),
       );
       const sumOf = (rows: LedgerEntry[]) =>
-        rows.reduce((sum, l) => sum + (typeof l.amount === 'string' ? parseFloat(l.amount) : l.amount), 0);
+        rows.reduce((sum, row) => sum + (typeof row.amount === 'string' ? parseFloat(row.amount) : row.amount), 0);
 
-      const completedPayouts = agentPayoutRows.filter(l => l.status === 'completed');
-      const pendingSettlements = agentPayoutRows.filter(l => l.status === 'pending');
+      const completedPayouts = agentPayoutRows.filter((row) => row.status === 'completed');
+      const pendingRows = agentPayoutRows.filter((row) => row.status === 'pending');
+      const pendingSettlements = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        return status === 'pending_settlement' || status === 'releasing';
+      });
+      const disputedSettlements = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        return status === 'disputed';
+      });
+      const reviewRequired = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        return status !== 'pending_settlement' && status !== 'releasing' && status !== 'disputed';
+      });
 
       return {
         totalEarned: sumOf(completedPayouts),
         completedPayoutsCount: completedPayouts.length,
         pendingSettlementEarnings: sumOf(pendingSettlements),
         pendingSettlementsCount: pendingSettlements.length,
+        disputedSettlementEarnings: sumOf(disputedSettlements),
+        disputedSettlementsCount: disputedSettlements.length,
+        reviewRequiredEarnings: sumOf(reviewRequired),
+        reviewRequiredCount: reviewRequired.length,
       };
     } catch (error) {
       console.error("Failed to compute agent earnings:", error);

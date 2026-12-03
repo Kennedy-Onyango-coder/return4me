@@ -43,8 +43,11 @@ export interface AgentEarnings {
   completedPayoutsCount: number;
   pendingSettlementEarnings: number;
   pendingSettlementsCount: number;
+  disputedSettlementEarnings: number;
+  disputedSettlementsCount: number;
+  reviewRequiredEarnings: number;
+  reviewRequiredCount: number;
 }
-
 /**
  * B2 — the signed-in agent's own identity, as the dashboard actually consumes
  * it. This is the explicit allowlist for GET /api/agents/queue's `agent` field;
