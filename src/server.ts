@@ -190,6 +190,7 @@ import {
 // re-deriving any of it, and so its behaviour is exercised by tests that never
 // boot this file.
 import { reconcilePayoutBatchStatus } from './services/payoutReconciliation';
+import { PayoutReconciliationScheduler } from './services/payoutReconciliationScheduler';
 import { toOwnerSafeAgentView, toOwnerSafeClaimView, toOwnerSafeItemView } from './services/ownerSafeViews';
 // Phase 7B: the shared public (unauthenticated) item read model. getRoughArea
 // moved here from this file so the public search route and the new public
@@ -1383,6 +1384,15 @@ async function startServer() {
   const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[RETURN4ME SERVER] Running on http://0.0.0.0:${PORT}`);
+    // Read-only payout status fallback. This queries only existing unresolved
+    // provider batches; it cannot submit, retry, approve or release a payout.
+    const payoutStatusScheduler = new PayoutReconciliationScheduler({
+      listUnresolvedPayouts: () => db.getUnresolvedPayouts(),
+      reconcile: (trackingId: string) => reconcilePayoutBatchStatus(trackingId),
+    }, {
+      onError: (error) => console.error('[PAYOUT RECONCILIATION SWEEP] Status lookup failed:', error),
+    });
+    payoutStatusScheduler.start();
     // Start background sweep for payment window expiry every 60 seconds
     setInterval(expireStaleClaims, 60000);
     // Start the approved-settlement executor immediately, then every minute.
