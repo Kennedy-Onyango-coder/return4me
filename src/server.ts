@@ -5322,8 +5322,8 @@ async function createApp() {
         // each value to its own stored column; never accept a PF_* file id as a
         // send-money tracking_id.
         if ((!row.provider_batch_id && !row.provider_file_id) ||
-            (row.provider_batch_id && row.provider_batch_id !== providerBatchId) ||
-            (row.provider_file_id && row.provider_file_id !== providerFileId)) {
+            (row.provider_batch_id || '') !== providerBatchId ||
+            (row.provider_file_id || '') !== providerFileId) {
           return res.status(409).json({ error: 'The provider tracking ID or file ID does not match the identifiers recorded for this payout.' });
         }
         if (row.provider_transaction_id && row.provider_transaction_id !== providerTransactionId) {
