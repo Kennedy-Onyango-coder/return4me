@@ -63,10 +63,10 @@ function rowKey(row: PayoutReconciliationRow, index: number): string {
  */
 export default function PayoutReconciliationTable({
   rows,
-  onManualVerify,
+  onManualVerify = () => {},
 }: {
   rows: readonly PayoutReconciliationRow[];
-  onManualVerify: (row: PayoutReconciliationRow) => void;
+  onManualVerify?: (row: PayoutReconciliationRow) => void;
 }) {
   return (
     <AdminTableFrame label="Unresolved payouts table">
