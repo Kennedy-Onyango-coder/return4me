@@ -58,6 +58,9 @@ describe('Admin workspace table foundation', () => {
     expect(payouts).not.toContain('axios.');
     expect(payouts).not.toContain("method: 'POST'");
     expect(payouts).not.toContain('/api/');
-    expect(payouts).not.toMatch(/resubmit|re-?send|refund|mark as paid|retry payout/i);
+    // Ignore explanatory comments: safety assertions must inspect executable/rendered code,
+    // not prose that documents controls which are intentionally absent.
+    const payoutCode = payouts.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+    expect(payoutCode).not.toMatch(/resubmit|re-?send|refund|mark as paid|retry payout/i);
   });
 });
