@@ -176,6 +176,9 @@ const UNSUPPORTED_METHOD_AGENT_ID = `E2E-AGENT-POCHI-${RUN}`;
 // the magic bytes are genuinely present (the check is not weakened).
 const PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+// The Finder report now requires a separately validated 64×64 PNG preview.
+const SENSITIVE_PREVIEW_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAl0lEQVR4nO3QMREAIBDAsJfIjBLcg4wMdMje66yz789GB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoD3o7hH/Pz77pwAAAABJRU5ErkJggg==';
+const TODAY_IN_KENYA = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
 
 let app: any;
 let server: any;
@@ -361,6 +364,8 @@ const reportBody = (over: Record<string, any> = {}) => ({
   // PHASE 16.1 (BATCH 1) — the found-item route now REQUIRES an item name.
   itemName: 'Black smartphone',
   photoBase64: PNG_B64,
+  sensitivePreviewBase64: SENSITIVE_PREVIEW_B64,
+  foundDate: TODAY_IN_KENYA,
   locationDescription: 'Kenyatta Avenue, Nairobi',
   foundCounty: 'Nairobi',
   administrativeUnitId: NAIROBI_UNIT,
