@@ -3764,7 +3764,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             </Button>
           </div>
 
-          <SocialPublicationMonitor token={token} />
 
           {/* The other five emergency pause scopes — reports, claims,
               payments, payouts, handovers. Same server-enforced, fail-safe
@@ -4002,6 +4001,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   shortcut targets an existing section and the queue/finance
                   figures below remain the authoritative operational readout. */}
               <OverviewDashboardHeader onOpenSection={setActiveTab} />
+
+              <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3" aria-labelledby="overview-publication-link-title">
+                <div className="min-w-0 space-y-1">
+                  <h2 id="overview-publication-link-title" className="text-body font-bold text-[var(--appearance-text-primary)]">Publication activity</h2>
+                  <p className="text-caption text-[var(--appearance-text-muted)]">Review posts awaiting approval, platform outcomes and publication history. Each platform requires its own Admin approval.</p>
+                </div>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setActiveTab('social')} className="shrink-0">
+                  Open publication activity <ArrowRight size={ICON_SIZE.metadata} aria-hidden="true" />
+                </Button>
+              </section>
 
               {/* Z1 — NEEDS ATTENTION (B1/B2/B3/B4/B5). The Overview is opened to
                   decide what to do next, so the queues an administrator can act on
@@ -4673,33 +4682,18 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </Select>
                 </div>
 
-                <div className="flex flex-wrap gap-2 pt-2 border-t border-[var(--appearance-border)]">
-                  <span className="text-caption font-bold text-[var(--appearance-text-muted)] self-center uppercase tracking-wider mr-1">Quick Categories:</span>
-                  <button
-                    onClick={() => setItemCategoryFilter('all')}
-                    aria-pressed={itemCategoryFilter === 'all'}
-                    className={`min-h-11 px-3 py-1.5 text-caption font-bold rounded-full border transition cursor-pointer ${
-                      itemCategoryFilter === 'all'
-                        ? 'bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)] border-[var(--appearance-primary)]'
-                        : 'bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border-[var(--appearance-border)] hover:border-[var(--appearance-primary)]'
-                    }`}
+                <div className="pt-2 border-t border-[var(--appearance-border)] max-w-sm">
+                  <Select
+                    label="Quick Categories"
+                    id="item-quick-category-filter"
+                    value={itemCategoryFilter}
+                    onChange={(event) => setItemCategoryFilter(event.target.value)}
                   >
-                    All Categories
-                  </button>
-                  {categories.map((cat: any) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => setItemCategoryFilter(cat.id)}
-                      aria-pressed={itemCategoryFilter === cat.id}
-                      className={`min-h-11 px-3 py-1.5 text-caption font-bold rounded-full border transition cursor-pointer ${
-                        itemCategoryFilter === cat.id
-                          ? 'bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)] border-[var(--appearance-primary)]'
-                          : 'bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] border-[var(--appearance-border)] hover:border-[var(--appearance-primary)]'
-                      }`}
-                    >
-                      {cat.name_en}
-                    </button>
-                  ))}
+                    <option value="all">All Categories</option>
+                    {categories.map((cat: any) => (
+                      <option key={cat.id} value={cat.id}>{cat.name_en}</option>
+                    ))}
+                  </Select>
                 </div>
               </div>
 
@@ -7247,6 +7241,15 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           read and says it may be out of date; a FIRST read that failed shows the
           error and no empty statement, because "no audit entries" would be a
           claim this console did not earn. */}
+      {/* Publication Activity is a dedicated operational workspace. The global
+          publishing pause remains in the console shell; queue review, approvals,
+          history, edits, takedowns and reconciliation live only on this page. */}
+      {activeTab === 'social' && (
+        <div className="r4m-admin-page r4m-admin-page--social space-y-6">
+          <SocialPublicationMonitor token={token} />
+        </div>
+      )}
+
       {activeTab === 'audit' && (
         <div className="r4m-admin-page r4m-admin-page--audit space-y-6">
           <AuditLogPanel token={token} />
