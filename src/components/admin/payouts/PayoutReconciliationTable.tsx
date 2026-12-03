@@ -1,6 +1,7 @@
 import React from 'react';
 import AdminTableFrame from '../shared/AdminTableFrame';
 import Badge from '../../ui/Badge';
+import Button from '../../ui/Button';
 import type { PayoutReconciliationRow } from '../../../services/adminPayoutReconciliationApi';
 
 // =============================================================================
@@ -62,8 +63,10 @@ function rowKey(row: PayoutReconciliationRow, index: number): string {
  */
 export default function PayoutReconciliationTable({
   rows,
+  onManualVerify,
 }: {
   rows: readonly PayoutReconciliationRow[];
+  onManualVerify: (row: PayoutReconciliationRow) => void;
 }) {
   return (
     <AdminTableFrame label="Unresolved payouts table">
@@ -80,6 +83,7 @@ export default function PayoutReconciliationTable({
             <th scope="col" className={TH_CLASS}>{'Recipient'}</th>
             <th scope="col" className={TH_CLASS}>{'Provider references'}</th>
             <th scope="col" className={TH_CLASS}>{'Recorded'}</th>
+            <th scope="col" className={TH_CLASS}>{'Exceptional action'}</th>
           </tr>
         </thead>
         <tbody>
@@ -143,6 +147,15 @@ export default function PayoutReconciliationTable({
                       <span className={`block mt-1 ${MUTED_CLASS}`}>{'Age unknown'}</span>
                     </span>
                   )}
+              </td>
+              <td className={TD_CLASS}>
+                {row.ledgerEntryId && row.providerBatchId && row.outcome.mayHaveMovedMoney ? (
+                  <Button size="sm" variant="secondary" onClick={() => onManualVerify(row)}>
+                    {'Manual verification'}
+                  </Button>
+                ) : (
+                  <span className={MUTED_CLASS}>{'Provider tracking ID required'}</span>
+                )}
               </td>
             </tr>
           ))}
