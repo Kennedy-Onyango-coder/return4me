@@ -51,6 +51,23 @@ describe('Admin social publication monitoring boundary', () => {
     expect(monitor).toContain('Unknown outcomes are never retried automatically.');
   });
 
+  it('lets Admin reconcile uncertain provider outcomes without replaying provider actions', () => {
+    const start = server.indexOf("app.post('/api/admin/social/:id/reconcile'");
+    expect(start).toBeGreaterThan(-1);
+    const body = server.slice(start, start + 2600);
+    expect(body).toContain("req.user?.role !== 'admin'");
+    expect(body).toContain('verification_basis');
+    expect(body).toContain('db.reconcileSocialPublication');
+    expect(body).not.toContain('SocialService.');
+    expect(database).toContain('public async reconcileSocialPublication(');
+    expect(database).toContain("'SOCIAL_PUBLICATION_RECONCILED'");
+    expect(monitor).toContain("reconcile(row, 'edit_applied')");
+    expect(monitor).toContain("reconcile(row, 'edit_not_applied')");
+    expect(monitor).toContain("reconcile(row, 'takedown_removed')");
+    expect(monitor).toContain("reconcile(row, 'takedown_still_live')");
+    expect(monitor).toContain('This records your verification only; it will not contact the provider.');
+  });
+
   it('supports audited live-post editing and takedown without exposing provider identifiers', () => {
     expect(server).toContain("app.post('/api/admin/social/:id/edit'");
     expect(server).toContain("app.post('/api/admin/social/:id/takedown'");
