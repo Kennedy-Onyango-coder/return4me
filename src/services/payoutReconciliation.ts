@@ -223,7 +223,7 @@ export async function reconcilePayoutBatchStatus(
       leg.provider_transaction_id === transaction.transactionId
     );
     const legForEvidence = matchingLeg.length === 1 ? matchingLeg[0] : null;
-    const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\\D/g, '') : '';
+    const digits = (value: unknown) => typeof value === 'string' ? value.replace(/\D/g, '') : '';
     const cents = (value: unknown) => {
       const parsed = typeof value === 'number' ? value : (typeof value === 'string' ? Number(value) : NaN);
       return Number.isFinite(parsed) ? Math.round(parsed * 100) : null;
