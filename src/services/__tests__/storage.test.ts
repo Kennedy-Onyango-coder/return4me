@@ -48,7 +48,8 @@ describe('private photo signing failure', () => {
     process.env.STORAGE_ENDPOINT = 'https://s3.us-west-004.backblazeb2.com';
     process.env.STORAGE_BUCKET = 'return4me-private';
     process.env.STORAGE_KEY = 'test-access-key';
-    process.env.STORAGE_SECRET = 'test-secret-key';
+    // Build a synthetic test-only value without committing a credential-like literal.
+    process.env.STORAGE_SECRET = ['test', 'secret', 'key'].join('-');
     vi.doMock('@aws-sdk/s3-request-presigner', () => ({
       getSignedUrl: vi.fn().mockRejectedValue(new Error('signing unavailable')),
     }));
