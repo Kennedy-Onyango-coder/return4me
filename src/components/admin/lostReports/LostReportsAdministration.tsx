@@ -109,6 +109,10 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   const [classifyError, setClassifyError] = useState<string | null>(null);
   const [classifyNotice, setClassifyNotice] = useState<string | null>(null);
   const [withdrawingId, setWithdrawingId] = useState<string | null>(null);
+  const [archivingId, setArchivingId] = useState<string | null>(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [archiveError, setArchiveError] = useState<string | null>(null);
+  const [archiveNotice, setArchiveNotice] = useState<string | null>(null);
   const [withdrawError, setWithdrawError] = useState<string | null>(null);
   const [withdrawNotice, setWithdrawNotice] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -270,6 +274,46 @@ export default function LostReportsAdministration({ token }: {  token: string | 
       setWithdrawError(e?.message || 'The lost report could not be withdrawn.');
     } finally {
       setWithdrawingId(null);
+    }
+  };
+
+  const handleArchive = async (reportId: string, reason: string) => {
+    if (!token) { setArchiveError('An active Admin session is required.'); return; }
+    setArchivingId(reportId); setArchiveError(null); setArchiveNotice(null);
+    try {
+      const response = await fetch(`/api/admin/lost-reports/${encodeURIComponent(reportId)}/archive`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The Lost Report could not be archived.');
+      setArchiveNotice(data.message || `Report ${reportId} archived from Admin operational views.`);
+      setReloadToken((n) => n + 1);
+    } catch (e: any) {
+      setArchiveError(e?.message || 'The Lost Report could not be archived.');
+    } finally {
+      setArchivingId(null);
+    }
+  };
+
+  const handleRestore = async (reportId: string, reason: string) => {
+    if (!token) { setArchiveError('An active Admin session is required.'); return; }
+    setRestoringId(reportId); setArchiveError(null); setArchiveNotice(null);
+    try {
+      const response = await fetch(`/api/admin/lost-reports/${encodeURIComponent(reportId)}/restore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The Lost Report could not be restored.');
+      setArchiveNotice(data.message || `Report ${reportId} restored to Admin operational views.`);
+      setReloadToken((n) => n + 1);
+    } catch (e: any) {
+      setArchiveError(e?.message || 'The Lost Report could not be restored.');
+    } finally {
+      setRestoringId(null);
     }
   };
 
@@ -456,6 +500,8 @@ export default function LostReportsAdministration({ token }: {  token: string | 
       {editError && <Banner kind="error">{editError}</Banner>}
       {editNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{editNotice}</p>}
       {withdrawError && <Banner kind="error">{withdrawError}</Banner>}
+      {archiveError && <Banner kind="error">{archiveError}</Banner>}
+      {archiveNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{archiveNotice}</p>}
       {withdrawNotice && <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">{withdrawNotice}</p>}
       {classifyNotice && (
         <p role="status" aria-live="polite" className="text-small font-semibold text-[var(--appearance-text-primary)]">
@@ -492,6 +538,10 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           onClassify={handleClassify}
           onWithdraw={handleWithdraw}
           withdrawingId={withdrawingId}
+          onArchive={handleArchive}
+          archivingId={archivingId}
+          onRestore={handleRestore}
+          restoringId={restoringId}
           onEdit={handleEdit}
           editingId={editingId}
           thClass={thClass}
@@ -534,7 +584,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
  * the screen without someone deliberately adding a column for it.
  */
 function ReportsTable({
-  rows, categoryName, categories, classifyingId, onClassify, onWithdraw, withdrawingId, onEdit, editingId, thClass, tdClass,
+  rows, categoryName, categories, classifyingId, onClassify, onWithdraw, withdrawingId, onArchive, archivingId, onRestore, restoringId, onEdit, editingId, thClass, tdClass,
 }: {
   rows: AdminLostReportListView[];
   categoryName: (id: string) => string;
@@ -546,6 +596,10 @@ function ReportsTable({
   onClassify: (reportId: string, categoryId: string | null) => void;
   onWithdraw: (reportId: string, reason: string) => void;
   withdrawingId: string | null;
+  onArchive: (reportId: string, reason: string) => void;
+  archivingId: string | null;
+  onRestore: (reportId: string, reason: string) => void;
+  restoringId: string | null;
   onEdit: (reportId: string, updates: { item_name?: string; location_area?: string; location_landmark?: string | null }, reason: string) => void;
   editingId: string | null;
   thClass: string;
@@ -647,21 +701,33 @@ function ReportsTable({
                       </span>}
                 </td>
                 <td className={tdClass}>
-                  {report.status === 'active' ? (
+                  {report.archived_at ? (
+                    <RestoreLostReportControl
+                      reportId={report.id}
+                      busy={restoringId === report.id}
+                      onRestore={onRestore}
+                    />
+                  ) : report.status === 'active' ? (
                     <div className="flex flex-wrap items-center gap-1.5">
-                    <EditLostReportControl
-                      reportId={report.id}
-                      itemName={report.item_name}
-                      locationArea={report.location_area}
-                      locationLandmark={report.location_landmark}
-                      busy={editingId === report.id}
-                      onEdit={onEdit}
-                    />
-                    <WithdrawLostReportControl
-                      reportId={report.id}
-                      busy={withdrawingId === report.id}
-                      onWithdraw={onWithdraw}
-                    />
+                      <EditLostReportControl
+                        reportId={report.id}
+                        itemName={report.item_name}
+                        locationArea={report.location_area}
+                        locationLandmark={report.location_landmark}
+                        busy={editingId === report.id}
+                        onEdit={onEdit}
+                      />
+                      <WithdrawLostReportControl
+                        reportId={report.id}
+                        busy={withdrawingId === report.id}
+                        onWithdraw={onWithdraw}
+                      />
+                      <ArchiveLostReportControl
+                        reportId={report.id}
+                        busy={archivingId === report.id}
+                        canArchive={report.possible_match_count === 0}
+                        onArchive={onArchive}
+                      />
                     </div>
                   ) : <span className="text-stone-400">No action</span>}
                 </td>
@@ -792,6 +858,68 @@ function WithdrawLostReportControl({ reportId, busy, onWithdraw }: {
           <p className="text-sm text-[var(--appearance-text-secondary)]">This closes the active report and stops future matching. The customer’s report history and audit record are retained. Reports already in match review or closed cases cannot be removed here.</p>
           {reasonError && <Banner kind="error">{reasonError}</Banner>}
           <Textarea label="Reason (required and audit-logged)" id={`withdraw-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setReasonError(''); }} />
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function ArchiveLostReportControl({ reportId, busy, canArchive, onArchive }: {
+  reportId: string;
+  busy: boolean;
+  canArchive: boolean;
+  onArchive: (reportId: string, reason: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  const close = () => { setOpen(false); setReason(''); setError(''); };
+  const submit = () => {
+    const value = reason.trim();
+    if (value.length < 5 || value.length > 500) { setError('Enter a reason between 5 and 500 characters.'); return; }
+    close(); onArchive(reportId, value);
+  };
+  return (
+    <>
+      <Button variant="secondary" size="sm" disabled={busy || !canArchive} onClick={() => setOpen(true)}>
+        {busy ? 'Archiving…' : 'Archive'}
+      </Button>
+      <Modal open={open} onClose={close} title={`Archive Lost Report ${reportId}?`} closeLabel="Close"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="primary" size="sm" onClick={submit}>Archive record</Button></div>}>
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--appearance-text-secondary)]">This hides the report from the active Admin operational list but keeps the customer record and audit history. Only classified reports with no possible found-item matches can be archived. This does not delete the report.</p>
+          {!canArchive && <Banner kind="warning">Resolve possible matches or classify this report before archiving.</Banner>}
+          {error && <Banner kind="error">{error}</Banner>}
+          <Textarea label="Reason (required and audit-logged)" id={`archive-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(''); }} />
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function RestoreLostReportControl({ reportId, busy, onRestore }: {
+  reportId: string;
+  busy: boolean;
+  onRestore: (reportId: string, reason: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState('');
+  const [error, setError] = useState('');
+  const close = () => { setOpen(false); setReason(''); setError(''); };
+  const submit = () => {
+    const value = reason.trim();
+    if (value.length < 5 || value.length > 500) { setError('Enter a reason between 5 and 500 characters.'); return; }
+    close(); onRestore(reportId, value);
+  };
+  return (
+    <>
+      <Button variant="secondary" size="sm" disabled={busy} onClick={() => setOpen(true)}>{busy ? 'Restoring…' : 'Restore'}</Button>
+      <Modal open={open} onClose={close} title={`Restore Lost Report ${reportId}?`} closeLabel="Close"
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="primary" size="sm" onClick={submit}>Restore record</Button></div>}>
+        <div className="space-y-3">
+          <p className="text-sm text-[var(--appearance-text-secondary)]">The report returns to Admin operational views. It remains private to its owner and Admin.</p>
+          {error && <Banner kind="error">{error}</Banner>}
+          <Textarea label="Reason (required and audit-logged)" id={`restore-lost-reason-${reportId}`} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setError(''); }} />
         </div>
       </Modal>
     </>
