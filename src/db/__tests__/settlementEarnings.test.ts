@@ -516,7 +516,7 @@ describe('the settlement sweep and its executor keep their safety guarantees (E3
     // Eligibility is no longer inferred from 'pending' alone: the executor asks
     // the ONE shared predicate, so an accepted/uncertain row cannot be re-sent.
     expect(SERVER_TS).toContain('const submittable = candidates.filter(c => isPayoutSubmittable(c.row));');
-    expect(SERVER_TS).toContain("import { isPayoutSubmittable } from './config/payoutOutcomes';");
+    expect(SERVER_TS).toContain("import { isPayoutSubmittable, isPayoutConfirmable } from './config/payoutOutcomes';");
     // The old status-only gate must NOT come back.
     expect(SERVER_TS).not.toContain("if (finderRow && finderRow.status === 'pending') {");
     expect(SERVER_TS).not.toContain("if (agentRow && agentRow.status === 'pending') {");
