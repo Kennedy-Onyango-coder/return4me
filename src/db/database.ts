@@ -7798,9 +7798,9 @@ class DatabaseEngine {
    * write time (not read-then-write by a caller):
    *   * the claim exists and is still 'pending_settlement' — so a disputed,
    *     frozen, already-released or never-handed-over claim can never be moved;
-   *   * `settlement_approved_at IS NOT NULL` — a durable, human, queryable
-   *     approval is on file. It is never inferred from a timer, a UI action or a
-   *     caller's judgement;
+   *   * `settlement_approved_at IS NOT NULL` — a durable, queryable approval is on
+   *     file, created by an administrator or the automatic review policy; it is
+   *     never inferred from a timer without a persisted approval record;
    *   * `settle_at` IS set AND has elapsed — the review window has genuinely
    *     closed as of THIS write, so a claim that enters the window's edge
    *     between a caller's read and this update still cannot be released.
@@ -8076,8 +8076,7 @@ class DatabaseEngine {
             'SYSTEM',
             'CLAIM_SETTLEMENT_AUTO_APPROVED',
             'Claim ' + claimId + ': automatically approved by policy actor ' + systemActor +
-              ' after the ' + Math.round(SETTLEMENT_DISPUTE_WINDOW_MS / 60000) +
-              '-minute handover review period elapsed. Approved payout total KES ' +
+              ' after the configured handover review period elapsed. Approved payout total KES ' +
               ((authorization.totalMinorUnits ?? 0) / 100).toFixed(2) +
               ' across rows [' + authorization.ledgerIds.join(', ') +
               ']. No Admin action was required; payout submission remains subject to the settlement executor safeguards.',
