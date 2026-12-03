@@ -63,6 +63,11 @@ function statusLabel(value: string): string {
  */
 export default function SocialPublicationMonitor({ token }: { token: string | null }): React.JSX.Element {
   const [rows, setRows] = useState<Publication[]>([]);
+  const [offset, setOffset] = useState(0);
+  const [pagination, setPagination] = useState({ limit: 50, offset: 0, hasMore: false });
+  const [search, setSearch] = useState('');
+  const [platform, setPlatform] = useState('');
+  const [status, setStatus] = useState('');
   const [loading, setLoading] = useState(false);
   const [retrying, setRetrying] = useState<string | null>(null);
   const [actingOn, setActingOn] = useState<string | null>(null);
@@ -86,19 +91,26 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
       return;
     }
     try {
-      const response = await fetch('/api/admin/social-publications?limit=50', {
+      const params = new URLSearchParams({ limit: '50', offset: String(offset) });
+      if (search.trim()) params.set('search', search.trim());
+      if (platform) params.set('platform', platform);
+      if (status) params.set('status', status);
+      const response = await fetch(`/api/admin/social-publications?${params.toString()}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data?.error || 'Could not load social publication records.');
       setRows(Array.isArray(data?.publications) ? data.publications : []);
+      setPagination(data?.pagination && typeof data.pagination.hasMore === 'boolean'
+        ? data.pagination
+        : { limit: 50, offset, hasMore: false });
     } catch (cause: any) {
       setError(cause?.message || 'Could not load social publication records.');
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, offset, search, platform, status]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -297,6 +309,39 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         </button>
       </div>
 
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="min-w-[220px] flex-1 text-xs font-semibold text-[var(--appearance-text-muted)]" htmlFor="social-publication-search">
+          Search item reference
+          <input
+            id="social-publication-search"
+            type="search"
+            value={search}
+            maxLength={80}
+            onChange={(event) => { setSearch(event.target.value); setOffset(0); }}
+            placeholder="Enter item reference"
+            className="mt-1 h-11 w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-sm text-[var(--appearance-text-primary)]"
+          />
+        </label>
+        <label className="text-xs font-semibold text-[var(--appearance-text-muted)]" htmlFor="social-publication-platform">
+          Platform
+          <select id="social-publication-platform" value={platform} onChange={(event) => { setPlatform(event.target.value); setOffset(0); }} className="mt-1 h-11 min-w-36 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-sm text-[var(--appearance-text-primary)]">
+            <option value="">All platforms</option>
+            <option value="facebook">Facebook</option>
+            <option value="telegram">Telegram</option>
+            <option value="twitter">X</option>
+          </select>
+        </label>
+        <label className="text-xs font-semibold text-[var(--appearance-text-muted)]" htmlFor="social-publication-status">
+          Status
+          <select id="social-publication-status" value={status} onChange={(event) => { setStatus(event.target.value); setOffset(0); }} className="mt-1 h-11 min-w-44 rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-sm text-[var(--appearance-text-primary)]">
+            <option value="">All statuses</option>
+            {['awaiting_admin_approval', 'published', 'edited', 'taken_down', 'edit_unknown', 'takedown_unknown', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin'].map((value) => (
+              <option key={value} value={value}>{statusLabel(value)}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+
       {error && <p role="alert" className="rounded-lg bg-[var(--appearance-danger-soft)] px-3 py-2 text-sm text-[var(--appearance-danger)]">{error}</p>}
       {notice && <p role="status" className="rounded-lg bg-[var(--appearance-success-soft)] px-3 py-2 text-sm text-[var(--appearance-text-primary)]">{notice}</p>}
 
@@ -418,6 +463,13 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
           </table>
         </div>
       )}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--appearance-border)] pt-3">
+        <p className="text-xs text-[var(--appearance-text-muted)]">Showing ${rows.length} records · Page ${Math.floor(offset / 50) + 1}</p>
+        <div className="flex gap-2">
+          <button type="button" onClick={() => setOffset((value) => Math.max(0, value - 50))} disabled={loading || offset === 0} className="min-h-10 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Previous</button>
+          <button type="button" onClick={() => setOffset((value) => value + 50)} disabled={loading || !pagination.hasMore} className="min-h-10 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Next</button>
+        </div>
+      </div>
       <p className="text-xs text-[var(--appearance-text-muted)]">
         Approval is required separately for each platform. Unknown outcomes are never retried automatically. Reconcile the provider account before requesting a retry.
       </p>
