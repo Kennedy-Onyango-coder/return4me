@@ -20,7 +20,7 @@ const between = (source: string, start: string, end: string) => {
 const approval = between(database, 'public async approveSettlement(', 'public async getClaimsEligibleForSettlementReview(');
 const sweep = between(server, 'async function releaseDueSettlements()', '// Social-media emergency stop:');
 const dashboardRows = between(admin, 'dashboardData.pendingSettlements.map(', 'Recent ledger transactions');
-const reunited = between(social, 'async broadcastItemReunited(', 'async postToTelegram(');
+const reunited = between(social, 'async broadcastItemReunited(', 'async getPublicationPreview(');
 
 describe('30-minute Admin-authorized automatic settlement', () => {
   it('uses the fixed 30-minute review window and a one-minute executor cadence', () => {
@@ -64,7 +64,7 @@ describe('30-minute Admin-authorized automatic settlement', () => {
     expect(server).toContain('claimStatus: c.status');
     expect(dashboardRows).toContain("ps.claimStatus === 'releasing'");
     expect(claimStatus).toContain('30-minute review period');
-    expect(agentHub).toContain('Admin approval and 30-minute review period');
+    expect(agentHub).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
   });
 
   it('closes the found listing and queues/retries reunited notices only on Facebook for Admin approval', () => {
