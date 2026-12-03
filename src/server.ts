@@ -7053,6 +7053,18 @@ async function createApp() {
             code: approval.code,
           });
         }
+        const approvedClaimForSchedule = approval.claim ?? (await db.getClaim(claimId));
+        if (approvedClaimForSchedule?.settle_at && new Date(approvedClaimForSchedule.settle_at).getTime() > Date.now()) {
+          return res.status(202).json({
+            success: true,
+            approval: approvalRecorded ? 'recorded' : 'already_on_file',
+            approved_by: approval.claim?.settlement_approved_by ?? adminIdentifier,
+            approved_at: approval.claim?.settlement_approved_at ?? null,
+            payout: 'scheduled',
+            settle_at: approvedClaimForSchedule.settle_at,
+            message: 'Admin approval is recorded. No payout was submitted because the 30-minute review period is still open; the automatic executor will initiate it after the deadline if no dispute or hold blocks the claim.',
+          });
+        }
         const approvalState = approvalRecorded ? 'recorded' : 'already_on_file';
         const approvedBy = approval.claim?.settlement_approved_by ?? adminIdentifier;
         const approvedAt = approval.claim?.settlement_approved_at ?? null;

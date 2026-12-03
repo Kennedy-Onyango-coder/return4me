@@ -121,9 +121,9 @@ export const SETTLEMENT_QUEUE_STATES: readonly SettlementQueueState[] = [
  * of all five outcomes and still keeps these rows out of the actionable figure.
  */
 export const SETTLEMENT_QUEUE_STATE_LABELS: Record<SettlementQueueState, string> = {
-  ready_now: 'ready now',
+  ready_now: 'Admin approval needed',
   in_window: 'in window',
-  approved_not_initiated: 'approved, not initiated',
+  approved_not_initiated: 'approved, automatic payout pending',
   advancing: 'payout activity recorded',
   undetermined: 'need review',
 };
@@ -263,6 +263,9 @@ export function classifySettlementQueueRow(
   ): SettlementQueueEntry => ({ claimId, state, approvalSource, undeterminedReason });
 
   if (record === null) return result('undetermined', null, 'the settlement row could not be read');
+  // A claim holding the database release lock is already in the automatic
+  // payout executor, even if the provider has not yet recorded a leg outcome.
+  if (record.claimStatus === 'releasing') return result('advancing');
 
   // 1. A leg that has been submitted outranks every other fact about the row.
   const legs = record.payoutRecipients;

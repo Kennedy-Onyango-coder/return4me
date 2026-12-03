@@ -2810,53 +2810,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   };
 
   // ---------------------------------------------------------------------------
-  // D-2B-B — MANUAL SETTLEMENT IS TWO SEPARATE, DELIBERATE STEPS.
+  // SETTLEMENT POLICY — Admin authorization first, automatic payout after 30m.
   //
-  // WHY THIS EXISTS
-  //   The console offered ONE control per pending settlement, "Release Now",
-  //   wired to the retained release route. Since D-2B-B the server will only move
-  //   money for a claim that ALREADY carries a durable administrator approval
-  //   (`settlement_approved_at`) whose `settle_at` review window has elapsed, and
-  //   no flag can waive either — so that control could not do what its copy
-  //   promised ("released automatically once settleAt passes, or immediately here
-  //   via admin override"): nothing ever auto-releases and there is no override,
-  //   so an elapsed but unapproved claim is simply never paid.
-  //
-  //   The console offers THREE actions, and the first two stay deliberately
-  //   separate:
-  //     * "Approve settlement" records the human sign-off and its REQUIRED,
-  //       audit-logged reason. It moves no money, changes no claim status and
-  //       never reaches the provider.
-  //     * "Initiate payout" moves the money, and the server accepts it only for a
-  //       claim that already carries that durable approval once `settle_at` has
-  //       elapsed.
-  //     * "Approve & pay" (D-2B-B Batch 4) is the combined action for the case the
-  //       two-step flow handles badly: one operator has decided to pay NOW, so the
-  //       approval and the initiation are confirmed ONCE, behind the operator's
-  //       OWN password. It is the SAME money path, not a second one: it calls the
-  //       same approval CAS and the same release CAS + executor, and it can only
-  //       approve what the approval route could approve and initiate what the
-  //       initiate route could initiate.
-  //   Approving cannot initiate, initiating cannot approve, and the combined
-  //   action is never a shortcut around either check: there is no chaining in any
-  //   direction, so an approval recorded early disburses nothing, and an
-  //   initiation can never stand in for a missing approval.
-  //
-  //   The route is the authority in every case. The Initiate control is DISABLED
-  //   while the dashboard reports that either precondition is unmet — a missing
-  //   or unparseable `settleAt` counts as unmet, which is the fail-closed default
-  //   the server applies to the same field — and if the server still refuses, the
-  //   409 `reasons[]` it returns are surfaced verbatim rather than replaced by a
-  //   guess (see settlementRefusalMessage).
-  //
-  // WHAT DID NOT CHANGE
-  //   The legacy release HANDLER and its route stay
-  //   (handleReleaseSettlementNow => the release route), which the server applies
-  //   the same durable-approval + elapsed-window checks to. What D-2B-B Batch 3
-  //   removed is its last UI call site: the pending-settlement interface renders
-  //   no legacy release control, so the endpoint is retained for compatibility
-  //   (docs/api.md) while the console offers exactly ONE money PATH — approve
-  //   then initiate, or both confirmed together as "Approve & pay".
+  // The Admin may approve the exact booked finder/agent payout rows as soon as
+  // handover is recorded. Approval is a durable human decision with a reason;
+  // it does not move money. The background executor waits until settle_at,
+  // rechecks the dispute/hold state and every ledger/recipient/provider guard,
+  // then starts payout automatically. The manual initiate action remains only
+  // as an audited recovery path for a due, already-approved claim.
   // ---------------------------------------------------------------------------
   // PHASE 3 — read-only readiness per pending settlement. A missing entry means
   // "not checked yet"; the server still decides on initiation.
@@ -5314,7 +5275,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       // A missing or unparseable settle_at is NOT due — both read
                       // as "the review window has not elapsed", the fail-closed
                       // default the server applies to the same field.
-                      const isDue = settleAtDate !== null && !Number.isNaN(settleAtDate.getTime()) && settleAtDate.getTime() <= Date.now();
+                      const hasValidSettleAt = settleAtDate !== null && !Number.isNaN(settleAtDate.getTime());
+                      const isDue = hasValidSettleAt && settleAtDate.getTime() <= Date.now();
+                      const claimIsReleasing = ps.claimStatus === 'releasing';
                       // Fail closed on the approval too: only the persisted
                       // column counts, so a payload that omits the field can
                       // never read as approved.
@@ -5369,7 +5332,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               <span className="text-[var(--appearance-text-muted)]">Item {ps.itemId}</span>
                               <span className="text-[var(--appearance-text-muted)]/60 mx-1.5">·</span>
                               <span className={`font-bold ${isDue ? 'text-status-success' : 'text-status-warning'}`}>
-                                {settleAtDate ? (isDue ? 'Due now' : `Settles ${settleAtDate.toLocaleString()}`) : 'No settle time set'}
+                                {claimIsReleasing ? 'Automatic payout processing' : settleAtDate ? (isDue ? 'Automatic payout due' : `Review closes ${settleAtDate.toLocaleString()}`) : 'No settle time set'}
                               </span>
                               {ps.lockedTotalFee !== null && (
                                 <span className="text-[var(--appearance-text-muted)]"> · KES {ps.lockedTotalFee} claim fee</span>
@@ -5385,7 +5348,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 variant="primary"
                                 size="sm"
                                 loading={isApproving}
-                                disabled={hasApproval || reasonStepOpen || isInitiating || isReleasing || approveAndPayStepOpen}
+                                disabled={hasApproval || !hasValidSettleAt || claimIsReleasing || reasonStepOpen || isInitiating || isReleasing || approveAndPayStepOpen}
                                 onClick={() => promptSettlementApproval(ps.claimId)}
                               >
                                 {'Approve settlement'}
@@ -5411,6 +5374,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   hasApproval,
                                   isDue,
                                   busy:
+                                    claimIsReleasing ||
                                     isApproving ||
                                     isReleasing ||
                                     isApprovingAndPaying ||
@@ -5423,7 +5387,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 })}
                                 onClick={() => promptSettlementPayoutConfirmation(ps.claimId)}
                               >
-                                {'Initiate payout'}
+                                {'Manual payout recovery'}
                               </Button>
                               {/* D-2B-B BATCH 4 — "Approve & pay". The combined path
                                   for a due settlement with NO approval on file: it
@@ -5440,7 +5404,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   variant="accent"
                                   size="sm"
                                   loading={isApprovingAndPaying}
-                                  disabled={!isDue || isApproving || isInitiating || isReleasing || reasonStepOpen}
+                                  disabled={!isDue || claimIsReleasing || isApproving || isInitiating || isReleasing || reasonStepOpen}
                                   onClick={() => promptSettlementApproveAndPay(ps.claimId)}
                                 >
                                   {'Approve & pay'}
@@ -5459,11 +5423,23 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               window closes would promise an action the server must
                               reject. Nothing here is a security control: the
                               server re-decides every condition on the request. */}
-                          {!isDue && (
+                          {!hasValidSettleAt ? (
                             <p className="text-caption text-[var(--appearance-text-muted)]">
-                              {settleAtDate
-                                ? `Settlement approval and payout are unavailable until the dispute review window closes at ${settleAtDate.toLocaleString()}. The server refuses an unelapsed settle_at for either action, so this is an eligibility condition rather than a UI preference.`
-                                : 'Settlement approval and payout are unavailable because this claim has no settle_at review window recorded. The server refuses both actions without one.'}
+                              {'Admin approval and automatic payout are blocked because this handover has no readable settlement deadline. Ask an administrator to investigate the claim record.'}
+                            </p>
+                          ) : !isDue ? (
+                            <p className="text-caption text-[var(--appearance-text-muted)]">
+                              {hasApproval
+                                ? `Admin approval is recorded. The automatic payout executor will start after the 30-minute review period closes at ${settleAtDate!.toLocaleString()}, provided no dispute, fraud review or hold blocks the claim.`
+                                : `You can authorize the exact payout rows now. The system will not submit money until the 30-minute review period closes at ${settleAtDate!.toLocaleString()} and all safety checks pass.`}
+                            </p>
+                          ) : claimIsReleasing ? (
+                            <p className="text-caption text-[var(--appearance-text-muted)]">
+                              {'The automatic payout executor has acquired this claim. Provider confirmation is still pending; do not start another payout.'}
+                            </p>
+                          ) : (
+                            <p className="text-caption text-[var(--appearance-text-muted)]">
+                              {'The review period has elapsed. The automatic executor will initiate an approved payout; the manual recovery action is available only if an Admin needs to recover a due claim after reviewing its provider and ledger state.'}
                             </p>
                           )}
 
@@ -5477,8 +5453,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               never inferred from the presence of a control. */}
                           <p className="text-caption text-[var(--appearance-text-muted)]">
                             {hasApproval
-                              ? `Settlement approved by ${ps.settlementApprovedBy || 'an administrator'}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Payout initiation is a separate step.`
-                              : 'No settlement approval recorded. Payout initiation is refused until one is on file.'}
+                              ? `Settlement approved by ${ps.settlementApprovedBy || 'an administrator'}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Automatic payout initiation is scheduled for the end of the 30-minute review period, subject to the server's final safety checks.`
+                              : 'No settlement approval recorded. The automatic executor will not initiate a payout until an Admin records approval with a reason.'}
                           </p>
 
                           {/* GATE 2 — WHAT the approval covered, from the

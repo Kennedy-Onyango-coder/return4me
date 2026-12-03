@@ -572,3 +572,14 @@ the table above, so every generic caller still refuses it.
 A transition from a status to itself is permitted as an explicit idempotent
 no-op, so a retried request that re-asserts the current state is not an error.
 `*` is honoured only as a source, never as a destination.
+
+
+## Automatic settlement after Admin authorization
+
+A successful in-person handover moves the claim to `pending_settlement` and books the finder and agent payout rows. The review deadline is fixed at 30 minutes after that handover. An Admin can record approval immediately during that period; the approval requires a reason and snapshots the exact booked payout rows and total. Approval is a human authorization, not a provider request.
+
+When the deadline has elapsed, the one-minute settlement executor considers only claims that are still `pending_settlement`, have a persisted Admin approval, and have a readable `settle_at`. A database compare-and-swap on claim status, approval and deadline permits only one server instance to acquire the release lock. The executor re-reads the item, dispute/hold state, recipient destinations, booked ledger amounts, approval snapshot, payout pause and wallet routing before contacting IntaSend.
+
+The executor does not auto-approve. A dispute, suspected-stolen/legal hold, paused payouts, invalid or changed recipient, mismatched approval snapshot, unsafe wallet configuration, or unreadable ledger blocks submission. Any payout row with submission history other than `not_submitted` is sent to reconciliation and is never automatically resubmitted. Provider acceptance or an unknown response is not treated as payment; only confirmed completed payout ledger rows can finalize the claim as `released`. The existing Admin manual initiation endpoint remains a guarded recovery path, not the normal payout trigger.
+
+No production environment, provider credentials, database migration, live payout or deployment is changed by the source implementation alone. Independent acceptance and operator/provider verification remain required before release.
