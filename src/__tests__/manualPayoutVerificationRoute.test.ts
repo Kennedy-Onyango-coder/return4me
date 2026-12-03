@@ -28,8 +28,8 @@ describe('exceptional manual payout verification route', () => {
       'providerFileId: providerFileId || null',
       'row.provider_transaction_id !== providerTransactionId',
       'entry.provider_reference === providerReference',
-      'digits(account) !== digits(row.phone_or_till)',
-      'Math.round(amount * 100) !== Math.round(Number(row.amount) * 100)',
+      'normalizePayoutRecipientForEvidence(account) !== normalizePayoutRecipientForEvidence(row.phone_or_till)',
+      'payoutAmountToCents(amount) !== payoutAmountToCents(row.amount)',
       "currency !== 'KES'",
       'narrative !== expectedNarrative',
     ]) expect(route).toContain(field);
