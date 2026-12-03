@@ -197,7 +197,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
                   <td className="px-4 py-3 text-stone-500">Finders, Owners, Agents</td>
                 </tr>
                 <tr className="bg-stone-50/40">
-                  <td className="px-4 py-3 font-bold text-stone-900">Sensitive / Special Category</td>
+                  <td className="px-4 py-3 font-bold text-stone-900">High-sensitivity identity data</td>
                   <td className="px-4 py-3 text-stone-600">National ID number, passport number, other physical document identifiers, photographic copies of government ID.</td>
                   <td className="px-4 py-3 text-stone-500">Owners (disputes/Tier 3), Agents (KYC)</td>
                 </tr>
