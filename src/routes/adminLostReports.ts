@@ -249,7 +249,7 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
       // the same as the customer-facing matches route: one indexed query plus one
       // batched dispute lookup, then a deterministic in-memory comparison per row.
       const activeRows = rows.filter(
-        (report) => report.status === DEFAULT_LOST_REPORT_STATUS && isLostReportClassified(report),
+        (report) => report.status === DEFAULT_LOST_REPORT_STATUS && !report.archived_at && isLostReportClassified(report),
       );
       let matchCounts = new Map<string, number>();
       if (activeRows.length > 0) {
