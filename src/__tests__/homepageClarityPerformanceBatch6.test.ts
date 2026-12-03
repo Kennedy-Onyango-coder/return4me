@@ -117,7 +117,7 @@ describe('Homepage clarity — trust, privacy and direct answers', () => {
     expect(faq).toContain('Are identification documents shown publicly?');
     expect(faq).toContain('Can I contact the Finder or Agent directly?');
     expect(faq).toContain('Any applicable claim fee is shown in the payment step before you pay.');
-    expect(faq).toContain('Recovery is not guaranteed.');
+    expect(faq).toContain('an item may not be found or returned');
     expect(faq).toContain('Who operates Return4me?');
     expect(faq).toContain('Elligrace Technologies Limited');
   });
