@@ -74,7 +74,7 @@ import {
   type SettlementRefusalCode,
 } from './config/settlementRefusal';
 import { evaluateSettlementReadiness } from './config/settlementReadiness';
-import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS, isAutomaticSettlementCandidate } from './config/settlementPolicy';
+import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS, SETTLEMENT_DISPUTE_WINDOW_LABEL, isAutomaticSettlementCandidate } from './config/settlementPolicy';
 // BATCH 3 — the pure rule that compares WHAT was approved with WHAT is about to
 // be paid (total + payout ledger rows).
 import {
@@ -804,9 +804,9 @@ if (serverPortResolution.source === 'env') {
   console.log(`[CONFIG] PORT is not set; using the default server port ${PORT}.`);
 }
 
-// The handover review period is a fixed 30 minutes. The database stores the
-// resulting settle_at deadline; only a durable Admin approval plus the atomic
-// due-time CAS can authorize automatic payout initiation.
+// The handover review period defaults to 30 minutes and can be adjusted
+// with RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES. The chosen duration is
+// captured in each claim's settle_at deadline; existing claims are unchanged.
 const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;
 
 // Rate Limiters Configuration
@@ -8935,31 +8935,113 @@ async function executeClaimSettlement(
 
 }
 
-// Automatic settlement executor. It does NOT auto-approve: only claims carrying
-// a durable, reasoned Admin approval are eligible. The 30-minute deadline is
-// checked again by attemptSettlementRelease() in one database UPDATE, which is
-// also the cross-instance lock. Disputes and holds change/block the claim before
-// this CAS; the executor then re-reads payout, recipient, ledger, wallet and
-// provider state before making any request.
-//
-// A payout row with any submission history other than `not_submitted` is never
-// sent again by this sweep. Ambiguous, accepted, rejected, completed or legacy
-// rows stay in reconciliation for a human; only a positively untouched payout
-// pair can reach the provider. A failed preflight with no provider submission may
-// be reconsidered on a later pass after its underlying condition is corrected.
+// Automatic settlement executor. Once a claim's configured handover review
+// window has elapsed, the server records a durable SYSTEM approval with the same
+// payout-row/amount snapshot used for administrator approvals. The approval and
+// the release lock are separate database compare-and-swap operations: a dispute,
+// hold or status change between them prevents payout initiation.
 async function releaseDueSettlements() {
   try {
     const due = await db.getClaimsDueForSettlement();
-    const approved = due.filter((claim) => isAutomaticSettlementCandidate(claim, Date.now()));
-    const awaitingReview = due.filter((claim) => claim.settlement_approved_at == null);
+    const approved: any[] = [];
+    let autoApproved = 0;
+    let approvalBlocked = 0;
+
+    for (const claim of due) {
+      let eligibleClaim: any = claim;
+      if (eligibleClaim.settlement_approved_at == null) {
+        // Automatic approval is not a shortcut around the payout preflight.
+        // Run the same read-only checks used by the Admin readiness screen,
+        // excluding only the approval that this transaction is about to create.
+        const item = await db.getItem(claim.item_id);
+        const agent = item?.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : null;
+        const category = item?.category_id ? await db.getCategory(item.category_id) : null;
+        const ledgerRows = await db.getLedgerEntriesForClaim(claim.id);
+        const approvalPayoutRows = ledgerRows.filter(
+          (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
+        );
+        if (
+          approvalPayoutRows.length !== 2 ||
+          approvalPayoutRows.some(
+            (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
+          )
+        ) {
+          approvalBlocked++;
+          console.warn(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval requires exactly two untouched payout legs; provider or ledger reconciliation is required first.`,
+          );
+          continue;
+        }
+        const payoutsPaused = await isPlatformOperationPaused(pauseSettingKey('payouts'));
+        const routing = resolveConfiguredPayoutWalletRouting();
+        const preApprovalReadiness = evaluateSettlementReadiness({
+          claim,
+          item: item ?? null,
+          agent: agent ?? null,
+          category: category ?? null,
+          ledgerRows,
+          payoutsPaused,
+          simulation: {
+            required: isPayoutSimulationRequired(),
+            permitted: isPaymentSimulationEnvironment(process.env.NODE_ENV),
+          },
+          wallet: {
+            disbursementConfigured:
+              process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
+            routingOk: routing.ok,
+            routingCode: routing.code,
+          },
+          automaticApprovalPending: true,
+          now: new Date(),
+        });
+        if (!preApprovalReadiness.ready) {
+          approvalBlocked++;
+          console.warn(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval held by preflight condition(s) [${preApprovalReadiness.blockers.join(', ')}]; no payout was initiated.`,
+          );
+          continue;
+        }
+
+        const approval = await db.approveSettlement(
+          claim.id,
+          'SYSTEM_AUTO_REVIEW_WINDOW',
+          `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed and all local payout preflight checks passed.`,
+        );
+        if (!approval.ok && !approval.alreadyApproved) {
+          approvalBlocked++;
+          console.warn(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval was not recorded (${approval.code}); no payout was initiated.`,
+          );
+          continue;
+        }
+        eligibleClaim = approval.claim ?? await db.getClaim(claim.id);
+        if (approval.ok) {
+          autoApproved++;
+          console.log(
+            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval recorded after the ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review period.`,
+          );
+        }
+      }
+
+      if (eligibleClaim && isAutomaticSettlementCandidate(eligibleClaim, Date.now())) {
+        approved.push(eligibleClaim);
+      }
+    }
+
     if (due.length > 0) {
       console.log(
-        `[SETTLEMENT SWEEP] ${due.length} due claim(s): ${approved.length} Admin-approved candidate(s), ` +
-        `${awaitingReview.length} awaiting Admin approval.`
+        `[SETTLEMENT SWEEP] ${due.length} due claim(s): ${autoApproved} automatically approved, ${approved.length} eligible for payout initiation, ${approvalBlocked} approval(s) blocked.`,
       );
     }
 
     for (const claim of approved) {
+      // A pause is an operational stop, not a reason to create more release
+      // locks. Keep the durable approval and let the next unpaused sweep resume.
+      if (await isPlatformOperationPaused(pauseSettingKey('payouts'))) {
+        console.warn(`[SETTLEMENT SWEEP] Payouts are paused; claim ${claim.id} remains approved and queued.`);
+        continue;
+      }
+
       const payoutRows = (await db.getLedgerEntriesForClaim(claim.id)).filter(
         (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
       );
@@ -8970,14 +9052,14 @@ async function releaseDueSettlements() {
         continue;
       }
 
-      // Atomic status + Admin-approval + elapsed-deadline CAS. Only one server
+      // Atomic status + durable approval + elapsed-deadline CAS. Only one server
       // instance can win, and a dispute/hold/status change makes the update miss.
       const won = await db.attemptSettlementRelease(claim.id);
       if (!won) continue;
       await db.logAudit(
         'SYSTEM',
         'CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED',
-        `Claim ${claim.id}: the 30-minute review window elapsed and durable Admin approval by ${claim.settlement_approved_by || 'an administrator'} was present. The automatic payout executor acquired the release lock; provider submission and outcome are recorded separately.`,
+        `Claim ${claim.id}: the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review window elapsed and automatic approval was present. The automatic payout executor acquired the release lock; provider submission and outcome are recorded separately.`,
       );
       const result = await executeClaimSettlement(claim.id, 'SYSTEM');
       if (result.success) {

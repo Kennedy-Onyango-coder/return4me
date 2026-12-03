@@ -118,7 +118,7 @@ describe('Batch F incremental appearance surface migration', () => {
   });
 
   it('migrates Navbar surfaces and controls while preserving the five-item IA', () => {
-    for (const destination of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
     expect(navbar).not.toMatch(/t\.agentBtn/);

@@ -2810,7 +2810,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   };
 
   // ---------------------------------------------------------------------------
-  // SETTLEMENT POLICY — Admin authorization first, automatic payout after 30m.
+  // SETTLEMENT POLICY — automatic approval and payout after the configured review period.
   //
   // The Admin may approve the exact booked finder/agent payout rows as soon as
   // handover is recorded. Approval is a durable human decision with a reason;
@@ -5222,17 +5222,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               <AdminSnapshotFreshness section="Ledger" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Pending Settlements — claims that have physically handed over
                   the item but whose real M-Pesa payout is still inside the
-                  dispute window. Since D-2B-B a payout is TWO deliberate steps:
-                  recording the approval (a reason is required and is
-                  audit-logged) and then initiating the payout, which the server
-                  accepts only for a claim that already carries that durable
-                  approval once settle_at has elapsed. Nothing auto-releases, and
-                  neither step triggers the other. */}
+                  dispute window. The server now records automatic approval
+                  after the configured review period, then starts eligible payouts
+                  through the existing release lock and final safety checks.
+                  Admin approval and manual recovery remain available for
+                  exceptional cases; neither is required for ordinary claims. */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm p-5 space-y-3">
                 <div>
                   <h3 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Pending Settlements</h3>
                   <p className="text-caption text-[var(--appearance-text-muted)]">
-                    Handover confirmed, payout booked, dispute window still open. Settlement is two separate steps: record the approval (a reason is required and audit-logged), then initiate the payout, which the server accepts only once the review window has elapsed and the approval is on file. Neither step triggers the other, no payout is automatic, and both payout actions ask you to confirm the exact settlement and re-enter your own password first — a submitted request is not reported as a completed payout.
+                    Handover confirmed, payout booked, and the configured review period running. When it ends, the server records approval and initiates eligible payouts automatically if every safety check passes. Admins can monitor progress, pause payouts and investigate exceptions. Manual approval and recovery remain available for exceptional cases; a submitted transfer is never reported as paid until the provider confirms it.
                   </p>
                 </div>
 
@@ -5267,7 +5266,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </div>
                 )}
                 {(!dashboardData.pendingSettlements || dashboardData.pendingSettlements.length === 0) ? (
-                  <p className="text-center text-[var(--appearance-text-muted)] text-caption py-4">No claims currently in the dispute window.</p>
+                  <p className="text-center text-[var(--appearance-text-muted)] text-caption py-4">No claims currently in the settlement review or payout queue.</p>
                 ) : (
                   <div className="min-w-0 space-y-2 break-words">
                     {dashboardData.pendingSettlements.map((ps: any) => {
@@ -5351,7 +5350,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                 disabled={hasApproval || !hasValidSettleAt || claimIsReleasing || reasonStepOpen || isInitiating || isReleasing || approveAndPayStepOpen}
                                 onClick={() => promptSettlementApproval(ps.claimId)}
                               >
-                                {'Approve settlement'}
+                                {'Record manual approval'}
                               </Button>
                               {/* Step 2 — the money. Offered only once the
                                   dashboard reports a durable approval AND an
@@ -5407,7 +5406,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   disabled={!isDue || claimIsReleasing || isApproving || isInitiating || isReleasing || reasonStepOpen}
                                   onClick={() => promptSettlementApproveAndPay(ps.claimId)}
                                 >
-                                  {'Approve & pay'}
+                                  {'Manual approve & pay'}
                                 </Button>
                               )}
                             </div>
@@ -5425,13 +5424,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               server re-decides every condition on the request. */}
                           {!hasValidSettleAt ? (
                             <p className="text-caption text-[var(--appearance-text-muted)]">
-                              {'Admin approval and automatic payout are blocked because this handover has no readable settlement deadline. Ask an administrator to investigate the claim record.'}
+                              {'Automatic approval and payout are blocked because this handover has no readable settlement deadline. Review the handover record before any payout can proceed.'}
                             </p>
                           ) : !isDue ? (
                             <p className="text-caption text-[var(--appearance-text-muted)]">
                               {hasApproval
-                                ? `Admin approval is recorded. The automatic payout executor will start after the 30-minute review period closes at ${settleAtDate!.toLocaleString()}, provided no dispute, fraud review or hold blocks the claim.`
-                                : `You can authorize the exact payout rows now. The system will not submit money until the 30-minute review period closes at ${settleAtDate!.toLocaleString()} and all safety checks pass.`}
+                                ? `Settlement approval is already recorded. Automatic payout initiation follows when the configured review period closes at ${settleAtDate!.toLocaleString()}, provided all safeguards pass.`
+                                : `The server will automatically approve this claim after the review period closes at ${settleAtDate!.toLocaleString()} and initiate payout if every safeguard passes. No Admin action is required.`}
                             </p>
                           ) : claimIsReleasing ? (
                             <p className="text-caption text-[var(--appearance-text-muted)]">
@@ -5439,7 +5438,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             </p>
                           ) : (
                             <p className="text-caption text-[var(--appearance-text-muted)]">
-                              {'The review period has elapsed. The automatic executor will initiate an approved payout; the manual recovery action is available only if an Admin needs to recover a due claim after reviewing its provider and ledger state.'}
+                              {'The review period has elapsed. The server automatically records approval and initiates eligible payouts; no Admin action is required. Manual recovery remains available for exceptional cases after the provider and ledger state have been checked.'}
                             </p>
                           )}
 
@@ -5453,8 +5452,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                               never inferred from the presence of a control. */}
                           <p className="text-caption text-[var(--appearance-text-muted)]">
                             {hasApproval
-                              ? `Settlement approved by ${ps.settlementApprovedBy || 'an administrator'}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Automatic payout initiation is scheduled for the end of the 30-minute review period, subject to the server's final safety checks.`
-                              : 'No settlement approval recorded. The automatic executor will not initiate a payout until an Admin records approval with a reason.'}
+                              ? `${ps.settlementApprovedBy === 'SYSTEM_AUTO_REVIEW_WINDOW' ? 'Automatically approved by Return4me' : `Manually approved by ${ps.settlementApprovedBy || 'an administrator'}`}${ps.settlementApprovedAt ? ` at ${new Date(ps.settlementApprovedAt).toLocaleString()}` : ''}. Automatic payout initiation remains subject to the server's final safety checks.`
+                              : 'Automatic approval has not yet been recorded. The settlement worker will record it and initiate payout when all checks pass; no routine Admin action is required.'}
                           </p>
 
                           {/* GATE 2 — WHAT the approval covered, from the

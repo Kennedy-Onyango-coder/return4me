@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   CalendarDays,
+  Clock,
   ChevronLeft,
   ChevronRight,
   Filter,
@@ -40,6 +41,22 @@ function formatReportDate(value: unknown): string {
   const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
   if (Number.isNaN(date.getTime())) return 'Date unavailable';
   return date.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatReportDateTime(value: unknown): string {
+  if (typeof value !== 'string' && !(value instanceof Date)) return 'Time unavailable';
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time unavailable';
+  return date.toLocaleString('en-KE', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: 'numeric', minute: '2-digit',
+  });
+}
+
+function itemSortTimestamp(item: any): number {
+  const value = item?.found_date || item?.created_at;
+  const timestamp = value ? new Date(value).getTime() : 0;
+  return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
 export default function HomeMarketplace({
@@ -92,6 +109,7 @@ export default function HomeMarketplace({
         if (normalizedQuery) {
           const publicText = [
             getCategoryName(item.category_id),
+            item.item_name,
             item.description,
             item.location_description,
             item.administrative_unit_name,
@@ -101,7 +119,7 @@ export default function HomeMarketplace({
         }
         return true;
       })
-      .sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .sort((a: any, b: any) => itemSortTimestamp(b) - itemSortTimestamp(a));
   }, [items, query, categoryId, county, administrativeUnitId, area, categories]);
 
   useEffect(() => {
@@ -340,7 +358,10 @@ export default function HomeMarketplace({
                       {visibleItems.map((item: any) => {
                         const isSensitive = item.is_sensitive_document !== false;
                         const hasPhoto = Boolean(item.photo_url) && !isSensitive;
-                        const title = getCategoryName(item.category_id);
+                        const categoryTitle = getCategoryName(item.category_id);
+                        const title = !isSensitive && typeof item.item_name === 'string' && item.item_name.trim()
+                          ? item.item_name.trim()
+                          : categoryTitle;
                         const reference = String(item.id || '').substring(0, 8).toUpperCase();
                         const statusText = item.status === 'claimed' ? 'Claimed' : item.status === 'at_agent' ? 'With approved agent' : null;
                         const statusVariant = item.status === 'claimed' ? 'warning' : 'success';
@@ -399,11 +420,30 @@ export default function HomeMarketplace({
                                     <span className="line-clamp-2">{location}</span>
                                   </p>
                                 )}
+                                <div className="mt-3 space-y-1.5 text-caption text-[var(--appearance-text-muted)]">
+                                  <p className="flex items-center gap-2">
+                                    <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+                                    <span>{item.found_date ? `Found ${formatReportDate(item.found_date)}` : 'Date found not provided'}</span>
+                                  </p>
+                                  <p className="flex items-center gap-2">
+                                    <Clock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+                                    <span>{item.created_at ? `Reported ${formatReportDateTime(item.created_at)}` : 'Report time unavailable'}</span>
+                                  </p>
+                                  {item.agent?.business_name && (
+                                    <p className="flex items-center gap-2">
+                                      <ShieldCheck size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+                                      <span className="min-w-0 truncate">{`Held by ${item.agent.business_name}`}</span>
+                                    </p>
+                                  )}
+                                  {item.agent?.rough_area && (
+                                    <p className="flex items-center gap-2">
+                                      <MapPin size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+                                      <span className="min-w-0 truncate">{`Agent area: ${item.agent.rough_area}`}</span>
+                                    </p>
+                                  )}
+                                </div>
                                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--appearance-border)] pt-3 mt-4">
-                                  <span className="inline-flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
-                                    <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" />
-                                    {formatReportDate(item.created_at)}
-                                  </span>
+                                  <span className="text-caption font-semibold text-[var(--appearance-primary)]">View item details</span>
                                   <span className="rounded-compact bg-[var(--appearance-surface-muted)] px-2 py-1 font-mono text-caption text-[var(--appearance-text-primary)]">{reference}</span>
                                 </div>
                               </div>

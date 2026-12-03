@@ -57,16 +57,16 @@ function input(overrides: Record<string, any> = {}) {
     },
   ];
   return {
-    claim,
-    item,
-    agent,
-    category,
-    ledgerRows,
-    payoutsPaused: false,
-    simulation: { required: false, permitted: false },
-    wallet: { disbursementConfigured: true, routingOk: true, routingCode: 'ready' },
-    now: new Date(),
     ...overrides,
+    claim: overrides.claim === null ? null : claim,
+    item: overrides.item === null ? null : item,
+    agent: overrides.agent === null ? null : agent,
+    category: overrides.category === null ? null : category,
+    ledgerRows,
+    payoutsPaused: overrides.payoutsPaused ?? false,
+    simulation: overrides.simulation ?? { required: false, permitted: false },
+    wallet: overrides.wallet ?? { disbursementConfigured: true, routingOk: true, routingCode: 'ready' },
+    now: overrides.now ?? new Date(),
   };
 }
 
@@ -95,10 +95,33 @@ describe('Phase 3 — readiness is a complete local checklist', () => {
     ['disbursement_wallet_missing', { wallet: { disbursementConfigured: false, routingOk: true, routingCode: 'not_required' } }],
     ['wallet_routing_refused', { wallet: { disbursementConfigured: true, routingOk: false, routingCode: 'payout_wallet_is_settlement_wallet' } }],
     ['claim_data_unreadable', { agent: null }],
+    ['item_on_hold', { item: { status: 'legal_hold' } }],
   ])('reports %s as a blocking condition', (code, override) => {
     const result = evaluateSettlementReadiness(input(override as any));
     expect(result.ready).toBe(false);
     expect(result.blockers).toContain(code);
+  });
+
+  it('permits pre-approval evaluation only when the automatic approval is explicitly pending', () => {
+    const result = evaluateSettlementReadiness(input({
+      claim: { settlement_approved_at: null },
+      automaticApprovalPending: true,
+    }));
+    expect(result.ready).toBe(true);
+    expect(result.blockers).toEqual([]);
+    const approval = result.conditions.find((condition) => condition.code === 'durable_approval_missing');
+    expect(approval?.ok).toBe(true);
+    expect(approval?.label).toContain('Automatic approval');
+  });
+
+  it('blocks pre-approval when a legal hold is present', () => {
+    const result = evaluateSettlementReadiness(input({
+      claim: { settlement_approved_at: null },
+      automaticApprovalPending: true,
+      item: { status: 'legal_hold' },
+    }));
+    expect(result.ready).toBe(false);
+    expect(result.blockers).toContain('item_on_hold');
   });
 
   it('every failing condition carries an actionable next action', () => {

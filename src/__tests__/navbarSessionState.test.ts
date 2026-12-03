@@ -89,7 +89,7 @@ describe('11B: ending a session actually ends it everywhere', () => {
 
 describe('11B: the public navigation IA is unchanged', () => {
   it('still exposes exactly the five public destinations', () => {
-    for (const binding of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    for (const binding of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarTsx).toContain(binding);
     }
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);

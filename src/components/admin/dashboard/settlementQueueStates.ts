@@ -2,12 +2,11 @@
 // SETTLEMENT QUEUE — CLASSIFIED FROM THE PUBLISHED CLAIM, APPROVAL AND LEDGER FACTS.
 // =============================================================================
 //
-// The current policy requires a reasoned Admin approval immediately after
-// handover, followed by a fixed 30-minute review window. Once the deadline passes,
-// the automatic executor initiates only an approved claim through the atomic
-// release CAS. The queue distinguishes a due claim awaiting approval, an approved
-// claim waiting for its deadline/executor, a claim already in the executor, and
-// rows whose ledger or approval evidence is incomplete.
+// The current policy starts a configurable review window at verified handover. Once
+// it expires, the server records a durable automatic approval and the executor
+// initiates an eligible payout through the atomic release CAS. The queue distinguishes
+// a due claim awaiting automatic approval, an approved claim awaiting payout, a claim
+// already in the executor, and rows whose ledger or approval evidence is incomplete.
 //
 // The classifier is pure and read-only. It never approves, initiates, retries,
 // releases or reconciles a payout. Server-side guards decide every real action.
@@ -23,7 +22,7 @@ import { isPayoutOutcome, isPayoutSubmittable, isUnresolvedPayoutOutcome } from 
  * within the published tree: the console's settlement-queue classification must not
  * depend on the settlement auto-approval policy module. The three members are the
  * settlement approval contract —
- *   * `system_auto_review_window` — a legacy actor value only; new approvals are Admin-only;
+ *   * `system_auto_review_window` — the server recorded automatic approval after the review window;
  *   * `administrator`            — a named administrator recorded it;
  *   * `unknown`                  — an approval IS on file but carries no usable actor
  *                                  (a legacy row). Reported as such, never assumed
@@ -68,7 +67,7 @@ export const SETTLEMENT_QUEUE_STATES: readonly SettlementQueueState[] = [
  * of all five outcomes and still keeps these rows out of the actionable figure.
  */
 export const SETTLEMENT_QUEUE_STATE_LABELS: Record<SettlementQueueState, string> = {
-  ready_now: 'Admin approval needed',
+  ready_now: 'automatic approval pending',
   in_window: 'in window',
   approved_not_initiated: 'approved, automatic payout pending',
   advancing: 'payout activity recorded',
@@ -84,7 +83,7 @@ export const SETTLEMENT_APPROVAL_SOURCE_LABELS: Record<SettlementApprovalSource,
 
 /** The card's existing sentence, kept verbatim for a genuinely empty queue. */
 export const SETTLEMENT_QUEUE_EMPTY_DESCRIPTION =
-  'Claims in the dispute window awaiting settlement action.';
+  'Claims in the handover review window or awaiting automatic payout.';
 
 /**
  * What the card says when this server build did not publish the array at all.
@@ -281,9 +280,8 @@ export function classifySettlementQueueRow(
     return result('undetermined', null, 'the approved payout rows could not be verified against the booked rows');
   }
 
-  // 4. Approval is NOT payment: the initiation step is still outstanding, whether
-  //    or not the review window has elapsed. An approval with no recorded actor is
-  //    'unknown' — never guessed to be automatic.
+  // 4. Approval is NOT payment: the initiation step is still outstanding. An
+  //    approval with no recorded actor is 'unknown' — never guessed to be automatic.
   return result('approved_not_initiated', readApprovalSource(record.settlementApprovalSource) ?? 'unknown');
 }
 

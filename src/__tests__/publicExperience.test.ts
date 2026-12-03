@@ -125,7 +125,7 @@ describe('contrast remediation (Phase 8.2)', () => {
     // colour that passes AA. Both still hold — --appearance-text-muted is
     // #605B50 in light, byte-identical to --color-ink-muted.
     expect(homeViewTsx).toContain(
-      'text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] mb-3'
+      'text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]'
     );
   });
 

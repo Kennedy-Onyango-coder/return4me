@@ -88,6 +88,41 @@ describe('Homepage Batch 6 — hero loading and motion controls', () => {
   });
 });
 
+describe('Homepage clarity — trust, privacy and direct answers', () => {
+  const faqStart = homeCode.indexOf('aria-labelledby="faq-heading"');
+  const faqEnd = homeCode.indexOf('aria-labelledby="final-cta-heading"', faqStart);
+  const faq = homeCode.slice(faqStart, faqEnd);
+  const trustStart = homeCode.indexOf('aria-labelledby="platform-heading"');
+  const trustEnd = homeCode.indexOf('aria-labelledby="roles-heading"', trustStart);
+  const trust = homeCode.slice(trustStart, trustEnd);
+
+  it('keeps the hero still by default and leaves slide changes under visitor control', () => {
+    expect(homeCode).toContain('const [rotationStopped, setRotationStopped] = useState(true)');
+    expect(homeCode).toContain('setRotationStopped((stopped) => !stopped)');
+  });
+
+  it('replaces repeated marketing copy with specific privacy and safety commitments', () => {
+    expect(trust).toContain('Your details are not a public listing.');
+    expect(trust).toContain('Sensitive document names and original photos stay private');
+    expect(trust).toContain('Finder and claimant contact details are not published');
+    expect(trust).toContain('Ownership checks take place through the private claim process');
+    expect(homeCode).not.toContain('Because getting something back matters.');
+    expect(homeCode).not.toContain('returns-heading');
+  });
+
+  it('provides an accessible native accordion with answers grounded in current behaviour', () => {
+    expect(faq).toContain('<details');
+    expect(faq).toContain('<summary');
+    expect(faq).toContain('What should I do if I have lost an item?');
+    expect(faq).toContain('Are identification documents shown publicly?');
+    expect(faq).toContain('Can I contact the Finder or Agent directly?');
+    expect(faq).toContain('Any applicable claim fee is shown in the payment step before you pay.');
+    expect(faq).toContain('an item may not be found or returned');
+    expect(faq).toContain('Who operates Return4me?');
+    expect(faq).toContain('Elligrace Technologies Limited');
+  });
+});
+
 describe('Homepage Batch 6 — truthful SEO and structured data', () => {
   const expectedDescription =
     'Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.';

@@ -107,6 +107,7 @@ function rawItem(overrides: Record<string, any> = {}) {
     found_county: 'Nairobi City',
     administrative_unit_id: 'unit-roysambu',
     location_description: 'Moi Avenue, Nairobi',
+    found_date: '2026-03-01',
     latitude: SECRET_LATITUDE,
     longitude: SECRET_LONGITUDE,
     finder_phone: SECRET_FINDER_PHONE,
@@ -151,6 +152,7 @@ const PUBLIC_DTO_KEYS = [
   'administrative_unit_id',
   'administrative_unit_name',
   'location_description',
+  'found_date',
   'description',
   'isDescriptionOnly',
   'created_at',
@@ -169,6 +171,7 @@ const RENDERED_ITEM_FIELDS = [
   'found_county',
   'administrative_unit_name',
   'location_description',
+  'found_date',
   'description',
   'created_at',
   'status',
@@ -313,18 +316,20 @@ describe('UX-06 found location and found date', () => {
   });
 
   it("renders the found date in the product's human-readable form, at day precision", () => {
-    expect(readsItem('created_at')).toBe(true);
-    expect(ITEM).toContain("toLocaleDateString('en-US'");
+    expect(readsItem('found_date')).toBe(true);
+    expect(ITEM).toContain("toLocaleDateString('en-KE'");
     expect(ITEM).toContain("month: 'short'");
     expect(ITEM).toContain("day: 'numeric'");
     expect(ITEM).toContain("year: 'numeric'");
-    // No raw ISO timestamp and no invented clock-time precision.
+    expect(readsItem('created_at')).toBe(true);
+    expect(ITEM).toContain('const reportedAt = item?.created_at');
+    expect(ITEM).toContain("toLocaleString('en-KE'");
+    expect(ITEM).toContain("{'Reported'}");
     expect(ITEM).not.toContain('toISOString');
-    expect(ITEM).not.toMatch(/\d{2}:\d{2}/);
   });
 
   it('renders every fact row conditionally, so a missing value is simply absent', () => {
-    for (const derived of ['locationLine', 'foundDate', 'identifyingDetails', 'heldAtLine']) {
+    for (const derived of ['locationLine', 'foundDate', 'reportedAt', 'identifyingDetails', 'heldAtLine']) {
       expect(ITEM, `${derived} must be rendered conditionally`).toContain(`{${derived} ? (`);
     }
     expect(ITEM).not.toContain('${undefined');

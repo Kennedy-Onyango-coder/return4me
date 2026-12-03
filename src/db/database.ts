@@ -7891,6 +7891,7 @@ class DatabaseEngine {
       return { ok: false, alreadyApproved: false, code: 'reason_required', claim: null };
     }
     const adminIdentifier = adminUser && adminUser !== 'admin' ? adminUser : 'admin';
+    const automaticApproval = adminIdentifier === 'SYSTEM_AUTO_REVIEW_WINDOW';
     try {
       return await drizzleDb.transaction(async (tx) => {
         const approvedAt = new Date();
@@ -7904,7 +7905,9 @@ class DatabaseEngine {
             eq(claimsTable.id, claimId),
             eq(claimsTable.status, "pending_settlement"),
             isNull(claimsTable.settlement_approved_at),
-            isNotNull(claimsTable.settle_at)
+            automaticApproval
+              ? lte(claimsTable.settle_at, approvedAt)
+              : isNotNull(claimsTable.settle_at)
           ))
           .returning();
 
@@ -7952,10 +7955,10 @@ class DatabaseEngine {
           await this.logAuditInTx(
             tx,
             adminIdentifier,
-            "CLAIM_SETTLEMENT_APPROVED",
-            `Admin ${adminIdentifier} approved settlement for claim ${claimId}. Reason: ${trimmedReason} ` +
-              `Approved payout total KES ${((authorization.totalMinorUnits ?? 0) / 100).toFixed(2)} ` +
-              `across rows [${authorization.ledgerIds.join(', ')}].`
+            automaticApproval ? "CLAIM_SETTLEMENT_AUTO_APPROVED" : "CLAIM_SETTLEMENT_APPROVED",
+            automaticApproval
+              ? `System automatically approved settlement for claim ${claimId} after the configured handover review window elapsed. Reason: ${trimmedReason} Approved payout total KES ${((authorization.totalMinorUnits ?? 0) / 100).toFixed(2)} across rows [${authorization.ledgerIds.join(', ')}].`
+              : `Admin ${adminIdentifier} approved settlement for claim ${claimId}. Reason: ${trimmedReason} Approved payout total KES ${((authorization.totalMinorUnits ?? 0) / 100).toFixed(2)} across rows [${authorization.ledgerIds.join(', ')}].`
           );
           return {
             ok: true,
@@ -7978,10 +7981,11 @@ class DatabaseEngine {
           ? ('not_pending_settlement' as const)
           : alreadyApproved
             ? ('already_approved' as const)
-            // A claim whose settle_at was never set has NO review window at all;
-            // that is a different fact from a window that has not elapsed yet and
-            // is reported as such.
-            : (!claim.settle_at ? ('no_review_window' as const) : ('error' as const));
+            : (!claim.settle_at
+              ? ('no_review_window' as const)
+              : new Date(claim.settle_at).getTime() > Date.now()
+                ? ('outside_review_window' as const)
+                : ('error' as const));
         return { ok: false, alreadyApproved, code, claim: parseClaim(claim) };
       });
     } catch (error) {

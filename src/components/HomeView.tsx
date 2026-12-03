@@ -87,7 +87,9 @@ export default function HomeView(props: HomeViewProps) {
                          an arrow key): rotation does not resume behind them.
      `prefers-reduced-motion` keeps its existing full pause, unchanged. */
   const [rotationPaused, setRotationPaused] = useState(false);
-  const [rotationStopped, setRotationStopped] = useState(false);
+  // Keep the hero still by default. Visitors can move between slides manually
+  // or opt into rotation; reading the opening message never depends on timing.
+  const [rotationStopped, setRotationStopped] = useState(true);
   const goToSlide = useCallback((i: number) => {
     setRotationStopped(true);
     setCurrent(((i % 4) + 4) % 4);
@@ -138,13 +140,13 @@ export default function HomeView(props: HomeViewProps) {
       eyebrow: 'Return4me',
       h1: (
         <>
-          {"Found something that isn't yours?"}
+          {'Lost or found something?'}
           <span className="block mt-2 text-[var(--appearance-accent)]">
-            {'Help reconnect it with the person who lost it.'}
+            {'Start with the next step.'}
           </span>
         </>
       ),
-      copy: 'Report a found item, help verify its rightful owner and coordinate a handover through an approved agent. Recovery is not guaranteed.',
+      copy: 'Browse found items held by approved agents or report something you have found. Ownership checks and in-person handovers are coordinated through Return4me. Recovery is not guaranteed.',
       primary: { label: t.ownerBtn, view: 'owner' },
       secondary: { label: t.finderBtn, view: 'finder' },
     },
@@ -201,20 +203,20 @@ export default function HomeView(props: HomeViewProps) {
   // ── HOW IT WORKS STEPS ──────────────────────────────────────────────────
   const steps = [
     {
-      title: 'Report',
-      desc: 'Tell us what you lost or found — a photo, a location, a few details.',
+      title: 'Search or report',
+      desc: 'Browse found items held by approved agents, or submit a report for something you have found.',
     },
     {
-      title: 'Match & Verify',
-      desc: 'Return4me checks for matches and verifies rightful ownership securely.',
+      title: 'Verify ownership',
+      desc: 'If you recognise an item, follow the private claim process and provide the information needed to verify that it belongs to you.',
     },
     {
-      title: 'Pay Securely',
-      desc: 'M-Pesa supports applicable fees. Payment, handover and any eligible payout follow the platform’s review and dispute procedures.',
+      title: 'Review the fee',
+      desc: 'M-Pesa supports applicable fees. Any applicable claim fee is shown before payment.',
     },
     {
-      title: 'Collect',
-      desc: 'Collect your item from a verified agent, who hands it over to you in person after you have viewed and verified it.',
+      title: 'Collect in person',
+      desc: 'Complete the handover with the assigned approved agent after the ownership checks are complete.',
     },
   ];
 
@@ -521,7 +523,7 @@ export default function HomeView(props: HomeViewProps) {
                 titleClassName="text-section"
                 eyebrow={'How it works'}
                 title={'Four simple steps'}
-                description={'From report to recovery — we handle the hard parts.'}
+                description={'From reporting to a verified in-person handover, here is what to expect.'}
               />
               <ol className="mt-6 space-y-5">
                 {steps.map((step, i) => (
@@ -657,17 +659,17 @@ export default function HomeView(props: HomeViewProps) {
               <SectionHeading
                 titleId="platform-heading"
                 titleClassName="text-section"
-                eyebrow={'Digital platform'}
-                title={'Everything starts with a report.'}
-                description={'From your phone you can start and manage the return journey — no offices to visit, no forms to post.'}
+                eyebrow={'Privacy and safety'}
+                title={'Your details are not a public listing.'}
+                description={'Return4me shares only the information needed to help someone recognise an item, while keeping personal details and sensitive documents protected.'}
               />
               <ul className="mt-6 space-y-3 text-body font-semibold text-[var(--appearance-text-primary)]">
           {[
-            'Search items agents are holding',
-            'Report a found item',
-            'Verify identity securely',
-            'Track a claim you have started',
-            'Connect with a vetted agent for the handover',
+            'Public listings show only limited item details',
+            'Sensitive document names and original photos stay private',
+            'Finder and claimant contact details are not published',
+            'Ownership checks take place through the private claim process',
+            'In-person handovers are completed through approved agents',
           ].map((ft) => (
             <li key={ft} className="flex items-center gap-3">
               <span className="inline-block h-2 w-2 rounded-full bg-accent-orange shrink-0" aria-hidden="true" />
@@ -696,40 +698,6 @@ export default function HomeView(props: HomeViewProps) {
   </div>
 </section>
 
-      {/* ───────── SUCCESSFUL RETURN / WHY IT MATTERS ───────── */}
-      <section aria-labelledby="returns-heading" className="bg-[var(--appearance-background)] py-14 sm:py-20 border-t border-[var(--appearance-border)]">
-        <div className="mx-auto max-w-7xl px-5 sm:px-12">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14 items-center">
-            {/* Image left — the human outcome */}
-            <div className="relative overflow-hidden rounded-hero shadow-floating">
-              <img
-                src="/assets/return4me-successful-return-1024w.webp"
-                srcSet="/assets/return4me-successful-return-430w.webp 430w, /assets/return4me-successful-return-768w.webp 768w, /assets/return4me-successful-return-1024w.webp 1024w, /assets/return4me-successful-return-1440w.webp 1440w"
-                sizes="(min-width:1024px) 45vw, 100vw"
-                alt={'Lost item being returned to its owner through Return4me'}
-                width="1672"
-                height="941"
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover aspect-[4/3]"
-              />
-            </div>
-            {/* Message right */}
-            <div>
-              <div className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] mb-3">
-                {'Successful returns'}
-              </div>
-              <h2 id="returns-heading" className="text-section font-bold tracking-tight text-[var(--appearance-text-primary)]">
-                {'Because getting something back matters.'}
-              </h2>
-              <p className="mt-4 text-body sm:text-body-large text-[var(--appearance-text-muted)] leading-relaxed max-w-xl">
-                {'Every lost item has a person behind it. Return4me exists to make the journey back possible — safely, transparently and with real people nearby.'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ───────── REQUEST 03 — WHAT RETURN4ME IS FOR ─────────
           Marketing for the four audiences that make the ecosystem work: people
           who lost something, people who found something, Agents, and the
@@ -745,7 +713,7 @@ export default function HomeView(props: HomeViewProps) {
             titleId="roles-heading"
             eyebrow={'How it fits together'}
             title={'One network, four roles'}
-            description={'Return4me only works when the person who lost something, the person who found it and the agent who handles the handover can all reach each other safely.'}
+            description={'Return4me connects the person who lost something, the person who found it and the approved agent through one verified process — without publishing private contact details.'}
           />
 
           <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -814,6 +782,93 @@ export default function HomeView(props: HomeViewProps) {
                 {'See the Agent process'}
               </Button>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── HOMEPAGE FAQ ───────── */}
+      <section aria-labelledby="faq-heading" className="bg-[var(--appearance-surface)] py-14 sm:py-20 border-t border-[var(--appearance-border)]">
+        <div className="mx-auto max-w-7xl px-5 sm:px-12">
+          <SectionHeading
+            titleId="faq-heading"
+            titleClassName="text-section"
+            eyebrow={'Help and answers'}
+            title={'Questions people often ask'}
+            description={'A few useful details about searching, reporting, verification and collection.'}
+          />
+          <div className="mt-8 grid grid-cols-1 gap-3 md:grid-cols-2">
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>What should I do if I have lost an item?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                Browse the found items and look for details that match your property. If you find a possible match, start a claim and follow the private ownership-verification steps.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>How do I report something I have found?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                Choose “I Found Something” and provide accurate details, the date and place it was found, and a clear photo where appropriate. Follow the instructions for handing the item to an approved agent.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>Are identification documents shown publicly?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                No. Sensitive document listings use limited recognition details. Names and document numbers are not published, and the original document photo is not available on the public listing.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>Can I contact the Finder or Agent directly?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                Private contact details are not displayed on public listings. Relevant collection and agent details are shared through the claim process when the required checks have been completed.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>How much does it cost?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                Any applicable claim fee is shown in the payment step before you pay. The amount depends on the item category. M-Pesa is the supported payment method.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>Does Return4me guarantee that an item will be recovered?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                No. Return4me helps people report, verify and coordinate lost-and-found handovers, but an item may not be found or returned.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>When are Finder and Agent payouts initiated?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                After a verified handover, eligible payouts are automatically approved and initiated when the configured review period ends. Disputes, holds, incomplete payout details or provider issues can delay a transfer. A payout is confirmed only when the payment provider confirms it.
+              </div>
+            </details>
+            <details className="group rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-background)]">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 p-5 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                <span>Who operates Return4me?</span>
+                <ChevronRight size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-90 motion-reduce:transition-none" />
+              </summary>
+              <div className="px-5 pb-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
+                Return4me is operated by Elligrace Technologies Limited in Kenya.
+              </div>
+            </details>
           </div>
         </div>
       </section>

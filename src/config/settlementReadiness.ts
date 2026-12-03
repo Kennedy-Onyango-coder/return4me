@@ -42,6 +42,8 @@ export interface SettlementReadinessInput {
   simulation: { required: boolean; permitted: boolean };
   wallet: { disbursementConfigured: boolean; routingOk: boolean; routingCode: string | null };
   now?: Date;
+  /** Used only by the server sweep while evaluating whether automatic approval may be recorded. */
+  automaticApprovalPending?: boolean;
 }
 
 export interface SettlementReadinessResult {
@@ -105,6 +107,18 @@ export function evaluateSettlementReadiness(
   if (!claimFound) return finish(conditions);
 
   const dataComplete = Boolean(item && agent && category);
+  const itemNotOnHold = Boolean(item) &&
+    typeof item.status === 'string' &&
+    item.status !== 'suspected_stolen' &&
+    item.status !== 'legal_hold';
+  conditions.push(
+    condition(
+      'item_on_hold',
+      itemNotOnHold,
+      'Item is not under a suspected-theft or legal hold',
+      itemNotOnHold ? null : item ? `item status is '${String(item.status ?? 'unknown')}'` : 'item record is unavailable',
+    ),
+  );
   conditions.push(
     condition(
       'claim_data_unreadable',
@@ -141,28 +155,36 @@ export function evaluateSettlementReadiness(
     ),
   );
 
-  conditions.push(
-    condition(
-      'durable_approval_missing',
-      claim.settlement_approved_at != null,
-      'A durable settlement approval is on file',
-    ),
-  );
+  const approvalRecorded = claim.settlement_approved_at != null;
+  const approvalMayBeRecorded = approvalRecorded || input?.automaticApprovalPending === true;
+  conditions.push({
+    code: 'durable_approval_missing',
+    ok: approvalMayBeRecorded,
+    label: approvalRecorded
+      ? 'Automatic settlement approval is recorded'
+      : 'Automatic approval may be recorded after these checks',
+    detail: approvalMayBeRecorded
+      ? ''
+      : 'The automatic settlement worker has not yet recorded approval for this due claim.',
+    next_action: approvalMayBeRecorded
+      ? ''
+      : 'The server will record approval automatically; no administrator action is required.',
+  });
 
-  const finderRow = rows.find((row) => row?.type === 'finder_payout');
-  const agentRow = rows.find((row) => row?.type === 'agent_payout');
-  const requiredRowsPresent = Boolean(finderRow && agentRow);
+  const payoutRows = rows.filter(
+    (row) => row?.type === 'finder_payout' || row?.type === 'agent_payout',
+  );
+  const finderRow = payoutRows.find((row) => row?.type === 'finder_payout');
+  const agentRow = payoutRows.find((row) => row?.type === 'agent_payout');
+  const requiredRowsPresent =
+    payoutRows.length === 2 && Boolean(finderRow && agentRow);
   conditions.push(
     condition(
       'payout_rows_missing',
       requiredRowsPresent,
-      'Finder and agent payout rows are booked',
-      requiredRowsPresent ? null : 'one or both required payout rows are absent',
+      'Exactly one finder and one agent payout row are booked',
+      requiredRowsPresent ? null : 'the payout ledger must contain exactly two readable recipient legs',
     ),
-  );
-
-  const payoutRows = rows.filter(
-    (row) => row?.type === 'finder_payout' || row?.type === 'agent_payout',
   );
   const readableRows =
     payoutRows.length > 0 && payoutRows.every((row) => positiveNumber(row?.amount) !== null);

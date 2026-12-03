@@ -856,8 +856,9 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
           {/* Total Earnings Card — your commission share after each escrow release.
               Issue B: this card shows the TWO settlement states separately, because
               a confirmed handover books an agent_payout row as PENDING and nothing is
-              disbursed until the dispute window closes. Reporting only completed
-              payouts made a real, owed payout look like KES 0 earned.
+              disbursed until the configured review window closes and all payout
+              checks pass. Reporting only completed payouts made a real, owed
+              payout look like KES 0 earned.
 
               Owned by the server: both figures come from agent_payout ledger rows
               for this agent's items (pending vs completed). Failed payouts are in
@@ -903,7 +904,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                   {'Pending payout (not yet provider-confirmed)'}
                 </span>
                 <p className="mt-1 text-small text-[var(--appearance-text-muted)]">
-                  {'Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.'}
+                  {'The system automatically approves and initiates eligible payouts after the configured review period, provided no dispute or hold is active.'}
                 </p>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}

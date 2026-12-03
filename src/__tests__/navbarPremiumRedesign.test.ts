@@ -14,14 +14,15 @@ describe('premium global navigation redesign', () => {
     expect(navbar).not.toContain('return4me-logo-new');
   });
 
-  it('uses one phone-sized More disclosure and keeps the compact header trigger for tablets', () => {
-    expect(navbar).toContain('md:inline-flex');
-    expect(navbar).toContain('md:hidden');
+  it('uses the measured xl desktop row and one compact disclosure below xl', () => {
+    expect(navbar).toContain('hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full');
+    expect(navbar).toContain('flex xl:hidden items-center gap-1 md:gap-2');
+    expect(navbar).toContain("aria-label={'Open menu'}");
     expect(navbar).toContain("aria-label={'More navigation options'}");
     expect(navbar).toContain('aria-controls="public-nav-menu"');
     expect(navbar).toContain('lastMenuTriggerRef.current = event.currentTarget');
     expect(navbar).toContain('lastMenuTriggerRef.current?.focus()');
-    expect(navbar).toContain("aria-label={'Mobile navigation'}");
+    expect(navbar).toContain("aria-label={'Site menu'}");
   });
 
   it('keeps desktop destinations text-led and gives the navigation group a premium container', () => {
@@ -30,9 +31,9 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain("aria-current={currentView === 'becomeAgent' ? 'page' : undefined}");
   });
 
-  it('tests Escape focus restoration through the phone bottom-bar More control', () => {
-    expect(browserAudit).toContain('button[aria-label="More navigation options"]');
-    expect(browserAudit).not.toContain('button[aria-label="Open menu"]');
+  it('tests Escape focus restoration through the compact header menu control', () => {
+    expect(browserAudit).toContain('button[aria-label="Open menu"]');
+    expect(browserAudit).not.toContain('button[aria-label="More navigation options"]');
     expect(browserAudit).toContain('focusRestored:document.activeElement===b');
   });
 
@@ -52,6 +53,6 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain('const signedIn = Boolean(token) || accountSignedIn;');
     expect(navbar).toContain('const isTokenOnlySession = Boolean(token) && !accountSignedIn && !isAccountView;');
     expect(navbar).toContain('{isAdmin && (');
-    expect(navbar).not.toMatch(/handleNavClick\('agent'\)/);
+    expect(navbar).not.toContain("handleNavClick('agent')");
   });
 });

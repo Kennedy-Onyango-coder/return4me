@@ -12,10 +12,22 @@ describe('public item view GPS privacy', () => {
       found_county: 'Nairobi',
       administrative_unit_id: 'NBI-WST',
       location_description: 'Near the station',
+      found_date: '2026-12-01',
+      created_at: '2026-12-02T08:30:00.000Z',
       status: 'found',
       is_sensitive_document: false,
       photo_url: null,
+    }, {
+      business_name: 'Westlands Service Centre',
+      location_address: '12 Example Road, Westlands, Nairobi',
+      contact_phone: '254711222333',
     });
+    expect(view.found_date).toBe('2026-12-01');
+    expect(view.created_at).toBe('2026-12-02T08:30:00.000Z');
+    expect(view.agent.business_name).toBe('Westlands Service Centre');
+    expect(view.agent.rough_area).toBe('12 Example Road');
+    expect(JSON.stringify(view)).not.toContain('254711222333');
+    expect(JSON.stringify(view)).not.toContain('12 Example Road, Westlands, Nairobi');
     expect(view).not.toHaveProperty('latitude');
     expect(view).not.toHaveProperty('longitude');
     expect(JSON.stringify(view)).not.toContain('-1.2921');

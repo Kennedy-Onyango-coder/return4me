@@ -215,7 +215,7 @@ describe('16-E: the public bar never tells a signed-in operator they are signed 
     expect(navbarCode).not.toContain('customer_token');
     expect(navbarCode).not.toContain('agent_token');
     // The five public destinations are untouched.
-    for (const binding of ["handleNavClick('home')", 't.ownerBtn', 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    for (const binding of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarCode, `public destination ${binding} must survive`).toContain(binding);
     }
   });

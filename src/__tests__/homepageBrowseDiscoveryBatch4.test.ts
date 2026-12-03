@@ -31,7 +31,7 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
   });
 
   it('renders public recognition clues and opens the existing public item detail route', () => {
-    for (const field of ['item.photo_url', 'item.description', 'item.location_description', 'item.found_county', 'item.administrative_unit_name', 'item.created_at']) {
+    for (const field of ['item.photo_url', 'item.description', 'item.location_description', 'item.found_county', 'item.administrative_unit_name', 'item.found_date', 'item.created_at', 'item.item_name', 'item.agent?.business_name', 'item.agent?.rough_area']) {
       expect(marketplace).toContain(field);
     }
     expect(marketplace).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
@@ -41,6 +41,10 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
 
   it('keeps the public DTO privacy boundary and sensitive-document masking', () => {
     expect(marketplace).toContain('item.is_sensitive_document !== false');
+    expect(marketplace).toContain('Date found not provided');
+    expect(marketplace).toContain('Reported');
+    expect(marketplace).toContain('Held by');
+    expect(marketplace).toContain('Agent area:');
     expect(marketplace).toContain('Photo hidden for privacy');
     expect(marketplace).toContain('Details are kept private to protect document information.');
     for (const field of ['contact_phone', 'finder_phone', 'document_number', 'document_number_hash', 'latitude', 'longitude', 'ocr_extracted_name', 'finder_email']) {
