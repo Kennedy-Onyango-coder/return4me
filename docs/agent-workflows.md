@@ -143,18 +143,18 @@ the shared claim-ownership check.
 ## Payment and settlement consequences
 
 An agent does not move money. Their financial exposure is the disbursement split,
-which is released by settlement after the dispute window closes, not at handover.
+which is processed after the configured handover review period, not at the moment handover is recorded.
 
 Concretely:
 
 - Handover does not pay the agent.
-- Settlement releases the split through the CAS-guarded release operation.
-- A disputed claim pauses settlement.
-- `AGENT_PAYMENT_CONFIRMED` is emailed when escrow is held.
+- The default handover review period is 30 minutes and is configurable by the Platform operator.
+- After the period elapses, the system automatically records approval and initiates payout for eligible claims; an administrator does not need to approve every routine handover.
+- A dispute, legal/operational hold, payout pause, invalid recipient or ledger/provider issue blocks automatic payout and requires review or reconciliation.
+- The payout executor uses the booked ledger rows and guarded release lock; an uncertain provider outcome is not automatically resubmitted.
+- `AGENT_PAYMENT_CONFIRMED` is emailed when the collection is confirmed; it is not a notice that the Agent has already been paid.
 
-The sequence matters operationally: an agent who completes handover has not yet
-been paid, and an agent whose claims are frequently disputed will see settlement
-delayed or reversed.
+The sequence matters operationally: completing handover starts the review period; it does not mean the Agent has already been paid. The Agent should monitor the payout status in the Agent Hub and contact support if a payout remains unresolved. An Agent must not promise a payout time beyond the configured review period because provider confirmation and exception handling can take longer.
 
 ## Related
 
