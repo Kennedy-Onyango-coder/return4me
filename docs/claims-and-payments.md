@@ -501,12 +501,3 @@ no-op, so a retried request that re-asserts the current state is not an error.
 `*` is honoured only as a source, never as a destination.
 
 
-## Automatic settlement after the configured handover review period
-
-A successful in-person handover moves the claim to `pending_settlement` and books the Finder and Agent payout rows. The default review deadline is 30 minutes after that handover. The duration is configurable through `RETURN4ME_SETTLEMENT_REVIEW_WINDOW_MINUTES` (1–1,440 minutes); each claim stores its own deadline, so changing the setting does not alter existing claims.
-
-The settlement worker runs at startup and every 60 seconds. When a claim is due, it runs the shared read-only readiness checks. If the claim is eligible and has no approval yet, the worker records a durable approval attributed to `SYSTEM_AUTO_REVIEW_WINDOW`, with a snapshot of the exact booked payout rows and total. It then acquires the release lock with a database compare-and-swap and initiates the guarded payout executor. Routine eligible claims do not require an administrator to be online or to click an approval button.
-
-Before initiation, the worker and executor verify claim and item state, Agent and category availability, dispute and legal/operational holds, payout pause, exactly two untouched recipient payout rows, booked amounts and destinations, approval snapshot, recipient eligibility, simulation policy and wallet routing. A failed check prevents automatic processing. The Admin dashboard exposes readiness and exception information; authorized Admin actions remain available for exceptional intervention and recovery, not as the routine trigger.
-
-A provider request being sent or accepted is not proof of payment. Only confirmed provider outcomes recorded against the payout ledger can finalize the claim as `released`. Any payout row with a previous submission, accepted or unknown outcome is not automatically resubmitted. Such cases remain visible for provider reconciliation and controlled recovery. No production payout, provider request, production data mutation or deployment is performed by documentation changes.
