@@ -110,6 +110,45 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(adminView).toContain('found-item-restore:');
   });
 
+  it('keeps Admin withdrawal/archive metadata through the database parser and safe DTO', () => {
+    expect(database).toContain('withdrawn_at: row.withdrawn_at ? new Date(row.withdrawn_at).toISOString() : null');
+    expect(database).toContain('archived_at: row.archived_at ? new Date(row.archived_at).toISOString() : null');
+    expect(read('../services/adminSafeViews.ts')).toContain('archived_at: item.archived_at ?? null');
+    expect(read('../services/adminSafeViews.ts')).toContain('withdrawn_at: item.withdrawn_at ?? null');
+  });
+
+  it('archives only eligible Found Items and never deletes records or linked history', () => {
+    const start = database.indexOf('public async adminArchiveFoundItem(');
+    const end = database.indexOf('public async adminRestoreFoundItem(', start);
+    const method = database.slice(start, end);
+    expect(start).toBeGreaterThan(-1);
+    expect(method).toContain("item.assigned_agent_id");
+    expect(method).toContain('claimsTable');
+    expect(method).toContain('disputesTable');
+    expect(method).toContain('itemAgentAssignmentsTable');
+    expect(method).toContain('ADMIN_ARCHIVE_FOUND_ITEM');
+    expect(method).not.toContain('.delete(');
+    const routeStart = server.indexOf("app.post('/api/admin/items/:id/archive'");
+    expect(routeStart).toBeGreaterThan(-1);
+    expect(server.slice(routeStart, routeStart + 1500)).toContain('db.adminArchiveFoundItem');
+    expect(server).toContain("app.post('/api/admin/items/:id/restore'");
+  });
+
+  it('archives only classified unmatched Lost Reports and preserves owner access', () => {
+    const start = database.indexOf('public async adminArchiveLostReport(');
+    const end = database.indexOf('public async adminRestoreLostReport(', start);
+    const method = database.slice(start, end);
+    expect(method).toContain("report.status !== 'active' || report.withdrawn_at");
+    expect(method).toContain('ADMIN_ARCHIVE_LOST_REPORT');
+    expect(method).not.toContain('.delete(');
+    expect(lostRoutes).toContain("app.post('/api/admin/lost-reports/:id/archive'");
+    expect(lostRoutes).toContain('isLostReportClassified(report)');
+    expect(lostRoutes).toContain('selectLostReportCandidates(report, claimableItems)');
+    expect(lostRoutes).toContain("app.post('/api/admin/lost-reports/:id/restore'");
+    const customerRoutes = read('../routes/lostReports.ts');
+    expect(customerRoutes).toContain('REPORT_ARCHIVED_NOTICE');
+  });
+
   it('prevents new publication and retry for withdrawn found items', () => {
     const social = read('src/services/social.ts');
     expect(social).toContain('if (item.withdrawn_at)');
