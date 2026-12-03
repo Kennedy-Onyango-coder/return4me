@@ -20,6 +20,8 @@ describe('Admin item operational projection', () => {
     expect(dto.found_date).toBe('2026-11-30');
     expect(dto.withdrawn_at).toEqual(new Date('2026-12-03T08:00:00.000Z'));
     expect(dto.withdrawal_reason).toBe('Duplicate test report');
+    expect(dto.archived_at).toBeNull();
+    expect(dto.archive_reason).toBeNull();
     expect(dto.item_attributes).toEqual({ institution: 'University', qualification: 'Degree' });
     expect(dto.has_document_number_hash).toBe(true);
     const json = JSON.stringify(dto);
