@@ -898,7 +898,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             <div className="bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] rounded-panel p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
               <div>
                 <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] block">
-                  {'Pending settlement (not yet paid — dispute window running)'}
+                  {'Pending settlement (not yet paid — Admin approval and 30-minute review period)'}
                 </span>
                 <span className="text-subsection font-extrabold text-[var(--appearance-text-primary)] tabular-nums block mt-1">
                   {formatEarnings(props.agentEarnings?.pendingSettlementEarnings)}

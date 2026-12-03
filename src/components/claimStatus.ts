@@ -43,14 +43,13 @@ const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
   pending_payment: { en: 'Payment Pending', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Complete the payment within the displayed payment window to continue.' },
   payment_window_expired: { en: 'Payment Window Expired', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'The payment window has expired. This claim is no longer awaiting payment.' },
   escrow_held: { en: 'Payment Confirmed', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your payment is confirmed. Arrange the in-person handover with the assigned agent.' },
-  // Handover is physically complete and the payout split is booked, but the
-  // real disbursement waits out the dispute window (settle_at). Sits directly
-  // after escrow_held in the lifecycle, so it reads as a success-family state
-  // rather than an amber "action required" one — nothing is required of the
-  // customer here.
-  pending_settlement: { en: 'Awaiting Payout Release', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The handover is recorded. Return4me is completing the settlement process.' },
-  // Brief in-flight window while the disbursement is actually being sent.
-  releasing: { en: 'Payout In Progress', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The settlement is being processed. No further action is needed from you right now.' },
+  // Handover is complete and payout rows are booked. An Admin must authorize
+  // the exact recipient rows; the automatic executor starts only after the
+  // 30-minute review deadline and only if no dispute or hold is active.
+  pending_settlement: { en: 'Awaiting Automatic Payout', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your handover is recorded. An administrator reviews and authorizes the payout; if no dispute or hold is raised, Return4me automatically starts payout processing after the 30-minute review period.' },
+  // The automatic executor has acquired the claim lock and is checking/submitting
+  // the approved payout. Provider confirmation remains a separate fact.
+  releasing: { en: 'Payout Processing', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The approved payout is being processed. The provider must confirm the transfers before the claim is marked complete.' },
   released: { en: 'Item Collected', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'The item has been collected and this claim is complete.' },
   disputed: { en: 'Under Dispute Review', className: 'bg-orange-100 text-orange-800', variant: 'warning', description: 'This claim is under dispute review. Return4me will provide updates when available.' },
   rejected: { en: 'Claim Rejected', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'This claim was rejected and will not proceed to handover.' },
