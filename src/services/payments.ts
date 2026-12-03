@@ -960,7 +960,7 @@ export const PaymentService = {
   async triggerIntasendPayout(
     claimId: string,
     payouts: Array<{ destination: string; amount: number; payoutMethodType?: string; recipientType: 'finder' | 'agent' }>
-  ): Promise<{ batchId: string | null; results: Array<{ recipientType: 'finder' | 'agent'; destination: string; providerTransactionId: string | null; status: 'success' | 'pending' | 'failed' | 'unknown' }> }> {
+  ): Promise<{ batchId: string | null; fileId?: string | null; results: Array<{ recipientType: 'finder' | 'agent'; destination: string; providerTransactionId: string | null; status: 'success' | 'pending' | 'failed' | 'unknown' }> }> {
     const secretKey = process.env.INTASEND_SECRET_KEY;
     // BATCH 1 CORRECTION A — the ONE predicate for "this attempt would have to
     // be simulated", shared with the executor's preflight so the two cannot
@@ -1187,7 +1187,7 @@ export const PaymentService = {
       // without live IntaSend credentials. Log only what's actually used
       // plus the response's top-level shape, not verbatim PII-bearing
       // content from a third party.
-      console.log('[INTASEND DISBURSEMENT] Response received. Top-level keys:', Object.keys(data || {}), 'tracking_id:', data?.tracking_id || data?.batch_reference || '(none)');
+      console.log('[INTASEND DISBURSEMENT] Response received. Top-level keys:', Object.keys(data || {}), 'tracking_id:', data?.tracking_id ?? '(none)', 'file_id:', data?.file_id ?? '(none)');
 
       // Safe audit log: record ONLY the wallet_id the provider debited from.
       // No balances, no PII, and no full response body are logged here.
@@ -1197,7 +1197,8 @@ export const PaymentService = {
       );
 
 
-      const batchId: string | null = data?.tracking_id || data?.batch_reference || null;
+      const batchId: string | null = data?.tracking_id != null ? String(data.tracking_id) : null;
+      const fileId: string | null = data?.file_id != null ? String(data.file_id) : null;
 
       // BATCH P2 — BP103 IS NOT AN ACCEPTED BATCH, AND NEVER A COMPLETED ONE.
       //
@@ -1210,8 +1211,8 @@ export const PaymentService = {
       //   * every leg is reported 'unknown' — the UNRESOLVED, never-auto-resubmitted
       //     state — so executeClaimSettlement returns the claim to pending_settlement
       //     and flags it for provider reconciliation instead of finalizing;
-      //   * the provider batch reference is preserved (batchId is returned) so the
-      //     operator can locate the exact batch in IntaSend;
+      //   * tracking_id and file_id are preserved separately so the operator can
+      //     locate the batch without confusing the status-lookup key with a file id;
       //   * we do NOT call an undocumented approval endpoint and do NOT retry —
       //     approval is a human/account action, and a retry could double-pay.
       //
@@ -1227,6 +1228,7 @@ export const PaymentService = {
         );
         return {
           batchId,
+          fileId,
           results: payouts.map(p => ({
             recipientType: p.recipientType,
             destination: p.destination,
@@ -1295,7 +1297,7 @@ export const PaymentService = {
         );
       }
 
-      return { batchId, results };
+      return { batchId, fileId, results };
     } catch (error: any) {
       console.warn('[INTASEND DISBURSEMENT] Disbursement split exception:', error.message);
       // 'unknown', not 'failed' — a network/timeout error here means we
