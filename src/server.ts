@@ -1385,15 +1385,18 @@ async function startServer() {
   const app = await createApp();
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`[RETURN4ME SERVER] Running on http://0.0.0.0:${PORT}`);
-    // Read-only payout status fallback. This queries only existing unresolved
-    // provider batches; it cannot submit, retry, approve or release a payout.
-    const payoutStatusScheduler = new PayoutReconciliationScheduler({
-      listUnresolvedPayouts: () => db.getUnresolvedPayouts(),
-      reconcile: (trackingId: string) => reconcilePayoutBatchStatus(trackingId),
-    }, {
-      onError: (error) => console.error('[PAYOUT RECONCILIATION SWEEP] Status lookup failed:', error),
-    });
-    payoutStatusScheduler.start();
+    // Read-only payout status fallback. Start it only in production (or when
+    // explicitly enabled for a controlled environment) so tests and ordinary
+    // local development never make provider requests.
+    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PAYOUT_RECONCILIATION_SCHEDULER === 'true') {
+      const payoutStatusScheduler = new PayoutReconciliationScheduler({
+        listUnresolvedPayouts: () => db.getUnresolvedPayouts(),
+        reconcile: (trackingId: string) => reconcilePayoutBatchStatus(trackingId),
+      }, {
+        onError: (error) => console.error('[PAYOUT RECONCILIATION SWEEP] Status lookup failed:', error),
+      });
+      payoutStatusScheduler.start();
+    }
     // Start background sweep for payment window expiry every 60 seconds
     setInterval(expireStaleClaims, 60000);
     // Start the approved-settlement executor immediately, then every minute.
