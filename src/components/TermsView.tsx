@@ -88,7 +88,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             <span className="text-accent-orange">1.</span> Contractual Acceptance
           </h2>
           <p>
-            By accessing or using the Return4me application, website, or services (collectively, the "Platform"), whether as a finder reporting a document, an owner seeking retrieval, or an agent operating a physical hub, you unconditionally agree to be bound by these Terms of Service. If you do not agree to these terms, you must immediately cease using the Platform.
+            By accessing or using the Return4me application, website or services (collectively, the "Platform"), whether as a Finder reporting an item, an Owner seeking its return or an Agent operating a collection location, you agree to these Terms of Service. If you do not agree, do not use the Platform.
           </p>
         </section>
 
@@ -127,7 +127,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             <span className="text-accent-orange">4.</span> Fee Schedule and Settlement
           </h2>
           <p>
-            The fee required to release each document category is displayed clearly in-app before the owner triggers any payment. Fees are determined based on document value, storage criteria, and transport factors. We reserve the right to modify this fee schedule periodically; however, fee updates will not apply retroactively to any active pending claim.
+            The applicable fee is set for the item's verified category and shown in the claim payment step before the owner starts an M-Pesa payment. The Platform may update prices for future claims; a price already locked to an active claim is not changed retroactively.
           </p>
         </section>
 
@@ -203,10 +203,13 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             All registered Agents agree to:
           </p>
           <ul className="list-disc pl-5 space-y-1 text-xs text-stone-600">
-            <li>Store physical documents in secure, dry, access-restricted spaces.</li>
-            <li>Strictly verify physical identity cards and match them with Platform-issued passcodes.</li>
-            <li>Abide by the Platform Agent Code of Conduct and local KYC guidelines.</li>
-            <li>Refrain from contacting finders or owners directly to bypass Platform systems.</li>
+            <li>Store items securely in dry, access-restricted spaces and record custody accurately.</li>
+            <li>Verify the claimant and item through the assigned claim, viewing and pickup-code process before handover.</li>
+            <li>Protect identity documents, claim details and contact information; never publish or disclose sensitive details.</li>
+            <li>Do not contact Finders or Owners privately to bypass the Platform or disclose their contact details.</li>
+            <li>Do not collect unofficial fees or ask users to pay an Agent outside the displayed M-Pesa process.</li>
+            <li>Keep the registered personal M-Pesa payout destination accurate and do not misrepresent payout status.</li>
+            <li>Follow the Agent Code of Conduct and report custody, safety, fraud or privacy concerns promptly.</li>
           </ul>
           <p>
             A breach may lead to warnings, restricted access, suspension or termination after review, and may be referred to competent authorities where appropriate. Any payment or payout consequence is handled under the applicable payment, dispute and refund process.
