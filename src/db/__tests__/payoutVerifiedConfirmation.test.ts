@@ -67,6 +67,23 @@ describe('BATCH 1 — confirmPayoutVerified completes ONLY a positively in-fligh
     }
   });
 
+  it('writes exactly one audit record with the winning completion transaction', async () => {
+    const id = await makeLedgerRow({ payout_outcome: 'accepted' });
+    const before = (await db.getAuditLogs()).filter((entry) =>
+      entry.action === 'PAYOUT_VERIFIED_COMPLETED' && entry.details.includes(id),
+    ).length;
+    expect(await db.confirmPayoutVerified(id, {
+      providerBatchId: 'TRK-AUDIT-B1',
+      providerTransactionId: 'TX-AUDIT-B1',
+      providerReference: 'MPESA-AUDIT-B1',
+    })).toBe(true);
+    const after = (await db.getAuditLogs()).filter((entry) =>
+      entry.action === 'PAYOUT_VERIFIED_COMPLETED' && entry.details.includes(id),
+    );
+    expect(after).toHaveLength(before + 1);
+    expect(after[after.length - 1].details).toContain('MPESA-AUDIT-B1');
+  });
+
   it('NEVER completes a legacy row whose submission history is NULL', async () => {
     // The fail-closed case: a row written before payout_outcome existed. We
     // cannot prove it was ever submitted, so a provider "completed" status must
