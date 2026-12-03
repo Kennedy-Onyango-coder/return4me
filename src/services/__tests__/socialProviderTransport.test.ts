@@ -100,7 +100,7 @@ describe('Facebook, Telegram and X provider transport outcomes', () => {
   });
 
   it('edits a Telegram caption and never falls back to the original sensitive image', async () => {
-    const fetchMock = vi.fn(async () => response(200, { ok: true }));
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, _options?: RequestInit) => response(200, { ok: true }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(SocialService.editPublishedPost('telegram', '-1001234567890:123', 'Revised notice')).resolves.toBe('success');
     expect(fetchMock.mock.calls[0][0]).toContain('/editMessageCaption');
@@ -114,7 +114,7 @@ describe('Facebook, Telegram and X provider transport outcomes', () => {
   });
 
   it('takes down a Telegram post using the internal chat and message identifiers', async () => {
-    const fetchMock = vi.fn(async () => response(200, { ok: true, result: true }));
+    const fetchMock = vi.fn(async (_url: RequestInfo | URL, _options?: RequestInit) => response(200, { ok: true, result: true }));
     vi.stubGlobal('fetch', fetchMock);
     await expect(SocialService.takedownPublishedPost('telegram', '-1001234567890:123')).resolves.toBe('success');
     expect(fetchMock.mock.calls[0][0]).toContain('/deleteMessage');
