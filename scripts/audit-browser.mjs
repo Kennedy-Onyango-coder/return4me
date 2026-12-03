@@ -160,7 +160,7 @@ try {
   if (!desktopNav.landmark || !desktopNav.found) throw new Error(`Desktop navigation landmark/Browse found items destination missing: ${JSON.stringify(desktopNav)}`);
   await sleep(700);
   const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
-  if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'I Lost Something') throw new Error(`Desktop active Browse found items destination failed: ${JSON.stringify(desktopDestination)}`);
+  if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'Browse found items') throw new Error(`Desktop active Browse found items destination failed: ${JSON.stringify(desktopDestination)}`);
   await evaluate('history.back()'); await sleep(700);
   const desktopBack = await evaluate('location.pathname');
   if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
