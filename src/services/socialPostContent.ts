@@ -352,7 +352,7 @@ export function formatFacebookPost(facts: SocialPostFacts): string {
   lines.push('');
   if (facts.foundDate) lines.push(`Date found: ${facts.foundDate}`);
   lines.push(`${locationLabelFor(facts.status)}: ${sanitizeSocialText(facts.location)}`);
-  if (facts.timeReported) lines.push(`Time reported: ${facts.timeReported} EAT`);
+  if (facts.timeReported) lines.push(`Time reported: ${facts.timeReported} EAT (Kenya time)`);
   lines.push(`Held by: ${sanitizeSocialText(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
   lines.push(facts.isSensitive
@@ -394,7 +394,7 @@ export function formatTelegramPost(facts: SocialPostFacts): string {
   lines.push('');
   if (facts.foundDate) lines.push(`<b>Date found:</b> ${esc(facts.foundDate)}`);
   lines.push(`<b>${esc(locationLabelFor(facts.status))}:</b> ${safe(facts.location)}`);
-  if (facts.timeReported) lines.push(`<b>Time reported:</b> ${esc(facts.timeReported)} EAT`);
+  if (facts.timeReported) lines.push(`<b>Time reported:</b> ${esc(facts.timeReported)} EAT (Kenya time)`);
   lines.push(`<b>Held by:</b> ${safe(facts.heldByAgent || 'Return4me Hub')}`);
   lines.push('');
   lines.push(facts.isSensitive
