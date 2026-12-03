@@ -2762,6 +2762,75 @@ class DatabaseEngine {
     }
   }
 
+  public async adminArchiveFoundItem(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'archived' | 'not_found' | 'already_archived' | 'protected_status' | 'has_claim_history' | 'has_dispute_history' | 'has_custody_history'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(itemsTable).where(eq(itemsTable.id, id)).for('update');
+        const item = rows[0];
+        if (!item) return 'not_found';
+        if (item.archived_at) return 'already_archived';
+        // Only pre-custody operational records can be archived. Agent-assigned,
+        // verified, claimed, held and other active custody states are protected.
+        if (item.assigned_agent_id || !['awaiting_dropoff', 'rejected'].includes(String(item.status))) {
+          return 'protected_status';
+        }
+        const linkedClaims = await tx.select({ id: claimsTable.id }).from(claimsTable).where(eq(claimsTable.item_id, id));
+        if (linkedClaims.length > 0) return 'has_claim_history';
+        const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
+        if (linkedDisputes.length > 0) return 'has_dispute_history';
+        const custodyEvents = await tx.select({ id: itemAgentAssignmentsTable.id }).from(itemAgentAssignmentsTable)
+          .where(eq(itemAgentAssignmentsTable.item_id, id));
+        if (custodyEvents.length > 0) return 'has_custody_history';
+
+        const updated = await tx.update(itemsTable).set({
+          archived_at: new Date(), archived_by: adminUser, archive_reason: reason.trim(),
+        }).where(and(eq(itemsTable.id, id), isNull(itemsTable.archived_at)))
+          .returning({ id: itemsTable.id });
+        if (updated.length === 0) return 'already_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_ARCHIVE_FOUND_ITEM',
+          `Found item ${id} archived from operational views. Reason: ${reason.trim()}. Record, photo references and history retained.`);
+        return 'archived';
+      });
+    } catch (error) {
+      console.error('Failed to archive found item:', error);
+      throw new Error('Failed to archive found item.', { cause: error });
+    }
+  }
+
+  public async adminRestoreFoundItem(
+    id: string, reason: string, adminUser: string,
+  ): Promise<'restored' | 'not_found' | 'not_archived' | 'protected_status' | 'has_claim_history' | 'has_dispute_history' | 'has_custody_history'> {
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.select().from(itemsTable).where(eq(itemsTable.id, id)).for('update');
+        const item = rows[0];
+        if (!item) return 'not_found';
+        if (!item.archived_at) return 'not_archived';
+        if (item.assigned_agent_id || !['awaiting_dropoff', 'rejected'].includes(String(item.status))) return 'protected_status';
+        const linkedClaims = await tx.select({ id: claimsTable.id }).from(claimsTable).where(eq(claimsTable.item_id, id));
+        if (linkedClaims.length > 0) return 'has_claim_history';
+        const linkedDisputes = await tx.select({ id: disputesTable.id }).from(disputesTable).where(eq(disputesTable.item_id, id));
+        if (linkedDisputes.length > 0) return 'has_dispute_history';
+        const custodyEvents = await tx.select({ id: itemAgentAssignmentsTable.id }).from(itemAgentAssignmentsTable)
+          .where(eq(itemAgentAssignmentsTable.item_id, id));
+        if (custodyEvents.length > 0) return 'has_custody_history';
+        const updated = await tx.update(itemsTable).set({
+          archived_at: null, archived_by: null, archive_reason: null,
+        }).where(and(eq(itemsTable.id, id), isNotNull(itemsTable.archived_at)))
+          .returning({ id: itemsTable.id });
+        if (updated.length === 0) return 'not_archived';
+        await this.logAuditInTx(tx, adminUser, 'ADMIN_RESTORE_FOUND_ITEM',
+          `Found item ${id} restored to operational views. Reason: ${reason.trim()}.`);
+        return 'restored';
+      });
+    } catch (error) {
+      console.error('Failed to restore found item:', error);
+      throw new Error('Failed to restore found item.', { cause: error });
+    }
+  }
+
   public async getItems(): Promise<FoundItem[]> {
     try {
       const rows = await drizzleDb.select().from(itemsTable);
