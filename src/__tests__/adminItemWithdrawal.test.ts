@@ -113,7 +113,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
   it('keeps Admin withdrawal/archive metadata through the database parser and safe DTO', () => {
     expect(database).toContain('withdrawn_at: row.withdrawn_at ? new Date(row.withdrawn_at).toISOString() : null');
     expect(database).toContain('archived_at: row.archived_at ? new Date(row.archived_at).toISOString() : null');
-    expect(read('../services/adminSafeViews.ts')).toContain('archived_at: item.archived_at ?? null');
+    expect(read('src/services/adminSafeViews.ts')).toContain('archived_at: item.archived_at ?? null');
     expect(read('../services/adminSafeViews.ts')).toContain('withdrawn_at: item.withdrawn_at ?? null');
   });
 
@@ -145,7 +145,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(lostRoutes).toContain('isLostReportClassified(report)');
     expect(lostRoutes).toContain('selectLostReportCandidates(report, claimableItems)');
     expect(lostRoutes).toContain("app.post('/api/admin/lost-reports/:id/restore'");
-    const customerRoutes = read('../routes/lostReports.ts');
+    const customerRoutes = read('src/routes/lostReports.ts');
     expect(customerRoutes).toContain('REPORT_ARCHIVED_NOTICE');
   });
 
