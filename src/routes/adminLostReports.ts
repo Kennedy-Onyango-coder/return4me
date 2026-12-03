@@ -215,6 +215,11 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
         return res.status(400).json({ error: 'Status must be all, active or withdrawn.' });
       }
       const status = (rawStatus === 'active' || rawStatus === 'withdrawn') ? rawStatus : 'all';
+      const rawArchive = q.archive;
+      if (rawArchive !== undefined && !['active', 'archived', 'all'].includes(String(rawArchive))) {
+        return res.status(400).json({ error: 'Archive filter must be active, archived or all.' });
+      }
+      const archive = rawArchive === 'archived' || rawArchive === 'all' ? rawArchive : 'active';
 
       const { rows, hasMore } = await db.listAdminLostReports({
         limit: limit.value,
@@ -223,6 +228,7 @@ export function registerAdminLostReportRoutes(app: Express, deps: AdminLostRepor
         unclassifiedOnly: unclassifiedOnly.value,
         search,
         status,
+        archive,
       });
 
       // POSSIBLE-MATCH COUNTS.
