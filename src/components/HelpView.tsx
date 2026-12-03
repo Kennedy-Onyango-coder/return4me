@@ -20,8 +20,9 @@ import type { PublicViewName } from '../utils/publicRoutes';
 // HONESTY RULES APPLIED HERE
 //   * Every statement is one an existing implementation already makes true:
 //     the code is emailed, the phone number is an account identifier, the
-//     retrieval fee is shown before payment and is released to the agent after
-//     the handover is confirmed, and a dispute window precedes that release.
+//     retrieval fee is shown before payment, a 30-minute default review follows
+//     recorded handover, and disputes, holds, pauses or integrity failures block
+//     automatic payout.
 //   * No amount, timing, statistic or earned-outcome claim is invented: the
 //     fee depends on the item category and is quoted in the payment step.
 //   * Nothing here routes a visitor into a second flow. Every navigation
