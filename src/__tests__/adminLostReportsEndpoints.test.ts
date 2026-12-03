@@ -232,7 +232,10 @@ describe('11A admin lost-reports: bounded retrieval', () => {
   });
 
   it('archives and restores an eligible unmatched report without deleting its history', async () => {
+    const archiveCategory = 'archive-cat-' + RUN;
+    await ensureTestCategory(archiveCategory);
     const id = await makeLostReport('archive-restore', {
+      category_id: archiveCategory,
       item_name: 'Archive fixture ' + RUN,
       county: 'Marsabit',
       location_area: 'Unique archive test location ' + RUN,
