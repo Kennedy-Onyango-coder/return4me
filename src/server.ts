@@ -1388,7 +1388,7 @@ async function startServer() {
     // Read-only payout status fallback. Start it only in production (or when
     // explicitly enabled for a controlled environment) so tests and ordinary
     // local development never make provider requests.
-    if (process.env.NODE_ENV === 'production' || process.env.ENABLE_PAYOUT_RECONCILIATION_SCHEDULER === 'true') {
+    if (process.env.NODE_ENV === 'production' || process.env.RENDER_SERVICE_ID || process.env.ENABLE_PAYOUT_RECONCILIATION_SCHEDULER === 'true') {
       const payoutStatusScheduler = new PayoutReconciliationScheduler({
         listUnresolvedPayouts: () => db.getUnresolvedPayouts(),
         reconcile: (trackingId: string) => reconcilePayoutBatchStatus(trackingId),
