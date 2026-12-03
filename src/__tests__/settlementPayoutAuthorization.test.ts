@@ -1,6 +1,6 @@
 ﻿import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import { db } from '../db/database';
-import { createApp } from '../server';
+import { createApp, releaseDueSettlements } from '../server';
 import { generateToken } from '../services/auth';
 
 // =============================================================================
@@ -377,6 +377,28 @@ const activateAgentPayoutDestination = async (
   expect(activated.activated, activated.code).toBe(true);
 };
 
+
+// ===========================================================================
+describe('automatic approval after the review deadline', () => {
+  it('records a system approval and initiates an eligible payout without an Admin request', async () => {
+    const { claimId } = await makeClaim('automatic-approval-no-admin', { approve: false });
+    expect((await claimState(claimId)).approvedAt).toBeNull();
+
+    // This is the same worker invoked by the server's one-minute scheduler.
+    // No Admin token, approval route or combined-action route is used.
+    await releaseDueSettlements([claimId]);
+
+    const state = await claimState(claimId);
+    expect(state.status).toBe('released');
+    expect(state.approvedBy).toBe('SYSTEM_AUTO_REVIEW_WINDOW');
+    expect(state.approvedAt).toBeTruthy();
+    expect(state.ledger.every((row: any) => row.status === 'completed' && row.outcome === 'completed')).toBe(true);
+    expect((await auditsFor(claimId, 'CLAIM_SETTLEMENT_AUTO_APPROVED')).length).toBe(1);
+    expect((await auditsFor(claimId, 'CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED')).length).toBe(1);
+    // The test uses the explicit test-only simulation path; no live provider call occurs.
+    expect(payout.calls.length).toBe(0);
+  });
+});
 
 // ===========================================================================
 // A. WHO IS CALLING: authentication, live session, permissions.
