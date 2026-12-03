@@ -75,7 +75,7 @@ import {
   // rewritten.
   intasend_webhook_deliveries as webhookDeliveriesTable,
 } from "./schema.ts";
-import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, gt, ne, desc, asc, sql, like } from "drizzle-orm";
+import { eq, and, or, isNull, isNotNull, inArray, notInArray, lt, lte, gte, gt, ne, desc, asc, sql, like, ilike } from "drizzle-orm";
 import bcrypt from 'bcryptjs';
 import { isAllowedClaimTransition, TERMINAL_CLAIM_STATUSES } from "../config/claimStatuses";
 // E3A — the single source of truth for the payout submission-outcome
@@ -12061,6 +12061,8 @@ await drizzleDb.transaction(async (tx) => {
     offset: number;
     county?: string | null;
     unclassifiedOnly?: boolean;
+    search?: string | null;
+    status?: 'all' | 'active' | 'withdrawn';
   }): Promise<{ rows: LostReport[]; hasMore: boolean }> {
     try {
       const limit = opts.limit;
@@ -12072,6 +12074,20 @@ await drizzleDb.transaction(async (tx) => {
       const conditions: any[] = [];
       if (county) conditions.push(eq(lostReportsTable.county, county));
       if (opts.unclassifiedOnly) conditions.push(isNull(lostReportsTable.category_id));
+      const search = typeof opts.search === 'string' ? opts.search.trim() : '';
+      if (search) {
+        const pattern = `%${search.replace(/[\\%_]/g, '\\      if (county) conditions.push(eq(lostReportsTable.county, county));
+      if (opts.unclassifiedOnly) conditions.push(isNull(lostReportsTable.category_id));')}%`;
+        conditions.push(or(
+          ilike(lostReportsTable.id, pattern),
+          ilike(lostReportsTable.item_name, pattern),
+        ));
+      }
+      if (opts.status === 'active') {
+        conditions.push(and(eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at)));
+      } else if (opts.status === 'withdrawn') {
+        conditions.push(isNotNull(lostReportsTable.withdrawn_at));
+      }
       // `undefined` (no filter) is what the query builder treats as "no WHERE
       // clause", so the unfiltered request stays byte-for-byte the pre-existing
       // one rather than gaining an always-true predicate.
