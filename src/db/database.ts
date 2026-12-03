@@ -1545,6 +1545,7 @@ function parseLostReport(row: any): LostReport {
     document_number_hash: row.document_number_hash ?? null,
     created_at: iso(row.created_at) || new Date().toISOString(),
     updated_at: iso(row.updated_at) || new Date().toISOString(),
+    archived_at: iso(row.archived_at),
   };
 }
 
