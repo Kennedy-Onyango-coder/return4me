@@ -186,7 +186,7 @@ export default function HelpView({ setView }: HelpViewProps) {
           titleId="help-collect-title"
         />
         <p className="text-body leading-relaxed text-[var(--appearance-text-muted)]">
-          {'After payment is confirmed, Return4me emails a pickup code for that claim. Take the code to the agent at the location named on the claim. The agent checks the code against the claim, records the handover with a photo, and confirms it — Payout processing follows the 30-minute review period and eligibility checks; provider acceptance is not the same as confirmed payment.'}
+          {'After payment is confirmed, Return4me emails a pickup code for that claim. Take the code to the agent at the location named on the claim. The Agent checks the code against the claim, records the required handover evidence and confirms it. Payout processing follows the 30-minute review period and eligibility checks; provider acceptance is not the same as confirmed payment.'}
         </p>
         <ul className="space-y-2">
           {collectFacts.map((fact) => (
