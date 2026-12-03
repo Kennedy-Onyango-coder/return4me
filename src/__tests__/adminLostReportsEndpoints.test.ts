@@ -215,6 +215,33 @@ describe('11A admin lost-reports: bounded retrieval', () => {
     expect(res.status).toBe(400);
   });
 
+  it('validates search and status filters without accepting wildcards or controls', async () => {
+    for (const query of [
+      'search=%25',
+      'search=%5F',
+      'search=' + encodeURIComponent('bad\\u0000value'),
+      'search=' + encodeURIComponent('x'.repeat(81)),
+      'status=deleted',
+      'status=active&status=withdrawn',
+    ]) {
+      const res = await api('GET', '/api/admin/lost-reports?' + query, adminToken);
+      expect(res.status, query).toBe(400);
+    }
+    expect((await api('GET', '/api/admin/lost-reports?status=active', adminToken)).status).toBe(200);
+    expect((await api('GET', '/api/admin/lost-reports?status=withdrawn', adminToken)).status).toBe(200);
+  });
+
+  it('searches only the public reference and safe item name', async () => {
+    const uniqueName = 'Safe search fixture ' + RUN;
+    const id = await makeLostReport('search', { item_name: uniqueName });
+    const byName = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(uniqueName), adminToken);
+    expect(byName.status).toBe(200);
+    expect(byName.body.data.some((row: any) => row.id === id)).toBe(true);
+    const byReference = await api('GET', '/api/admin/lost-reports?search=' + encodeURIComponent(id), adminToken);
+    expect(byReference.status).toBe(200);
+    expect(byReference.body.data.some((row: any) => row.id === id)).toBe(true);
+  });
+
   it('an empty (or small) dataset returns a safe empty list, never an error', async () => {
     // A very large offset is the deterministic way to observe the empty page
     // shape without depending on how many reports other suites have created.
