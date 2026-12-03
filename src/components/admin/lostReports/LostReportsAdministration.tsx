@@ -87,6 +87,8 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   // PHASE 16.1 (GEO-16-04): the canonical county filter. '' means "All
   // Counties" — the parameter is then omitted from the request entirely.
   const [county, setCounty] = useState<string>('');
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState<'all' | 'active' | 'withdrawn'>('all');
 
   // PHASE 16.1 (BATCH 1) — show ONLY reports that carry no category yet. It
   // composes with the county filter in the SAME request, so "unclassified
@@ -135,6 +137,8 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           // PHASE 16.1 (BATCH 1) — omitted entirely when false, so the default
           // request stays byte-identical to the pre-Batch-1 one.
           unclassifiedOnly,
+          search,
+          status,
           signal: controller.signal,
         });
         if (id !== requestId.current) return; // superseded — stay silent
@@ -153,13 +157,13 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         if (id === requestId.current) setLoading(false);
       }
     },
-    [token, county, unclassifiedOnly],
+    [token, county, unclassifiedOnly, search, status],
   );
 
   useEffect(() => {
     load(offset);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offset, reloadToken, token, county]);
+  }, [offset, reloadToken, token, county, search, status]);
 
   /**
    * PHASE 16.1 (GEO-16-04): changing the county is a change of RESULT SET, so
@@ -362,6 +366,31 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           stored in `lost_reports.county`, and the server re-validates it with
           resolveCountyName() regardless of what this control sends. */}
       <div className="flex flex-wrap items-center gap-2">
+        <label htmlFor="admin-lost-search" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
+          {'Search'}
+        </label>
+        <input
+          id="admin-lost-search"
+          type="search"
+          value={search}
+          maxLength={80}
+          onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
+          placeholder="Report reference or item name"
+          className="h-11 min-w-[220px] max-w-full rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-body text-[var(--appearance-text-primary)]"
+        />
+        <label htmlFor="admin-lost-status" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
+          {'Status'}
+        </label>
+        <select
+          id="admin-lost-status"
+          value={status}
+          onChange={(e) => { setStatus(e.target.value as 'all' | 'active' | 'withdrawn'); setOffset(0); }}
+          className="h-11 min-w-0 max-w-full rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-body text-[var(--appearance-text-primary)]"
+        >
+          <option value="all">All reports</option>
+          <option value="active">Active</option>
+          <option value="withdrawn">Withdrawn</option>
+        </select>
         <label htmlFor="admin-lost-county" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
           {'County'}
         </label>
