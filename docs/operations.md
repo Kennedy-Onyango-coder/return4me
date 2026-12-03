@@ -5,7 +5,7 @@ what to do when something has failed.
 
 ## Background sweeps
 
-Five sweeps run on timers, started when the server begins listening. Each is
+Six background sweeps run on timers, started when the server begins listening. Each is
 wrapped in its own try/catch so one failure does not stop the others or kill the
 timer.
 
@@ -85,8 +85,8 @@ removed or renamed.
 
 | Action | Written when | What it proves |
 |---|---|---|
-| `CLAIM_SETTLEMENT_APPROVED` | Inside the approval transaction | The durable approval and its reason committed. No money moved. |
-| `CLAIM_SETTLEMENT_APPROVE_AND_PAY` | After the approval and after the release lock is won | The operator approved **and authorized** submission. **No provider request has been made yet** (the text says so explicitly). |
+| `CLAIM_SETTLEMENT_APPROVED` | Inside the approval transaction | A durable approval (system or authorized Admin) and its reason committed. No money moved yet. |
+| `CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED` | After the automatic worker records/observes approval and wins the release lock | The system worker acquired the guarded payout path; provider submission and outcome are recorded separately. |\n| `CLAIM_SETTLEMENT_APPROVE_AND_PAY` | After the approval and after the release lock is won | The operator approved **and authorized** submission. **No provider request has been made yet** (the text says so explicitly). |
 | `CLAIM_SETTLEMENT_INITIATED` | After the release lock is won (`initiate` route) | The submission is authorized — not that it was attempted. |
 | `ADMIN_RELEASE_SETTLEMENT` | After the release lock is won (legacy route) | Same meaning, legacy route. |
 | `CLAIM_SETTLEMENT_PAYOUT_ATTEMPTED` | Immediately before `triggerIntasendPayout()` | A provider request is being made **now**. Carries a masked snapshot: claim id, payment reference, total, and each leg's masked destination, method, amount and ledger row id. |
