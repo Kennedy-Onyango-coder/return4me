@@ -8,7 +8,7 @@ describe('PayoutReconciliationScheduler', () => {
   afterEach(() => vi.useRealTimers());
 
   it('polls only distinct, nonblank batches and caps each sweep', async () => {
-    const reconcile = vi.fn(async () => ({ unresolvedLegIds: ['leg-1'] }));
+    const reconcile = vi.fn(async () => ({ handled: true, unresolvedLegIds: ['leg-1'] }));
     const scheduler = new PayoutReconciliationScheduler({
       listUnresolvedPayouts: async () => [
         { provider_batch_id: 'B-1' }, { provider_batch_id: 'B-1' },
@@ -24,7 +24,7 @@ describe('PayoutReconciliationScheduler', () => {
   });
 
   it('backs off unresolved batches and later retries them', async () => {
-    const reconcile = vi.fn(async () => ({ unresolvedLegIds: ['leg-1'] }));
+    const reconcile = vi.fn(async () => ({ handled: true, unresolvedLegIds: ['leg-1'] }));
     const scheduler = new PayoutReconciliationScheduler({
       listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-1' }],
       reconcile,
@@ -38,8 +38,8 @@ describe('PayoutReconciliationScheduler', () => {
 
   it('removes a batch from its schedule after every leg is resolved', async () => {
     const reconcile = vi.fn()
-      .mockResolvedValueOnce({ unresolvedLegIds: ['leg-1'] })
-      .mockResolvedValueOnce({ unresolvedLegIds: [] });
+      .mockResolvedValueOnce({ handled: true, unresolvedLegIds: ['leg-1'] })
+      .mockResolvedValueOnce({ handled: true, unresolvedLegIds: [] });
     const scheduler = new PayoutReconciliationScheduler({
       listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-1' }],
       reconcile,
@@ -51,8 +51,8 @@ describe('PayoutReconciliationScheduler', () => {
   });
 
   it('backs off provider errors and does not overlap sweeps', async () => {
-    let release: (value: { unresolvedLegIds: string[] }) => void = () => {};
-    const reconcile = vi.fn(() => new Promise<{ unresolvedLegIds: string[] }>((resolve) => { release = resolve; }));
+    let release: (value: { handled: boolean; unresolvedLegIds: string[] }) => void = () => {};
+    const reconcile = vi.fn(() => new Promise<{ handled: boolean; unresolvedLegIds: string[] }>((resolve) => { release = resolve; }));
     const scheduler = new PayoutReconciliationScheduler({
       listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-1' }],
       reconcile,
@@ -61,13 +61,13 @@ describe('PayoutReconciliationScheduler', () => {
     await Promise.resolve();
     const overlapping = await scheduler.runOnce(1_001);
     expect(overlapping.checked).toBe(0);
-    release({ unresolvedLegIds: ['leg-1'] });
+    release({ handled: true, unresolvedLegIds: ['leg-1'] });
     await first;
     expect(reconcile).toHaveBeenCalledTimes(1);
   });
 
   it('does not call any initiation/resubmission port because none is accepted', async () => {
-    const reconcile = vi.fn(async () => ({ unresolvedLegIds: [] }));
+    const reconcile = vi.fn(async () => ({ handled: true, unresolvedLegIds: [] }));
     const scheduler = new PayoutReconciliationScheduler({
       listUnresolvedPayouts: async () => [{ provider_batch_id: 'B-1' }],
       reconcile,
