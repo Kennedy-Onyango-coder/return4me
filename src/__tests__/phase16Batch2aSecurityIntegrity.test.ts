@@ -458,6 +458,7 @@ describe('toPublicItemView is a whitelist that leaks nothing, even from a fully 
         'administrative_unit_id',
         'administrative_unit_name',
         'location_description',
+        'found_date',
         'description',
         'isDescriptionOnly',
         'created_at',
