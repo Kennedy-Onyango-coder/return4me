@@ -54,7 +54,7 @@ export interface AdminLostReportListView {
   possible_match_count: number | null;
   created_at: string | null;
   updated_at: string | null;
-  archived_at: string | null;
+  archived_at?: string | null;
 }
 
 export interface AdminLostReportsPagination {
