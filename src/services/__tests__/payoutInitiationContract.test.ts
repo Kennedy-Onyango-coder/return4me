@@ -105,6 +105,35 @@ describe('BATCH 1B-C1 — payout initiation uses the documented endpoint', () =>
     expect(calls[0].url).toBe('https://sandbox.intasend.com/api/v1/send-money/status/');
   });
 
+  it('retains the distinct provider receipt, account, amount, currency and narrative fields for reconciliation', async () => {
+    useRealKey();
+    stubProvider({
+      tracking_id: 'TRK-EVIDENCE',
+      currency: 'KES',
+      transactions: [{
+        transaction_id: 'INTA-TXN-1',
+        status: 'Successful',
+        status_code: 'TS100',
+        provider_reference: 'MPESA-RECEIPT-1',
+        account: '254712345678',
+        amount: '50.00',
+        narrative: 'R4M-FINDER-CLAIM-1',
+      }],
+    });
+    const result = await PaymentService.fetchIntasendPayoutBatchStatus('TRK-EVIDENCE');
+    expect(result.verified).toBe(true);
+    expect(result.transactions[0]).toMatchObject({
+      transactionId: 'INTA-TXN-1',
+      statusCode: 'TS100',
+      providerReference: 'MPESA-RECEIPT-1',
+      account: '254712345678',
+      amount: '50.00',
+      currency: 'KES',
+      narrative: 'R4M-FINDER-CLAIM-1',
+      verdict: 'completed',
+    });
+  });
+
   it('keeps the documented batch-level fields exactly as they were', async () => {
     useRealKey();
     const calls = stubProvider({ tracking_id: 'TRK-1', transactions: [] });
