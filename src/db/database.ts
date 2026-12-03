@@ -986,6 +986,8 @@ export interface LedgerEntry {
   provider_transaction_id?: string | null;
   /** M-Pesa/provider receipt reference, distinct from IntaSend transaction id. */
   provider_reference?: string | null;
+  /** IntaSend file identifier; distinct from the send-money tracking_id. */
+  provider_file_id?: string | null;
   /** Immutable agent recipient identity captured when the payout is booked. */
   agent_recipient_id?: string | null;
   failure_reason?: string | null;
@@ -1380,6 +1382,7 @@ function parseLedgerEntry(row: any): LedgerEntry {
     provider_batch_id: row.provider_batch_id || null,
     provider_transaction_id: row.provider_transaction_id || null,
     provider_reference: row.provider_reference || null,
+    provider_file_id: row.provider_file_id || null,
     agent_recipient_id: row.agent_recipient_id || null,
     failure_reason: row.failure_reason || null,
     // E3A — normalized to a real vocabulary value or null. An unrecognized
@@ -3088,7 +3091,7 @@ class DatabaseEngine {
   // which would make the guarantee untestable.
   public async recordPayoutAttempt(
     ledgerEntryId: string,
-    result: { status: 'success' | 'pending' | 'failed' | 'unknown'; providerBatchId: string | null; providerTransactionId: string | null; failureReason?: string | null }
+    result: { status: 'success' | 'pending' | 'failed' | 'unknown'; providerBatchId: string | null; providerTransactionId: string | null; providerFileId?: string | null; failureReason?: string | null }
   ): Promise<void> {
     try {
       const newStatus: "pending" | "completed" | "failed" =
@@ -3109,6 +3112,7 @@ class DatabaseEngine {
           payout_outcome: newOutcome,
           provider_batch_id: result.providerBatchId ?? existing?.provider_batch_id ?? null,
           provider_transaction_id: result.providerTransactionId ?? existing?.provider_transaction_id ?? null,
+          provider_file_id: result.providerFileId ?? existing?.provider_file_id ?? null,
           failure_reason: result.failureReason ?? null,
         })
         .where(eq(ledgerTable.id, ledgerEntryId));
@@ -3272,6 +3276,7 @@ class DatabaseEngine {
       providerBatchId?: string | null;
       providerTransactionId?: string | null;
       providerReference?: string | null;
+      providerFileId?: string | null;
       failureReason?: string | null;
       auditActor?: string | null;
       auditAction?: string | null;
@@ -3295,6 +3300,7 @@ class DatabaseEngine {
             provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
             provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
             provider_reference: confirmation.providerReference ?? existing.provider_reference ?? null,
+            provider_file_id: confirmation.providerFileId ?? existing.provider_file_id ?? null,
             // Preserve prior failure diagnostics unless positive replacement evidence is supplied.
             failure_reason: failureReasonAfterCompletion(confirmation.failureReason, existing.failure_reason),
           })
@@ -6371,6 +6377,7 @@ class DatabaseEngine {
           // assumption.
           provider_transaction_id: entry.provider_transaction_id ?? null,
           provider_reference: entry.provider_reference ?? null,
+          provider_file_id: entry.provider_file_id ?? null,
           agent_recipient_id: entry.agent_recipient_id ?? null,
           // E3A — the caller states the payout submission history when it has
           // one. Anything that does NOT pass a value is written as NULL, which
