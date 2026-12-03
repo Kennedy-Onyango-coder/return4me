@@ -12268,6 +12268,7 @@ await drizzleDb.transaction(async (tx) => {
     unclassifiedOnly?: boolean;
     search?: string | null;
     status?: 'all' | 'active' | 'withdrawn';
+    archive?: 'active' | 'archived' | 'all';
   }): Promise<{ rows: LostReport[]; hasMore: boolean }> {
     try {
       const limit = opts.limit;
@@ -12291,6 +12292,11 @@ await drizzleDb.transaction(async (tx) => {
         conditions.push(and(eq(lostReportsTable.status, 'active'), isNull(lostReportsTable.withdrawn_at)));
       } else if (opts.status === 'withdrawn') {
         conditions.push(isNotNull(lostReportsTable.withdrawn_at));
+      }
+      if (opts.archive === 'archived') {
+        conditions.push(isNotNull(lostReportsTable.archived_at));
+      } else if (opts.archive !== 'all') {
+        conditions.push(isNull(lostReportsTable.archived_at));
       }
       // `undefined` (no filter) is what the query builder treats as "no WHERE
       // clause", so the unfiltered request stays byte-for-byte the pre-existing
