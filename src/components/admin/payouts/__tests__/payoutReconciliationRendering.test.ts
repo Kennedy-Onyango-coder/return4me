@@ -205,7 +205,7 @@ describe('Batch 2: the panel names itself, and is labelled by its own heading', 
     expect(html).toContain('Unresolved payouts');
     expect(html).toContain('Operations');
     expect(html).toContain('exceptional verification');
-    expect(html).toContain('check each row with the provider');
+    expect(html).toContain('after checking IntaSend');
   });
 });
 
