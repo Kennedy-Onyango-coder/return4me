@@ -5233,11 +5233,10 @@ async function createApp() {
   // operationally invisible: nothing surfaced them for the manual provider
   // check that discipline requires. This route lists them.
   //
-  // READ-ONLY, on purpose. There is deliberately NO endpoint here that marks a
-  // payout completed, and none that re-issues one: completion needs
-  // authoritative evidence that the transfer happened, which this batch does
-  // not fabricate, and re-issuing needs the verification this list exists to
-  // support. Closing these rows out is the follow-up reconciliation workflow.
+  // The GET below is read-only. The adjacent POST is a separate exceptional
+  // one-Admin attestation path: it requires password reauthentication, exact
+  // provider identifiers and payout facts, and writes completion plus its audit
+  // atomically. Neither route can initiate, retry, approve or release money.
   app.get('/api/admin/payout-reconciliation', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
       if (req.user?.role !== 'admin') {
