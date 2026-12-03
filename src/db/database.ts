@@ -3961,14 +3961,40 @@ class DatabaseEngine {
       reviewRequiredCount: 0,
     };
     try {
-      const items = await this.getItems();
-      const agentItemIds = new Set(items.filter(i => i.assigned_agent_id === agentId).map(i => i.id));
-      if (agentItemIds.size === 0) return noEarnings;
-
       const [ledgerEntries, claims] = await Promise.all([this.getLedger(), this.getClaims()]);
       const claimById = new Map<string, Claim>(claims.map((claim) => [claim.id, claim] as const));
-      const agentPayoutRows = ledgerEntries.filter(
-        (row) => row.type === 'agent_payout' && row.item_id && agentItemIds.has(row.item_id),
+      const allAgentPayoutRows = ledgerEntries.filter(
+        (row) => row.type === 'agent_payout' && row.item_id,
+      );
+
+      // New payout rows carry the immutable recipient captured at booking.
+      // Older rows have NULL and are attributed only when append-only assignment
+      // history proves who held the item at the payout row's recorded time.
+      // Current item assignment is deliberately NOT a fallback: an item may
+      // have been reassigned after the payout was earned.
+      const legacyItemIds = [...new Set(allAgentPayoutRows
+        .filter((row) => !row.agent_recipient_id && row.item_id)
+        .map((row) => row.item_id as string))];
+      const histories = new Map<string, ItemAgentAssignment[]>();
+      await Promise.all(legacyItemIds.map(async (itemId) => {
+        histories.set(itemId, await this.getItemAssignmentHistory(itemId));
+      }));
+      const historicalRecipient = (row: LedgerEntry): string | null => {
+        if (row.agent_recipient_id) return row.agent_recipient_id;
+        if (!row.item_id) return null;
+        const payoutAt = Date.parse(row.created_at);
+        if (!Number.isFinite(payoutAt)) return null;
+        const history = histories.get(row.item_id) ?? [];
+        let holder: string | null = null;
+        for (const event of history) {
+          const assignedAt = Date.parse(event.created_at);
+          if (!Number.isFinite(assignedAt) || assignedAt > payoutAt) break;
+          holder = event.new_agent_id;
+        }
+        return holder;
+      };
+      const agentPayoutRows = allAgentPayoutRows.filter(
+        (row) => historicalRecipient(row) === agentId,
       );
       const sumOf = (rows: LedgerEntry[]) =>
         rows.reduce((sum, row) => sum + (typeof row.amount === 'string' ? parseFloat(row.amount) : row.amount), 0);
