@@ -1922,6 +1922,8 @@ const financialSnapshot = async (id: string) => {
     paid_at: c?.paid_at ?? null,
     payment_reference: c?.payment_reference ?? null,
     settle_at: c?.settle_at ?? null,
+    settlement_approved_at: c?.settlement_approved_at ?? null,
+    settlement_approved_by: c?.settlement_approved_by ?? null,
     ledger,
   };
 };
@@ -2546,25 +2548,31 @@ describe('stage 8 â€” settlement release to `released` over real HTTP', () 
     expect(payout.calls.length, 'the simulated disbursement branch never calls the provider').toBe(0);
   });
 
-  it('8.14 an admin WITH a reason still cannot approve or release a claim whose window is open', async () => {
-    // claim-1's settle_at is genuinely in the future (asserted in 8.0). The
-    // force-release probe that used to pay it ahead of the window must now fail
-    // closed on ALL THREE routes: no approval is even possible while the window
-    // is open, so there is no path left that skips it.
+  it('8.14 an Admin may authorize during the open window, but no release route can move money early', async () => {
+    // The stored deadline remains in the future. Approval is a durable human
+    // decision only; both payout routes and the database release CAS still
+    // refuse to submit until the 30-minute review window has elapsed.
     const before = await financialSnapshot(claimId);
     expect(new Date(String(before.settle_at)).getTime()).toBeGreaterThan(Date.now());
     payout.reset();
 
-    expect((await http(APPROVE(claimId), { token: adminToken, body: { reason: 'release it early please' } })).status).toBe(409);
+    const approval = await http(APPROVE(claimId), { token: adminToken, body: { reason: 'verified handover and payout rows' } });
+    expect(approval.status).toBe(200);
+    const afterApproval = await financialSnapshot(claimId);
+    expect(afterApproval.status).toBe('pending_settlement');
+    expect(afterApproval.settlement_approved_at).toBeTruthy();
+    expect(afterApproval.ledger).toEqual(before.ledger);
+
     expect((await http(RELEASE(claimId), { token: adminToken, body: { password: ADMIN_PASSWORD } })).status).toBe(409);
     const initiate = await http(INITIATE(claimId), { token: adminToken, body: { password: ADMIN_PASSWORD } });
     expect(initiate.status).toBe(409);
-    // The reported reasons are the REAL ones the CAS enforces - not a hard-coded
-    // list claiming a pause/hold failure this method cannot even detect.
-    expect(initiate.body?.reasons).toEqual(['no_durable_approval', 'settle_at_not_elapsed']);
+    expect(initiate.body?.reasons).toEqual(['settle_at_not_elapsed']);
 
     expect(payout.calls.length).toBe(0);
-    expect(await financialSnapshot(claimId)).toEqual(before);
+    const final = await financialSnapshot(claimId);
+    expect(final.status).toBe('pending_settlement');
+    expect(final.settlement_approved_at).toBeTruthy();
+    expect(final.ledger).toEqual(before.ledger);
   });
 
   it('8.15 a legal hold placed AFTER approval still stops the payout (fail closed)', async () => {

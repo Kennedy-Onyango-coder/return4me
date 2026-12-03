@@ -1264,26 +1264,29 @@ export const SocialService = {
   },
 
   async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?: { text: string; sensitive: boolean; imageMode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none'; photoHash: string | null; graphicPhotoUrl: string | null }): Promise<PublicationOutcome | void> {
+    // Always remove the live found notice first. This cleanup is independent of
+    // whether Facebook publishing is paused or the new closure notice is approved.
     await this.takedownItemPublications(item.id, 'The found item was handed over to its verified claimant.', 'system');
-    // New closure notices remain behind the same Admin approval and graphic gate.
+
+    // Facebook is the only enabled publication destination in this phase.
+    // Historical Telegram/X rows remain in the monitor, but this service never
+    // queues or retries new posts for those destinations.
+    if (onlyPlatform && onlyPlatform !== 'facebook') return 'permanent_failure';
     if (!retryExisting) {
-      const platforms = onlyPlatform ? [onlyPlatform] : ['facebook'];
-      const queued = await Promise.all(platforms.map(platform =>
-        db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')
-      ));
-      console.log(`[SOCIAL SERVICE] Queued reunited notice for item ${item.id} for Admin approval on ${queued.filter(Boolean).length}/${platforms.length} platforms. No provider requests were made.`);
+      const queued = await db.claimSocialPublicationSlot(item.id, 'facebook', 'reunited_notice');
+      console.log(`[SOCIAL SERVICE] Queued reunited notice for item ${item.id} for Facebook Admin approval (${queued ? 'queued' : 'already queued'}). No provider request was made.`);
       return;
     }
+
     if (await this._isPublishingPaused()) {
-      await Promise.all(['telegram', 'facebook', 'twitter'].map(async platform => {
-        const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice');
-        if (claimed) await db.recordSocialPublicationResult(item.id, platform, 'reunited_notice', {
-          status: 'retryable_failure',
-          lastError: 'Social publishing is paused; retry deferred.',
-        });
-      }));
-      return;
+      const claimed = await db.claimSocialPublicationSlot(item.id, 'facebook', 'reunited_notice');
+      if (claimed) await db.recordSocialPublicationResult(item.id, 'facebook', 'reunited_notice', {
+        status: 'retryable_failure',
+        lastError: 'Social publishing is paused; retry deferred.',
+      });
+      return 'retryable_failure';
     }
+
     const categoryName = buildCategoryLabel(category, 'Item');
     const isSensitive = resolveSocialSensitivity(item.is_sensitive_document, category?.is_sensitive_document) || approvedPreview?.sensitive === true;
     const safeItemName = !isSensitive && item.item_name?.trim() ? sanitizeSocialText(item.item_name) : null;
@@ -1292,23 +1295,9 @@ export const SocialService = {
     const text = approvedPreview?.text ?? (`RETURN4ME | NOTICE CLOSED\\n\\nThe ${itemLabel} previously reported found near ${safeLocation} has been verified and returned to its rightful owner.\\n\\nThis listing is now closed and no longer available for claim.`);
     const graphicUrl = approvedPreview?.graphicPhotoUrl || undefined;
 
-    const tgPromise = onlyPlatform && onlyPlatform !== 'telegram'
-      ? Promise.resolve('published' as PublicationOutcome)
-      : this._runOrRetryPost(item.id, 'telegram', 'reunited_notice', capture =>
-        this.postToTelegram(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
-    const fbPromise = onlyPlatform && onlyPlatform !== 'facebook'
-      ? Promise.resolve('published' as PublicationOutcome)
-      : this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', capture =>
-        this.postToFacebook(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
-    const twPromise = onlyPlatform && onlyPlatform !== 'twitter'
-      ? Promise.resolve('published' as PublicationOutcome)
-      : this._runOrRetryPost(item.id, 'twitter', 'reunited_notice', capture =>
-        this.postToTwitter(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
-
-    const [tgResult, fbResult, twResult] = await Promise.all([tgPromise, fbPromise, twPromise]);
-    console.log(`[SOCIAL SERVICE] Reunited notice completed for item ${item.id}. Telegram: ${tgResult}, Facebook: ${fbResult}, Twitter/X: ${twResult}`);
-    if (onlyPlatform === 'telegram') return tgResult;
-    if (onlyPlatform === 'facebook') return fbResult;
-    if (onlyPlatform === 'twitter') return twResult;
-  },
+    const result = await this._runOrRetryPost(item.id, 'facebook', 'reunited_notice', capture =>
+      this.postToFacebook(item, undefined, category, capture, text, isSensitive, approvedPreview?.imageMode, graphicUrl), retryExisting);
+    console.log(`[SOCIAL SERVICE] Reunited Facebook notice completed for item ${item.id}: ${result}`);
+    return result;
+  }
 };

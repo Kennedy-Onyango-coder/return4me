@@ -24,7 +24,7 @@
 - [ ] Independent browser acceptance of Facebook approval and both claimant payment surfaces.
 - [ ] Controlled IntaSend sandbox transaction remains separate and is not performed by this batch.
 
-**Status:** implementation prepared on the feature branch; CI and acceptance pending. No production provider call, money movement, Render change, migration or deployment.
+**Status:** implemented and merged in PR #67 after exact-head CI #892 passed. Independent browser/provider acceptance remains separate. No production provider call, money movement, Render change, migration or deployment was performed.
 
 
 ### CI run #1 failure and correction

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AgentApiError, agentApi } from '../services/agentApi';
-import type { AgentQueueSelf } from '../types/agent';
+import type { AgentEarnings, AgentQueueSelf } from '../types/agent';
 
 type Language = 'en' | 'sw';
 
@@ -27,7 +27,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
   // Issue B — the Agent Hub's earnings projection carries BOTH states: completed
   // (paid) earnings and settlement-window pending earnings. The server computes
   // both from authoritative ledger rows; the browser never derives money.
-  const [agentEarnings, setAgentEarnings] = useState<{ totalEarned: number; completedPayoutsCount: number; pendingSettlementEarnings: number; pendingSettlementsCount: number } | null>(null);
+  const [agentEarnings, setAgentEarnings] = useState<AgentEarnings | null>(null);
   const [dropoffCodeInput, setDropoffCodeInput] = useState('');
   const [operationError, setOperationError] = useState('');
   const [actionSuccessMsg, setActionSuccessMsg] = useState('');

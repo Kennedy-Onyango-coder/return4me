@@ -673,19 +673,18 @@ describe('7. a recovered payment settles exactly once, on the existing terms', (
     expect(await db.getLedgerEntriesForClaim(claimId)).toHaveLength(3);
   });
 
-  it('cannot be approved or released before the dispute window has elapsed (no acceleration)', async () => {
+  it('can be authorized before the review deadline but cannot be released early', async () => {
     const { claimId } = await makeRecoveredPaidClaim('SETTLE-C');
     expect((await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS)).success).toBe(true);
-    // D-2B-B-E: the force/override path is gone AND the approval write is gated
-    // by the same window, so a claim still inside its window can neither be
-    // approved into a releasable state nor released.
-    const approval = await db.approveSettlement(claimId, 'test-admin', 'window still open');
-    expect(approval.ok).toBe(false);
-    expect(approval.code).toBe('outside_review_window');
+    // Admin approval is available immediately after handover; the release CAS
+    // independently requires settle_at to have elapsed.
+    const approval = await db.approveSettlement(claimId, 'test-admin', 'verified handover and payout rows');
+    expect(approval.ok).toBe(true);
     expect(await db.attemptSettlementRelease(claimId)).toBe(false);
     const claim = (await db.getClaim(claimId))!;
     expect(claim.status).toBe('pending_settlement');
-    expect(claim.settlement_approved_at ?? null).toBeNull();
+    expect(claim.settlement_approved_at).toBeTruthy();
+    expect(claim.settlement_approved_by).toBe('test-admin');
   });
 });
 

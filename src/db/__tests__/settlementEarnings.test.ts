@@ -36,7 +36,7 @@ const SERVER_TS = read('src/server.ts');
 const AGENT_OPS_TS = read('src/routes/agentOps.ts');
 const DATABASE_TS = read('src/db/database.ts');
 
-const DISPUTE_WINDOW_MS = 48 * 60 * 60 * 1000;
+const DISPUTE_WINDOW_MS = 30 * 60 * 1000;
 
 async function makeAgent(suffix: string) {
   const id = `TEST-AGENT-EARNINGS-${testRunId}-${suffix}`;
@@ -151,6 +151,21 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     expect(pending.completedPayoutsCount).toBe(0);
     expect(pending.pendingSettlementEarnings, 'the booked agent share is visible as pending').toBe(350);
     expect(pending.pendingSettlementsCount).toBe(1);
+    expect(pending.disputedSettlementEarnings).toBe(0);
+    expect(pending.reviewRequiredEarnings).toBe(0);
+  });
+
+  it('a disputed claim moves its pending payout into the explicit hold figure', async () => {
+    const { claimId, agentId } = await makeEscrowHeldClaim('DISPUTED');
+    await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
+    await db.updateClaimStatus(claimId, 'disputed');
+
+    const held = await db.getAgentEarnings(agentId);
+    expect(held.pendingSettlementEarnings).toBe(0);
+    expect(held.pendingSettlementsCount).toBe(0);
+    expect(held.disputedSettlementEarnings).toBe(350);
+    expect(held.disputedSettlementsCount).toBe(1);
+    expect(held.reviewRequiredEarnings).toBe(0);
   });
 
   it('a provider-confirmed payout moves the amount from PENDING to COMPLETED', async () => {
@@ -195,7 +210,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     expect(after.pendingSettlementsCount).toBe(0);
   });
 
-  it('an UNCONFIRMED (unknown) provider outcome stays pending and is never completed', async () => {
+  it('an UNCONFIRMED provider outcome is review-required and is never completed', async () => {
     const { claimId, agentId } = await makeEscrowHeldClaim('D');
     await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
 
@@ -206,8 +221,9 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
       providerTransactionId: null,
       failureReason: 'Network/timeout error contacting IntaSend — outcome unconfirmed.',
     });
-    // recordPayoutAttempt maps 'unknown' to a PENDING row: the money may be on
-    // its way, and it is certainly not paid.
+    // recordPayoutAttempt maps 'unknown' to a PENDING ledger row. The provider
+    // result is ambiguous, so the Agent Hub must show review-required, not a
+    // normal not-yet-submitted settlement.
     expect((await ledgerRow(claimId, 'agent_payout'))?.status).toBe('pending');
     // E3A — the provider outcome is recorded alongside it, and that is what
     // makes the row NOT eligible for another automatic submission: it is
@@ -218,8 +234,10 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     const after = await db.getAgentEarnings(agentId);
     expect(after.totalEarned, 'an unconfirmed outcome must never read as completed').toBe(0);
     expect(after.completedPayoutsCount).toBe(0);
-    expect(after.pendingSettlementEarnings).toBe(350);
-    expect(after.pendingSettlementsCount).toBe(1);
+    expect(after.pendingSettlementEarnings).toBe(0);
+    expect(after.pendingSettlementsCount).toBe(0);
+    expect(after.reviewRequiredEarnings).toBe(350);
+    expect(after.reviewRequiredCount).toBe(1);
   });
 
   it("another recipient's row never changes this agent's figures", async () => {
@@ -238,7 +256,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
 });
 
 // ===========================================================================
-// TEST 5 — the 48-hour dispute window is honoured (and only then released)
+// TEST 5 — the 30-minute review window is honoured (and only then released)
 // ===========================================================================
 describe('TEST 5 — a claim inside its dispute window is never paid out', () => {
   it('settle_at in the FUTURE is not selected by the sweep and cannot be released', async () => {
@@ -251,19 +269,18 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
     expect(new Date(claim!.settle_at!).getTime()).toBeGreaterThan(Date.now());
 
     // The two decision points that protect the window:
-    //   1. getClaimsDueForSettlement() — the reporting queue (settle_at <= now).
-    //   2. attemptSettlementRelease(id) — the approval-and-deadline CAS. D-2B-B-E
-    //      removed the force/approval flags, so BOTH preconditions are
-    //      unconditional: the deadline cannot be skipped and the approval cannot
-    //      be waived anywhere in the codebase.
+    //   1. getClaimsDueForSettlement() — only claims whose stored deadline elapsed.
+    //   2. attemptSettlementRelease(id) — the separate Admin-approval-and-deadline CAS.
+    //      Approval may be recorded now, but this claim cannot acquire the release
+    //      lock or reach the provider while settle_at remains in the future.
     expect((await db.getClaimsDueForSettlement()).some((c) => c.id === claimId)).toBe(false);
     expect(await db.attemptSettlementRelease(claimId)).toBe(false);
-    // ...and the approval write itself is gated by the same window, so a claim
-    // still inside it cannot even be approved into a releasable state.
+    // Admin approval is allowed immediately, but the release CAS still refuses
+    // to move money until the stored 30-minute deadline has elapsed.
     const earlyApproval = await db.approveSettlement(claimId, 'test-admin', 'window still open');
-    expect(earlyApproval.ok).toBe(false);
-    expect(earlyApproval.code).toBe('outside_review_window');
-    expect((await db.getClaim(claimId))!.settlement_approved_at ?? null).toBeNull();
+    expect(earlyApproval.ok).toBe(true);
+    expect((await db.getClaim(claimId))!.settlement_approved_at).toBeTruthy();
+    expect(await db.attemptSettlementRelease(claimId)).toBe(false);
     // Nothing moved: the claim is still waiting and no payout row was paid.
     expect((await db.getClaim(claimId))?.status).toBe('pending_settlement');
     expect((await db.getLedgerEntriesForClaim(claimId)).map((e) => `${e.type}:${e.status}`).sort())
@@ -272,8 +289,7 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
 
   it('settle_at in the PAST is selected by the reporting queue and IS releasable once approved', async () => {
     const { claimId } = await makeEscrowHeldClaim('G');
-    // A window that has already elapsed (the 48h wait is a policy the fixtures
-    // do not have to sit through; this one only has to be due now).
+    // A window that has already elapsed; the fixture does not wait 30 minutes.
     const settlement = await db.enterPendingSettlement(claimId, -1000);
     expect(settlement.success, settlement.message).toBe(true);
 
@@ -330,12 +346,10 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
     expect(isPayoutSubmittable((await ledgerRow(claimId, 'agent_payout'))!)).toBe(true);
   });
 
-  it('the 48-hour default dispute window is untouched by this batch', () => {
-    expect(SERVER_TS).toContain(
-      'const DISPUTE_WINDOW_HOURS = process.env.DISPUTE_WINDOW_HOURS ? parseFloat(process.env.DISPUTE_WINDOW_HOURS) : 48;',
-    );
-    // The handover route still books a pending settlement for that window and does
-    // NOT pay immediately.
+  it('the handover uses the fixed 30-minute policy and does not submit money itself', () => {
+    const policy = read('src/config/settlementPolicy.ts');
+    expect(policy).toContain('SETTLEMENT_DISPUTE_WINDOW_MS = 30 * 60 * 1000');
+    expect(SERVER_TS).toContain('const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;');
     expect(AGENT_OPS_TS).toContain('db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS)');
     expect(AGENT_OPS_TS).not.toContain('executeClaimSettlement');
   });
@@ -420,26 +434,23 @@ describe('TEST 6 — settlement execution is idempotent', () => {
 // functions the sweep calls; the wiring is pinned here, exactly as the repo already
 // does for other inline code in server.ts.
 describe('the settlement sweep and its executor keep their safety guarantees (E3A reviewed them)', () => {
-  it('B — the sweep takes its queue from the due-settlement query and submits NO payout', () => {
+  it('B — the sweep initiates only Admin-approved due claims through the guarded executor', () => {
     const sweep = SERVER_TS.slice(
       SERVER_TS.indexOf('async function releaseDueSettlements()'),
       SERVER_TS.indexOf('// Social-media emergency stop'),
     );
     expect(sweep).toContain('const due = await db.getClaimsDueForSettlement();');
-    // D-2B-B-E — the timer is not a payer. The scheduler must not take the
-    // release lock, execute a settlement, reach the provider or write anything:
-    // not even for an already-approved claim. (The behavioural half of the
-    // approval rule - that the CAS itself refuses an unapproved claim - is
-    // asserted against the real database functions above.)
-    expect(sweep).not.toContain('attemptSettlementRelease');
-    expect(sweep).not.toContain('executeClaimSettlement');
-    expect(sweep).not.toContain('triggerIntasendPayout');
-    expect(sweep).not.toContain('.update(');
-    expect(sweep).not.toContain('.insert(');
-    // It still REPORTS the review queue and flags stranded 'releasing' claims.
-    expect(sweep).toContain('settlement_approved_at');
-    expect(sweep).toContain("filter((c) => c.status === 'releasing')");
+    expect(sweep).toContain('isAutomaticSettlementCandidate(claim, Date.now())');
+    expect(sweep).toContain('db.attemptSettlementRelease(claim.id)');
+    expect(sweep).toContain("executeClaimSettlement(claim.id, 'SYSTEM')");
+    expect(sweep.indexOf('db.attemptSettlementRelease(claim.id)'))
+      .toBeLessThan(sweep.indexOf("executeClaimSettlement(claim.id, 'SYSTEM')"));
+    expect(sweep).toContain('payoutRows.length !== 2');
+    expect(sweep).toContain("row.payout_outcome !== 'not_submitted'");
+    expect(sweep).toContain('no automatic resubmission was attempted');
+    expect(sweep).not.toContain('PaymentService.triggerIntasendPayout');
     expect(sweep).toContain('awaitingReview');
+    expect(sweep).toContain("claim.status === 'releasing'");
   });
 
   it('A — the due-settlement query is the ONLY place settle_at is applied, and it is a read-only SELECT', () => {
@@ -528,7 +539,7 @@ describe('the settlement sweep and its executor keep their safety guarantees (E3
   });
 });
 
-describe('I — the Agent Hub publishes pending and completed earnings as separate figures', () => {
+describe('I — the Agent Hub publishes paid, pending, disputed and review-required earnings separately', () => {
   const HUB = read('src/components/agent/AgentHub.tsx');
   const HOOK = read('src/hooks/useAgentOperations.ts');
   const TYPES = read('src/types/agent.ts');
@@ -541,11 +552,13 @@ describe('I — the Agent Hub publishes pending and completed earnings as separa
   });
 
   it('the earnings projection carries all four fields through the client boundary', () => {
-    for (const field of ['pendingSettlementEarnings', 'pendingSettlementsCount']) {
+    for (const field of ['pendingSettlementEarnings', 'pendingSettlementsCount', 'disputedSettlementEarnings', 'disputedSettlementsCount', 'reviewRequiredEarnings', 'reviewRequiredCount']) {
       expect(TYPES, `${field} missing from AgentEarnings`).toContain(field);
-      expect(HOOK, `${field} missing from the hook state`).toContain(field);
+
       expect(HUB, `${field} missing from the Hub`).toContain(field);
     }
+    // The hook stores the complete server-owned earnings projection as one typed object.
+    expect(HOOK).toContain('useState<AgentEarnings | null>');
   });
 
   it('the Hub keeps paid earnings and pending settlement visually distinct', () => {
@@ -556,7 +569,9 @@ describe('I — the Agent Hub publishes pending and completed earnings as separa
     expect(HUB).toContain('formatEarnings(props.agentEarnings?.pendingSettlementEarnings)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.completedPayoutsCount)');
     expect(HUB).toContain('isFiniteNumber(props.agentEarnings?.pendingSettlementsCount)');
-    expect(HUB).toContain('Pending settlement (not yet paid');
+    expect(HUB).toContain('Admin authorization is required. If no dispute or hold is active, the system starts payout after the 30-minute review period.');
+    expect(HUB).toContain('Payout on hold — claim under dispute review');
+    expect(HUB).toContain('Payout needs Return4me review');
     expect(HUB).toContain('handovers awaiting settlement');
     expect(HUB).toContain('completed handovers paid out');
   });

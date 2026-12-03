@@ -46,7 +46,8 @@
 //     BEFORE the evidence photo is stored, so a wrong code can never leave a
 //     real photo attached to a claim whose handover never happened.
 //   * Money still does not move here: the route only enters pending_settlement.
-//     Release stays with the settlement sweep or the admin override.
+//     An Admin can authorize the exact payout rows immediately; the automatic
+//     executor waits until the 30-minute settle_at deadline before any provider call.
 import { db } from '../db/database';
 import { authenticateJWT, hashCode, timingSafeEqualHex } from '../services/auth';
 import { SocialService } from '../services/social';
@@ -664,16 +665,14 @@ export function registerAgentOperationalRoutes(
 
 
 
-      // NOTE: the actual M-Pesa split disbursement does NOT happen here. The
-      // payout is booked in the ledger as 'pending' and stays parked until an
-      // administrator has (a) recorded a durable approval
-      // (POST /api/admin/claims/:id/settlement/approve) and (b) explicitly
-      // initiated the payout (POST /api/admin/claims/:id/settlement/initiate)
-      // once DISPUTE_WINDOW_HOURS has elapsed with no dispute raised. The
-      // settlement sweep no longer pays anything out - it reports only - so no
-      // timer can move money. This gives a real window for a second claimant,
-      // the owner, or an admin to freeze a suspicious handover before any money
-      // actually moves.
+      // NOTE: the actual M-Pesa split disbursement does NOT happen here.
+      // This route records the completed physical handover and books the finder,
+      // agent and platform ledger rows as pending. An Admin can authorize the
+      // exact finder/agent rows immediately; the automatic executor waits until
+      // the 30-minute settle_at deadline and rechecks dispute/hold state,
+      // recipient destinations, wallet routing and provider outcomes before
+      // submitting. The handover request itself never moves money.
+
 
       // Close out the public listing with a short, privacy-safe follow-up notice.
       // Fired asynchronously so a social platform outage never blocks the actual

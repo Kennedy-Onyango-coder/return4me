@@ -22,11 +22,15 @@ describe('Admin approval gate for new social publications', () => {
     expect(body).toContain('No provider requests were made');
   });
 
-  it('queues new reunited notices too; only an already-approved retry path may send', () => {
+  it('queues new reunited notices for Facebook Admin approval and retries Facebook only', () => {
     const start = social.indexOf('async broadcastItemReunited(');
     const body = social.slice(start);
     expect(body).toContain('if (!retryExisting)');
-    expect(body).toContain("db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
+    expect(body).toContain("db.claimSocialPublicationSlot(item.id, 'facebook', 'reunited_notice')");
+    expect(body).toContain("this._runOrRetryPost(item.id, 'facebook', 'reunited_notice'");
+    expect(body).toContain('takedownItemPublications');
+    expect(body).not.toContain('postToTelegram(');
+    expect(body).not.toContain('postToTwitter(');
   });
 
   it('creates new publication slots in the awaiting-approval state', () => {

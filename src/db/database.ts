@@ -3902,80 +3902,84 @@ class DatabaseEngine {
   // THE DEFECT THIS CLOSES: a claim whose handover has been confirmed sits in
   // 'pending_settlement' for the whole dispute window, with its agent_payout
   // ledger row booked as 'pending' and NOTHING disbursed yet. The Hub showed
-  // "Total Earned: KES 0" for that agent the entire time, even though a real,
-  // booked payout was already owed to them — so an agent could not tell "we owe
-  // you this, the dispute window is still running" from "you have earned
-  // nothing".
-  //
-  // WHAT IS COUNTED WHERE (authoritative ledger rows only — never client state):
-  //   pendingSettlementEarnings -> type 'agent_payout' AND status 'pending'
-  //   totalEarned               -> type 'agent_payout' AND status 'completed'
-  //   completedPayoutsCount     -> how many of those completed rows
-  //   pendingSettlementsCount   -> how many of those pending rows
-  //
-  // 'failed' rows are deliberately in NEITHER figure: a failed disbursement is
-  // not money the agent has been paid, and it is not money currently on its way
-  // either — it is an outstanding operational problem, and it must not inflate
-  // either number.
-  //
-  // E3A UPDATE — what an accepted-or-uncertain payout counts as. Provider
-  // outcomes 'accepted' and 'unknown' are stored by recordPayoutAttempt() as a
-  // 'pending' ledger status (the money may already be on its way, and it is
-  // certainly not paid), so they land in the PENDING figure and can never be
-  // mistaken for completed earnings. They used to be described here as "the one
-  // provider failure this codebase treats as safely retryable"; that is no
-  // longer true — a 'pending' row that carries a submission outcome is never
-  // resubmitted automatically (see src/config/payoutOutcomes.ts). The
-  // agent-facing figure is unchanged by that: it was, and remains, money that
-  // has NOT been confirmed as paid.
-  //
-  // PAYMENT TIMING IS UNCHANGED BY ANY OF THIS: 'completed' still means a real
-  // provider confirmation was recorded, nothing is disbursed earlier, and the
-  // 48-hour dispute/settlement window is untouched. This is a visibility change
-  // only.
-  //
-  // Total earned by a specific agent: sum of completed agent_payout ledger
-  // entries for items assigned to them. Done as two simple queries plus an
-  // in-app filter/sum, rather than a SQL join, since it's small enough data
-  // to be trivial either way and this keeps it safe against limited join
-  // support in the local sandbox/mock database mode used for testing.
+  // AGENT EARNINGS — authoritative payout ledger rows reconciled with claim state.
+  //   totalEarned                 provider-confirmed completed agent payouts
+  //   pendingSettlementEarnings   pending rows for pending_settlement/releasing claims
+  //   disputedSettlementEarnings  pending rows frozen by a disputed claim
+  //   reviewRequiredEarnings      pending rows whose claim state is missing or inconsistent
+  // Failed rows are not counted as paid or pending. Accepted/unknown provider
+  // outcomes remain pending but are never treated as completed or automatically
+  // resubmitted. Claim status is used only to label the pending money safely; the
+  // ledger remains the source of every amount.
   public async getAgentEarnings(agentId: string): Promise<{
     /** Completed (genuinely provider-confirmed and paid) agent earnings. */
     totalEarned: number;
-    /** How many completed agent payouts make up `totalEarned`. */
     completedPayoutsCount: number;
-    /** Booked agent payouts still inside their settlement window — not yet paid. */
+    /** Pending rows on claims still in settlement or payout processing. */
     pendingSettlementEarnings: number;
-    /** How many pending agent payouts make up `pendingSettlementEarnings`. */
     pendingSettlementsCount: number;
+    /** Pending rows frozen because the claim is under dispute. */
+    disputedSettlementEarnings: number;
+    disputedSettlementsCount: number;
+    /** Pending rows whose claim state is inconsistent or unavailable. */
+    reviewRequiredEarnings: number;
+    reviewRequiredCount: number;
   }> {
     const noEarnings = {
       totalEarned: 0,
       completedPayoutsCount: 0,
       pendingSettlementEarnings: 0,
       pendingSettlementsCount: 0,
+      disputedSettlementEarnings: 0,
+      disputedSettlementsCount: 0,
+      reviewRequiredEarnings: 0,
+      reviewRequiredCount: 0,
     };
     try {
       const items = await this.getItems();
       const agentItemIds = new Set(items.filter(i => i.assigned_agent_id === agentId).map(i => i.id));
-      if (agentItemIds.size === 0) {
-        return noEarnings;
-      }
-      const ledgerEntries = await this.getLedger();
+      if (agentItemIds.size === 0) return noEarnings;
+
+      const [ledgerEntries, claims] = await Promise.all([this.getLedger(), this.getClaims()]);
+      const claimById = new Map<string, Claim>(claims.map((claim) => [claim.id, claim] as const));
       const agentPayoutRows = ledgerEntries.filter(
-        l => l.type === 'agent_payout' && l.item_id && agentItemIds.has(l.item_id)
+        (row) => row.type === 'agent_payout' && row.item_id && agentItemIds.has(row.item_id),
       );
       const sumOf = (rows: LedgerEntry[]) =>
-        rows.reduce((sum, l) => sum + (typeof l.amount === 'string' ? parseFloat(l.amount) : l.amount), 0);
+        rows.reduce((sum, row) => sum + (typeof row.amount === 'string' ? parseFloat(row.amount) : row.amount), 0);
 
-      const completedPayouts = agentPayoutRows.filter(l => l.status === 'completed');
-      const pendingSettlements = agentPayoutRows.filter(l => l.status === 'pending');
+      const completedPayouts = agentPayoutRows.filter((row) => row.status === 'completed');
+      const pendingRows = agentPayoutRows.filter((row) => row.status === 'pending');
+      const pendingSettlements = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        return (status === 'pending_settlement' || status === 'releasing')
+          && row.payout_outcome === 'not_submitted';
+      });
+      const disputedSettlements = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        return status === 'disputed';
+      });
+      const reviewRequired = pendingRows.filter((row) => {
+        const status = row.claim_id ? claimById.get(row.claim_id)?.status : null;
+        if (status === 'disputed') return false;
+        if (status === 'pending_settlement' || status === 'releasing') {
+          // An ambiguous/accepted provider outcome is still pending in the
+          // ledger, but it is NOT an untouched payout awaiting the scheduler.
+          // Keep it visible in the review-required bucket until reconciliation.
+          return row.payout_outcome !== 'not_submitted';
+        }
+        return true;
+      });
 
       return {
         totalEarned: sumOf(completedPayouts),
         completedPayoutsCount: completedPayouts.length,
         pendingSettlementEarnings: sumOf(pendingSettlements),
         pendingSettlementsCount: pendingSettlements.length,
+        disputedSettlementEarnings: sumOf(disputedSettlements),
+        disputedSettlementsCount: disputedSettlements.length,
+        reviewRequiredEarnings: sumOf(reviewRequired),
+        reviewRequiredCount: reviewRequired.length,
       };
     } catch (error) {
       console.error("Failed to compute agent earnings:", error);
@@ -6746,6 +6750,7 @@ class DatabaseEngine {
         })
         .where(and(
           eq(socialPublicationsTable.id, id),
+          eq(socialPublicationsTable.platform, 'facebook'),
           eq(socialPublicationsTable.status, 'awaiting_admin_approval'),
           isNull(socialPublicationsTable.approved_at),
           isNull(socialPublicationsTable.rejected_at),
@@ -7119,6 +7124,7 @@ class DatabaseEngine {
         .from(socialPublicationsTable)
         .where(and(
           eq(socialPublicationsTable.status, 'retryable_failure'),
+          eq(socialPublicationsTable.platform, 'facebook'),
           isNotNull(socialPublicationsTable.approved_at),
           isNotNull(socialPublicationsTable.preview_text),
           isNotNull(socialPublicationsTable.preview_sensitive),
@@ -7216,7 +7222,7 @@ class DatabaseEngine {
     id: string,
     expectedPreviewHash: string,
     allowedPublicationTypes: string[] = ['found_notice'],
-    allowedPlatforms: string[] = ['telegram', 'facebook', 'twitter'],
+    allowedPlatforms: string[] = ['facebook'],
   ): Promise<{ item_id: string; platform: string; publication_type: string; preview_text: string; preview_sensitive: boolean; preview_image_mode: string; preview_photo_hash: string | null; graphic_photo_url: string } | null> {
     try {
       if (!allowedPublicationTypes.length || !allowedPlatforms.length || !/^[a-f0-9]{64}$/.test(expectedPreviewHash)) return null;
@@ -7898,8 +7904,7 @@ class DatabaseEngine {
             eq(claimsTable.id, claimId),
             eq(claimsTable.status, "pending_settlement"),
             isNull(claimsTable.settlement_approved_at),
-            isNotNull(claimsTable.settle_at),
-            lte(claimsTable.settle_at, approvedAt)
+            isNotNull(claimsTable.settle_at)
           ))
           .returning();
 
@@ -7976,7 +7981,7 @@ class DatabaseEngine {
             // A claim whose settle_at was never set has NO review window at all;
             // that is a different fact from a window that has not elapsed yet and
             // is reported as such.
-            : (!claim.settle_at ? ('no_review_window' as const) : ('outside_review_window' as const));
+            : (!claim.settle_at ? ('no_review_window' as const) : ('error' as const));
         return { ok: false, alreadyApproved, code, claim: parseClaim(claim) };
       });
     } catch (error) {
@@ -8019,8 +8024,7 @@ class DatabaseEngine {
         and(
           isNull(claimsTable.settlement_approved_at),
           eq(claimsTable.status, "pending_settlement"),
-          isNotNull(claimsTable.settle_at),
-          lte(claimsTable.settle_at, new Date())
+          isNotNull(claimsTable.settle_at)
         )
       );
       return rows.map(parseClaim);

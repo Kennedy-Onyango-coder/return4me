@@ -1034,21 +1034,21 @@ describe('D-2B-B-E — durable, CAS-guarded settlement approval', () => {
   });
 
 
-  it('is refused outside the review window, writing no approval and no audit row', async () => {
-    const { claimId } = await makeReviewableClaim('EARLY', 48 * 60 * 60 * 1000);
+  it('allows Admin approval inside the review window but refuses payout release until due', async () => {
+    const { claimId } = await makeReviewableClaim('EARLY', 30 * 60 * 1000);
     const before = (await db.getClaim(claimId))!;
+    const ledgerBefore = await db.getLedgerEntriesForClaim(claimId);
 
-    const result = await db.approveSettlement(claimId, 'admin-jane', 'too early');
-    expect(result.ok).toBe(false);
-    expect(result.code).toBe('outside_review_window');
+    const result = await db.approveSettlement(claimId, 'admin-jane', 'verified handover and recipient rows');
+    expect(result.ok).toBe(true);
     expect(result.alreadyApproved).toBe(false);
 
     const after = (await db.getClaim(claimId))!;
-    expect(after.settlement_approved_at ?? null).toBeNull();
-    expect(after.settlement_approved_by ?? null).toBeNull();
+    expect(after.settlement_approved_at).toBeTruthy();
+    expect(after.settlement_approved_by).toBe('admin-jane');
     expect(after.status).toBe(before.status);
-    expect((await approvalAuditsFor(claimId)).length, 'no success evidence for a refused approval').toBe(0);
-    // ...and the release CAS refuses the same claim for the same reason.
+    expect(await db.getLedgerEntriesForClaim(claimId)).toEqual(ledgerBefore);
+    expect((await approvalAuditsFor(claimId)).length, 'the reason is durable approval evidence').toBe(1);
     expect(await db.attemptSettlementRelease(claimId)).toBe(false);
   });
 
@@ -1140,7 +1140,7 @@ describe('D-2B-B-E — durable, CAS-guarded settlement approval', () => {
     expect((await db.getClaim(claimId))!.settlement_approved_by).toBe('admin-jane');
   });
 
-  it('the review queue returns due, unapproved claims and excludes approved or still-open ones', async () => {
+  it('the Admin review queue returns unapproved handovers immediately, even before settle_at', async () => {
     const { claimId: unapprovedDue } = await makeReviewableClaim('QUEUE-DUE', -1000);
     const { claimId: approvedDue } = await makeReviewableClaim('QUEUE-APPROVED', -1000);
     const { claimId: openWindow } = await makeReviewableClaim('QUEUE-OPEN', 6 * 60 * 60 * 1000);
@@ -1149,7 +1149,7 @@ describe('D-2B-B-E — durable, CAS-guarded settlement approval', () => {
     const queued = (await db.getClaimsEligibleForSettlementReview()).map((c) => c.id);
     expect(queued, 'an unapproved, due claim is in the review queue').toContain(unapprovedDue);
     expect(queued, 'an approved claim is no longer awaiting review').not.toContain(approvedDue);
-    expect(queued, 'a claim still inside its window is not due for review').not.toContain(openWindow);
+    expect(queued, 'Admin can authorize during the review window').toContain(openWindow);
 
     // The queue is a READ: it changed nothing.
     expect((await db.getClaim(unapprovedDue))!.settlement_approved_at ?? null).toBeNull();

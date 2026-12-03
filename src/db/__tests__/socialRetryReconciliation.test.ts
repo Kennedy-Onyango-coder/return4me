@@ -128,9 +128,9 @@ describe('automatic retry claims are single-winner across concurrent sweep worke
     vi.setSystemTime(new Date('2026-12-01T10:00:00.000Z'));
     try {
       const itemId = await makeTestItem();
-      await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
-      await approveTestPublication(itemId, 'telegram', 'found_notice');
-      await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', {
+      await db.claimSocialPublicationSlot(itemId, 'facebook', 'found_notice');
+      await approveTestPublication(itemId, 'facebook', 'found_notice');
+      await db.recordSocialPublicationResult(itemId, 'facebook', 'found_notice', {
         status: 'retryable_failure',
         lastError: 'simulated 503',
       });
@@ -144,7 +144,7 @@ describe('automatic retry claims are single-winner across concurrent sweep worke
         db.claimSocialPublicationForRetry(row!.id),
         db.claimSocialPublicationForRetry(row!.id),
       ]);
-      expect(first).toMatchObject({ item_id: itemId, platform: 'telegram', publication_type: 'found_notice' });
+      expect(first).toMatchObject({ item_id: itemId, platform: 'facebook', publication_type: 'found_notice' });
       expect(second).toBeNull();
     } finally {
       vi.useRealTimers();
@@ -170,7 +170,7 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
         publicationId!,
         approval.previewHash,
         ['found_notice', 'reunited_notice'],
-        ['telegram', 'facebook', 'twitter'],
+        ['facebook'],
       );
       expect(claimed).not.toBeNull();
 
@@ -188,11 +188,11 @@ describe('expired retry leases become manual-reconciliation unknown outcomes', (
 describe('resetSocialPublicationForManualRetry', () => {
   it('atomically claims an eligible row as retrying and returns its item/platform/type', async () => {
     const itemId = await makeTestItem();
-    await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
-    const approval = await approveTestPublication(itemId, 'telegram', 'found_notice');
-    await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', { status: 'unknown', lastError: 'simulated timeout' });
+    await db.claimSocialPublicationSlot(itemId, 'facebook', 'found_notice');
+    const approval = await approveTestPublication(itemId, 'facebook', 'found_notice');
+    await db.recordSocialPublicationResult(itemId, 'facebook', 'found_notice', { status: 'unknown', lastError: 'simulated timeout' });
 
-    const publicationId = await db.getSocialPublicationId(itemId, 'telegram', 'found_notice');
+    const publicationId = await db.getSocialPublicationId(itemId, 'facebook', 'found_notice');
     expect(publicationId).not.toBeNull();
 
     // 'unknown' rows are never picked up by the automatic sweep query.
@@ -202,7 +202,7 @@ describe('resetSocialPublicationForManualRetry', () => {
     const reset = await db.resetSocialPublicationForManualRetry(publicationId!, approval.previewHash);
     expect(reset).toMatchObject({
       item_id: itemId,
-      platform: 'telegram',
+      platform: 'facebook',
       publication_type: 'found_notice',
       preview_text: 'Approved synthetic test notice',
       preview_sensitive: false,
@@ -224,6 +224,7 @@ describe('resetSocialPublicationForManualRetry', () => {
 
 const serverTs = fs.readFileSync(path.resolve(__dirname, '../../server.ts'), 'utf8');
 const socialTs = fs.readFileSync(path.resolve(__dirname, '../../services/social.ts'), 'utf8');
+const databaseTs = fs.readFileSync(path.resolve(__dirname, '../database.ts'), 'utf8');
 
 describe('socialRetrySweep only retries retryable_failure, never unknown or permanent_failure', () => {
   it('the sweep function is defined and scheduled', () => {
@@ -264,9 +265,15 @@ describe('social retry covers found and reunited publication types', () => {
     expect(socialTs).toContain('async retryReunitedNoticePost(itemId: string, platform: string, approvedPreview?');
     expect(socialTs).toContain('this.broadcastItemReunited(item, category ?? undefined, true, platform, { ...approvedPreview, graphicPhotoUrl: approvedGraphicUrl })');
     expect(socialTs).toContain('async broadcastItemReunited(item: SocialItem, category?: SocialCategory, retryExisting = false, onlyPlatform?: string, approvedPreview?');
-    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
     expect(socialTs).toContain('this._runOrRetryPost(item.id, \'facebook\', \'reunited_notice\'');
-    expect(socialTs).toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+    expect(socialTs).not.toContain('this._runOrRetryPost(item.id, \'telegram\', \'reunited_notice\'');
+    expect(socialTs).not.toContain('this._runOrRetryPost(item.id, \'twitter\', \'reunited_notice\'');
+  });
+
+  it('selects only Facebook for automatic retry and refuses other platforms in both notice handlers', () => {
+    expect(databaseTs).toContain("eq(socialPublicationsTable.platform, 'facebook')");
+    expect(databaseTs).toContain("allowedPlatforms: string[] = ['facebook']");
+    expect(socialTs).toContain("if (platform !== 'facebook') {");
   });
 
   it('defers missing verified category or locked recovery fee for automatic retry after Admin configuration', () => {
@@ -284,7 +291,7 @@ describe('social retry covers found and reunited publication types', () => {
   });
 
   it('records a retryable per-platform row when the reunited notice is held by the global pause', () => {
-    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, platform, 'reunited_notice')");
+    expect(socialTs).toContain("const claimed = await db.claimSocialPublicationSlot(item.id, 'facebook', 'reunited_notice')");
     expect(socialTs).toContain("lastError: 'Social publishing is paused; retry deferred.'");
   });
 
@@ -319,7 +326,7 @@ describe('the admin manual-retry route enforces admin auth and rejects unsupport
     expect(start).toBeGreaterThan(-1);
     const body = serverTs.slice(start, start + 3600);
     expect(body).toContain("publication_type !== 'found_notice' && reset.publication_type !== 'reunited_notice'");
-    expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['telegram', 'facebook', 'twitter'])");
+    expect(body).toContain("resetSocialPublicationForManualRetry(publicationId, previewHash, ['found_notice', 'reunited_notice'], ['facebook'])");
     expect(body).toContain('SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {');
     expect(body).toContain("if (await SocialService._isPublishingPaused())");
   });

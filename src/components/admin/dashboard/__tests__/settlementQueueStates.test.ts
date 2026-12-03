@@ -118,6 +118,17 @@ describe('the four states a settlement row can be in', () => {
   });
 });
 
+describe('automatic settlement execution state', () => {
+  it('classifies a claim holding the release lock as advancing before provider outcomes arrive', () => {
+    const entry = classifySettlementQueueRow(
+      row({ claimStatus: 'releasing' }),
+      NOW,
+    );
+    expect(entry.state).toBe('advancing');
+    expect(entry.approvalSource).toBeNull();
+  });
+});
+
 describe('precedence — a moving leg outranks every other fact', () => {
   it('counts a row that is BOTH approved and advancing only as advancing', () => {
     const entry = classifySettlementQueueRow(
@@ -509,7 +520,7 @@ describe('the card copy the classification drives', () => {
       }),
     ]);
     expect(text).toBe(
-      '2 ready now · 1 in window · 2 approved, not initiated (1 automatic, 1 by an administrator)',
+      '2 Admin approval needed · 1 in window · 2 approved, automatic payout pending (1 automatic, 1 by an administrator)',
     );
     // A group with no rows is not mentioned at all.
     expect(text).not.toContain('payout activity recorded');
