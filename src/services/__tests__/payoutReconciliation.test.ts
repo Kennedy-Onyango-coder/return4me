@@ -126,6 +126,7 @@ describe('BATCH 1 — reconcilePayoutBatchStatus confirms only proven transfers'
     expect(confirmVerified).toHaveBeenCalledWith('TXN-F', {
       providerBatchId: 'TRK-1',
       providerTransactionId: 'TX-F',
+      providerReference: 'MPESA-TX-F',
     });
     expect(result.confirmedLegIds).toEqual(['TXN-F']);
     expect(result.unresolvedLegIds).toEqual(['TXN-A']);
@@ -146,6 +147,25 @@ describe('BATCH 1 — reconcilePayoutBatchStatus confirms only proven transfers'
     expect(confirmVerified).not.toHaveBeenCalled();
     expect(result.confirmedLegIds).toEqual([]);
     expect(result.unresolvedLegIds).toEqual(['TXN-F', 'TXN-A']);
+  });
+
+  it('refuses completion when the provider receipt, recipient, amount, currency or narrative differs', async () => {
+    const mutations = [
+      { providerReference: null },
+      { account: '254700000000' },
+      { amount: '99.99' },
+      { currency: 'USD' },
+      { narrative: 'R4M-AGENT-CLAIM-1' },
+      { statusCode: 'TS101' },
+    ];
+    for (const mutation of mutations) {
+      const { ports, lookupBatchStatus, listLegsByBatchId, confirmVerified } = stubPorts();
+      lookupBatchStatus.mockResolvedValue(verified([{ ...txn('TX-F', 'completed', 'TS100'), ...mutation }]));
+      listLegsByBatchId.mockResolvedValue([LEG_FINDER]);
+      const result = await reconcilePayoutBatchStatus('TRK-1', ports);
+      expect(confirmVerified, JSON.stringify(mutation)).not.toHaveBeenCalled();
+      expect(result.skipped[0]?.reason, JSON.stringify(mutation)).toBe('provider_identity_mismatch');
+    }
   });
 
   it('refuses a "completed" transaction that carries no transaction id', async () => {
