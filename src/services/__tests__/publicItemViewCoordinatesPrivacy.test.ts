@@ -18,7 +18,6 @@ describe('public item view GPS privacy', () => {
     expect(view.found_date).toBe('2026-12-01');
     expect(JSON.stringify(view)).not.toContain('specific street');
   });
-});
 
   it('never exposes precise Finder coordinates used for Agent routing', () => {
     const view = toPublicItemView({
