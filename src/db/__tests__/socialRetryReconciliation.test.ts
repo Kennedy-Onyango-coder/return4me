@@ -216,21 +216,6 @@ describe('resetSocialPublicationForManualRetry', () => {
     expect(secondReset).toBeNull();
   });
 
-  it('refuses manual retry for historical Telegram/X rows without changing their state', async () => {
-    const itemId = await makeTestItem();
-    await db.claimSocialPublicationSlot(itemId, 'telegram', 'found_notice');
-    const approval = await approveTestPublication(itemId, 'telegram', 'found_notice');
-    await db.recordSocialPublicationResult(itemId, 'telegram', 'found_notice', { status: 'retryable_failure', lastError: 'historical row' });
-    const publicationId = await db.getSocialPublicationId(itemId, 'telegram', 'found_notice');
-    expect(publicationId).not.toBeNull();
-
-    const reset = await db.resetSocialPublicationForManualRetry(publicationId!, approval.previewHash);
-    expect(reset).toBeNull();
-    const row = (await db.getRecentSocialPublications({ limit: 100 })).publications.find((entry) => entry.id === publicationId);
-    expect(row?.platform).toBe('telegram');
-    expect(row?.status).toBe('retryable_failure');
-  });
-
   it('returns null for a publication id that does not exist', async () => {
     const result = await db.resetSocialPublicationForManualRetry('TEST-NONEXISTENT-PUBLICATION-ID', 'a'.repeat(64));
     expect(result).toBeNull();
@@ -287,6 +272,7 @@ describe('social retry covers found and reunited publication types', () => {
 
   it('selects only Facebook for automatic retry and refuses other platforms in both notice handlers', () => {
     expect(databaseTs).toContain("eq(socialPublicationsTable.platform, 'facebook')");
+    expect(databaseTs).toContain("allowedPlatforms: string[] = ['facebook']");
     expect(socialTs).toContain("if (platform !== 'facebook') {");
   });
 

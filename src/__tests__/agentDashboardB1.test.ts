@@ -158,7 +158,7 @@ describe('Batch 1 — earnings stay truthful when a figure cannot be read', () =
     expect(pending).toBeGreaterThan(total);
     // Exactly one render site each: no figure is invented or duplicated.
     expect(count(HUB_CODE, 'formatEarnings(')).toBe(4);
-    expect(HUB_CODE).toContain('not yet paid');
+    expect(HUB_CODE).toContain('not yet provider-confirmed');
     expect(HUB_CODE).toContain('completed handovers paid out');
     expect(HUB_CODE).toContain('handovers awaiting settlement');
     expect(HUB_CODE).toContain('Payout on hold — claim under dispute review');

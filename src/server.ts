@@ -6338,8 +6338,8 @@ async function createApp() {
       }
       const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
       if (!publication) return res.status(404).json({ error: 'Social publication not found.' });
-      if (publication.platform !== 'facebook' || !['found_notice', 'reunited_notice'].includes(publication.publication_type)) {
-        return res.status(400).json({ error: 'Only Facebook found and reunited notices are enabled in this phase.' });
+      if (publication.platform !== 'facebook') {
+        return res.status(400).json({ error: 'Only Facebook publication is enabled in this phase.' });
       }
       const previewHash = typeof req.body?.preview_hash === 'string' ? req.body.preview_hash.trim() : '';
       if (!/^[a-f0-9]{64}$/.test(previewHash)) {
