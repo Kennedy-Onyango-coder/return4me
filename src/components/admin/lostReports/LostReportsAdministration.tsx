@@ -182,9 +182,10 @@ export default function LostReportsAdministration({ token }: {  token: string | 
    * Same change-of-result-set rule as the county filter: return to the first
    * page. `setOffset(0)` alone is a no-op when the view is already on page one,
    * so `reloadToken` is bumped explicitly — that is what re-runs the ONE load
-   * effect (whose dependency list is intentionally the pinned
-   * `[offset, reloadToken, token, county]` and therefore does not name this
-   * flag; the effect reads the CURRENT `load`, which closes over it).
+   * effect (which also watches the independent search and status filters)
+   * re-runs the ONE load path. The unclassified flag itself is still refreshed
+   * through reloadToken to preserve the established request lifecycle and avoid
+   * a second fetch path).
    */
   const handleUnclassifiedChange = (next: boolean) => {
     setUnclassifiedOnly(next);
