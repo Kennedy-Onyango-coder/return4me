@@ -352,6 +352,8 @@ CREATE TABLE ledger (
     -- Per-transaction provider reconciliation — see matching comment in schema.ts.
     provider_batch_id VARCHAR(100),
     provider_transaction_id VARCHAR(100),
+    -- M-Pesa receipt/reference, distinct from the IntaSend transaction id.
+    provider_reference VARCHAR(100),
     failure_reason TEXT,
     -- PAYOUT SUBMISSION OUTCOME (E3A) — see src/config/payoutOutcomes.ts and the
     -- matching comment in schema.ts. NULL means "no submission history is
