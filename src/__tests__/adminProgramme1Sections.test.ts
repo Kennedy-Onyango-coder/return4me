@@ -76,7 +76,7 @@ describe('the two sections exist, and the sidebar agrees with the registry', () 
     expect(ADMIN_SECTION_IDS).toEqual([
       'stats', 'claims', 'ledger', 'disputes', 'payouts', 'webhook_deliveries',
       'agents', 'found_items', 'stranded_items', 'lost_reports', 'review',
-      'notifications', 'categories', 'strikes', 'security', 'audit',
+      'notifications', 'social', 'categories', 'strikes', 'security', 'audit',
     ]);
     // STAGE 3C removed the by-name exclusion this assertion used to carry.
     // 'notifications' had been registered by N9 while the console carried no
