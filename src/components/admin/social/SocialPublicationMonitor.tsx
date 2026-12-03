@@ -244,6 +244,59 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     } finally { setActingOn(null); }
   };
 
+  const reconcile = async (
+    row: Publication,
+    outcome: 'edit_applied' | 'edit_not_applied' | 'takedown_removed' | 'takedown_still_live',
+  ) => {
+    const verificationBasis = window.prompt(
+      'Describe how you independently verified the external post (account/page, post reference and when checked; 5–500 characters):',
+    );
+    if (verificationBasis === null) return;
+    if (verificationBasis.trim().length < 5 || verificationBasis.trim().length > 500) {
+      setError('External verification basis must be between 5 and 500 characters.');
+      return;
+    }
+    let liveText: string | null = null;
+    if (outcome === 'edit_applied' || outcome === 'edit_not_applied') {
+      const verifiedText = window.prompt('Paste the exact post text currently visible on the external platform:');
+      if (verifiedText === null) return;
+      if (!verifiedText.trim() || verifiedText.trim().length > 6000) {
+        setError('Verified live post text must contain 1–6,000 characters.');
+        return;
+      }
+      liveText = verifiedText.trim();
+    }
+    const confirmation = outcome === 'takedown_removed'
+      ? 'Record that you confirmed this post is no longer visible externally?'
+      : outcome === 'takedown_still_live'
+        ? 'Record that you confirmed this post is still live externally?'
+        : outcome === 'edit_applied'
+          ? 'Record that the edited text is now live externally?'
+          : 'Record that the edit was not applied and the supplied text is what remains live?';
+    if (!window.confirm(confirmation + ' This records your verification only; it will not contact the provider.')) return;
+
+    setActingOn(row.id); setError(''); setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/reconcile`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          outcome,
+          verification_basis: verificationBasis.trim(),
+          ...(liveText !== null ? { live_text: liveText } : {}),
+        }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The social publication outcome could not be reconciled.');
+      setNotice('External outcome recorded in the Admin audit log. No provider action was sent.');
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The social publication outcome could not be reconciled.');
+    } finally {
+      setActingOn(null);
+    }
+  };
+
   const retry = async (row: Publication) => {
     if (previewId !== row.id || !preview) {
       setError('Load and review the current platform preview before retrying.');
@@ -366,7 +419,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
               {rows.map((row) => {
                 const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
                 const awaitingApproval = row.status === 'awaiting_admin_approval';
-                const livePost = ['published', 'edited', 'edit_unknown'].includes(row.status);
+                const livePost = ['published', 'edited'].includes(row.status);
+                const editUnknown = row.status === 'edit_unknown';
                 const takedownUnknown = row.status === 'takedown_unknown';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
@@ -406,16 +460,24 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         >
                           {retrying === row.id ? 'Retrying…' : 'Review / retry'}
                         </button>
+                      ) : editUnknown ? (
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void reconcile(row, 'edit_applied')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Confirm edit applied</button>
+                          <button type="button" onClick={() => void reconcile(row, 'edit_not_applied')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Confirm edit not applied</button>
+                        </div>
+                      ) : takedownUnknown ? (
+                        <div className="flex flex-wrap gap-2">
+                          <button type="button" onClick={() => void reconcile(row, 'takedown_removed')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Confirm removed</button>
+                          <button type="button" onClick={() => void reconcile(row, 'takedown_still_live')} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Confirm still live</button>
+                        </div>
                       ) : livePost ? (
                         <div className="flex flex-wrap gap-2">
-                          {row.status === 'edit_unknown' ? (
-                            <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">Edit outcome uncertain — reconcile the live post before editing again.</span>
-                          ) : row.platform !== 'twitter' ? (
+                          {row.platform !== 'twitter' ? (
                             <button type="button" onClick={() => { setEditingId(row.id); setEditDraft(row.preview_text || ''); setError(''); }} disabled={actingOn !== null || loading || !row.preview_text} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Edit post</button>
                           ) : <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">X does not support in-place edits.</span>}
                           <button type="button" onClick={() => void takeDown(row)} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-danger)] px-3 py-2 text-xs font-semibold text-[var(--appearance-danger)] disabled:opacity-50">Take down</button>
                         </div>
-                      ) : takedownUnknown ? <span className="max-w-56 text-xs text-[var(--appearance-text-muted)]">Takedown outcome uncertain — verify the external post manually. No automatic retry will be sent.</span> : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
+                      ) : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>
                       </div>
                       {editingId === row.id && (
                         <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3 space-y-2">
