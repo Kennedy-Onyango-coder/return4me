@@ -127,6 +127,7 @@ export async function fetchAdminLostReports(
     unclassifiedOnly?: boolean;
     search?: string;
     status?: 'all' | 'active' | 'withdrawn';
+    archive?: 'active' | 'archived' | 'all';
     signal?: AbortSignal;
   } = {},
 ): Promise<{ items: AdminLostReportListView[]; pagination: AdminLostReportsPagination }> {
@@ -140,6 +141,7 @@ export async function fetchAdminLostReports(
   if (opts.unclassifiedOnly) url += '&unclassified=true';
   if (opts.search?.trim()) url += `&search=${encodeURIComponent(opts.search.trim())}`;
   if (opts.status && opts.status !== 'all') url += `&status=${encodeURIComponent(opts.status)}`;
+  if (opts.archive && opts.archive !== 'active') url += `&archive=${encodeURIComponent(opts.archive)}`;
 
   let res: Response;
   try {
