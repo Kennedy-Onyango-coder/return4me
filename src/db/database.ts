@@ -3270,34 +3270,51 @@ class DatabaseEngine {
       providerTransactionId?: string | null;
       providerReference?: string | null;
       failureReason?: string | null;
+      auditActor?: string | null;
+      auditAction?: string | null;
+      auditDetails?: string | null;
     } = {},
   ): Promise<boolean> {
     try {
-      const existingRows = await drizzleDb.select().from(ledgerTable).where(eq(ledgerTable.id, ledgerEntryId));
-      const existing = existingRows[0];
-      if (!existing) return false;
+      // Completion and its immutable audit record are one transaction. If the
+      // audit insert fails, the ledger CAS rolls back rather than leaving a
+      // completed payout with no corresponding audit evidence.
+      return await drizzleDb.transaction(async (tx: any) => {
+        const existingRows = await tx.select().from(ledgerTable).where(eq(ledgerTable.id, ledgerEntryId));
+        const existing = existingRows[0];
+        if (!existing) return false;
 
-      const rows = await drizzleDb
-        .update(ledgerTable)
-        .set({
-          status: "completed",
-          payout_outcome: "completed",
-          provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
-          provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
-          provider_reference: confirmation.providerReference ?? existing.provider_reference ?? null,
-          // BATCH 1B — see failureReasonAfterCompletion(). A completion that
-          // supplies no new reason must NOT erase the failure evidence already on
-          // the row (which is exactly what `?? null` used to do).
-          failure_reason: failureReasonAfterCompletion(confirmation.failureReason, existing.failure_reason),
-        })
-        .where(and(
-          eq(ledgerTable.id, ledgerEntryId),
-          eq(ledgerTable.status, "pending"),
-          inArray(ledgerTable.payout_outcome, [...CONFIRMABLE_PAYOUT_OUTCOMES]),
-        ))
-        .returning({ id: ledgerTable.id });
+        const rows = await tx
+          .update(ledgerTable)
+          .set({
+            status: "completed",
+            payout_outcome: "completed",
+            provider_batch_id: confirmation.providerBatchId ?? existing.provider_batch_id ?? null,
+            provider_transaction_id: confirmation.providerTransactionId ?? existing.provider_transaction_id ?? null,
+            provider_reference: confirmation.providerReference ?? existing.provider_reference ?? null,
+            // Preserve prior failure diagnostics unless positive replacement evidence is supplied.
+            failure_reason: failureReasonAfterCompletion(confirmation.failureReason, existing.failure_reason),
+          })
+          .where(and(
+            eq(ledgerTable.id, ledgerEntryId),
+            eq(ledgerTable.status, "pending"),
+            inArray(ledgerTable.payout_outcome, [...CONFIRMABLE_PAYOUT_OUTCOMES]),
+          ))
+          .returning({ id: ledgerTable.id });
 
-      return rows.length > 0;
+        if (!rows[0]) return false;
+        await tx.insert(auditLogTable).values({
+          id: "AUD-" + Math.random().toString(36).substr(2, 9).toUpperCase(),
+          admin_user: confirmation.auditActor || "SYSTEM",
+          action: confirmation.auditAction || "PAYOUT_VERIFIED_COMPLETED",
+          details: confirmation.auditDetails ||
+            `Payout ledger leg ${ledgerEntryId} was confirmed completed from provider evidence. ` +
+            `Batch ${confirmation.providerBatchId || existing.provider_batch_id || "(not recorded)"}; ` +
+            `IntaSend transaction ${confirmation.providerTransactionId || existing.provider_transaction_id || "(not recorded)"}; ` +
+            `M-Pesa receipt ${confirmation.providerReference || existing.provider_reference || "(not recorded)"}.`,
+        });
+        return true;
+      });
     } catch (error) {
       console.error("Database update failed:", error);
       throw new Error("Failed to confirm payout from provider evidence.", { cause: error });
