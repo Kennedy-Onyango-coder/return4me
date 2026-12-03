@@ -56,6 +56,8 @@ describe('Admin social publication monitoring boundary', () => {
   it('removes live found notices after Admin withdrawal and successful claimant handover', () => {
     expect(server).toContain('SocialService.takedownItemPublications(itemId, validatedReason.reason, actor)');
     expect(server).toContain('social_takedown_warning');
+    expect(database).toContain("'taken_down', 'takedown_unknown'");
+    expect(graphicPreview).toContain('template.claimUrl');
     expect(database).toContain('public async getLiveSocialPublicationsForItem');
     expect(database).toContain("inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])");
   });
