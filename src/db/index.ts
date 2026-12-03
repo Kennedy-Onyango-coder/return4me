@@ -1942,6 +1942,9 @@ created_at TIMESTAMP WITH TIME ZONE NOT NULL
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ`,
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawn_by VARCHAR(100)`,
     `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS withdrawal_reason TEXT`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archived_by VARCHAR(100)`,
+    `ALTER TABLE lost_reports ADD COLUMN IF NOT EXISTS archive_reason TEXT`,
 
     // --- B13: found-item withdrawal audit fields --------------------------
     // Same shape as B12. NO new items.status value: items_status_check is a
@@ -1952,6 +1955,9 @@ created_at TIMESTAMP WITH TIME ZONE NOT NULL
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawn_at TIMESTAMPTZ`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawn_by VARCHAR(100)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS withdrawal_reason TEXT`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archived_by VARCHAR(100)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS archive_reason TEXT`,
 
     // --- AGENT DASHBOARD BATCH 2: payout destination changes ----------------
     // ONE new table, additive and idempotent. A proposed payout destination is
