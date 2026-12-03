@@ -7068,7 +7068,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   ? ('Place Legal Hold')
                   : itemReviewPrompt?.action === 'withdraw'
                     ? ('Remove listing')
-                    : ('Flag Suspected Stolen')}
+                    : itemReviewPrompt?.action === 'archive'
+                      ? ('Archive from Admin')
+                      : itemReviewPrompt?.action === 'restore'
+                        ? ('Restore to Admin')
+                        : ('Flag Suspected Stolen')}
             </Button>
           </div>
         }
