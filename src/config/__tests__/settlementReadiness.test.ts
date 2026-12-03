@@ -57,16 +57,16 @@ function input(overrides: Record<string, any> = {}) {
     },
   ];
   return {
-    claim,
-    item,
-    agent,
-    category,
-    ledgerRows,
-    payoutsPaused: false,
-    simulation: { required: false, permitted: false },
-    wallet: { disbursementConfigured: true, routingOk: true, routingCode: 'ready' },
-    now: new Date(),
     ...overrides,
+    claim: overrides.claim === null ? null : claim,
+    item: overrides.item === null ? null : item,
+    agent: overrides.agent === null ? null : agent,
+    category: overrides.category === null ? null : category,
+    ledgerRows,
+    payoutsPaused: overrides.payoutsPaused ?? false,
+    simulation: overrides.simulation ?? { required: false, permitted: false },
+    wallet: overrides.wallet ?? { disbursementConfigured: true, routingOk: true, routingCode: 'ready' },
+    now: overrides.now ?? new Date(),
   };
 }
 
