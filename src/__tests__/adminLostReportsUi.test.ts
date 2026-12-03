@@ -169,7 +169,7 @@ describe('11A admin lost-reports UI: states and status handling', () => {
     expect(sectionTsx).toContain('<option value="withdrawn">Withdrawn</option>');
     expect(clientTs).toContain("if (opts.search?.trim()) url += ");
     expect(clientTs).toContain("if (opts.status && opts.status !== 'all') url += ");
-    expect(codeOnly(SECTION)).not.toContain('description');
+    expect(codeOnly(SECTION)).not.toMatch(/\breport\.(?:description|distinctive_marks)\b/);
     expect(codeOnly(SECTION)).not.toContain('document_number_hash');
   });
 
