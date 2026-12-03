@@ -89,6 +89,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   const [county, setCounty] = useState<string>('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'all' | 'active' | 'withdrawn'>('all');
+  const [archive, setArchive] = useState<'active' | 'archived' | 'all'>('active');
 
   // PHASE 16.1 (BATCH 1) — show ONLY reports that carry no category yet. It
   // composes with the county filter in the SAME request, so "unclassified
@@ -139,6 +140,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           unclassifiedOnly,
           search,
           status,
+          archive,
           signal: controller.signal,
         });
         if (id !== requestId.current) return; // superseded — stay silent
@@ -157,13 +159,13 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         if (id === requestId.current) setLoading(false);
       }
     },
-    [token, county, unclassifiedOnly, search, status],
+    [token, county, unclassifiedOnly, search, status, archive],
   );
 
   useEffect(() => {
     load(offset);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offset, reloadToken, token, county, search, status]);
+  }, [offset, reloadToken, token, county, search, status, archive]);
 
   /**
    * PHASE 16.1 (GEO-16-04): changing the county is a change of RESULT SET, so
@@ -391,6 +393,19 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           <option value="all">All reports</option>
           <option value="active">Active</option>
           <option value="withdrawn">Withdrawn</option>
+        </select>
+        <label htmlFor="admin-lost-archive" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
+          {'Archive'}
+        </label>
+        <select
+          id="admin-lost-archive"
+          value={archive}
+          onChange={(e) => { setArchive(e.target.value as 'active' | 'archived' | 'all'); setOffset(0); }}
+          className="h-11 min-w-0 max-w-full rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-body text-[var(--appearance-text-primary)]"
+        >
+          <option value="active">Operational reports</option>
+          <option value="archived">Archived</option>
+          <option value="all">All reports</option>
         </select>
         <label htmlFor="admin-lost-county" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
           {'County'}
