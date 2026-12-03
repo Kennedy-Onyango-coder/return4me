@@ -125,6 +125,8 @@ export async function fetchAdminLostReports(
     offset?: number;
     county?: string | null;
     unclassifiedOnly?: boolean;
+    search?: string;
+    status?: 'all' | 'active' | 'withdrawn';
     signal?: AbortSignal;
   } = {},
 ): Promise<{ items: AdminLostReportListView[]; pagination: AdminLostReportsPagination }> {
@@ -136,6 +138,8 @@ export async function fetchAdminLostReports(
   // spelling "no filter" and there is no reason to send bytes the server must
   // then re-interpret.
   if (opts.unclassifiedOnly) url += '&unclassified=true';
+  if (opts.search?.trim()) url += `&search=${encodeURIComponent(opts.search.trim())}`;
+  if (opts.status && opts.status !== 'all') url += `&status=${encodeURIComponent(opts.status)}`;
 
   let res: Response;
   try {
