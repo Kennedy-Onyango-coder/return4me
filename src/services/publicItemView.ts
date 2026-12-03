@@ -55,6 +55,26 @@ export function getRoughArea(address: string): string {
  * part of this shape — they belong to the ownership-gated pickup-details
  * surface (routes/publicItems.ts) and the authenticated customer dashboard.
  */
+/**
+ * Public photo delivery contract.
+ *
+ * S3 object keys and expiring presigned URLs are never embedded in the public
+ * item DTO. Object keys are delivered through the item-scoped photo route,
+ * which re-checks public claimability and obtains a fresh signature for each
+ * request. Existing public HTTP URLs and development data URIs remain usable.
+ */
+export function publicPhotoDeliveryUrl(item: any): string | null {
+  if (!item || item.is_sensitive_document !== false || typeof item.photo_url !== 'string' || !item.photo_url) {
+    return null;
+  }
+  const photoUrl = item.photo_url;
+  if (photoUrl.startsWith('data:')) return photoUrl;
+  if (/^https?:\/\//i.test(photoUrl) && !/[?&]X-Amz-Signature=/i.test(photoUrl)) {
+    return photoUrl;
+  }
+  return item.id ? `/api/items/${encodeURIComponent(String(item.id))}/photo` : null;
+}
+
 export function toPublicItemView(item: any, agent?: any | null): any {
   if (!item) return null;
   const isSensitive = item.is_sensitive_document !== false;
@@ -66,7 +86,7 @@ export function toPublicItemView(item: any, agent?: any | null): any {
     item_name: !isSensitive ? (item.item_name ?? null) : null,
 // Sensitive documents (national ID, logbook, licence) never publish their
     // photo — the browser cannot "unhide" what the server never sent.
-    photo_url: isSensitive ? null : (item.photo_url ?? null),
+    photo_url: isSensitive ? null : publicPhotoDeliveryUrl(item),
     is_sensitive_document: isSensitive,
     document_name_fuzzy: item.isDescriptionOnly
       ? 'Described in the report'
