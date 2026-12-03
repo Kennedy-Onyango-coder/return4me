@@ -80,7 +80,7 @@ export function toPublicItemView(item: any, agent?: any | null): any {
     found_county: item.found_county ?? null,
     administrative_unit_id: item.administrative_unit_id ?? null,
     administrative_unit_name: administrativeUnitById(item.administrative_unit_id)?.name ?? null,
-    location_description: isSensitive ? null : (item.location_description ?? null),
+    location_description: item.location_description ?? null,
     found_date: item.found_date ?? null,
     description: (item.isDescriptionOnly || !isSensitive) ? (item.description ?? null) : null,
     isDescriptionOnly: !!item.isDescriptionOnly,
