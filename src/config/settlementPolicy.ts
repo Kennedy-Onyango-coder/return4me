@@ -12,7 +12,7 @@ export function resolveSettlementReviewWindowMinutes(value: unknown): number {
     return DEFAULT_SETTLEMENT_REVIEW_WINDOW_MINUTES;
   }
   const raw = String(value).trim();
-  if (!/^\\d+$/.test(raw)) return DEFAULT_SETTLEMENT_REVIEW_WINDOW_MINUTES;
+  if (!/^\d+$/.test(raw)) return DEFAULT_SETTLEMENT_REVIEW_WINDOW_MINUTES;
   const minutes = Number(raw);
   if (
     !Number.isSafeInteger(minutes) ||
