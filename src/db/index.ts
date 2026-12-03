@@ -1360,7 +1360,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE social_publications ALTER COLUMN status TYPE VARCHAR(30)`,
     `ALTER TABLE social_publications ALTER COLUMN status SET DEFAULT 'awaiting_admin_approval'`,
     `ALTER TABLE social_publications DROP CONSTRAINT IF EXISTS social_publications_status_check`,
-    `ALTER TABLE social_publications ADD CONSTRAINT social_publications_status_check CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed'))`,
+    `ALTER TABLE social_publications ADD CONSTRAINT social_publications_status_check CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'edited', 'edit_unknown', 'taken_down', 'takedown_unknown', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed'))`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_by VARCHAR(100)`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approval_reason TEXT`,
