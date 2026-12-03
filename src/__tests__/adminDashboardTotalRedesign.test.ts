@@ -10,7 +10,7 @@ const drawer = fs.readFileSync(path.join(root, 'src/components/admin/shell/Mobil
 
 describe('Admin dashboard total redesign contracts', () => {
   it('gives every wired destination its own redesigned page surface', () => {
-    expect(ADMIN_SECTION_IDS).toHaveLength(16);
+    expect(ADMIN_SECTION_IDS).toHaveLength(17);
     for (const id of ADMIN_SECTION_IDS) {
       expect(adminView, `missing page surface for ${id}`).toContain(`r4m-admin-page--${id}`);
       expect(adminView, `missing renderer for ${id}`).toContain(`activeTab === '${id}' &&`);
@@ -37,6 +37,8 @@ describe('Admin dashboard total redesign contracts', () => {
 
   it('keeps the global social-publishing stop and platform pause controls in the shell', () => {
     expect(adminView).toContain('r4m-admin-emergency-control--social');
+    expect(adminView).toContain("activeTab === 'social'");
+    expect(adminView).toContain("setActiveTab('social')");
     expect(adminView).toContain('handleToggleSocialPause');
     expect(adminView).toContain('handleTogglePause');
     expect(adminView).toContain('socialPublishingPaused');
