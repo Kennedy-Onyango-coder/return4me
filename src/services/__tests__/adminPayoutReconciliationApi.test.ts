@@ -233,6 +233,7 @@ describe('fetchUnresolvedPayouts — the only network call, and it is a GET', ()
     const row = rows[0];
 
     expect(row.ledgerEntryId).toBe('led-1');
+    expect(row.providerFileId).toBe('file-9');
     expect(row.payoutTypeLabel).toBe('Finder payout');
     expect(row.recipientMasked).toBe('0712***678');
     expect(row.recipientMasked).not.toBe(ONE_ROW.recipient);
