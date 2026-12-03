@@ -6,7 +6,10 @@ const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, relat
 const server = read('../server.ts');
 const database = read('../db/database.ts');
 const monitor = read('../components/admin/social/SocialPublicationMonitor.tsx');
+const graphicPreview = read('../components/admin/social/SocialPostGraphicPreview.tsx');
 const admin = read('../components/AdminView.tsx');
+const safeViews = read('../services/adminSafeViews.ts');
+const socialService = read('../services/social.ts');
 
 describe('Admin social publication monitoring boundary', () => {
   it('exposes a bounded read-only endpoint behind current Admin authentication and an explicit role check', () => {
@@ -38,6 +41,40 @@ describe('Admin social publication monitoring boundary', () => {
     expect(monitor).toContain('cache: \'no-store\'');
     expect(monitor).toContain('Review / retry');
     expect(monitor).toContain('Unknown outcomes are never retried automatically.');
+  });
+
+  it('supports audited live-post editing and takedown without exposing provider identifiers', () => {
+    expect(server).toContain("app.post('/api/admin/social/:id/edit'");
+    expect(server).toContain("app.post('/api/admin/social/:id/takedown'");
+    expect(server).toContain('SocialService.editPublishedPost');
+    expect(server).toContain('SocialService.takedownPublishedPost');
+    expect(server).toContain('SOCIAL_PUBLICATION_EDITED');
+    expect(server).toContain('SOCIAL_PUBLICATION_TAKEN_DOWN');
+    expect(monitor).toContain('Edit post');
+    expect(monitor).toContain('Take down');
+    expect(monitor).toContain('X does not support in-place edits.');
+    expect(monitor).not.toContain('provider_post_id');
+  });
+
+  it('removes live found notices after Admin withdrawal and successful claimant handover', () => {
+    expect(server).toContain('SocialService.takedownItemPublications(itemId, validatedReason.reason, actor)');
+    expect(server).toContain('social_takedown_warning');
+    expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'taken_down')");
+    expect(socialService).toContain("recordSocialPublicationTakedown(publication.id, 'takedown_unknown')");
+    expect(graphicPreview).toContain('template.claimUrl');
+    expect(database).toContain('public async getLiveSocialPublicationsForItem');
+    expect(database).toContain("inArray(socialPublicationsTable.status, ['published', 'edited', 'edit_unknown'])");
+  });
+
+  it('uses only a separate blurred preview for sensitive social media and a clear photo for ordinary items', () => {
+    expect(monitor).toContain('sensitive_blurred_preview');
+    expect(graphicPreview).toContain('template.sensitivity !== \'ordinary_item\'');
+    expect(graphicPreview).toContain('drawCover(ctx, photo, photoX, photoY, photoW, photoH,');
+    expect(database).toContain('sensitive_preview_photo_url');
+    const itemViewStart = safeViews.indexOf('export function toAdminSafeItemView(');
+    const itemViewEnd = safeViews.indexOf('\n}', itemViewStart);
+    expect(itemViewStart).toBeGreaterThan(-1);
+    expect(safeViews.slice(itemViewStart, itemViewEnd)).not.toContain('sensitive_preview_photo_url');
   });
 
   it('warns before retrying an unknown provider outcome and does not render raw provider error text', () => {

@@ -90,6 +90,7 @@ import {
 import { OcrService } from './services/ocr';
 import { getSignedPhotoUrl, uploadBase64Image } from './services/storage';
 import { SocialService } from './services/social';
+import { isValidSocialGraphicDataUrl } from './services/socialGraphicValidation';
 import { shouldResumeFoundItemPublicationAfterAdminReview } from './services/socialPublicationEligibility';
 // The ONE authoritative pricing-mode contract (MODE 1 flat override vs MODE 2
 // Recovery Fee Engine) and the ONE "what does a new item lock" resolver. The
@@ -5857,7 +5858,8 @@ async function createApp() {
       const validatedReason = validateAdminAssignmentReason(req.body?.reason);
       if (!validatedReason.ok) return res.status(400).json({ error: validatedReason.error });
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const outcome = await db.adminWithdrawFoundItem(String(req.params.id || '').trim(), validatedReason.reason, actor);
+      const itemId = String(req.params.id || '').trim();
+      const outcome = await db.adminWithdrawFoundItem(itemId, validatedReason.reason, actor);
       if (outcome === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
       if (outcome === 'already_withdrawn') return res.status(409).json({ error: 'This found listing has already been removed.' });
       if (outcome === 'protected_status') {
@@ -5869,9 +5871,14 @@ async function createApp() {
       if (outcome === 'has_unresolved_dispute') {
         return res.status(409).json({ error: 'This item has an unresolved ownership dispute and cannot be removed from this action.' });
       }
+      const socialTakedowns = await SocialService.takedownItemPublications(itemId, validatedReason.reason, actor);
       return res.json({
         success: true,
         outcome,
+        social_takedowns: socialTakedowns,
+        social_takedown_warning: socialTakedowns.failed > 0 || socialTakedowns.unknown > 0
+          ? 'The listing was removed from Return4me, but one or more external social posts could not be confirmed as removed. Review the Social Publishing monitor.'
+          : null,
         message: 'Found listing removed from public discovery. Any accepted physical custody remains unchanged.',
       });
     } catch (error: any) {
@@ -6173,20 +6180,26 @@ async function createApp() {
       if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
       const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
       if (!publication) return res.status(404).json({ error: 'Social publication record not found.' });
-      const preview = await SocialService.getPublicationPreview(
+      const generatedPreview = await SocialService.getPublicationPreview(
         publication.item_id,
         publication.platform,
         publication.publication_type,
       );
-      if (!preview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
-      const saved = await db.saveSocialPublicationPreview(publication.id, {
-        text: preview.text,
-        hash: preview.hash,
-        sensitive: preview.sensitive,
-        imageMode: preview.imageMode,
-        photoHash: preview.photoHash,
-      });
-      if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
+      if (!generatedPreview) return res.status(409).json({ error: 'A privacy-safe preview is not available for this publication.' });
+      const isLiveOrClosed = ['published', 'edited', 'taken_down', 'edit_unknown', 'takedown_unknown'].includes(publication.status);
+      const preview = isLiveOrClosed && publication.preview_text
+        ? { ...generatedPreview, text: publication.preview_text, hash: publication.preview_hash || generatedPreview.hash }
+        : generatedPreview;
+      if (!isLiveOrClosed) {
+        const saved = await db.saveSocialPublicationPreview(publication.id, {
+          text: preview.text,
+          hash: preview.hash,
+          sensitive: preview.sensitive,
+          imageMode: preview.imageMode,
+          photoHash: preview.photoHash,
+        });
+        if (!saved) return res.status(409).json({ error: 'This publication is no longer awaiting Admin approval.' });
+      }
       res.setHeader('Cache-Control', 'no-store');
       return res.json({
         preview: {
@@ -6196,11 +6209,39 @@ async function createApp() {
           text: preview.text,
           sensitive: preview.sensitive,
           image_mode: preview.imageMode,
+          image_proxy_url: preview.imageUrl ? `/api/admin/social/${encodeURIComponent(publication.id)}/image` : null,
+          template_data: preview.template,
           preview_hash: preview.hash,
         },
       });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_PREVIEW_ERROR');
+    }
+  });
+
+  app.get('/api/admin/social/:id/image', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const publication = await db.getSocialPublicationForPreview(String(req.params.id || ''));
+      if (!publication) return res.status(404).json({ error: 'Social publication not found.' });
+      const preview = await SocialService.getPublicationPreview(publication.item_id, publication.platform, publication.publication_type);
+      if (!preview?.imageUrl) return res.status(404).json({ error: 'No privacy-safe item image is available for this post.' });
+      const upstream = await fetch(preview.imageUrl);
+      if (!upstream.ok) return res.status(502).json({ error: 'The approved item preview could not be loaded.' });
+      const contentType = (upstream.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(contentType)) {
+        return res.status(415).json({ error: 'The stored item preview has an unsupported image type.' });
+      }
+      const bytes = Buffer.from(await upstream.arrayBuffer());
+      if (!bytes.length || bytes.length > 8 * 1024 * 1024) return res.status(413).json({ error: 'The stored item preview is too large to render.' });
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Content-Length', String(bytes.length));
+      res.setHeader('Content-Disposition', 'inline');
+      res.setHeader('Cache-Control', 'private, no-store');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      return res.status(200).send(bytes);
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PREVIEW_IMAGE_ERROR');
     }
   });
 
@@ -6218,8 +6259,14 @@ async function createApp() {
       if (!/^[a-f0-9]{64}$/.test(previewHash)) {
         return res.status(400).json({ error: 'Load the current platform preview before approving this post.' });
       }
+      const graphicBase64 = req.body?.graphic_base64;
+      if (!isValidSocialGraphicDataUrl(graphicBase64)) {
+        return res.status(400).json({ error: 'The branded social graphic is missing, invalid, or not a 1200 × 1200 PNG. Reopen the preview and wait for it to render.' });
+      }
+      const graphicPhotoUrl = await uploadBase64Image(graphicBase64, 'social-graphics');
+      if (!graphicPhotoUrl) return res.status(500).json({ error: 'The branded social graphic could not be stored. The post was not approved or published.' });
       const actor = req.user?.username || req.user?.userId || 'admin';
-      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash);
+      const approved = await db.approveSocialPublicationForSend(String(req.params.id || ''), actor, reason, previewHash, graphicPhotoUrl);
       if (!approved) {
         return res.status(409).json({ error: 'This publication is no longer awaiting approval, or another administrator has already acted on it.' });
       }
@@ -6234,8 +6281,9 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(approved.item_id, approved.platform, approved.publication_type, {
         text: approved.preview_text,
         sensitive: approved.preview_sensitive,
-        imageMode: approved.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        imageMode: approved.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
         photoHash: approved.preview_photo_hash,
+        graphicPhotoUrl: approved.graphic_photo_url,
       });
       await db.logAudit(actor, 'SOCIAL_PUBLICATION_APPROVED', `Approved ${approved.platform} ${approved.publication_type} for item ${approved.item_id}. Reason: ${reason}. Provider outcome: ${outcome}.`);
       res.setHeader('Cache-Control', 'no-store');
@@ -6262,6 +6310,72 @@ async function createApp() {
       return res.json({ success: true, status: 'rejected_by_admin' });
     } catch (error) {
       return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_REJECTION_ERROR');
+    }
+  });
+
+  app.post('/api/admin/social/:id/edit', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '');
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Edit reason must be between 5 and 500 characters.' });
+      if (!text || text.length > 6000) return res.status(400).json({ error: 'Edited post text must contain 1–6,000 characters.' });
+      const publication = await db.getSocialPublicationForPreview(id);
+      if (!publication || !['published', 'edited'].includes(publication.status) || !publication.provider_post_id) {
+        return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be edited.' });
+      }
+      if (publication.platform === 'twitter') {
+        return res.status(409).json({ error: 'X does not support in-place post editing. Take down the existing post and create a revised post for fresh Admin approval.' });
+      }
+      if (!['facebook', 'telegram'].includes(publication.platform)) return res.status(400).json({ error: 'Unsupported social platform.' });
+      if (publication.platform === 'telegram' && text.length > 1024) {
+        return res.status(400).json({ error: 'Telegram photo captions are limited to 1,024 characters. Shorten the post before saving.' });
+      }
+      const outcome = await SocialService.editPublishedPost(publication.platform, publication.provider_post_id, text);
+      if (outcome === 'unknown') {
+        await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'edit_unknown');
+        await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_EDIT_UNKNOWN', `Edit outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
+        return res.status(202).json({ success: false, status: 'edit_unknown', error: 'The provider response could not be confirmed. Reconcile the live post before making another change.' });
+      }
+      if (outcome !== 'success') return res.status(502).json({ error: 'The social platform rejected the edit. The existing post was not marked as edited.' });
+      const saved = await db.recordSocialPublicationEdit(id, text, crypto.createHash('sha256').update(text).digest('hex'), 'edited');
+      if (!saved) return res.status(409).json({ error: 'The provider accepted the edit, but the publication record changed concurrently. Reconcile the live post and Admin audit log.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_EDITED', `Edited live ${publication.platform} publication ${id}. Reason: ${reason}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'edited' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_EDIT_ERROR');
+    }
+  });
+
+  app.post('/api/admin/social/:id/takedown', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '');
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Takedown reason must be between 5 and 500 characters.' });
+      if (req.body?.confirm !== true) return res.status(400).json({ error: 'Explicit takedown confirmation is required.' });
+      const publication = await db.getSocialPublicationForPreview(id);
+      if (!publication || !['published', 'edited'].includes(publication.status) || !publication.provider_post_id) {
+        return res.status(409).json({ error: 'Only a confirmed published post with a provider record can be taken down.' });
+      }
+      const outcome = await SocialService.takedownPublishedPost(publication.platform, publication.provider_post_id);
+      if (outcome === 'unknown') {
+        await db.recordSocialPublicationTakedown(id, 'takedown_unknown');
+        await db.logAudit(req.user?.username || req.user?.userId || 'admin', 'SOCIAL_PUBLICATION_TAKEDOWN_UNKNOWN', `Takedown outcome could not be confirmed for ${publication.platform} publication ${id}. Reason: ${reason}.`);
+        return res.status(202).json({ success: false, status: 'takedown_unknown', error: 'The provider response could not be confirmed. Check the platform before retrying or taking further action.' });
+      }
+      if (outcome !== 'success') return res.status(502).json({ error: 'The social platform did not confirm removal. The publication remains recorded as published.' });
+      const saved = await db.recordSocialPublicationTakedown(id, 'taken_down');
+      if (!saved) return res.status(409).json({ error: 'The provider removed the post, but the publication record changed concurrently. Reconcile the platform and Admin audit log.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      await db.logAudit(actor, 'SOCIAL_PUBLICATION_TAKEN_DOWN', `Removed live ${publication.platform} publication ${id}. Reason: ${reason}.`);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, status: 'taken_down' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_SOCIAL_PUBLICATION_TAKEDOWN_ERROR');
     }
   });
 
@@ -6298,8 +6412,9 @@ async function createApp() {
       const outcome = await SocialService.retryPublication(reset.item_id, reset.platform, reset.publication_type, {
         text: reset.preview_text,
         sensitive: reset.preview_sensitive,
-        imageMode: reset.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+        imageMode: reset.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
         photoHash: reset.preview_photo_hash,
+        graphicPhotoUrl: reset.graphic_photo_url,
       });
       const adminIdentifier = req.user?.username || req.user?.userId || 'admin';
       await db.logAudit(adminIdentifier, 'SOCIAL_PUBLICATION_MANUAL_RETRY', `Manually retried ${reset.platform} ${reset.publication_type} for item ${reset.item_id}. Reason: ${reason}. Outcome: ${outcome}.`);
@@ -7943,8 +8058,9 @@ async function socialRetrySweep() {
         await SocialService.retryPublication(claimed.item_id, claimed.platform, claimed.publication_type, {
           text: claimed.preview_text,
           sensitive: claimed.preview_sensitive,
-          imageMode: claimed.preview_image_mode as 'sensitive_placeholder' | 'verified_item_photo' | 'none',
+          imageMode: claimed.preview_image_mode as 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none',
           photoHash: claimed.preview_photo_hash,
+          graphicPhotoUrl: claimed.graphic_photo_url,
         });
       } catch (err) {
         console.error(`[SOCIAL RETRY SWEEP] Unexpected error retrying ${claimed.platform} ${claimed.publication_type} for item ${claimed.item_id}:`, err);

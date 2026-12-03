@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import SocialPostGraphicPreview from './SocialPostGraphicPreview';
 
 type PublicationPreview = {
   platform: string;
@@ -6,7 +7,24 @@ type PublicationPreview = {
   status: string;
   text: string;
   sensitive: boolean;
-  image_mode: 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  image_mode: 'sensitive_blurred_preview' | 'sensitive_placeholder' | 'verified_item_photo' | 'none';
+  image_proxy_url?: string | null;
+  template_data?: {
+    status: 'FOUND' | 'LOST';
+    sensitivity: 'sensitive_document' | 'sensitive_item' | 'ordinary_item';
+    title: string;
+    category: string;
+    itemName: string | null;
+    description: string | null;
+    maskedName: string | null;
+    maskedNumber: string | null;
+    location: string;
+    foundDate: string | null;
+    timeReported: string | null;
+    heldByAgent: string | null;
+    referenceId: string;
+    claimUrl: string | null;
+  } | null;
   preview_hash: string;
 };
 
@@ -22,6 +40,7 @@ type Publication = {
   completed_at: string | null;
   has_error: boolean;
   approved: boolean;
+  preview_text: string | null;
 };
 
 function dateLabel(value: string | null): string {
@@ -52,6 +71,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   const [previewLoading, setPreviewLoading] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const [graphicBase64, setGraphicBase64] = useState<string | null>(null);
+  const [graphicError, setGraphicError] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -83,10 +106,14 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     if (previewId === row.id && preview) {
       setPreviewId(null);
       setPreview(null);
+      setGraphicBase64(null);
+      setGraphicError('');
       return;
     }
     setPreviewId(row.id);
     setPreview(null);
+    setGraphicBase64(null);
+    setGraphicError('');
     setPreviewLoading(row.id);
     setError('');
     try {
@@ -106,6 +133,10 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
   };
 
   const reviewApproval = async (row: Publication, action: 'approve' | 'reject') => {
+    if (action === 'approve' && !graphicBase64) {
+      setError(graphicError || 'Wait for the branded social graphic to finish rendering before approval.');
+      return;
+    }
     const reason = window.prompt(
       action === 'approve'
         ? 'Record why this exact platform post is approved (5–500 characters):'
@@ -133,7 +164,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
         },
         body: JSON.stringify({
           reason: reason.trim(),
-          ...(action === 'approve' ? { preview_hash: preview?.preview_hash } : {}),
+          ...(action === 'approve' ? { preview_hash: preview?.preview_hash, graphic_base64: graphicBase64 } : {}),
         }),
       });
       const data = await response.json();
@@ -147,6 +178,58 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
     } finally {
       setActingOn(null);
     }
+  };
+
+  const saveEdit = async (row: Publication) => {
+    const text = editDraft.trim();
+    if (!text) { setError('Post text cannot be empty.'); return; }
+    const maxLength = row.platform === 'telegram' ? 1024 : 6000;
+    if (text.length > maxLength) { setError(`This platform allows up to ${maxLength.toLocaleString()} characters.`); return; }
+    const reason = window.prompt('Record why this live social post is being edited (5–500 characters):');
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) { setError('Edit reason must be between 5 and 500 characters.'); return; }
+    if (!window.confirm('Save this edit to the existing live post? The action will be recorded in the Admin audit log.')) return;
+    setActingOn(row.id); setError(''); setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/edit`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, reason: reason.trim() }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The live post could not be edited.');
+      setNotice(data?.status === 'edit_unknown'
+        ? 'The provider response is uncertain. Check the live post before making another change.'
+        : 'The live post was edited successfully.');
+      setEditingId(null); setEditDraft('');
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The live post could not be edited.');
+    } finally { setActingOn(null); }
+  };
+
+  const takeDown = async (row: Publication) => {
+    const reason = window.prompt('Record why this live social post is being taken down (5–500 characters):');
+    if (reason === null) return;
+    if (reason.trim().length < 5 || reason.trim().length > 500) { setError('Takedown reason must be between 5 and 500 characters.'); return; }
+    if (!window.confirm('Remove this post from the external social platform? This cannot be undone from Return4me.')) return;
+    setActingOn(row.id); setError(''); setNotice('');
+    try {
+      const response = await fetch(`/api/admin/social/${encodeURIComponent(row.id)}/takedown`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: reason.trim(), confirm: true }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data?.error || 'The social post could not be taken down.');
+      setNotice(data?.status === 'takedown_unknown'
+        ? 'The provider response is uncertain. Check the platform before another action.'
+        : 'The external post was taken down successfully.');
+      setEditingId(null);
+      await load();
+    } catch (cause: any) {
+      setError(cause?.message || 'The social post could not be taken down.');
+    } finally { setActingOn(null); }
   };
 
   const retry = async (row: Publication) => {
@@ -238,6 +321,8 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
               {rows.map((row) => {
                 const canRetry = row.approved && ['retryable_failure', 'unknown', 'permanent_failure'].includes(row.status);
                 const awaitingApproval = row.status === 'awaiting_admin_approval';
+                const livePost = ['published', 'edited', 'edit_unknown'].includes(row.status);
+                const takedownUnknown = row.status === 'takedown_unknown';
                 return (
                   <tr key={row.id} className="border-t border-[var(--appearance-border)] align-middle">
                     <td className="px-3 py-3">
@@ -260,7 +345,7 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         </button>
                         {awaitingApproval ? (
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
+                          <button type="button" onClick={() => void reviewApproval(row, 'approve')} disabled={actingOn !== null || loading || previewId !== row.id || !preview || !graphicBase64 || !!graphicError} className="min-h-11 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">
                             {actingOn === row.id ? 'Saving…' : 'Approve & send'}
                           </button>
                           <button type="button" onClick={() => void reviewApproval(row, 'reject')} disabled={actingOn !== null || loading || previewId !== row.id || !preview} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">
@@ -276,8 +361,27 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                         >
                           {retrying === row.id ? 'Retrying…' : 'Review / retry'}
                         </button>
-                      ) : !canRetry ? <span className="text-xs text-[var(--appearance-text-muted)]">No action</span> : null}
+                      ) : livePost ? (
+                        <div className="flex flex-wrap gap-2">
+                          {row.status === 'edit_unknown' ? (
+                            <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">Edit outcome uncertain — reconcile the live post before editing again.</span>
+                          ) : row.platform !== 'twitter' ? (
+                            <button type="button" onClick={() => { setEditingId(row.id); setEditDraft(row.preview_text || ''); setError(''); }} disabled={actingOn !== null || loading || !row.preview_text} className="min-h-11 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)] disabled:opacity-50">Edit post</button>
+                          ) : <span className="max-w-48 text-xs text-[var(--appearance-text-muted)]">X does not support in-place edits.</span>}
+                          <button type="button" onClick={() => void takeDown(row)} disabled={actingOn !== null || loading} className="min-h-11 rounded-lg border border-[var(--appearance-danger)] px-3 py-2 text-xs font-semibold text-[var(--appearance-danger)] disabled:opacity-50">Take down</button>
+                        </div>
+                      ) : takedownUnknown ? <span className="max-w-56 text-xs text-[var(--appearance-text-muted)]">Takedown outcome uncertain — verify the external post manually. No automatic retry will be sent.</span> : <span className="text-xs text-[var(--appearance-text-muted)]">No action</span>}
                       </div>
+                      {editingId === row.id && (
+                        <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3 space-y-2">
+                          <label htmlFor={`social-edit-${row.id}`} className="block text-xs font-semibold text-[var(--appearance-text-primary)]">Edit live post text</label>
+                          <textarea id={`social-edit-${row.id}`} value={editDraft} onChange={(event) => setEditDraft(event.target.value)} maxLength={row.platform === 'telegram' ? 1024 : 6000} rows={8} className="w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-xs text-[var(--appearance-text-primary)]" />
+                          <div className="flex flex-wrap gap-2">
+                            <button type="button" onClick={() => void saveEdit(row)} disabled={actingOn !== null || !editDraft.trim()} className="min-h-10 rounded-lg bg-[var(--appearance-accent)] px-3 py-2 text-xs font-semibold text-white disabled:opacity-50">{actingOn === row.id ? 'Saving…' : 'Save edit'}</button>
+                            <button type="button" onClick={() => { setEditingId(null); setEditDraft(''); }} disabled={actingOn !== null} className="min-h-10 rounded-lg border border-[var(--appearance-border)] px-3 py-2 text-xs font-semibold text-[var(--appearance-text-primary)]">Cancel</button>
+                          </div>
+                        </div>
+                      )}
                       {previewId === row.id && (
                         <div className="mt-3 min-w-[260px] max-w-xl rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
                           {previewLoading === row.id ? (
@@ -290,13 +394,17 @@ export default function SocialPublicationMonitor({ token }: { token: string | nu
                                 <span>{statusLabel(preview.publication_type)}</span>
                                 {preview.sensitive && <span className="rounded border border-[var(--appearance-border)] px-2 py-1">Sensitive document — image protected</span>}
                               </div>
-                              {preview.image_mode === 'sensitive_placeholder' ? (
-                                <div className="mb-3 flex min-h-24 items-center justify-center rounded-lg border border-[var(--appearance-border)] bg-white px-4 py-3">
-                                  <img src="/assets/logo_wordmark_white_bg.jpg" alt="Return4me privacy-safe document placeholder" className="max-h-20 max-w-full object-contain" />
-                                </div>
-                              ) : preview.image_mode === 'verified_item_photo' ? (
-                                <p className="mb-3 text-xs text-[var(--appearance-text-muted)]">Verified item photo is eligible for this non-sensitive notice; the private storage URL is not exposed here.</p>
-                              ) : null}
+                              {preview.template_data && (
+                                <SocialPostGraphicPreview
+                                  token={token || ''}
+                                  imageProxyUrl={preview.image_proxy_url}
+                                  template={preview.template_data}
+                                  onReady={setGraphicBase64}
+                                  onError={setGraphicError}
+                                />
+                              )}
+                              {graphicError && <p role="alert" className="mt-2 text-xs text-[var(--appearance-danger)]">{graphicError}</p>}
+                              {!preview.template_data && <p className="text-xs text-[var(--appearance-danger)]">A safe branded graphic template is not available for this publication; approval is blocked.</p>}
                               <pre className="max-h-80 overflow-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[var(--appearance-text-primary)]">{preview.text}</pre>
                             </>
                           ) : <p className="text-xs text-[var(--appearance-text-muted)]">Preview unavailable.</p>}

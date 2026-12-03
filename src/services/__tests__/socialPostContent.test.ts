@@ -7,6 +7,8 @@ import {
   buildReportLink,
   resolvePublicBaseUrl,
   formatReportTimestampKenya,
+  formatFoundDateKenya,
+  formatReportTimeKenya,
   resolveSensitivePlaceholderUrl,
   resolveSocialSensitivity,
   locationLabelFor,
@@ -21,9 +23,9 @@ import {
 // D-2B-C SOCIAL REDESIGN — one canonical post-facts source and three platform
 // renderers. These are the public-facing words and links that go to Facebook,
 // Telegram and X, so every privacy rule is asserted here directly:
-// found-vs-lost wording and location labels, the report's OWN timestamp in
+// found-vs-lost wording and location labels, the separate found date and report time in
 // Kenya time, verified shop name (never a phone number), masked names and
-// document numbers, the sensitive-document placeholder, no emoji, the canonical
+// document numbers, the blurred sensitive-document preview, no emoji, the canonical
 // base URL and a valid claim destination, platform length bounds and escaping.
 //
 // Pure functions only — no network, no provider, no real post is ever produced.
@@ -47,6 +49,7 @@ function sensitiveFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]>
     documentNumberClue: '•••• 5678',
     location: 'Nairobi City',
     createdAtIso: REPORTED_AT,
+    foundDateIso: '2026-01-01',
     shopName: 'Westlands Recovery Hub',
     agentAddress: 'Waiyaki Way',
     itemId: 'ABC123',
@@ -65,6 +68,7 @@ function ordinaryFacts(overrides: Partial<Parameters<typeof buildPostFacts>[0]> 
     documentNumberClue: null,
     location: 'Westlands, Nairobi',
     createdAtIso: REPORTED_AT,
+    foundDateIso: '2026-01-01',
     shopName: 'Westlands Recovery Hub',
     agentAddress: 'Waiyaki Way',
     itemId: 'XYZ789',
@@ -159,6 +163,31 @@ describe('report timestamp and timezone', () => {
     expect(facts.reportedAt).toBeNull();
   });
 });
+describe('social post carries found date, report time, holding agent and secure claim route', () => {
+  it('keeps found date distinct from report submission time and publishes only the Agent business name', () => {
+    const facts = ordinaryFacts();
+    const fb = formatFacebookPost(facts);
+    const tg = formatTelegramPost(facts);
+    expect(facts.foundDate).toBe('01 Jan 2026');
+    expect(facts.timeReported).toBe('12:15');
+    expect(facts.heldByAgent).toBe('Westlands Recovery Hub');
+    for (const post of [fb, tg]) {
+      expect(post).toContain('01 Jan 2026');
+      expect(post).toContain('12:15');
+      expect(post).toContain('Westlands Recovery Hub');
+      expect(post).not.toContain('Waiyaki Way');
+      expect(post).toContain('https://return4me.co.ke/?claim=XYZ789');
+    }
+  });
+
+  it('formats date-only values and report times in the Kenya timezone', () => {
+    expect(formatFoundDateKenya('2026-01-01')).toBe('01 Jan 2026');
+    expect(formatFoundDateKenya('not-a-date')).toBeNull();
+    expect(formatReportTimeKenya(REPORTED_AT)).toBe('12:15');
+    expect(formatReportTimeKenya('not-a-timestamp')).toBeNull();
+  });
+});
+
 describe('verified shop name included; phone numbers and claimant data excluded', () => {
   it('includes the verified registered shop name on both platforms', () => {
     const fb = formatFacebookPost(sensitiveFacts());
@@ -288,6 +317,9 @@ describe('X/Twitter uses the same privacy-safe verified post facts', () => {
     expect(text).toContain('CATEGORY: Bags & Personal Belongings');
     expect(text).toContain('ITEM: Black backpack');
     expect(text).toContain('LOCATION FOUND: Westlands, Nairobi');
+    expect(text).toContain('DATE FOUND: 01 Jan 2026');
+    expect(text).toContain('TIME REPORTED: 12:15 EAT');
+    expect(text).toContain('HELD BY: Westlands Recovery Hub');
     expect(text).toContain('https://return4me.co.ke/?claim=XYZ789');
     expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
   });
@@ -297,7 +329,7 @@ describe('X/Twitter uses the same privacy-safe verified post facts', () => {
     expect(text).toContain('Sensitive details withheld.');
     expect(text).toContain('K****** O*****');
     expect(text).not.toContain('Kennedy');
-    expect(text).not.toContain('5678');
+    expect(text).toContain('•••• 5678');
     expect(text).not.toMatch(/\+?254\d{7,}|\b0[71]\d{8}\b/);
     expect(text.length).toBeLessThanOrEqual(TWITTER_POST_MAX_LENGTH);
   });

@@ -1070,6 +1070,8 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     // pre-Batch-1 item keeps NULL (its name lived only in `ocr_extracted_name`)
     // and stays readable. No backfill.
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_name VARCHAR(200)`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS found_date DATE`,
+    `ALTER TABLE items ADD COLUMN IF NOT EXISTS sensitive_preview_photo_url TEXT`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS reported_document_type VARCHAR(100)`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS item_attributes JSONB NOT NULL DEFAULT '{}'::jsonb`,
     `ALTER TABLE items ADD COLUMN IF NOT EXISTS finder_selected_category_id VARCHAR(50) REFERENCES categories(id)`,
@@ -1358,7 +1360,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE social_publications ALTER COLUMN status TYPE VARCHAR(30)`,
     `ALTER TABLE social_publications ALTER COLUMN status SET DEFAULT 'awaiting_admin_approval'`,
     `ALTER TABLE social_publications DROP CONSTRAINT IF EXISTS social_publications_status_check`,
-    `ALTER TABLE social_publications ADD CONSTRAINT social_publications_status_check CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed'))`,
+    `ALTER TABLE social_publications ADD CONSTRAINT social_publications_status_check CHECK (status IN ('pending', 'awaiting_admin_approval', 'approved', 'retrying', 'published', 'edited', 'edit_unknown', 'taken_down', 'takedown_unknown', 'retryable_failure', 'permanent_failure', 'unknown', 'rejected_by_admin', 'failed'))`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_by VARCHAR(100)`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approved_at TIMESTAMPTZ`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS approval_reason TEXT`,
@@ -1370,6 +1372,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_sensitive BOOLEAN`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_image_mode VARCHAR(30)`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS preview_photo_hash VARCHAR(64)`,
+    `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS graphic_photo_url TEXT`,
     `ALTER TABLE social_publications ADD COLUMN IF NOT EXISTS previewed_at TIMESTAMPTZ`,
     `CREATE UNIQUE INDEX IF NOT EXISTS uq_social_pub_item_platform_type ON social_publications(item_id, platform, publication_type)`,
     // Agent-verification fields on items, plus the field-level correction

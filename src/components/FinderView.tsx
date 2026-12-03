@@ -18,6 +18,7 @@ import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } fr
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
 import { detectSupportedImageMimeType, normalizeSupportedImageDataUrl } from '../utils/imageMimeType';
+import { createSensitiveBlurredPreviewDataUrl } from '../utils/sensitiveBlurredPreview';
 import { Camera, Upload, AlertCircle, AlertTriangle, MapPin, CheckCircle, Shield, ArrowRight, Loader2, RefreshCw, X, type LucideIcon } from 'lucide-react';
 // UX-05 — the guided five-stage journey is assembled from the shared UI
 // foundation (Stepper + the Input/Select/Button primitives) instead of
@@ -142,6 +143,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   // Camera & Upload state
   const [useCamera, setUseCamera] = useState(false);
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
+  const [sensitivePreviewBase64, setSensitivePreviewBase64] = useState<string | null>(null);
+  const [sensitivePreviewError, setSensitivePreviewError] = useState('');
+  const sensitivePreviewRequestRef = useRef(0);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStatus, setAnalysisStatus] = useState<string>('');
 
@@ -178,6 +182,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const [description, setDescription] = useState('');
   const [proposedCategoryName, setProposedCategoryName] = useState('');
   const [locationDescription, setLocationDescription] = useState('');
+  const [foundDate, setFoundDate] = useState('');
   // PHASE 9D — the Finder's EXPLICIT county. Required, and kept separate from
   // both `locationDescription` (their own wording, preserved verbatim) and the
   // optional device coordinates. The server re-validates and canonicalizes it;
@@ -198,6 +203,14 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 // resets OCR extraction state so a new capture triggers a fresh analysis.
   const handleImageSelected = (dataUrl: string) => {
     setPhotoBase64(dataUrl);
+    const previewToken = ++sensitivePreviewRequestRef.current;
+    setSensitivePreviewBase64(null);
+    setSensitivePreviewError('');
+    void createSensitiveBlurredPreviewDataUrl(dataUrl).then((previewDataUrl) => {
+      if (sensitivePreviewRequestRef.current === previewToken) setSensitivePreviewBase64(previewDataUrl);
+    }).catch(() => {
+      if (sensitivePreviewRequestRef.current === previewToken) setSensitivePreviewError('A protected photo preview could not be prepared. Please retake or upload the photo again.');
+    });
     setExtractedNumber('');
     setExtractedName('');
     setExtractedDocumentType('');
@@ -236,6 +249,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
 // Cancel any pending OCR request and reset the photo preview and extracted data.
   const cancelPendingOcr = () => {
+    sensitivePreviewRequestRef.current += 1;
+    setSensitivePreviewBase64(null);
+    setSensitivePreviewError('');
     ocrRequestRef.current += 1; // increment cancel token to invalidate in-flight responses
     categoryRequestRef.current += 1;
     ocrAbortRef.current?.abort();
@@ -641,6 +657,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!photoBase64) {
         return 'Please fill out all required fields and upload/capture a photo.';
       }
+      if (!sensitivePreviewBase64) {
+        return sensitivePreviewError || 'Please wait while we prepare the protected photo preview.';
+      }
       return null;
     }
 
@@ -676,6 +695,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       }
       if (!locationDescription) {
         return 'Please enter the exact place where you found the item.';
+      }
+      if (!foundDate) {
+        return 'Please enter the date you found the item.';
+      }
+      const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
+      if (foundDate > todayInKenya) {
+        return 'The date found cannot be in the future.';
       }
       return null;
     }
@@ -796,6 +822,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           documentDetailsReviewed,
           confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined,
           photoBase64,
+          sensitivePreviewBase64,
+          foundDate,
           locationDescription,
           foundCounty,
           administrativeUnitId: foundAdministrativeUnit,
@@ -1267,6 +1295,21 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   Finder presses the action (onDetect = getCoordinates), never
                   on mount, and a reliable reading applies its suggested county/sub-county immediately. */}
               <div className="space-y-3">
+              <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 space-y-2">
+                <label htmlFor="finder-found-date" className="block text-sm font-semibold text-[var(--appearance-text-primary)]">Date you found the item</label>
+                <input
+                  id="finder-found-date"
+                  type="date"
+                  value={foundDate}
+                  max={new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date())}
+                  onChange={(event) => setFoundDate(event.target.value)}
+                  disabled={isSubmitting}
+                  required
+                  className="min-h-11 w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-sm text-[var(--appearance-text-primary)]"
+                />
+                <p className="text-xs text-[var(--appearance-text-muted)]">This is the date the item was found, not the time you submit this report.</p>
+              </div>
+              {sensitivePreviewError && <p role="alert" className="text-sm text-[var(--appearance-danger)]">{sensitivePreviewError}</p>}
               <LocationFirstField
                 id="finder-location-first"
                 actionLabel={'Use my current location'}
@@ -1513,6 +1556,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   label={'Place'}
                   value={[locationDescription.trim(), foundAdministrativeUnitName, foundCounty].filter(Boolean).join(', ')}
                 />
+                <SummaryRow label={'Date found'} value={foundDate || 'Not provided'} />
                 <SummaryRow
                   label={'Coordinates shared'}
                   value={latitude === null || longitude === null ? 'No' : 'Yes'}

@@ -55,6 +55,7 @@ import { isValidImageSignature } from '../services/imageSignature.ts';
 import { toE164Kenyan } from '../services/auth.ts';
 import { normalizeFoundItemAttributes } from '../services/foundItemAttributes.ts';
 import { hashDocument } from '../services/documentHash.ts';
+import { isValidSensitiveBlurPreviewDataUrl } from '../services/sensitiveBlurPreviewValidation.ts';
 
 export function registerFinderReportRoutes(
   app: any,
@@ -119,6 +120,8 @@ export function registerFinderReportRoutes(
   app.post('/api/items/report', reportLimiter, async (req, res) => {
     const {
       photoBase64,
+      sensitivePreviewBase64,
+      foundDate,
       locationDescription,
       latitude,
       longitude,
@@ -164,6 +167,16 @@ export function registerFinderReportRoutes(
     if (itemName.length > 200) {
       return res.status(400).json({ error: 'Item name is too long (limit 200 characters).' });
     }
+
+    const normalizedFoundDate = typeof foundDate === 'string' ? foundDate.trim() : '';
+    const parsedFoundDate = /^\d{4}-\d{2}-\d{2}$/.test(normalizedFoundDate)
+      ? new Date(`${normalizedFoundDate}T00:00:00.000Z`)
+      : null;
+    const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
+    if (!parsedFoundDate || Number.isNaN(parsedFoundDate.getTime()) || parsedFoundDate.toISOString().slice(0, 10) !== normalizedFoundDate || normalizedFoundDate > todayInKenya) {
+      return res.status(400).json({ error: 'Please enter a valid date when you found the item. Future dates are not allowed.' });
+    }
+
     const reportedDocumentType = typeof req.body.reportedDocumentType === 'string'
       ? req.body.reportedDocumentType.trim().replace(/\s+/g, ' ').slice(0, 100)
       : '';
@@ -206,6 +219,9 @@ export function registerFinderReportRoutes(
 
     if (!isValidImageSignature(photoBase64)) {
       return res.status(400).json({ error: 'Unsupported image type. Please upload a real JPEG, PNG or WEBP image.' });
+    }
+    if (!isValidSensitiveBlurPreviewDataUrl(sensitivePreviewBase64)) {
+      return res.status(400).json({ error: 'We could not prepare a protected blurred preview for this photo. Please retake or upload the photo again.' });
     }
 
     try {
@@ -314,7 +330,10 @@ export function registerFinderReportRoutes(
       const assignedAgent = matchingResult.agent;
 
       // Upload found-item photo to S3 storage
-      const photoUrl = await uploadBase64Image(photoBase64, 'items');
+      const [photoUrl, sensitivePreviewPhotoUrl] = await Promise.all([
+        uploadBase64Image(photoBase64, 'items'),
+        uploadBase64Image(sensitivePreviewBase64, 'sensitive-previews'),
+      ]);
 
       // 2. Generate secure unique drop-off code
       const dropoffCode = 'R4M-' + Math.floor(100 + Math.random() * 900) + Math.random().toString(36).substr(2, 3).toUpperCase();
@@ -380,6 +399,8 @@ export function registerFinderReportRoutes(
         // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed
         // above and validated before any side effect.
         item_name: itemName,
+        found_date: normalizedFoundDate,
+        sensitive_preview_photo_url: sensitivePreviewPhotoUrl,
         reported_document_type: reportedDocumentType || null,
         item_attributes: itemAttributes,
         photo_url: photoUrl,

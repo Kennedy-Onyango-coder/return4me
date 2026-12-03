@@ -1,4 +1,4 @@
-import { pgTable, varchar, text, numeric, integer, timestamp, jsonb, boolean, index, uniqueIndex, check } from "drizzle-orm/pg-core";
+import { pgTable, varchar, text, numeric, integer, timestamp, jsonb, boolean, date, index, uniqueIndex, check } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { CLAIM_SLOT_EXCLUDED_SQL_LIST } from "../config/claimStatuses";
 import { PAYOUT_OUTCOME_SQL_LIST } from "../config/payoutOutcomes";
@@ -332,6 +332,10 @@ export const items = pgTable("items", {
   // boundary (trimmed, 1..200 characters); nullable here so every pre-Batch-1
   // row remains readable and no historical item is rewritten.
   item_name: varchar("item_name", { length: 200 }),
+  // Finder-declared calendar date the item was found; nullable for historical rows.
+  found_date: date("found_date"),
+  // Low-resolution blurred copy only; original sensitive photo remains private.
+  sensitive_preview_photo_url: text("sensitive_preview_photo_url"),
   reported_document_type: varchar("reported_document_type", { length: 100 }),
   // Finder-supplied non-sensitive structured attributes; excludes personal document identifiers.
   item_attributes: jsonb("item_attributes").$type<Record<string, string>>().default({}).notNull(),
@@ -1379,6 +1383,8 @@ export const social_publications = pgTable("social_publications", {
   publication_type: varchar("publication_type", { length: 30 }).notNull(),
   status: varchar("status", { length: 20 }).default("pending").notNull(),
   provider_post_id: varchar("provider_post_id", { length: 200 }),
+  // Admin-approved branded image card sent to social providers; original item media remains private.
+  graphic_photo_url: text("graphic_photo_url"),
   last_error: text("last_error"),
   attempt_count: integer("attempt_count").default(1).notNull(),
   next_attempt_at: timestamp("next_attempt_at", { withTimezone: true }),

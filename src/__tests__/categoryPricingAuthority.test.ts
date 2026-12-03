@@ -68,6 +68,8 @@ const ADMIN_UNIT = administrativeUnitsForCounty(COUNTY)[0]?.id ?? '';
 // magic bytes are genuinely present (image validation is not weakened for tests).
 const PNG_B64 =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+const SENSITIVE_PREVIEW_B64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAl0lEQVR4nO3QMREAIBDAsJfIjBLcg4wMdMje66yz789GB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoDVAB2gN0AFaA3SA1gAdoD3o7hH/Pz77pwAAAABJRU5ErkJggg==';
+const TODAY_IN_KENYA = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
 
 let server: any;
 let base = '';
@@ -196,6 +198,8 @@ async function reportItem(categoryId: string) {
     categoryId,
     itemName: 'Pricing-authority fixture item',
     photoBase64: PNG_B64,
+    sensitivePreviewBase64: SENSITIVE_PREVIEW_B64,
+    foundDate: TODAY_IN_KENYA,
     locationDescription: 'Kenyatta Avenue, Nairobi',
     foundCounty: 'Nairobi',
     administrativeUnitId: ADMIN_UNIT,

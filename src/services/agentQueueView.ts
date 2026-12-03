@@ -8,6 +8,7 @@ export interface AgentQueueItemView {
   suggested_category_id: string | null; suggested_category_name: string | null;
   verified_category_id: string | null; category_suggestion_confidence: number | null;
   reported_document_type: string | null; item_attributes: Record<string, string>;
+  found_date: string | null;
   photo_url: string | null; location_description: string; county: string | null;
   found_area: string; found_area_details: string | null; created_at: string; status: string;
   is_sensitive_document: boolean; isDescriptionOnly: boolean; flaggedForReview: boolean;
@@ -32,6 +33,7 @@ export function toAgentQueueItemView(item: any, categoryNames: Record<string, st
     suggested_category_id: suggestedId, suggested_category_name: categoryName(suggestedId),
     verified_category_id: verifiedId, category_suggestion_confidence: confidence,
     reported_document_type: item.reported_document_type ?? null,
+    found_date: item.found_date ?? null,
     item_attributes: normalizeFoundItemAttributes(item.item_attributes) as Record<string, string>,
     photo_url: item.photo_url ?? null, location_description: String(item.location_description || ''),
     county: item.found_county ?? null, found_area: String(item.location_description || ''),
