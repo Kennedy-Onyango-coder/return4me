@@ -5910,6 +5910,41 @@ async function createApp() {
   //                                    assignment it did not read.
   // Nothing is written, audited, recorded or sent before step 5 commits.
   // =========================================================================
+  app.post('/api/admin/items/:id/archive', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Archive reason must be between 5 and 500 characters.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminArchiveFoundItem(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
+      if (result !== 'archived') return res.status(409).json({ error: 'This found item is protected or has linked claim, dispute or custody history and cannot be archived.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Found item archived from Admin operational views. Its record and history remain intact.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_FOUND_ITEM_ARCHIVE_ERROR');
+    }
+  });
+
+  app.post('/api/admin/items/:id/restore', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
+    try {
+      if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Administrator access required.' });
+      const id = String(req.params.id || '').trim();
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.trim() : '';
+      if (reason.length < 5 || reason.length > 500) return res.status(400).json({ error: 'Restore reason must be between 5 and 500 characters.' });
+      const actor = req.user?.username || req.user?.userId || 'admin';
+      const result = await db.adminRestoreFoundItem(id, reason, actor);
+      if (result === 'not_found') return res.status(404).json({ error: 'Found item not found.' });
+      if (result === 'not_archived') return res.status(409).json({ error: 'This found item is not archived.' });
+      if (result !== 'restored') return res.status(409).json({ error: 'This found item is protected or has linked claim, dispute or custody history and cannot be restored.' });
+      res.setHeader('Cache-Control', 'no-store');
+      return res.json({ success: true, message: 'Found item restored to Admin operational views.' });
+    } catch (error) {
+      return sendServerError(res, error, 'ADMIN_FOUND_ITEM_RESTORE_ERROR');
+    }
+  });
+
   app.post('/api/admin/items/:id/unassign', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const itemId = req.params.id;
     const { reason } = req.body ?? {};
