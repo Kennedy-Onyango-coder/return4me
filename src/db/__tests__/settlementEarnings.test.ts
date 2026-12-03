@@ -143,6 +143,7 @@ describe('TEST 4 — the Agent sees pending settlement separately from paid earn
     // Handover confirmed: the three payout rows are booked as 'pending'.
     const settlement = await db.enterPendingSettlement(claimId, DISPUTE_WINDOW_MS);
     expect(settlement.success, settlement.message).toBe(true);
+    expect((await ledgerRow(claimId, 'agent_payout'))?.agent_recipient_id).toBe(agentId);
     expect((await db.getClaim(claimId))?.status).toBe('pending_settlement');
 
     const pending = await db.getAgentEarnings(agentId);
@@ -373,7 +374,6 @@ describe('TEST 5 — a claim inside its dispute window is never paid out', () =>
     // "booked, never submitted" is written down.
     expect(finder.payout_outcome).toBe('not_submitted');
     expect(agent.payout_outcome).toBe('not_submitted');
-    expect(agent.agent_recipient_id).toBe(agentId);
     // The platform's own retained fee never touches a provider, so it stays
     // NULL — there is no submission history because none can exist.
     expect(platformFee.payout_outcome ?? null).toBeNull();
