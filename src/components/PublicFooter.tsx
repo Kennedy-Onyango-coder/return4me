@@ -136,9 +136,8 @@ export default function PublicFooter({
                 <a href="/legal/index.html#listings" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Public Listings &amp; Images</a>
                 <a href="/legal/index.html#complaints" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Complaints</a>
                 <a href="/legal/index.html#cookies" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Cookies &amp; Browser Storage</a>
-                <FooterAction onClick={onFeeSchedule} icon={<FileText size={15} />}>
-                  Fee schedule
-                </FooterAction>
+                <a href="/legal/index.html#fees" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Fee schedule</a>
+                <a href="/privacy" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Data access and erasure request</a>
               </div>
             </nav>
 

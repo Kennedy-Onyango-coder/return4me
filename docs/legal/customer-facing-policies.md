@@ -206,7 +206,7 @@ A found-item notice must pass the applicable administrator approval process befo
 
 You may complain about a report, possible match, claim, ownership verification, missing or damaged item, Agent conduct, payment, refund, payout, suspected fraud, privacy incident, security issue or public listing.
 
-Email support@return4me.co.ke with your report or claim reference, relevant dates and a factual description. Do not send a password, M-Pesa PIN or one-time authentication code. For personal-data matters email privacy@return4me.co.ke. For suspected security vulnerabilities or account compromise email security@return4me.co.ke.
+Email support@return4me.co.ke with your report or claim reference, relevant dates and a factual description. Do not send a password, M-Pesa PIN or one-time authentication code. For personal-data matters email privacy@return4me.co.ke. For suspected security vulnerabilities or account compromise email support@return4me.co.ke.
 
 We assess the available records and may request further information. A credible safety, fraud, ownership or payment concern may cause a handover or payout to be paused while reviewed. We communicate an outcome through an available channel where practicable. Time required depends on complexity, evidence and third-party responses; no fixed resolution period is promised by this Policy.
 
