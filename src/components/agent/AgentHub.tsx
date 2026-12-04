@@ -875,14 +875,14 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
           </section>
 
+          {props.documentsError && <div role="alert" className="rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface)] px-4 py-3 text-small text-[var(--appearance-danger)]">{props.documentsError}</div>}
+          {props.documentsSuccess && <div role="status" className="rounded-standard border border-[var(--appearance-success)] bg-[var(--appearance-surface)] px-4 py-3 text-small text-[var(--appearance-success)]">{props.documentsSuccess}</div>}
           {(!props.agentProfile.has_shop_photo || !props.agentProfile.has_id_document) && (
             <section className="space-y-3 rounded-panel border border-[var(--appearance-warning)] bg-[var(--appearance-surface)] p-5" aria-labelledby="agent-documents-heading">
               <div>
                 <h3 id="agent-documents-heading" className="text-subsection font-bold text-[var(--appearance-text-primary)]">Complete your verification documents</h3>
                 <p className="mt-1 text-small text-[var(--appearance-text-secondary)]">Your existing Agent approval remains active. Upload only the document(s) still missing from your profile.</p>
               </div>
-              {props.documentsError && <p role="alert" className="text-small text-[var(--appearance-danger)]">{props.documentsError}</p>}
-              {props.documentsSuccess && <p role="status" className="text-small text-[var(--appearance-success)]">{props.documentsSuccess}</p>}
               <div className="grid gap-3 sm:grid-cols-2">
                 {!props.agentProfile.has_id_document && (
                   <label className="block space-y-1 text-small font-semibold text-[var(--appearance-text-primary)]">National ID document photograph
