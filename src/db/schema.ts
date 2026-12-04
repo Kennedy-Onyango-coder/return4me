@@ -63,7 +63,8 @@ export const categories = pgTable("categories", {
   // Otherwise the fee engine (src/services/feeEngine.ts) computes the fee from
   // base_fee + complexity_fee + delay_fee, capped at ceiling_percent of the
   // Admin-owned replacement_value_reference when configured, then split using
-  // the platform-wide 33/25/42 policy. Finder estimates never set this reference.
+  // the platform-wide 33/25/42 policy. The ceiling defaults to 10% and is
+  // adjustable by Admin per category. Finder estimates never set this reference.
   base_fee: numeric("base_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   complexity_fee: numeric("complexity_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   delay_fee: numeric("delay_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
