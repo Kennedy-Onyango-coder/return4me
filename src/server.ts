@@ -2551,20 +2551,6 @@ async function createApp() {
           if (!businessName || !locationAddress || !tillNumber || !nationalId) {
             return res.status(400).json({ error: 'Please provide all of the business details required to register as an Agent.' });
           }
-          // AGENT DOCUMENT REQUIREMENT: new applications must include BOTH
-          // identity evidence and a genuine business/shop-front photograph.
-          // Enforce this before uploads, geocoding or database writes; client-side
-          // required attributes are usability only, never the security boundary.
-          if (typeof shopPhotoBase64 !== 'string' || !shopPhotoBase64.trim()) {
-            return res.status(400).json({ error: 'A business or shop-front photograph is required.' });
-          }
-          if (typeof idDocumentPhotoBase64 !== 'string' || !idDocumentPhotoBase64.trim()) {
-            return res.status(400).json({ error: 'A clear national ID document photograph is required.' });
-          }
-          const decodedAgentImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
-          if (decodedAgentImageBytes(shopPhotoBase64) > 5 * 1024 * 1024 || decodedAgentImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024) {
-            return res.status(413).json({ error: 'Each agent photograph must be 5MB or smaller.' });
-          }
           // COUNTY AND SUB-COUNTY ARE REFUSED SEPARATELY (Stage 3B-6C).
           // One combined guard used to answer an unrecognised county value with
           // "Please choose a sub-county belonging to your service county" — a
@@ -2663,6 +2649,21 @@ async function createApp() {
             return res.status(400).json({
               error: 'Enter the personal M-Pesa phone number that should receive the agent payout, for example 0712345678 or +254712345678. Buy Goods till numbers, paybill numbers and Pochi la Biashara are not supported at launch.',
             });
+          }
+
+          // AGENT DOCUMENT REQUIREMENT: new applications must include BOTH
+          // identity evidence and a genuine business/shop-front photograph.
+          // Enforce this before uploads, geocoding or database writes; client-side
+          // required attributes are usability only, never the security boundary.
+          if (typeof shopPhotoBase64 !== 'string' || !shopPhotoBase64.trim()) {
+            return res.status(400).json({ error: 'A business or shop-front photograph is required.' });
+          }
+          if (typeof idDocumentPhotoBase64 !== 'string' || !idDocumentPhotoBase64.trim()) {
+            return res.status(400).json({ error: 'A clear national ID document photograph is required.' });
+          }
+          const decodedAgentImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
+          if (decodedAgentImageBytes(shopPhotoBase64) > 5 * 1024 * 1024 || decodedAgentImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024) {
+            return res.status(413).json({ error: 'Each agent photograph must be 5MB or smaller.' });
           }
 
           // Duplicate check BEFORE the insert, so the common case gets a clean
