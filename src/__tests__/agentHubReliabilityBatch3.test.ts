@@ -484,7 +484,8 @@ describe('B3-invariants: server authorization, ordering and projection are intac
       ...(SERVER.match(pattern) ?? []),
       ...(AGENT_OPS.match(pattern) ?? []),
     ];
-    expect(guarded).toHaveLength(7);
+    expect(guarded).toHaveLength(8);
+    expect(AGENT_OPS).toContain("'/api/agents/documents'");
     // The middleware still re-loads the agent and requires it to be actionable.
     expect(SERVER).toContain('function requireActiveAgent(req: Request, res: Response, next: NextFunction) {');
     expect(SERVER).toContain("if (req.user?.role !== 'agent' || !req.user.agentId) {");
