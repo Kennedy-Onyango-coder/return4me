@@ -223,6 +223,7 @@ export interface Category {
   delay_fee: number;
   ceiling_percent: number;
   replacement_value_reference?: number;
+  pricing_policy_version?: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
@@ -1090,6 +1091,7 @@ function parseCategory(row: any): Category {
     delay_fee: row.delay_fee !== undefined && row.delay_fee !== null ? parseFloat(row.delay_fee) : 0,
     ceiling_percent: row.ceiling_percent !== undefined && row.ceiling_percent !== null ? parseFloat(row.ceiling_percent) : 10,
     replacement_value_reference: row.replacement_value_reference !== undefined && row.replacement_value_reference !== null ? parseFloat(row.replacement_value_reference) : 0,
+    pricing_policy_version: Number(row.pricing_policy_version ?? 0),
     finder_pct: row.finder_pct !== undefined && row.finder_pct !== null ? parseFloat(row.finder_pct) : 33,
     agent_pct: row.agent_pct !== undefined && row.agent_pct !== null ? parseFloat(row.agent_pct) : 25,
     platform_pct: row.platform_pct !== undefined && row.platform_pct !== null ? parseFloat(row.platform_pct) : 42,
@@ -8398,6 +8400,7 @@ class DatabaseEngine {
     delay_fee?: number;
     ceiling_percent?: number;
     replacement_value_reference?: number;
+    pricing_policy_version?: number;
     finder_pct?: number;
     agent_pct?: number;
     platform_pct?: number;
@@ -8448,6 +8451,7 @@ class DatabaseEngine {
         delay_fee: String(cat.delay_fee ?? 0),
         ceiling_percent: String(cat.ceiling_percent ?? 10),
         replacement_value_reference: String(cat.replacement_value_reference ?? 0),
+        pricing_policy_version: Number(cat.pricing_policy_version ?? 2),
         finder_pct: String(CATEGORY_PAYOUT_PERCENTAGES.finder),
         agent_pct: String(CATEGORY_PAYOUT_PERCENTAGES.agent),
         platform_pct: String(CATEGORY_PAYOUT_PERCENTAGES.platform),
@@ -8481,6 +8485,7 @@ class DatabaseEngine {
       delay_fee?: number;
       ceiling_percent?: number;
       replacement_value_reference?: number;
+      pricing_policy_version?: number;
       finder_pct?: number;
       agent_pct?: number;
       platform_pct?: number;
@@ -8511,6 +8516,7 @@ class DatabaseEngine {
       if (cat.delay_fee !== undefined) setData.delay_fee = String(cat.delay_fee);
       if (cat.ceiling_percent !== undefined) setData.ceiling_percent = String(cat.ceiling_percent);
       if (cat.replacement_value_reference !== undefined) setData.replacement_value_reference = String(cat.replacement_value_reference);
+      if (cat.pricing_policy_version !== undefined) setData.pricing_policy_version = Number(cat.pricing_policy_version);
       if (cat.finder_pct !== undefined) setData.finder_pct = String(cat.finder_pct);
       if (cat.agent_pct !== undefined) setData.agent_pct = String(cat.agent_pct);
       if (cat.platform_pct !== undefined) setData.platform_pct = String(cat.platform_pct);
