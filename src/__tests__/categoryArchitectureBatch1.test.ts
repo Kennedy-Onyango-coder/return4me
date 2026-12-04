@@ -459,7 +459,12 @@ describe('CAT-05 — the DELETE route consults the reference counts before delet
     const body = routeBody("app.delete('/api/admin/categories/:id'");
     expect(body).toContain('authenticateJWT');
     expect(body).toContain('requireCurrentAdminSession');
-    expect(body).toContain("req.user?.role !== 'admin'");
+    // Category governance is centralized: Admin and Owner sessions must both
+    // carry the current admin identity and revocable token-version claim.
+    expect(body).toContain('hasCategoryGovernanceAccess(req.user)');
+    expect(CATEGORY_ROUTES_RAW).toContain("user?.role === 'admin' || user?.role === 'owner'");
+    expect(CATEGORY_ROUTES_RAW).toContain("typeof user?.username === 'string'");
+    expect(CATEGORY_ROUTES_RAW).toContain("typeof user?.tokenVersion === 'number'");
     expect(body).toContain("'CATEGORY_DELETED'");
   });
 });
