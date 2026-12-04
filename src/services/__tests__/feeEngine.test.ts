@@ -142,6 +142,23 @@ describe('resolveItemLockedPricing — the price and split locked onto a new ite
     expect(locked.finderShare + locked.agentShare + locked.platformShare).toBe(locked.totalFee);
   });
 
+  it('uses the Admin-owned replacement-value reference when pricing a new item', () => {
+    const categoryWithReference = {
+      ...completeCategory,
+      base_fee: 400,
+      complexity_fee: 0,
+      delay_fee: 0,
+      ceiling_percent: 10,
+      replacement_value_reference: 2000,
+    };
+    const locked = resolveItemLockedPricing(categoryWithReference, 50000);
+    expect(locked.totalFee).toBe(200);
+    expect(locked.ceilingApplied).toBe(true);
+    expect(locked.finderShare).toBe(66);
+    expect(locked.agentShare).toBe(50);
+    expect(locked.platformShare).toBe(84);
+  });
+
   it('keeps the declared-value ceiling and share reconciliation together', () => {
     const locked = resolveItemLockedPricing(completeCategory, 1000);
     expect(locked.totalFee).toBe(120);
