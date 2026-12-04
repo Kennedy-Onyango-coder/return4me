@@ -592,7 +592,7 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
     expect(body).toContain('parseCategoryNumber(');
     for (const field of ['total_fee', 'replacement_value_reference', 'ceiling_percent']) expect(body).toContain(`'${field}'`);
     expect(body).toContain('calculateCategoryPayoutSplit(total)');
-    expect(body).not.toMatch(/\\bfinder_reward_cap\\s*,/);
+    expect(body).not.toMatch(/\bfinder_reward_cap\s*,/);
   });
 
   it('PUT validates the same single-fee inputs and preserves omitted Admin references', () => {
@@ -601,7 +601,7 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
     for (const field of ['total_fee', 'replacement_value_reference', 'ceiling_percent']) expect(body).toContain(`'${field}'`);
     expect(body).toContain('calculateCategoryPayoutSplit(total)');
     expect(body).toContain('existing.replacement_value_reference');
-    expect(body).not.toMatch(/\\bfinder_reward_cap\\s*,/);
+    expect(body).not.toMatch(/\bfinder_reward_cap\s*,/);
   });
 
   it('both routes answer invalid input with a 400, never a 500', () => {
