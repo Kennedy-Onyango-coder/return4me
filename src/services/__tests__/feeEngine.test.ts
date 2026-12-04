@@ -175,10 +175,10 @@ describe('resolveItemLockedPricing — the price and split locked onto a new ite
     expect(locked.agentShare).toBe(25);
     expect(locked.platformShare).toBe(42);
   });
-  it('keeps the declared-value ceiling and share reconciliation together', () => {
+  it('ignores caller-supplied replacement estimates when no Admin reference exists', () => {
     const locked = resolveItemLockedPricing(completeCategory, 1000);
-    expect(locked.totalFee).toBe(120);
-    expect(locked.ceilingApplied).toBe(true);
+    expect(locked.totalFee).toBe(450);
+    expect(locked.ceilingApplied).toBe(false);
     expect(locked.finderShare + locked.agentShare + locked.platformShare).toBeCloseTo(locked.totalFee, 2);
   });
 });
