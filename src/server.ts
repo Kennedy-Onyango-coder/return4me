@@ -4210,8 +4210,8 @@ async function createApp() {
   // 10. ADMIN DASHBOARD & CONTROLS
   app.get('/api/admin/dashboard', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
       const agents = await db.getAgents();
