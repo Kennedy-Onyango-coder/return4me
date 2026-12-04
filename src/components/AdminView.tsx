@@ -701,9 +701,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [catFormPlatformShare, setCatFormPlatformShare] = useState(0);
   const [catFormIsSensitive, setCatFormIsSensitive] = useState(true);
   const [catSaving, setCatSaving] = useState(false);
-  // Recovery Fee Engine config (src/services/feeEngine.ts) — ignored by the
-  // engine when is_admin_modified is true, in which case the flat total_fee/
-  // finder_share/agent_share/platform_share above are used verbatim instead.
+  // Derived fee components are read-only. Admin configures the single customer
+  // fee above; the server derives the coordination, complexity and processing parts.
   const [catFormBaseFee, setCatFormBaseFee] = useState(0);
   const [catFormComplexityFee, setCatFormComplexityFee] = useState(0);
   const [catFormDelayFee, setCatFormDelayFee] = useState(0);
@@ -3252,10 +3251,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // ---------------------------------------------------------------------------
   // PART C — LIVE FEE SPLIT PREVIEW FOR THE CATEGORY FORM
   //
-  // The form already asked for an amount (Base + Complexity + Delay) and for the
-  // three split percentages, but it never showed what the split actually pays
-  // out. An admin had to do the arithmetic by hand to know whether a KES 1,000
-  // claim pays the finder KES 250 or KES 500.
+  // The form accepts one customer fee and previews the fixed 33/25/42 payout
+  // amounts through the same engine used by the server.
   //
   // This preview calls the SAME `computeRecoveryFee()` the server uses to price a
   // real claim — it is a preview of the authoritative calculation, not a second
@@ -3263,10 +3260,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // server is still the authority (the browser is never trusted for money), but
   // because there is only one function they cannot drift.
   //
-  // Declared value is deliberately passed as `null`: the admin is configuring the
-  // fee itself, and with no declared value the engine prices at exactly rawFee.
-  // Passing a declared value here would show a ceiling-capped number the admin
-  // is not actually configuring.
+  // Preview uses the Admin-owned category replacement reference and selected
+  // ceiling, matching the authoritative server resolver used at Agent approval.
   // ---------------------------------------------------------------------------
   const enginePreview = useMemo(() => {
     const components = deriveCategoryFeeComponents(Number(catFormTotalFee) || 0, catFormIsSensitive);
