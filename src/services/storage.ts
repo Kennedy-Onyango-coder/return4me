@@ -1,6 +1,7 @@
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import crypto from 'crypto';
+import { optimizeImageBuffer } from './imageOptimization';
 
 // Configuration variables
 const endpoint = process.env.STORAGE_ENDPOINT;
@@ -100,8 +101,12 @@ export async function uploadBase64Image(base64Data: string, prefix: string): Pro
     throw new Error('Unsupported file type. Please upload a JPG, PNG, GIF, or WEBP image only.');
   }
 
-  const extension = verifiedMime.split('/')[1] || 'jpg';
-  const filename = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+  // Every stored upload is normalized to WebP in one server-side choke point.
+  // The optimizer uses a higher-resolution, higher-quality profile for identity
+  // evidence so small document text remains legible; ordinary photos receive a
+  // more aggressive size/quality profile for mobile delivery.
+  const optimizedBuffer = await optimizeImageBuffer(buffer, prefix);
+  const filename = `${Date.now()}-${crypto.randomUUID()}.webp`;
   const key = `${prefix}/${filename}`;
 
   // Fallback to data URI if storage is not configured (e.g. in development/preview environments).
@@ -127,15 +132,16 @@ export async function uploadBase64Image(base64Data: string, prefix: string): Pro
     console.warn(
       `[STORAGE SERVICE] S3 storage configuration is missing (non-production only). Falling back to data URI for file: ${key}`
     );
-    return `data:${verifiedMime};base64,${cleanBase64}`;
+    return `data:image/webp;base64,${optimizedBuffer.toString('base64')}`;
   }
 
   const client = getS3Client();
   const command = new PutObjectCommand({
     Bucket: bucket,
     Key: key,
-    Body: buffer,
-    ContentType: verifiedMime,
+    Body: optimizedBuffer,
+    ContentType: 'image/webp',
+    CacheControl: 'private, max-age=3600',
   });
 
   await client.send(command);
