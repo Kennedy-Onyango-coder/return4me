@@ -706,7 +706,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [catFormBaseFee, setCatFormBaseFee] = useState(0);
   const [catFormComplexityFee, setCatFormComplexityFee] = useState(0);
   const [catFormDelayFee, setCatFormDelayFee] = useState(0);
-  const [catFormCeilingPercent, setCatFormCeilingPercent] = useState(12);
+  const [catFormCeilingPercent, setCatFormCeilingPercent] = useState(10);
   const [catFormFinderPct, setCatFormFinderPct] = useState(33);
   const [catFormAgentPct, setCatFormAgentPct] = useState(25);
   const [catFormPlatformPct, setCatFormPlatformPct] = useState(42);
@@ -730,7 +730,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormBaseFee(0);
       setCatFormComplexityFee(0);
       setCatFormDelayFee(0);
-      setCatFormCeilingPercent(12);
+      setCatFormCeilingPercent(10);
       setCatFormFinderPct(CATEGORY_PAYOUT_PERCENTAGES.finder);
       setCatFormAgentPct(CATEGORY_PAYOUT_PERCENTAGES.agent);
       setCatFormPlatformPct(CATEGORY_PAYOUT_PERCENTAGES.platform);
@@ -751,7 +751,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormBaseFee(cat.base_fee !== undefined && cat.base_fee !== null ? Number(cat.base_fee) : 0);
       setCatFormComplexityFee(cat.complexity_fee !== undefined && cat.complexity_fee !== null ? Number(cat.complexity_fee) : 0);
       setCatFormDelayFee(cat.delay_fee !== undefined && cat.delay_fee !== null ? Number(cat.delay_fee) : 0);
-      setCatFormCeilingPercent(cat.ceiling_percent !== undefined && cat.ceiling_percent !== null ? Number(cat.ceiling_percent) : 12);
+      setCatFormCeilingPercent(10);
       setCatFormFinderPct(CATEGORY_PAYOUT_PERCENTAGES.finder);
       setCatFormAgentPct(CATEGORY_PAYOUT_PERCENTAGES.agent);
       setCatFormPlatformPct(CATEGORY_PAYOUT_PERCENTAGES.platform);
