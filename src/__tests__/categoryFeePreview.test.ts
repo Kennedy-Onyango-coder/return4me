@@ -28,9 +28,9 @@ const category = (over: Partial<Parameters<typeof computeRecoveryFee>[0]> = {}) 
   complexity_fee: 0,
   delay_fee: 0,
   ceiling_percent: 12,
-  finder_pct: 25,
-  agent_pct: 35,
-  platform_pct: 40,
+  finder_pct: 33,
+  agent_pct: 25,
+  platform_pct: 42,
   finder_reward_cap: null,
   ...over,
 });
@@ -45,9 +45,9 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
       'base_fee: Number(catFormBaseFee) || 0',
       'complexity_fee: Number(catFormComplexityFee) || 0',
       'delay_fee: Number(catFormDelayFee) || 0',
-      'finder_pct: Number(catFormFinderPct) || 0',
-      'agent_pct: Number(catFormAgentPct) || 0',
-      'platform_pct: Number(catFormPlatformPct) || 0',
+      'finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder',
+      'agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent',
+      'platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform',
     ]) {
       expect(adminCode, `preview must feed ${field} to the engine`).toContain(field);
     }
@@ -74,14 +74,14 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
   });
 });
 
-describe('Case 1 — normal split (1000 at 25 / 35 / 40)', () => {
+describe('Case 1 — documented split (1000 at 33 / 25 / 42)', () => {
   const fee = computeRecoveryFee(category({ base_fee: 1000 }), null);
 
   it('prices the claim fee at the configured amount and splits it as configured', () => {
     expect(fee.totalFee).toBe(1000);
-    expect(fee.finderAmount).toBe(250);
-    expect(fee.agentAmount).toBe(350);
-    expect(fee.platformAmount).toBe(400);
+    expect(fee.finderAmount).toBe(330);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(420);
   });
 
   it('reconciles: finder + agent + platform === claim fee', () => {
@@ -94,9 +94,9 @@ describe('Case 2 — rounding is the engine’s, at 2 decimals', () => {
 
   it('rounds each share to 2 decimals exactly as the engine reports', () => {
     expect(fee.totalFee).toBe(333.33);
-    expect(fee.finderAmount).toBe(83.33);
-    expect(fee.agentAmount).toBe(116.67);
-    expect(fee.platformAmount).toBe(133.33);
+    expect(fee.finderAmount).toBe(110);
+    expect(fee.agentAmount).toBe(83.33);
+    expect(fee.platformAmount).toBe(140);
   });
 
   it('still reconciles to the cent after rounding', () => {
@@ -114,8 +114,8 @@ describe('Case 3 — finder reward cap', () => {
   it('caps the finder share and lets the platform absorb the difference', () => {
     expect(fee.finderCapApplied).toBe(true);
     expect(fee.finderAmount).toBe(100);
-    expect(fee.agentAmount).toBe(350);
-    expect(fee.platformAmount).toBe(550);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(650);
   });
 
   it('still reconciles to the claim fee', () => {
