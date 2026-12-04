@@ -24,6 +24,7 @@ import {
 } from '../config/payoutDestinations';
 import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 import { useAgentOperations } from '../hooks/useAgentOperations';
+import { agentApi } from '../services/agentApi';
 import { Banner, Button, ICON_SIZE, Input, LocationFirstField } from './ui';
 import Skeleton from './ui/Skeleton';
 
@@ -119,6 +120,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [resendingOtp, setResendingOtp] = useState(false);
+  const [shopPhotoFile, setShopPhotoFile] = useState<File | null>(null);
+  const [idDocumentFile, setIdDocumentFile] = useState<File | null>(null);
+  const [documentsUploading, setDocumentsUploading] = useState(false);
+  const [documentsError, setDocumentsError] = useState('');
+  const [documentsSuccess, setDocumentsSuccess] = useState('');
 
   // OPERATIONAL (post-sign-in) error channel — see F-1 above.
   const [isRegistering, setIsRegistering] = useState(false);
@@ -371,6 +377,35 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       setAuthError(e.message || 'Could not request another code. Please try again.');
     } finally {
       setResendingOtp(false);
+    }
+  };
+
+  const fileAsDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read the selected photograph.'));
+    reader.onerror = () => reject(new Error('Could not read the selected photograph.'));
+    reader.readAsDataURL(file);
+  });
+
+  const uploadAgentDocuments = async () => {
+    if (!token || (!shopPhotoFile && !idDocumentFile)) return;
+    setDocumentsError('');
+    setDocumentsSuccess('');
+    setDocumentsUploading(true);
+    try {
+      const [shopPhotoBase64, idDocumentPhotoBase64] = await Promise.all([
+        shopPhotoFile ? fileAsDataUrl(shopPhotoFile) : Promise.resolve(undefined),
+        idDocumentFile ? fileAsDataUrl(idDocumentFile) : Promise.resolve(undefined),
+      ]);
+      const result = await agentApi.uploadDocuments(token, { shopPhotoBase64, idDocumentPhotoBase64 });
+      setDocumentsSuccess(result.message || 'Your documents have been received.');
+      setShopPhotoFile(null);
+      setIdDocumentFile(null);
+      retryQueue();
+    } catch (error: any) {
+      setDocumentsError(error?.message || 'Could not upload your documents. Please try again.');
+    } finally {
+      setDocumentsUploading(false);
     }
   };
 
@@ -1275,6 +1310,14 @@ export default function AgentView({ token, setToken, categories, refreshCategori
         <AgentHub
           t={t}
           agentProfile={agentProfile}
+          shopPhotoFile={shopPhotoFile}
+          idDocumentFile={idDocumentFile}
+          setShopPhotoFile={setShopPhotoFile}
+          setIdDocumentFile={setIdDocumentFile}
+          uploadAgentDocuments={uploadAgentDocuments}
+          documentsUploading={documentsUploading}
+          documentsError={documentsError}
+          documentsSuccess={documentsSuccess}
           agentEarnings={agentEarnings}
           actionSuccessMsg={actionSuccessMsg}
           operationError={operationError}
