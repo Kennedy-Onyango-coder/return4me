@@ -69,10 +69,10 @@ export const categories = pgTable("categories", {
   base_fee: numeric("base_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   complexity_fee: numeric("complexity_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   delay_fee: numeric("delay_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
-  ceiling_percent: numeric("ceiling_percent", { precision: 5, scale: 2 }).default("12.00").notNull(),
-  finder_pct: numeric("finder_pct", { precision: 5, scale: 2 }).default("25.00").notNull(),
-  agent_pct: numeric("agent_pct", { precision: 5, scale: 2 }).default("35.00").notNull(),
-  platform_pct: numeric("platform_pct", { precision: 5, scale: 2 }).default("40.00").notNull(),
+  ceiling_percent: numeric("ceiling_percent", { precision: 5, scale: 2 }).default("10.00").notNull(),
+  finder_pct: numeric("finder_pct", { precision: 5, scale: 2 }).default("33.00").notNull(),
+  agent_pct: numeric("agent_pct", { precision: 5, scale: 2 }).default("25.00").notNull(),
+  platform_pct: numeric("platform_pct", { precision: 5, scale: 2 }).default("42.00").notNull(),
   finder_reward_cap: numeric("finder_reward_cap", { precision: 10, scale: 2 }),
   // When true, every item reported in this category is forced through the
   // existing admin manual-review gate (flaggedForReview) before it becomes
