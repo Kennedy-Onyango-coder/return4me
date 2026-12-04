@@ -251,7 +251,7 @@ export function registerClaimRoutes(
     // details supplied in the request body. The same verified mailbox is used
     // by the OTP and later pickup communications.
     const claimIdentity = resolveAuthenticatedClaimIdentity(req.customer, normalizedOwnerPhone);
-    if (!claimIdentity.ok) {
+    if (claimIdentity.ok === false) {
       return res.status(403).json({ error: claimIdentity.message });
     }
     const verifiedOwnerEmail = claimIdentity.ownerEmail;

@@ -19,7 +19,7 @@ describe('resolveAuthenticatedClaimIdentity', () => {
   it('rejects a phone number that does not belong to the signed-in customer', () => {
     const result = resolveAuthenticatedClaimIdentity(verifiedCustomer, '+254700000000');
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toBe('phone_mismatch');
+    if (result.ok === false) expect(result.reason).toBe('phone_mismatch');
   });
 
   it('rejects an unverified email address', () => {
