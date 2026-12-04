@@ -2345,7 +2345,7 @@ class DatabaseEngine {
         Number(row.complexity_fee) !== components.complexity_fee ||
         Number(row.delay_fee) !== components.delay_fee ||
         Number(row.ceiling_percent) !== 10 ||
-        row.is_admin_modified !== false;
+        row.is_admin_modified !== false || row.finder_reward_cap !== null;
       if (needsPolicyUpdate) {
         await drizzleDb.update(categoriesTable).set({
           finder_share: String(split.finderShare),
@@ -2359,6 +2359,7 @@ class DatabaseEngine {
           delay_fee: String(components.delay_fee),
           ceiling_percent: '10.00',
           is_admin_modified: false,
+          finder_reward_cap: null,
         }).where(eq(categoriesTable.id, row.id));
       }
     }
