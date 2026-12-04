@@ -235,22 +235,32 @@ the operational end of the claim and the trigger for settlement.
 
 ### Fee allocation and booked payout shares
 
-The Admin-managed category configuration supplies the fee and the Finder, Agent
-and Platform shares. The database constraint requires the three booked shares to
-sum to the claim's total fee; it does not enforce one universal percentage split.
-The claim/ledger booking records the amounts used for that claim, and later
-category changes must not silently rewrite an in-flight claim's booked amounts.
+The Admin-managed category configuration supplies one customer recovery fee. The
+server derives the payout allocation using the approved platform-wide policy:
 
-**Do not publish a fixed Finder/Agent/Platform percentage in customer policy until
-the live category configuration has been audited.** The current code comments
-describe a 25% Finder / 35% Agent / 40% Platform convention, while the separately
-approved business policy is 33% / 25% / 42%. The code comments are not proof of
-the live production category rows, because categories are created and managed
-through Admin rather than seeded as a fixed dataset. The pricing-to-payment audit
-must read the active category values, compare them with the approved business
-policy, and trace each share through claim booking, ledger and provider payout.
-Until that audit is complete, customer-facing Terms describe the applicable
-quoted fee and confirmed payout process without promising a universal split.
+- Finder: **33%**
+- Agent: **25%**
+- Platform: **42%**
+
+The amounts are calculated in cents, with the Platform receiving the rounding
+residual so the three amounts always equal the fee. Admins do not enter the
+three payout amounts or override these percentages per category. IntaSend
+disbursement fees are a Platform expense and are not deducted from Finder or
+Agent shares.
+
+Category pricing is built from an Admin-configured base coordination amount,
+verification-complexity allowance and processing allowance. An optional
+Admin-owned reference replacement value applies a 10% ceiling to the configured
+fee. Finder estimates do not control this reference. The Agent verification
+transaction resolves the current category configuration and locks the resulting
+total and three payout amounts onto the item/claim.
+
+The database migration normalizes existing category configuration to this
+policy while preserving each category's configured customer fee. This does not
+rewrite already-reported items, claims, booked ledger rows or completed payouts:
+those retain their original locked amounts. A later category edit affects new
+items only.
+
 
 ### Settlement
 
