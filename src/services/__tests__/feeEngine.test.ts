@@ -65,18 +65,14 @@ describe('computeRecoveryFee', () => {
     expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
   });
 
-  it('applies the finder reward cap and routes the overflow to the platform, never the agent', () => {
+  it('ignores legacy finder caps so the documented percentages remain invariant', () => {
     const capped: FeeEngineCategoryInput = { ...baseCategory, finder_reward_cap: 50 };
     const result = computeRecoveryFee(capped, null);
-    expect(result.finderCapApplied).toBe(true);
-    expect(result.finderAmount).toBe(50);
-    // agent share is untouched by the finder cap
-    expect(result.agentAmount).toBeCloseTo(450 * 0.35, 2);
-    // platform absorbed the difference between the uncapped finder share and the cap
-    const uncappedFinder = 450 * 0.25;
-    expect(result.platformAmount).toBeCloseTo(450 * 0.42 + (uncappedFinder - 50), 2);
-    const sum = result.finderAmount + result.agentAmount + result.platformAmount;
-    expect(sum).toBeCloseTo(result.totalFee, 2);
+    expect(result.finderCapApplied).toBe(false);
+    expect(result.finderAmount).toBeCloseTo(450 * 0.33, 2);
+    expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
+    expect(result.platformAmount).toBeCloseTo(450 * 0.42, 2);
+    expect(result.finderAmount + result.agentAmount + result.platformAmount).toBeCloseTo(result.totalFee, 2);
   });
 
   it('an item-specific declared value never changes the split percentages, only the ceiling', () => {
