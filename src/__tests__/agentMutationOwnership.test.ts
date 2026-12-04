@@ -76,9 +76,9 @@ describe('P2-A3.4: all six Agent lifecycle routes are owned by routes/agentOps.t
     }
   });
 
-  it('the module holds seven registrations and never boots the app', () => {
+  it('the module holds eight registrations and never boots the app', () => {
     const registrations = agentOpsTs.match(/app\.(get|post|put|delete)\(/g) || [];
-    expect(registrations).toHaveLength(7);
+    expect(registrations).toHaveLength(8);
     expect(agentOpsTs).not.toContain('startServer(');
     expect(agentOpsTs).not.toMatch(/from\s+['"].*server['"]/);
   });
