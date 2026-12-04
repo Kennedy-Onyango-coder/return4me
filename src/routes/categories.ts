@@ -75,7 +75,7 @@ export function registerPublicCategoryRoutes(app: Express, deps: PublicCategoryR
 // with the ordinary "owner" claimant role used by people collecting an item:
 // only an admin/Owner session carrying the admin username and revocable
 // token-version claims can govern the shared category taxonomy.
-function hasCategoryGovernanceAccess(user: any): boolean {
+export function hasCategoryGovernanceAccess(user: any): boolean {
   return (user?.role === 'admin' || user?.role === 'owner') &&
     typeof user?.username === 'string' && user.username.trim().length > 0 &&
     typeof user?.tokenVersion === 'number';
