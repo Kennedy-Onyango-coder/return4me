@@ -196,8 +196,8 @@ describe('Batch 1 — read-only payout details and every existing action remain 
   it('shows payout details as text only, with no editing affordance', () => {
     expect(count(HUB_CODE, 'props.agentProfile.payout_method_type')).toBe(1);
     expect(count(HUB_CODE, 'props.agentProfile.mpesa_till_or_paybill')).toBe(1);
-    // The only input on the Hub is still the drop-off code lookup field.
-    expect(count(HUB_CODE, '<input')).toBe(1);
+    // The drop-off lookup and two optional document uploads are rendered when needed.
+    expect(count(HUB_CODE, '<input')).toBe(3);
     expect(HUB_CODE).not.toMatch(/<input[\s\S]{0,200}(payout|mpesa|till|paybill|phone)/i);
     expect(HUB_CODE).not.toMatch(/editPayout|updatePayout|withdraw|setPayoutMethod/i);
   });
