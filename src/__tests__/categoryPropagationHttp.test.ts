@@ -66,6 +66,7 @@ function createPayload(id: string, overrides: Record<string, unknown> = {}) {
     id,
     name_en: 'Batch 1A Propagation Fixture',
     total_fee: 500,
+    replacement_value_reference: 4000,
     finder_share: 125,
     agent_share: 175,
     platform_share: 200,
@@ -117,6 +118,7 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
     expect(Number(created.json?.category?.finder_share)).toBe(165);
     expect(Number(created.json?.category?.agent_share)).toBe(125);
     expect(Number(created.json?.category?.platform_share)).toBe(210);
+    expect(Number(created.json?.category?.replacement_value_reference)).toBe(4000);
     expect(Number(created.json?.category?.finder_pct)).toBe(33);
     expect(Number(created.json?.category?.agent_pct)).toBe(25);
     expect(Number(created.json?.category?.platform_pct)).toBe(42);
