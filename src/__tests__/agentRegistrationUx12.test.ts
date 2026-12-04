@@ -385,13 +385,13 @@ describe('UX-12 submits the application through the existing endpoints, exactly 
 // -----------------------------------------------------------------------------
 
 describe('UX-12 preserves the registration validation and shows it in place', () => {
-  it('keeps the HTML `required` constraint on every field that already had it', () => {
+  it('keeps all required fields and requires both onboarding photographs', () => {
     for (const id of REQUIRED_FIELDS) {
       expect(requiredOn(VIEW_TSX, id), `${id} must still be required`).toBe(true);
     }
-    // The photographs were optional before UX-12 and must not become mandatory.
-    expect(requiredOn(PANEL, 'agent-shop-photo')).toBe(false);
-    expect(requiredOn(PANEL, 'agent-id-document-photo')).toBe(false);
+    // Both photographs are mandatory evidence for a new applicant.
+    expect(requiredOn(PANEL, 'agent-shop-photo')).toBe(true);
+    expect(requiredOn(PANEL, 'agent-id-document-photo')).toBe(true);
   });
 
   it('keeps the N4 business-email guard exactly as it was', () => {
