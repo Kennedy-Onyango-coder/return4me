@@ -152,7 +152,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const {
-        id, name_en, total_fee, is_sensitive_document, replacement_value_reference,
+        id, name_en, total_fee, is_sensitive_document, replacement_value_reference, ceiling_percent,
         elevated_review, public_clue_style, is_active,
       } = req.body;
 
@@ -194,6 +194,10 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
       const replacementValueReference = Number(replacement_value_reference ?? 0);
+      const ceilingPercent = Number(ceiling_percent ?? 10);
+      if (!Number.isFinite(ceilingPercent) || ceilingPercent < 0 || ceilingPercent > 100) {
+        return res.status(400).json({ error: 'The category recovery fee ceiling must be between 0 and 100 percent.' });
+      }
       if (!Number.isFinite(replacementValueReference) || replacementValueReference < 0) {
         return res.status(400).json({ error: 'The Admin reference replacement value must be zero or a positive KES amount.' });
       }
@@ -224,8 +228,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         base_fee: defaultComponents.base_fee,
         complexity_fee: defaultComponents.complexity_fee,
         delay_fee: defaultComponents.delay_fee,
-        ceiling_percent: 10,
+        ceiling_percent: ceilingPercent,
         replacement_value_reference: replacementValueReference,
+        pricing_policy_version: 2,
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
