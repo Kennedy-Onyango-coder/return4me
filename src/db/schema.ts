@@ -60,19 +60,20 @@ export const categories = pgTable("categories", {
   // --- RECOVERY FEE ENGINE CONFIG ---
   // When is_admin_modified is true, total_fee/finder_share/agent_share/platform_share
   // above are used verbatim as a flat admin override (unchanged legacy behaviour).
-  // Otherwise the fee engine (src/services/feeEngine.ts) computes the fee from these
-  // inputs at report time: base_fee + complexity_fee + delay_fee, capped at
-  // ceiling_percent of the finder's declared replacement value (if one was given),
-  // then split finder_pct / agent_pct / platform_pct. finder_reward_cap is an
-  // absolute KES ceiling on the finder's cut, independent of item value, so a
-  // high-value item can never create an outsized incentive to "find" a stolen one.
+  // Otherwise the fee engine (src/services/feeEngine.ts) computes the fee from
+  // base_fee + complexity_fee + delay_fee, capped at ceiling_percent of the
+  // Admin-owned replacement_value_reference when configured, then split using
+  // the platform-wide 33/25/42 policy. The ceiling defaults to 10% and is
+  // adjustable by Admin per category. Finder estimates never set this reference.
   base_fee: numeric("base_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   complexity_fee: numeric("complexity_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   delay_fee: numeric("delay_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
-  ceiling_percent: numeric("ceiling_percent", { precision: 5, scale: 2 }).default("12.00").notNull(),
-  finder_pct: numeric("finder_pct", { precision: 5, scale: 2 }).default("25.00").notNull(),
-  agent_pct: numeric("agent_pct", { precision: 5, scale: 2 }).default("35.00").notNull(),
-  platform_pct: numeric("platform_pct", { precision: 5, scale: 2 }).default("40.00").notNull(),
+  ceiling_percent: numeric("ceiling_percent", { precision: 5, scale: 2 }).default("10.00").notNull(),
+  replacement_value_reference: numeric("replacement_value_reference", { precision: 12, scale: 2 }).default("0.00").notNull(),
+  pricing_policy_version: integer("pricing_policy_version").default(0).notNull(),
+  finder_pct: numeric("finder_pct", { precision: 5, scale: 2 }).default("33.00").notNull(),
+  agent_pct: numeric("agent_pct", { precision: 5, scale: 2 }).default("25.00").notNull(),
+  platform_pct: numeric("platform_pct", { precision: 5, scale: 2 }).default("42.00").notNull(),
   finder_reward_cap: numeric("finder_reward_cap", { precision: 10, scale: 2 }),
   // When true, every item reported in this category is forced through the
   // existing admin manual-review gate (flaggedForReview) before it becomes

@@ -226,6 +226,22 @@ export const verificationProfiles: Record<string, VerificationField[]> = {
     { key: 'color', labelKey: 'verify.color', type: 'text', required: false, placeholderKey: 'verify.colorPlaceholder' },
     { key: 'lostLocation', labelKey: 'verify.lostLocation', type: 'text', required: false, placeholderKey: 'verify.lostLocationPlaceholder' },
   ],
+
+  'office-access-card': [{ key: 'lastDigits', labelKey: 'verify.lastDigits', type: 'text', required: true, maxLength: 4, sensitive: true }, { key: 'fullName', labelKey: 'verify.fullName', type: 'text', required: true }],
+  'sim-card': [{ key: 'lastDigits', labelKey: 'verify.lastDigits', type: 'text', required: true, maxLength: 4, sensitive: true }, { key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: false }],
+  'vehicle-key-fob': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: false }, { key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'distinctiveMarks', labelKey: 'verify.distinctiveMarks', type: 'textarea', required: false }],
+  'helmet': [{ key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }],
+  'router-mifi': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: true }, { key: 'color', labelKey: 'verify.color', type: 'text', required: false }],
+  'computer-accessory': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: false }, { key: 'description', labelKey: 'verify.description', type: 'textarea', required: true }],
+  'desktop-computer': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: true }, { key: 'color', labelKey: 'verify.color', type: 'text', required: false }, { key: 'distinctiveMarks', labelKey: 'verify.distinctiveMarks', type: 'textarea', required: false }],
+  'printer-scanner': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: true }, { key: 'color', labelKey: 'verify.color', type: 'text', required: false }],
+  'clothing-uniform': [{ key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }, { key: 'distinctiveMarks', labelKey: 'verify.distinctiveMarks', type: 'textarea', required: false }],
+  'shoes-footwear': [{ key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }, { key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'description', labelKey: 'verify.description', type: 'textarea', required: false }],
+  'sports-equipment': [{ key: 'description', labelKey: 'verify.description', type: 'textarea', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }],
+  'musical-instrument': [{ key: 'manufacturer', labelKey: 'verify.manufacturer', type: 'text', required: false }, { key: 'description', labelKey: 'verify.description', type: 'textarea', required: true }],
+  'tools-toolkit': [{ key: 'description', labelKey: 'verify.description', type: 'textarea', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }],
+  'water-bottle-flask': [{ key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }],
+  'suitcase-luggage': [{ key: 'color', labelKey: 'verify.color', type: 'text', required: true }, { key: 'brand', labelKey: 'verify.brand', type: 'text', required: false }, { key: 'distinctiveMarks', labelKey: 'verify.distinctiveMarks', type: 'textarea', required: false }],
 };
 
 /**

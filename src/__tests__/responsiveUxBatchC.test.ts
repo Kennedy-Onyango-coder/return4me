@@ -327,23 +327,26 @@ describe('Batch C: every scrolling table is a labelled, focusable region', () =>
 // -----------------------------------------------------------------------------
 // 6. ADMIN PRICING AUTHORITY STAYS VISIBLE (Batch C part 18)
 // -----------------------------------------------------------------------------
-describe('Batch C: the pricing model in force is stated, not implied', () => {
+describe('Batch C: one authoritative category fee and fixed payout allocation are explicit', () => {
   const admin = read('src/components/AdminView.tsx');
 
-  it('names the active model and the price a new item would lock', () => {
-    expect(admin).toContain('data-pricing-mode={catFormIsAdminModified ?');
-    expect(admin).toContain("'Pricing model in force for NEW items'");
-    expect(admin).toContain("'MODE 1 — FLAT / ADMIN OVERRIDE is in force'");
-    expect(admin).toContain("'MODE 2 — RECOVERY FEE ENGINE is in force'");
-    expect(admin).toContain('A new item would lock: KES ');
-    expect(admin).toContain('A new item would be priced at Base + Complexity + Delay = KES ');
+  it('explains the single customer fee and fixed platform-wide allocation', () => {
+    expect(admin).toContain('Unified pricing policy');
+    expect(admin).toContain('One customer fee. Automatic 33% / 25% / 42% allocation.');
+    expect(admin).toContain('These platform-wide percentages cannot be overridden per category.');
+    expect(admin).toContain('Customer recovery fee (KES)');
+    expect(admin).toContain('Finder · 33%');
+    expect(admin).toContain('Agent · 25%');
+    expect(admin).toContain('Platform · 42%');
   });
 
-  it('offers the explicit switch that makes the flat values authoritative', () => {
-    expect(admin).toContain("'Make the flat prices authoritative (switch to MODE 1)'");
+  it('does not expose legacy flat override controls or per-category payout editing', () => {
+    expect(admin).not.toContain('Make the flat prices authoritative (switch to MODE 1)');
+    expect(admin).not.toContain('cat-form-finder-share');
+    expect(admin).not.toContain('cat-form-agent-share');
+    expect(admin).not.toContain('cat-form-platform-share');
   });
 });
-
 // -----------------------------------------------------------------------------
 // 7. ASSIGNMENT STATE STAYS HONEST (Batch C part 19)
 // -----------------------------------------------------------------------------

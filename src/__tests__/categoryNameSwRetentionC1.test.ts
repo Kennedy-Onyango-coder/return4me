@@ -195,12 +195,12 @@ describe('C1-B wiring — public social publication never renders legacy name_sw
   });
 });
 
-/** The fee columns every category fixture must carry (the platform 25/35/40 split). */
+/** The fee columns every category fixture must carry (the platform 33/25/42 split). */
 const FEES = {
   total_fee: 500,
-  finder_share: 125,
-  agent_share: 175,
-  platform_share: 200,
+  finder_share: 165,
+  agent_share: 125,
+  platform_share: 210,
   is_sensitive_document: false,
 };
 

@@ -18,10 +18,10 @@ const baseCategory: FeeEngineCategoryInput = {
   base_fee: 300,
   complexity_fee: 100,
   delay_fee: 50,
-  ceiling_percent: 12,
-  finder_pct: 25,
-  agent_pct: 35,
-  platform_pct: 40,
+  ceiling_percent: 10,
+  finder_pct: 33,
+  agent_pct: 25,
+  platform_pct: 42,
   finder_reward_cap: null,
 };
 
@@ -33,15 +33,15 @@ describe('computeRecoveryFee', () => {
   });
 
   it('applies the ceiling when it is lower than rawFee', () => {
-    // 12% of 2000 = 240, which is less than rawFee (450)
+    // 10% of 2000 = 200, which is less than rawFee (450)
     const result = computeRecoveryFee(baseCategory, 2000);
-    expect(result.totalFee).toBe(240);
+    expect(result.totalFee).toBe(200);
     expect(result.ceilingApplied).toBe(true);
-    expect(result.ceilingValue).toBe(240);
+    expect(result.ceilingValue).toBe(200);
   });
 
   it('never raises the fee above rawFee even with a very high declared value', () => {
-    // 12% of 100000 = 12000, far above rawFee (450) — ceiling should never win here
+    // 10% of 100000 = 10000, far above rawFee (450) — ceiling should never win here
     const result = computeRecoveryFee(baseCategory, 100000);
     expect(result.totalFee).toBe(450);
     expect(result.ceilingApplied).toBe(false);
@@ -54,29 +54,25 @@ describe('computeRecoveryFee', () => {
   });
 
   it('finder + agent + platform always sum to exactly totalFee (ceiling applied)', () => {
-    const result = computeRecoveryFee(baseCategory, 500); // ceiling = 60, well under rawFee
+    const result = computeRecoveryFee(baseCategory, 500); // ceiling = 50, well under rawFee
     const sum = result.finderAmount + result.agentAmount + result.platformAmount;
     expect(sum).toBeCloseTo(result.totalFee, 2);
   });
 
-  it('splits totalFee by the configured percentages', () => {
+  it('splits totalFee by the fixed platform percentages', () => {
     const result = computeRecoveryFee(baseCategory, null);
-    expect(result.finderAmount).toBeCloseTo(450 * 0.25, 2);
-    expect(result.agentAmount).toBeCloseTo(450 * 0.35, 2);
+    expect(result.finderAmount).toBeCloseTo(450 * 0.33, 2);
+    expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
   });
 
-  it('applies the finder reward cap and routes the overflow to the platform, never the agent', () => {
+  it('ignores legacy finder caps so the documented percentages remain invariant', () => {
     const capped: FeeEngineCategoryInput = { ...baseCategory, finder_reward_cap: 50 };
     const result = computeRecoveryFee(capped, null);
-    expect(result.finderCapApplied).toBe(true);
-    expect(result.finderAmount).toBe(50);
-    // agent share is untouched by the finder cap
-    expect(result.agentAmount).toBeCloseTo(450 * 0.35, 2);
-    // platform absorbed the difference between the uncapped finder share and the cap
-    const uncappedFinder = 450 * 0.25;
-    expect(result.platformAmount).toBeCloseTo(450 * 0.40 + (uncappedFinder - 50), 2);
-    const sum = result.finderAmount + result.agentAmount + result.platformAmount;
-    expect(sum).toBeCloseTo(result.totalFee, 2);
+    expect(result.finderCapApplied).toBe(false);
+    expect(result.finderAmount).toBeCloseTo(450 * 0.33, 2);
+    expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
+    expect(result.platformAmount).toBeCloseTo(450 * 0.42, 2);
+    expect(result.finderAmount + result.agentAmount + result.platformAmount).toBeCloseTo(result.totalFee, 2);
   });
 
   it('an item-specific declared value never changes the split percentages, only the ceiling', () => {
@@ -146,10 +142,43 @@ describe('resolveItemLockedPricing — the price and split locked onto a new ite
     expect(locked.finderShare + locked.agentShare + locked.platformShare).toBe(locked.totalFee);
   });
 
-  it('keeps the declared-value ceiling and share reconciliation together', () => {
-    const locked = resolveItemLockedPricing(completeCategory, 1000);
-    expect(locked.totalFee).toBe(120);
+  it('uses the Admin-owned replacement-value reference when pricing a new item', () => {
+    const categoryWithReference = {
+      ...completeCategory,
+      base_fee: 400,
+      complexity_fee: 0,
+      delay_fee: 0,
+      ceiling_percent: 10,
+      replacement_value_reference: 2000,
+    };
+    const locked = resolveItemLockedPricing(categoryWithReference, 50000);
+    expect(locked.totalFee).toBe(200);
     expect(locked.ceilingApplied).toBe(true);
+    expect(locked.finderShare).toBe(66);
+    expect(locked.agentShare).toBe(50);
+    expect(locked.platformShare).toBe(84);
+  });
+
+
+  it('honours an Admin-adjusted category ceiling percentage', () => {
+    const categoryWithReference = {
+      ...completeCategory,
+      base_fee: 400,
+      complexity_fee: 0,
+      delay_fee: 0,
+      ceiling_percent: 5,
+      replacement_value_reference: 2000,
+    };
+    const locked = resolveItemLockedPricing(categoryWithReference, 50000);
+    expect(locked.totalFee).toBe(100);
+    expect(locked.finderShare).toBe(33);
+    expect(locked.agentShare).toBe(25);
+    expect(locked.platformShare).toBe(42);
+  });
+  it('ignores caller-supplied replacement estimates when no Admin reference exists', () => {
+    const locked = resolveItemLockedPricing(completeCategory, 1000);
+    expect(locked.totalFee).toBe(450);
+    expect(locked.ceilingApplied).toBe(false);
     expect(locked.finderShare + locked.agentShare + locked.platformShare).toBeCloseTo(locked.totalFee, 2);
   });
 });

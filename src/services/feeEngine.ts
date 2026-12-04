@@ -3,34 +3,27 @@
  * ===================
  * Replaces a single flat per-category fee with a small, explainable formula:
  *
- *   rawFee   = base_fee + complexity_fee + delay_fee   (all admin-configured per category)
- *   totalFee = declaredValue
- *                ? min(rawFee, declaredValue * ceiling_percent / 100)
+ *   rawFee   = base_fee + complexity_fee + processing allowance   (derived from one Admin-entered fee)
+ *   totalFee = replacement_value_reference > 0
+ *                ? min(rawFee, replacement_value_reference * ceiling_percent / 100)
  *                : rawFee
  *
  * Recovering an item should cost substantially less than replacing it — the
  * ceiling only ever pulls totalFee DOWN from rawFee, never up, and only
- * applies when the finder supplied a declared replacement value. Declared
- * value is an unverified estimate (the finder's own guess), so it is used
- * only to cap the fee in the owner's favour, never to inflate it.
+ * applies only when Admin configures a category replacement-value reference.
+ * Finder-provided estimates never set the reference or increase the fee.
  *
- * The split (finder_pct / agent_pct / platform_pct) is applied to totalFee,
- * not to the item's value — so the split never depends on how expensive the
- * item is, which is the actual point: an item's value must never change how
- * much a finder stands to gain, or it creates an incentive to "find" (i.e.
- * steal, then plant) expensive items. finder_reward_cap enforces the same
- * thing from the other direction — an absolute KES ceiling on the finder's
- * cut regardless of totalFee. Any amount trimmed by that cap is added to the
- * platform's share (not the agent's) so the three shares still always sum to
- * exactly totalFee — the ledger must balance to the cent, and no single
- * component should silently absorb another's rounding.
+ * The fixed 33/25/42 split is applied to totalFee, not to the item's value.
+ * This prevents a higher item value from creating an outsized incentive to
+ * claim or plant an expensive item. Legacy finder caps are ignored. The
+ * Platform receives the rounding residual so all three shares always sum
+ * exactly to totalFee.
  *
  * What this deliberately does NOT do: invent a dynamic "how complex is this
- * claim" or "how many days has this been sitting here" signal. Those aren't
- * knowable at report time — complexity/delay are flat, admin-set amounts per
- * category (e.g. a passport's complexity_fee is higher than a wallet's
- * because verifying a passport genuinely takes more agent time), not a
- * fabricated real-time score.
+ * claim" or "how many days has this been sitting here" signal. The Admin's
+ * single customer fee is apportioned deterministically: 70% base coordination,
+ * 18%/25% verification complexity depending on sensitivity, and the remainder
+ * as processing allowance. Elapsed waiting time never adds a charge.
  *
  * ---------------------------------------------------------------------------
  * THE TWO PRICING MODES (one category is in EXACTLY one of them)
@@ -64,6 +57,8 @@
  * condition in the report route.
  */
 
+import { CATEGORY_PAYOUT_PERCENTAGES } from './categoryPayouts';
+
 export interface FeeBreakdown {
   totalFee: number;
   finderAmount: number;
@@ -84,6 +79,8 @@ export interface FeeEngineCategoryInput {
   complexity_fee: number;
   delay_fee: number;
   ceiling_percent: number;
+  /** Admin-owned reference replacement value; never supplied by the Finder. */
+  replacement_value_reference?: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
@@ -119,23 +116,15 @@ export function computeRecoveryFee(
     ceilingApplied = false;
   }
 
-  const finderPct = Number(category.finder_pct) || 0;
-  const agentPct = Number(category.agent_pct) || 0;
+  // Payout allocation is a platform-wide policy, not an editable category setting.
+  const finderPct = CATEGORY_PAYOUT_PERCENTAGES.finder;
+  const agentPct = CATEGORY_PAYOUT_PERCENTAGES.agent;
 
   let finderAmount = round2((totalFee * finderPct) / 100);
-  let finderCapApplied = false;
-  const cap = category.finder_reward_cap !== null && category.finder_reward_cap !== undefined
-    ? Number(category.finder_reward_cap)
-    : null;
-  if (cap !== null && !isNaN(cap) && finderAmount > cap) {
-    finderAmount = round2(cap);
-    finderCapApplied = true;
-  }
-
+  const finderCapApplied = false; // legacy category caps are ignored by the fixed payout policy
   let agentAmount = round2((totalFee * agentPct) / 100);
 
-  // Platform absorbs whatever is left — including finder-cap overflow and
-  // rounding — so finder + agent + platform always sums to exactly totalFee.
+  // Platform receives the rounding residual so all shares sum to exactly totalFee.
   // This is a deliberate design choice (see module docstring): never the
   // agent, always the platform, and always computed as a residual rather
   // than its own independent rounding, so the three numbers are guaranteed
@@ -248,7 +237,12 @@ export function resolveItemLockedPricing(
     };
   }
 
-  const breakdown = computeRecoveryFee(category, declaredValue);
+  // Ignore caller-supplied declared values for category pricing. The only
+  // replacement-value ceiling source is the Admin-owned category reference.
+  void declaredValue;
+  const adminReferenceValue = Number(category.replacement_value_reference) || 0;
+  const pricingReferenceValue = adminReferenceValue > 0 ? adminReferenceValue : null;
+  const breakdown = computeRecoveryFee(category, pricingReferenceValue);
   return {
     mode: PRICING_MODE_RECOVERY_FEE_ENGINE,
     totalFee: breakdown.totalFee,

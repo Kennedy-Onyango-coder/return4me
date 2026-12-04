@@ -201,7 +201,7 @@ describe('P14-05 — the admin routes enforce the allow-list and keep their auth
     for (const [label, body] of [['POST', post], ['PUT', put]] as const) {
       expect(body, `${label} must keep authenticateJWT`).toContain('authenticateJWT');
       expect(body, `${label} must keep requireCurrentAdminSession`).toContain('requireCurrentAdminSession');
-      expect(body, `${label} must keep the inline role check`).toContain("req.user?.role !== 'admin'");
+      expect(body, `${label} must use the shared category-governance guard`).toContain('hasCategoryGovernanceAccess(req.user)');
     }
   });
 

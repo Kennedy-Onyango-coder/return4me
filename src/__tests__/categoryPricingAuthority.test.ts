@@ -145,10 +145,10 @@ const engineConfig = (): FeeEngineCategoryInput => ({
   base_fee: 200,
   complexity_fee: 0,
   delay_fee: 0,
-  ceiling_percent: 12,
-  finder_pct: 25,
-  agent_pct: 35,
-  platform_pct: 40,
+  ceiling_percent: 10,
+  finder_pct: 33,
+  agent_pct: 25,
+  platform_pct: 42,
   finder_reward_cap: null,
 });
 
@@ -277,9 +277,9 @@ describe('the pricing-mode contract has exactly two modes', () => {
     }, null);
     expect(locked.mode).toBe(PRICING_MODE_RECOVERY_FEE_ENGINE);
     expect(locked.totalFee).toBe(200);   // 200 + 0 + 0, NOT the flat 100
-    expect(locked.finderShare).toBe(50); // 25% of 200 — from finder_pct, not finder_share
-    expect(locked.agentShare).toBe(70);
-    expect(locked.platformShare).toBe(80);
+    expect(locked.finderShare).toBe(66); // documented 33% of 200
+    expect(locked.agentShare).toBe(50);
+    expect(locked.platformShare).toBe(84);
   });
 
   it('the Agent verification route resolves the Admin-configured price through the shared resolver', () => {
@@ -297,19 +297,19 @@ describe('TEST 1 — changing the flat price changes what a new item is charged'
   const CATEGORY = `TEST-PRICE-FLAT-${RUN}`;
   const OWNER_PHONE = `+2547${String(720000000 + RUN.length).slice(-8)}`;
 
-  it('the category starts in MODE 1 at 200, and a new item locks 200 / 50 / 70 / 80', async () => {
-    await createCategory(CATEGORY, 200, 50, 70, 80, true);
+  it('legacy flat fixture uses the documented 33 / 25 / 42 split', async () => {
+    await createCategory(CATEGORY, 200, 66, 50, 84, true);
     expect(resolveCategoryPricingMode(await db.getCategory(CATEGORY))).toBe(PRICING_MODE_FLAT_ADMIN_OVERRIDE);
 
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee).toBe(200);
-    expect(item.locked_finder_share).toBe(50);
-    expect(item.locked_agent_share).toBe(70);
-    expect(item.locked_platform_share).toBe(80);
+    expect(item.locked_finder_share).toBe(66);
+    expect(item.locked_agent_share).toBe(50);
+    expect(item.locked_platform_share).toBe(84);
   });
 
-  it('after the admin re-prices it to 100 / 25 / 35 / 40, the NEW item locks exactly that', async () => {
-    await updateCategory(CATEGORY, 100, 25, 35, 40, true);
+  it('legacy flat fixture re-prices a new item using the documented 33 / 25 / 42 allocation', async () => {
+    await updateCategory(CATEGORY, 100, 33, 25, 42, true);
 
     const stored = await db.getCategory(CATEGORY);
     expect(stored?.total_fee).toBe(100);
@@ -317,9 +317,9 @@ describe('TEST 1 — changing the flat price changes what a new item is charged'
 
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee, 'the flat change must control the new item price').toBe(100);
-    expect(item.locked_finder_share).toBe(25);
-    expect(item.locked_agent_share).toBe(35);
-    expect(item.locked_platform_share).toBe(40);
+    expect(item.locked_finder_share).toBe(33);
+    expect(item.locked_agent_share).toBe(25);
+    expect(item.locked_platform_share).toBe(42);
   });
 
   it('the payment session for a claim on that item is created for the locked 100, and no client amount can change it', async () => {
@@ -385,9 +385,9 @@ describe('TEST 2 — ENGINE mode remains ENGINE mode (the Recovery Fee Engine is
     // and the flat 100 is not what it locks.
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee, 'the engine still prices new items in MODE 2').toBe(200);
-    expect(item.locked_finder_share).toBe(50);
-    expect(item.locked_agent_share).toBe(70);
-    expect(item.locked_platform_share).toBe(80);
+    expect(item.locked_finder_share).toBe(66);
+    expect(item.locked_agent_share).toBe(50);
+    expect(item.locked_platform_share).toBe(84);
   });
 
   it('an engine-only edit also leaves the mode alone, and the new engine fee prices new items', async () => {
@@ -455,92 +455,55 @@ const putRouteBody = (() => {
   return body.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
 })();
 
-describe('the category save contract makes the pricing mode explicit and authoritative', () => {
-  it('resolves the mode from the ONE shared contract rather than a second implementation', () => {
-    expect(putRouteBody).toContain('resolveCategoryPricingMode(existing)');
+describe('category administration enforces one server-authoritative pricing model', () => {
+  it('derives the documented split on the server and persists the unified fee engine mode', () => {
+    expect(putRouteBody).toContain('calculateCategoryPayoutSplit(total)');
+    expect(putRouteBody).toContain('finder_share: payoutSplit.finderShare');
+    expect(putRouteBody).toContain('agent_share: payoutSplit.agentShare');
+    expect(putRouteBody).toContain('platform_share: payoutSplit.platformShare');
+    expect(putRouteBody).toContain('is_admin_modified: false');
+    expect(putRouteBody).toContain('persisted.is_admin_modified !== false');
+  });
+
+  it('validates and persists the Admin-adjustable replacement ceiling', () => {
+    expect(putRouteBody).toContain("parseCategoryNumber(ceiling_percent, 'ceiling_percent', { min: 0, max: 100 })");
+    expect(putRouteBody).toContain('parsedCeiling.ok');
+    expect(putRouteBody).toContain('existing.ceiling_percent ?? 10');
+    expect(putRouteBody).toContain('ceiling_percent: ceilingPercent');
+    expect(putRouteBody).toContain('replacement_value_reference: replacementValueReference');
+  });
+
+  it('requires a positive customer fee and verifies the persisted server price', () => {
+    expect(putRouteBody).toContain("parseCategoryNumber(total_fee, 'total_fee', { min: 0 })");
+    expect(putRouteBody).toContain('(parsedTotal.value ?? 0) <= 0');
     expect(putRouteBody).toContain('resolveItemLockedPricing(persisted, null)');
-    expect(SERVER_RAW).toContain("} from './services/feeEngine';");
-  });
-
-  it('refuses a request that changes the flat prices without stating a mode', () => {
-    expect(putRouteBody).toContain('const flatPricingFieldsChanged');
-    expect(putRouteBody).toContain("const pricingModeWasStated = typeof is_admin_modified === 'boolean'");
-    expect(putRouteBody).toContain('if (!pricingModeWasStated && flatPricingFieldsChanged)');
-    expect(putRouteBody).toMatch(/res\.status\(400\)/);
-  });
-
-  it('persists the RESOLVED mode, not a re-read of the raw body field', () => {
-    expect(putRouteBody).toContain('is_admin_modified: effectiveIsAdminModified');
-    expect(putRouteBody).not.toMatch(/is_admin_modified: typeof is_admin_modified === 'boolean' \? is_admin_modified : existing\.is_admin_modified/);
-  });
-
-  it('verifies the PERSISTED mode before reporting success, failing closed otherwise', () => {
-    expect(putRouteBody).toContain('const persisted = await db.getCategory(id)');
-    expect(putRouteBody).toContain('persisted.is_admin_modified !== effectiveIsAdminModified');
-    expect(putRouteBody).toMatch(/throw new Error\(/);
-    // The shared error boundary answers, so the route still never answers 500 itself.
-    expect(putRouteBody).not.toMatch(/res\.status\(500\)/);
-  });
-
-  it('reports the effective mode and the authoritative new-item price in the response', () => {
-    expect(putRouteBody).toContain('pricingMode: authoritativePricing.mode');
     expect(putRouteBody).toContain('authoritativePricing,');
   });
 
-  it('makes the CATEGORY_UPDATED audit entry state the pricing mode', () => {
-    const auditIdx = putRouteBody.indexOf("'CATEGORY_UPDATED'");
-    expect(auditIdx, 'CATEGORY_UPDATED audit must still be written').toBeGreaterThan(-1);
-    const auditCall = putRouteBody.slice(auditIdx, auditIdx + 1400);
-    expect(auditCall).toContain('pricing_mode=${authoritativePricing.mode}');
-    expect(auditCall).toContain('previous_pricing_mode=${oldPricingMode}');
-    expect(auditCall).toContain('new_item_locks_total_fee=${authoritativePricing.totalFee}');
-  });
-
-  it('keeps the existing share-total validation intact', () => {
-    expect(putRouteBody).toContain('const total = parseFloat(numTotal.toFixed(2))');
-    expect(putRouteBody).toContain('if (total !== sumShares)');
-    expect(putRouteBody).toContain('must sum to total fee exactly');
+  it('records the allocation and exact new-item amounts in the audit entry', () => {
+    expect(putRouteBody).toContain('payout_policy=33/25/42');
+    expect(putRouteBody).toContain('new_item_locks_total_fee=${authoritativePricing.totalFee}');
+    expect(putRouteBody).toContain('new_item_locks_finder=${authoritativePricing.finderShare}');
+    expect(putRouteBody).toContain('new_item_locks_agent=${authoritativePricing.agentShare}');
+    expect(putRouteBody).toContain('new_item_locks_platform=${authoritativePricing.platformShare}');
   });
 });
 
-describe('the admin console states the mode and refuses to save an ignored flat price', () => {
-  it('states which model is in force and what a new item would lock', () => {
-    expect(ADMIN_VIEW).toContain('id="cat-pricing-mode-banner"');
-    expect(ADMIN_VIEW).toContain('id="cat-pricing-mode-authoritative-price"');
-    expect(ADMIN_VIEW).toContain('flat_admin_override');
-    expect(ADMIN_VIEW).toContain('recovery_fee_engine');
-    expect(ADMIN_VIEW).toContain('MODE 1 — FLAT / ADMIN OVERRIDE is in force');
-    expect(ADMIN_VIEW).toContain('MODE 2 — RECOVERY FEE ENGINE is in force');
+describe('the Admin category editor uses one amount and automatic allocation', () => {
+  it('shows one customer amount and fixed percentage shares', () => {
+    expect(ADMIN_VIEW).toContain('label="Customer recovery fee (KES)"');
+    expect(ADMIN_VIEW).toContain('Finder · 33%');
+    expect(ADMIN_VIEW).toContain('Agent · 25%');
+    expect(ADMIN_VIEW).toContain('Platform · 42%');
+    expect(ADMIN_VIEW).toContain('calculateCategoryPayoutSplit');
   });
 
-  it('labels the flat price fields themselves as authoritative or not', () => {
-    expect(ADMIN_VIEW).toContain('id="cat-flat-price-authority"');
-    expect(ADMIN_VIEW).toContain('These flat prices ARE authoritative (MODE 1)');
-    expect(ADMIN_VIEW).toContain('These flat prices are NOT authoritative (MODE 2)');
-  });
-
-  it('offers an explicit, visible switch to MODE 1 rather than flipping the mode silently', () => {
-    expect(ADMIN_VIEW).toContain('id="cat-pricing-mode-switch-to-flat"');
-    expect(ADMIN_VIEW).toContain('setCatFormIsAdminModified(true)');
-  });
-
-  it('refuses to "successfully" save a flat price change that MODE 2 would ignore', () => {
-    expect(ADMIN_VIEW).toContain('const flatPricesEdited');
-    expect(ADMIN_VIEW).toContain("if (showCategoryForm === 'edit' && selectedCategory && !catFormIsAdminModified)");
-    expect(ADMIN_VIEW).toContain('Save blocked: you changed the flat pricing values');
-    // The refusal must happen BEFORE the request is sent.
-    const guardIdx = ADMIN_VIEW.indexOf('if (flatPricesEdited)');
-    const fetchIdx = ADMIN_VIEW.indexOf('const res = await fetch(url, {');
-    expect(guardIdx).toBeGreaterThan(-1);
-    expect(fetchIdx, 'the guard must precede the save request').toBeGreaterThan(guardIdx);
-  });
-
-  it('preserves the existing checkbox id and its ≥44px labelled row', () => {
-    for (const id of ['catFormIsAdminModified', 'cat-form-total-fee', 'cat-form-finder-share', 'cat-form-agent-share', 'cat-form-platform-share']) {
-      expect(ADMIN_VIEW, `${id} must survive this batch`).toContain(id);
-    }
-    expect(ADMIN_VIEW).toContain('htmlFor="catFormIsAdminModified"');
-    expect(ADMIN_VIEW).toContain('Use flat fee override');
+  it('sends derived shares and the fixed percentages, never manual payout amounts', () => {
+    expect(ADMIN_VIEW).toContain('finder_share: payoutSplit.finderShare');
+    expect(ADMIN_VIEW).toContain('agent_share: payoutSplit.agentShare');
+    expect(ADMIN_VIEW).toContain('platform_share: payoutSplit.platformShare');
+    expect(ADMIN_VIEW).toContain('is_admin_modified: false');
+    expect(ADMIN_VIEW).not.toContain('Use flat fee override');
   });
 });
 
@@ -552,7 +515,7 @@ describe('the category verification workflow keeps pricing on the Admin side', (
     for (const field of [
       'total_fee', 'finder_share', 'agent_share', 'platform_share',
       'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
-      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap',
+      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference', 'pricing_policy_version',
     ]) {
       expect(PUBLIC_CATEGORY_VIEW, `${field} must not appear in the public category DTO`).not.toContain(`${field}:`);
     }

@@ -1,7 +1,7 @@
 /**
  * CANONICAL CATEGORY TAXONOMY (Phase 9)
  * =====================================
- * Return4me's real, priced categories are the 46 rows seeded by
+ * Return4me's real, priced categories are the 61 rows seeded by
  * `db.syncDefaultCategories()` in src/db/database.ts. They are administered
  * from the console (create/update/delete, fees, ceiling percentages) and are
  * served to every screen over `GET /api/categories`. That list — not this file —
@@ -69,7 +69,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Hati za Udereva, Usafiri na Magari',
     blurbEn: 'Licences, logbooks, number plates and property records.',
     blurbSw: 'Leseni, vitabu vya magari, nambari za gari na hati za mali.',
-    ids: ['driving-licence', 'vehicle-logbook', 'number-plate', 'title-deed'],
+    ids: ['driving-licence', 'vehicle-logbook', 'number-plate', 'title-deed', 'vehicle-key-fob', 'helmet'],
   },
   {
     key: 'money-cards',
@@ -85,7 +85,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Mikoba, Mizigo na Vifaa vya Kubeba',
     blurbEn: 'Backpacks, handbags, document bags and travel luggage.',
     blurbSw: 'Mikoba ya mgongoni, mikoba ya mkono, mifuko ya hati na mizigo.',
-    ids: ['bag-with-documents', 'bag-no-docs'],
+    ids: ['bag-with-documents', 'bag-no-docs', 'suitcase-luggage'],
   },
   {
     key: 'phones-electronics',
@@ -94,7 +94,8 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     blurbEn: 'Phones, computers, storage, audio and charging accessories.',
     blurbSw: 'Simu, kompyuta, hifadhi, sauti na vifaa vya kuchaji.',
     ids: [
-      'smartphone', 'feature-phone', 'tablet', 'laptop', 'smartwatch',
+      'smartphone', 'feature-phone', 'tablet', 'laptop', 'smartwatch', 'sim-card', 'router-mifi',
+      'computer-accessory', 'desktop-computer', 'printer-scanner',
       'wireless-earphones', 'headphones', 'camera', 'gaming-console',
       'powerbank', 'phone-charger', 'usb-cable', 'flash-drive-hdd', 'memory-card',
     ],
@@ -105,7 +106,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Funguo na Ufikiaji',
     blurbEn: 'House, office and vehicle keys, and padlocks.',
     blurbSw: 'Funguo za nyumbani, ofisini na za gari, pamoja na kufuli.',
-    ids: ['bunch-of-keys', 'single-key', 'padlock'],
+    ids: ['bunch-of-keys', 'single-key', 'padlock', 'office-access-card'],
   },
   {
     key: 'jewellery-eyewear',
@@ -127,9 +128,9 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     key: 'other',
     labelEn: 'Other Items',
     labelSw: 'Vitu Vingine',
-    blurbEn: 'Anything not covered above — including umbrellas and bicycles.',
+    blurbEn: 'Other everyday personal items, sports equipment, tools and miscellaneous belongings.',
     blurbSw: 'Kitu chochote kisichoainishwa juu — pamoja na mwavuli na baiskeli.',
-    ids: ['other-item', 'umbrella', 'bicycle'],
+    ids: ['other-item', 'umbrella', 'bicycle', 'clothing-uniform', 'shoes-footwear', 'sports-equipment', 'musical-instrument', 'tools-toolkit', 'water-bottle-flask'],
   },
 ] as const;
 

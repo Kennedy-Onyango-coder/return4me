@@ -66,6 +66,7 @@ function createPayload(id: string, overrides: Record<string, unknown> = {}) {
     id,
     name_en: 'Batch 1A Propagation Fixture',
     total_fee: 500,
+    replacement_value_reference: 4000,
     finder_share: 125,
     agent_share: 175,
     platform_share: 200,
@@ -111,6 +112,16 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
     expect(created.json?.success).toBe(true);
     expect(created.json?.category?.id).toBe(id);
     expect(created.json?.category?.name_sw).toBe('');
+    // The API ignores caller-supplied split amounts and derives the fixed
+    // 33/25/42 allocation from the one customer recovery fee.
+    expect(Number(created.json?.category?.total_fee)).toBe(500);
+    expect(Number(created.json?.category?.finder_share)).toBe(165);
+    expect(Number(created.json?.category?.agent_share)).toBe(125);
+    expect(Number(created.json?.category?.platform_share)).toBe(210);
+    expect(Number(created.json?.category?.replacement_value_reference)).toBe(4000);
+    expect(Number(created.json?.category?.finder_pct)).toBe(33);
+    expect(Number(created.json?.category?.agent_pct)).toBe(25);
+    expect(Number(created.json?.category?.platform_pct)).toBe(42);
   });
 
   it('GET /api/categories returns it — the propagation chain the audit found broken', async () => {
@@ -181,43 +192,28 @@ describe('10-B: an inactive category is excluded from GET /api/categories and st
 // ---------------------------------------------------------------------------
 // §10-E — the is_admin_modified create-asymmetry fix
 // ---------------------------------------------------------------------------
-describe('10-E: POST /api/admin/categories persists is_admin_modified', () => {
-  it('is_admin_modified: true is stored as true (it used to be silently dropped)', async () => {
+describe('10-E: newly created categories always use the unified pricing policy', () => {
+  it('ignores a legacy admin override flag and stores engine mode', async () => {
     const id = `${PREFIX}-adminmod-true`;
     const res = await api('POST', '/api/admin/categories', adminToken, createPayload(id, { is_admin_modified: true }));
     expect(res.status).toBe(200);
     const stored = await db.getCategory(id);
-    expect(stored?.is_admin_modified, 'an explicit admin override must survive creation').toBe(true);
-  });
-
-  it('an OMITTED is_admin_modified keeps the existing default (false)', async () => {
-    const id = `${PREFIX}-adminmod-omitted`;
-    const res = await api('POST', '/api/admin/categories', adminToken, createPayload(id));
-    expect(res.status).toBe(200);
-    const stored = await db.getCategory(id);
-    expect(stored?.is_admin_modified, 'omitting the field must not change behaviour').toBe(false);
-  });
-
-  it('a non-boolean is treated as "not supplied" rather than coerced', async () => {
-    const id = `${PREFIX}-adminmod-junk`;
-    const res = await api('POST', '/api/admin/categories', adminToken, createPayload(id, { is_admin_modified: 'yes' }));
-    expect(res.status).toBe(200);
-    const stored = await db.getCategory(id);
     expect(stored?.is_admin_modified).toBe(false);
+    expect(Number(stored?.finder_pct)).toBe(33);
+    expect(Number(stored?.agent_pct)).toBe(25);
+    expect(Number(stored?.platform_pct)).toBe(42);
   });
 
-  it('the PUT path is unchanged: it still honours the flag', async () => {
-    // Regression guard for the asymmetry fix: bringing POST into line must not have
-    // altered the update path (which is asserted here through the DB layer because
-    // PUT is still inline in server.ts and cannot be mounted).
-    const id = `${PREFIX}-adminmod-put`;
-    await api('POST', '/api/admin/categories', adminToken, createPayload(id));
-    expect((await db.getCategory(id))?.is_admin_modified).toBe(false);
-    await db.updateCategory(id, { ...(createPayload(id) as any), is_admin_modified: true });
-    expect((await db.getCategory(id))?.is_admin_modified).toBe(true);
+  it('omitted or malformed legacy flags cannot change the unified mode', async () => {
+    for (const [suffix, value] of [['omitted', undefined], ['junk', 'yes']] as const) {
+      const id = `${PREFIX}-adminmod-${suffix}`;
+      const payload = value === undefined ? createPayload(id) : createPayload(id, { is_admin_modified: value });
+      const res = await api('POST', '/api/admin/categories', adminToken, payload);
+      expect(res.status).toBe(200);
+      expect((await db.getCategory(id))?.is_admin_modified).toBe(false);
+    }
   });
 });
-
 // ---------------------------------------------------------------------------
 // §10-C — AdminView notifies App after a SUCCESSFUL category mutation
 // ---------------------------------------------------------------------------

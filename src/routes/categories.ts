@@ -24,6 +24,7 @@ import { authenticateJWT } from '../services/auth.ts';
 import { toPublicCategoryView } from '../services/categoryPublicView.ts';
 import { validateCategoryIdFormat, parseCategoryNumber } from '../services/categoryValidation.ts';
 import { isPublicClueStyle, PUBLIC_CLUE_STYLES } from '../services/publicRecognition.ts';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts.ts';
 
 export interface PublicCategoryRouteDeps {
   /** The real sendServerError helper from server.ts. */
@@ -74,7 +75,7 @@ export function registerPublicCategoryRoutes(app: Express, deps: PublicCategoryR
 // with the ordinary "owner" claimant role used by people collecting an item:
 // only an admin/Owner session carrying the admin username and revocable
 // token-version claims can govern the shared category taxonomy.
-function hasCategoryGovernanceAccess(user: any): boolean {
+export function hasCategoryGovernanceAccess(user: any): boolean {
   return (user?.role === 'admin' || user?.role === 'owner') &&
     typeof user?.username === 'string' && user.username.trim().length > 0 &&
     typeof user?.tokenVersion === 'number';
@@ -151,9 +152,8 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const {
-        id, name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
-        base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
-        elevated_review, is_admin_modified, public_clue_style, is_active,
+        id, name_en, total_fee, is_sensitive_document, replacement_value_reference, ceiling_percent,
+        elevated_review, public_clue_style, is_active,
       } = req.body;
 
       // PHASE 16.1 BATCH 1 (CAT-19) — the id FORMAT and the VARCHAR(50) length are
@@ -186,61 +186,29 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         return res.status(400).json({ error: 'That category ID already exists. Please use another one.' });
       }
 
-      const numTotal = Number(total_fee);
-      const numFinder = Number(finder_share);
-      const numAgent = Number(agent_share);
-      const numPlatform = Number(platform_share);
-
-      if (isNaN(numTotal) || numTotal < 0 || isNaN(numFinder) || numFinder < 0 || isNaN(numAgent) || numAgent < 0 || isNaN(numPlatform) || numPlatform < 0) {
-        return res.status(400).json({ error: 'The fee and every share must be numbers greater than or equal to zero.' });
+      const parsedTotal = parseCategoryNumber(total_fee, 'total_fee', { min: 0 });
+      const parsedReplacementValue = parseCategoryNumber(replacement_value_reference, 'replacement_value_reference', { min: 0 });
+      const parsedCeiling = parseCategoryNumber(ceiling_percent, 'ceiling_percent', { min: 0, max: 100 });
+      if (!parsedTotal.ok || !parsedTotal.supplied || (parsedTotal.value ?? 0) <= 0) {
+        return res.status(400).json({ error: parsedTotal.error || 'A positive customer recovery fee is required before a category can be created.' });
       }
-
-      // CHECK sum exactly to 2 decimal places to avoid standard JS float issues
-      const total = parseFloat(numTotal.toFixed(2));
-      const sumShares = parseFloat((numFinder + numAgent + numPlatform).toFixed(2));
-      if (total !== sumShares) {
-        return res.status(400).json({
-          error: 'Split shares (finder + agent + platform) must sum to total fee exactly.'
-        });
-      }
-
-      // -----------------------------------------------------------------------
-      // PHASE 16.1 BATCH 1 (CAT-19) — Recovery Fee Engine fields are validated too.
-      // -----------------------------------------------------------------------
-      // Only the four flat share fields were checked above; these eight were cast
-      // with a bare `Number()`, so "abc" became NaN, Infinity stayed Infinity and
-      // a negative amount reached a Postgres CHECK constraint — all reported to
-      // the admin as a 500. Amounts are now `>= 0` (matching the column CHECKs)
-      // and percentages are `0 - 100`. An omitted field is still omitted, so the
-      // database defaults keep applying exactly as before.
-      const engineFeeFields: Array<[string, unknown, { min: number; max?: number }]> = [
-        ['base_fee', base_fee, { min: 0 }],
-        ['complexity_fee', complexity_fee, { min: 0 }],
-        ['delay_fee', delay_fee, { min: 0 }],
-        ['ceiling_percent', ceiling_percent, { min: 0, max: 100 }],
-        ['finder_pct', finder_pct, { min: 0, max: 100 }],
-        ['agent_pct', agent_pct, { min: 0, max: 100 }],
-        ['platform_pct', platform_pct, { min: 0, max: 100 }],
-        ['finder_reward_cap', finder_reward_cap, { min: 0 }],
-      ];
-      const engineFees: Record<string, number | undefined> = {};
-      for (const [field, rawValue, rule] of engineFeeFields) {
-        const parsed = parseCategoryNumber(rawValue, field, rule);
-        if (!parsed.ok) {
-          return res.status(400).json({ error: parsed.error });
-        }
-        if (parsed.supplied) engineFees[field] = parsed.value as number;
-      }
+      if (!parsedReplacementValue.ok) return res.status(400).json({ error: parsedReplacementValue.error });
+      if (!parsedCeiling.ok) return res.status(400).json({ error: parsedCeiling.error });
+      const total = Number((parsedTotal.value as number).toFixed(2));
+      const payoutSplit = calculateCategoryPayoutSplit(total);
+      const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
+      const replacementValueReference = parsedReplacementValue.supplied ? parsedReplacementValue.value as number : 0;
+      const ceilingPercent = parsedCeiling.supplied ? parsedCeiling.value as number : 10;
 
       const newCat = await db.createCategory({
         id,
         name_en: name_en.trim(),
         // Legacy column remains NOT NULL; new English-only categories start empty.
         name_sw: '',
-        total_fee: numTotal,
-        finder_share: numFinder,
-        agent_share: numAgent,
-        platform_share: numPlatform,
+        total_fee: total,
+        finder_share: payoutSplit.finderShare,
+        agent_share: payoutSplit.agentShare,
+        platform_share: payoutSplit.platformShare,
         is_sensitive_document: is_sensitive_document !== false,
         // PHASE 16.1 BATCH 1A — the fee-flag asymmetry fix.
         //
@@ -254,15 +222,17 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         // as "not supplied" so the existing column default still applies — i.e.
         // omitting the field keeps today's behaviour exactly. No fee formula,
         // split or default is changed by this.
-        is_admin_modified: typeof is_admin_modified === 'boolean' ? is_admin_modified : undefined,
-        base_fee: engineFees.base_fee,
-        complexity_fee: engineFees.complexity_fee,
-        delay_fee: engineFees.delay_fee,
-        ceiling_percent: engineFees.ceiling_percent,
-        finder_pct: engineFees.finder_pct,
-        agent_pct: engineFees.agent_pct,
-        platform_pct: engineFees.platform_pct,
-        finder_reward_cap: engineFees.finder_reward_cap === undefined ? null : engineFees.finder_reward_cap,
+        is_admin_modified: false,
+        base_fee: defaultComponents.base_fee,
+        complexity_fee: defaultComponents.complexity_fee,
+        delay_fee: defaultComponents.delay_fee,
+        ceiling_percent: ceilingPercent,
+        replacement_value_reference: replacementValueReference,
+        pricing_policy_version: 2,
+        finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+        agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+        platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
+        finder_reward_cap: null,
         elevated_review: !!elevated_review,
         // CAT-04 (Phase 16.1 Batch 2) — a new category is ACTIVE unless the
         // administrator explicitly says otherwise. Only a real boolean counts

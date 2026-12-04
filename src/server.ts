@@ -211,7 +211,8 @@ import { registerAdminDisputeRoutes } from './routes/adminDisputes';
 // PHASE 16.1 BATCH 1A â€” the public category list and the admin category-creation
 // action, extracted so the admin-create â†’ GET /api/categories propagation chain
 // can be exercised over real HTTP (same pattern as routes/adminDisputes.ts).
-import { registerPublicCategoryRoutes, registerAdminCategoryRoutes } from './routes/categories';
+import { registerPublicCategoryRoutes, registerAdminCategoryRoutes, hasCategoryGovernanceAccess } from './routes/categories';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from './services/categoryPayouts';
 import { registerAdminClaimRoutes } from './routes/adminClaims';
 // PHASE 1 (payout readiness) — the two dual-controlled payout repair endpoints.
 // Registered explicitly (never by a wildcard) so their permission guards are
@@ -1333,8 +1334,15 @@ async function startServer() {
     console.error('================================================================');
   }
 
-  // Sync categories and updated fee schedule on start
-  await db.syncDefaultCategories().catch(err => console.error('Failed to sync categories on startup:', err));
+  // Sync categories and the versioned payout policy before serving requests.
+  // In production, fail closed if the migration cannot complete: starting with
+  // legacy payout percentages or an unpriced active category is not safe.
+  try {
+    await db.syncDefaultCategories();
+  } catch (err) {
+    console.error('Failed to sync categories and payout policy on startup:', err);
+    if (process.env.NODE_ENV === 'production') throw err;
+  }
 
   // Seed the initial admin account if needed
   await seedAdminUser();
@@ -4209,8 +4217,8 @@ async function createApp() {
   // 10. ADMIN DASHBOARD & CONTROLS
   app.get('/api/admin/dashboard', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
       const agents = await db.getAgents();
@@ -7479,8 +7487,8 @@ async function createApp() {
   // 10B. ADMIN CATEGORIES MANAGEMENT
   app.get('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
       const categories = await db.getCategoriesWithUsage();
       res.json(categories);
@@ -7499,8 +7507,8 @@ async function createApp() {
   app.put('/api/admin/categories/:id', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
       const existing = await db.getCategory(id);
@@ -7509,9 +7517,8 @@ async function createApp() {
       }
 
       const {
-        name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
-        base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
-        elevated_review, is_admin_modified, public_clue_style, is_active,
+        name_en, total_fee, is_sensitive_document, replacement_value_reference, ceiling_percent,
+        elevated_review, public_clue_style, is_active,
       } = req.body;
 
       // P14A (P14-05) â€” allow-listed masking style. OMITTED preserves whatever
@@ -7529,188 +7536,73 @@ async function createApp() {
         return res.status(400).json({ error: 'An English category name is required.' });
       }
 
-      const numTotal = Number(total_fee);
-      const numFinder = Number(finder_share);
-      const numAgent = Number(agent_share);
-      const numPlatform = Number(platform_share);
-
-      if (isNaN(numTotal) || numTotal < 0 || isNaN(numFinder) || numFinder < 0 || isNaN(numAgent) || numAgent < 0 || isNaN(numPlatform) || numPlatform < 0) {
-        return res.status(400).json({ error: 'The fee and every share must be numbers greater than or equal to zero.' });
+      const parsedTotal = parseCategoryNumber(total_fee, 'total_fee', { min: 0 });
+      const parsedReplacementValue = parseCategoryNumber(replacement_value_reference, 'replacement_value_reference', { min: 0 });
+      const parsedCeiling = parseCategoryNumber(ceiling_percent, 'ceiling_percent', { min: 0, max: 100 });
+      if (!parsedTotal.ok || !parsedTotal.supplied || (parsedTotal.value ?? 0) <= 0) {
+        return res.status(400).json({ error: parsedTotal.error || 'A positive customer recovery fee is required before a category can remain active.' });
       }
+      if (!parsedReplacementValue.ok) return res.status(400).json({ error: parsedReplacementValue.error });
+      if (!parsedCeiling.ok) return res.status(400).json({ error: parsedCeiling.error });
+      const total = Number((parsedTotal.value as number).toFixed(2));
+      const payoutSplit = calculateCategoryPayoutSplit(total);
+      const components = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
+      const replacementValueReference = parsedReplacementValue.supplied ? parsedReplacementValue.value as number : Number(existing.replacement_value_reference ?? 0);
+      const ceilingPercent = parsedCeiling.supplied ? parsedCeiling.value as number : Number(existing.ceiling_percent ?? 10);
 
-      const total = parseFloat(numTotal.toFixed(2));
-      const sumShares = parseFloat((numFinder + numAgent + numPlatform).toFixed(2));
-      if (total !== sumShares) {
-        return res.status(400).json({
-          error: 'Split shares (finder + agent + platform) must sum to total fee exactly.'
-        });
-      }
-
-      // -----------------------------------------------------------------------
-      // PRICING AUTHORITY (Issue A) — the pricing mode is RESOLVED AND STATED.
-      // -----------------------------------------------------------------------
-      // MODE 1 — FLAT / ADMIN OVERRIDE (is_admin_modified === true)
-      //   A new item locks this category's flat total_fee / finder_share /
-      //   agent_share / platform_share verbatim; the engine config is ignored.
-      // MODE 2 — RECOVERY FEE ENGINE (is_admin_modified === false)
-      //   A new item is priced by computeRecoveryFee(). The four flat fields
-      //   are stored but are NOT what prices anything.
-      //
-      // THE DEFECT THIS CLOSES: an administrator changed the visible flat Total
-      // Fee from KES 200 to KES 100 on a category that was in MODE 2. The save
-      // succeeded, the console showed the new price, and the next reported item
-      // still locked KES 200 — the flat field the admin had just edited was
-      // never authoritative. The server must not accept a request that quietly
-      // means one mode while it uses the other, so:
-      //
-      //   * an explicit boolean selects that mode (unchanged behaviour);
-      //   * editing the EIGHT engine fields never flips a category into flat
-      //     mode — engine configuration stays engine configuration;
-      //   * editing the FOUR flat fields while MODE 2 is explicitly selected is
-      //     accepted, but is reported and audited as NON-AUTHORITATIVE, and the
-      //     console refuses to send that combination at all;
-      //   * changing the flat fields WITHOUT stating a mode is ambiguous and is
-      //     REFUSED rather than defaulted, because silently preserving the old
-      //     mode is exactly how the drift above happened.
-      const oldPricingMode = resolveCategoryPricingMode(existing);
-      const flatPricingFieldsChanged =
-        numTotal !== existing.total_fee ||
-        numFinder !== existing.finder_share ||
-        numAgent !== existing.agent_share ||
-        numPlatform !== existing.platform_share;
-
-      const pricingModeWasStated = typeof is_admin_modified === 'boolean';
-      if (!pricingModeWasStated && flatPricingFieldsChanged) {
-        return res.status(400).json({
-          error: 'You changed the flat pricing values without stating the pricing mode. Send is_admin_modified: true to make these flat prices authoritative for new items (FLAT / ADMIN OVERRIDE), or is_admin_modified: false to keep pricing computed by the Recovery Fee Engine (in which case these flat values will NOT be used to price anything).'
-        });
-      }
-
-      // The mode that will actually be PERSISTED. An explicit boolean wins;
-      // otherwise the category keeps the mode it already had (which, by the
-      // guard above, can only be reached when the flat prices were not touched).
-      const effectiveIsAdminModified = pricingModeWasStated
-        ? (is_admin_modified as boolean)
-        : existing.is_admin_modified;
-
-      // -----------------------------------------------------------------------
-      // PHASE 16.1 BATCH 1 (CAT-19) â€” Recovery Fee Engine fields are validated too.
-      // -----------------------------------------------------------------------
-      // Same gap as POST: these eight were cast with a bare `Number()`, so a bad
-      // value became NaN/Infinity/negative and surfaced to the admin as a
-      // database 500. PUT is also how an admin CLEARS an optional cap, so its
-      // existing shapes are preserved exactly:
-      //   undefined  -> leave the stored value untouched
-      //   null / ''  -> clear. Only `finder_reward_cap` is nullable ("no cap");
-      //                 the other seven are NOT NULL columns with defaults, so an
-      //                 empty field there means "not supplied" and the stored
-      //                 value is preserved rather than silently zeroed.
-      //   a number   -> validated (amounts >= 0, percentages 0 - 100) and stored.
-      let finderRewardCapUpdate: number | null | undefined = undefined;
-      if (finder_reward_cap !== undefined) {
-        if (finder_reward_cap === null || finder_reward_cap === '') {
-          finderRewardCapUpdate = null;
-        } else {
-          const parsedCap = parseCategoryNumber(finder_reward_cap, 'finder_reward_cap', { min: 0 });
-          if (!parsedCap.ok) {
-            return res.status(400).json({ error: parsedCap.error });
-          }
-          finderRewardCapUpdate = parsedCap.value as number;
-        }
-      }
-
-      const engineFeeFields: Array<[string, unknown, { min: number; max?: number }]> = [
-        ['base_fee', base_fee, { min: 0 }],
-        ['complexity_fee', complexity_fee, { min: 0 }],
-        ['delay_fee', delay_fee, { min: 0 }],
-        ['ceiling_percent', ceiling_percent, { min: 0, max: 100 }],
-        ['finder_pct', finder_pct, { min: 0, max: 100 }],
-        ['agent_pct', agent_pct, { min: 0, max: 100 }],
-        ['platform_pct', platform_pct, { min: 0, max: 100 }],
-      ];
-      const engineFees: Record<string, number | undefined> = {};
-      for (const [field, rawValue, rule] of engineFeeFields) {
-        const parsed = parseCategoryNumber(rawValue, field, rule);
-        if (!parsed.ok) {
-          return res.status(400).json({ error: parsed.error });
-        }
-        engineFees[field] = parsed.supplied ? (parsed.value as number) : undefined;
-      }
-
+      // One pricing model only: Admin sets the customer amount; the server
+      // derives effort components and the documented payout split. This removes
+      // editable/manual payout amounts and the legacy flat override divergence.
       const updatedCat = await db.updateCategory(id, {
         name_en: name_en.trim(),
-        // Preserve the legacy database value; it is not accepted from the UI/API.
         name_sw: existing.name_sw ?? '',
-        total_fee: numTotal,
-        finder_share: numFinder,
-        agent_share: numAgent,
-        platform_share: numPlatform,
+        total_fee: total,
+        finder_share: payoutSplit.finderShare,
+        agent_share: payoutSplit.agentShare,
+        platform_share: payoutSplit.platformShare,
         is_sensitive_document: is_sensitive_document !== false,
-        // BUG FIX: this used to be hardcoded `true` on every save, which
-        // meant editing ANY field via the admin form â€” including the
-        // Recovery Fee Engine's own base/complexity/delay/ceiling inputs â€”
-        // silently pinned the category to its old flat total_fee forever,
-        // making the engine fields dead the instant an admin touched them.
-        // is_admin_modified must be an explicit choice: "yes, ignore
-        // the engine and use total_fee/finder_share/etc. verbatim" (true)
-        // vs "no, keep computing the fee from base/complexity/delay/
-        // ceiling" (false). If the request doesn't say, preserve whatever
-        // was already set rather than silently flipping it.
-        //
-        // ISSUE A: this is now `effectiveIsAdminModified`, resolved (and, when
-        // ambiguous, REFUSED) by the pricing-authority block above — so the
-        // mode that is persisted is always a mode the caller actually stated,
-        // or the untouched existing one. The persisted value is re-read and
-        // verified below before this route reports success.
-        is_admin_modified: effectiveIsAdminModified,
-        base_fee: engineFees.base_fee,
-        complexity_fee: engineFees.complexity_fee,
-        delay_fee: engineFees.delay_fee,
-        ceiling_percent: engineFees.ceiling_percent,
-        finder_pct: engineFees.finder_pct,
-        agent_pct: engineFees.agent_pct,
-        platform_pct: engineFees.platform_pct,
-        finder_reward_cap: finderRewardCapUpdate,
+        is_admin_modified: false,
+        base_fee: components.base_fee,
+        complexity_fee: components.complexity_fee,
+        delay_fee: components.delay_fee,
+        ceiling_percent: ceilingPercent,
+        replacement_value_reference: replacementValueReference,
+        pricing_policy_version: 2,
+        finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+        agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+        platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
+        finder_reward_cap: null,
         elevated_review: elevated_review !== undefined ? !!elevated_review : undefined,
-        // CAT-04 (Phase 16.1 Batch 2) â€” an ordinary edit that does not mention
-        // the lifecycle state leaves it untouched (`undefined`). Only a real
-        // boolean flips it, so saving a name or a fee can never accidentally
-        // deactivate or reactivate a category.
         is_active: typeof is_active === 'boolean' ? is_active : undefined,
-        // Omitted â†’ undefined, which updateCategory treats as "leave unchanged".
         public_clue_style: public_clue_style === undefined || public_clue_style === null || public_clue_style === ''
           ? undefined
           : public_clue_style,
       });
 
       // -----------------------------------------------------------------------
-      // THE SERVER IS AUTHORITATIVE — verify the PERSISTED mode, don't assume it.
+      // THE SERVER IS AUTHORITATIVE — verify the persisted unified pricing model.
       // -----------------------------------------------------------------------
-      // The browser is never trusted for money, and this is the money-adjacent
-      // half of that rule: the response and the audit entry must describe the
-      // mode that is actually STORED, not the mode the request asked for. If the
-      // write did not land as requested, fail closed through the shared error
-      // path rather than answering "success" while the category silently prices
-      // new items by the OTHER mode.
+      // The browser is never trusted for money. The category must remain in the
+      // Recovery Fee Engine mode after the update; otherwise fail closed rather
+      // than reporting success for a category that could price new items through
+      // the legacy flat override path.
       const persisted = await db.getCategory(id);
-      if (!persisted || persisted.is_admin_modified !== effectiveIsAdminModified) {
+      if (!persisted || persisted.is_admin_modified !== false) {
         throw new Error(
-          `Category ${id} pricing mode did not persist as requested (requested is_admin_modified=${effectiveIsAdminModified}, stored=${persisted ? persisted.is_admin_modified : 'missing row'}). Refusing to report success for a category whose new-item pricing mode is not the one selected.`
+          `Category ${id} did not persist in the unified recovery fee engine mode. Refusing to report success for a category whose new-item pricing model is inconsistent.`
         );
       }
 
-      // What a NEW item reported under this category now locks. Computed with the
-      // SAME resolver the Finder report route uses (MODE 1 -> the flat fields;
-      // MODE 2 -> the engine, with no declared value, i.e. Base+Complexity+Delay),
-      // so the console can state the authoritative price instead of leaving the
-      // administrator to guess whether their edit is the one that applies.
+      // What a NEW item will lock when the Agent verifies it. This uses the same
+      // resolver as the Agent verification path, including the Admin-owned
+      // replacement reference and category-specific ceiling.
       const authoritativePricing = resolveItemLockedPricing(persisted, null);
 
       const adminUser = req.user?.username || req.user?.userId || 'admin';
       await db.logAudit(
         adminUser,
         'CATEGORY_UPDATED',
-        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total_fee}, public_clue_style=${updatedCat?.public_clue_style ?? existing.public_clue_style}, pricing_mode=${authoritativePricing.mode}, previous_pricing_mode=${oldPricingMode}, pricing_mode_stated_by_request=${pricingModeWasStated}, flat_pricing_values_changed=${flatPricingFieldsChanged}, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
+        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total}, payout_policy=33/25/42, admin_reference_value=${replacementValueReference}, ceiling_percent=${ceilingPercent}, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
       );
 
       res.json({
@@ -7740,7 +7632,7 @@ async function createApp() {
    * `lost_reports.category_id` reference stays intact and searchable, while the
    * category disappears from every "choose a category" surface.
    *
-   * Admin-only, audited, and validated: `is_active` must be a real boolean.
+   * Admin/Owner-only, audited, and validated: `is_active` must be a real boolean.
    *
    * Registered as PUT (a full replacement of this sub-resource's state, which is
    * idempotent) rather than PATCH: the repository's admin-route security audit
@@ -7753,7 +7645,7 @@ async function createApp() {
   app.put('/api/admin/categories/:id/active', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
 
@@ -7785,7 +7677,7 @@ async function createApp() {
   app.delete('/api/admin/categories/:id', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
 

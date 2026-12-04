@@ -116,9 +116,9 @@ function seededCategoryIds(): string[] {
 describe('CAT-08 — the three category datasets stay in parity with the ONE seed', () => {
   const seeded = seededCategoryIds();
 
-  it('the seed parses and holds the 46 baseline ids', () => {
-    expect(seeded).toHaveLength(46);
-    expect(new Set(seeded).size).toBe(46);
+  it('the seed parses and holds the 61 canonical ids', () => {
+    expect(seeded).toHaveLength(61);
+    expect(new Set(seeded).size).toBe(61);
     expect(seeded).toContain('national-id');
     expect(seeded).toContain('other-item');
   });
@@ -459,7 +459,12 @@ describe('CAT-05 — the DELETE route consults the reference counts before delet
     const body = routeBody("app.delete('/api/admin/categories/:id'");
     expect(body).toContain('authenticateJWT');
     expect(body).toContain('requireCurrentAdminSession');
-    expect(body).toContain("req.user?.role !== 'admin'");
+    // Category governance is centralized: Admin and Owner sessions must both
+    // carry the current admin identity and revocable token-version claim.
+    expect(body).toContain('hasCategoryGovernanceAccess(req.user)');
+    expect(CATEGORY_ROUTES_RAW).toContain("user?.role === 'admin' || user?.role === 'owner'");
+    expect(CATEGORY_ROUTES_RAW).toContain("typeof user?.username === 'string'");
+    expect(CATEGORY_ROUTES_RAW).toContain("typeof user?.tokenVersion === 'number'");
     expect(body).toContain("'CATEGORY_DELETED'");
   });
 });
@@ -587,28 +592,21 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
     expect(body).not.toMatch(/!\/\^\[a-z0-9-\]\+\$\/\.test\(id\)/);
   });
 
-  it('POST runs every engine fee field through the shared numeric rule', () => {
+  it('POST validates the single customer fee and optional Admin reference inputs', () => {
     const body = categoryRouteBody("app.post('/api/admin/categories'");
     expect(body).toContain('parseCategoryNumber(');
-    for (const field of ['base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent', 'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap']) {
-      expect(body, `${field} must be validated`).toContain(`['${field}', ${field},`);
-    }
-    // No bare Number() coercion of those fields survives.
-    expect(body).not.toMatch(/base_fee: base_fee !== undefined \? Number\(base_fee\)/);
-    expect(body).not.toMatch(/finder_reward_cap === '' \? null : Number\(finder_reward_cap\)/);
+    for (const field of ['total_fee', 'replacement_value_reference', 'ceiling_percent']) expect(body).toContain(`'${field}'`);
+    expect(body).toContain('calculateCategoryPayoutSplit(total)');
+    expect(body).not.toMatch(/\bfinder_reward_cap\s*,/);
   });
 
-  it('PUT validates the same fields and preserves its clear-an-optional-cap shape', () => {
+  it('PUT validates the same single-fee inputs and preserves omitted Admin references', () => {
     const body = routeBody("app.put('/api/admin/categories/:id'");
     expect(body).toContain('parseCategoryNumber(');
-    for (const field of ['base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent', 'finder_pct', 'agent_pct', 'platform_pct']) {
-      expect(body, `${field} must be validated`).toContain(`['${field}', ${field},`);
-    }
-    // undefined -> leave unchanged, null/'' -> clear, number -> validated value.
-    expect(body).toContain("finder_reward_cap === null || finder_reward_cap === ''");
-    expect(body).toContain('finderRewardCapUpdate = parsedCap.value as number');
-    expect(body).toContain('finder_reward_cap: finderRewardCapUpdate');
-    expect(body).not.toMatch(/base_fee: base_fee !== undefined \? Number\(base_fee\)/);
+    for (const field of ['total_fee', 'replacement_value_reference', 'ceiling_percent']) expect(body).toContain(`'${field}'`);
+    expect(body).toContain('calculateCategoryPayoutSplit(total)');
+    expect(body).toContain('existing.replacement_value_reference');
+    expect(body).not.toMatch(/\bfinder_reward_cap\s*,/);
   });
 
   it('both routes answer invalid input with a 400, never a 500', () => {

@@ -59,6 +59,11 @@ export const FOUND_ITEM_CATEGORY_PROFILE_COVERAGE: Record<string, FoundItemAttri
   'other-item': 'basic',
   umbrella: 'basic',
   bicycle: 'basic',
+
+  'office-access-card': 'basic', 'sim-card': 'basic', 'vehicle-key-fob': 'basic', 'helmet': 'basic',
+  'router-mifi': 'electronics', 'computer-accessory': 'electronics', 'desktop-computer': 'electronics', 'printer-scanner': 'electronics',
+  'clothing-uniform': 'basic', 'shoes-footwear': 'basic', 'sports-equipment': 'basic', 'musical-instrument': 'basic',
+  'tools-toolkit': 'basic', 'water-bottle-flask': 'basic', 'suitcase-luggage': 'basic',
 };
 
 const PROFILES: Record<string, FoundItemAttributeProfile> = Object.fromEntries(

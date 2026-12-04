@@ -97,9 +97,9 @@ describe('CAT-02 — an administrator edit to a seeded category is durable acros
     expect(after?.name_en, 'a rename must survive a restart').toBe('National ID Card (edited)');
     expect(after?.name_sw, 'a Swahili rename must survive a restart').toBe('Kitambulisho cha Kitaifa (kimehaririwa)');
     expect(after?.total_fee, 'a re-price must survive a restart').toBe(999);
-    expect(after?.finder_share).toBe(250);
-    expect(after?.agent_share).toBe(349);
-    expect(after?.platform_share).toBe(400);
+    expect(after?.finder_share).toBe(329.67);
+    expect(after?.agent_share).toBe(249.75);
+    expect(after?.platform_share).toBe(419.58);
 
     // Hermetic: hand the fixture back to its previous values so later tests in
     // this file are unaffected by the edit above.
@@ -397,7 +397,7 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
   const INTERNAL_FIELDS = [
     'name_sw', 'is_admin_modified', 'elevated_review', 'public_clue_style',
     'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
-    'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'is_active',
+    'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference', 'pricing_policy_version', 'is_active',
   ];
 
   it('the public DTO is an explicit whitelist of the fields the public UX reads', () => {
@@ -405,11 +405,11 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
       id: 'national-id',
       name_en: 'National ID Card',
       name_sw: 'Kitambulisho cha Kitaifa',
-      total_fee: 400, finder_share: 160, agent_share: 128, platform_share: 112,
+      total_fee: 400, finder_share: 132, agent_share: 100, platform_share: 168,
       is_sensitive_document: true, sort_order: 1, is_active: true,
       is_admin_modified: true, elevated_review: true, public_clue_style: 'national_id',
-      base_fee: 280, complexity_fee: 100, delay_fee: 20, ceiling_percent: 12,
-      finder_pct: 25, agent_pct: 35, platform_pct: 40, finder_reward_cap: 5000,
+      base_fee: 280, complexity_fee: 100, delay_fee: 20, ceiling_percent: 10, replacement_value_reference: 4000,
+      finder_pct: 33, agent_pct: 25, platform_pct: 42, finder_reward_cap: null,
     });
 
     expect(Object.keys(view!).sort()).toEqual([
@@ -421,8 +421,8 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
     const view: any = toPublicCategoryView({
       id: 'x', name_en: 'a', name_sw: 'b', total_fee: 1, finder_share: 0, agent_share: 0, platform_share: 1,
       is_admin_modified: true, elevated_review: true, public_clue_style: 'none',
-      base_fee: 1, complexity_fee: 1, delay_fee: 1, ceiling_percent: 12,
-      finder_pct: 25, agent_pct: 35, platform_pct: 40, finder_reward_cap: 9, is_active: false,
+      base_fee: 1, complexity_fee: 1, delay_fee: 1, ceiling_percent: 10, replacement_value_reference: 0,
+      finder_pct: 33, agent_pct: 25, platform_pct: 42, finder_reward_cap: null, is_active: false,
     });
     for (const internal of INTERNAL_FIELDS) {
       expect(view, `${internal} must not be public`).not.toHaveProperty(internal);
@@ -609,7 +609,7 @@ describe('authorization — category lifecycle mutations are admin-only', () => 
       const body = routeBody(anchor);
       expect(body).toContain('authenticateJWT');
       expect(body).toContain('requireCurrentAdminSession');
-      expect(body).toContain("req.user?.role !== 'admin'");
+      expect(body).toContain('hasCategoryGovernanceAccess(req.user)');
       expect(body).toMatch(/res\.status\(403\)/);
     });
   }

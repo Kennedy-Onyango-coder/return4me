@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts';
 import { db as drizzleDb } from "./index.ts";
 import { hashDocument } from "../services/documentHash.ts";
 import { maskPublicName, maskPublicDocumentNumber, PUBLIC_CLUE_STYLES } from "../services/publicRecognition.ts";
@@ -214,12 +215,15 @@ export interface Category {
   // - Non-sensitive items (is_sensitive_document = false) MUST get the full photo and description in the post.
   is_sensitive_document: boolean;
   is_admin_modified: boolean;
-  // Recovery Fee Engine config — see src/services/feeEngine.ts. Ignored when
-  // is_admin_modified is true (flat total_fee/finder_share/etc. win instead).
+  // Recovery Fee Engine config — see src/services/feeEngine.ts. New categories
+  // are always configured in the unified engine mode; legacy flag remains only
+  // for compatibility with historical rows.
   base_fee: number;
   complexity_fee: number;
   delay_fee: number;
   ceiling_percent: number;
+  replacement_value_reference?: number;
+  pricing_policy_version?: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
@@ -1085,10 +1089,12 @@ function parseCategory(row: any): Category {
     base_fee: row.base_fee !== undefined && row.base_fee !== null ? parseFloat(row.base_fee) : 0,
     complexity_fee: row.complexity_fee !== undefined && row.complexity_fee !== null ? parseFloat(row.complexity_fee) : 0,
     delay_fee: row.delay_fee !== undefined && row.delay_fee !== null ? parseFloat(row.delay_fee) : 0,
-    ceiling_percent: row.ceiling_percent !== undefined && row.ceiling_percent !== null ? parseFloat(row.ceiling_percent) : 12,
-    finder_pct: row.finder_pct !== undefined && row.finder_pct !== null ? parseFloat(row.finder_pct) : 25,
-    agent_pct: row.agent_pct !== undefined && row.agent_pct !== null ? parseFloat(row.agent_pct) : 35,
-    platform_pct: row.platform_pct !== undefined && row.platform_pct !== null ? parseFloat(row.platform_pct) : 40,
+    ceiling_percent: row.ceiling_percent !== undefined && row.ceiling_percent !== null ? parseFloat(row.ceiling_percent) : 10,
+    replacement_value_reference: row.replacement_value_reference !== undefined && row.replacement_value_reference !== null ? parseFloat(row.replacement_value_reference) : 0,
+    pricing_policy_version: Number(row.pricing_policy_version ?? 0),
+    finder_pct: row.finder_pct !== undefined && row.finder_pct !== null ? parseFloat(row.finder_pct) : 33,
+    agent_pct: row.agent_pct !== undefined && row.agent_pct !== null ? parseFloat(row.agent_pct) : 25,
+    platform_pct: row.platform_pct !== undefined && row.platform_pct !== null ? parseFloat(row.platform_pct) : 42,
     finder_reward_cap: row.finder_reward_cap !== undefined && row.finder_reward_cap !== null ? parseFloat(row.finder_reward_cap) : null,
     elevated_review: !!row.elevated_review,
     public_clue_style: row.public_clue_style || "generic",
@@ -2181,11 +2187,28 @@ class DatabaseEngine {
         name_en: "Other (describe it) — Non-Document Item",
         name_sw: "Nyingine (ieleze) — Kitu Kisicho Hati",
         total_fee: 500,
-        finder_share: 200,
-        agent_share: 160,
-        platform_share: 140,
+        finder_share: 165,
+        agent_share: 125,
+        platform_share: 210,
         is_sensitive_document: false,
       },
+      // Additional everyday categories. Fees are affordable starting points;
+      // the Admin can revise the category amount before new reports are priced.
+      { id: "office-access-card", name_en: "Office / Building Access Card", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: true },
+      { id: "sim-card", name_en: "SIM Card / SIM Pack", name_sw: "", total_fee: 100, finder_share: 33, agent_share: 25, platform_share: 42, is_sensitive_document: true },
+      { id: "vehicle-key-fob", name_en: "Vehicle Keys / Remote Key Fob", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
+      { id: "helmet", name_en: "Motorcycle / Bicycle Helmet", name_sw: "", total_fee: 200, finder_share: 66, agent_share: 50, platform_share: 84, is_sensitive_document: false },
+      { id: "router-mifi", name_en: "Router / MiFi / Modem", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
+      { id: "computer-accessory", name_en: "Computer Accessories / Adapter", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "desktop-computer", name_en: "Desktop Computer / Monitor", name_sw: "", total_fee: 500, finder_share: 165, agent_share: 125, platform_share: 210, is_sensitive_document: false },
+      { id: "printer-scanner", name_en: "Printer / Scanner", name_sw: "", total_fee: 400, finder_share: 132, agent_share: 100, platform_share: 168, is_sensitive_document: false },
+      { id: "clothing-uniform", name_en: "Clothing / Jacket / Uniform", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "shoes-footwear", name_en: "Shoes / Footwear", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "sports-equipment", name_en: "Sports / Recreational Equipment", name_sw: "", total_fee: 250, finder_share: 82.5, agent_share: 62.5, platform_share: 105, is_sensitive_document: false },
+      { id: "musical-instrument", name_en: "Musical Instrument", name_sw: "", total_fee: 350, finder_share: 115.5, agent_share: 87.5, platform_share: 147, is_sensitive_document: false },
+      { id: "tools-toolkit", name_en: "Tools / Tool Kit", name_sw: "", total_fee: 250, finder_share: 82.5, agent_share: 62.5, platform_share: 105, is_sensitive_document: false },
+      { id: "water-bottle-flask", name_en: "Water Bottle / Flask / Lunchbox", name_sw: "", total_fee: 100, finder_share: 33, agent_share: 25, platform_share: 42, is_sensitive_document: false },
+      { id: "suitcase-luggage", name_en: "Suitcase / Travel Luggage", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
     ];
 
     // Derives Recovery Fee Engine inputs (base/complexity/delay) from each
@@ -2194,28 +2217,28 @@ class DatabaseEngine {
     // the ceiling. Split: complexity gets a larger share of total_fee for
     // sensitive documents (they require more careful agent verification —
     // matching a name/ID number against a physical document — than a
-    // generic electronics item does); delay absorbs the rounding remainder
+    // generic electronics item does); processing absorbs the rounding remainder
     // so base + complexity + delay always sums back to total_fee exactly.
-    // finder/agent/platform percentages move to the 25/35/40 split, and
+    // finder/agent/platform percentages use the documented 33/25/42 split, and
     // finder_share/agent_share/platform_share are recomputed from total_fee
     // under that split so the DB's total_fee = finder+agent+platform
     // constraint keeps holding for the flat admin-override fallback too.
     function deriveFeeEngineFields(totalFee: number, isSensitive: boolean) {
-      const complexityRatio = isSensitive ? 0.25 : 0.18;
-      const complexity_fee = Math.round(totalFee * complexityRatio);
-      const base_fee = Math.round(totalFee * 0.7);
-      const delay_fee = Math.max(0, totalFee - base_fee - complexity_fee);
-
-      const finder_pct = 25;
-      const agent_pct = 35;
-      const platform_pct = 40;
-      const finder_share = Math.round((totalFee * finder_pct) / 100);
-      const agent_share = Math.round((totalFee * agent_pct) / 100);
-      const platform_share = totalFee - finder_share - agent_share; // residual keeps the sum exact
+      const components = deriveCategoryFeeComponents(totalFee, isSensitive);
+      const split = calculateCategoryPayoutSplit(totalFee);
+      const base_fee = components.base_fee;
+      const complexity_fee = components.complexity_fee;
+      const delay_fee = components.delay_fee;
+      const finder_pct = CATEGORY_PAYOUT_PERCENTAGES.finder;
+      const agent_pct = CATEGORY_PAYOUT_PERCENTAGES.agent;
+      const platform_pct = CATEGORY_PAYOUT_PERCENTAGES.platform;
+      const finder_share = split.finderShare;
+      const agent_share = split.agentShare;
+      const platform_share = split.platformShare;
 
       return {
         base_fee, complexity_fee, delay_fee,
-        ceiling_percent: 12, // mid-point of the recommended 10-15% ceiling band; configurable per category
+        ceiling_percent: 10, // conservative Admin-configured replacement-value ceiling
         finder_pct, agent_pct, platform_pct,
         finder_reward_cap: null as number | null, // no cap by default — set one per high-value category in the admin panel
         finder_share, agent_share, platform_share,
@@ -2249,9 +2272,10 @@ class DatabaseEngine {
     for (const [seedIndex, cat] of list.entries()) {
       const sortOrder = seedIndex + 1;
       try {
-        // CAT-02 — INSERT-ONLY. An existing row is NEVER rewritten from the seed:
-        // its names, fees, flags, clue policy and lifecycle state belong to the
-        // administrator from the moment it is created.
+        // CAT-02 — INSERT-ONLY. An existing row is never overwritten with seed names,
+        // customer fee, sensitivity, clue policy or lifecycle state. A separate,
+        // explicit payout-policy migration below normalizes only the future-item
+        // fee components, payout shares and legacy pricing-mode flags.
         const existing = await drizzleDb.select().from(categoriesTable).where(eq(categoriesTable.id, cat.id)).limit(1);
         if (existing.length > 0) {
           // CAT-03: the one field that IS still maintained from the seed is the
@@ -2270,8 +2294,8 @@ class DatabaseEngine {
         const engineFields = deriveFeeEngineFields(cat.total_fee, cat.is_sensitive_document);
         const publicClueStyle = derivePublicClueStyle(cat.id);
 
-        // A genuinely MISSING canonical category is (re)created from the seed's
-        // baseline defaults — this is the only remaining write.
+        // A genuinely missing canonical category is created from the seed's baseline
+        // defaults. Existing administrator-entered customer fees remain intact.
         await drizzleDb.insert(categoriesTable)
           .values({
             id: cat.id,
@@ -2306,7 +2330,52 @@ class DatabaseEngine {
     if (errors.length > 0) {
       throw new Error(`Failed to sync default categories. Total errors: ${errors.length}. See logs above for details.`);
     }
-    console.log('[DATABASE ENGINE] Categories list synced successfully with NTSA/Huduma 2026 Kenyan replacement cost guidelines.');
+    // CAT-PRICING-01 — one-time-compatible, idempotent payout-policy migration.
+    // Preserve each category's configured customer fee, but normalize future
+    // item pricing to the documented 33/25/42 allocation and the single engine.
+    // Already-reported items/claims keep their locked amounts; this touches only
+    // category configuration used for future reports.
+    const configuredCategories = await drizzleDb.select().from(categoriesTable);
+    for (const row of configuredCategories) {
+      const totalFee = Number(row.total_fee);
+      const split = calculateCategoryPayoutSplit(totalFee);
+      const components = deriveCategoryFeeComponents(totalFee, !!row.is_sensitive_document);
+      const needsPolicyUpdate =
+        Number(row.finder_share) !== split.finderShare ||
+        Number(row.agent_share) !== split.agentShare ||
+        Number(row.platform_share) !== split.platformShare ||
+        Number(row.finder_pct) !== CATEGORY_PAYOUT_PERCENTAGES.finder ||
+        Number(row.agent_pct) !== CATEGORY_PAYOUT_PERCENTAGES.agent ||
+        Number(row.platform_pct) !== CATEGORY_PAYOUT_PERCENTAGES.platform ||
+        Number(row.base_fee) !== components.base_fee ||
+        Number(row.complexity_fee) !== components.complexity_fee ||
+        Number(row.delay_fee) !== components.delay_fee ||
+        Number(row.pricing_policy_version ?? 0) < 2 ||
+        (Number(row.total_fee) <= 0 && row.is_active !== false) ||
+        row.is_admin_modified !== false || row.finder_reward_cap !== null;
+      if (needsPolicyUpdate) {
+        const ceilingPercent = Number(row.pricing_policy_version ?? 0) < 2
+          ? 10
+          : (Number(row.ceiling_percent) >= 0 && Number(row.ceiling_percent) <= 100 ? Number(row.ceiling_percent) : 10);
+        await drizzleDb.update(categoriesTable).set({
+          finder_share: String(split.finderShare),
+          agent_share: String(split.agentShare),
+          platform_share: String(split.platformShare),
+          finder_pct: String(CATEGORY_PAYOUT_PERCENTAGES.finder),
+          agent_pct: String(CATEGORY_PAYOUT_PERCENTAGES.agent),
+          platform_pct: String(CATEGORY_PAYOUT_PERCENTAGES.platform),
+          base_fee: String(components.base_fee),
+          complexity_fee: String(components.complexity_fee),
+          delay_fee: String(components.delay_fee),
+          ceiling_percent: String(ceilingPercent),
+          pricing_policy_version: 2,
+          is_admin_modified: false,
+          finder_reward_cap: null,
+          is_active: Number(row.total_fee) > 0 ? row.is_active : false,
+        }).where(eq(categoriesTable.id, row.id));
+      }
+    }
+    console.log('[DATABASE ENGINE] Categories and documented payout policy synchronized successfully.');
   }
 
   /**
@@ -8336,6 +8405,8 @@ class DatabaseEngine {
     complexity_fee?: number;
     delay_fee?: number;
     ceiling_percent?: number;
+    replacement_value_reference?: number;
+    pricing_policy_version?: number;
     finder_pct?: number;
     agent_pct?: number;
     platform_pct?: number;
@@ -8384,10 +8455,12 @@ class DatabaseEngine {
         base_fee: String(cat.base_fee ?? cat.total_fee),
         complexity_fee: String(cat.complexity_fee ?? 0),
         delay_fee: String(cat.delay_fee ?? 0),
-        ceiling_percent: String(cat.ceiling_percent ?? 12),
-        finder_pct: String(cat.finder_pct ?? 25),
-        agent_pct: String(cat.agent_pct ?? 35),
-        platform_pct: String(cat.platform_pct ?? 40),
+        ceiling_percent: String(cat.ceiling_percent ?? 10),
+        replacement_value_reference: String(cat.replacement_value_reference ?? 0),
+        pricing_policy_version: Number(cat.pricing_policy_version ?? 2),
+        finder_pct: String(CATEGORY_PAYOUT_PERCENTAGES.finder),
+        agent_pct: String(CATEGORY_PAYOUT_PERCENTAGES.agent),
+        platform_pct: String(CATEGORY_PAYOUT_PERCENTAGES.platform),
         finder_reward_cap: cat.finder_reward_cap !== undefined && cat.finder_reward_cap !== null ? String(cat.finder_reward_cap) : null,
         elevated_review: cat.elevated_review ?? false,
         public_clue_style: cat.public_clue_style ?? 'generic',
@@ -8417,6 +8490,8 @@ class DatabaseEngine {
       complexity_fee?: number;
       delay_fee?: number;
       ceiling_percent?: number;
+      replacement_value_reference?: number;
+      pricing_policy_version?: number;
       finder_pct?: number;
       agent_pct?: number;
       platform_pct?: number;
@@ -8446,6 +8521,8 @@ class DatabaseEngine {
       if (cat.complexity_fee !== undefined) setData.complexity_fee = String(cat.complexity_fee);
       if (cat.delay_fee !== undefined) setData.delay_fee = String(cat.delay_fee);
       if (cat.ceiling_percent !== undefined) setData.ceiling_percent = String(cat.ceiling_percent);
+      if (cat.replacement_value_reference !== undefined) setData.replacement_value_reference = String(cat.replacement_value_reference);
+      if (cat.pricing_policy_version !== undefined) setData.pricing_policy_version = Number(cat.pricing_policy_version);
       if (cat.finder_pct !== undefined) setData.finder_pct = String(cat.finder_pct);
       if (cat.agent_pct !== undefined) setData.agent_pct = String(cat.agent_pct);
       if (cat.platform_pct !== undefined) setData.platform_pct = String(cat.platform_pct);

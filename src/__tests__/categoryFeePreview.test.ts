@@ -27,27 +27,27 @@ const category = (over: Partial<Parameters<typeof computeRecoveryFee>[0]> = {}) 
   base_fee: 0,
   complexity_fee: 0,
   delay_fee: 0,
-  ceiling_percent: 12,
-  finder_pct: 25,
-  agent_pct: 35,
-  platform_pct: 40,
+  ceiling_percent: 10,
+  finder_pct: 33,
+  agent_pct: 25,
+  platform_pct: 42,
   finder_reward_cap: null,
   ...over,
 });
 
 describe('the preview is powered by the ONE authoritative fee engine', () => {
   it('AdminView imports computeRecoveryFee from the shared engine', () => {
-    expect(adminTsx).toContain("import { computeRecoveryFee } from '../services/feeEngine'");
+    expect(adminTsx).toContain("import { computeRecoveryFee, resolveItemLockedPricing } from '../services/feeEngine'");
   });
 
   it('the preview feeds the form values into the engine and displays ITS outputs', () => {
     for (const field of [
-      'base_fee: Number(catFormBaseFee) || 0',
-      'complexity_fee: Number(catFormComplexityFee) || 0',
-      'delay_fee: Number(catFormDelayFee) || 0',
-      'finder_pct: Number(catFormFinderPct) || 0',
-      'agent_pct: Number(catFormAgentPct) || 0',
-      'platform_pct: Number(catFormPlatformPct) || 0',
+      'base_fee: components.base_fee',
+      'complexity_fee: components.complexity_fee',
+      'delay_fee: components.delay_fee',
+      'finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder',
+      'agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent',
+      'platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform',
     ]) {
       expect(adminCode, `preview must feed ${field} to the engine`).toContain(field);
     }
@@ -62,6 +62,12 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
     }
   });
 
+  it('uses the Admin replacement reference for the ceiling preview', () => {
+    expect(adminTsx).toContain('catFormReplacementValueReference');
+    expect(adminTsx).toContain('Admin reference replacement value (KES)');
+    expect(adminTsx).toContain('10% of this amount');
+  });
+
   it('the preview does NOT hand-roll the split formula (no second implementation)', () => {
     expect(adminCode).not.toMatch(/catFormFinderPct\s*\)\s*\/\s*100/);
     expect(adminCode).not.toMatch(/catFormAgentPct\s*\)\s*\/\s*100/);
@@ -70,18 +76,18 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
   });
 
   it('keeps the browser non-authoritative in its messaging', () => {
-    expect(adminTsx).toMatch(/never the financial authority/);
+    expect(adminTsx).toMatch(/server is (still )?the authority|browser is only a preview|server recomputes/i);
   });
 });
 
-describe('Case 1 — normal split (1000 at 25 / 35 / 40)', () => {
+describe('Case 1 — documented split (1000 at 33 / 25 / 42)', () => {
   const fee = computeRecoveryFee(category({ base_fee: 1000 }), null);
 
   it('prices the claim fee at the configured amount and splits it as configured', () => {
     expect(fee.totalFee).toBe(1000);
-    expect(fee.finderAmount).toBe(250);
-    expect(fee.agentAmount).toBe(350);
-    expect(fee.platformAmount).toBe(400);
+    expect(fee.finderAmount).toBe(330);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(420);
   });
 
   it('reconciles: finder + agent + platform === claim fee', () => {
@@ -94,9 +100,9 @@ describe('Case 2 — rounding is the engine’s, at 2 decimals', () => {
 
   it('rounds each share to 2 decimals exactly as the engine reports', () => {
     expect(fee.totalFee).toBe(333.33);
-    expect(fee.finderAmount).toBe(83.33);
-    expect(fee.agentAmount).toBe(116.67);
-    expect(fee.platformAmount).toBe(133.33);
+    expect(fee.finderAmount).toBe(110);
+    expect(fee.agentAmount).toBe(83.33);
+    expect(fee.platformAmount).toBe(140);
   });
 
   it('still reconciles to the cent after rounding', () => {
@@ -108,48 +114,37 @@ describe('Case 2 — rounding is the engine’s, at 2 decimals', () => {
   });
 });
 
-describe('Case 3 — finder reward cap', () => {
+describe('Case 3 — legacy finder caps cannot alter the fixed allocation', () => {
   const fee = computeRecoveryFee(category({ base_fee: 1000, finder_reward_cap: 100 }), null);
 
-  it('caps the finder share and lets the platform absorb the difference', () => {
-    expect(fee.finderCapApplied).toBe(true);
-    expect(fee.finderAmount).toBe(100);
-    expect(fee.agentAmount).toBe(350);
-    expect(fee.platformAmount).toBe(550);
+  it('keeps the 33 / 25 / 42 split even when a legacy cap is present', () => {
+    expect(fee.finderCapApplied).toBe(false);
+    expect(fee.finderAmount).toBe(330);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(420);
   });
 
   it('still reconciles to the claim fee', () => {
     expect(fee.finderAmount + fee.agentAmount + fee.platformAmount).toBe(fee.totalFee);
   });
-
-  it('the preview surfaces the cap to the admin', () => {
-    expect(adminCode).toContain('enginePreview.finderCapApplied');
-    expect(adminTsx).toMatch(/Finder reward cap applied/);
-  });
 });
 
-describe('Case 4 — percentages that do not total 100 are still reconciled (existing model)', () => {
-  // 20 + 30 + 20 = 70. The engine deliberately makes PLATFORM the residual, so
-  // the three shares still sum to the fee. This pins the EXISTING architecture
-  // rather than imposing a new "must total 100" rule.
+describe('Case 4 — category-supplied percentages cannot override platform policy', () => {
   const fee = computeRecoveryFee(
-    category({ base_fee: 1000, finder_pct: 20, agent_pct: 30, platform_pct: 20 }),
+    category({ base_fee: 1000, finder_pct: 20, agent_pct: 30, platform_pct: 50 }),
     null,
   );
 
-  it('platform absorbs the remainder so the ledger still balances', () => {
-    expect(fee.finderAmount).toBe(200);
-    expect(fee.agentAmount).toBe(300);
-    expect(fee.platformAmount).toBe(500);
+  it('always applies the documented 33 / 25 / 42 allocation', () => {
+    expect(fee.finderAmount).toBe(330);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(420);
     expect(fee.finderAmount + fee.agentAmount + fee.platformAmount).toBe(1000);
   });
 
-  it('the existing non-100% warning is retained in the form', () => {
-    expect(adminTsx).toContain('not 100%');
-  });
-
-  it('the preview warns if the three shares ever fail to reconcile', () => {
-    expect(adminCode).toContain('enginePreviewSplitTotal !== enginePreview.totalFee');
+  it('the category form presents the fixed allocation as non-editable policy', () => {
+    expect(adminTsx).toContain('Fixed payout policy');
+    expect(adminTsx).toContain('Finder 33% · Agent 25% · Platform 42%');
   });
 });
 
@@ -163,7 +158,7 @@ describe('Case 5 — an empty/incomplete form is NOT given a fabricated fee', ()
   it('the preview distinguishes "not yet calculable" from a computed value', () => {
     // An unconfigured form must show a prompt, not "KES 0.00" dressed up as a fee.
     expect(adminCode).toContain('catFormAmountEntered');
-    expect(adminTsx).toMatch(/Enter an amount|not yet calculable/i);
+    expect(adminTsx).toMatch(/Enter a customer recovery fee|not yet calculable/i);
   });
 
   it('the KES formatter is not applied in the not-yet-calculable branch', () => {
