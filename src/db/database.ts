@@ -221,6 +221,7 @@ export interface Category {
   complexity_fee: number;
   delay_fee: number;
   ceiling_percent: number;
+  replacement_value_reference: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
@@ -1087,6 +1088,7 @@ function parseCategory(row: any): Category {
     complexity_fee: row.complexity_fee !== undefined && row.complexity_fee !== null ? parseFloat(row.complexity_fee) : 0,
     delay_fee: row.delay_fee !== undefined && row.delay_fee !== null ? parseFloat(row.delay_fee) : 0,
     ceiling_percent: row.ceiling_percent !== undefined && row.ceiling_percent !== null ? parseFloat(row.ceiling_percent) : 10,
+    replacement_value_reference: row.replacement_value_reference !== undefined && row.replacement_value_reference !== null ? parseFloat(row.replacement_value_reference) : 0,
     finder_pct: row.finder_pct !== undefined && row.finder_pct !== null ? parseFloat(row.finder_pct) : 33,
     agent_pct: row.agent_pct !== undefined && row.agent_pct !== null ? parseFloat(row.agent_pct) : 25,
     platform_pct: row.platform_pct !== undefined && row.platform_pct !== null ? parseFloat(row.platform_pct) : 42,
@@ -8393,6 +8395,7 @@ class DatabaseEngine {
     complexity_fee?: number;
     delay_fee?: number;
     ceiling_percent?: number;
+    replacement_value_reference?: number;
     finder_pct?: number;
     agent_pct?: number;
     platform_pct?: number;
@@ -8442,6 +8445,7 @@ class DatabaseEngine {
         complexity_fee: String(cat.complexity_fee ?? 0),
         delay_fee: String(cat.delay_fee ?? 0),
         ceiling_percent: String(cat.ceiling_percent ?? 10),
+        replacement_value_reference: String(cat.replacement_value_reference ?? 0),
         finder_pct: String(CATEGORY_PAYOUT_PERCENTAGES.finder),
         agent_pct: String(CATEGORY_PAYOUT_PERCENTAGES.agent),
         platform_pct: String(CATEGORY_PAYOUT_PERCENTAGES.platform),
@@ -8474,6 +8478,7 @@ class DatabaseEngine {
       complexity_fee?: number;
       delay_fee?: number;
       ceiling_percent?: number;
+      replacement_value_reference?: number;
       finder_pct?: number;
       agent_pct?: number;
       platform_pct?: number;
