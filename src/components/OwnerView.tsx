@@ -1558,13 +1558,22 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 required
               />
               <label htmlFor="owner-agreed-terms" className="text-xs text-ink-muted leading-tight select-none cursor-pointer">
-                {'I have read and agree to the Return4me '}
-                <a href="/legal/index.html#terms" className="text-primary-green hover:underline font-bold inline">Terms of Service</a>
-                {' and acknowledge the '}
-                <a href="/legal/index.html#privacy" className="text-primary-green hover:underline font-bold inline">Privacy Policy</a>
-                {'. My claim information will be used for verification and safe handover as explained in the '}
-                <a href="/legal/index.html#claims" className="text-primary-green hover:underline font-bold inline">Claims and Handover Policy</a>
-                {'.'}
+                {'I have read and agree to the Return4me'}{' '}
+                <button
+                  type="button"
+                  onClick={() => (window as any).setView?.('terms')}
+                  className="text-primary-green hover:underline font-bold inline"
+                >
+                  {'Terms of Service'}
+                </button>{' '}
+                {'and'}{' '}
+                <button
+                  type="button"
+                  onClick={() => (window as any).setView?.('privacy')}
+                  className="text-primary-green hover:underline font-bold inline"
+                >
+                  {'Privacy Policy'}
+                </button>
               </label>
             </div>
           </div>
