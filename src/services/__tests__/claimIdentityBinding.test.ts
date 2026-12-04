@@ -28,7 +28,7 @@ describe('resolveAuthenticatedClaimIdentity', () => {
       '+254712345678',
     );
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.reason).toBe('email_unverified');
+    if (result.ok === false) expect(result.reason).toBe('email_unverified');
   });
 
   it('rejects a missing customer identity', () => {
