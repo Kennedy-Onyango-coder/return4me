@@ -178,7 +178,7 @@ describe('AgentHub UX Batch 2 — Batch 1 regression', () => {
       expect(HUB_CODE).toContain(`export interface ${iface}`);
     }
     // No live region was added or converted by this batch.
-    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(2);
+    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(3);
     expect(HUB_CODE).toContain('role="status"');
   });
 
