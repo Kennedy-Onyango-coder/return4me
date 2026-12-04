@@ -69,6 +69,7 @@ export const categories = pgTable("categories", {
   delay_fee: numeric("delay_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   ceiling_percent: numeric("ceiling_percent", { precision: 5, scale: 2 }).default("10.00").notNull(),
   replacement_value_reference: numeric("replacement_value_reference", { precision: 12, scale: 2 }).default("0.00").notNull(),
+  pricing_policy_version: integer("pricing_policy_version").default(0).notNull(),
   finder_pct: numeric("finder_pct", { precision: 5, scale: 2 }).default("33.00").notNull(),
   agent_pct: numeric("agent_pct", { precision: 5, scale: 2 }).default("25.00").notNull(),
   platform_pct: numeric("platform_pct", { precision: 5, scale: 2 }).default("42.00").notNull(),
