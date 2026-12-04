@@ -31,6 +31,8 @@ const baseProps: AgentHubProps = {
     location_address: 'Kimathi Street, Nairobi',
     payout_method_type: 'Personal M-Pesa',
     mpesa_till_or_paybill: RAW_PHONE,
+    has_shop_photo: true,
+    has_id_document: true,
   },
   agentEarnings: null,
   expectedDropoffs: [],
@@ -78,6 +80,14 @@ const baseProps: AgentHubProps = {
   processingItemId: null,
   handleConfirmViewing: () => {},
   handleConfirmHandover: () => {},
+  shopPhotoFile: null,
+  idDocumentFile: null,
+  setShopPhotoFile: () => {},
+  setIdDocumentFile: () => {},
+  uploadAgentDocuments: () => {},
+  documentsUploading: false,
+  documentsError: '',
+  documentsSuccess: '',
 };
 
 const renderHub = (overrides: Partial<AgentHubProps> = {}) =>
