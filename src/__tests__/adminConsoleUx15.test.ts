@@ -312,7 +312,7 @@ describe('UX-15B: the console section navigation', () => {
   it('uses the registry as the single source of section names and icons', () => {
     expect(ADMIN_NAV_GROUPS.flatMap((group) => group.items.map((item) => item.label))).toEqual([
       'Overview', 'Claims', 'Ledger', 'Disputes & Refunds', 'Payout Integrity', 'Payment Webhooks',
-      'Agents Hub', 'Found Items', 'Stranded Items', 'Lost Reports', 'Manual Review',
+      'Agent Hub', 'Found Items', 'Stranded Items', 'Lost Reports', 'Manual Review',
       'Notification Outbox', 'Publication Activity', 'Categories & Fees', 'Payment Strikes', 'Account Security', 'Audit Log',
     ]);
     expect(NAV).toContain('const Icon = item.icon;');
