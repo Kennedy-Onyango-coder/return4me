@@ -48,6 +48,8 @@ describe('B2 — AgentQueueSelf projection', () => {
       'mpesa_till_or_paybill',
       'payout_method_type',
       'shop_photo_url',
+      'has_shop_photo',
+      'has_id_document',
     ]);
     expect(toAgentQueueSelf(fullAgent, signedPhotoUrl)).toEqual({
       business_name: 'Umoja Handover Hub 1 Ltd',
@@ -55,11 +57,15 @@ describe('B2 — AgentQueueSelf projection', () => {
       payout_method_type: 'Personal M-Pesa',
       mpesa_till_or_paybill: '1234567',
       shop_photo_url: signedPhotoUrl,
+      has_shop_photo: true,
+      has_id_document: true,
     });
   });
 
   it('uses a null photo when no browser-safe URL was resolved', () => {
     expect(toAgentQueueSelf(fullAgent).shop_photo_url).toBeNull();
+    expect(toAgentQueueSelf({ ...fullAgent, shop_photo_url: null, id_document_photo_url: null }).has_shop_photo).toBe(false);
+    expect(toAgentQueueSelf({ ...fullAgent, shop_photo_url: null, id_document_photo_url: null }).has_id_document).toBe(false);
   });
 
   it('never exposes sensitive or unrelated fields', () => {
