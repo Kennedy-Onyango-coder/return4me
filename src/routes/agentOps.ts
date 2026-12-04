@@ -125,7 +125,8 @@ export function registerAgentOperationalRoutes(
     if (!shopPhotoBase64 && !idDocumentPhotoBase64) {
       return res.status(400).json({ error: 'Choose at least one missing document to upload.' });
     }
-    if (shopPhotoBase64.length > 7 * 1024 * 1024 || idDocumentPhotoBase64.length > 7 * 1024 * 1024) {
+    const decodedImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
+    if ((shopPhotoBase64 && decodedImageBytes(shopPhotoBase64) > 5 * 1024 * 1024) || (idDocumentPhotoBase64 && decodedImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024)) {
       return res.status(413).json({ error: 'Each photograph must be 5MB or smaller.' });
     }
     if (shopPhotoBase64 && !isBrowserDisplayableImageSignature(shopPhotoBase64)) {
