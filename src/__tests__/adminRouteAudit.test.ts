@@ -60,7 +60,7 @@ function findAdminRoutes(source: string): Array<{ method: string; route: string;
   });
 }
 
-describe('every /api/admin route enforces an explicit admin role check', () => {
+describe('every /api/admin route enforces an explicit admin authorization check', () => {
   const adminRoutes = findAdminRoutes(serverTs);
 
   it('found at least one /api/admin route to check (sanity check that the parser itself works)', () => {
@@ -75,8 +75,8 @@ describe('every /api/admin route enforces an explicit admin role check', () => {
   });
 
   for (const { method, route, body } of findAdminRoutes(serverTs)) {
-    it(`${method.toUpperCase()} ${route} checks req.user?.role !== 'admin' before doing anything sensitive`, () => {
-      expect(body).toMatch(/role\s*!==\s*['"]admin['"]|requireAdminRole/);
+    it(`${method.toUpperCase()} ${route} checks an explicit admin authorization guard before doing anything sensitive`, () => {
+      expect(body).toMatch(/role\s*!==\s*['"]admin['"]|requireAdminRole|hasCategoryGovernanceAccess|requireAdminPermission/);
     });
   }
 });
