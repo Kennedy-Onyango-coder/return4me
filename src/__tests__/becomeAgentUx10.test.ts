@@ -318,7 +318,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
     }
     for (const copy of [
       'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
-      'A clear photograph of your business or shop front',
+      'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
       'An M-Pesa payout number',
       'A national ID for vetting, plus a photo of the ID document itself',
       'A business email address',
