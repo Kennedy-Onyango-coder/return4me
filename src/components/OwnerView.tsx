@@ -1686,6 +1686,13 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 : 'You will see the exact Admin-configured recovery fee before any M-Pesa payment prompt is sent.'}
 
             </p>
+            <p className="text-ink-muted text-xs leading-relaxed">
+              {'Before paying, please review the '}
+              <a href="/legal/index.html#fees" className="font-bold text-primary-green underline">{'Fees, Payments and Refunds Policy'}</a>
+              {' and the '}
+              <a href="/legal/index.html#claims" className="font-bold text-primary-green underline">{'Claims, Ownership Verification and Handover Policy'}</a>
+              {'. The amount shown here is the amount attached to this claim.'}
+            </p>
           </div>
 
           {strikeWarning && (
