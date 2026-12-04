@@ -30,9 +30,9 @@ The customer fee is split into three transparent effort components:
 
 Processing allowance is not a per-day surcharge. The system must not charge a claimant more because Return4me or an Agent took longer than expected.
 
-The Admin may optionally enter a category-level reference replacement value. When set, the default 10% ceiling limits the new-item recovery fee to 10% of that Admin-owned reference value. Finder estimates do not set or influence this reference. When no reference is configured, the configured customer recovery fee is used without a replacement-value cap. The Admin form previews the actual fee and payout amounts after the ceiling is applied.
+The Admin may optionally enter a category-level reference replacement value. When set, the Admin-selected ceiling (10% by default and adjustable per category) limits the new-item recovery fee to that percentage of the Admin-owned reference value. Finder estimates do not set or influence this reference. When no reference is configured, the configured customer recovery fee is used without a replacement-value cap. The Admin form previews the actual fee and payout amounts after the ceiling is applied.
 
-The 10% ceiling is a starting policy, not a claim that every item has the same replacement cost. Admin should set a reference value only when there is a defensible typical value or value band for the category. For wide-value categories, prefer a conservative representative reference and review it periodically. Do not let the Finder or Agent set the reference or alter the payout split.
+The 10% default ceiling is a starting policy, not a claim that every item has the same replacement cost. Admin should set a reference value only when there is a defensible typical value or value band for the category. For wide-value categories, prefer a conservative representative reference and review it periodically. Do not let the Finder or Agent set the reference or alter the payout split.
 
 ## Added everyday categories
 
