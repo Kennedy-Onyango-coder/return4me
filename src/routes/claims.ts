@@ -78,6 +78,7 @@ import { requireCustomerAuth, resolveOptionalCustomer, linkVerifiedClaimToCustom
 import { produceClaimVerificationAccepted } from '../services/claimNotificationProducers.ts';
 
 import { toOwnerSafeClaimView } from '../services/ownerSafeViews.ts';
+import { resolveAuthenticatedClaimIdentity } from '../services/claimIdentityBinding.ts';
 
 /**
  * E1 seam for the Track-Claim OTP.
@@ -223,7 +224,7 @@ export function registerClaimRoutes(
   // requireCustomerAuth"). Nothing about the OTP contract, the phone match,
   // the state machine or the optional link is altered by this boundary.
   app.post('/api/claims/submit', requireCustomerAuth, async (req, res) => {
-    const { itemId, ownerPhone, securityAnswers, verificationTier, idProofBase64, termsAccepted, ownerIdentifyingDetails, ownerEmail } = req.body;
+    const { itemId, ownerPhone, securityAnswers, verificationTier, idProofBase64, termsAccepted, ownerIdentifyingDetails } = req.body;
 
     if (await isPlatformOperationPaused(pauseSettingKey('claims'))) {
       return res.status(503).json({ error: PAUSED_MESSAGES.claims });
@@ -245,6 +246,15 @@ export function registerClaimRoutes(
     if (!/^\+254\d{9}$/.test(normalizedOwnerPhone)) {
       return res.status(400).json({ error: 'A valid Kenyan phone number is required.' });
     }
+
+    // Bind the claim identity to the authenticated account, never to contact
+    // details supplied in the request body. The same verified mailbox is used
+    // by the OTP and later pickup communications.
+    const claimIdentity = resolveAuthenticatedClaimIdentity(req.customer, normalizedOwnerPhone);
+    if (!claimIdentity.ok) {
+      return res.status(403).json({ error: claimIdentity.message });
+    }
+    const verifiedOwnerEmail = claimIdentity.ownerEmail;
 
     const ownerIdentifyingDetailValue =
       typeof ownerIdentifyingDetails === 'string' ? ownerIdentifyingDetails.trim() : '';
@@ -357,7 +367,7 @@ export function registerClaimRoutes(
             id: newClaimCode,
             item_id: itemId,
             owner_phone: normalizedOwnerPhone,
-            owner_email: ownerEmail || null,
+            owner_email: verifiedOwnerEmail,
             security_answers: sanitizedAnswers,
             verification_tier: verificationTier || 1,
             status: 'disputed',
@@ -459,7 +469,7 @@ export function registerClaimRoutes(
           id: claimCode,
           item_id: itemId,
           owner_phone: normalizedOwnerPhone,
-          owner_email: ownerEmail || null,
+          owner_email: verifiedOwnerEmail,
           security_answers: sanitizedAnswers,
           verification_tier: isTier3 ? 3 : 2,
           status: 'pending_verification',

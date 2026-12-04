@@ -7511,6 +7511,28 @@ class DatabaseEngine {
     // (no partial write to undo).
     try {
       return await drizzleDb.transaction(async (tx) => {
+        // Serialize payment confirmation against Admin legal-hold writes by
+        // locking the item row in this transaction. A hold committed before this
+        // point prevents escrow confirmation; if payment wins the lock first, the
+        // subsequent hold still blocks handover and payout authorization.
+        const claimItemRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const guardedItemId = claimItemRows[0]?.item_id;
+        if (!guardedItemId) return false;
+        const guardedItemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, guardedItemId))
+          .for('update');
+        const guardedItemStatus = guardedItemRows[0]?.status;
+        if (!guardedItemStatus || guardedItemStatus === 'legal_hold' || guardedItemStatus === 'suspected_stolen') {
+          console.warn(`[ESCROW ATOMIC] Refusing escrow hold for claim ${claimId}: item is unavailable or under legal review.`);
+          return false;
+        }
+
         // (1) Resolve the invoice-bound session FOR THIS CLAIM, if any. The
         //     provider invoice is the binding key (paymentRef === invoiceId). A
         //     'confirmed' session is an already-consumed confirmation (idempotent
