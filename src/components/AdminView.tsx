@@ -6321,7 +6321,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           Fee configuration
                         </h4>
                         <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">
-                          Choose one model: a flat override, or the Recovery Fee Engine that prices every item at report time.
+                          Set one customer recovery fee and, where appropriate, an Admin reference replacement value. The server applies the same pricing policy to every new item.
                         </p>
                       </div>
                       {/* ------------------------------------------------------------------
@@ -6429,7 +6429,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         Recovery Fee Engine Config
                       </p>
                       <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                        rawFee = Base + Complexity + Delay. If a finder gives a declared value, the fee is capped at Ceiling % of that value (never raised above rawFee). Split % applies to the resulting fee, not the item's value.
+                        rawFee = Base + Complexity + Processing Allowance. If an Admin reference replacement value is configured, the fee is capped at 10% of that value. Finder estimates never control the price.
                       </p>
                       <div className="grid grid-cols-3 gap-3">
                         <Input
@@ -6449,7 +6449,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           disabled
                         />
                         <Input
-                          label="Delay Fee (KES)"
+                          label="Processing Allowance (KES)"
                           id="cat-form-delay-fee"
                           type="number" step="0.01" min="0"
                           value={catFormDelayFee}
@@ -6549,7 +6549,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           </p>
                         )}
                         <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                          Preview only, with no declared value — so it prices at Base + Complexity + Delay. When configured, the fee is capped at 10% of this Admin-owned replacement-value reference. Finder estimates do not control pricing. The server recomputes the split and locks the amount at Agent approval.
+                          Preview uses the Admin-owned replacement-value reference when one is configured. Otherwise it prices at Base + Complexity + Processing Allowance. Finder estimates do not control pricing. The server recomputes the split and locks the amount at Agent approval.
                         </p>
                         </>
                         ) : (
