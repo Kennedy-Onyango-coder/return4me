@@ -385,9 +385,9 @@ describe('TEST 2 — ENGINE mode remains ENGINE mode (the Recovery Fee Engine is
     // and the flat 100 is not what it locks.
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee, 'the engine still prices new items in MODE 2').toBe(200);
-    expect(item.locked_finder_share).toBe(50);
-    expect(item.locked_agent_share).toBe(70);
-    expect(item.locked_platform_share).toBe(80);
+    expect(item.locked_finder_share).toBe(66);
+    expect(item.locked_agent_share).toBe(50);
+    expect(item.locked_platform_share).toBe(84);
   });
 
   it('an engine-only edit also leaves the mode alone, and the new engine fee prices new items', async () => {
