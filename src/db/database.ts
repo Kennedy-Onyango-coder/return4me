@@ -2182,11 +2182,28 @@ class DatabaseEngine {
         name_en: "Other (describe it) — Non-Document Item",
         name_sw: "Nyingine (ieleze) — Kitu Kisicho Hati",
         total_fee: 500,
-        finder_share: 200,
-        agent_share: 160,
-        platform_share: 140,
+        finder_share: 165,
+        agent_share: 125,
+        platform_share: 210,
         is_sensitive_document: false,
       },
+      // Additional everyday categories. Fees are affordable starting points;
+      // the Admin can revise the category amount before new reports are priced.
+      { id: "office-access-card", name_en: "Office / Building Access Card", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "sim-card", name_en: "SIM Card / SIM Pack", name_sw: "", total_fee: 100, finder_share: 33, agent_share: 25, platform_share: 42, is_sensitive_document: true },
+      { id: "vehicle-key-fob", name_en: "Vehicle Keys / Remote Key Fob", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
+      { id: "helmet", name_en: "Motorcycle / Bicycle Helmet", name_sw: "", total_fee: 200, finder_share: 66, agent_share: 50, platform_share: 84, is_sensitive_document: false },
+      { id: "router-mifi", name_en: "Router / MiFi / Modem", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
+      { id: "computer-accessory", name_en: "Computer Accessories / Adapter", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "desktop-computer", name_en: "Desktop Computer / Monitor", name_sw: "", total_fee: 500, finder_share: 165, agent_share: 125, platform_share: 210, is_sensitive_document: false },
+      { id: "printer-scanner", name_en: "Printer / Scanner", name_sw: "", total_fee: 400, finder_share: 132, agent_share: 100, platform_share: 168, is_sensitive_document: false },
+      { id: "clothing-uniform", name_en: "Clothing / Jacket / Uniform", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "shoes-footwear", name_en: "Shoes / Footwear", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "sports-equipment", name_en: "Sports / Recreational Equipment", name_sw: "", total_fee: 250, finder_share: 82.5, agent_share: 62.5, platform_share: 105, is_sensitive_document: false },
+      { id: "musical-instrument", name_en: "Musical Instrument", name_sw: "", total_fee: 350, finder_share: 115.5, agent_share: 87.5, platform_share: 147, is_sensitive_document: false },
+      { id: "tools-toolkit", name_en: "Tools / Tool Kit", name_sw: "", total_fee: 250, finder_share: 82.5, agent_share: 62.5, platform_share: 105, is_sensitive_document: false },
+      { id: "water-bottle-flask", name_en: "Water Bottle / Flask / Lunchbox", name_sw: "", total_fee: 100, finder_share: 33, agent_share: 25, platform_share: 42, is_sensitive_document: false },
+      { id: "suitcase-luggage", name_en: "Suitcase / Travel Luggage", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
     ];
 
     // Derives Recovery Fee Engine inputs (base/complexity/delay) from each
