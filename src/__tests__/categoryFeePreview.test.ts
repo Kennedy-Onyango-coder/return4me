@@ -108,23 +108,18 @@ describe('Case 2 — rounding is the engine’s, at 2 decimals', () => {
   });
 });
 
-describe('Case 3 — finder reward cap', () => {
+describe('Case 3 — legacy finder caps cannot alter the fixed allocation', () => {
   const fee = computeRecoveryFee(category({ base_fee: 1000, finder_reward_cap: 100 }), null);
 
-  it('caps the finder share and lets the platform absorb the difference', () => {
-    expect(fee.finderCapApplied).toBe(true);
-    expect(fee.finderAmount).toBe(100);
+  it('keeps the 33 / 25 / 42 split even when a legacy cap is present', () => {
+    expect(fee.finderCapApplied).toBe(false);
+    expect(fee.finderAmount).toBe(330);
     expect(fee.agentAmount).toBe(250);
-    expect(fee.platformAmount).toBe(650);
+    expect(fee.platformAmount).toBe(420);
   });
 
   it('still reconciles to the claim fee', () => {
     expect(fee.finderAmount + fee.agentAmount + fee.platformAmount).toBe(fee.totalFee);
-  });
-
-  it('the preview surfaces the cap to the admin', () => {
-    expect(adminCode).toContain('enginePreview.finderCapApplied');
-    expect(adminTsx).toMatch(/Finder reward cap applied/);
   });
 });
 
