@@ -1073,22 +1073,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                       required
                     />
                     <label htmlFor="agreed-terms" className="cursor-pointer select-none text-body leading-relaxed text-[var(--appearance-text-secondary)]">
-                      {'I have read and agree to the Return4me '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('terms')}
-                        className="inline font-bold text-[var(--appearance-primary)] hover:underline"
-                      >
-                        {'Terms of Service'}
-                      </button>{' '}
-                      {'and the '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('privacy')}
-                        className="inline font-bold text-[var(--appearance-primary)] hover:underline"
-                      >
-                        {'Privacy Policy'}
-                      </button>
+                      {'I have read and agree to the '}
+                      <a href="/legal/index.html#terms" className="inline font-bold text-[var(--appearance-primary)] underline">Terms of Service</a>{' and '}
+                      <a href="/legal/index.html#agent-agreement" className="inline font-bold text-[var(--appearance-primary)] underline">Agent Partner Agreement</a>{' and '}
+                      <a href="/legal/index.html#agent-code" className="inline font-bold text-[var(--appearance-primary)] underline">Agent Code of Conduct</a>{'. I acknowledge the '}
+                      <a href="/legal/index.html#privacy" className="inline font-bold text-[var(--appearance-primary)] underline">Privacy Policy</a>{' and the handling of my application and vetting information.'}
                     </label>
                   </div>
                 ) : null
@@ -1325,6 +1314,20 @@ export default function AgentView({ token, setToken, categories, refreshCategori
           categories={categories}
           holdingPickups={holdingPickups}
         />
+      )}
+
+      {token && agentStatus === 'active' && agentProfile && (
+        <nav aria-label="Agent policies" className="mx-auto mt-6 max-w-6xl rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4">
+          <h2 className="text-body font-extrabold text-[var(--appearance-text-primary)]">Agent policies and support</h2>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold">
+            <a href="/legal/index.html#agent-agreement" className="text-[var(--appearance-primary)] underline">Agent Partner Agreement</a>
+            <a href="/legal/index.html#agent-code" className="text-[var(--appearance-primary)] underline">Code of Conduct</a>
+            <a href="/legal/index.html#claims" className="text-[var(--appearance-primary)] underline">Claims and Handover</a>
+            <a href="/legal/index.html#fees" className="text-[var(--appearance-primary)] underline">Fees and Payouts</a>
+            <a href="/legal/index.html#complaints" className="text-[var(--appearance-primary)] underline">Complaints</a>
+            <a href="mailto:support@return4me.co.ke" className="text-[var(--appearance-primary)] underline">Contact Support</a>
+          </div>
+        </nav>
       )}
 
       {/* AGENT DASHBOARD BATCH 2 — payout destination settings.
