@@ -111,6 +111,15 @@ describe('10-A: a category created over HTTP is served by GET /api/categories', 
     expect(created.json?.success).toBe(true);
     expect(created.json?.category?.id).toBe(id);
     expect(created.json?.category?.name_sw).toBe('');
+    // The API ignores caller-supplied split amounts and derives the fixed
+    // 33/25/42 allocation from the one customer recovery fee.
+    expect(Number(created.json?.category?.total_fee)).toBe(500);
+    expect(Number(created.json?.category?.finder_share)).toBe(165);
+    expect(Number(created.json?.category?.agent_share)).toBe(125);
+    expect(Number(created.json?.category?.platform_share)).toBe(210);
+    expect(created.json?.category?.finder_pct).toBe('33.00');
+    expect(created.json?.category?.agent_pct).toBe('25.00');
+    expect(created.json?.category?.platform_pct).toBe('42.00');
   });
 
   it('GET /api/categories returns it — the propagation chain the audit found broken', async () => {
