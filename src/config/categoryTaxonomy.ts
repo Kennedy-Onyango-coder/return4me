@@ -85,7 +85,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Mikoba, Mizigo na Vifaa vya Kubeba',
     blurbEn: 'Backpacks, handbags, document bags and travel luggage.',
     blurbSw: 'Mikoba ya mgongoni, mikoba ya mkono, mifuko ya hati na mizigo.',
-    ids: ['bag-with-documents', 'bag-no-docs'],
+    ids: ['bag-with-documents', 'bag-no-docs', 'suitcase-luggage'],
   },
   {
     key: 'phones-electronics',
@@ -94,7 +94,8 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     blurbEn: 'Phones, computers, storage, audio and charging accessories.',
     blurbSw: 'Simu, kompyuta, hifadhi, sauti na vifaa vya kuchaji.',
     ids: [
-      'smartphone', 'feature-phone', 'tablet', 'laptop', 'smartwatch',
+      'smartphone', 'feature-phone', 'tablet', 'laptop', 'smartwatch', 'sim-card', 'router-mifi',
+      'computer-accessory', 'desktop-computer', 'printer-scanner',
       'wireless-earphones', 'headphones', 'camera', 'gaming-console',
       'powerbank', 'phone-charger', 'usb-cable', 'flash-drive-hdd', 'memory-card',
     ],
@@ -105,7 +106,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Funguo na Ufikiaji',
     blurbEn: 'House, office and vehicle keys, and padlocks.',
     blurbSw: 'Funguo za nyumbani, ofisini na za gari, pamoja na kufuli.',
-    ids: ['bunch-of-keys', 'single-key', 'padlock'],
+    ids: ['bunch-of-keys', 'single-key', 'padlock', 'office-access-card'],
   },
   {
     key: 'jewellery-eyewear',
@@ -129,7 +130,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Vitu Vingine',
     blurbEn: 'Anything not covered above — including umbrellas and bicycles.',
     blurbSw: 'Kitu chochote kisichoainishwa juu — pamoja na mwavuli na baiskeli.',
-    ids: ['other-item', 'umbrella', 'bicycle'],
+    ids: ['other-item', 'umbrella', 'bicycle', 'clothing-uniform', 'shoes-footwear', 'sports-equipment', 'musical-instrument', 'tools-toolkit', 'water-bottle-flask'],
   },
 ] as const;
 
