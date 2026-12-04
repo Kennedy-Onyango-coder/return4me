@@ -152,7 +152,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const {
-        id, name_en, total_fee, is_sensitive_document,
+        id, name_en, total_fee, is_sensitive_document, replacement_value_reference,
         elevated_review, public_clue_style, is_active,
       } = req.body;
 
@@ -193,6 +193,10 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       const total = Number(numTotal.toFixed(2));
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
+      const replacementValueReference = Number(replacement_value_reference ?? 0);
+      if (!Number.isFinite(replacementValueReference) || replacementValueReference < 0) {
+        return res.status(400).json({ error: 'The Admin reference replacement value must be zero or a positive KES amount.' });
+      }
 
       const newCat = await db.createCategory({
         id,
@@ -221,6 +225,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         complexity_fee: defaultComponents.complexity_fee,
         delay_fee: defaultComponents.delay_fee,
         ceiling_percent: 10,
+        replacement_value_reference: replacementValueReference,
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
