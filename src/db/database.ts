@@ -2217,7 +2217,7 @@ class DatabaseEngine {
     // the ceiling. Split: complexity gets a larger share of total_fee for
     // sensitive documents (they require more careful agent verification —
     // matching a name/ID number against a physical document — than a
-    // generic electronics item does); delay absorbs the rounding remainder
+    // generic electronics item does); processing absorbs the rounding remainder
     // so base + complexity + delay always sums back to total_fee exactly.
     // finder/agent/platform percentages use the documented 33/25/42 split, and
     // finder_share/agent_share/platform_share are recomputed from total_fee
