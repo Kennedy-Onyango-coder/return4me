@@ -18,7 +18,7 @@ const baseCategory: FeeEngineCategoryInput = {
   base_fee: 300,
   complexity_fee: 100,
   delay_fee: 50,
-  ceiling_percent: 12,
+  ceiling_percent: 10,
   finder_pct: 33,
   agent_pct: 25,
   platform_pct: 42,
