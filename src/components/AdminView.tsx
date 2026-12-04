@@ -4,6 +4,7 @@ import { translations } from '../types';
 // SAME authoritative engine the server uses, so the numbers an admin sees in
 // the console are the numbers the claim will actually be priced from.
 import { computeRecoveryFee } from '../services/feeEngine';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts';
 // STAGE 3B-3 — the SAME pure reason policy the server enforces. Imported rather
 // than restated so the operator's inline verdict and the server's 400 can never
 // disagree about what a valid reason is.
@@ -706,9 +707,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [catFormComplexityFee, setCatFormComplexityFee] = useState(0);
   const [catFormDelayFee, setCatFormDelayFee] = useState(0);
   const [catFormCeilingPercent, setCatFormCeilingPercent] = useState(12);
-  const [catFormFinderPct, setCatFormFinderPct] = useState(25);
-  const [catFormAgentPct, setCatFormAgentPct] = useState(35);
-  const [catFormPlatformPct, setCatFormPlatformPct] = useState(40);
+  const [catFormFinderPct, setCatFormFinderPct] = useState(33);
+  const [catFormAgentPct, setCatFormAgentPct] = useState(25);
+  const [catFormPlatformPct, setCatFormPlatformPct] = useState(42);
   const [catFormFinderRewardCap, setCatFormFinderRewardCap] = useState<string>('');
   const [catFormElevatedReview, setCatFormElevatedReview] = useState(false);
   const [catFormIsAdminModified, setCatFormIsAdminModified] = useState(false);
@@ -730,9 +731,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormComplexityFee(0);
       setCatFormDelayFee(0);
       setCatFormCeilingPercent(12);
-      setCatFormFinderPct(25);
-      setCatFormAgentPct(35);
-      setCatFormPlatformPct(40);
+      setCatFormFinderPct(CATEGORY_PAYOUT_PERCENTAGES.finder);
+      setCatFormAgentPct(CATEGORY_PAYOUT_PERCENTAGES.agent);
+      setCatFormPlatformPct(CATEGORY_PAYOUT_PERCENTAGES.platform);
       setCatFormFinderRewardCap('');
       setCatFormElevatedReview(false);
       setCatFormIsAdminModified(false);
@@ -741,21 +742,22 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     } else if (mode === 'edit' && cat) {
       setCatFormId(cat.id);
       setCatFormNameEn(cat.name_en);
-      setCatFormTotalFee(typeof cat.total_fee === 'string' ? parseFloat(cat.total_fee) : cat.total_fee);
-      setCatFormFinderShare(typeof cat.finder_share === 'string' ? parseFloat(cat.finder_share) : cat.finder_share);
-      setCatFormAgentShare(typeof cat.agent_share === 'string' ? parseFloat(cat.agent_share) : cat.agent_share);
-      setCatFormPlatformShare(typeof cat.platform_share === 'string' ? parseFloat(cat.platform_share) : cat.platform_share);
+      setCatFormTotalFee(Number(cat.total_fee) || 0);
+      const loadedSplit = calculateCategoryPayoutSplit(Number(cat.total_fee) || 0);
+      setCatFormFinderShare(loadedSplit.finderShare);
+      setCatFormAgentShare(loadedSplit.agentShare);
+      setCatFormPlatformShare(loadedSplit.platformShare);
       setCatFormIsSensitive(cat.is_sensitive_document || false);
       setCatFormBaseFee(cat.base_fee !== undefined && cat.base_fee !== null ? Number(cat.base_fee) : 0);
       setCatFormComplexityFee(cat.complexity_fee !== undefined && cat.complexity_fee !== null ? Number(cat.complexity_fee) : 0);
       setCatFormDelayFee(cat.delay_fee !== undefined && cat.delay_fee !== null ? Number(cat.delay_fee) : 0);
       setCatFormCeilingPercent(cat.ceiling_percent !== undefined && cat.ceiling_percent !== null ? Number(cat.ceiling_percent) : 12);
-      setCatFormFinderPct(cat.finder_pct !== undefined && cat.finder_pct !== null ? Number(cat.finder_pct) : 25);
-      setCatFormAgentPct(cat.agent_pct !== undefined && cat.agent_pct !== null ? Number(cat.agent_pct) : 35);
-      setCatFormPlatformPct(cat.platform_pct !== undefined && cat.platform_pct !== null ? Number(cat.platform_pct) : 40);
+      setCatFormFinderPct(CATEGORY_PAYOUT_PERCENTAGES.finder);
+      setCatFormAgentPct(CATEGORY_PAYOUT_PERCENTAGES.agent);
+      setCatFormPlatformPct(CATEGORY_PAYOUT_PERCENTAGES.platform);
       setCatFormFinderRewardCap(cat.finder_reward_cap !== undefined && cat.finder_reward_cap !== null ? String(cat.finder_reward_cap) : '');
       setCatFormElevatedReview(cat.elevated_review || false);
-      setCatFormIsAdminModified(cat.is_admin_modified || false);
+      setCatFormIsAdminModified(false);
       setCatFormPublicClueStyle(cat.public_clue_style || 'generic');
       setSelectedCategory(cat);
     }
@@ -1251,55 +1253,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       return;
     }
 
-    const total = parseFloat(Number(catFormTotalFee).toFixed(2));
-    const sharesSum = parseFloat((Number(catFormFinderShare) + Number(catFormAgentShare) + Number(catFormPlatformShare)).toFixed(2));
-
-    if (total !== sharesSum) {
-      setDataError(`Validation Error: The shares (Finder: KES ${catFormFinderShare} + Agent: KES ${catFormAgentShare} + Platform: KES ${catFormPlatformShare} = KES ${sharesSum}) must exactly equal the Total Fee: KES ${catFormTotalFee}.`);
+    const total = Number(Number(catFormTotalFee).toFixed(2));
+    if (!Number.isFinite(total) || total <= 0) {
+      setDataError('Enter a positive customer recovery fee before saving this category.');
       return;
     }
-    // -------------------------------------------------------------------------
-    // PRICING-AUTHORITY GUARD (Issue A) — AN ADMIN MUST NOT "SUCCESSFULLY" EDIT A
-    // FLAT PRICE THE NEW-ITEM PRICING PATH IGNORES.
-    //
-    // THE PRODUCTION SCENARIO THIS BLOCKS: a USB cable category was in RECOVERY
-    // FEE ENGINE mode (is_admin_modified = false). Its visible Total Fee was
-    // changed from KES 200 to KES 100, the save returned 200 OK, and the admin
-    // list showed the new price — yet the next reported item still locked KES
-    // 200, because in engine mode the flat Total Fee is not what prices anything.
-    // Nothing failed; the admin was simply editing a field that had no effect.
-    //
-    // The server contract is deliberately unchanged and explicit: is_admin_modified
-    // selects the mode, and MODE 2 prices from the engine. So this guard does not
-    // flip any state behind the admin's back — it refuses the ambiguous save and
-    // says exactly what to do instead (tick the override, or edit the engine
-    // fields). The server independently refuses a request that changes the flat
-    // prices without stating a mode at all.
-    //
-    // It only ever fires when the FLAT values actually differ from the values the
-    // category was loaded with, so an ordinary edit (name, engine field, masking
-    // style) is never blocked.
-    // -------------------------------------------------------------------------
-    if (showCategoryForm === 'edit' && selectedCategory && !catFormIsAdminModified) {
-      const loadedTotal = Number(selectedCategory.total_fee);
-      const loadedFinder = Number(selectedCategory.finder_share);
-      const loadedAgent = Number(selectedCategory.agent_share);
-      const loadedPlatform = Number(selectedCategory.platform_share);
-      const flatPricesEdited =
-        total !== loadedTotal ||
-        parseFloat(Number(catFormFinderShare).toFixed(2)) !== loadedFinder ||
-        parseFloat(Number(catFormAgentShare).toFixed(2)) !== loadedAgent ||
-        parseFloat(Number(catFormPlatformShare).toFixed(2)) !== loadedPlatform;
-      if (flatPricesEdited) {
-        setDataError(
-          'Save blocked: you changed the flat pricing values (Total / Finder / Agent / Platform) while this category is in MODE 2 — RECOVERY FEE ENGINE, where those flat values are NOT used to price a new item. ' +
-          'Tick "Use flat fee override" above to make them authoritative (MODE 1), or undo the flat-value changes and configure the fee with Base / Complexity / Delay instead.'
-        );
-        return;
-      }
-    }
-
-
+    const payoutSplit = calculateCategoryPayoutSplit(total);
+    const feeComponents = deriveCategoryFeeComponents(total, catFormIsSensitive);
 
     setCatSaving(true);
     try {
@@ -1312,20 +1272,20 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         id: catFormId,
         name_en: catFormNameEn,
         total_fee: catFormTotalFee,
-        finder_share: catFormFinderShare,
-        agent_share: catFormAgentShare,
-        platform_share: catFormPlatformShare,
+        finder_share: payoutSplit.finderShare,
+        agent_share: payoutSplit.agentShare,
+        platform_share: payoutSplit.platformShare,
         is_sensitive_document: catFormIsSensitive,
-        base_fee: catFormBaseFee,
-        complexity_fee: catFormComplexityFee,
-        delay_fee: catFormDelayFee,
-        ceiling_percent: catFormCeilingPercent,
-        finder_pct: catFormFinderPct,
-        agent_pct: catFormAgentPct,
-        platform_pct: catFormPlatformPct,
-        finder_reward_cap: catFormFinderRewardCap.trim() === '' ? null : parseFloat(catFormFinderRewardCap),
+        base_fee: feeComponents.base_fee,
+        complexity_fee: feeComponents.complexity_fee,
+        delay_fee: feeComponents.delay_fee,
+        ceiling_percent: 10,
+        finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+        agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+        platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
+        finder_reward_cap: null,
         elevated_review: catFormElevatedReview,
-        is_admin_modified: catFormIsAdminModified,
+        is_admin_modified: false,
         public_clue_style: catFormPublicClueStyle,
       };
 
@@ -3312,9 +3272,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           complexity_fee: Number(catFormComplexityFee) || 0,
           delay_fee: Number(catFormDelayFee) || 0,
           ceiling_percent: Number(catFormCeilingPercent) || 0,
-          finder_pct: Number(catFormFinderPct) || 0,
-          agent_pct: Number(catFormAgentPct) || 0,
-          platform_pct: Number(catFormPlatformPct) || 0,
+          finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+          agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+          platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
           finder_reward_cap:
             catFormFinderRewardCap.trim() === '' ? null : Number(catFormFinderRewardCap),
         },
@@ -3325,10 +3285,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       catFormComplexityFee,
       catFormDelayFee,
       catFormCeilingPercent,
-      catFormFinderPct,
-      catFormAgentPct,
-      catFormPlatformPct,
-      catFormFinderRewardCap,
+            catFormFinderRewardCap,
     ],
   );
 
@@ -3345,8 +3302,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // computed fee would be a FABRICATED financial value. So the preview says it is
   // not yet calculable instead — it never dresses up an unconfigured form as a
   // real split.
-  const catFormAmountEntered =
-    (Number(catFormBaseFee) || 0) + (Number(catFormComplexityFee) || 0) + (Number(catFormDelayFee) || 0) > 0;
+  const catFormAmountEntered = Number(catFormTotalFee) > 0;
 
   // The single page-level heading + description for whichever section is open,
   // read from the shared nav registry (AD1 — this file's own table is gone).
@@ -6384,136 +6340,53 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           No second pricing model is introduced: the preview below is still
                           the ONE computeRecoveryFee() the server itself prices with.
                           ------------------------------------------------------------------ */}
-                      <div
-                        id="cat-pricing-mode-banner"
-                        data-pricing-mode={catFormIsAdminModified ? 'flat_admin_override' : 'recovery_fee_engine'}
-                        className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 space-y-2"
-                      >
-                        <p className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
-                          {'Pricing model in force for NEW items'}
-                        </p>
-                        <p className="text-body font-extrabold text-[var(--appearance-text-primary)]">
-                          {catFormIsAdminModified
-                            ? 'MODE 1 — FLAT / ADMIN OVERRIDE is in force'
-                            : 'MODE 2 — RECOVERY FEE ENGINE is in force'}
-                        </p>
-                        <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                          {catFormIsAdminModified
-                            ? 'Every new item locks the flat Total / Finder / Agent / Platform amounts exactly as entered below. The Recovery Fee Engine configuration is ignored entirely.'
-                            : 'Every new item is priced by the Recovery Fee Engine from Base + Complexity + Delay (capped only by the Ceiling % and the finder cap). The flat Total / Finder / Agent / Platform fields below are stored but are NOT used to price anything, so editing them will not change what a new item is charged.'}
-                        </p>
-                        <p className="text-caption font-bold text-[var(--appearance-text-primary)]">
-                          <span id="cat-pricing-mode-authoritative-price">
-                            {catFormIsAdminModified
-                              ? `A new item would lock: KES ${Number(catFormTotalFee) || 0} total — Finder KES ${Number(catFormFinderShare) || 0}, Agent KES ${Number(catFormAgentShare) || 0}, Platform KES ${Number(catFormPlatformShare) || 0}.`
-                              : `A new item would be priced at Base + Complexity + Delay = KES ${enginePreview.totalFee} (before any declared-value ceiling), split Finder KES ${enginePreview.finderAmount} / Agent KES ${enginePreview.agentAmount} / Platform KES ${enginePreview.platformAmount}.`}
-                          </span>
-                        </p>
-                        {!catFormIsAdminModified && (
-                          <button
-                            type="button"
-                            id="cat-pricing-mode-switch-to-flat"
-                            onClick={() => setCatFormIsAdminModified(true)}
-                            className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2 text-caption font-extrabold text-[var(--appearance-text-primary)] hover:border-[var(--appearance-primary)]"
-                          >
-                            {'Make the flat prices authoritative (switch to MODE 1)'}
-                          </button>
-                        )}
+                      <div className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
+                        <p className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">Unified pricing policy</p>
+                        <p className="mt-1 text-body font-bold text-[var(--appearance-text-primary)]">One customer fee. Automatic 33% / 25% / 42% allocation.</p>
+                        <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">The server calculates all payout amounts. These platform-wide percentages cannot be overridden per category. Existing item and claim prices remain locked.</p>
                       </div>
 
-
-
-                      {/* Flat fee override toggle — decides whether total_fee/finder_share/
-                          agent_share/platform_share below win outright (ignoring the Recovery
-                          Fee Engine section further down), or whether the engine computes the
-                          fee fresh from base/complexity/delay/ceiling every time. Previously
-                          this was silently forced on by every save from this form, which meant
-                          editing the engine fields below had no effect the moment you saved —
-                          it's now an explicit choice. */}
-                      <label
-                        htmlFor="catFormIsAdminModified"
-                        className="flex items-start gap-3 min-h-11 rounded-xl border border-status-warning-border bg-status-warning-surface/60 px-3 py-2.5 cursor-pointer"
-                      >
-                        <input
-                          type="checkbox"
-                          id="catFormIsAdminModified"
-                          checked={catFormIsAdminModified}
-                          onChange={(e) => setCatFormIsAdminModified(e.target.checked)}
-                          className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--appearance-border)] text-status-warning cursor-pointer"
-                        />
-                        <span className="text-body text-[var(--appearance-text-primary)]">
-                          <span className="font-bold">Use flat fee override</span>
-                          <span className="mt-0.5 block text-caption text-[var(--appearance-text-muted)]">
-                            When ticked (MODE 1): Total / Finder / Agent / Platform below are authoritative — every new item locks them exactly — and the Recovery Fee Engine config is ignored entirely.
-                            When unticked (MODE 2): the Recovery Fee Engine prices every new item, and these four flat values are NOT used for pricing, so changing them here has no effect on what a new item is charged.
-                          </span>
-                        </span>
-                      </label>
-
-                      {/* Is the flat price below actually the price a new item pays?
-                          Stated on the block itself, so the answer travels with the
-                          fields rather than depending on the admin remembering which
-                          toggle is set. MODE 1 = authoritative, MODE 2 = stored preview
-                          only (the engine prices new items). */}
-                      <p
-                        id="cat-flat-price-authority"
-                        className={`text-caption font-extrabold uppercase tracking-wider ${catFormIsAdminModified ? 'text-status-success' : 'text-status-warning'}`}
-                      >
-                        {catFormIsAdminModified
-                          ? 'These flat prices ARE authoritative (MODE 1) — new items lock them.'
-                          : 'These flat prices are NOT authoritative (MODE 2) — the engine prices new items; these values are stored but ignored.'}
-                      </p>
-
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {/* Total Fee */}
-                      <Input
-                        label="Total Fee (KES)"
-                        id="cat-form-total-fee"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={catFormTotalFee}
-                        onChange={(e) => setCatFormTotalFee(parseFloat(e.target.value) || 0)}
-                        required
-                      />
-
-                      {/* Finder Share */}
-                      <Input
-                        label="Finder Reward (KES)"
-                        id="cat-form-finder-share"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={catFormFinderShare}
-                        onChange={(e) => setCatFormFinderShare(parseFloat(e.target.value) || 0)}
-                        required
-                      />
-
-                      {/* Agent Share */}
-                      <Input
-                        label="Agent Commission (KES)"
-                        id="cat-form-agent-share"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={catFormAgentShare}
-                        onChange={(e) => setCatFormAgentShare(parseFloat(e.target.value) || 0)}
-                        required
-                      />
-
-                      {/* Platform Share */}
-                      <Input
-                        label="Platform Fee (KES)"
-                        id="cat-form-platform-share"
-                        type="number"
-                        step="0.01"
-                        min="0"
-                        value={catFormPlatformShare}
-                        onChange={(e) => setCatFormPlatformShare(parseFloat(e.target.value) || 0)}
-                        required
-                      />
-                    </div>
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4">
+                          <Input
+                            label="Customer recovery fee (KES)"
+                            id="cat-form-total-fee"
+                            type="number"
+                            step="0.01"
+                            min="1"
+                            value={catFormTotalFee}
+                            onChange={(e) => {
+                              const amount = Math.max(0, Number(e.target.value) || 0);
+                              const components = deriveCategoryFeeComponents(amount, catFormIsSensitive);
+                              const split = calculateCategoryPayoutSplit(amount);
+                              setCatFormTotalFee(amount);
+                              setCatFormBaseFee(components.base_fee);
+                              setCatFormComplexityFee(components.complexity_fee);
+                              setCatFormDelayFee(components.delay_fee);
+                              setCatFormFinderShare(split.finderShare);
+                              setCatFormAgentShare(split.agentShare);
+                              setCatFormPlatformShare(split.platformShare);
+                            }}
+                            required
+                            hint="Enter one amount. The three payout amounts are calculated automatically."
+                          />
+                          <p className="mt-3 text-caption text-[var(--appearance-text-muted)]">The amount is internally allocated to coordination, verification complexity and processing effort. There is no per-day delay surcharge.</p>
+                        </div>
+                        <div className="grid grid-cols-3 gap-2">
+                          <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                            <p className="text-caption text-[var(--appearance-text-muted)]">Finder · 33%</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).finderShare)}</p>
+                          </div>
+                          <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                            <p className="text-caption text-[var(--appearance-text-muted)]">Agent · 25%</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).agentShare)}</p>
+                          </div>
+                          <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                            <p className="text-caption text-[var(--appearance-text-muted)]">Platform · 42%</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).platformShare)}</p>
+                          </div>
+                        </div>
+                      </div>
 
                     {/* Math verification helper */}
                     {(() => {
