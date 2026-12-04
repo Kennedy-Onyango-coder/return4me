@@ -8508,6 +8508,7 @@ class DatabaseEngine {
       if (cat.complexity_fee !== undefined) setData.complexity_fee = String(cat.complexity_fee);
       if (cat.delay_fee !== undefined) setData.delay_fee = String(cat.delay_fee);
       if (cat.ceiling_percent !== undefined) setData.ceiling_percent = String(cat.ceiling_percent);
+      if (cat.replacement_value_reference !== undefined) setData.replacement_value_reference = String(cat.replacement_value_reference);
       if (cat.finder_pct !== undefined) setData.finder_pct = String(cat.finder_pct);
       if (cat.agent_pct !== undefined) setData.agent_pct = String(cat.agent_pct);
       if (cat.platform_pct !== undefined) setData.platform_pct = String(cat.platform_pct);
