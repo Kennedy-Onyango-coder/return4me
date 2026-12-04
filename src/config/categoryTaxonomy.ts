@@ -128,7 +128,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     key: 'other',
     labelEn: 'Other Items',
     labelSw: 'Vitu Vingine',
-    blurbEn: 'Anything not covered above — including umbrellas and bicycles.',
+    blurbEn: 'Other everyday personal items, sports equipment, tools and miscellaneous belongings.',
     blurbSw: 'Kitu chochote kisichoainishwa juu — pamoja na mwavuli na baiskeli.',
     ids: ['other-item', 'umbrella', 'bicycle', 'clothing-uniform', 'shoes-footwear', 'sports-equipment', 'musical-instrument', 'tools-toolkit', 'water-bottle-flask'],
   },
