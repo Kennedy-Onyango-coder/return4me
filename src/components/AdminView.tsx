@@ -632,7 +632,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // sensitive vetting evidence and are deliberately NOT part of the bulk
   // /api/admin/dashboard payload. They are fetched on demand for one agent at
   // a time, when that agent's row is expanded.
-  const [agentDocs, setAgentDocs] = useState<{ id: string; business_name: string; shop_photo_url: string | null; id_document_photo_url: string | null } | null>(null);
+  const [agentDocs, setAgentDocs] = useState<{ id: string; business_name: string; shop_photo_url: string | null; id_document_photo_url: string | null; has_shop_photo: boolean; has_id_document: boolean } | null>(null);
   const [agentDocsLoading, setAgentDocsLoading] = useState<string | null>(null);
   const [agentDocsError, setAgentDocsError] = useState<string | null>(null);
 
@@ -4478,11 +4478,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         </div>
                                       )}
                                     </div>
+                                    <p className="text-caption text-[var(--appearance-warning)] pt-1">{[!agentDocs.has_shop_photo ? 'Business-front photograph missing' : null, !agentDocs.has_id_document ? 'National ID photograph missing' : null].filter(Boolean).join(' · ')}</p>
                                   </div>
                                 ) : (
                                   <div className="border-t border-[var(--appearance-border)] pt-3">
                                     <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Agent Verification Photographs</span>
-                                    <p className="text-caption text-[var(--appearance-text-muted)] pt-1">No verification photographs on file for this agent.</p>
+                                    <p className="text-caption text-[var(--appearance-text-muted)] pt-1">{!agentDocs.has_shop_photo && !agentDocs.has_id_document ? 'Neither required photograph is on file.' : `Missing: ${[!agentDocs.has_shop_photo ? 'business-front photograph' : null, !agentDocs.has_id_document ? 'National ID photograph' : null].filter(Boolean).join(' and ')}.`}</p>
                                   </div>
                                 )
                               ) : agentDocsError && expandedAgentId === agent.id ? (
