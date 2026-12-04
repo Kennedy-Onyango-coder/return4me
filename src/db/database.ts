@@ -2270,9 +2270,10 @@ class DatabaseEngine {
     for (const [seedIndex, cat] of list.entries()) {
       const sortOrder = seedIndex + 1;
       try {
-        // CAT-02 — INSERT-ONLY. An existing row is NEVER rewritten from the seed:
-        // its names, fees, flags, clue policy and lifecycle state belong to the
-        // administrator from the moment it is created.
+        // CAT-02 — INSERT-ONLY. An existing row is never overwritten with seed names,
+        // customer fee, sensitivity, clue policy or lifecycle state. A separate,
+        // explicit payout-policy migration below normalizes only the future-item
+        // fee components, payout shares and legacy pricing-mode flags.
         const existing = await drizzleDb.select().from(categoriesTable).where(eq(categoriesTable.id, cat.id)).limit(1);
         if (existing.length > 0) {
           // CAT-03: the one field that IS still maintained from the seed is the
@@ -2291,8 +2292,8 @@ class DatabaseEngine {
         const engineFields = deriveFeeEngineFields(cat.total_fee, cat.is_sensitive_document);
         const publicClueStyle = derivePublicClueStyle(cat.id);
 
-        // A genuinely MISSING canonical category is (re)created from the seed's
-        // baseline defaults — this is the only remaining write.
+        // A genuinely missing canonical category is created from the seed's baseline
+        // defaults. Existing administrator-entered customer fees remain intact.
         await drizzleDb.insert(categoriesTable)
           .values({
             id: cat.id,
