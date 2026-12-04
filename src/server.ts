@@ -7575,14 +7575,12 @@ async function createApp() {
       });
 
       // -----------------------------------------------------------------------
-      // THE SERVER IS AUTHORITATIVE — verify the PERSISTED mode, don't assume it.
+      // THE SERVER IS AUTHORITATIVE — verify the persisted unified pricing model.
       // -----------------------------------------------------------------------
-      // The browser is never trusted for money, and this is the money-adjacent
-      // half of that rule: the response and the audit entry must describe the
-      // mode that is actually STORED, not the mode the request asked for. If the
-      // write did not land as requested, fail closed through the shared error
-      // path rather than answering "success" while the category silently prices
-      // new items by the OTHER mode.
+      // The browser is never trusted for money. The category must remain in the
+      // Recovery Fee Engine mode after the update; otherwise fail closed rather
+      // than reporting success for a category that could price new items through
+      // the legacy flat override path.
       const persisted = await db.getCategory(id);
       if (!persisted || persisted.is_admin_modified !== false) {
         throw new Error(
@@ -7590,11 +7588,9 @@ async function createApp() {
         );
       }
 
-      // What a NEW item reported under this category now locks. Computed with the
-      // SAME resolver the Finder report route uses (MODE 1 -> the flat fields;
-      // MODE 2 -> the engine, with no declared value, i.e. Base+Complexity+Delay),
-      // so the console can state the authoritative price instead of leaving the
-      // administrator to guess whether their edit is the one that applies.
+      // What a NEW item will lock when the Agent verifies it. This uses the same
+      // resolver as the Agent verification path, including the Admin-owned
+      // replacement reference and category-specific ceiling.
       const authoritativePricing = resolveItemLockedPricing(persisted, null);
 
       const adminUser = req.user?.username || req.user?.userId || 'admin';
@@ -7631,7 +7627,7 @@ async function createApp() {
    * `lost_reports.category_id` reference stays intact and searchable, while the
    * category disappears from every "choose a category" surface.
    *
-   * Admin-only, audited, and validated: `is_active` must be a real boolean.
+   * Admin/Owner-only, audited, and validated: `is_active` must be a real boolean.
    *
    * Registered as PUT (a full replacement of this sub-resource's state, which is
    * idempotent) rather than PATCH: the repository's admin-route security audit
