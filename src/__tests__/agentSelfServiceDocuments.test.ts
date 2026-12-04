@@ -54,6 +54,7 @@ describe('approved Agent self-service document completion', () => {
     expect(writer).toContain('drizzleDb.transaction');
     expect(writer).toContain('isNull(agentsTable.shop_photo_url)');
     expect(writer).toContain('isNull(agentsTable.id_document_photo_url)');
+    expect(writer).toContain("eq(agentsTable.status, 'active')");
     expect(writer).toContain('logAuditInTx');
     expect(writer).not.toContain('.set({ status:');
     expect(writer).not.toContain(".set({ status: 'active'");
