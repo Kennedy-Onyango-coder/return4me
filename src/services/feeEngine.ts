@@ -10,9 +10,8 @@
  *
  * Recovering an item should cost substantially less than replacing it — the
  * ceiling only ever pulls totalFee DOWN from rawFee, never up, and only
- * applies when the finder supplied a declared replacement value. Declared
- * value is an unverified estimate (the finder's own guess), so it is used
- * only to cap the fee in the owner's favour, never to inflate it.
+ * applies only when Admin configures a category replacement-value reference.
+ * Finder-provided estimates never set the reference or increase the fee.
  *
  * The split (finder_pct / agent_pct / platform_pct) is applied to totalFee,
  * not to the item's value — so the split never depends on how expensive the
