@@ -3,9 +3,9 @@
  * ===================
  * Replaces a single flat per-category fee with a small, explainable formula:
  *
- *   rawFee   = base_fee + complexity_fee + delay_fee   (all admin-configured per category)
- *   totalFee = declaredValue
- *                ? min(rawFee, declaredValue * ceiling_percent / 100)
+ *   rawFee   = base_fee + complexity_fee + delay_fee   (Admin-configured per category)
+ *   totalFee = replacement_value_reference > 0
+ *                ? min(rawFee, replacement_value_reference * ceiling_percent / 100)
  *                : rawFee
  *
  * Recovering an item should cost substantially less than replacing it — the
@@ -13,16 +13,11 @@
  * applies only when Admin configures a category replacement-value reference.
  * Finder-provided estimates never set the reference or increase the fee.
  *
- * The split (finder_pct / agent_pct / platform_pct) is applied to totalFee,
- * not to the item's value — so the split never depends on how expensive the
- * item is, which is the actual point: an item's value must never change how
- * much a finder stands to gain, or it creates an incentive to "find" (i.e.
- * steal, then plant) expensive items. finder_reward_cap enforces the same
- * thing from the other direction — an absolute KES ceiling on the finder's
- * cut regardless of totalFee. Any amount trimmed by that cap is added to the
- * platform's share (not the agent's) so the three shares still always sum to
- * exactly totalFee — the ledger must balance to the cent, and no single
- * component should silently absorb another's rounding.
+ * The fixed 33/25/42 split is applied to totalFee, not to the item's value.
+ * This prevents a higher item value from creating an outsized incentive to
+ * claim or plant an expensive item. Legacy finder caps are ignored. The
+ * Platform receives the rounding residual so all three shares always sum
+ * exactly to totalFee.
  *
  * What this deliberately does NOT do: invent a dynamic "how complex is this
  * claim" or "how many days has this been sitting here" signal. Those aren't
