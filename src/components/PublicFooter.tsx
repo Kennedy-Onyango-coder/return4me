@@ -126,12 +126,12 @@ export default function PublicFooter({
                 <FooterAction onClick={() => onNavigate('help')} icon={<HelpCircle size={15} />}>
                   Help &amp; FAQ
                 </FooterAction>
-                <FooterAction onClick={onPrivacy} icon={<LockKeyhole size={15} />}>
-                  Privacy policy
-                </FooterAction>
-                <FooterAction onClick={onTerms} icon={<FileText size={15} />}>
-                  Terms of service
-                </FooterAction>
+                <a href="/legal/index.html#terms" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Terms of Service</a>
+                <a href="/legal/index.html#privacy" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Privacy Policy</a>
+                <a href="/legal/index.html#fees" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Fees, Payments &amp; Refunds</a>
+                <a href="/legal/index.html#claims" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Claims &amp; Handover</a>
+                <a href="/legal/index.html#complaints" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Complaints</a>
+                <a href="/legal/index.html#cookies" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Cookies &amp; Browser Storage</a>
                 <FooterAction onClick={onFeeSchedule} icon={<FileText size={15} />}>
                   Fee schedule
                 </FooterAction>

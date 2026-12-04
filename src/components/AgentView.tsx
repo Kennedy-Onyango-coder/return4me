@@ -1073,22 +1073,11 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                       required
                     />
                     <label htmlFor="agreed-terms" className="cursor-pointer select-none text-body leading-relaxed text-[var(--appearance-text-secondary)]">
-                      {'I have read and agree to the Return4me '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('terms')}
-                        className="inline font-bold text-[var(--appearance-primary)] hover:underline"
-                      >
-                        {'Terms of Service'}
-                      </button>{' '}
-                      {'and the '}
-                      <button
-                        type="button"
-                        onClick={() => (window as any).setView?.('privacy')}
-                        className="inline font-bold text-[var(--appearance-primary)] hover:underline"
-                      >
-                        {'Privacy Policy'}
-                      </button>
+                      {'I have read and agree to the '}
+                      <a href="/legal/index.html#terms" className="inline font-bold text-[var(--appearance-primary)] underline">Terms of Service</a>{' and '}
+                      <a href="/legal/index.html#agent-agreement" className="inline font-bold text-[var(--appearance-primary)] underline">Agent Partner Agreement</a>{' and '}
+                      <a href="/legal/index.html#agent-code" className="inline font-bold text-[var(--appearance-primary)] underline">Agent Code of Conduct</a>{'. I acknowledge the '}
+                      <a href="/legal/index.html#privacy" className="inline font-bold text-[var(--appearance-primary)] underline">Privacy Policy</a>{' and the handling of my application and vetting information.'}
                     </label>
                   </div>
                 ) : null
