@@ -52,3 +52,26 @@ export async function optimizeImageBuffer(input: Buffer, prefix: string): Promis
     })
     .toBuffer();
 }
+
+/**
+ * Facebook and X media upload endpoints have a narrower/less predictable
+ * format contract than browsers. Convert the stored WebP derivative to a
+ * compact JPEG at the provider boundary so WebP storage never breaks social
+ * publishing. This derivative is transient and is not stored in Backblaze.
+ */
+export async function toSocialJpegBuffer(input: Buffer): Promise<Buffer> {
+  return sharp(input, {
+    failOn: 'error',
+    limitInputPixels: 40_000_000,
+    sequentialRead: true,
+  })
+    .rotate()
+    .resize({
+      width: 1600,
+      height: 1600,
+      fit: 'inside',
+      withoutEnlargement: true,
+    })
+    .jpeg({ quality: 88, progressive: true })
+    .toBuffer();
+}
