@@ -86,6 +86,8 @@ export interface FeeEngineCategoryInput {
   complexity_fee: number;
   delay_fee: number;
   ceiling_percent: number;
+  /** Admin-owned reference replacement value; never supplied by the Finder. */
+  replacement_value_reference?: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
@@ -243,7 +245,9 @@ export function resolveItemLockedPricing(
     };
   }
 
-  const breakdown = computeRecoveryFee(category, declaredValue);
+  const adminReferenceValue = Number(category.replacement_value_reference) || 0;
+  const pricingReferenceValue = adminReferenceValue > 0 ? adminReferenceValue : declaredValue;
+  const breakdown = computeRecoveryFee(category, pricingReferenceValue);
   return {
     mode: PRICING_MODE_RECOVERY_FEE_ENGINE,
     totalFee: breakdown.totalFee,
