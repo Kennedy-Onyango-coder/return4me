@@ -11,5 +11,7 @@ export function toAgentQueueSelf(agent: Agent, shopPhotoUrl: string | null = nul
     payout_method_type: agent.payout_method_type,
     mpesa_till_or_paybill: agent.mpesa_till_or_paybill,
     shop_photo_url: shopPhotoUrl,
+    has_shop_photo: Boolean(agent.shop_photo_url),
+    has_id_document: Boolean(agent.id_document_photo_url),
   };
 }
