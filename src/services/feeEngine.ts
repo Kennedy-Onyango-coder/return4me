@@ -125,17 +125,9 @@ export function computeRecoveryFee(
   const finderPct = CATEGORY_PAYOUT_PERCENTAGES.finder;
   const agentPct = CATEGORY_PAYOUT_PERCENTAGES.agent;
 
-  let finderAmount = round2((totalFee * finderPct) / 100);
-  let finderCapApplied = false;
-  const cap = category.finder_reward_cap !== null && category.finder_reward_cap !== undefined
-    ? Number(category.finder_reward_cap)
-    : null;
-  if (cap !== null && !isNaN(cap) && finderAmount > cap) {
-    finderAmount = round2(cap);
-    finderCapApplied = true;
-  }
-
-  let agentAmount = round2((totalFee * agentPct) / 100);
+  const finderAmount = round2((totalFee * finderPct) / 100);
+  const finderCapApplied = false; // legacy category caps are ignored by the fixed payout policy
+  const agentAmount = round2((totalFee * agentPct) / 100);
 
   // Platform absorbs whatever is left — including finder-cap overflow and
   // rounding — so finder + agent + platform always sums to exactly totalFee.
