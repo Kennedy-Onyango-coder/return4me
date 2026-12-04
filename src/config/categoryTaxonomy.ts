@@ -1,7 +1,7 @@
 /**
  * CANONICAL CATEGORY TAXONOMY (Phase 9)
  * =====================================
- * Return4me's real, priced categories are the 46 rows seeded by
+ * Return4me's real, priced categories are the 61 rows seeded by
  * `db.syncDefaultCategories()` in src/db/database.ts. They are administered
  * from the console (create/update/delete, fees, ceiling percentages) and are
  * served to every screen over `GET /api/categories`. That list — not this file —
