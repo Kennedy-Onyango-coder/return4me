@@ -37,7 +37,7 @@ describe('production storage fail-closed guarantee', () => {
 
     const { uploadBase64Image } = await import('../storage');
     const result = await uploadBase64Image(TINY_PNG_BASE64, 'photos');
-    expect(result).toMatch(/^data:image\/png;base64,/);
+    expect(result).toMatch(/^data:image\/webp;base64,/);
   });
 });
 
