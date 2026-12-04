@@ -279,9 +279,8 @@ describe('UX-13 — bilingual, appearance and accessibility', () => {
   });
 
   it('keeps the accessibility-critical roles and labels intact', () => {
-    // Exactly two assertive alerts: the operational error and the refresh
-    // failure. The success banner and the refresh indicator stay polite.
-    expect(count(HUB, 'role="alert"')).toBe(2);
+    // Document upload adds a third assertive error region alongside operational and refresh failures.
+    expect(count(HUB, 'role="alert"')).toBe(3);
     expect(HUB).toContain('aria-live="assertive"');
     expect(HUB).toContain('role="status"');
     expect(HUB).toContain('aria-live="polite"');
