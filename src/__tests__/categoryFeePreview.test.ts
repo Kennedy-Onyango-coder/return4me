@@ -123,28 +123,22 @@ describe('Case 3 — legacy finder caps cannot alter the fixed allocation', () =
   });
 });
 
-describe('Case 4 — percentages that do not total 100 are still reconciled (existing model)', () => {
-  // 20 + 30 + 20 = 70. The engine deliberately makes PLATFORM the residual, so
-  // the three shares still sum to the fee. This pins the EXISTING architecture
-  // rather than imposing a new "must total 100" rule.
+describe('Case 4 — category-supplied percentages cannot override platform policy', () => {
   const fee = computeRecoveryFee(
-    category({ base_fee: 1000, finder_pct: 20, agent_pct: 30, platform_pct: 20 }),
+    category({ base_fee: 1000, finder_pct: 20, agent_pct: 30, platform_pct: 50 }),
     null,
   );
 
-  it('platform absorbs the remainder so the ledger still balances', () => {
-    expect(fee.finderAmount).toBe(200);
-    expect(fee.agentAmount).toBe(300);
-    expect(fee.platformAmount).toBe(500);
+  it('always applies the documented 33 / 25 / 42 allocation', () => {
+    expect(fee.finderAmount).toBe(330);
+    expect(fee.agentAmount).toBe(250);
+    expect(fee.platformAmount).toBe(420);
     expect(fee.finderAmount + fee.agentAmount + fee.platformAmount).toBe(1000);
   });
 
-  it('the existing non-100% warning is retained in the form', () => {
-    expect(adminTsx).toContain('not 100%');
-  });
-
-  it('the preview warns if the three shares ever fail to reconcile', () => {
-    expect(adminCode).toContain('enginePreviewSplitTotal !== enginePreview.totalFee');
+  it('the category form presents the fixed allocation as non-editable policy', () => {
+    expect(adminTsx).toContain('Fixed payout policy');
+    expect(adminTsx).toContain('Finder 33% · Agent 25% · Platform 42%');
   });
 });
 
@@ -158,7 +152,7 @@ describe('Case 5 — an empty/incomplete form is NOT given a fabricated fee', ()
   it('the preview distinguishes "not yet calculable" from a computed value', () => {
     // An unconfigured form must show a prompt, not "KES 0.00" dressed up as a fee.
     expect(adminCode).toContain('catFormAmountEntered');
-    expect(adminTsx).toMatch(/Enter an amount|not yet calculable/i);
+    expect(adminTsx).toMatch(/Enter a customer recovery fee|not yet calculable/i);
   });
 
   it('the KES formatter is not applied in the not-yet-calculable branch', () => {
