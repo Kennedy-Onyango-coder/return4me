@@ -2693,11 +2693,11 @@ class DatabaseEngine {
     const missingConditions: any[] = [eq(agentsTable.id, agentId)];
     if (documents.shopPhotoUrl) {
       setValues.shop_photo_url = documents.shopPhotoUrl;
-      missingConditions.push(isNull(agentsTable.shop_photo_url));
+      missingConditions.push(or(isNull(agentsTable.shop_photo_url), eq(agentsTable.shop_photo_url, ''))!);
     }
     if (documents.idDocumentPhotoUrl) {
       setValues.id_document_photo_url = documents.idDocumentPhotoUrl;
-      missingConditions.push(isNull(agentsTable.id_document_photo_url));
+      missingConditions.push(or(isNull(agentsTable.id_document_photo_url), eq(agentsTable.id_document_photo_url, ''))!);
     }
     if (Object.keys(setValues).length === 0) throw new Error("At least one missing agent document is required.");
     try {
