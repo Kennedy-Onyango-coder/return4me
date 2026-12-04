@@ -218,7 +218,7 @@ export default function StrandedItemsQueueSection({ token }: { token: string | n
     <section
       id="admin-stranded-items"
       aria-labelledby={HEADING_ID}
-      className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-4"
+      className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--stranded bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-4"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading
