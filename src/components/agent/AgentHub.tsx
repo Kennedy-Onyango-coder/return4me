@@ -8,7 +8,7 @@ import Button from '../ui/Button';
 import EmptyState from '../ui/EmptyState';
 import StatCard from '../ui/StatCard';
 import { ICON_SIZE } from '../ui/iconSize';
-import { ShieldCheck, CheckCircle, AlertCircle, Loader2, Eye, RefreshCw, ClipboardList, PackageOpen, Clock, Inbox } from 'lucide-react';
+import { ShieldCheck, CheckCircle, AlertCircle, Loader2, Eye, RefreshCw, ClipboardList, PackageOpen, Clock, Inbox, Upload } from 'lucide-react';
 import AgentVerificationPanel from './AgentVerificationPanel';
 import AgentRejectionPanel from './AgentRejectionPanel';
 // BATCH 1 (UX-02): focus-return target ids for the inline panels. Pure DOM
