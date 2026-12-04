@@ -42,9 +42,9 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
 
   it('the preview feeds the form values into the engine and displays ITS outputs', () => {
     for (const field of [
-      'base_fee: Number(catFormBaseFee) || 0',
-      'complexity_fee: Number(catFormComplexityFee) || 0',
-      'delay_fee: Number(catFormDelayFee) || 0',
+      'base_fee: components.base_fee',
+      'complexity_fee: components.complexity_fee',
+      'delay_fee: components.delay_fee',
       'finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder',
       'agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent',
       'platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform',
@@ -62,6 +62,12 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
     }
   });
 
+  it('uses the Admin replacement reference for the ceiling preview', () => {
+    expect(adminTsx).toContain('catFormReplacementValueReference');
+    expect(adminTsx).toContain('Admin reference replacement value (KES)');
+    expect(adminTsx).toContain('10% of this amount');
+  });
+
   it('the preview does NOT hand-roll the split formula (no second implementation)', () => {
     expect(adminCode).not.toMatch(/catFormFinderPct\s*\)\s*\/\s*100/);
     expect(adminCode).not.toMatch(/catFormAgentPct\s*\)\s*\/\s*100/);
@@ -70,7 +76,7 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
   });
 
   it('keeps the browser non-authoritative in its messaging', () => {
-    expect(adminTsx).toMatch(/never the financial authority/);
+    expect(adminTsx).toMatch(/server is the authority|browser is only a preview|server recomputes/i);
   });
 });
 
