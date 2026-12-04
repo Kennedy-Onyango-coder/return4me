@@ -211,7 +211,7 @@ import { registerAdminDisputeRoutes } from './routes/adminDisputes';
 // PHASE 16.1 BATCH 1A â€” the public category list and the admin category-creation
 // action, extracted so the admin-create â†’ GET /api/categories propagation chain
 // can be exercised over real HTTP (same pattern as routes/adminDisputes.ts).
-import { registerPublicCategoryRoutes, registerAdminCategoryRoutes } from './routes/categories';
+import { registerPublicCategoryRoutes, registerAdminCategoryRoutes, hasCategoryGovernanceAccess } from './routes/categories';
 import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from './services/categoryPayouts';
 import { registerAdminClaimRoutes } from './routes/adminClaims';
 // PHASE 1 (payout readiness) — the two dual-controlled payout repair endpoints.
@@ -7480,8 +7480,8 @@ async function createApp() {
   // 10B. ADMIN CATEGORIES MANAGEMENT
   app.get('/api/admin/categories', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
       const categories = await db.getCategoriesWithUsage();
       res.json(categories);
@@ -7500,8 +7500,8 @@ async function createApp() {
   app.put('/api/admin/categories/:id', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({ error: 'Administrator access required.' });
+      if (!hasCategoryGovernanceAccess(req.user)) {
+        return res.status(403).json({ error: 'Admin or Owner access required.' });
       }
 
       const existing = await db.getCategory(id);
