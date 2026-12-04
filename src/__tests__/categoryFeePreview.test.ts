@@ -27,7 +27,7 @@ const category = (over: Partial<Parameters<typeof computeRecoveryFee>[0]> = {}) 
   base_fee: 0,
   complexity_fee: 0,
   delay_fee: 0,
-  ceiling_percent: 12,
+  ceiling_percent: 10,
   finder_pct: 33,
   agent_pct: 25,
   platform_pct: 42,
