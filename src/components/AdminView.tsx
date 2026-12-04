@@ -695,6 +695,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [catFormId, setCatFormId] = useState('');
   const [catFormNameEn, setCatFormNameEn] = useState('');
   const [catFormTotalFee, setCatFormTotalFee] = useState(0);
+  const [catFormReplacementValueReference, setCatFormReplacementValueReference] = useState(0);
   const [catFormFinderShare, setCatFormFinderShare] = useState(0);
   const [catFormAgentShare, setCatFormAgentShare] = useState(0);
   const [catFormPlatformShare, setCatFormPlatformShare] = useState(0);
@@ -723,6 +724,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormId('');
       setCatFormNameEn('');
       setCatFormTotalFee(0);
+      setCatFormReplacementValueReference(0);
       setCatFormFinderShare(0);
       setCatFormAgentShare(0);
       setCatFormPlatformShare(0);
@@ -743,6 +745,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormId(cat.id);
       setCatFormNameEn(cat.name_en);
       setCatFormTotalFee(Number(cat.total_fee) || 0);
+      setCatFormReplacementValueReference(Number(cat.replacement_value_reference) || 0);
       const loadedSplit = calculateCategoryPayoutSplit(Number(cat.total_fee) || 0);
       setCatFormFinderShare(loadedSplit.finderShare);
       setCatFormAgentShare(loadedSplit.agentShare);
@@ -1271,7 +1274,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       const bodyData = {
         id: catFormId,
         name_en: catFormNameEn,
-        total_fee: catFormTotalFee,
+        total_fee: total,
+        replacement_value_reference: Number(catFormReplacementValueReference) || 0,
         finder_share: payoutSplit.finderShare,
         agent_share: payoutSplit.agentShare,
         platform_share: payoutSplit.platformShare,
@@ -3277,9 +3281,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
         finder_reward_cap: null,
       },
-      null,
+      Number(catFormReplacementValueReference) > 0 ? Number(catFormReplacementValueReference) : null,
     );
-  }, [catFormTotalFee, catFormIsSensitive]);
+  }, [catFormTotalFee, catFormIsSensitive, catFormReplacementValueReference]);
 
   // The three engine shares always reconcile to the fee by construction (the
   // platform share is the residual), so this is a display of that guarantee.
@@ -6446,14 +6450,24 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           disabled
                         />
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <Input
-                          label="Ceiling % of Declared Value"
+                          label="Recovery fee ceiling"
                           id="cat-form-ceiling-pct"
-                          type="number" step="0.5" min="0" max="100"
-                          value={catFormCeilingPercent}
-                          onChange={(e) => setCatFormCeilingPercent(10)}
+                          type="number"
+                          value={10}
                           disabled
+                          hint="Fixed starting policy: 10% of the Admin reference replacement value."
+                        />
+                        <Input
+                          label="Admin reference replacement value (KES)"
+                          id="cat-form-replacement-value"
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={catFormReplacementValueReference}
+                          onChange={(e) => setCatFormReplacementValueReference(Math.max(0, Number(e.target.value) || 0))}
+                          hint="Optional category reference value. If entered, the new-item fee is capped at 10% of this amount. Finder estimates are not used."
                         />
                       </div>
                       <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
@@ -6528,7 +6542,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           </p>
                         )}
                         <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                          Preview only, with no declared value — so it prices at Base + Complexity + Delay. The fee is locked by the verified category at Agent approval. The browser is only a preview; the server recomputes the split and locks the amount.
+                          Preview only, with no declared value — so it prices at Base + Complexity + Delay. When configured, the fee is capped at 10% of this Admin-owned replacement-value reference. Finder estimates do not control pricing. The server recomputes the split and locks the amount at Agent approval.
                         </p>
                         </>
                         ) : (
