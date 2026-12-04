@@ -6256,7 +6256,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             type="checkbox"
                             id="catFormIsSensitive"
                             checked={catFormIsSensitive}
-                            onChange={(e) => setCatFormIsSensitive(e.target.checked)}
+                            onChange={(e) => {
+                              const sensitive = e.target.checked;
+                              const components = deriveCategoryFeeComponents(Number(catFormTotalFee) || 0, sensitive);
+                              setCatFormIsSensitive(sensitive);
+                              setCatFormBaseFee(components.base_fee);
+                              setCatFormComplexityFee(components.complexity_fee);
+                              setCatFormDelayFee(components.delay_fee);
+                            }}
                             className="mt-0.5 h-5 w-5 shrink-0 rounded border-[var(--appearance-border)] text-[var(--appearance-primary)] cursor-pointer"
                           />
                           <span className="text-body text-[var(--appearance-text-primary)]">
