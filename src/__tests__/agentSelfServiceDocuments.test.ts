@@ -74,7 +74,8 @@ describe('approved Agent self-service document completion', () => {
     expect(hub).toContain('props.agentProfile.has_id_document');
     expect(hub).toContain('props.agentProfile.has_shop_photo');
     expect(view).toContain("agentApi.uploadDocuments(token");
-    expect(view).toContain('Your existing Agent approval remains unchanged.');
+    expect(hub).toContain('Your existing Agent approval remains active.');
+    expect(routes).toContain('Your existing Agent approval remains unchanged.');
     expect(view).toContain('setDocumentPresenceOverride(result.documents)');
     expect(view).toContain('setShopPhotoFile(null)');
     const adminViews = read('src/services/adminSafeViews.ts');
