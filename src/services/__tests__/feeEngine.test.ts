@@ -33,15 +33,15 @@ describe('computeRecoveryFee', () => {
   });
 
   it('applies the ceiling when it is lower than rawFee', () => {
-    // 12% of 2000 = 240, which is less than rawFee (450)
+    // 10% of 2000 = 200, which is less than rawFee (450)
     const result = computeRecoveryFee(baseCategory, 2000);
-    expect(result.totalFee).toBe(240);
+    expect(result.totalFee).toBe(200);
     expect(result.ceilingApplied).toBe(true);
-    expect(result.ceilingValue).toBe(240);
+    expect(result.ceilingValue).toBe(200);
   });
 
   it('never raises the fee above rawFee even with a very high declared value', () => {
-    // 12% of 100000 = 12000, far above rawFee (450) — ceiling should never win here
+    // 10% of 100000 = 10000, far above rawFee (450) — ceiling should never win here
     const result = computeRecoveryFee(baseCategory, 100000);
     expect(result.totalFee).toBe(450);
     expect(result.ceilingApplied).toBe(false);
@@ -54,12 +54,12 @@ describe('computeRecoveryFee', () => {
   });
 
   it('finder + agent + platform always sum to exactly totalFee (ceiling applied)', () => {
-    const result = computeRecoveryFee(baseCategory, 500); // ceiling = 60, well under rawFee
+    const result = computeRecoveryFee(baseCategory, 500); // ceiling = 50, well under rawFee
     const sum = result.finderAmount + result.agentAmount + result.platformAmount;
     expect(sum).toBeCloseTo(result.totalFee, 2);
   });
 
-  it('splits totalFee by the configured percentages', () => {
+  it('splits totalFee by the fixed platform percentages', () => {
     const result = computeRecoveryFee(baseCategory, null);
     expect(result.finderAmount).toBeCloseTo(450 * 0.33, 2);
     expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
