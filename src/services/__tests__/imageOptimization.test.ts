@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { imageOptimizationProfile, optimizeImageBuffer } from '../imageOptimization';
+import { imageOptimizationProfile, optimizeImageBuffer, toSocialJpegBuffer } from '../imageOptimization';
 
 describe('central image optimization', () => {
   it('uses a higher-quality, larger profile for private identity evidence', () => {
@@ -55,6 +55,18 @@ describe('central image optimization', () => {
     expect(metadata.width).toBe(2800);
     expect(metadata.height).toBe(1575);
     expect(metadata.exif).toBeUndefined();
+  });
+
+  it('creates a compact JPEG derivative for social provider compatibility', async () => {
+    const webp = await sharp({
+      create: { width: 2400, height: 1200, channels: 3, background: { r: 28, g: 80, b: 52 } },
+    }).webp({ quality: 82 }).toBuffer();
+    const jpeg = await toSocialJpegBuffer(webp);
+    const metadata = await sharp(jpeg).metadata();
+    expect(metadata.format).toBe('jpeg');
+    expect(metadata.width).toBe(1600);
+    expect(metadata.height).toBe(800);
+    expect(jpeg.subarray(0, 3).toString('hex')).toBe('ffd8ff');
   });
 
   it('rejects corrupt image bytes rather than writing an invalid object', async () => {
