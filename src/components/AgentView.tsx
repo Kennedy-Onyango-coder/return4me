@@ -277,6 +277,17 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     // Nothing here is a security boundary. The server re-validates and
     // normalises independently of this form, and the settlement executor asks
     // the payout policy itself before any money moves.
+    if (isRegistering && registrationStep === 2) {
+      if (!shopPhotoBase64) {
+        setAuthError('Please upload a clear photo of your business or shop front.');
+        return;
+      }
+      if (!idDocumentPhotoBase64) {
+        setAuthError('Please upload a clear photo of your national ID document.');
+        return;
+      }
+    }
+
     if (isRegistering && registrationStep === 3) {
       if (canonicalPayoutDestination === null) {
         setAuthError(payoutDestinationMessage);
@@ -715,6 +726,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-shop-photo"
               type="file"
+              required
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -736,7 +748,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               </p>
             )}
             <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'Optional. Up to 5MB.'}
+              {'Required. Upload a clear, readable photo. Up to 5MB.'}
             </p>
           </div>
 
@@ -747,6 +759,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-id-document-photo"
               type="file"
+              required
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -768,7 +781,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               </p>
             )}
             <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'Optional. Up to 5MB. Kept private.'}
+              {'Required. Upload a clear, readable photo. Up to 5MB. Kept private and visible only to authorised reviewers.'}
             </p>
           </div>
         </section>
