@@ -222,7 +222,7 @@ export interface Category {
   complexity_fee: number;
   delay_fee: number;
   ceiling_percent: number;
-  replacement_value_reference: number;
+  replacement_value_reference?: number;
   finder_pct: number;
   agent_pct: number;
   platform_pct: number;
