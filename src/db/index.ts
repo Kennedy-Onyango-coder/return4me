@@ -1127,6 +1127,7 @@ export async function ensureSchemaUpToDate(pool: Pool) {
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS delay_fee NUMERIC(10,2) NOT NULL DEFAULT 0.00`,
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS ceiling_percent NUMERIC(5,2) NOT NULL DEFAULT 10.00`,
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS replacement_value_reference NUMERIC(12,2) NOT NULL DEFAULT 0.00`,
+    `ALTER TABLE categories ADD COLUMN IF NOT EXISTS pricing_policy_version INTEGER NOT NULL DEFAULT 0`,
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS finder_pct NUMERIC(5,2) NOT NULL DEFAULT 33.00`,
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS agent_pct NUMERIC(5,2) NOT NULL DEFAULT 25.00`,
     `ALTER TABLE categories ADD COLUMN IF NOT EXISTS platform_pct NUMERIC(5,2) NOT NULL DEFAULT 42.00`,
