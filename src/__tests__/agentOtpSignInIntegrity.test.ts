@@ -670,6 +670,8 @@ describe('5. registration still enforces the personal M-Pesa contract', () => {
         locationAddress: 'Kenyatta Avenue, Nairobi',
         county: 'Nairobi',
         administrativeUnitId: UNIT_ID,
+        latitude: -1.286389,
+        longitude: 36.817223,
         tillNumber: '0712345678',
         payoutMethodType: PERSONAL_MPESA_PAYOUT_METHOD,
         nationalId: '12345678',
