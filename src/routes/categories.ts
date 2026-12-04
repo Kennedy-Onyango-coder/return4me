@@ -152,9 +152,8 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const {
-        id, name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
-        base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
-        elevated_review, is_admin_modified, public_clue_style, is_active,
+        id, name_en, total_fee, is_sensitive_document,
+        elevated_review, public_clue_style, is_active,
       } = req.body;
 
       // PHASE 16.1 BATCH 1 (CAT-19) — the id FORMAT and the VARCHAR(50) length are
@@ -195,40 +194,12 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
 
-      // -----------------------------------------------------------------------
-      // PHASE 16.1 BATCH 1 (CAT-19) — Recovery Fee Engine fields are validated too.
-      // -----------------------------------------------------------------------
-      // Only the four flat share fields were checked above; these eight were cast
-      // with a bare `Number()`, so "abc" became NaN, Infinity stayed Infinity and
-      // a negative amount reached a Postgres CHECK constraint — all reported to
-      // the admin as a 500. Amounts are now `>= 0` (matching the column CHECKs)
-      // and percentages are `0 - 100`. An omitted field is still omitted, so the
-      // database defaults keep applying exactly as before.
-      const engineFeeFields: Array<[string, unknown, { min: number; max?: number }]> = [
-        ['base_fee', base_fee, { min: 0 }],
-        ['complexity_fee', complexity_fee, { min: 0 }],
-        ['delay_fee', delay_fee, { min: 0 }],
-        ['ceiling_percent', ceiling_percent, { min: 0, max: 100 }],
-        ['finder_pct', CATEGORY_PAYOUT_PERCENTAGES.finder, { min: 0, max: 100 }],
-        ['agent_pct', CATEGORY_PAYOUT_PERCENTAGES.agent, { min: 0, max: 100 }],
-        ['platform_pct', CATEGORY_PAYOUT_PERCENTAGES.platform, { min: 0, max: 100 }],
-        ['finder_reward_cap', finder_reward_cap, { min: 0 }],
-      ];
-      const engineFees: Record<string, number | undefined> = {};
-      for (const [field, rawValue, rule] of engineFeeFields) {
-        const parsed = parseCategoryNumber(rawValue, field, rule);
-        if (!parsed.ok) {
-          return res.status(400).json({ error: parsed.error });
-        }
-        if (parsed.supplied) engineFees[field] = parsed.value as number;
-      }
-
       const newCat = await db.createCategory({
         id,
         name_en: name_en.trim(),
         // Legacy column remains NOT NULL; new English-only categories start empty.
         name_sw: '',
-        total_fee: numTotal,
+        total_fee: total,
         finder_share: payoutSplit.finderShare,
         agent_share: payoutSplit.agentShare,
         platform_share: payoutSplit.platformShare,
