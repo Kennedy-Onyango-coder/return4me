@@ -6459,7 +6459,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           id="cat-form-ceiling-pct"
                           type="number" step="0.5" min="0" max="100"
                           value={catFormCeilingPercent}
-                          onChange={(e) => setCatFormCeilingPercent(parseFloat(e.target.value) || 0)}
+                          onChange={(e) => setCatFormCeilingPercent(10)}
+                          disabled
                         />
                       </div>
                       <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
