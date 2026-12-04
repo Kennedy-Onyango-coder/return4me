@@ -4,7 +4,7 @@
 
 The categories table is the only live taxonomy. Admin/Owner category creation writes one record; the public category endpoint returns active categories only. The App-level category refresh callback updates the homepage explorer and the shared category list consumed by Finder, claimant lost-item, Agent verification and search surfaces. Agent verification uses the verified category. Claimant payment and social publication use the fee locked by the server during verification.
 
-A newly created category is not selectable until it has a positive customer recovery fee. Deactivation removes it from new selectors but does not invalidate historical items, claims or locked prices. Category proposals remain separate from the live taxonomy and never create an unpriced category.
+A newly created category is not selectable until it has a positive customer recovery fee. The one-time policy migration deactivates any legacy category whose configured customer fee is zero or negative; an Admin can set a valid fee and reactivate it. Deactivation removes it from new selectors but does not invalidate historical items, claims or locked prices. Category proposals remain separate from the live taxonomy and never create an unpriced category.
 
 ## One customer amount and fixed payout allocation
 
@@ -56,7 +56,7 @@ These are initial pocket-friendly service-fee defaults; Admin can revise the fee
 | Water Bottle / Flask / Lunchbox | KES 100 |
 | Suitcase / Travel Luggage | KES 300 |
 
-Existing categories were not repriced by this batch. Their configured customer fees remain as set by Admin; only the future payout allocation and fee-component defaults are normalized. The startup migration is idempotent. It preserves item and claim snapshots, ledger rows and completed payouts.
+Existing categories were not repriced by this batch. Their configured customer fees remain as set by Admin; only the future payout allocation and fee-component defaults are normalized. The startup migration is versioned and idempotent. It preserves each configured customer fee and any later Admin ceiling adjustment. It preserves item and claim snapshots, ledger rows and completed payouts.
 
 ## Operational safeguards and acceptance
 
