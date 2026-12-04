@@ -9450,12 +9450,21 @@ await drizzleDb.transaction(async (tx) => {
     try {
       const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
       const rows = await drizzleDb
-        .select()
+        .select({
+          id: claimsTable.id,
+          handover_photo_url: claimsTable.handover_photo_url,
+        })
         .from(claimsTable)
+        .innerJoin(itemsTable, eq(claimsTable.item_id, itemsTable.id))
         .where(and(
           eq(claimsTable.status, 'released'),
           isNotNull(claimsTable.handover_photo_url),
-          lte(claimsTable.updated_at, cutoff)
+          lte(claimsTable.updated_at, cutoff),
+          // Evidence remains preserved while the associated item is under
+          // a suspected-stolen or legal hold, even if the claim is otherwise
+          // in a terminal state and its ordinary retention window has elapsed.
+          ne(itemsTable.status, 'legal_hold'),
+          ne(itemsTable.status, 'suspected_stolen'),
         ));
       // purgeHandoverPhoto replaces the URL with a marker string rather
       // than NULL (see its comment), so an already-purged row still
@@ -9477,10 +9486,28 @@ await drizzleDb.transaction(async (tx) => {
   // retention policy rather than a data-integrity bug.
   public async purgeHandoverPhoto(claimId: string): Promise<void> {
     try {
-      await drizzleDb
-        .update(claimsTable)
-        .set({ handover_photo_url: 'DELETED-PER-RETENTION-POLICY' })
-        .where(eq(claimsTable.id, claimId));
+      await drizzleDb.transaction(async (tx) => {
+        const claimRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const itemId = claimRows[0]?.item_id;
+        if (!itemId) return;
+        const itemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, itemId))
+          .for('update');
+        const status = itemRows[0]?.status;
+        // Re-check under row locks: a legal hold may have been placed after
+        // the daily eligibility query but before this purge executes.
+        if (!status || status === 'legal_hold' || status === 'suspected_stolen') return;
+        await tx
+          .update(claimsTable)
+          .set({ handover_photo_url: 'DELETED-PER-RETENTION-POLICY' })
+          .where(eq(claimsTable.id, claimId));
+      });
     } catch (error) {
       console.error("Failed to purge handover photo:", error);
       throw new Error("Failed to purge expired handover evidence photo.");
