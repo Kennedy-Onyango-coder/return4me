@@ -7645,7 +7645,7 @@ async function createApp() {
   app.put('/api/admin/categories/:id/active', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
 
@@ -7677,7 +7677,7 @@ async function createApp() {
   app.delete('/api/admin/categories/:id', authenticateJWT, requireCurrentAdminSession, async (req, res) => {
     const { id } = req.params;
     try {
-      if (req.user?.role !== 'admin') {
+      if (!hasCategoryGovernanceAccess(req.user)) {
         return res.status(403).json({ error: 'Administrator access required.' });
       }
 
