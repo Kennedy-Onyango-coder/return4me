@@ -754,7 +754,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       setCatFormBaseFee(cat.base_fee !== undefined && cat.base_fee !== null ? Number(cat.base_fee) : 0);
       setCatFormComplexityFee(cat.complexity_fee !== undefined && cat.complexity_fee !== null ? Number(cat.complexity_fee) : 0);
       setCatFormDelayFee(cat.delay_fee !== undefined && cat.delay_fee !== null ? Number(cat.delay_fee) : 0);
-      setCatFormCeilingPercent(10);
+      setCatFormCeilingPercent(Number(cat.ceiling_percent ?? 10));
       setCatFormFinderPct(CATEGORY_PAYOUT_PERCENTAGES.finder);
       setCatFormAgentPct(CATEGORY_PAYOUT_PERCENTAGES.agent);
       setCatFormPlatformPct(CATEGORY_PAYOUT_PERCENTAGES.platform);
@@ -3283,7 +3283,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       },
       Number(catFormReplacementValueReference) > 0 ? Number(catFormReplacementValueReference) : null,
     );
-  }, [catFormTotalFee, catFormIsSensitive, catFormReplacementValueReference]);
+  }, [catFormTotalFee, catFormIsSensitive, catFormReplacementValueReference, catFormCeilingPercent]);
 
   // The three engine shares always reconcile to the fee by construction (the
   // platform share is the residual), so this is a display of that guarantee.
