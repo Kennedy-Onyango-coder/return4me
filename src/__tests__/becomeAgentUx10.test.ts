@@ -356,7 +356,7 @@ describe('UX-10 keeps the public agent journey English-only', () => {
       'Agent network', 'Become a Return4me agent', 'Why it matters', 'What you do',
       'Three responsibilities', 'Before you apply', 'What you will need', 'Approval',
       'How your application is approved', 'Continue to agent registration',
-      'Details & location', 'Identity review', 'Activation notice',
+      'Details & location', 'Identity and premises review', 'Activation notice',
     ]) expect(VIEW).toContain(copy);
     expect(VIEW).not.toMatch(/Kuwa wakala|Mtandao wa mawakala|Kwa nini ni muhimu|Majukumu matatu|Utakachohitaji/i);
   });
