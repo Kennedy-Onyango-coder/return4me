@@ -64,6 +64,8 @@
  * condition in the report route.
  */
 
+import { CATEGORY_PAYOUT_PERCENTAGES } from './categoryPayouts';
+
 export interface FeeBreakdown {
   totalFee: number;
   finderAmount: number;
@@ -119,8 +121,9 @@ export function computeRecoveryFee(
     ceilingApplied = false;
   }
 
-  const finderPct = Number(category.finder_pct) || 0;
-  const agentPct = Number(category.agent_pct) || 0;
+  // Payout allocation is a platform-wide policy, not an editable category setting.
+  const finderPct = CATEGORY_PAYOUT_PERCENTAGES.finder;
+  const agentPct = CATEGORY_PAYOUT_PERCENTAGES.agent;
 
   let finderAmount = round2((totalFee * finderPct) / 100);
   let finderCapApplied = false;
