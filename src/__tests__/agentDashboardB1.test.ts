@@ -213,7 +213,7 @@ describe('Batch 1 — read-only payout details and every existing action remain 
 
   it('keeps empty, loading, success and failure states distinct', () => {
     expect(count(HUB_CODE, '<EmptyState')).toBe(2);
-    expect(count(HUB_CODE, 'role="alert"')).toBe(2);
+    expect(count(HUB_CODE, 'role="alert"')).toBe(3);
     expect(HUB_CODE).toContain('props.actionSuccessMsg');
     expect(HUB_CODE).toContain('props.queueError');
     expect(count(HUB_CODE, 'agentQueueRefreshing')).toBe(1);
