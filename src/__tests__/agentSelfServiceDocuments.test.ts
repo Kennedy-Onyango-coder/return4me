@@ -73,5 +73,11 @@ describe('approved Agent self-service document completion', () => {
     expect(hub).toContain('props.agentProfile.has_shop_photo');
     expect(view).toContain("agentApi.uploadDocuments(token");
     expect(view).toContain('Your existing Agent approval remains unchanged.');
+    const adminViews = read('src/services/adminSafeViews.ts');
+    const adminUi = read('src/components/AdminView.tsx');
+    expect(adminViews).toContain('has_shop_photo: Boolean(agent.shop_photo_url)');
+    expect(adminViews).toContain('has_id_document: Boolean(agent.id_document_photo_url)');
+    expect(adminUi).toContain('Business-front photograph missing');
+    expect(adminUi).toContain('National ID photograph missing');
   });
 });
