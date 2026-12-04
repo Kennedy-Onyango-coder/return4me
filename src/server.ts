@@ -7510,7 +7510,7 @@ async function createApp() {
       }
 
       const {
-        name_en, total_fee, is_sensitive_document, replacement_value_reference,
+        name_en, total_fee, is_sensitive_document, replacement_value_reference, ceiling_percent,
         elevated_review, public_clue_style, is_active,
       } = req.body;
 
@@ -7537,6 +7537,10 @@ async function createApp() {
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const components = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
       const replacementValueReference = Number(replacement_value_reference ?? existing.replacement_value_reference ?? 0);
+      const ceilingPercent = Number(ceiling_percent ?? existing.ceiling_percent ?? 10);
+      if (!Number.isFinite(ceilingPercent) || ceilingPercent < 0 || ceilingPercent > 100) {
+        return res.status(400).json({ error: 'The category recovery fee ceiling must be between 0 and 100 percent.' });
+      }
       if (!Number.isFinite(replacementValueReference) || replacementValueReference < 0) {
         return res.status(400).json({ error: 'The Admin reference replacement value must be zero or a positive KES amount.' });
       }
@@ -7556,8 +7560,9 @@ async function createApp() {
         base_fee: components.base_fee,
         complexity_fee: components.complexity_fee,
         delay_fee: components.delay_fee,
-        ceiling_percent: 10,
+        ceiling_percent: ceilingPercent,
         replacement_value_reference: replacementValueReference,
+        pricing_policy_version: 2,
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
@@ -7596,7 +7601,7 @@ async function createApp() {
       await db.logAudit(
         adminUser,
         'CATEGORY_UPDATED',
-        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total}, payout_policy=33/25/42, admin_reference_value=${replacementValueReference}, ceiling_percent=10, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
+        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total}, payout_policy=33/25/42, admin_reference_value=${replacementValueReference}, ceiling_percent=${ceilingPercent}, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
       );
 
       res.json({
