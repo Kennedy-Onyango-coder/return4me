@@ -139,7 +139,7 @@ export default function PublicFooter({
                 <FooterAction onClick={onFeeSchedule} icon={<FileText size={15} />}>
                   Fee schedule
                 </FooterAction>
-                <a href="/privacy" className="inline-flex min-h-11 items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Data access and erasure request</a>
+                <a href="/privacy" className="inline-flex min-h-[44px] items-center text-body font-medium text-[var(--appearance-text-muted)] hover:text-[var(--appearance-primary)]">Data access and erasure request</a>
               </div>
             </nav>
 
