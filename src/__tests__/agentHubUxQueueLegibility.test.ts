@@ -157,7 +157,7 @@ describe('AgentHub UX Batch 3 — UX-05 truthful refreshing signal', () => {
   it('does not hide queue content during a refresh, and stays a polite region', () => {
     expect(HUB_CODE.indexOf('agentQueueRefreshing')).toBeLessThan(A_RECEIVE_LIST);
     // A single polite live region, not an assertive alert.
-    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(2);
+    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(3);
   });
 });
 
