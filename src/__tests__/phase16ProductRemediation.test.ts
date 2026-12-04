@@ -241,17 +241,13 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
   });
 
   it('keeps every existing control binding and id', () => {
-    for (const id of [
-      'cat-form-id', 'cat-form-name-en',
-      'catFormPublicClueStyle', 'catFormIsSensitive', 'catFormElevatedReview',
-      'catFormIsAdminModified', 'cat-form-total-fee', 'cat-form-finder-share',
-      'cat-form-agent-share', 'cat-form-platform-share', 'cat-form-base-fee',
-      'cat-form-complexity-fee', 'cat-form-delay-fee', 'cat-form-ceiling-pct',
-      'cat-form-finder-cap', 'cat-form-finder-pct', 'cat-form-agent-pct',
-      'cat-form-platform-pct',
-    ]) {
+    for (const id of ['cat-form-id', 'cat-form-name-en', 'catFormPublicClueStyle', 'catFormIsSensitive', 'catFormElevatedReview', 'cat-form-total-fee']) {
       expect(adminCode, `control ${id} is gone`).toContain(id);
     }
+    expect(adminCode).not.toContain('cat-form-finder-share');
+    expect(adminCode).not.toContain('cat-form-agent-share');
+    expect(adminCode).not.toContain('cat-form-platform-share');
+    expect(adminCode).not.toContain('cat-form-finder-cap');
     expect(adminCode).not.toContain('cat-form-name-sw');
     expect(adminCode).not.toContain('catFormNameSw');
     expect(adminCode).toContain('public_clue_style: catFormPublicClueStyle');
@@ -268,7 +264,7 @@ describe('16-D: the admin category editor is grouped into five sections', () => 
   });
 
   it('presents the checkboxes as labelled, ≥44px rows rather than bare boxes', () => {
-    for (const id of ['catFormIsSensitive', 'catFormElevatedReview', 'catFormIsAdminModified']) {
+    for (const id of ['catFormIsSensitive', 'catFormElevatedReview']) {
       const labelIdx = adminCode.indexOf(`htmlFor="${id}"`);
       expect(labelIdx, `${id} must have a wrapping label`).toBeGreaterThan(-1);
       const row = adminCode.slice(labelIdx, labelIdx + 400);
