@@ -19,9 +19,9 @@ const baseCategory: FeeEngineCategoryInput = {
   complexity_fee: 100,
   delay_fee: 50,
   ceiling_percent: 12,
-  finder_pct: 25,
-  agent_pct: 35,
-  platform_pct: 40,
+  finder_pct: 33,
+  agent_pct: 25,
+  platform_pct: 42,
   finder_reward_cap: null,
 };
 
@@ -61,8 +61,8 @@ describe('computeRecoveryFee', () => {
 
   it('splits totalFee by the configured percentages', () => {
     const result = computeRecoveryFee(baseCategory, null);
-    expect(result.finderAmount).toBeCloseTo(450 * 0.25, 2);
-    expect(result.agentAmount).toBeCloseTo(450 * 0.35, 2);
+    expect(result.finderAmount).toBeCloseTo(450 * 0.33, 2);
+    expect(result.agentAmount).toBeCloseTo(450 * 0.25, 2);
   });
 
   it('applies the finder reward cap and routes the overflow to the platform, never the agent', () => {
@@ -74,7 +74,7 @@ describe('computeRecoveryFee', () => {
     expect(result.agentAmount).toBeCloseTo(450 * 0.35, 2);
     // platform absorbed the difference between the uncapped finder share and the cap
     const uncappedFinder = 450 * 0.25;
-    expect(result.platformAmount).toBeCloseTo(450 * 0.40 + (uncappedFinder - 50), 2);
+    expect(result.platformAmount).toBeCloseTo(450 * 0.42 + (uncappedFinder - 50), 2);
     const sum = result.finderAmount + result.agentAmount + result.platformAmount;
     expect(sum).toBeCloseTo(result.totalFee, 2);
   });
