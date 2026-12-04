@@ -159,6 +159,22 @@ describe('resolveItemLockedPricing — the price and split locked onto a new ite
     expect(locked.platformShare).toBe(84);
   });
 
+
+  it('honours an Admin-adjusted category ceiling percentage', () => {
+    const categoryWithReference = {
+      ...completeCategory,
+      base_fee: 400,
+      complexity_fee: 0,
+      delay_fee: 0,
+      ceiling_percent: 5,
+      replacement_value_reference: 2000,
+    };
+    const locked = resolveItemLockedPricing(categoryWithReference, 50000);
+    expect(locked.totalFee).toBe(100);
+    expect(locked.finderShare).toBe(33);
+    expect(locked.agentShare).toBe(25);
+    expect(locked.platformShare).toBe(42);
+  });
   it('keeps the declared-value ceiling and share reconciliation together', () => {
     const locked = resolveItemLockedPricing(completeCategory, 1000);
     expect(locked.totalFee).toBe(120);
