@@ -250,8 +250,8 @@ Agent shares.
 
 Category pricing is built from an Admin-configured base coordination amount,
 verification-complexity allowance and processing allowance. An optional
-Admin-owned reference replacement value applies a 10% ceiling to the configured
-fee. Finder estimates do not control this reference. The Agent verification
+Admin-owned reference replacement value applies the category-configured
+ceiling (10% by default) to the configured fee. Finder estimates do not control this reference. The Agent verification
 transaction resolves the current category configuration and locks the resulting
 total and three payout amounts onto the item/claim.
 
