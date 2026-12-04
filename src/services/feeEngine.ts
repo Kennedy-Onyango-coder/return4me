@@ -239,8 +239,11 @@ export function resolveItemLockedPricing(
     };
   }
 
+  // Ignore caller-supplied declared values for category pricing. The only
+  // replacement-value ceiling source is the Admin-owned category reference.
+  void declaredValue;
   const adminReferenceValue = Number(category.replacement_value_reference) || 0;
-  const pricingReferenceValue = adminReferenceValue > 0 ? adminReferenceValue : declaredValue;
+  const pricingReferenceValue = adminReferenceValue > 0 ? adminReferenceValue : null;
   const breakdown = computeRecoveryFee(category, pricingReferenceValue);
   return {
     mode: PRICING_MODE_RECOVERY_FEE_ENGINE,
