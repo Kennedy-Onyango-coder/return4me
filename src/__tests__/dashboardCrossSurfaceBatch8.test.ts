@@ -78,7 +78,7 @@ describe('Combined dashboard Batch 8 — Admin 17-section operations centre', ()
   });
 
   it('shows successful-read and stale-refresh context on dashboard-snapshot sections', () => {
-    for (const section of ['Agents Hub', 'Found Items', 'Ledger', 'Manual Review']) {
+    for (const section of ['Agent Hub', 'Found Items', 'Ledger', 'Manual Review']) {
       expect(adminView).toContain('<AdminSnapshotFreshness section="' + section + '"');
     }
     expect(adminView).toContain('loadedAt={dashboardLoadedAt}');
