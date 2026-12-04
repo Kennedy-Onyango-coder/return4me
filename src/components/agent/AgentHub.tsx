@@ -854,6 +854,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                     src={props.agentProfile.shop_photo_url}
                     alt={`${props.agentProfile.business_name} business`}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={(event) => { event.currentTarget.hidden = true; }}
                     className="absolute inset-0 h-full w-full object-cover"
