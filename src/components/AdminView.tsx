@@ -3,7 +3,7 @@ import { translations } from '../types';
 // PART C — the category form previews the finder/agent/platform split with the
 // SAME authoritative engine the server uses, so the numbers an admin sees in
 // the console are the numbers the claim will actually be priced from.
-import { computeRecoveryFee } from '../services/feeEngine';
+import { computeRecoveryFee, resolveItemLockedPricing } from '../services/feeEngine';
 import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts';
 // STAGE 3B-3 — the SAME pure reason policy the server enforces. Imported rather
 // than restated so the operator's inline verdict and the server's 400 can never
@@ -6613,7 +6613,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           <tr className="bg-[var(--appearance-surface-muted)] border-b border-[var(--appearance-border)] text-[var(--appearance-text-muted)] uppercase tracking-wider font-extrabold text-caption">
                             <th className="py-3.5 px-4 font-bold">ID</th>
                             <th className="py-3.5 px-4 font-bold">Name (English)</th>
-                            <th className="py-3.5 px-4 text-right font-bold">Total Fee</th>
+                            <th className="py-3.5 px-4 text-right font-bold">New Item Fee</th>
                             <th className="py-3.5 px-4 text-right font-bold">Finder Share</th>
                             <th className="py-3.5 px-4 text-right font-bold">Agent Share</th>
                             <th className="py-3.5 px-4 text-right font-bold">Platform Share</th>
@@ -6639,10 +6639,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   )}
                                 </div>
                               </td>
-                              <td className="py-3 px-4 text-right font-bold text-[var(--appearance-text-primary)]">KES {cat.total_fee}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {cat.finder_share}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {cat.agent_share}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {cat.platform_share}</td>
+                              <td className="py-3 px-4 text-right font-bold text-[var(--appearance-text-primary)]">KES {resolveItemLockedPricing(cat, null).totalFee}</td>
+                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).finderShare}</td>
+                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).agentShare}</td>
+                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).platformShare}</td>
                               <td className="py-3 px-4 text-center">
                                 <Badge variant={cat.is_sensitive_document ? 'danger' : 'neutral'}>
                                   {cat.is_sensitive_document ? 'Yes' : 'No'}
