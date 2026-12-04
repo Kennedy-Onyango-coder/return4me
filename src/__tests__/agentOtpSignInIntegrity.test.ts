@@ -597,6 +597,8 @@ describe('5. registration still enforces the personal M-Pesa contract', () => {
               tillNumber: '0712345678',
               payoutMethodType: PERSONAL_MPESA_PAYOUT_METHOD,
               nationalId: '12345678',
+              shopPhotoBase64: 'data:image/png;base64,aGVsbG8=',
+              idDocumentPhotoBase64: 'data:image/png;base64,aGVsbG8=',
               termsAccepted: true,
               contactEmail: email,
             }
