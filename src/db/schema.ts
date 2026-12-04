@@ -60,12 +60,10 @@ export const categories = pgTable("categories", {
   // --- RECOVERY FEE ENGINE CONFIG ---
   // When is_admin_modified is true, total_fee/finder_share/agent_share/platform_share
   // above are used verbatim as a flat admin override (unchanged legacy behaviour).
-  // Otherwise the fee engine (src/services/feeEngine.ts) computes the fee from these
-  // inputs at report time: base_fee + complexity_fee + delay_fee, capped at
-  // ceiling_percent of the finder's declared replacement value (if one was given),
-  // then split finder_pct / agent_pct / platform_pct. finder_reward_cap is an
-  // absolute KES ceiling on the finder's cut, independent of item value, so a
-  // high-value item can never create an outsized incentive to "find" a stolen one.
+  // Otherwise the fee engine (src/services/feeEngine.ts) computes the fee from
+  // base_fee + complexity_fee + delay_fee, capped at ceiling_percent of the
+  // Admin-owned replacement_value_reference when configured, then split using
+  // the platform-wide 33/25/42 policy. Finder estimates never set this reference.
   base_fee: numeric("base_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   complexity_fee: numeric("complexity_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
   delay_fee: numeric("delay_fee", { precision: 10, scale: 2 }).default("0.00").notNull(),
