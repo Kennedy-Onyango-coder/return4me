@@ -397,7 +397,7 @@ describe('CAT-09 — the public endpoint exposes no internal operating configura
   const INTERNAL_FIELDS = [
     'name_sw', 'is_admin_modified', 'elevated_review', 'public_clue_style',
     'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
-    'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference', 'is_active',
+    'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference', 'pricing_policy_version', 'is_active',
   ];
 
   it('the public DTO is an explicit whitelist of the fields the public UX reads', () => {
