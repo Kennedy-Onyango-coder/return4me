@@ -215,7 +215,8 @@ async function registerAgent(
       termsAccepted: true,
       contactEmail: email,
       ...payout,
-      ...(includePhoto ? { shopPhotoBase64: PNG_B64 } : {}),
+      shopPhotoBase64: PNG_B64,
+      idDocumentPhotoBase64: PNG_B64,
       ...overrides,
     },
   });
