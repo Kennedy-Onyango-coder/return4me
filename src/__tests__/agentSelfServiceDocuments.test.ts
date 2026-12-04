@@ -22,6 +22,7 @@ describe('approved Agent self-service document completion', () => {
     const accountWrite = server.indexOf('db.createAgent({', registrationStart);
     expect(shopGuard).toBeGreaterThan(registrationStart);
     expect(idGuard).toBeGreaterThan(shopGuard);
+    expect(server).toContain('decodedAgentImageBytes(shopPhotoBase64) > 5 * 1024 * 1024');
     expect(firstUpload).toBeGreaterThan(idGuard);
     expect(accountWrite).toBeGreaterThan(firstUpload);
   });
