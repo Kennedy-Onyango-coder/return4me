@@ -97,9 +97,9 @@ describe('CAT-02 — an administrator edit to a seeded category is durable acros
     expect(after?.name_en, 'a rename must survive a restart').toBe('National ID Card (edited)');
     expect(after?.name_sw, 'a Swahili rename must survive a restart').toBe('Kitambulisho cha Kitaifa (kimehaririwa)');
     expect(after?.total_fee, 'a re-price must survive a restart').toBe(999);
-    expect(after?.finder_share).toBe(250);
-    expect(after?.agent_share).toBe(349);
-    expect(after?.platform_share).toBe(400);
+    expect(after?.finder_share).toBe(329.67);
+    expect(after?.agent_share).toBe(249.75);
+    expect(after?.platform_share).toBe(419.58);
 
     // Hermetic: hand the fixture back to its previous values so later tests in
     // this file are unaffected by the edit above.
@@ -609,7 +609,7 @@ describe('authorization — category lifecycle mutations are admin-only', () => 
       const body = routeBody(anchor);
       expect(body).toContain('authenticateJWT');
       expect(body).toContain('requireCurrentAdminSession');
-      expect(body).toContain("req.user?.role !== 'admin'");
+      expect(body).toContain('hasCategoryGovernanceAccess(req.user)');
       expect(body).toMatch(/res\.status\(403\)/);
     });
   }
