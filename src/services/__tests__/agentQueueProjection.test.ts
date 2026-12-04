@@ -44,12 +44,12 @@ describe('B2 — AgentQueueSelf projection', () => {
     const signedPhotoUrl = 'https://storage.example.test/shop.jpg?X-Amz-Signature=test';
     expect(Object.keys(toAgentQueueSelf(fullAgent, signedPhotoUrl)).sort()).toEqual([
       'business_name',
+      'has_id_document',
+      'has_shop_photo',
       'location_address',
       'mpesa_till_or_paybill',
       'payout_method_type',
       'shop_photo_url',
-      'has_shop_photo',
-      'has_id_document',
     ]);
     expect(toAgentQueueSelf(fullAgent, signedPhotoUrl)).toEqual({
       business_name: 'Umoja Handover Hub 1 Ltd',
