@@ -27,7 +27,8 @@
 //
 // WHAT IS DELIBERATELY ABSENT: is_admin_modified, elevated_review,
 // public_clue_style, base_fee, complexity_fee, delay_fee, ceiling_percent,
-// finder_pct, agent_pct, platform_pct, finder_reward_cap, and is_active (this
+// finder_pct, agent_pct, platform_pct, finder_reward_cap, replacement_value_reference,
+// pricing_policy_version, and is_active (this
 // endpoint only ever serves ACTIVE categories, so the field would carry no
 // information).
 //
