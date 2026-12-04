@@ -37,7 +37,7 @@ const category = (over: Partial<Parameters<typeof computeRecoveryFee>[0]> = {}) 
 
 describe('the preview is powered by the ONE authoritative fee engine', () => {
   it('AdminView imports computeRecoveryFee from the shared engine', () => {
-    expect(adminTsx).toContain("import { computeRecoveryFee } from '../services/feeEngine'");
+    expect(adminTsx).toContain("import { computeRecoveryFee, resolveItemLockedPricing } from '../services/feeEngine'");
   });
 
   it('the preview feeds the form values into the engine and displays ITS outputs', () => {
@@ -76,7 +76,7 @@ describe('the preview is powered by the ONE authoritative fee engine', () => {
   });
 
   it('keeps the browser non-authoritative in its messaging', () => {
-    expect(adminTsx).toMatch(/server is the authority|browser is only a preview|server recomputes/i);
+    expect(adminTsx).toMatch(/server is (still )?the authority|browser is only a preview|server recomputes/i);
   });
 });
 
