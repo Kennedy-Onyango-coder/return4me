@@ -3275,8 +3275,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
           agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
           platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
-          finder_reward_cap:
-            catFormFinderRewardCap.trim() === '' ? null : Number(catFormFinderRewardCap),
+          finder_reward_cap: null,
         },
         null,
       ),
@@ -6421,15 +6420,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         platform shares above are just a preview of what the engine
                         would compute with no declared value — the real fee for an
                         item is computed fresh at report time from these inputs. */}
-                    <div className={`border rounded-xl p-4 space-y-3 ${catFormIsAdminModified ? 'border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] opacity-60' : 'border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]'}`}>
+                    <div className="border rounded-xl p-4 space-y-3 border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
                       <p className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider">
                         Recovery Fee Engine Config
                       </p>
-                      {catFormIsAdminModified && (
-                        <Banner kind="warning">
-                          Inactive — "Use flat fee override" is checked above, so this category ignores everything below and uses the flat Total/Finder/Agent/Platform fee instead.
-                        </Banner>
-                      )}
                       <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
                         rawFee = Base + Complexity + Delay. If a finder gives a declared value, the fee is capped at Ceiling % of that value (never raised above rawFee). Split % applies to the resulting fee, not the item's value.
                       </p>
@@ -6440,6 +6434,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           type="number" step="0.01" min="0"
                           value={catFormBaseFee}
                           onChange={(e) => setCatFormBaseFee(parseFloat(e.target.value) || 0)}
+                          disabled
                         />
                         <Input
                           label="Complexity Fee (KES)"
@@ -6447,6 +6442,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           type="number" step="0.01" min="0"
                           value={catFormComplexityFee}
                           onChange={(e) => setCatFormComplexityFee(parseFloat(e.target.value) || 0)}
+                          disabled
                         />
                         <Input
                           label="Delay Fee (KES)"
@@ -6454,6 +6450,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           type="number" step="0.01" min="0"
                           value={catFormDelayFee}
                           onChange={(e) => setCatFormDelayFee(parseFloat(e.target.value) || 0)}
+                          disabled
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
@@ -6464,43 +6461,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           value={catFormCeilingPercent}
                           onChange={(e) => setCatFormCeilingPercent(parseFloat(e.target.value) || 0)}
                         />
-                        <Input
-                          label="Finder Reward Cap (KES, optional)"
-                          id="cat-form-finder-cap"
-                          type="number" step="0.01" min="0"
-                          value={catFormFinderRewardCap}
-                          onChange={(e) => setCatFormFinderRewardCap(e.target.value)}
-                          placeholder="No cap"
-                        />
                       </div>
-                      <div className="grid grid-cols-3 gap-3">
-                        <Input
-                          label="Finder %"
-                          id="cat-form-finder-pct"
-                          type="number" step="0.5" min="0" max="100"
-                          value={catFormFinderPct}
-                          onChange={(e) => setCatFormFinderPct(parseFloat(e.target.value) || 0)}
-                        />
-                        <Input
-                          label="Agent %"
-                          id="cat-form-agent-pct"
-                          type="number" step="0.5" min="0" max="100"
-                          value={catFormAgentPct}
-                          onChange={(e) => setCatFormAgentPct(parseFloat(e.target.value) || 0)}
-                        />
-                        <Input
-                          label="Platform %"
-                          id="cat-form-platform-pct"
-                          type="number" step="0.5" min="0" max="100"
-                          value={catFormPlatformPct}
-                          onChange={(e) => setCatFormPlatformPct(parseFloat(e.target.value) || 0)}
-                        />
+                      <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
+                        <p className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider">Fixed payout policy</p>
+                        <p className="mt-1 text-body font-bold text-[var(--appearance-text-primary)]">Finder 33% · Agent 25% · Platform 42%</p>
+                        <p className="mt-1 text-caption text-[var(--appearance-text-muted)]">This allocation is enforced by the server and cannot be edited on a category-by-category basis. IntaSend disbursement fees remain a platform expense.</p>
                       </div>
-                      {parseFloat((Number(catFormFinderPct) + Number(catFormAgentPct) + Number(catFormPlatformPct)).toFixed(2)) !== 100 && (
-                        <p className="text-caption font-bold text-status-danger">
-                          Finder % + Agent % + Platform % = {(Number(catFormFinderPct) + Number(catFormAgentPct) + Number(catFormPlatformPct)).toFixed(2)}%, not 100%. The platform share absorbs the difference at settlement time, but percentages should sum to 100 for clarity.
-                        </p>
-                      )}
 
                       {/* PART C — THE CALCULATED SPLIT.
                           The admin enters the amount and the percentages; this
@@ -6567,18 +6533,13 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                             The three shares do not reconcile to the claim fee — check the configured percentages before saving.
                           </p>
                         )}
-                        {catFormIsAdminModified && (
-                          <p className="text-caption font-bold text-status-warning bg-status-warning-surface border border-status-warning-border rounded-lg px-2 py-1 leading-tight">
-                            Informational only — the "Use flat fee override" option is checked above, so these engine values are NOT what will be saved. Saving this category persists the flat Total/Finder/Agent/Platform fee instead.
-                          </p>
-                        )}
                         <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                          Preview only, with no declared value — so it prices at Base + Complexity + Delay. A finder's declared replacement value can only pull the fee DOWN at the Ceiling % above, never up. The server recomputes this for every real claim; the browser is never the financial authority.
+                          Preview only, with no declared value — so it prices at Base + Complexity + Delay. The fee is locked by the verified category at Agent approval. The browser is only a preview; the server recomputes the split and locks the amount.
                         </p>
                         </>
                         ) : (
                           <p className="text-caption text-[var(--appearance-text-muted)] leading-tight">
-                            Enter an amount (Base, Complexity or Delay fee) to see the calculated split — not yet calculable at KES 0.
+                            Enter a customer recovery fee above to see the calculated split.
                           </p>
                         )}
                       </div>
@@ -6604,7 +6565,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       <Button
                         type="submit"
                         variant="primary"
-                        disabled={!splitsMatch}
+                        disabled={Number(catFormTotalFee) <= 0}
                         loading={catSaving}
                         className="sm:flex-1"
                       >
