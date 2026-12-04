@@ -215,8 +215,9 @@ export interface Category {
   // - Non-sensitive items (is_sensitive_document = false) MUST get the full photo and description in the post.
   is_sensitive_document: boolean;
   is_admin_modified: boolean;
-  // Recovery Fee Engine config — see src/services/feeEngine.ts. Ignored when
-  // is_admin_modified is true (flat total_fee/finder_share/etc. win instead).
+  // Recovery Fee Engine config — see src/services/feeEngine.ts. New categories
+  // are always configured in the unified engine mode; legacy flag remains only
+  // for compatibility with historical rows.
   base_fee: number;
   complexity_fee: number;
   delay_fee: number;
@@ -2216,7 +2217,7 @@ class DatabaseEngine {
     // matching a name/ID number against a physical document — than a
     // generic electronics item does); delay absorbs the rounding remainder
     // so base + complexity + delay always sums back to total_fee exactly.
-    // finder/agent/platform percentages move to the 25/35/40 split, and
+    // finder/agent/platform percentages use the documented 33/25/42 split, and
     // finder_share/agent_share/platform_share are recomputed from total_fee
     // under that split so the DB's total_fee = finder+agent+platform
     // constraint keeps holding for the flat admin-override fallback too.
