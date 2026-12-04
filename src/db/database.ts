@@ -2351,6 +2351,7 @@ class DatabaseEngine {
         Number(row.complexity_fee) !== components.complexity_fee ||
         Number(row.delay_fee) !== components.delay_fee ||
         Number(row.pricing_policy_version ?? 0) < 2 ||
+        (Number(row.total_fee) <= 0 && row.is_active !== false) ||
         row.is_admin_modified !== false || row.finder_reward_cap !== null;
       if (needsPolicyUpdate) {
         const ceilingPercent = Number(row.pricing_policy_version ?? 0) < 2
@@ -2370,6 +2371,7 @@ class DatabaseEngine {
           pricing_policy_version: 2,
           is_admin_modified: false,
           finder_reward_cap: null,
+          is_active: Number(row.total_fee) > 0 ? row.is_active : false,
         }).where(eq(categoriesTable.id, row.id));
       }
     }
