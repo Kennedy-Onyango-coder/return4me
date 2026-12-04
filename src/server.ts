@@ -2561,6 +2561,10 @@ async function createApp() {
           if (typeof idDocumentPhotoBase64 !== 'string' || !idDocumentPhotoBase64.trim()) {
             return res.status(400).json({ error: 'A clear national ID document photograph is required.' });
           }
+          const decodedAgentImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
+          if (decodedAgentImageBytes(shopPhotoBase64) > 5 * 1024 * 1024 || decodedAgentImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024) {
+            return res.status(413).json({ error: 'Each agent photograph must be 5MB or smaller.' });
+          }
           // COUNTY AND SUB-COUNTY ARE REFUSED SEPARATELY (Stage 3B-6C).
           // One combined guard used to answer an unrecognised county value with
           // "Please choose a sub-county belonging to your service county" — a
