@@ -1334,8 +1334,15 @@ async function startServer() {
     console.error('================================================================');
   }
 
-  // Sync categories and updated fee schedule on start
-  await db.syncDefaultCategories().catch(err => console.error('Failed to sync categories on startup:', err));
+  // Sync categories and the versioned payout policy before serving requests.
+  // In production, fail closed if the migration cannot complete: starting with
+  // legacy payout percentages or an unpriced active category is not safe.
+  try {
+    await db.syncDefaultCategories();
+  } catch (err) {
+    console.error('Failed to sync categories and payout policy on startup:', err);
+    if (process.env.NODE_ENV === 'production') throw err;
+  }
 
   // Seed the initial admin account if needed
   await seedAdminUser();
