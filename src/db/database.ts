@@ -2192,7 +2192,7 @@ class DatabaseEngine {
       },
       // Additional everyday categories. Fees are affordable starting points;
       // the Admin can revise the category amount before new reports are priced.
-      { id: "office-access-card", name_en: "Office / Building Access Card", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: false },
+      { id: "office-access-card", name_en: "Office / Building Access Card", name_sw: "", total_fee: 150, finder_share: 49.5, agent_share: 37.5, platform_share: 63, is_sensitive_document: true },
       { id: "sim-card", name_en: "SIM Card / SIM Pack", name_sw: "", total_fee: 100, finder_share: 33, agent_share: 25, platform_share: 42, is_sensitive_document: true },
       { id: "vehicle-key-fob", name_en: "Vehicle Keys / Remote Key Fob", name_sw: "", total_fee: 300, finder_share: 99, agent_share: 75, platform_share: 126, is_sensitive_document: false },
       { id: "helmet", name_en: "Motorcycle / Bicycle Helmet", name_sw: "", total_fee: 200, finder_share: 66, agent_share: 50, platform_share: 84, is_sensitive_document: false },
