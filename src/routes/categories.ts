@@ -24,6 +24,7 @@ import { authenticateJWT } from '../services/auth.ts';
 import { toPublicCategoryView } from '../services/categoryPublicView.ts';
 import { validateCategoryIdFormat, parseCategoryNumber } from '../services/categoryValidation.ts';
 import { isPublicClueStyle, PUBLIC_CLUE_STYLES } from '../services/publicRecognition.ts';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts.ts';
 
 export interface PublicCategoryRouteDeps {
   /** The real sendServerError helper from server.ts. */
@@ -187,22 +188,12 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
       }
 
       const numTotal = Number(total_fee);
-      const numFinder = Number(finder_share);
-      const numAgent = Number(agent_share);
-      const numPlatform = Number(platform_share);
-
-      if (isNaN(numTotal) || numTotal < 0 || isNaN(numFinder) || numFinder < 0 || isNaN(numAgent) || numAgent < 0 || isNaN(numPlatform) || numPlatform < 0) {
-        return res.status(400).json({ error: 'The fee and every share must be numbers greater than or equal to zero.' });
+      if (!Number.isFinite(numTotal) || numTotal <= 0) {
+        return res.status(400).json({ error: 'A positive customer recovery fee is required before a category can be created.' });
       }
-
-      // CHECK sum exactly to 2 decimal places to avoid standard JS float issues
-      const total = parseFloat(numTotal.toFixed(2));
-      const sumShares = parseFloat((numFinder + numAgent + numPlatform).toFixed(2));
-      if (total !== sumShares) {
-        return res.status(400).json({
-          error: 'Split shares (finder + agent + platform) must sum to total fee exactly.'
-        });
-      }
+      const total = Number(numTotal.toFixed(2));
+      const payoutSplit = calculateCategoryPayoutSplit(total);
+      const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
 
       // -----------------------------------------------------------------------
       // PHASE 16.1 BATCH 1 (CAT-19) — Recovery Fee Engine fields are validated too.
@@ -218,9 +209,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         ['complexity_fee', complexity_fee, { min: 0 }],
         ['delay_fee', delay_fee, { min: 0 }],
         ['ceiling_percent', ceiling_percent, { min: 0, max: 100 }],
-        ['finder_pct', finder_pct, { min: 0, max: 100 }],
-        ['agent_pct', agent_pct, { min: 0, max: 100 }],
-        ['platform_pct', platform_pct, { min: 0, max: 100 }],
+        ['finder_pct', CATEGORY_PAYOUT_PERCENTAGES.finder, { min: 0, max: 100 }],
+        ['agent_pct', CATEGORY_PAYOUT_PERCENTAGES.agent, { min: 0, max: 100 }],
+        ['platform_pct', CATEGORY_PAYOUT_PERCENTAGES.platform, { min: 0, max: 100 }],
         ['finder_reward_cap', finder_reward_cap, { min: 0 }],
       ];
       const engineFees: Record<string, number | undefined> = {};
@@ -238,9 +229,9 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         // Legacy column remains NOT NULL; new English-only categories start empty.
         name_sw: '',
         total_fee: numTotal,
-        finder_share: numFinder,
-        agent_share: numAgent,
-        platform_share: numPlatform,
+        finder_share: payoutSplit.finderShare,
+        agent_share: payoutSplit.agentShare,
+        platform_share: payoutSplit.platformShare,
         is_sensitive_document: is_sensitive_document !== false,
         // PHASE 16.1 BATCH 1A — the fee-flag asymmetry fix.
         //
@@ -254,14 +245,14 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         // as "not supplied" so the existing column default still applies — i.e.
         // omitting the field keeps today's behaviour exactly. No fee formula,
         // split or default is changed by this.
-        is_admin_modified: typeof is_admin_modified === 'boolean' ? is_admin_modified : undefined,
-        base_fee: engineFees.base_fee,
-        complexity_fee: engineFees.complexity_fee,
-        delay_fee: engineFees.delay_fee,
-        ceiling_percent: engineFees.ceiling_percent,
-        finder_pct: engineFees.finder_pct,
-        agent_pct: engineFees.agent_pct,
-        platform_pct: engineFees.platform_pct,
+        is_admin_modified: false,
+        base_fee: defaultComponents.base_fee,
+        complexity_fee: defaultComponents.complexity_fee,
+        delay_fee: defaultComponents.delay_fee,
+        ceiling_percent: 10,
+        finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+        agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+        platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
         finder_reward_cap: engineFees.finder_reward_cap === undefined ? null : engineFees.finder_reward_cap,
         elevated_review: !!elevated_review,
         // CAT-04 (Phase 16.1 Batch 2) — a new category is ACTIVE unless the
