@@ -389,6 +389,8 @@ export default function AgentView({ token, setToken, categories, refreshCategori
 
   const uploadAgentDocuments = async () => {
     if (!token || (!shopPhotoFile && !idDocumentFile)) return;
+    if (shopPhotoFile && shopPhotoFile.size > 5 * 1024 * 1024) { setDocumentsError('Business-front photograph must be 5MB or smaller.'); return; }
+    if (idDocumentFile && idDocumentFile.size > 5 * 1024 * 1024) { setDocumentsError('National ID photograph must be 5MB or smaller.'); return; }
     setDocumentsError('');
     setDocumentsSuccess('');
     setDocumentsUploading(true);
