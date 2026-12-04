@@ -506,7 +506,7 @@ describe('the category verification workflow keeps pricing on the Admin side', (
     for (const field of [
       'total_fee', 'finder_share', 'agent_share', 'platform_share',
       'base_fee', 'complexity_fee', 'delay_fee', 'ceiling_percent',
-      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference',
+      'finder_pct', 'agent_pct', 'platform_pct', 'finder_reward_cap', 'replacement_value_reference', 'pricing_policy_version',
     ]) {
       expect(PUBLIC_CATEGORY_VIEW, `${field} must not appear in the public category DTO`).not.toContain(`${field}:`);
     }
