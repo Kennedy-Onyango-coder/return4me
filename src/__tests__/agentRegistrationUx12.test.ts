@@ -175,6 +175,8 @@ const REQUIRED_FIELDS = [
   'agent-sub-county',
   'agent-location',
   'agent-national-id',
+  'agent-shop-photo',
+  'agent-id-document-photo',
   'agent-payout-method',
   'agent-till-number',
   'agent-phone',
