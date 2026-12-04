@@ -466,14 +466,16 @@ describe('category administration enforces one server-authoritative pricing mode
   });
 
   it('validates and persists the Admin-adjustable replacement ceiling', () => {
-    expect(putRouteBody).toContain('const ceilingPercent = Number(ceiling_percent ?? existing.ceiling_percent ?? 10)');
-    expect(putRouteBody).toContain('ceilingPercent > 100');
+    expect(putRouteBody).toContain("parseCategoryNumber(ceiling_percent, 'ceiling_percent', { min: 0, max: 100 })");
+    expect(putRouteBody).toContain('parsedCeiling.ok');
+    expect(putRouteBody).toContain('existing.ceiling_percent ?? 10');
     expect(putRouteBody).toContain('ceiling_percent: ceilingPercent');
     expect(putRouteBody).toContain('replacement_value_reference: replacementValueReference');
   });
 
   it('requires a positive customer fee and verifies the persisted server price', () => {
-    expect(putRouteBody).toContain('numTotal <= 0');
+    expect(putRouteBody).toContain("parseCategoryNumber(total_fee, 'total_fee', { min: 0 })");
+    expect(putRouteBody).toContain('(parsedTotal.value ?? 0) <= 0');
     expect(putRouteBody).toContain('resolveItemLockedPricing(persisted, null)');
     expect(putRouteBody).toContain('authoritativePricing,');
   });
