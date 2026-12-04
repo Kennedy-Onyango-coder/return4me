@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { CATEGORY_PAYOUT_PERCENTAGES, calculateCategoryPayoutSplit, deriveCategoryFeeComponents } from '../services/categoryPayouts';
 import { db as drizzleDb } from "./index.ts";
 import { hashDocument } from "../services/documentHash.ts";
 import { maskPublicName, maskPublicDocumentNumber, PUBLIC_CLUE_STYLES } from "../services/publicRecognition.ts";
@@ -2201,21 +2202,21 @@ class DatabaseEngine {
     // under that split so the DB's total_fee = finder+agent+platform
     // constraint keeps holding for the flat admin-override fallback too.
     function deriveFeeEngineFields(totalFee: number, isSensitive: boolean) {
-      const complexityRatio = isSensitive ? 0.25 : 0.18;
-      const complexity_fee = Math.round(totalFee * complexityRatio);
-      const base_fee = Math.round(totalFee * 0.7);
-      const delay_fee = Math.max(0, totalFee - base_fee - complexity_fee);
-
-      const finder_pct = 25;
-      const agent_pct = 35;
-      const platform_pct = 40;
-      const finder_share = Math.round((totalFee * finder_pct) / 100);
-      const agent_share = Math.round((totalFee * agent_pct) / 100);
-      const platform_share = totalFee - finder_share - agent_share; // residual keeps the sum exact
+      const components = deriveCategoryFeeComponents(totalFee, isSensitive);
+      const split = calculateCategoryPayoutSplit(totalFee);
+      const base_fee = components.base_fee;
+      const complexity_fee = components.complexity_fee;
+      const delay_fee = components.delay_fee;
+      const finder_pct = CATEGORY_PAYOUT_PERCENTAGES.finder;
+      const agent_pct = CATEGORY_PAYOUT_PERCENTAGES.agent;
+      const platform_pct = CATEGORY_PAYOUT_PERCENTAGES.platform;
+      const finder_share = split.finderShare;
+      const agent_share = split.agentShare;
+      const platform_share = split.platformShare;
 
       return {
         base_fee, complexity_fee, delay_fee,
-        ceiling_percent: 12, // mid-point of the recommended 10-15% ceiling band; configurable per category
+        ceiling_percent: 10, // conservative Admin-configured replacement-value ceiling
         finder_pct, agent_pct, platform_pct,
         finder_reward_cap: null as number | null, // no cap by default — set one per high-value category in the admin panel
         finder_share, agent_share, platform_share,
@@ -2306,7 +2307,45 @@ class DatabaseEngine {
     if (errors.length > 0) {
       throw new Error(`Failed to sync default categories. Total errors: ${errors.length}. See logs above for details.`);
     }
-    console.log('[DATABASE ENGINE] Categories list synced successfully with NTSA/Huduma 2026 Kenyan replacement cost guidelines.');
+    // CAT-PRICING-01 — one-time-compatible, idempotent payout-policy migration.
+    // Preserve each category's configured customer fee, but normalize future
+    // item pricing to the documented 33/25/42 allocation and the single engine.
+    // Already-reported items/claims keep their locked amounts; this touches only
+    // category configuration used for future reports.
+    const configuredCategories = await drizzleDb.select().from(categoriesTable);
+    for (const row of configuredCategories) {
+      const totalFee = Number(row.total_fee);
+      const split = calculateCategoryPayoutSplit(totalFee);
+      const components = deriveCategoryFeeComponents(totalFee, !!row.is_sensitive_document);
+      const needsPolicyUpdate =
+        Number(row.finder_share) !== split.finderShare ||
+        Number(row.agent_share) !== split.agentShare ||
+        Number(row.platform_share) !== split.platformShare ||
+        Number(row.finder_pct) !== CATEGORY_PAYOUT_PERCENTAGES.finder ||
+        Number(row.agent_pct) !== CATEGORY_PAYOUT_PERCENTAGES.agent ||
+        Number(row.platform_pct) !== CATEGORY_PAYOUT_PERCENTAGES.platform ||
+        Number(row.base_fee) !== components.base_fee ||
+        Number(row.complexity_fee) !== components.complexity_fee ||
+        Number(row.delay_fee) !== components.delay_fee ||
+        Number(row.ceiling_percent) !== 10 ||
+        row.is_admin_modified !== false;
+      if (needsPolicyUpdate) {
+        await drizzleDb.update(categoriesTable).set({
+          finder_share: String(split.finderShare),
+          agent_share: String(split.agentShare),
+          platform_share: String(split.platformShare),
+          finder_pct: String(CATEGORY_PAYOUT_PERCENTAGES.finder),
+          agent_pct: String(CATEGORY_PAYOUT_PERCENTAGES.agent),
+          platform_pct: String(CATEGORY_PAYOUT_PERCENTAGES.platform),
+          base_fee: String(components.base_fee),
+          complexity_fee: String(components.complexity_fee),
+          delay_fee: String(components.delay_fee),
+          ceiling_percent: '10.00',
+          is_admin_modified: false,
+        }).where(eq(categoriesTable.id, row.id));
+      }
+    }
+    console.log('[DATABASE ENGINE] Categories and documented payout policy synchronized successfully.');
   }
 
   /**
