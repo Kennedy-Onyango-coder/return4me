@@ -69,7 +69,7 @@ export const CATEGORY_TAXONOMY: readonly CategoryGroupDefinition[] = [
     labelSw: 'Hati za Udereva, Usafiri na Magari',
     blurbEn: 'Licences, logbooks, number plates and property records.',
     blurbSw: 'Leseni, vitabu vya magari, nambari za gari na hati za mali.',
-    ids: ['driving-licence', 'vehicle-logbook', 'number-plate', 'title-deed'],
+    ids: ['driving-licence', 'vehicle-logbook', 'number-plate', 'title-deed', 'vehicle-key-fob', 'helmet'],
   },
   {
     key: 'money-cards',
