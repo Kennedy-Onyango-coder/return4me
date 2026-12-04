@@ -6386,39 +6386,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         </div>
                       </div>
 
-                    {/* Math verification helper */}
-                    {(() => {
-                      const totalSum = parseFloat((Number(catFormFinderShare) + Number(catFormAgentShare) + Number(catFormPlatformShare)).toFixed(2));
-                      const difference = parseFloat((catFormTotalFee - totalSum).toFixed(2));
-                      const isMatch = totalSum === parseFloat(Number(catFormTotalFee).toFixed(2));
-                      return (
-                        <Banner kind={isMatch ? 'success' : 'error'} className="font-bold">
-                          <div className="flex justify-between items-center gap-3 flex-wrap">
-                            <span>Splits sum: KES {totalSum}</span>
-                            <span>Target: KES {catFormTotalFee}</span>
-                          </div>
-                          <div className="text-caption mt-1 font-semibold">
-                            {isMatch ? (
-                              <span className="flex items-center space-x-1">
-                                <span>Perfect match! Payout split equations balance successfully.</span>
-                              </span>
-                            ) : (
-                              <span>
-                                Discrepancy: Difference of KES {difference}. Split sum (Finder + Agent + Platform) must sum to the Total Fee exactly.
-                              </span>
-                            )}
-                          </div>
-                        </Banner>
-                      );
-                    })()}
-
-                    {/* Recovery Fee Engine config — see src/services/feeEngine.ts.
-                        Ignored by the engine whenever this category has a flat
-                        admin-set total_fee/finder_share/etc. above (is_admin_modified);
-                        that flat override always wins. Otherwise the finder/agent/
-                        platform shares above are just a preview of what the engine
-                        would compute with no declared value — the real fee for an
-                        item is computed fresh at report time from these inputs. */}
+                    {/* The server derives the fee components and fixed payout shares
+                        from the one customer fee. The Admin-owned replacement-value
+                        reference and selected ceiling are included in the live preview. */}
                     <div className="border rounded-xl p-4 space-y-3 border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
                       <p className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider">
                         Recovery Fee Engine Config
