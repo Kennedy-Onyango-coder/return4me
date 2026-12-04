@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx src/server.ts",
-    "build": "vite build && esbuild src/server.ts --bundle --platform=node --format=cjs --external:express --external:vite --sourcemap --outfile=dist/server.cjs",
+    "build": "vite build && esbuild src/server.ts --bundle --platform=node --format=cjs --external:express --external:vite --external:sharp --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
     "clean": "rm -rf dist return4me_db.json",
     "lint": "tsc --noEmit",
