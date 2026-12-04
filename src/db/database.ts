@@ -2690,7 +2690,7 @@ class DatabaseEngine {
     actor: string,
   ): Promise<Agent | undefined> {
     const setValues: Record<string, unknown> = {};
-    const missingConditions: any[] = [eq(agentsTable.id, agentId)];
+    const missingConditions: any[] = [eq(agentsTable.id, agentId), eq(agentsTable.status, 'active')];
     if (documents.shopPhotoUrl) {
       setValues.shop_photo_url = documents.shopPhotoUrl;
       missingConditions.push(or(isNull(agentsTable.shop_photo_url), eq(agentsTable.shop_photo_url, ''))!);
