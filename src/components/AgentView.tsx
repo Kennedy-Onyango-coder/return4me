@@ -125,6 +125,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
   const [documentsUploading, setDocumentsUploading] = useState(false);
   const [documentsError, setDocumentsError] = useState('');
   const [documentsSuccess, setDocumentsSuccess] = useState('');
+  const [documentPresenceOverride, setDocumentPresenceOverride] = useState<{ has_shop_photo: boolean; has_id_document: boolean } | null>(null);
 
   // OPERATIONAL (post-sign-in) error channel — see F-1 above.
   const [isRegistering, setIsRegistering] = useState(false);
@@ -401,6 +402,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       ]);
       const result = await agentApi.uploadDocuments(token, { shopPhotoBase64, idDocumentPhotoBase64 });
       setDocumentsSuccess(result.message || 'Your documents have been received.');
+      setDocumentPresenceOverride(result.documents);
       setShopPhotoFile(null);
       setIdDocumentFile(null);
       retryQueue();
@@ -410,6 +412,14 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       setDocumentsUploading(false);
     }
   };
+
+  useEffect(() => {
+    setShopPhotoFile(null);
+    setIdDocumentFile(null);
+    setDocumentsError('');
+    setDocumentsSuccess('');
+    setDocumentPresenceOverride(null);
+  }, [token]);
 
   const countyGroups = countiesByUxGroup();
   const agentUnits = administrativeUnitsForCounty(agentCounty);
@@ -1311,7 +1321,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       {token && agentStatus === 'active' && agentProfile && (
         <AgentHub
           t={t}
-          agentProfile={agentProfile}
+          agentProfile={documentPresenceOverride ? { ...agentProfile, ...documentPresenceOverride } : agentProfile}
           shopPhotoFile={shopPhotoFile}
           idDocumentFile={idDocumentFile}
           setShopPhotoFile={setShopPhotoFile}
