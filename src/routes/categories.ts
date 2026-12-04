@@ -253,7 +253,7 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
-        finder_reward_cap: engineFees.finder_reward_cap === undefined ? null : engineFees.finder_reward_cap,
+        finder_reward_cap: null,
         elevated_review: !!elevated_review,
         // CAT-04 (Phase 16.1 Batch 2) — a new category is ACTIVE unless the
         // administrator explicitly says otherwise. Only a real boolean counts
