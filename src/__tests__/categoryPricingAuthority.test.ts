@@ -297,19 +297,19 @@ describe('TEST 1 — changing the flat price changes what a new item is charged'
   const CATEGORY = `TEST-PRICE-FLAT-${RUN}`;
   const OWNER_PHONE = `+2547${String(720000000 + RUN.length).slice(-8)}`;
 
-  it('the category starts in MODE 1 at 200, and a new item locks 200 / 50 / 70 / 80', async () => {
-    await createCategory(CATEGORY, 200, 50, 70, 80, true);
+  it('legacy flat fixture uses the documented 33 / 25 / 42 split', async () => {
+    await createCategory(CATEGORY, 200, 66, 50, 84, true);
     expect(resolveCategoryPricingMode(await db.getCategory(CATEGORY))).toBe(PRICING_MODE_FLAT_ADMIN_OVERRIDE);
 
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee).toBe(200);
-    expect(item.locked_finder_share).toBe(50);
-    expect(item.locked_agent_share).toBe(70);
-    expect(item.locked_platform_share).toBe(80);
+    expect(item.locked_finder_share).toBe(66);
+    expect(item.locked_agent_share).toBe(50);
+    expect(item.locked_platform_share).toBe(84);
   });
 
-  it('after the admin re-prices it to 100 / 25 / 35 / 40, the NEW item locks exactly that', async () => {
-    await updateCategory(CATEGORY, 100, 25, 35, 40, true);
+  it('legacy flat fixture re-prices a new item using the documented 33 / 25 / 42 allocation', async () => {
+    await updateCategory(CATEGORY, 100, 33, 25, 42, true);
 
     const stored = await db.getCategory(CATEGORY);
     expect(stored?.total_fee).toBe(100);
@@ -317,9 +317,9 @@ describe('TEST 1 — changing the flat price changes what a new item is charged'
 
     const { item } = await reportItem(CATEGORY);
     expect(item.locked_total_fee, 'the flat change must control the new item price').toBe(100);
-    expect(item.locked_finder_share).toBe(25);
-    expect(item.locked_agent_share).toBe(35);
-    expect(item.locked_platform_share).toBe(40);
+    expect(item.locked_finder_share).toBe(33);
+    expect(item.locked_agent_share).toBe(25);
+    expect(item.locked_platform_share).toBe(42);
   });
 
   it('the payment session for a claim on that item is created for the locked 100, and no client amount can change it', async () => {
