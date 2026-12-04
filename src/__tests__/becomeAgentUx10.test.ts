@@ -235,7 +235,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(VIEW).toContain('const approvalSteps = [');
     const steps = sliceBetween(VIEW_TSX, 'const approvalSteps = [', 'const approvalNotes');
     const labels = [...steps.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
-    expect(labels).toEqual(['Details & location', 'Identity review', 'Activation notice']);
+    expect(labels).toEqual(['Details & location', 'Identity and premises review', 'Activation notice']);
   });
 
   it('reports the stages the existing agent surface already states, in the same order', () => {
@@ -318,6 +318,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
     }
     for (const copy of [
       'A business or shop name and a fixed location open to the public',
+      'A clear photograph of your business or shop front',
       'An M-Pesa payout number',
       'A national ID for vetting, plus a photo of the ID document itself',
       'A business email address',
