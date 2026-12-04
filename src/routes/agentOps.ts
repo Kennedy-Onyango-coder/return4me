@@ -157,7 +157,7 @@ export function registerAgentOperationalRoutes(
         message: 'Your missing documents have been received. Your existing Agent approval remains unchanged.',
       });
     } catch (error: any) {
-      if (String(error?.message || '').includes('already filled')) {
+      if (String(error?.message || '').includes('already filled') || String(error?.cause?.message || '').includes('already filled')) {
         return res.status(409).json({ error: 'One of these document slots has already been filled. Refresh your Agent Hub and try again.' });
       }
       return sendServerError(res, error, 'AGENT_DOCUMENT_UPLOAD_ERROR');
