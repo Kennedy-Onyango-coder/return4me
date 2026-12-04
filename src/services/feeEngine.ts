@@ -120,9 +120,9 @@ export function computeRecoveryFee(
   const finderPct = CATEGORY_PAYOUT_PERCENTAGES.finder;
   const agentPct = CATEGORY_PAYOUT_PERCENTAGES.agent;
 
-  const finderAmount = round2((totalFee * finderPct) / 100);
+  let finderAmount = round2((totalFee * finderPct) / 100);
   const finderCapApplied = false; // legacy category caps are ignored by the fixed payout policy
-  const agentAmount = round2((totalFee * agentPct) / 100);
+  let agentAmount = round2((totalFee * agentPct) / 100);
 
   // Platform receives the rounding residual so all shares sum to exactly totalFee.
   // This is a deliberate design choice (see module docstring): never the
