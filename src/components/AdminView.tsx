@@ -1283,7 +1283,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         base_fee: feeComponents.base_fee,
         complexity_fee: feeComponents.complexity_fee,
         delay_fee: feeComponents.delay_fee,
-        ceiling_percent: 10,
+        ceiling_percent: Number(catFormCeilingPercent),
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
@@ -3275,7 +3275,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         base_fee: components.base_fee,
         complexity_fee: components.complexity_fee,
         delay_fee: components.delay_fee,
-        ceiling_percent: 10,
+        ceiling_percent: Number(catFormCeilingPercent),
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
@@ -6462,9 +6462,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                           label="Recovery fee ceiling"
                           id="cat-form-ceiling-pct"
                           type="number"
-                          value={10}
-                          disabled
-                          hint="Fixed starting policy: 10% of the Admin reference replacement value."
+                          value={catFormCeilingPercent}
+                          onChange={(e) => setCatFormCeilingPercent(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
+                          hint="Starting default is 10%. Admin may adjust this ceiling for the category."
                         />
                         <Input
                           label="Admin reference replacement value (KES)"
