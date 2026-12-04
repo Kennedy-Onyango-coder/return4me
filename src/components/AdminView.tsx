@@ -6373,15 +6373,15 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         <div className="grid grid-cols-3 gap-2">
                           <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
                             <p className="text-caption text-[var(--appearance-text-muted)]">Finder · 33%</p>
-                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).finderShare)}</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(enginePreview.finderAmount)}</p>
                           </div>
                           <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
                             <p className="text-caption text-[var(--appearance-text-muted)]">Agent · 25%</p>
-                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).agentShare)}</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(enginePreview.agentAmount)}</p>
                           </div>
                           <div className="rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3">
                             <p className="text-caption text-[var(--appearance-text-muted)]">Platform · 42%</p>
-                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(calculateCategoryPayoutSplit(Number(catFormTotalFee) || 0).platformShare)}</p>
+                            <p className="mt-1 text-heading font-extrabold text-[var(--appearance-text-primary)]">{kes(enginePreview.platformAmount)}</p>
                           </div>
                         </div>
                       </div>
