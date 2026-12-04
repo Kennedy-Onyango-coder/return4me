@@ -7510,9 +7510,8 @@ async function createApp() {
       }
 
       const {
-        name_en, total_fee, finder_share, agent_share, platform_share, is_sensitive_document,
-        base_fee, complexity_fee, delay_fee, ceiling_percent, finder_pct, agent_pct, platform_pct, finder_reward_cap,
-        elevated_review, is_admin_modified, public_clue_style, is_active,
+        name_en, total_fee, is_sensitive_document, replacement_value_reference,
+        elevated_review, public_clue_style, is_active,
       } = req.body;
 
       // P14A (P14-05) â€” allow-listed masking style. OMITTED preserves whatever
@@ -7537,6 +7536,10 @@ async function createApp() {
       const total = Number(numTotal.toFixed(2));
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const components = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
+      const replacementValueReference = Number(replacement_value_reference ?? existing.replacement_value_reference ?? 0);
+      if (!Number.isFinite(replacementValueReference) || replacementValueReference < 0) {
+        return res.status(400).json({ error: 'The Admin reference replacement value must be zero or a positive KES amount.' });
+      }
 
       // One pricing model only: Admin sets the customer amount; the server
       // derives effort components and the documented payout split. This removes
@@ -7554,6 +7557,7 @@ async function createApp() {
         complexity_fee: components.complexity_fee,
         delay_fee: components.delay_fee,
         ceiling_percent: 10,
+        replacement_value_reference: replacementValueReference,
         finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
         agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
         platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
@@ -7592,7 +7596,7 @@ async function createApp() {
       await db.logAudit(
         adminUser,
         'CATEGORY_UPDATED',
-        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total}, payout_policy=33/25/42, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
+        `Admin updated category id=${id}, old total_fee=${existing.total_fee}, new total_fee=${total}, payout_policy=33/25/42, admin_reference_value=${replacementValueReference}, ceiling_percent=10, new_item_locks_total_fee=${authoritativePricing.totalFee}, new_item_locks_finder=${authoritativePricing.finderShare}, new_item_locks_agent=${authoritativePricing.agentShare}, new_item_locks_platform=${authoritativePricing.platformShare}`
       );
 
       res.json({
