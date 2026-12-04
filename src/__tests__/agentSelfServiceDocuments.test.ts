@@ -13,6 +13,19 @@ describe('approved Agent self-service document completion', () => {
   const hub = read('src/components/agent/AgentHub.tsx');
   const view = read('src/components/AgentView.tsx');
 
+  it('rejects new registrations without either required photograph before uploads or account creation', () => {
+    const server = read('src/server.ts');
+    const registrationStart = server.indexOf("app.post('/api/auth/verify-otp'");
+    const shopGuard = server.indexOf('A business or shop-front photograph is required.', registrationStart);
+    const idGuard = server.indexOf('A clear national ID document photograph is required.', registrationStart);
+    const firstUpload = server.indexOf("uploadBase64Image(shopPhotoBase64, 'agent-shops')", registrationStart);
+    const accountWrite = server.indexOf('db.createAgent({', registrationStart);
+    expect(shopGuard).toBeGreaterThan(registrationStart);
+    expect(idGuard).toBeGreaterThan(shopGuard);
+    expect(firstUpload).toBeGreaterThan(idGuard);
+    expect(accountWrite).toBeGreaterThan(firstUpload);
+  });
+
   it('requires a live authenticated Agent and derives the target only from the verified identity', () => {
     const start = routes.indexOf("app.post('/api/agents/documents'");
     const end = routes.indexOf('// 8. AGENT HUB QUEUES', start);
