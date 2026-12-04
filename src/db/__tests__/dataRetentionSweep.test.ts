@@ -97,6 +97,7 @@ describe('getClaimsWithExpiredHandoverPhotos', () => {
     const claim = await db.getClaim(claimId);
     expect(claim?.item_id).toBeTruthy();
     await db.setItemReviewStatus(claim!.item_id, 'legal_hold', 'Police preservation request', 'test-admin');
+    expect((await db.getItem(claim!.item_id))?.status).toBe('legal_hold');
 
     const expired = await db.getClaimsWithExpiredHandoverPhotos(0);
     expect(expired).not.toContain(claimId);

@@ -139,13 +139,16 @@ describe('PI-1 B — submit is gated by the ONE shared auth primitive', () => {
     expect(serverTs).not.toMatch(/app\.post\('\/api\/claims\/submit'/);
   });
 
-  it('the handler body never reads an identity — the middleware is the only source', () => {
+  it('uses only the authenticated middleware identity and rejects request-supplied contact identity', () => {
     const body = submitRouteBody();
     // Non-vacuity guard: an empty or truncated slice must not pass this test.
     expect(body).toMatch(/db\.getItem\(/);
-    // The strongest form of the claim: the handler mentions no customer at all,
-    // so it cannot consult req.body / req.query / req.params for one.
-    expect(body).not.toMatch(/customer/i);
+    // The signed-in account is attached by requireCustomerAuth. It is permitted
+    // to read that trusted context, but never a client-selected customer record,
+    // customer id, or request-supplied owner email.
+    expect(body).toMatch(/req\.customer/);
+    expect(body).not.toMatch(/req\.body\.(?:customer|customerId|ownerEmail)/i);
+    expect(body).not.toMatch(/req\.(?:query|params)\.(?:customer|customerId)/i);
   });
 
   it('the OTP routes are deliberately NOT behind the boundary', () => {

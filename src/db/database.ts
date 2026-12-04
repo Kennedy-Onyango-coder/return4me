@@ -9452,27 +9452,36 @@ await drizzleDb.transaction(async (tx) => {
       const rows = await drizzleDb
         .select({
           id: claimsTable.id,
+          item_id: claimsTable.item_id,
           handover_photo_url: claimsTable.handover_photo_url,
         })
         .from(claimsTable)
-        .innerJoin(itemsTable, eq(claimsTable.item_id, itemsTable.id))
         .where(and(
           eq(claimsTable.status, 'released'),
           isNotNull(claimsTable.handover_photo_url),
           lte(claimsTable.updated_at, cutoff),
-          // Evidence remains preserved while the associated item is under
-          // a suspected-stolen or legal hold, even if the claim is otherwise
-          // in a terminal state and its ordinary retention window has elapsed.
-          ne(itemsTable.status, 'legal_hold'),
-          ne(itemsTable.status, 'suspected_stolen'),
         ));
-      // purgeHandoverPhoto replaces the URL with a marker string rather
-      // than NULL (see its comment), so an already-purged row still
-      // matches isNotNull above and needs excluding here explicitly — or
-      // the sweep would keep "re-purging" (harmlessly, but pointlessly
-      // and noisily — a fresh audit-log entry every sweep interval) the
-      // same already-purged claims indefinitely.
-      return rows.filter(r => r.handover_photo_url !== 'DELETED-PER-RETENTION-POLICY').map(r => r.id);
+      // Resolve the linked item rows separately rather than relying on a joined
+      // projection: the in-memory test adapter and PostgreSQL must apply the
+      // same hold rule. Empty candidate sets avoid an invalid IN () query.
+      const itemIds = [...new Set(rows.map(row => row.item_id).filter((id): id is string => Boolean(id)))];
+      const linkedItems = itemIds.length
+        ? await drizzleDb
+            .select({ id: itemsTable.id, status: itemsTable.status })
+            .from(itemsTable)
+            .where(inArray(itemsTable.id, itemIds))
+        : [];
+      const itemStatuses = new Map(linkedItems.map(item => [item.id, item.status]));
+      // Evidence remains preserved while the associated item is under a
+      // suspected-stolen or legal hold, even if the claim is otherwise terminal.
+      // A purged marker is also excluded to prevent repeated audit entries.
+      return rows
+        .filter(row => row.handover_photo_url !== 'DELETED-PER-RETENTION-POLICY')
+        .filter(row => {
+          const status = row.item_id ? itemStatuses.get(row.item_id) : null;
+          return status !== 'legal_hold' && status !== 'suspected_stolen';
+        })
+        .map(row => row.id);
     } catch (error) {
       console.error("Failed to query claims with expired handover photos:", error);
       return [];
