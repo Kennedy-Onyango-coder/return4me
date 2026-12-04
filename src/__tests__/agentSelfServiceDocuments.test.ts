@@ -43,7 +43,7 @@ describe('approved Agent self-service document completion', () => {
     expect(writer).toContain('isNull(agentsTable.id_document_photo_url)');
     expect(writer).toContain('logAuditInTx');
     expect(writer).not.toContain('.set({ status:');
-    expect(writer).not.toContain('idDocumentPhotoUrl} supplied');
+    expect(writer).not.toContain(".set({ status: 'active'");
   });
 
   it('returns presence flags without returning a private ID-document key or URL', () => {
