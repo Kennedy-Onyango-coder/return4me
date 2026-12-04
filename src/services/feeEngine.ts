@@ -3,7 +3,7 @@
  * ===================
  * Replaces a single flat per-category fee with a small, explainable formula:
  *
- *   rawFee   = base_fee + complexity_fee + delay_fee   (Admin-configured per category)
+ *   rawFee   = base_fee + complexity_fee + processing allowance   (derived from one Admin-entered fee)
  *   totalFee = replacement_value_reference > 0
  *                ? min(rawFee, replacement_value_reference * ceiling_percent / 100)
  *                : rawFee
@@ -20,11 +20,10 @@
  * exactly to totalFee.
  *
  * What this deliberately does NOT do: invent a dynamic "how complex is this
- * claim" or "how many days has this been sitting here" signal. Those aren't
- * knowable at report time — complexity/delay are flat, admin-set amounts per
- * category (e.g. a passport's complexity_fee is higher than a wallet's
- * because verifying a passport genuinely takes more agent time), not a
- * fabricated real-time score.
+ * claim" or "how many days has this been sitting here" signal. The Admin's
+ * single customer fee is apportioned deterministically: 70% base coordination,
+ * 18%/25% verification complexity depending on sensitivity, and the remainder
+ * as processing allowance. Elapsed waiting time never adds a charge.
  *
  * ---------------------------------------------------------------------------
  * THE TWO PRICING MODES (one category is in EXACTLY one of them)
@@ -125,8 +124,7 @@ export function computeRecoveryFee(
   const finderCapApplied = false; // legacy category caps are ignored by the fixed payout policy
   const agentAmount = round2((totalFee * agentPct) / 100);
 
-  // Platform absorbs whatever is left — including finder-cap overflow and
-  // rounding — so finder + agent + platform always sums to exactly totalFee.
+  // Platform receives the rounding residual so all shares sum to exactly totalFee.
   // This is a deliberate design choice (see module docstring): never the
   // agent, always the platform, and always computed as a residual rather
   // than its own independent rounding, so the three numbers are guaranteed
