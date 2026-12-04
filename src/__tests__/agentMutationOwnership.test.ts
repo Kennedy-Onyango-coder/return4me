@@ -76,9 +76,9 @@ describe('P2-A3.4: all six Agent lifecycle routes are owned by routes/agentOps.t
     }
   });
 
-  it('the module holds seven registrations and never boots the app', () => {
+  it('the module holds eight registrations and never boots the app', () => {
     const registrations = agentOpsTs.match(/app\.(get|post|put|delete)\(/g) || [];
-    expect(registrations).toHaveLength(7);
+    expect(registrations).toHaveLength(8);
     expect(agentOpsTs).not.toContain('startServer(');
     expect(agentOpsTs).not.toMatch(/from\s+['"].*server['"]/);
   });
@@ -110,7 +110,7 @@ describe('P2-A3.4: all six Agent lifecycle routes are owned by routes/agentOps.t
   it('P2-A3.4B: confirm-handover keeps proof-before-evidence ordering', () => {
     // The pickup code must be verified BEFORE the evidence photo is stored, so
     // a wrong code can never leave a real photo on a claim that never moved.
-    const b = agentOpsTs;
+    const b = agentRouteBody('/api/agents/confirm-handover');
     const check = b.indexOf('timingSafeEqualHex(hashCode(pickupCode.trim())');
     const upload = b.indexOf('uploadBase64Image(');
     const settle = b.indexOf('enterPendingSettlement(');

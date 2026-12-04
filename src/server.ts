@@ -2651,6 +2651,21 @@ async function createApp() {
             });
           }
 
+          // AGENT DOCUMENT REQUIREMENT: new applications must include BOTH
+          // identity evidence and a genuine business/shop-front photograph.
+          // Enforce this before uploads, geocoding or database writes; client-side
+          // required attributes are usability only, never the security boundary.
+          if (typeof shopPhotoBase64 !== 'string' || !shopPhotoBase64.trim()) {
+            return res.status(400).json({ error: 'A business or shop-front photograph is required.' });
+          }
+          if (typeof idDocumentPhotoBase64 !== 'string' || !idDocumentPhotoBase64.trim()) {
+            return res.status(400).json({ error: 'A clear national ID document photograph is required.' });
+          }
+          const decodedAgentImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
+          if (decodedAgentImageBytes(shopPhotoBase64) > 5 * 1024 * 1024 || decodedAgentImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024) {
+            return res.status(413).json({ error: 'Each agent photograph must be 5MB or smaller.' });
+          }
+
           // Duplicate check BEFORE the insert, so the common case gets a clean
           // 409. It is not a security boundary on its own â€” two concurrent
           // registrations can both pass it â€” which is why the 23505 handler

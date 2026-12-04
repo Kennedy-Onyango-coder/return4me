@@ -2679,6 +2679,44 @@ class DatabaseEngine {
     }
   }
 
+  // Existing approved agents may complete missing onboarding evidence without
+  // re-registering or changing their approval state. Only empty evidence slots
+  // can be filled; replacements require a separately reviewed Admin workflow.
+  // The update and its audit record commit atomically, and no image key enters
+  // the audit details.
+  public async updateAgentDocuments(
+    agentId: string,
+    documents: { shopPhotoUrl?: string; idDocumentPhotoUrl?: string },
+    actor: string,
+  ): Promise<Agent | undefined> {
+    const setValues: Record<string, unknown> = {};
+    const missingConditions: any[] = [eq(agentsTable.id, agentId), eq(agentsTable.status, 'active')];
+    if (documents.shopPhotoUrl) {
+      setValues.shop_photo_url = documents.shopPhotoUrl;
+      missingConditions.push(or(isNull(agentsTable.shop_photo_url), eq(agentsTable.shop_photo_url, ''))!);
+    }
+    if (documents.idDocumentPhotoUrl) {
+      setValues.id_document_photo_url = documents.idDocumentPhotoUrl;
+      missingConditions.push(or(isNull(agentsTable.id_document_photo_url), eq(agentsTable.id_document_photo_url, ''))!);
+    }
+    if (Object.keys(setValues).length === 0) throw new Error("At least one missing agent document is required.");
+    try {
+      return await drizzleDb.transaction(async (tx) => {
+        const rows = await tx.update(agentsTable)
+          .set(setValues as any)
+          .where(and(...missingConditions))
+          .returning();
+        if (rows.length === 0) throw new Error("The requested document slot is already filled or the agent no longer exists.");
+        const added = [documents.shopPhotoUrl ? "business-front photograph" : null, documents.idDocumentPhotoUrl ? "National ID photograph" : null].filter(Boolean).join(" and ");
+        await this.logAuditInTx(tx, actor, "AGENT_SELF_SERVICE_DOCUMENT_UPLOAD", `Agent ${agentId} supplied missing ${added}. Approval status was not changed.`);
+        return parseAgent(rows[0]);
+      });
+    } catch (error) {
+      console.error("Agent document update failed:", error);
+      throw new Error("Failed to save agent documents.", { cause: error });
+    }
+  }
+
   // ---------------------------------------------------------------------------
   // STAGE 3B-6B — EVERY ITEM CURRENTLY POINTING AT ONE AGENT.
   //

@@ -235,7 +235,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(VIEW).toContain('const approvalSteps = [');
     const steps = sliceBetween(VIEW_TSX, 'const approvalSteps = [', 'const approvalNotes');
     const labels = [...steps.matchAll(/label: '([^']+)'/g)].map((m) => m[1]);
-    expect(labels).toEqual(['Details & location', 'Identity review', 'Activation notice']);
+    expect(labels).toEqual(['Details & location', 'Identity and premises review', 'Activation notice']);
   });
 
   it('reports the stages the existing agent surface already states, in the same order', () => {
@@ -317,7 +317,8 @@ describe('UX-10 keeps the public agent journey honest', () => {
       expect(requirements, `requirement icon ${icon}`).toContain(`icon: ${icon}`);
     }
     for (const copy of [
-      'A business or shop name and a fixed location open to the public',
+      'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
+      'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
       'An M-Pesa payout number',
       'A national ID for vetting, plus a photo of the ID document itself',
       'A business email address',
@@ -355,7 +356,7 @@ describe('UX-10 keeps the public agent journey English-only', () => {
       'Agent network', 'Become a Return4me agent', 'Why it matters', 'What you do',
       'Three responsibilities', 'Before you apply', 'What you will need', 'Approval',
       'How your application is approved', 'Continue to agent registration',
-      'Details & location', 'Identity review', 'Activation notice',
+      'Details & location', 'Identity and premises review', 'Activation notice',
     ]) expect(VIEW).toContain(copy);
     expect(VIEW).not.toMatch(/Kuwa wakala|Mtandao wa mawakala|Kwa nini ni muhimu|Majukumu matatu|Utakachohitaji/i);
   });

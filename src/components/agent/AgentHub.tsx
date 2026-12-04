@@ -8,7 +8,7 @@ import Button from '../ui/Button';
 import EmptyState from '../ui/EmptyState';
 import StatCard from '../ui/StatCard';
 import { ICON_SIZE } from '../ui/iconSize';
-import { ShieldCheck, CheckCircle, AlertCircle, Loader2, Eye, RefreshCw, ClipboardList, PackageOpen, Clock, Inbox } from 'lucide-react';
+import { ShieldCheck, CheckCircle, AlertCircle, Loader2, Eye, RefreshCw, ClipboardList, PackageOpen, Clock, Inbox, Upload } from 'lucide-react';
 import AgentVerificationPanel from './AgentVerificationPanel';
 import AgentRejectionPanel from './AgentRejectionPanel';
 // BATCH 1 (UX-02): focus-return target ids for the inline panels. Pure DOM
@@ -143,6 +143,14 @@ export interface AgentHubProps
     AgentHubRejectionProps,
     AgentHubFeedbackProps {
   t: any;
+  shopPhotoFile: File | null;
+  idDocumentFile: File | null;
+  setShopPhotoFile: (file: File | null) => void;
+  setIdDocumentFile: (file: File | null) => void;
+  uploadAgentDocuments: () => void;
+  documentsUploading: boolean;
+  documentsError: string;
+  documentsSuccess: string;
 }
 
 function formatAgentReportedAt(value: unknown): string | null {
@@ -846,6 +854,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                     src={props.agentProfile.shop_photo_url}
                     alt={`${props.agentProfile.business_name} business`}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     onError={(event) => { event.currentTarget.hidden = true; }}
                     className="absolute inset-0 h-full w-full object-cover"
@@ -865,6 +874,34 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               <span className="text-body-large font-extrabold text-accent-orange">{maskPayoutDestinationForLog(props.agentProfile.mpesa_till_or_paybill)}</span>
             </div>
           </section>
+
+          {props.documentsError && <div role="alert" className="rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface)] px-4 py-3 text-small text-[var(--appearance-danger)]">{props.documentsError}</div>}
+          {props.documentsSuccess && <div role="status" className="rounded-standard border border-[var(--appearance-success)] bg-[var(--appearance-surface)] px-4 py-3 text-small text-[var(--appearance-success)]">{props.documentsSuccess}</div>}
+          {(!props.agentProfile.has_shop_photo || !props.agentProfile.has_id_document) && (
+            <section className="space-y-3 rounded-panel border border-[var(--appearance-warning)] bg-[var(--appearance-surface)] p-5" aria-labelledby="agent-documents-heading">
+              <div>
+                <h3 id="agent-documents-heading" className="text-subsection font-bold text-[var(--appearance-text-primary)]">Complete your verification documents</h3>
+                <p className="mt-1 text-small text-[var(--appearance-text-secondary)]">Your existing Agent approval remains active. Upload only the document(s) still missing from your profile.</p>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {!props.agentProfile.has_id_document && (
+                  <label className="block space-y-1 text-small font-semibold text-[var(--appearance-text-primary)]">National ID document photograph
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => props.setIdDocumentFile(event.target.files?.[0] ?? null)} className="block w-full text-small" />
+                    <span className="block text-caption font-normal text-[var(--appearance-text-muted)]">Clear and readable, maximum 5MB. Visible only to authorised reviewers.</span>
+                  </label>
+                )}
+                {!props.agentProfile.has_shop_photo && (
+                  <label className="block space-y-1 text-small font-semibold text-[var(--appearance-text-primary)]">Business or shop-front photograph
+                    <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => props.setShopPhotoFile(event.target.files?.[0] ?? null)} className="block w-full text-small" />
+                    <span className="block text-caption font-normal text-[var(--appearance-text-muted)]">Show the outside of your business, maximum 5MB.</span>
+                  </label>
+                )}
+              </div>
+              <Button type="button" onClick={props.uploadAgentDocuments} loading={props.documentsUploading} disabled={props.documentsUploading || (!props.shopPhotoFile && !props.idDocumentFile)}>
+                <Upload size={ICON_SIZE.metadata} aria-hidden="true" /> {'Upload missing documents'}
+              </Button>
+            </section>
+          )}
 
           {/* Total Earnings Card — your commission share after each escrow release.
               Issue B: this card shows the TWO settlement states separately, because

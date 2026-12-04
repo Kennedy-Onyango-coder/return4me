@@ -2,6 +2,7 @@ import dotenv from 'dotenv';
 import crypto from 'crypto';
 import { db } from '../db/database';
 import { getSignedPhotoUrl } from './storage';
+import { toSocialJpegBuffer } from './imageOptimization';
 import { buildSafePublicClues } from './publicRecognition';
 // D-2B-C SOCIAL REDESIGN — Facebook, Telegram and X posts are renderings
 // of ONE canonical set of privacy-transformed facts. buildPostFacts assembles
@@ -523,8 +524,9 @@ export const SocialService = {
           if (!imageRes.ok) {
             throw new Error(`Failed to fetch photo bytes from storage (HTTP ${imageRes.status})`);
           }
-          const imageBuffer = await imageRes.arrayBuffer();
-          const imageBlob = new Blob([imageBuffer], { type: imageRes.headers.get('content-type') || 'image/jpeg' });
+          const sourceImageBuffer = Buffer.from(await imageRes.arrayBuffer());
+          const imageBuffer = await toSocialJpegBuffer(sourceImageBuffer);
+          const imageBlob = new Blob([imageBuffer], { type: 'image/jpeg' });
 
           const form = new FormData();
           form.append('chat_id', channelId);
@@ -800,7 +802,8 @@ export const SocialService = {
           if (!imageRes.ok) {
             throw new Error(`Failed to fetch photo bytes from storage (HTTP ${imageRes.status})`);
           }
-          const imageBuffer = Buffer.from(await imageRes.arrayBuffer());
+          const sourceImageBuffer = Buffer.from(await imageRes.arrayBuffer());
+          const imageBuffer = await toSocialJpegBuffer(sourceImageBuffer);
 
           // Twitter/X media upload (v1.1) still requires OAuth 1.0a and expects
           // the image as base64-encoded form data for simple (non-chunked) uploads.

@@ -102,7 +102,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   const requirements: Array<{ icon: LucideIcon; text: string }> = [
     {
       icon: Store,
-      text: 'A business or shop name and a fixed location open to the public',
+      text: 'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
     },
     {
       icon: Smartphone,
@@ -128,8 +128,8 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
       description: 'Your business details and location are checked.',
     },
     {
-      label: 'Identity review',
-      description: 'Your national ID and documents are reviewed securely.',
+      label: 'Identity and premises review',
+      description: 'Your national ID document and shop-front photograph are checked securely by an authorised administrator.',
     },
     {
       label: 'Activation notice',
@@ -141,7 +141,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   // applies expecting an instant account. Both are stated by the product today.
   const approvalNotes: string[] = [
     'An administrator approves your application before you can receive any item.',
-    'You also verify your email address using the link we send you. Approval and email verification are two separate steps, and both must be complete.',
+    'You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.',
   ];
 
   return (

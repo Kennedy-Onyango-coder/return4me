@@ -157,7 +157,7 @@ describe('AgentHub UX Batch 3 — UX-05 truthful refreshing signal', () => {
   it('does not hide queue content during a refresh, and stays a polite region', () => {
     expect(HUB_CODE.indexOf('agentQueueRefreshing')).toBeLessThan(A_RECEIVE_LIST);
     // A single polite live region, not an assertive alert.
-    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(2);
+    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(3);
   });
 });
 
@@ -176,7 +176,7 @@ describe('AgentHub UX Batch 3 — Batch 1 / Batch 2 regression', () => {
     expect(HUB_CODE).toContain("import { panelTriggerId } from './panelFocus'");
     expect(HUB_CODE).toContain("panelTriggerId(item.id, 'verify')");
     expect(HUB_CODE).toContain("panelTriggerId(item.id, 'reject')");
-    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(2);
+    expect((HUB_CODE.match(/role="alert"/g) ?? []).length).toBe(3);
     expect(HUB_CODE).toContain('role="status"');
     // Batch 2 — destructive treatment, consequence copy, action separation.
     expect(HUB_CODE).toMatch(/<Button variant="danger"/);

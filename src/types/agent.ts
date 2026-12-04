@@ -47,6 +47,9 @@ export interface AgentQueueSelf {
   mpesa_till_or_paybill: string;
   /** Owner-only display URL for the business/shop photo; never an ID proof or raw storage key. */
   shop_photo_url: string | null;
+  /** Presence flags only; private ID-document bytes/keys are never included. */
+  has_shop_photo: boolean;
+  has_id_document: boolean;
 }
 
 export interface AgentQueueResponse {

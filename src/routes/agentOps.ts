@@ -61,6 +61,7 @@ import { toAgentQueueSelf } from '../services/agentQueueProjection';
 // already exist for this event (NOT a new notification architecture â€” N5 owns
 // that, and this batch only preserves today's behaviour).
 import { getSignedPhotoUrl, uploadBase64Image } from '../services/storage';
+import { isBrowserDisplayableImageSignature } from '../services/imageSignature';
 import {
   renderSendItemHandedOverEmail,
   renderSendFinderItemCollectedEmail,
@@ -115,7 +116,56 @@ export function registerAgentOperationalRoutes(
     isPlatformOperationPaused,
   } = deps;
 
-    // 8. AGENT HUB QUEUES
+    // Complete missing onboarding evidence for an already-approved Agent.
+  // Identity is taken exclusively from the authenticated token; this endpoint
+  // cannot target another Agent and never changes approval or email-verification state.
+  app.post('/api/agents/documents', authenticateJWT, requireActiveAgent, async (req, res) => {
+    const shopPhotoBase64 = typeof req.body?.shopPhotoBase64 === 'string' ? req.body.shopPhotoBase64 : '';
+    const idDocumentPhotoBase64 = typeof req.body?.idDocumentPhotoBase64 === 'string' ? req.body.idDocumentPhotoBase64 : '';
+    if (!shopPhotoBase64 && !idDocumentPhotoBase64) {
+      return res.status(400).json({ error: 'Choose at least one missing document to upload.' });
+    }
+    const decodedImageBytes = (value: string) => Buffer.from(value.includes(';base64,') ? value.split(';base64,')[1] : value, 'base64').length;
+    if ((shopPhotoBase64 && decodedImageBytes(shopPhotoBase64) > 5 * 1024 * 1024) || (idDocumentPhotoBase64 && decodedImageBytes(idDocumentPhotoBase64) > 5 * 1024 * 1024)) {
+      return res.status(413).json({ error: 'Each photograph must be 5MB or smaller.' });
+    }
+    if (shopPhotoBase64 && !isBrowserDisplayableImageSignature(shopPhotoBase64)) {
+      return res.status(400).json({ error: 'Unsupported business-front image. Upload a JPEG, PNG or WEBP photograph.' });
+    }
+    if (idDocumentPhotoBase64 && !isBrowserDisplayableImageSignature(idDocumentPhotoBase64)) {
+      return res.status(400).json({ error: 'Unsupported National ID image. Upload a JPEG, PNG or WEBP photograph.' });
+    }
+    const agent = req.activeAgent!;
+    if (shopPhotoBase64 && agent.shop_photo_url) {
+      return res.status(409).json({ error: 'A business-front photograph is already on file. Contact support if it needs correction.' });
+    }
+    if (idDocumentPhotoBase64 && agent.id_document_photo_url) {
+      return res.status(409).json({ error: 'A National ID photograph is already on file. Contact support if it needs correction.' });
+    }
+    try {
+      const [shopPhotoUrl, idDocumentPhotoUrl] = await Promise.all([
+        shopPhotoBase64 ? uploadBase64Image(shopPhotoBase64, 'agent-shops') : Promise.resolve(undefined),
+        idDocumentPhotoBase64 ? uploadBase64Image(idDocumentPhotoBase64, 'agent-ids') : Promise.resolve(undefined),
+      ]);
+      const updated = await db.updateAgentDocuments(req.user!.agentId!, {
+        shopPhotoUrl,
+        idDocumentPhotoUrl,
+      }, req.user!.username || req.user!.userId || req.user!.agentId!);
+      if (!updated) return res.status(404).json({ error: 'Agent account not found.' });
+      return res.json({
+        success: true,
+        documents: { has_shop_photo: Boolean(updated.shop_photo_url), has_id_document: Boolean(updated.id_document_photo_url) },
+        message: 'Your missing documents have been received. Your existing Agent approval remains unchanged.',
+      });
+    } catch (error: any) {
+      if (String(error?.message || '').includes('already filled') || String(error?.cause?.message || '').includes('already filled')) {
+        return res.status(409).json({ error: 'One of these document slots has already been filled. Refresh your Agent Hub and try again.' });
+      }
+      return sendServerError(res, error, 'AGENT_DOCUMENT_UPLOAD_ERROR');
+    }
+  });
+
+  // 8. AGENT HUB QUEUES
   app.get('/api/agents/queue', authenticateJWT, requireActiveAgent, async (req, res) => {
     try {
       const agentId = req.user!.agentId!;

@@ -57,6 +57,12 @@ export const agentApi = {
     }, '');
   },
 
+  uploadDocuments(token: string, payload: { shopPhotoBase64?: string; idDocumentPhotoBase64?: string }): Promise<{ success: true; message: string; documents: { has_shop_photo: boolean; has_id_document: boolean } }> {
+    return request<{ success: true; message: string; documents: { has_shop_photo: boolean; has_id_document: boolean } }>(token, '/api/agents/documents', {
+      method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(payload),
+    }, 'Could not upload your agent documents');
+  },
+
   verifyItem(token: string, payload: VerifyAgentItemPayload): Promise<AgentMutationResponse> {
     return request<AgentMutationResponse>(token, '/api/agents/verify-item', {
       method: 'POST', headers: jsonHeaders(token), body: JSON.stringify(payload),

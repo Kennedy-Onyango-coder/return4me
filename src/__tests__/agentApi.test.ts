@@ -43,6 +43,15 @@ describe('typed operational Agent API transport', () => {
     }));
   });
 
+  it('uploads missing Agent documents through the authenticated self-service endpoint', async () => {
+    const payload = { shopPhotoBase64: 'data:image/jpeg;base64,AA==' };
+    fetchMock.mockResolvedValue(response({ success: true, message: 'Received', documents: { has_shop_photo: true, has_id_document: false } }));
+    await expect(agentApi.uploadDocuments('agent-token', payload)).resolves.toMatchObject({ documents: { has_shop_photo: true, has_id_document: false } });
+    expect(fetchMock).toHaveBeenCalledWith('/api/agents/documents', expect.objectContaining({
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer agent-token' }, body: JSON.stringify(payload),
+    }));
+  });
+
   it('verifies an item with the exact existing payload', async () => {
     fetchMock.mockResolvedValue(response({ success: true, message: 'Saved' }));
     const payload = { dropoffCode: 'R4M-1', categoryId: 'phone', name: null, documentNumber: null, description: null, foundArea: 'Near market', reason: '', reasonDetail: null, physicallyVerified: true };

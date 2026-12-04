@@ -24,6 +24,7 @@ import {
 } from '../config/payoutDestinations';
 import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 import { useAgentOperations } from '../hooks/useAgentOperations';
+import { agentApi } from '../services/agentApi';
 import { Banner, Button, ICON_SIZE, Input, LocationFirstField } from './ui';
 import Skeleton from './ui/Skeleton';
 
@@ -119,6 +120,12 @@ export default function AgentView({ token, setToken, categories, refreshCategori
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [resendingOtp, setResendingOtp] = useState(false);
+  const [shopPhotoFile, setShopPhotoFile] = useState<File | null>(null);
+  const [idDocumentFile, setIdDocumentFile] = useState<File | null>(null);
+  const [documentsUploading, setDocumentsUploading] = useState(false);
+  const [documentsError, setDocumentsError] = useState('');
+  const [documentsSuccess, setDocumentsSuccess] = useState('');
+  const [documentPresenceOverride, setDocumentPresenceOverride] = useState<{ has_shop_photo: boolean; has_id_document: boolean } | null>(null);
 
   // OPERATIONAL (post-sign-in) error channel — see F-1 above.
   const [isRegistering, setIsRegistering] = useState(false);
@@ -277,6 +284,17 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     // Nothing here is a security boundary. The server re-validates and
     // normalises independently of this form, and the settlement executor asks
     // the payout policy itself before any money moves.
+    if (isRegistering && registrationStep === 2) {
+      if (!shopPhotoBase64) {
+        setAuthError('Please upload a clear photo of your business or shop front.');
+        return;
+      }
+      if (!idDocumentPhotoBase64) {
+        setAuthError('Please upload a clear photo of your national ID document.');
+        return;
+      }
+    }
+
     if (isRegistering && registrationStep === 3) {
       if (canonicalPayoutDestination === null) {
         setAuthError(payoutDestinationMessage);
@@ -362,6 +380,46 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       setResendingOtp(false);
     }
   };
+
+  const fileAsDataUrl = (file: File): Promise<string> => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read the selected photograph.'));
+    reader.onerror = () => reject(new Error('Could not read the selected photograph.'));
+    reader.readAsDataURL(file);
+  });
+
+  const uploadAgentDocuments = async () => {
+    if (!token || (!shopPhotoFile && !idDocumentFile)) return;
+    if (shopPhotoFile && shopPhotoFile.size > 5 * 1024 * 1024) { setDocumentsError('Business-front photograph must be 5MB or smaller.'); return; }
+    if (idDocumentFile && idDocumentFile.size > 5 * 1024 * 1024) { setDocumentsError('National ID photograph must be 5MB or smaller.'); return; }
+    setDocumentsError('');
+    setDocumentsSuccess('');
+    setDocumentsUploading(true);
+    try {
+      const [shopPhotoBase64, idDocumentPhotoBase64] = await Promise.all([
+        shopPhotoFile ? fileAsDataUrl(shopPhotoFile) : Promise.resolve(undefined),
+        idDocumentFile ? fileAsDataUrl(idDocumentFile) : Promise.resolve(undefined),
+      ]);
+      const result = await agentApi.uploadDocuments(token, { shopPhotoBase64, idDocumentPhotoBase64 });
+      setDocumentsSuccess(result.message || 'Your documents have been received.');
+      setDocumentPresenceOverride(result.documents);
+      setShopPhotoFile(null);
+      setIdDocumentFile(null);
+      retryQueue();
+    } catch (error: any) {
+      setDocumentsError(error?.message || 'Could not upload your documents. Please try again.');
+    } finally {
+      setDocumentsUploading(false);
+    }
+  };
+
+  useEffect(() => {
+    setShopPhotoFile(null);
+    setIdDocumentFile(null);
+    setDocumentsError('');
+    setDocumentsSuccess('');
+    setDocumentPresenceOverride(null);
+  }, [token]);
 
   const countyGroups = countiesByUxGroup();
   const agentUnits = administrativeUnitsForCounty(agentCounty);
@@ -715,6 +773,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-shop-photo"
               type="file"
+              required
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -736,7 +795,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               </p>
             )}
             <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'Optional. Up to 5MB.'}
+              {'Required. Upload a clear, readable photo. Up to 5MB.'}
             </p>
           </div>
 
@@ -747,6 +806,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
             <input
               id="agent-id-document-photo"
               type="file"
+              required
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => {
                 const file = e.target.files?.[0];
@@ -768,7 +828,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
               </p>
             )}
             <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'Optional. Up to 5MB. Kept private.'}
+              {'Required. Upload a clear, readable photo. Up to 5MB. Kept private and visible only to authorised reviewers.'}
             </p>
           </div>
         </section>
@@ -1261,7 +1321,15 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       {token && agentStatus === 'active' && agentProfile && (
         <AgentHub
           t={t}
-          agentProfile={agentProfile}
+          agentProfile={documentPresenceOverride ? { ...agentProfile, ...documentPresenceOverride } : agentProfile}
+          shopPhotoFile={shopPhotoFile}
+          idDocumentFile={idDocumentFile}
+          setShopPhotoFile={setShopPhotoFile}
+          setIdDocumentFile={setIdDocumentFile}
+          uploadAgentDocuments={uploadAgentDocuments}
+          documentsUploading={documentsUploading}
+          documentsError={documentsError}
+          documentsSuccess={documentsSuccess}
           agentEarnings={agentEarnings}
           actionSuccessMsg={actionSuccessMsg}
           operationError={operationError}

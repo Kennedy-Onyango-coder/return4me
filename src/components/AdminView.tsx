@@ -632,7 +632,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // sensitive vetting evidence and are deliberately NOT part of the bulk
   // /api/admin/dashboard payload. They are fetched on demand for one agent at
   // a time, when that agent's row is expanded.
-  const [agentDocs, setAgentDocs] = useState<{ id: string; business_name: string; shop_photo_url: string | null; id_document_photo_url: string | null } | null>(null);
+  const [agentDocs, setAgentDocs] = useState<{ id: string; business_name: string; shop_photo_url: string | null; id_document_photo_url: string | null; has_shop_photo: boolean; has_id_document: boolean } | null>(null);
   const [agentDocsLoading, setAgentDocsLoading] = useState<string | null>(null);
   const [agentDocsError, setAgentDocsError] = useState<string | null>(null);
 
@@ -4453,7 +4453,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         >
                                           <p className="text-caption font-bold text-[var(--appearance-text-primary)]">Shop / Business Location Front</p>
                                           <div className="w-32 h-24 rounded-xl border border-[var(--appearance-border)] overflow-hidden bg-[var(--appearance-surface-muted)] relative">
-                                            <img src={agentDocs.shop_photo_url} alt="Shop Front" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                                            <img src={agentDocs.shop_photo_url} alt="Shop Front" loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition" />
                                           </div>
                                         </div>
                                       )}
@@ -4473,16 +4473,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                         >
                                           <p className="text-caption font-bold text-[var(--appearance-text-primary)]">National ID Document Photo</p>
                                           <div className="w-32 h-24 rounded-xl border border-[var(--appearance-border)] overflow-hidden bg-[var(--appearance-surface-muted)] relative">
-                                            <img src={agentDocs.id_document_photo_url} alt="ID Document" className="w-full h-full object-cover group-hover:scale-105 transition" />
+                                            <img src={agentDocs.id_document_photo_url} alt="ID Document" loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition" />
                                           </div>
                                         </div>
                                       )}
                                     </div>
+                                    <p className="text-caption text-[var(--appearance-warning)] pt-1">{[!agentDocs.has_shop_photo ? 'Business-front photograph missing' : null, !agentDocs.has_id_document ? 'National ID photograph missing' : null].filter(Boolean).join(' · ')}</p>
                                   </div>
                                 ) : (
                                   <div className="border-t border-[var(--appearance-border)] pt-3">
                                     <span className="text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-wider block">Agent Verification Photographs</span>
-                                    <p className="text-caption text-[var(--appearance-text-muted)] pt-1">No verification photographs on file for this agent.</p>
+                                    <p className="text-caption text-[var(--appearance-text-muted)] pt-1">{!agentDocs.has_shop_photo && !agentDocs.has_id_document ? 'Neither required photograph is on file.' : [!agentDocs.has_shop_photo ? 'Business-front photograph missing' : null, !agentDocs.has_id_document ? 'National ID photograph missing' : null].filter(Boolean).join(' · ') || 'Documents are on file but could not be loaded for preview.'}</p>
                                   </div>
                                 )
                               ) : agentDocsError && expandedAgentId === agent.id ? (
