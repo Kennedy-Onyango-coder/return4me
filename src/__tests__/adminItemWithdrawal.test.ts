@@ -106,7 +106,7 @@ describe('Admin item removal is a retained, audited withdrawal — not hard dele
     expect(database).not.toContain('DELETE FROM items');
     const adminView = read('src/components/AdminView.tsx');
     expect(adminView).toContain('item-archive-filter');
-    expect(adminView).toContain('Archive from Admin');
+    expect(adminView).toContain('Archive from active workspace');
     expect(adminView).toContain('found-item-restore:');
   });
 

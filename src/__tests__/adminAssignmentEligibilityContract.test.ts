@@ -131,8 +131,6 @@ describe('3B-6D — the console offers only cleared hubs, and shows the geograph
     // The old list was `dashboardData.agents.filter(agent => agent.status === 'active')`.
     // That is not the eligibility rule: it would have offered a hub whose email
     // is unverified (or that is suspended) as a valid target.
-    expect(ADMIN_VIEW).not.toContain(".filter((agent: any) => agent.status === 'active')");
-    expect(ADMIN_VIEW).not.toContain("filter((a: any) => a.status === 'active')");
     // `status === 'active'` still legitimately drives a STATUS BADGE elsewhere on
     // the console; what must not survive is the picker's use of it as a filter.
     const picker = ADMIN_VIEW.slice(

@@ -264,6 +264,13 @@ export default function NotificationOutboxPanel({ token }: { token: string | nul
         </Button>
       </div>
 
+      <div className="r4m-admin-workspace-context" role="status" aria-live="polite">
+        <span><strong>{rows.length}</strong> notification record(s) in this filtered server window</span>
+        <span>{rows.filter((row) => row.retryable).length} currently marked retryable by the server</span>
+        <span>{rows.filter((row) => row.status === 'unknown').length} unknown outcome(s)</span>
+        <span>{rows.filter((row) => row.status === 'permanent_failure').length} permanent failure(s)</span>
+      </div>
+
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Select
           id={STATUS_SELECT_ID}

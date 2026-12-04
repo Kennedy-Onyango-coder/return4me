@@ -389,7 +389,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         : 'When a customer reports something lost, it appears here with its county, area and any possible matches.');
 
   return (
-    <div className="space-y-6">
+    <div className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--lost-reports space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading
           eyebrow={'Operations'}
@@ -405,6 +405,12 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         >
           <RefreshCw size={14} />
         </Button>
+      </div>
+
+      <div className="r4m-admin-workspace-context" role="status" aria-live="polite">
+        <span><strong>{rows.length}</strong> report(s) in the current server page</span>
+        <span>{pagination.hasMore ? 'More matching reports are available on the next page.' : offset > 0 ? 'End of the matching result set.' : 'This is the complete matching result set.'}</span>
+        {unclassifiedOnly && <span>Showing unclassified reports only</span>}
       </div>
 
       {/* PHASE 16.1 (GEO-16-04) — CANONICAL COUNTY FILTER.

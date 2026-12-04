@@ -640,7 +640,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [itemStatusFilter, setItemStatusFilter] = useState('all');
   const [itemCategoryFilter, setItemCategoryFilter] = useState('all');
   const [itemFlagFilter, setItemFlagFilter] = useState('all');
-  const [itemArchiveFilter, setItemArchiveFilter] = useState<'active' | 'archived' | 'all'>('active');
+  const [itemArchiveFilter, setItemArchiveFilter] = useState<'active' | 'archived' | 'withdrawn' | 'all'>('active');
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const lightboxCloseRef = useRef<HTMLDivElement | null>(null);
 
@@ -3965,7 +3965,21 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 2: AGENTS VETTING & DIRECTORY */}
           {activeTab === 'agents' && (
             <div className="r4m-admin-page r4m-admin-page--agents space-y-6">
-              <AdminSnapshotFreshness section="Agents Hub" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
+              <AdminSnapshotFreshness section="Agent Hub" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
+              <div className="r4m-admin-workspace-metrics" role="group" aria-label="Agent directory quick filters">
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={agentStatusFilter === 'all'} onClick={() => setAgentStatusFilter('all')}>
+                  <span className="r4m-admin-workspace-metric__label">All agents</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.agents.length}</strong><span className="r4m-admin-workspace-metric__hint">Show the full directory</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={agentStatusFilter === 'pending'} onClick={() => setAgentStatusFilter('pending')}>
+                  <span className="r4m-admin-workspace-metric__label">Pending approval</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.agents.filter((agent: any) => agent.status === 'pending').length}</strong><span className="r4m-admin-workspace-metric__hint">Applications to review</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={agentStatusFilter === 'active'} onClick={() => setAgentStatusFilter('active')}>
+                  <span className="r4m-admin-workspace-metric__label">Active hubs</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.agents.filter((agent: any) => agent.status === 'active').length}</strong><span className="r4m-admin-workspace-metric__hint">Status only; live eligibility still applies</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={agentStatusFilter === 'suspended'} onClick={() => setAgentStatusFilter('suspended')}>
+                  <span className="r4m-admin-workspace-metric__label">Suspended hubs</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.agents.filter((agent: any) => agent.status === 'suspended').length}</strong><span className="r4m-admin-workspace-metric__hint">Require operator attention</span>
+                </button>
+              </div>
               {/* Search & Filters */}
               <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row gap-3 sm:items-end">
                 <Input
@@ -4536,6 +4550,21 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {activeTab === 'found_items' && (
             <div className="r4m-admin-page r4m-admin-page--found_items space-y-6">
               <AdminSnapshotFreshness section="Found Items" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
+              <div className="r4m-admin-workspace-metrics" role="group" aria-label="Found item record views">
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'active'} onClick={() => { setItemArchiveFilter('active'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
+                  <span className="r4m-admin-workspace-metric__label">Active workspace</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Items still in active operations</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'archived'} onClick={() => { setItemArchiveFilter('archived'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
+                  <span className="r4m-admin-workspace-metric__label">Archived</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => Boolean(item.archived_at)).length}</strong><span className="r4m-admin-workspace-metric__hint">Hidden from active work; restorable</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'withdrawn'} onClick={() => { setItemArchiveFilter('withdrawn'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
+                  <span className="r4m-admin-workspace-metric__label">Withdrawn listings</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => Boolean(item.withdrawn_at) && !item.archived_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Removed from public discovery</span>
+                </button>
+                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemFlagFilter === 'flagged'} onClick={() => { setItemArchiveFilter('all'); setItemFlagFilter('flagged'); setItemStatusFilter('all'); }}>
+                  <span className="r4m-admin-workspace-metric__label">Flagged for review</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Open the Manual Review queue</span>
+                </button>
+              </div>
+              <p className="r4m-admin-workspace-note">Archiving removes an eligible record from the active workspace while retaining its history. Withdrawing removes its public listing and also moves it out of the active view. Use the record-view filter to find either later.</p>
               {/* Filters Panel */}
               <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
@@ -4568,14 +4597,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
                   {/* Reversible archive filter */}
                   <Select
-                    label="Archive"
+                    label="Record view"
                     id="item-archive-filter"
                     value={itemArchiveFilter}
-                    onChange={(e) => setItemArchiveFilter(e.target.value as 'active' | 'archived' | 'all')}
+                    onChange={(e) => setItemArchiveFilter(e.target.value as 'active' | 'archived' | 'withdrawn' | 'all')}
                   >
-                    <option value="active">Operational Items</option>
-                    <option value="archived">Archived</option>
-                    <option value="all">All Items</option>
+                    <option value="active">Active workspace</option><option value="archived">Archived records</option><option value="withdrawn">Withdrawn listings</option><option value="all">All records</option>
                   </Select>
 
                   {/* Flagged filter */}
@@ -4622,7 +4649,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   const matchesStatus = itemStatusFilter === 'all' || item.status === itemStatusFilter;
                   const effectiveCategoryId = item.verified_category_id || item.finder_selected_category_id || item.suggested_category_id || item.category_id;
                   const matchesCategory = itemCategoryFilter === 'all' || effectiveCategoryId === itemCategoryFilter;
-                  const matchesArchive = itemArchiveFilter === 'all' || (itemArchiveFilter === 'archived' ? Boolean(item.archived_at) : !item.archived_at);
+                  const matchesArchive = itemArchiveFilter === 'all' || (itemArchiveFilter === 'archived' ? Boolean(item.archived_at) : itemArchiveFilter === 'withdrawn' ? Boolean(item.withdrawn_at) && !item.archived_at : !item.archived_at && !item.withdrawn_at);
                   const matchesFlag = itemFlagFilter === 'all' || 
                     (itemFlagFilter === 'flagged' && item.flaggedForReview) ||
                     (itemFlagFilter === 'normal' && !item.flaggedForReview);
@@ -4668,12 +4695,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 return (
                   <>
                     {resultAnnouncement}
-                  <ul className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  <ul className="r4m-admin-found-items-list grid grid-cols-1 gap-3">
                     {filteredItems.map((item: any) => {
                       // Lookup agent
                       const agentObj = dashboardData.agents.find((a: any) => a.id === item.assigned_agent_id);
                       return (
-                        <li key={item.id} className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col md:flex-row gap-5">
+                        <li key={item.id} className="r4m-admin-found-item-card bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-4 sm:p-5 shadow-sm transition flex flex-col md:flex-row gap-4">
                           {/* Image Thumbnail with zoom trigger */}
                           <div 
                             onClick={() => setLightboxImage(item.photo_url)}
@@ -4890,7 +4917,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   disabled={Boolean(item.assigned_agent_id) || !['awaiting_dropoff', 'rejected'].includes(item.status) || isActionInFlight(consoleActions.inFlight, `found-item-archive:${item.id}`)}
                                   onClick={() => promptItemReviewStatusChange(item.id, 'archive', 'Reason for archiving this found item from Admin operational views (required):')}
                                 >
-                                  Archive from Admin
+                                  Archive from active workspace
                                 </Button>
                               )}
                               {item.withdrawn_at ? (
@@ -4902,7 +4929,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                                   disabled={item.status === 'claimed' || item.status === 'suspected_stolen' || item.status === 'legal_hold' || isActionInFlight(consoleActions.inFlight, `found-listing-withdraw:${item.id}`)}
                                   onClick={() => promptItemReviewStatusChange(item.id, 'withdraw', 'Remove found listing from public pages')}
                                 >
-                                  Remove from public listings
+                                  Withdraw public listing
                                 </Button>
                               )}
                               <span className="text-caption text-[var(--appearance-text-muted)]">Report and custody history are retained.</span>
@@ -5640,14 +5667,19 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {/* TAB CONTENT 5: MANUAL REVIEW QUEUE */}
           {activeTab === 'review' && (
-            <div className="r4m-admin-page r4m-admin-page--review space-y-6">
+            <div className="r4m-admin-page r4m-admin-page--review r4m-admin-recovery-workspace space-y-6">
               <AdminSnapshotFreshness section="Manual Review" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
               {/* Supporting context for the review queue. The page-level h1 and
                   section description come from the console title band (the nav
                   registry), so this is deliberately NOT a heading. */}
               <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
-                These items have low OCR confidence, missing details, or require administrator correction.
+                These items have low OCR confidence, missing details, or require administrator correction. Oldest flagged items appear first.
               </p>
+              <div className="r4m-admin-workspace-metrics" aria-label="Manual review queue summary">
+                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Open review queue</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Active records requiring attention</span></div>
+                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Assigned to a hub</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at && Boolean(item.assigned_agent_id)).length}</strong><span className="r4m-admin-workspace-metric__hint">Flagged items with a current assignment</span></div>
+                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Unassigned</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at && !item.assigned_agent_id).length}</strong><span className="r4m-admin-workspace-metric__hint">Flagged items without a current hub</span></div>
+              </div>
 
               {selectedReviewItem ? (
                 <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 md:p-8 shadow-sm space-y-6 max-w-2xl mx-auto">
@@ -5989,16 +6021,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {dashboardData.items.filter((item: any) => item.flaggedForReview).length === 0 ? (
+                  {dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length === 0 ? (
                     <EmptyState
                       icon={CheckCircle}
                       title="All reported items have been reviewed!"
                       description="Review queue is empty."
                     />
                   ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-3">
                       {dashboardData.items
-                        .filter((item: any) => item.flaggedForReview)
+                        .filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at)
                         .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
                         .map((item: any) => (
                           <div key={item.id} className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
@@ -6853,7 +6885,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   : itemReviewPrompt?.action === 'withdraw'
                     ? ('Remove listing')
                     : itemReviewPrompt?.action === 'archive'
-                      ? ('Archive from Admin')
+                      ? ('Archive from active workspace')
                       : itemReviewPrompt?.action === 'restore'
                         ? ('Restore to Admin')
                         : ('Flag Suspected Stolen')}

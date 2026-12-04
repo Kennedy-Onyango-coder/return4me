@@ -137,9 +137,9 @@ describe('Found-items results grid: native list semantics', () => {
     // (LostReportsSection and PossibleMatches wrap their cards the same way), and
     // no file in this project uses `role="list"` / `role="listitem"` — so the
     // list is announced by the element itself rather than by ARIA.
-    expect(RESULTS_GRID).toContain('<ul className="grid grid-cols-1 xl:grid-cols-2 gap-4">');
+    expect(RESULTS_GRID).toContain('<ul className="r4m-admin-found-items-list grid grid-cols-1 gap-3">');
     expect(RESULTS_GRID).toContain('<li key={item.id}');
-    expect(RESULTS_GRID).not.toContain('<div className="grid grid-cols-1 xl:grid-cols-2 gap-4">');
+    expect(RESULTS_GRID).not.toContain('<div className="grid grid-cols-1 gap-3">');
     expect(RESULTS_GRID).not.toContain('role="list"');
   });
 
@@ -147,8 +147,8 @@ describe('Found-items results grid: native list semantics', () => {
     // The grid classes moved onto the `ul` (not onto a wrapper), so the
     // single-column -> two-column xl breakpoint and the gap are preserved, and
     // the card keeps its own flex/md:flex-row classes.
-    expect(RESULTS_GRID).toContain('grid grid-cols-1 xl:grid-cols-2 gap-4');
-    expect(RESULTS_GRID).toContain('md:flex-row gap-5');
+    expect(RESULTS_GRID).toContain('grid grid-cols-1 gap-3');
+    expect(RESULTS_GRID).toContain('md:flex-row gap-4');
   });
 
   it('balances the list: one card template, one item element, one list element', () => {

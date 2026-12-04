@@ -149,10 +149,10 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     items: [
       {
         id: 'agents',
-        label: 'Agents Hub',
+        label: 'Agent Hub',
         icon: Users,
-        title: 'Agents Hub',
-        description: 'Review agent activity, verification, and operational status.',
+        title: 'Agent Hub',
+        description: 'Manage agent applications, verification evidence, service geography, assignments, operational readiness and earnings visibility.',
       },
       {
         id: 'found_items',
