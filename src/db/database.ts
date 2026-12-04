@@ -2350,9 +2350,12 @@ class DatabaseEngine {
         Number(row.base_fee) !== components.base_fee ||
         Number(row.complexity_fee) !== components.complexity_fee ||
         Number(row.delay_fee) !== components.delay_fee ||
-        Number(row.ceiling_percent) !== 10 ||
+        Number(row.pricing_policy_version ?? 0) < 2 ||
         row.is_admin_modified !== false || row.finder_reward_cap !== null;
       if (needsPolicyUpdate) {
+        const ceilingPercent = Number(row.pricing_policy_version ?? 0) < 2
+          ? 10
+          : (Number(row.ceiling_percent) >= 0 && Number(row.ceiling_percent) <= 100 ? Number(row.ceiling_percent) : 10);
         await drizzleDb.update(categoriesTable).set({
           finder_share: String(split.finderShare),
           agent_share: String(split.agentShare),
@@ -2363,7 +2366,8 @@ class DatabaseEngine {
           base_fee: String(components.base_fee),
           complexity_fee: String(components.complexity_fee),
           delay_fee: String(components.delay_fee),
-          ceiling_percent: '10.00',
+          ceiling_percent: String(ceilingPercent),
+          pricing_policy_version: 2,
           is_admin_modified: false,
           finder_reward_cap: null,
         }).where(eq(categoriesTable.id, row.id));
