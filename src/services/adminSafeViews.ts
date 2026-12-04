@@ -351,6 +351,8 @@ export function toAdminSafeAgentDocumentsView(
     business_name: agent.business_name,
     shop_photo_url: evidence?.shop_photo_url ?? null,
     id_document_photo_url: evidence?.id_document_photo_url ?? null,
+    has_shop_photo: Boolean(agent.shop_photo_url),
+    has_id_document: Boolean(agent.id_document_photo_url),
   };
 }
 
