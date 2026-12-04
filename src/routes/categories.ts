@@ -186,21 +186,19 @@ export function registerAdminCategoryRoutes(app: Express, deps: AdminCategoryRou
         return res.status(400).json({ error: 'That category ID already exists. Please use another one.' });
       }
 
-      const numTotal = Number(total_fee);
-      if (!Number.isFinite(numTotal) || numTotal <= 0) {
-        return res.status(400).json({ error: 'A positive customer recovery fee is required before a category can be created.' });
+      const parsedTotal = parseCategoryNumber(total_fee, 'total_fee', { min: 0 });
+      const parsedReplacementValue = parseCategoryNumber(replacement_value_reference, 'replacement_value_reference', { min: 0 });
+      const parsedCeiling = parseCategoryNumber(ceiling_percent, 'ceiling_percent', { min: 0, max: 100 });
+      if (!parsedTotal.ok || !parsedTotal.supplied || (parsedTotal.value ?? 0) <= 0) {
+        return res.status(400).json({ error: parsedTotal.error || 'A positive customer recovery fee is required before a category can be created.' });
       }
-      const total = Number(numTotal.toFixed(2));
+      if (!parsedReplacementValue.ok) return res.status(400).json({ error: parsedReplacementValue.error });
+      if (!parsedCeiling.ok) return res.status(400).json({ error: parsedCeiling.error });
+      const total = Number((parsedTotal.value as number).toFixed(2));
       const payoutSplit = calculateCategoryPayoutSplit(total);
       const defaultComponents = deriveCategoryFeeComponents(total, is_sensitive_document !== false);
-      const replacementValueReference = Number(replacement_value_reference ?? 0);
-      const ceilingPercent = Number(ceiling_percent ?? 10);
-      if (!Number.isFinite(ceilingPercent) || ceilingPercent < 0 || ceilingPercent > 100) {
-        return res.status(400).json({ error: 'The category recovery fee ceiling must be between 0 and 100 percent.' });
-      }
-      if (!Number.isFinite(replacementValueReference) || replacementValueReference < 0) {
-        return res.status(400).json({ error: 'The Admin reference replacement value must be zero or a positive KES amount.' });
-      }
+      const replacementValueReference = parsedReplacementValue.supplied ? parsedReplacementValue.value as number : 0;
+      const ceilingPercent = parsedCeiling.supplied ? parsedCeiling.value as number : 10;
 
       const newCat = await db.createCategory({
         id,
