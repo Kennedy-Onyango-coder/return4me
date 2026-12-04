@@ -3264,29 +3264,22 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // Passing a declared value here would show a ceiling-capped number the admin
   // is not actually configuring.
   // ---------------------------------------------------------------------------
-  const enginePreview = useMemo(
-    () =>
-      computeRecoveryFee(
-        {
-          base_fee: Number(catFormBaseFee) || 0,
-          complexity_fee: Number(catFormComplexityFee) || 0,
-          delay_fee: Number(catFormDelayFee) || 0,
-          ceiling_percent: Number(catFormCeilingPercent) || 0,
-          finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
-          agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
-          platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
-          finder_reward_cap: null,
-        },
-        null,
-      ),
-    [
-      catFormBaseFee,
-      catFormComplexityFee,
-      catFormDelayFee,
-      catFormCeilingPercent,
-            catFormFinderRewardCap,
-    ],
-  );
+  const enginePreview = useMemo(() => {
+    const components = deriveCategoryFeeComponents(Number(catFormTotalFee) || 0, catFormIsSensitive);
+    return computeRecoveryFee(
+      {
+        base_fee: components.base_fee,
+        complexity_fee: components.complexity_fee,
+        delay_fee: components.delay_fee,
+        ceiling_percent: 10,
+        finder_pct: CATEGORY_PAYOUT_PERCENTAGES.finder,
+        agent_pct: CATEGORY_PAYOUT_PERCENTAGES.agent,
+        platform_pct: CATEGORY_PAYOUT_PERCENTAGES.platform,
+        finder_reward_cap: null,
+      },
+      null,
+    );
+  }, [catFormTotalFee, catFormIsSensitive]);
 
   // The three engine shares always reconcile to the fee by construction (the
   // platform share is the residual), so this is a display of that guarantee.
