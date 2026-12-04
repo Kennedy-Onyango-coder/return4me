@@ -28,6 +28,8 @@ describe('all application image uploads share the optimized storage boundary', (
     expect(read('src/routes/finderReport.ts')).toContain("'sensitive-previews'");
     expect(read('src/routes/claims.ts')).toContain("'id-proofs'");
     expect(read('src/routes/agentOps.ts')).toContain("'handover-evidence'");
+    const social = read('src/services/social.ts');
+    expect(social.match(/toSocialJpegBuffer\(sourceImageBuffer\)/g)?.length).toBe(3);
     expect(read('src/server.ts')).toContain("'dispute-evidence'");
   });
 });
