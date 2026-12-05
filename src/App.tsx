@@ -815,7 +815,7 @@ export default function App() {
   }
 
   return (
-    <R4mPage key={typeof window !== 'undefined' ? window.location.pathname : '/'} page="shell" className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
+    <R4mPage page="shell" className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
       {/* WP4 — SKIP TO MAIN CONTENT.
           The public shell puts the five-destination Navbar (plus its fixed mobile
           tab bar) ahead of every page in DOM order, so a keyboard or switch user
