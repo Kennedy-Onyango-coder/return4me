@@ -14,6 +14,7 @@
 @import "./styles/r4m-ui/components.css";
 @import "./styles/r4m-ui/r2-reporting-overrides.css";
 @import "./styles/r4m-ui/r3-public-overrides.css";
+@import "./styles/r4m-ui/r4-agent-portal-overrides.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
