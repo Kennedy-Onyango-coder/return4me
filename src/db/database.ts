@@ -8003,20 +8003,46 @@ class DatabaseEngine {
   public async attemptSettlementRelease(claimId: string): Promise<boolean> {
     this.assertClaimTransitionAllowed('pending_settlement', 'releasing');
     try {
-      const rows = await drizzleDb
-        .update(claimsTable)
-        .set({ status: "releasing", updated_at: new Date() })
-        .where(and(
-          eq(claimsTable.id, claimId),
-          eq(claimsTable.status, "pending_settlement"),
-          // isNotNull, not `ne(col, null)`: any comparison against NULL is
-          // UNKNOWN in SQL and would match nothing (see approveSettlement).
-          isNotNull(claimsTable.settlement_approved_at),
-          isNotNull(claimsTable.settle_at),
-          lte(claimsTable.settle_at, new Date())
-        ))
-        .returning({ id: claimsTable.id });
-      return rows.length > 0;
+      return await drizzleDb.transaction(async (tx) => {
+        // Serialize the release lock against Admin legal/police-hold writes.
+        // A claim may be approved and reach its review deadline while an item
+        // is subsequently flagged. The release transition must therefore
+        // re-read and lock the associated item at write time, not rely on the
+        // earlier handover/payment checks.
+        const claimRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const itemId = claimRows[0]?.item_id;
+        if (!itemId) return false;
+
+        const itemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, itemId))
+          .for('update');
+        const itemStatus = itemRows[0]?.status;
+        if (!itemStatus || itemStatus === 'legal_hold' || itemStatus === 'suspected_stolen') {
+          console.warn(`[SETTLEMENT RELEASE] Refusing release lock for claim ${claimId}: item is unavailable or under legal review.`);
+          return false;
+        }
+
+        const rows = await tx
+          .update(claimsTable)
+          .set({ status: "releasing", updated_at: new Date() })
+          .where(and(
+            eq(claimsTable.id, claimId),
+            eq(claimsTable.status, "pending_settlement"),
+            // isNotNull, not `ne(col, null)`: any comparison against NULL is
+            // UNKNOWN in SQL and would match nothing (see approveSettlement).
+            isNotNull(claimsTable.settlement_approved_at),
+            isNotNull(claimsTable.settle_at),
+            lte(claimsTable.settle_at, new Date())
+          ))
+          .returning({ id: claimsTable.id });
+        return rows.length > 0;
+      });
     } catch (error) {
       console.error("Failed to atomically claim settlement release lock:", error);
       return false;

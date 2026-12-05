@@ -421,3 +421,37 @@ describe('the settlement CAS guards are expressed as conditional UPDATEs (supple
 });
 
 
+
+
+// POLICE / LEGAL HOLD INVARIANT — an approval and elapsed review timer do not
+// authorize a payout release when the item's legal status has since changed.
+// This is a database-layer guard only; the test never calls IntaSend or moves
+// funds.
+describe('settlement release legal-hold guard', () => {
+  it.each(['legal_hold', 'suspected_stolen'] as const)(
+    'refuses the releasing transition while the item is %s',
+    async (holdStatus) => {
+      const { claimId, itemId } = await makeEscrowHeldClaim(holdStatus === 'legal_hold' ? 'HOLDL' : 'HOLDS');
+      const entered = await db.enterPendingSettlement(claimId, 0);
+      expect(entered.success).toBe(true);
+
+      const approval = await db.approveSettlement(
+        claimId,
+        'test-admin',
+        'Test approval must not override a later legal restriction.',
+      );
+      expect(approval.ok).toBe(true);
+
+      await db.setItemReviewStatus(
+        itemId,
+        holdStatus,
+        'Synthetic legal/police preservation test',
+        'test-admin',
+      );
+
+      expect(await db.attemptSettlementRelease(claimId)).toBe(false);
+      expect((await db.getClaim(claimId))?.status).toBe('pending_settlement');
+      expect((await db.getItem(itemId))?.status).toBe(holdStatus);
+    },
+  );
+});
