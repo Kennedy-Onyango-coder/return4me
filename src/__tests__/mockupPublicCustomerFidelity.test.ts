@@ -55,6 +55,19 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(footer).toContain('r4m-public-footer');
   });
 
+  it('styles the Agent Portal workspace to the supplied operations artboard without changing queue behavior', () => {
+    const agentHub = read('src/components/agent/AgentHub.tsx');
+    expect(agentHub).toContain('r4m-agent-workspace');
+    expect(agentHub).toContain('r4m-agent-nav');
+    expect(agentHub).toContain('r4m-agent-summary');
+    expect(agentHub).toContain('agent-work-queue');
+    expect(agentHub).toContain('agent-handovers');
+    expect(agentHub).toContain('agent-earnings');
+    expect(css).toContain('.r4m-agent-workspace');
+    expect(css).toContain('.r4m-agent-summary');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+  });
+
   it('keeps the mockup motion treatment subordinate to reduced-motion preferences', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('transition-duration: .01ms');

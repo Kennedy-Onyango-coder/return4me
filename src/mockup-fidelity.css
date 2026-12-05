@@ -178,3 +178,83 @@
   .r4m-mockup-app .r4m-public-nav *,
   .r4m-mockup-app .r4m-public-hero * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Agent Portal artboard: compact operations shell, quiet surfaces and a clear
+   left rail. Existing queue data/actions remain the sole source of truth. */
+.r4m-mockup-app .r4m-agent-workspace {
+  color: #0F2419;
+}
+.r4m-mockup-app .r4m-agent-workspace > div:first-child {
+  align-items: start;
+}
+.r4m-mockup-app .r4m-agent-workspace > div:first-child > section:first-child {
+  border-color: #E4DDCC;
+  padding-bottom: 24px;
+}
+.r4m-mockup-app .r4m-agent-workspace > div:first-child > section:first-child h1 {
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.04;
+  letter-spacing: -.035em;
+}
+.r4m-mockup-app .r4m-agent-workspace > div:first-child > section:first-child > div {
+  border-color: #E4DDCC;
+  border-radius: 14px;
+  background: #F1ECDF;
+}
+.r4m-mockup-app .r4m-agent-nav {
+  border-color: #E4DDCC;
+  padding-right: 16px;
+}
+.r4m-mockup-app .r4m-agent-nav a {
+  min-height: 46px;
+  justify-content: flex-start;
+  border-color: transparent;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #3D4D44;
+  font-size: 14px;
+  font-weight: 650;
+  transition: background-color .16s ease, color .16s ease;
+}
+.r4m-mockup-app .r4m-agent-nav a:hover,
+.r4m-mockup-app .r4m-agent-nav a:target {
+  background: #EEE8DA;
+  color: #0B3B26;
+}
+.r4m-mockup-app .r4m-agent-summary > * {
+  min-height: 132px;
+  border: 1px solid #E4DDCC;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 24px -22px rgba(11,59,38,.34);
+}
+.r4m-mockup-app .r4m-agent-workspace article {
+  border-color: #E4DDCC;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px -22px rgba(11,59,38,.28);
+}
+.r4m-mockup-app .r4m-agent-workspace [id="agent-work-queue"],
+.r4m-mockup-app .r4m-agent-workspace [id="agent-handovers"],
+.r4m-mockup-app .r4m-agent-workspace [id="agent-earnings"] {
+  scroll-margin-top: 28px;
+}
+.r4m-mockup-app .r4m-agent-workspace [aria-label="Business profile"] {
+  border-radius: 18px;
+  background: #0B3B26;
+  box-shadow: none;
+}
+@media (max-width: 1023px) {
+  .r4m-mockup-app .r4m-agent-nav {
+    overflow-x: auto;
+    padding: 0 0 12px;
+    scrollbar-width: thin;
+  }
+}
+@media (max-width: 767px) {
+  .r4m-mockup-app .r4m-agent-workspace { gap: 24px; }
+  .r4m-mockup-app .r4m-agent-summary > * { min-height: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-mockup-app .r4m-agent-nav a { transition-duration: .01ms !important; }
+}
