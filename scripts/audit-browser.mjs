@@ -167,11 +167,14 @@ try {
   const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
   if (escapeClose.expanded !== 'false' || !escapeClose.focusRestored) throw new Error(`Mobile menu Escape/focus restoration failed: ${JSON.stringify(escapeClose)}`);
   await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
-  const destinationFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='Browse found items');if(!b)return false;b.click();return true})()`);
-  if (!destinationFound) throw new Error('Mobile drawer Browse found items destination was not found');
+  const drawerBrowseAbsent = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');return !!panel && ![...panel.querySelectorAll('button,a')].some(x=>x.innerText.trim()==='Browse found items')})()`);
+  if (!drawerBrowseAbsent) throw new Error('Mobile drawer must not duplicate the Home hero Browse found items action');
+  // The compact bottom tab's Search action remains the mobile route to /lost.
+  const mobileSearchClicked = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Mobile navigation"]');const b=[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='Search');if(!b)return false;b.click();return true})()`);
+  if (!mobileSearchClicked) throw new Error('Mobile bottom Search destination was not found');
   await sleep(700);
   const mobileDestination = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
-  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
+  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile Search destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
   screenshots.push(await captureFullPage('browse-390'));
   await evaluate('history.back()'); await sleep(700);
   const mobileBack = await evaluate('location.pathname');
