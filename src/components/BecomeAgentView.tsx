@@ -145,7 +145,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   ];
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14 fade-in">
+    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14 fade-in rv">
       {/* 1. HERO — the role in one breath, with the page's single dominant
           action. The eyebrow and the caption are deliberately quiet: the h1 and
           the button are the only two things competing for attention here. */}
