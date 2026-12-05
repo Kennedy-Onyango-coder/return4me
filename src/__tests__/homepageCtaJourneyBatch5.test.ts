@@ -49,7 +49,7 @@ const stripComments = (src: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
-const homeViewTsx = read('src/components/HomeView.tsx');
+const homeViewTsx = read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx');
 const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const homeCode = stripComments(homeViewTsx + read('src/components/HomeMockupSections.tsx'));
 const appTsx = read('src/App.tsx');
