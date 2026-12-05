@@ -220,8 +220,8 @@ export default function PublicItemView({
   // One label and one value treatment for every fact row, so a fact's label can
   // never out-shout the item's own identity, and the 12px caption floor is
   // declared in exactly one place.
-  const factLabelClass = 'text-caption font-bold uppercase tracking-wider text-[var(--appearance-text-muted)]';
-  const factValueClass = 'mt-1 break-words text-body-large leading-relaxed text-[var(--appearance-text-primary)]';
+  const factLabelClass = 'k text-caption font-bold uppercase tracking-wider text-[var(--appearance-text-muted)]';
+  const factValueClass = 'v mt-1 break-words text-body-large leading-relaxed text-[var(--appearance-text-primary)]';
 
   // "It's Mine" — the authentication boundary. The session check is a plain
   // authenticated GET; no hidden client flag decides it.
