@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const read = (relative: string) => fs.readFileSync(path.resolve(root, relative), 'utf8');
 const css = read('src/index.css');
 const app = read('src/App.tsx');
-const footer = read('src/components/PublicFooter.tsx');
+const footer = read('src/components/r4m/PublicFooter.tsx');
 const navbar = read('src/components/Navbar.tsx');
 const shell = read('src/components/dashboard/DashboardShell.tsx');
 const html = read('index.html');
@@ -38,22 +38,24 @@ describe('Batch F incremental appearance surface migration', () => {
     expect(app).toContain("import PublicFooter from './components/r4m/PublicFooter'");
     expect(app).toContain('<PublicFooter');
     expect(footer).toContain('<footer');
-    expect(footer).toContain('aria-label="Explore Return4me"');
-    expect(footer).toContain('aria-label="Information and policies"');
+    expect(footer).toContain('aria-label="Platform"');
+    expect(footer).toContain('aria-label="Policies"');
+    expect(footer).toContain('aria-label="Account and support"');
     expect(footer).toContain('support@return4me.co.ke');
     expect(footer).toContain('privacy@return4me.co.ke');
     expect(footer).not.toContain('dpo@');
   });
 
   it('gives every standalone footer action and contact link the 44px touch floor', () => {
-    expect(footer.match(/min-h-11/g) || []).toHaveLength(3);
-    expect(footer).toContain('min-h-11 w-fit');
+    expect(footer.match(/className="r4m-footer-link"/g) || []).toHaveLength(3);
+    expect(read('src/styles/r4m-ui/components.css')).toContain('min-height:44px');
+    expect(read('src/styles/r4m-ui/components.css')).toContain('focus-visible{outline:2px solid #F5A25C');
     expect(footer).toContain('type="button"');
   });
 
   it('uses themed appearance tokens and preserves the fee schedule anchor callback', () => {
-    expect(footer).toContain('bg-[var(--appearance-surface-muted)]');
-    expect(footer).toContain('text-[var(--appearance-primary)]');
+    expect(footer).toContain('r4m-footer-column');
+    expect(read('src/styles/r4m-ui/components.css')).toContain('.r4m-ui .r4m-footer-column h2');
     expect(footer).not.toContain('text-primary-green');
     expect(app).toContain("document.getElementById('fee-schedule')");
     expect(app).toContain("setTermsAnchor('fee-schedule')");

@@ -25,7 +25,8 @@ describe('R4M exact-design foundation', () => {
     expect(app).toContain('<PublicNav');
     expect(app).toContain('<PublicFooter');
     expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
-    expect(read('src/components/r4m/PublicFooter.tsx')).toContain('return <ExistingPublicFooter {...props} />');
+    expect(read('src/components/r4m/PublicFooter.tsx')).toContain('aria-label="Platform"');
+    expect(read('src/components/r4m/PublicFooter.tsx')).toContain('aria-label="Account and support"');
   });
   it('connects the I Lost Something nav item to the real report-lost route', () => {
     const app = read('src/App.tsx');
