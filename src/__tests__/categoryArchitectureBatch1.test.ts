@@ -625,15 +625,19 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
 });
 
 describe('CAT-10 / CAT-11 — no misleading non-canonical category vocabulary remains', () => {
-  const HOME = stripComments(read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx'));
+  const HOME_VIEW = stripComments(read('src/components/HomeView.tsx'));
+  const HOME = stripComments(HOME_VIEW + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx'));
   const HOME_MARKETPLACE = stripComments(read('src/components/HomeMarketplace.tsx'));
   const FINDER = stripComments(read('src/components/FinderView.tsx'));
 
   it('the dead, drifted homepage category-icon map is gone', () => {
     expect(HOME).not.toContain('getCategoryIcon');
     // Its exclusive icon imports went with it...
+    // Check the HomeView import block rather than the rendered category names:
+    // "Laptops" is intentionally part of the PNG category ticker.
+    const homeViewImports = HOME_VIEW.slice(0, HOME_VIEW.indexOf('type ViewName'));
     for (const icon of ['PhoneCall', 'Luggage', 'Laptop', 'Gem']) {
-      expect(HOME, `${icon} should no longer be imported`).not.toContain(icon);
+      expect(homeViewImports, `${icon} should no longer be imported`).not.toContain(icon);
     }
     // The marketplace discovery now owns its package-search empty-state icon;
     // the other existing homepage icons remain in HomeView.
