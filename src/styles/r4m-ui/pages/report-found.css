@@ -43,3 +43,15 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-success{border-radius:28px;border-color:#E4DDCC}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:20px;border-radius:22px}}
+
+/* The handoff step rail is a full numbered rail on desktop and a compact
+   numbered rail on phones; retain the shared Stepper's accessible semantics. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>div:first-child{display:none}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol{display:flex!important;align-items:flex-start}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child{width:auto;gap:8px}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:first-child{width:38px;height:38px;border-width:2px;font-size:13px}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
