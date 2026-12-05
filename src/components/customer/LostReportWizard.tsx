@@ -679,6 +679,27 @@ export default function LostReportWizard({
               a category error: it keeps this field's inline-error and focus
               contract identical to every other field on the step, and renders
               nothing while there is no error. */}
+          <div className="r4m-lost-category-grid" aria-label="Common item categories">
+            {(categories || []).slice(0, 8).map((category: any) => {
+              const categoryId = String(category.id);
+              const categoryName = String(category.name_en || category.name || category.id);
+              const selected = form.categoryId === categoryId;
+              return (
+                <button
+                  key={categoryId}
+                  type="button"
+                  className={selected ? 'tile on' : 'tile'}
+                  aria-pressed={selected}
+                  onClick={() => handleCategoryChange(categoryId)}
+                  disabled={submitting}
+                >
+                  <span className="ic"><Package size={18} aria-hidden="true" /></span>
+                  <span>{categoryName}</span>
+                </button>
+              );
+            })}
+          </div>
+
           <Select
             label={'Item category'}
             value={form.categoryId}
