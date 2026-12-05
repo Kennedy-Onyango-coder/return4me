@@ -790,7 +790,7 @@ export default function App() {
         onSignOut={logout}
       >
         <Suspense fallback={<ViewLoadingFallback />}>
-          {dashboardSurface === 'account' && accountSurface}
+          {dashboardSurface === 'account' && <R4mPage page="account" className="r4m-customer-account-page">{accountSurface}</R4mPage>}
 
           {dashboardSurface === 'agent' && (
             /* PHASE 16.1 BATCH 3 (H-1 / M-6) — the App-level category source and
@@ -936,11 +936,13 @@ export default function App() {
              not in anything App could re-render or push into history. */
           <ErrorBoundary fallbackTitle="Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
+              <R4mPage page="auth" className="r4m-customer-activation-page">
               <CustomerActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(accountPath(), 'home')}
                 onExit={() => navigate('/', 'home')}
               />
+              </R4mPage>
             </Suspense>
           </ErrorBoundary>
         ) : route.kind === 'activateAgentEmail' ? (
@@ -955,11 +957,13 @@ export default function App() {
              not in anything App could re-render, log or push into history. */
           <ErrorBoundary fallbackTitle="Agent Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
+              <R4mPage page="auth" className="r4m-agent-activation-page">
               <AgentActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(pathForView('agent'), 'agent')}
                 onExit={() => navigate('/', 'home')}
               />
+              </R4mPage>
             </Suspense>
           </ErrorBoundary>
         ) : (
@@ -1055,35 +1059,35 @@ export default function App() {
               (/account for Owner/Claimant, /agent_portal for Agent), so no
               authentication mechanism is duplicated or replaced. */}
           {currentView === 'signin' && (
-            <div className="r4m-public-signin-page w-full p-4 sm:p-8">
+            <R4mPage page="auth" className="r4m-public-signin-page w-full p-4 sm:p-8">
               <SignInView
                 onOwnerSignIn={() => navigate('/account', 'home')}
                 onAgentSignIn={() => navigate('/agent_portal', 'agent')}
                 onBecomeAgent={() => goToView('becomeAgent')}
               />
-            </div>
+            </R4mPage>
           )}
 
           {/* Phase 8.1 — the public agent journey. It explains the role and
               leads to the EXISTING agent sign-in/registration inside
               /agent_portal: no second registration flow, no invented figures. */}
           {currentView === 'becomeAgent' && (
-            <div className="w-full p-4 sm:p-8">
+            <R4mPage page="become-agent" className="r4m-become-agent-page w-full p-4 sm:p-8">
               <BecomeAgentView
                 onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')}
                 onSignIn={() => goToView('signin')}
               />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'privacy' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
               <PrivacyView setView={setView} />
             </div>
           )}
 
           {currentView === 'terms' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
               <TermsView setView={setView} anchor={termsAnchor} onAnchorApplied={clearTermsAnchor} />
             </div>
           )}
@@ -1092,7 +1096,7 @@ export default function App() {
               the visitor really is on /help (or picked the footer/drawer entry),
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
               <HelpView setView={goToView} />
             </div>
           )}
