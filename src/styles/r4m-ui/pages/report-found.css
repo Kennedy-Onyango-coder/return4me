@@ -25,3 +25,21 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page .scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:r4m-report-found-scan 2.4s ease-in-out infinite}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page{padding:32px 16px 90px}}
 @media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page{animation:none}.r4m-ui[data-r4m-page="report-found"],.r4m-ui[data-r4m-page="report-found"] *, .r4m-ui[data-r4m-page="report-found"] *::before,.r4m-ui[data-r4m-page="report-found"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-found"] .scan{display:none}}
+
+/* Live Finder markup bindings: match the ReportFound artboard's editorial hero,
+   900px form width, generous card geometry and staged entrance/scan motion. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{width:100%;max-width:900px;margin:0 auto;padding:0 32px;animation:none}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto 36px;text-align:center}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{margin:0;color:#0B3B26;font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.025em}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading>p:last-child{max-width:620px;color:#3D4D44;font-size:17px;line-height:1.6}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:32px;border:1px solid #E4DDCC;border-radius:28px;background:#fff;box-shadow:0 30px 60px -44px rgba(11,59,38,.5)}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form section.rv{animation:r4m-report-found-rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form #finder-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:1.2;font-weight:700;color:#0F2419}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form input:not([type="checkbox"]),.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form select,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form textarea{min-height:50px;padding:0 14px;border:1px solid #D9D1BE;border-radius:12px;background:#fff;color:#0F2419;font:500 15px 'Plus Jakarta Sans',sans-serif}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form input:focus-visible,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form select:focus-visible,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form textarea:focus-visible{outline:2px solid #145236;outline-offset:2px;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form .r4m-finder-photo-preview{position:relative;overflow:hidden}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form .scan{position:absolute;left:0;right:0;top:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:r4m-report-found-scan 2.4s ease-in-out infinite;pointer-events:none}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-success{border-radius:28px;border-color:#E4DDCC}
+.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:20px;border-radius:22px}}
