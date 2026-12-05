@@ -18,10 +18,10 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(app).toContain("onRegisterAgent={() => navigate('/agent_portal', 'agent')}");
   });
 
-  it('uses a compact editorial hero and existing responsive Return4me photography', () => {
-    expect(home).toContain('min-h-[350px]');
-    expect(home).toContain('sm:min-h-[380px] sm:px-12 sm:py-10');
-    expect(home).toContain('lg:min-h-[410px]');
+  it('uses the mockup-aligned editorial hero and existing responsive Return4me photography', () => {
+    expect(home).toContain('min-h-[500px]');
+    expect(home).toContain('sm:min-h-[560px]');
+    expect(home).toContain('lg:min-h-[640px]');
     expect(home).toContain('`/assets/${s.img}-430w.webp`');
     expect(home).toContain('return4me-hero-found-id-nairobi');
     expect(home).toContain('md:w-[58%]');
