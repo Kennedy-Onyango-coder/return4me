@@ -220,8 +220,8 @@ export default function PublicItemView({
   // One label and one value treatment for every fact row, so a fact's label can
   // never out-shout the item's own identity, and the 12px caption floor is
   // declared in exactly one place.
-  const factLabelClass = 'k text-caption font-bold uppercase tracking-wider text-[var(--appearance-text-muted)]';
-  const factValueClass = 'v mt-1 break-words text-body-large leading-relaxed text-[var(--appearance-text-primary)]';
+  const factLabelClass = 'text-caption font-bold uppercase tracking-wider text-[var(--appearance-text-muted)]';
+  const factValueClass = 'mt-1 break-words text-body-large leading-relaxed text-[var(--appearance-text-primary)]';
 
   // "It's Mine" — the authentication boundary. The session check is a plain
   // authenticated GET; no hidden client flag decides it.
@@ -423,36 +423,36 @@ export default function PublicItemView({
                         here, and an item with no location simply has no row. */}
                     {locationLine ? (
                       <div className="fact">
-                        <dt className={factLabelClass}>{'Found location'}</dt>
-                        <dd className={factValueClass}>{locationLine}</dd>
+                        <dt className={factLabelClass}><span className="k">'Found location'</span></dt>
+                        <dd className={factValueClass}><span className="v block">locationLine</span></dd>
                       </div>
                     ) : null}
 
                     {foundDate ? (
                       <div className="fact">
-                        <dt className={factLabelClass}>{'Found date'}</dt>
-                        <dd className={factValueClass}>{foundDate}</dd>
+                        <dt className={factLabelClass}><span className="k">'Found date'</span></dt>
+                        <dd className={factValueClass}><span className="v block">foundDate</span></dd>
                       </div>
                     ) : null}
 
                     {reportedAt ? (
                       <div className="fact">
-                        <dt className={factLabelClass}>{'Reported'}</dt>
-                        <dd className={factValueClass}>{reportedAt}</dd>
+                        <dt className={factLabelClass}><span className="k">'Reported'</span></dt>
+                        <dd className={factValueClass}><span className="v block">reportedAt</span></dd>
                       </div>
                     ) : null}
 
                     {identifyingDetails ? (
                       <div className="fact">
-                        <dt className={factLabelClass}>{'Identifying details'}</dt>
-                        <dd className={factValueClass}>{identifyingDetails}</dd>
+                        <dt className={factLabelClass}><span className="k">'Identifying details'</span></dt>
+                        <dd className={factValueClass}><span className="v block">identifyingDetails</span></dd>
                       </div>
                     ) : null}
 
                     {heldAtLine ? (
                       <div className="fact">
-                        <dt className={factLabelClass}>{'Held at'}</dt>
-                        <dd className={factValueClass}>{heldAtLine}</dd>
+                        <dt className={factLabelClass}><span className="k">'Held at'</span></dt>
+                        <dd className={factValueClass}><span className="v block">heldAtLine</span></dd>
                       </div>
                     ) : null}
                   </dl>
