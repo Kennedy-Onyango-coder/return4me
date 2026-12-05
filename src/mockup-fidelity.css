@@ -1007,7 +1007,7 @@
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.r4m-mockup-app .r4m-public-hero picture img {
+.r4m-mockup-app .r4m-public-hero > div:not([aria-hidden="true"]) picture img {
   animation: r4m-home-ken-burns 9s cubic-bezier(.2,.7,.2,1) both;
 }
 .r4m-mockup-app .r4m-public-hero {
