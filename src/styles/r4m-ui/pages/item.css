@@ -7,8 +7,8 @@
 .r4m-ui[data-r4m-page="item"] .thumb:hover{transform:translateY(-2px)}
 .r4m-ui[data-r4m-page="item"] .thumb.on{border-color:#EA7A1C}
 .r4m-ui[data-r4m-page="item"] .fact{padding:16px;border-radius:16px;background:#fff;border:1px solid #E4DDCC}
-.r4m-ui[data-r4m-page="item"] .fact dt{font-size:12px;font-weight:800;color:#56655C;letter-spacing:.06em;text-transform:uppercase}
-.r4m-ui[data-r4m-page="item"] .fact dd{margin-top:6px;font-weight:700;font-size:15px;line-height:1.4}
+.r4m-ui[data-r4m-page="item"] .fact .k{font-size:12px;font-weight:800;color:#56655C;letter-spacing:.06em;text-transform:uppercase}
+.r4m-ui[data-r4m-page="item"] .fact .v{margin-top:6px;font-weight:700;font-size:15px;line-height:1.4}
 .r4m-ui[data-r4m-page="item"] .in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 14.5px 'Plus Jakarta Sans',sans-serif;color:#0F2419}
 .r4m-ui[data-r4m-page="item"] .slide{animation:r4m-slide .45s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="item"] .tl{display:flex;gap:14px}
