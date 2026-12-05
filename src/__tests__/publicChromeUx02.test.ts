@@ -127,7 +127,7 @@ describe('UX-02 Sign In treatment (shared Button, not a second button system)', 
     expect(header).toContain('<Button');
     expect(header).toContain('variant="outline"');
     expect(header).toContain('size="md"');
-    expect(header).toMatch(/variant="outline"[\\s\\S]*?handleNavClick\\('signin'\\)/);
+    expect(header).toMatch(/<Button[\s\S]*?variant="outline"[\s\S]*?handleNavClick\('signin'\)/);
     expect(header).toContain('variant="primary"');
     expect(drawer).toContain('<Button');
     // The hand-rolled declaration this batch deleted must not come back.
