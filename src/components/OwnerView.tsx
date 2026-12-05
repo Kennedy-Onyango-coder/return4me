@@ -1334,12 +1334,13 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 {searchResults.map(item => {
                   const cat = categories.find(c => c.id === item.category_id);
                   return (
-                    <div key={item.id} className="r4m-browse-result-card icard lift rv">
+                    <div key={item.id} className="r4m-browse-result-card icard lift rv flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
                       <ItemMedia
                         sensitive={item.is_sensitive_document !== false}
                         photoUrl={item.is_sensitive_document === false ? item.photo_url : null}
                         photoAlt={item.is_sensitive_document === false ? 'Found item' : undefined}
                         statusLabel="With approved agent"
+                        className="r4m-browse-result-image w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center"
                       />
 
                       {/* Info block */}
