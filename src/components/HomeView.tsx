@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import R4mPage from './r4m/R4mPage';
 import { translations } from '../types';
 import {
   Search, ChevronLeft, ChevronRight, ArrowRight, Pause, Play
@@ -198,7 +199,7 @@ export default function HomeView(props: HomeViewProps) {
   ];
 
   return (
-    <div className="r4m-home-page w-full">
+    <R4mPage page="home" className="r4m-home-page w-full">
       {/* ───────── HERO STORY SLIDESHOW ───────── */}
       <section
         role="region"
@@ -462,7 +463,7 @@ export default function HomeView(props: HomeViewProps) {
         onOpenItem={onOpenItem}
         searchRequest={heroSearchQuery}
       />
-    </div>
+    </R4mPage>
   );
 }
 

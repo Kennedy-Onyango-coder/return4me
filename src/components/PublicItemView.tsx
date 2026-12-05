@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import R4mPage from './r4m/R4mPage';
 import { AlertCircle, ArrowLeft, Loader2, Lock, Package, ShieldCheck } from 'lucide-react';
 // UX-06 — the shared foundation, imported through the design-system barrel the
 // same way every other migrated surface imports it (never an individual ui
@@ -128,6 +129,8 @@ export default function PublicItemView({
   // item with the same live category name, so the detail page continues that
   // identity rather than inventing a second one.
   const itemTitle = item?.item_name || categoryName || item?.category_id || item?.document_name_fuzzy || '';
+  const itemIsSensitive = item?.is_sensitive_document !== false;
+  const safePhotoUrl = !itemIsSensitive && typeof item?.photo_url === 'string' ? item.photo_url : null;
 
   // Screen readers announce document.title as the primary "the page changed"
   // signal; App owns the base title, so restore it on the way out.
@@ -269,7 +272,7 @@ export default function PublicItemView({
   );
 
   return (
-    <div className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
+    <R4mPage page="item" className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
       <div className="r4m-item-detail-inner mx-auto max-w-5xl">
         {backLink}
 
@@ -346,39 +349,48 @@ export default function PublicItemView({
                 {/* Media — a sensitive document's photo is never sent by the API,
                     so the "hidden" panel below is a server-enforced fact, not a
                     client-side choice. */}
-                <div className="r4m-item-detail-photo relative aspect-[4/3] bg-[var(--appearance-surface-muted)] md:aspect-auto md:min-h-64">
-                  {item.photo_url ? (
-                    <img
-                      src={item.photo_url}
-                      alt={`${itemTitle || 'Found item'} found and held by a Return4me agent`}
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-0 h-full w-full object-cover"
-                    />
+                <div
+                  className={`r4m-item-detail-photo media relative aspect-[4/3] md:aspect-auto md:min-h-64 ${itemIsSensitive ? 'sens' : 'ph'}`}
+                  style={{ position: 'relative', height: 'auto', minHeight: 0, aspectRatio: '4 / 3', borderRadius: 28, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, padding: 32, textAlign: 'center', color: itemIsSensitive ? '#fff' : undefined }}
+                >
+                  {itemIsSensitive ? (
+                    <>
+                      <svg viewBox="0 0 160 100" width="240" height="150" aria-hidden="true">
+                        <rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" strokeWidth="2" />
+                        <rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A" />
+                        <circle cx="34" cy="38" r="8" fill="#2C6E50" />
+                        <path d="M22 62c3-10 21-10 24 0" fill="#2C6E50" />
+                        <rect x="62" y="24" width="72" height="6" rx="3" fill="#2C6E50" />
+                        <rect x="62" y="38" width="56" height="6" rx="3" fill="#2C6E50" />
+                        <rect x="62" y="52" width="64" height="6" rx="3" fill="#2C6E50" />
+                        <rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44" />
+                      </svg>
+                      <span className="pill" style={{ background: 'rgba(245,162,92,.16)', color: '#F5B37A', border: '1px solid rgba(245,162,92,.35)', fontSize: 13.5, padding: '8px 14px' }}>
+                        <Lock size={ICON_SIZE.ui} aria-hidden="true" />{'Photo hidden for privacy'}
+                      </span>
+                      <p style={{ margin: 0, maxWidth: 380, color: '#BFD6C7', fontSize: 14.5, lineHeight: 1.6 }}>
+                        This is a sensitive document, so its photograph is never published. Only the holding agent sees it, and they check your national ID against it at handover.
+                      </p>
+                    </>
+                  ) : safePhotoUrl ? (
+                    <>
+                      <img
+                        src={safePhotoUrl}
+                        alt={`${itemTitle || 'Found item'} found and held by a Return4me agent`}
+                        loading="lazy"
+                        decoding="async"
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                      <span className="pill" style={{ position: 'absolute', right: 18, top: 18, background: 'rgba(15,36,25,.78)', color: '#fff' }}>Finder photo</span>
+                    </>
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-6 text-center text-[var(--appearance-text-muted)]">
-                      {item.is_sensitive_document ? (
-                        <>
-                          <Lock size={ICON_SIZE.feature} aria-hidden="true" />
-                          <p className="text-small font-bold">
-                            {'Photo hidden for privacy'}
-                          </p>
-                          <p className="max-w-xs text-caption leading-relaxed">
-                            {'This is a sensitive document, so its photograph is never published.'}
-                          </p>
-                        </>
-                      ) : (
-                        <>
-                          <Package size={ICON_SIZE.feature} aria-hidden="true" />
-                          <p className="text-small font-bold">
-                            {'No photo available'}
-                          </p>
-                          <p className="max-w-xs text-caption leading-relaxed">
-                            {'The finder reported this item without a photograph, so the details below are the only way to recognise it.'}
-                          </p>
-                        </>
-                      )}
-                    </div>
+                    <>
+                      <Package size={ICON_SIZE.feature} aria-hidden="true" />
+                      <p className="text-small font-bold">{'No photo available'}</p>
+                      <p className="max-w-xs text-caption leading-relaxed">
+                        The finder reported this item without a photograph, so the details below are the only way to recognise it.
+                      </p>
+                    </>
                   )}
                 </div>
 
@@ -410,37 +422,37 @@ export default function PublicItemView({
                         coordinate, distance, ward or address detail is derived
                         here, and an item with no location simply has no row. */}
                     {locationLine ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Found location'}</dt>
-                        <dd className={factValueClass}>{locationLine}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass}><span className="k">{'Found location'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{locationLine}</span></dd>
                       </div>
                     ) : null}
 
                     {foundDate ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Found date'}</dt>
-                        <dd className={factValueClass}>{foundDate}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass}><span className="k">{'Found date'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{foundDate}</span></dd>
                       </div>
                     ) : null}
 
                     {reportedAt ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Reported'}</dt>
-                        <dd className={factValueClass}>{reportedAt}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass}><span className="k">{'Reported'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{reportedAt}</span></dd>
                       </div>
                     ) : null}
 
                     {identifyingDetails ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Identifying details'}</dt>
-                        <dd className={factValueClass}>{identifyingDetails}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass}><span className="k">{'Identifying details'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{identifyingDetails}</span></dd>
                       </div>
                     ) : null}
 
                     {heldAtLine ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Held at'}</dt>
-                        <dd className={factValueClass}>{heldAtLine}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass}><span className="k">{'Held at'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{heldAtLine}</span></dd>
                       </div>
                     ) : null}
                   </dl>
@@ -448,12 +460,12 @@ export default function PublicItemView({
                   {/* ONE primary action: the existing "It's Mine" entry into the
                       ownership claim. 52px tall, the full width of the details
                       column, and the same session-gated handler as before. */}
-                  <div className="r4m-item-claim-panel mt-auto pt-8">
+                  <div className="r4m-item-claim-panel mt-auto" style={{ padding: 26, borderRadius: 24, background: "#0B3B26", color: "#fff", display: "flex", flexDirection: "column", gap: 16 }}>
                     <h2 className="r4m-item-claim-heading">Is this yours?</h2>
                     <ol className="r4m-item-claim-steps">
-                      <li><span>1</span><div><strong>Prove it’s yours</strong><p>Answer a few questions only the owner would know.</p></div></li>
-                      <li><span>2</span><div><strong>Pay the recovery fee by M-Pesa</strong><p>The fee for this category is shown before you pay.</p></div></li>
-                      <li><span>3</span><div><strong>Collect with your code and ID</strong><p>The agent matches your national ID before release.</p></div></li>
+                      <li className="tl"><span className="b" style={{ background: "#EA7A1C", color: "#1F1003" }}>1</span><div><strong>Prove it’s yours</strong><p>Answer a few questions only the owner would know.</p></div></li>
+                      <li className="tl"><span className="b" style={{ background: "rgba(255,255,255,.12)" }}>2</span><div><strong>Pay the recovery fee by M-Pesa</strong><p>The fee for this category is shown before you pay.</p></div></li>
+                      <li className="tl"><span className="b" style={{ background: "rgba(255,255,255,.12)" }}>3</span><div><strong>Collect with your code and ID</strong><p>The agent matches your national ID before release.</p></div></li>
                     </ol>
                     <Button
                       variant="accent"
@@ -490,6 +502,6 @@ export default function PublicItemView({
           </>
         )}
       </div>
-    </div>
+    </R4mPage>
   );
 }

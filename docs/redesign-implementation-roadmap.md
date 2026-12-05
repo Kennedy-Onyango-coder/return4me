@@ -197,3 +197,26 @@ Implementation guardrails:
 - [ ] Add shared `R4mPage`, `PublicNav`, `PublicFooter`, `Button`, `Pill`, `LiveDot`, `ItemCard` and `ItemMedia`; retain existing session-aware navigation, theme control, legal/support destinations and app actions.
 - [ ] Add focused source-contract tests for stylesheet parity, page wrapper, sensitive media masking, keyboard focus and reduced motion. Do not weaken contrast/focus guards.
 - [ ] Run exact-head lint, tests, build, browser/responsive audits and secret guard; compare changed public-shell screenshots at 1440px and 390px before merge. Stop for user review after R0.
+
+
+## Current continuation ledger — 2026-12-05
+
+### Batch 6B — merged
+- [x] PR #86 merged to `main` as `48a1b51f489d041a4fd57bc8db2494c4ada22f62`; exact-head CI #1140 passed all configured jobs.
+- [x] The Home hero, Browse discovery and Item Detail correction hooks are in `main`. The CI browser artifact is evidence of keyboard/focus and responsive/route acceptance, not a pixel-overlay comparison against the source artboards.
+
+### R0 — exact-design foundation — merged
+- [x] Handoff pack is at `design/return4me-design-handoff/`; relocation commit `ad8144257413867160b4de79e9f031b810dfc289`.
+- [x] Shared R4M foundation, public shell adapters, exact copied base/page CSS, font loading preservation and source-contract tests merged in PR #87 as `d33c41aa442af6bb5fd9ed24682a170bf7d27f05`.
+- [x] Exact-head workflow #47533596879 passed all 15 steps, including lint, tests, build, Chromium keyboard/focus, responsive/route checks, browser evidence upload and secret guard.
+- [ ] User review of the merged R0 foundation remains separate from CI acceptance.
+
+### R1 — Home, Browse and Item Detail — in progress
+- [x] Branch `feat/r1-home-browse-item-artboards` created from merged R0 head `d33c41aa442af6bb5fd9ed24682a170bf7d27f05`.
+- [x] Home hero and lower-page sections rebuilt from `Main.dc.html`; Home recently-found cards use the shared `ItemCard` and real public listing data.
+- [x] Browse result cards now use the shared privacy-safe media treatment; item detail media fails closed for sensitive documents and follows the Item Detail artboard's masked-document presentation.
+- [x] Home, Browse and Item Detail are scoped to their corresponding `.r4m-ui[data-r4m-page]` roots.
+- [x] Added R1 source-contract coverage for page roots, shared cards, navigation and sensitive-media fail-closed behavior.
+- [ ] Align the remaining Browse search/filter/results composition and Item Detail information/claim layout to their source artboards without changing existing journeys.
+- [ ] Run exact-head lint, tests, build, Chromium keyboard/focus and responsive/route acceptance; inspect 1440px/390px screenshot evidence and compare it with the artboards before merge.
+- [ ] Stop for user visual review after R1 is merged.

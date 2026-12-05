@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from 'react';
 import { ArrowRight, CalendarDays, Clock3, MapPin } from 'lucide-react';
 import ItemMedia from './ItemMedia';
 export interface ItemCardData {
@@ -5,11 +6,11 @@ export interface ItemCardData {
   agentName: string; agentArea?: string; agentInitials: string; agentColor?: string; shortCode?: string; photoUrl?: string | null;
   photoAlt?: string; sensitive?: boolean; maskedDescription?: boolean; statusLabel?: string; animationDelay?: string;
 }
-interface ItemCardProps { item: ItemCardData; className?: string; }
+interface ItemCardProps { item: ItemCardData; className?: string; onNavigate?: MouseEventHandler<HTMLAnchorElement>; }
 /** Artboard-shaped public item card; all listing values come from real item data. */
-export default function ItemCard({ item, className = '' }: ItemCardProps) {
+export default function ItemCard({ item, className = '', onNavigate }: ItemCardProps) {
   return (
-    <a href={item.href} className={['icard', 'lift', 'rv', className].filter(Boolean).join(' ')} style={item.animationDelay ? { animationDelay: item.animationDelay } : undefined} aria-label={'View details for ' + item.title}>
+    <a href={item.href} className={['icard', 'lift', 'rv', className].filter(Boolean).join(' ')} style={item.animationDelay ? { animationDelay: item.animationDelay } : undefined} onClick={onNavigate} aria-label={'View details for ' + item.title}>
       <ItemMedia sensitive={item.sensitive} photoUrl={item.photoUrl} photoAlt={item.photoAlt} statusLabel={item.statusLabel} />
       <div className="ibody">
         <div style={{ fontSize: 11.5, fontWeight: 800, color: '#B65410', textTransform: 'uppercase', letterSpacing: '.08em' }}>{item.tag}</div>

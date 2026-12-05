@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import R4mPage from './r4m/R4mPage';
+import ItemMedia from './r4m/ItemMedia';
 import { translations } from '../types';
 import VerificationForm from './VerificationForm';
 import { trapModalFocus } from '../utils/modalFocus';
@@ -1122,7 +1124,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   };
 
   return (
-    <div className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
+    <R4mPage page="browse" className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
       
       {/* Search & Listing View */}
       {verificationStep === 'search' && (
@@ -1332,21 +1334,17 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 {searchResults.map(item => {
                   const cat = categories.find(c => c.id === item.category_id);
                   return (
-                    <div key={item.id} className="r4m-browse-result-card flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
-                      {/* Document photo */}
-                      <div className="r4m-browse-result-image w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center">
-                        {item.is_sensitive_document ? (
-                          <div className="flex flex-col items-center justify-center p-2 text-center h-full w-full bg-brand-light-gray text-brand-muted-text">
-                            <Lock size={18} className="text-ink-muted mb-1 shrink-0" />
-                            <span className="text-caption font-bold leading-tight text-ink-muted">{'Photo hidden for privacy'}</span>
-                          </div>
-                        ) : (
-                          <img src={item.photo_url} alt={'Found item'} className="w-full h-full object-cover" />
-                        )}
-                      </div>
+                    <div key={item.id} className="r4m-browse-result-card icard lift rv flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
+                      <ItemMedia
+                        sensitive={item.is_sensitive_document !== false}
+                        photoUrl={item.is_sensitive_document === false ? item.photo_url : null}
+                        photoAlt={item.is_sensitive_document === false ? 'Found item' : undefined}
+                        statusLabel="With approved agent"
+                        className="r4m-browse-result-image w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center"
+                      />
 
                       {/* Info block */}
-                      <div className="r4m-browse-result-content flex-1 space-y-1.5 min-w-0">
+                      <div className="r4m-browse-result-content ibody flex-1 space-y-1.5 min-w-0">
                         <div className="flex items-center justify-between">
                           <span className="bg-status-success-surface text-status-success text-caption font-extrabold px-2.5 py-1 rounded-full uppercase">
                             {cat?.name_en}
@@ -1399,7 +1397,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                           {item.location_description}
                         </p>
 
-                        <div className="pt-2 border-t border-line-subtle flex items-center justify-between">
+                        <div className="ifoot">
                           <span className="text-caption font-extrabold text-ink-muted uppercase tracking-widest">
                             Hub: {item.agent?.business_name.split(' ')[0]}
                           </span>
@@ -2426,6 +2424,6 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
         </div>
       )}
 
-    </div>
+    </R4mPage>
   );
 }

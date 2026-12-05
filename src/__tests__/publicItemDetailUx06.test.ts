@@ -282,7 +282,9 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
   });
 
   it('renders the photograph with meaningful English alt text', () => {
-    expect(ITEM).toContain('{item.photo_url ? (');
+    expect(ITEM).toContain('safePhotoUrl ? (');
+    expect(ITEM).toContain('const safePhotoUrl = !itemIsSensitive && typeof item?.photo_url === \'string\' ? item.photo_url : null;');
+    expect(ITEM).toContain('src={safePhotoUrl}');
     expect(ITEM).toContain("alt={\`\${itemTitle || 'Found item'} found and held by a Return4me agent\`}");
     expect(ITEM).toContain('found and held by a Return4me agent');
     expect(ITEM).toContain('loading="lazy"');
@@ -293,7 +295,7 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
 
   it('makes a missing photograph feel deliberate rather than broken', () => {
     expect(ITEM).toContain(copy('No photo available', 'Hakuna picha'));
-    expect(ITEM).toContain('item.is_sensitive_document ? (');
+    expect(ITEM).toContain('itemIsSensitive ? (');
     expect(ITEM).toContain('This is a sensitive document, so its photograph is never published.');
     expect(ITEM).toContain(
       'The finder reported this item without a photograph, so the details below are the only way to recognise it.'
