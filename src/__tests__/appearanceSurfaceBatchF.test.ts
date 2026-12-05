@@ -117,10 +117,13 @@ describe('Batch F incremental appearance surface migration', () => {
     expect(primitives.Banner).toContain('role={isInterruptive');
   });
 
-  it('migrates Navbar surfaces and controls while preserving the five-item IA', () => {
-    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('migrates Navbar surfaces and controls while keeping Browse in the Home hero', () => {
+    for (const destination of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
+    expect(navbar).not.toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
     expect(navbar).not.toMatch(/t\.agentBtn/);
     // UX-02: the focus token is no longer consumed HERE — the bar carries no local
     // focus treatment at all (PI-1/C5), so the global :focus-visible rule in
