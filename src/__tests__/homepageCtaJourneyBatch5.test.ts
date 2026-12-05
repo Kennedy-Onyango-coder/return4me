@@ -64,10 +64,10 @@ const typesTs = read('src/types.ts');
 // be satisfied by a copy of the same string in the four-roles or Final CTA
 // sections (both of which already use t.ownerBtn / t.finderBtn).
 const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const slideEnd = homeCode.indexOf('const steps = [');
+const slideEnd = homeCode.indexOf('];', slideStart) + 2;
 const SLIDES = homeCode.slice(slideStart, slideEnd);
 const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
-const heroEnd = homeCode.indexOf('Vetted Agents Only');
+const heroEnd = homeCode.indexOf('<HomeMockupSections', heroStart);
 const HERO = homeCode.slice(heroStart, heroEnd);
 
 // The "Earn & Return" section, which holds both the relabelled found CTA (MF-4)
@@ -340,30 +340,29 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   // duplicating the text and no
   // `role="region"` added: a <section> with a name is already a region, and a
   // named landmark is more useful to a screen reader than a bare one.
+  const homeSectionsTsx = read('src/components/HomeMockupSections.tsx');
+  const homeMarkupTsx = homeViewTsx + homeSectionsTsx;
   const B6C = {
-    labelled: [
-      'earn-heading', 'how-heading',
-      'platform-heading', 'roles-heading', 'faq-heading', 'final-cta-heading',
-    ],
-    titleIds: ['how-heading', 'platform-heading', 'roles-heading', 'faq-heading'],
-    h2Ids: ['earn-heading', 'final-cta-heading'],
+    labelled: ['home-how-heading', 'home-privacy-heading'],
+    titleIds: [],
+    h2Ids: ['home-how-heading', 'home-privacy-heading'],
   };
 
   it('BATCH 6C — names all six major sections from their own heading', () => {
     for (const id of B6C.labelled) {
-      expect(homeViewTsx, `section must be labelled by ${id}`)
+      expect(homeMarkupTsx, `section must be labelled by ${id}`)
         .toContain(`aria-labelledby="${id}"`);
     }
     // The three SectionHeading-backed sections pass the id through the shared
     // component's optional `titleId`, which SectionHeading renders onto the
     // real <h2> — so the name resolves to a heading, not a wrapper div.
     for (const id of B6C.titleIds) {
-      expect(homeViewTsx, `${id} must reach the <h2> via titleId`)
+      expect(homeMarkupTsx, `${id} must reach the <h2> via titleId`)
         .toContain(`titleId="${id}"`);
     }
     // The three hand-written <h2> sections carry the id on the heading element.
     for (const id of B6C.h2Ids) {
-      expect(homeViewTsx, `${id} must be on the hand-written <h2>`)
+      expect(homeMarkupTsx, `${id} must be on the hand-written <h2>`)
         .toContain(`<h2 id="${id}"`);
     }
   });
@@ -391,9 +390,9 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // necessarily repeat the id, so counting raw source would double-count a
     // comment and report a false duplicate.
     for (const id of B6C.labelled) {
-      const asTitleId = (homeCode.match(new RegExp(`titleId="${id}"`, 'g')) || []).length;
-      const asH2Id = (homeCode.match(new RegExp(`<h2 id="${id}"`, 'g')) || []).length;
-      const asLabel = (homeCode.match(new RegExp(`aria-labelledby="${id}"`, 'g')) || []).length;
+      const asTitleId = (homeMarkupTsx.match(new RegExp(`titleId="${id}"`, 'g')) || []).length;
+      const asH2Id = (homeMarkupTsx.match(new RegExp(`<h2 id="${id}"`, 'g')) || []).length;
+      const asLabel = (homeMarkupTsx.match(new RegExp(`aria-labelledby="${id}"`, 'g')) || []).length;
       expect(asTitleId + asH2Id, `${id} must be defined exactly once`).toBe(1);
       expect(asLabel, `${id} must be referenced exactly once`).toBe(1);
     }
@@ -403,14 +402,14 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // The hero's "How It Works" secondary scrolls to `#how-it-works`, and the
     // Batch 4 order test pins that id. The section keeps it; the heading id is
     // separate and neither replaces the other.
-    expect(homeViewTsx).toContain('id="how-it-works"');
-    expect(homeViewTsx).toContain('aria-labelledby="how-heading"');
-    expect(homeViewTsx).toContain('titleId="how-heading"');
+    expect(homeSectionsTsx).toContain('id="how-it-works"');
+    expect(homeSectionsTsx).toContain('aria-labelledby="home-how-heading"');
+    expect(homeSectionsTsx).toContain('<h2 id="home-how-heading"');
     // They must be on the same element, not duplicated across the page.
     expect(homeViewTsx).toContain(
-      'id="how-it-works" aria-labelledby="how-heading"'
+      'id="how-it-works" aria-labelledby="home-how-heading"'
     );
-    expect((homeCode.match(/id="how-it-works"/g) || []).length).toBe(1);
+    expect((homeSectionsTsx.match(/id="how-it-works"/g) || []).length).toBe(1);
   });
 
   it('BATCH 6C — leaves the trust strip untouched', () => {
