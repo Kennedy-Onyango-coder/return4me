@@ -276,6 +276,6 @@ describe('R0/R1 design handoff parity — Home navigation and motion', () => {
     expect(fidelityCss).toContain('.r4m-hero-private-item');
     expect(fidelityCss).toContain('.r4m-home-category-track');
     expect(fidelityCss).toContain('prefers-reduced-motion: reduce');
-    expect(sections).toContain("aria-hidden=\"true\" className=\"r4m-home-category-duplicate\"");
+    expect(sections).toContain('className="r4m-home-category-sequence" aria-hidden="true"');
   });
 });
