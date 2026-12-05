@@ -92,6 +92,21 @@ describe('getClaimsWithExpiredHandoverPhotos', () => {
     expect(expired).not.toContain(claimId);
   });
 
+  it('does not select or purge handover evidence while the item is under legal hold', async () => {
+    const claimId = await makeReleasedClaimWithPhoto('https://storage.example/handover-evidence/legal-hold.jpg');
+    const claim = await db.getClaim(claimId);
+    expect(claim?.item_id).toBeTruthy();
+    await db.setItemReviewStatus(claim!.item_id, 'legal_hold', 'Police preservation request', 'test-admin');
+    expect((await db.getItem(claim!.item_id))?.status).toBe('legal_hold');
+
+    const expired = await db.getClaimsWithExpiredHandoverPhotos(0);
+    expect(expired).not.toContain(claimId);
+
+    await db.purgeHandoverPhoto(claimId);
+    const preserved = await db.getClaim(claimId);
+    expect(preserved?.handover_photo_url).toBe('https://storage.example/handover-evidence/legal-hold.jpg');
+  });
+
   it('never returns a claim that is not in "released" status, even with an old-enough timestamp and a photo present', async () => {
     const itemId = `TEST-ITEM-RETENTION-NOTRELEASED-${testRunId}-${counter++}`;
     const claimId = `TEST-CLAIM-RETENTION-NOTRELEASED-${testRunId}-${counter++}`;

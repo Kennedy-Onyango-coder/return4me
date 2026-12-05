@@ -69,6 +69,7 @@ import {
 } from '../services/email';
 import { NotificationService, buildNotificationIdempotencyKey } from '../services/notificationService';
 import { toAgentQueueItemView } from '../services/agentQueueView';
+import { validateAgentClaimVerification } from '../services/agentClaimVerification';
 import { getAdminNotificationEmail } from '../config/adminNotificationEmail';
 import {
   produceAgentConfirmedViewing,
@@ -518,9 +519,32 @@ export function registerAgentOperationalRoutes(
         return res.status(403).json({ error: 'This code does not belong to your hub.' });
       }
 
+      const verification = validateAgentClaimVerification(req.body?.verification);
+      if (verification.ok === false) {
+        return res.status(400).json({ error: verification.error });
+      }
+
       if (claim.status !== 'awaiting_agent_confirmation') {
         return res.status(400).json({ error: 'The claim must be awaiting agent verification before it can be confirmed.' });
       }
+      if (item.status !== 'at_agent') {
+        return res.status(409).json({ error: 'This item is not currently recorded as being in your hub’s custody.' });
+      }
+      const claimability = await canCreateClaim(item);
+      if (!claimability.allowed) {
+        return res.status(423).json({ error: claimabilityErrorMessage(claimability.reason || 'unavailable') });
+      }
+
+      // Persist only the structured verification outcome, never the claimant's
+      // raw ID number, document image, phone, email or private answers. The
+      // transition and this evidence record share the same atomic audit write.
+      const verificationAudit = JSON.stringify({
+        event: 'AGENT_OWNERSHIP_VERIFICATION',
+        claimId,
+        itemId: item.id,
+        categoryId: item.verified_category_id || item.category_id || null,
+        checks: verification.value,
+      });
 
       // SC-2/SC-8: status change and its audit row now commit together through
       // the central transition contract, with the expected state enforced by an
@@ -532,7 +556,7 @@ export function registerAgentOperationalRoutes(
         to: 'pending_payment',
         actor: `AGENT_${req.user.agentId}`,
         action: 'AGENT_CONFIRMED_VIEWING',
-        details: `Agent ${req.user.agentId} confirmed in-person viewing for claim ${claimId} and item ${item.id}`,
+        details: verificationAudit,
         extraSet: { agent_confirmed_at: new Date() },
       });
       if (!viewingTransition.ok) {

@@ -134,6 +134,19 @@ vi.mock('../services/emailOtp', async (importOriginal) => {
   };
 });
 
+// The lifecycle HTTP suite verifies claim/payment state transitions, not the
+// separate in-app notification persistence layer. Keep those producers isolated
+// here so a successful Agent confirmation does not open a second DB path; their
+// ownership and persistence rules have dedicated notification tests.
+vi.mock('../services/claimNotificationProducers.ts', async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    produceAgentConfirmedViewing: vi.fn(async () => null),
+    produceItemHandedOver: vi.fn(async () => null),
+  };
+});
+
 // Imported AFTER the mocks are registered.
 const { createApp } = await import('../server.ts');
 const { generateToken, hashCode } = await import('../services/auth');
@@ -920,7 +933,7 @@ describe('stage 4 â€” agent authorization boundary', () => {
   });
 
   it('allows the ASSIGNED active agent, and the transition is attributed to it', async () => {
-    const r = await http(VIEWING(), { token: agentToken(AGENT_ID), body: {} });
+    const r = await http(VIEWING(), { token: agentToken(AGENT_ID), body: { verification: { claimantIdentityChecked: true, privateDetailsMatched: true, physicalItemMatched: true, documentOrSerialChecked: true } } });
     expect(r.status).toBe(200);
 
     const claim: any = await db.getClaim(claimId);
@@ -2575,7 +2588,7 @@ describe('stage 8 â€” settlement release to `released` over real HTTP', () 
     expect(final.ledger).toEqual(before.ledger);
   });
 
-  it('8.15 a legal hold placed AFTER approval still stops the payout (fail closed)', async () => {
+  it('8.15 a legal hold placed AFTER approval blocks payout before the release lock (fail closed)', async () => {
     const { claimId: c, itemId: ci } = await makeReleasableClaim('HOLD-AFTER-APPROVAL', { approve: true });
     // The approval is durable and the window has elapsed - only the hold changes,
     // and it is applied after the sign-off.
@@ -2583,15 +2596,16 @@ describe('stage 8 â€” settlement release to `released` over real HTTP', () 
     payout.reset();
 
     const r = await http(INITIATE(c), { token: adminToken, body: { password: ADMIN_PASSWORD } });
-    // The lock was won (approval + window were valid) and then given back: the
-    // provider was never called and the claim is not stranded in 'releasing'.
-    expect(r.status).toBe(500);
+    // The DB guard checks the linked item while acquiring the release lock.
+    // A held item is rejected before status='releasing', before payout execution,
+    // and without recording a misleading abandoned-attempt event.
+    expect(r.status).toBe(409);
+    expect(r.body?.reasons).toContain('release_lock_lost');
     expect(payout.calls.length).toBe(0);
     expect((await db.getClaim(c))!.status).toBe('pending_settlement');
     expect((await db.getLedgerEntriesForClaim(c)).every((l) => l.status === 'pending')).toBe(true);
-    const abandoned = await auditFor('SETTLEMENT_RELEASE_ABANDONED', c);
-    expect(abandoned.length).toBeGreaterThan(0);
-    expect(String(abandoned[0].details)).toContain('legal_hold');
+    expect(await auditFor('SETTLEMENT_RELEASE_ABANDONED', c)).toHaveLength(0);
+    expect(await auditFor('CLAIM_SETTLEMENT_INITIATED', c)).toHaveLength(0);
   });
 
   it('8.16 a platform-wide payout pause stops a fully approved payout (fail closed)', async () => {

@@ -7511,6 +7511,28 @@ class DatabaseEngine {
     // (no partial write to undo).
     try {
       return await drizzleDb.transaction(async (tx) => {
+        // Serialize payment confirmation against Admin legal-hold writes by
+        // locking the item row in this transaction. A hold committed before this
+        // point prevents escrow confirmation; if payment wins the lock first, the
+        // subsequent hold still blocks handover and payout authorization.
+        const claimItemRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const guardedItemId = claimItemRows[0]?.item_id;
+        if (!guardedItemId) return false;
+        const guardedItemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, guardedItemId))
+          .for('update');
+        const guardedItemStatus = guardedItemRows[0]?.status;
+        if (!guardedItemStatus || guardedItemStatus === 'legal_hold' || guardedItemStatus === 'suspected_stolen') {
+          console.warn(`[ESCROW ATOMIC] Refusing escrow hold for claim ${claimId}: item is unavailable or under legal review.`);
+          return false;
+        }
+
         // (1) Resolve the invoice-bound session FOR THIS CLAIM, if any. The
         //     provider invoice is the binding key (paymentRef === invoiceId). A
         //     'confirmed' session is an already-consumed confirmation (idempotent
@@ -7981,20 +8003,46 @@ class DatabaseEngine {
   public async attemptSettlementRelease(claimId: string): Promise<boolean> {
     this.assertClaimTransitionAllowed('pending_settlement', 'releasing');
     try {
-      const rows = await drizzleDb
-        .update(claimsTable)
-        .set({ status: "releasing", updated_at: new Date() })
-        .where(and(
-          eq(claimsTable.id, claimId),
-          eq(claimsTable.status, "pending_settlement"),
-          // isNotNull, not `ne(col, null)`: any comparison against NULL is
-          // UNKNOWN in SQL and would match nothing (see approveSettlement).
-          isNotNull(claimsTable.settlement_approved_at),
-          isNotNull(claimsTable.settle_at),
-          lte(claimsTable.settle_at, new Date())
-        ))
-        .returning({ id: claimsTable.id });
-      return rows.length > 0;
+      return await drizzleDb.transaction(async (tx) => {
+        // Serialize the release lock against Admin legal/police-hold writes.
+        // A claim may be approved and reach its review deadline while an item
+        // is subsequently flagged. The release transition must therefore
+        // re-read and lock the associated item at write time, not rely on the
+        // earlier handover/payment checks.
+        const claimRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const itemId = claimRows[0]?.item_id;
+        if (!itemId) return false;
+
+        const itemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, itemId))
+          .for('update');
+        const itemStatus = itemRows[0]?.status;
+        if (!itemStatus || itemStatus === 'legal_hold' || itemStatus === 'suspected_stolen') {
+          console.warn(`[SETTLEMENT RELEASE] Refusing release lock for claim ${claimId}: item is unavailable or under legal review.`);
+          return false;
+        }
+
+        const rows = await tx
+          .update(claimsTable)
+          .set({ status: "releasing", updated_at: new Date() })
+          .where(and(
+            eq(claimsTable.id, claimId),
+            eq(claimsTable.status, "pending_settlement"),
+            // isNotNull, not `ne(col, null)`: any comparison against NULL is
+            // UNKNOWN in SQL and would match nothing (see approveSettlement).
+            isNotNull(claimsTable.settlement_approved_at),
+            isNotNull(claimsTable.settle_at),
+            lte(claimsTable.settle_at, new Date())
+          ))
+          .returning({ id: claimsTable.id });
+        return rows.length > 0;
+      });
     } catch (error) {
       console.error("Failed to atomically claim settlement release lock:", error);
       return false;
@@ -9428,20 +9476,38 @@ await drizzleDb.transaction(async (tx) => {
     try {
       const cutoff = new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
       const rows = await drizzleDb
-        .select()
+        .select({
+          id: claimsTable.id,
+          item_id: claimsTable.item_id,
+          handover_photo_url: claimsTable.handover_photo_url,
+        })
         .from(claimsTable)
         .where(and(
           eq(claimsTable.status, 'released'),
           isNotNull(claimsTable.handover_photo_url),
-          lte(claimsTable.updated_at, cutoff)
+          lte(claimsTable.updated_at, cutoff),
         ));
-      // purgeHandoverPhoto replaces the URL with a marker string rather
-      // than NULL (see its comment), so an already-purged row still
-      // matches isNotNull above and needs excluding here explicitly — or
-      // the sweep would keep "re-purging" (harmlessly, but pointlessly
-      // and noisily — a fresh audit-log entry every sweep interval) the
-      // same already-purged claims indefinitely.
-      return rows.filter(r => r.handover_photo_url !== 'DELETED-PER-RETENTION-POLICY').map(r => r.id);
+      // Resolve the linked item rows separately rather than relying on a joined
+      // projection: the in-memory test adapter and PostgreSQL must apply the
+      // same hold rule. Empty candidate sets avoid an invalid IN () query.
+      const itemIds = [...new Set(rows.map(row => row.item_id).filter((id): id is string => Boolean(id)))];
+      const linkedItems = itemIds.length
+        ? await drizzleDb
+            .select({ id: itemsTable.id, status: itemsTable.status })
+            .from(itemsTable)
+            .where(inArray(itemsTable.id, itemIds))
+        : [];
+      const itemStatuses = new Map(linkedItems.map(item => [item.id, item.status]));
+      // Evidence remains preserved while the associated item is under a
+      // suspected-stolen or legal hold, even if the claim is otherwise terminal.
+      // A purged marker is also excluded to prevent repeated audit entries.
+      return rows
+        .filter(row => row.handover_photo_url !== 'DELETED-PER-RETENTION-POLICY')
+        .filter(row => {
+          const status = row.item_id ? itemStatuses.get(row.item_id) : null;
+          return status !== 'legal_hold' && status !== 'suspected_stolen';
+        })
+        .map(row => row.id);
     } catch (error) {
       console.error("Failed to query claims with expired handover photos:", error);
       return [];
@@ -9455,10 +9521,28 @@ await drizzleDb.transaction(async (tx) => {
   // retention policy rather than a data-integrity bug.
   public async purgeHandoverPhoto(claimId: string): Promise<void> {
     try {
-      await drizzleDb
-        .update(claimsTable)
-        .set({ handover_photo_url: 'DELETED-PER-RETENTION-POLICY' })
-        .where(eq(claimsTable.id, claimId));
+      await drizzleDb.transaction(async (tx) => {
+        const claimRows = await tx
+          .select({ item_id: claimsTable.item_id })
+          .from(claimsTable)
+          .where(eq(claimsTable.id, claimId))
+          .for('update');
+        const itemId = claimRows[0]?.item_id;
+        if (!itemId) return;
+        const itemRows = await tx
+          .select({ status: itemsTable.status })
+          .from(itemsTable)
+          .where(eq(itemsTable.id, itemId))
+          .for('update');
+        const status = itemRows[0]?.status;
+        // Re-check under row locks: a legal hold may have been placed after
+        // the daily eligibility query but before this purge executes.
+        if (!status || status === 'legal_hold' || status === 'suspected_stolen') return;
+        await tx
+          .update(claimsTable)
+          .set({ handover_photo_url: 'DELETED-PER-RETENTION-POLICY' })
+          .where(eq(claimsTable.id, claimId));
+      });
     } catch (error) {
       console.error("Failed to purge handover photo:", error);
       throw new Error("Failed to purge expired handover evidence photo.");
