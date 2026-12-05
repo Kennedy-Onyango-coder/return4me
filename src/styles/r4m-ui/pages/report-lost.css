@@ -39,3 +39,17 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out>p{margin-top:12px;max-width:620px;font-size:17px;line-height:1.6;color:#3D4D44}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out>div{max-width:640px;border-radius:28px;border-color:#E4DDCC;padding:28px}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out h2{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out>div{padding:20px}}
+
+/* The LostReportWizard remains the sole source of report state and validation.
+   Widen its existing form to the artboard card and bind the approved step rail. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:24px}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard>section.rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>div:first-child{display:none}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol{display:flex!important;align-items:flex-start}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child{width:auto;gap:8px}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:first-child{width:38px;height:38px;border-width:2px;font-size:13px}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
