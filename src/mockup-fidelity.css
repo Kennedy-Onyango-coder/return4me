@@ -798,7 +798,7 @@
 }
 .r4m-mockup-app .r4m-browse-search-view { gap: 22px; }
 .r4m-mockup-app .r4m-browse-heading { margin-bottom: 8px; }
-.r4m-mockup-app .r4m-browse-heading h1 {
+.r4m-mockup-app .r4m-browse-eyebrow { margin: 0 0 8px; color: #D86D13; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }\n.r4m-mockup-app .r4m-browse-heading h1 {
   margin: 0;
   color: #0B3B26;
   font-family: "Bricolage Grotesque", sans-serif;
@@ -904,6 +904,12 @@
   background: #0B3B26;
   color: #FFFFFF;
 }
+.r4m-mockup-app .r4m-item-claim-heading { margin: 0 0 14px; color: #FFFFFF; font-size: 18px; font-weight: 800; }
+.r4m-mockup-app .r4m-item-claim-steps { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.r4m-mockup-app .r4m-item-claim-steps li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; }
+.r4m-mockup-app .r4m-item-claim-steps li > span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #EA7A1C; color: #211306; font-size: 11px; font-weight: 800; }
+.r4m-mockup-app .r4m-item-claim-steps strong { display: block; color: #FFFFFF; font-size: 12px; }
+.r4m-mockup-app .r4m-item-claim-steps p { margin: 2px 0 0; color: #CFE3D6; font-size: 10px; line-height: 1.45; }
 .r4m-mockup-app .r4m-item-claim-panel button { min-height: 44px; border-radius: 9px; background: #EA7A1C; color: #211306; }
 .r4m-mockup-app .r4m-item-claim-panel p { color: #DCEBE1; }
 
