@@ -8100,6 +8100,28 @@ async function generateUniqueClaimId(maxAttempts: number = 5): Promise<string> {
 }
 
 async function checkClaimExpiry(claim: any): Promise<any> {
+  // Existing 24-hour payment-window expiry remains unchanged and is the ONLY
+  // expiry path that records a payment strike.
+  if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
+    if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at)) {
+      console.log(`[INLINE-CHECK] Claim ${claim.id} payment window expired. Expiring now.`);
+      try {
+        const expired = await db.expirePendingPaymentClaim(claim.id);
+        if (expired) {
+          await db.recordPaymentStrike(claim.owner_phone, claim.id);
+        }
+        // Get updated claim (authoritative state â€” the claim may have been
+        // confirmed paid by a webhook that won the expiry race while we read).
+        const updated = await db.getClaim(claim.id);
+        if (updated) {
+          return updated;
+        }
+      } catch (err) {
+        console.error("Failed to expire claim inline:", err);
+      }
+    }
+  }
+
   // Pre-payment reservation windows never create a payment strike:
   // pending_verification gets 30 minutes from created_at; after successful OTP,
   // awaiting_agent_confirmation gets 24 hours from updated_at (the OTP transition
@@ -8136,30 +8158,9 @@ async function checkClaimExpiry(claim: any): Promise<any> {
     }
   }
 
-  // Existing 24-hour payment-window expiry remains unchanged and is the ONLY
-  // expiry path that records a payment strike.
-  if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
-    if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at)) {
-      console.log(`[INLINE-CHECK] Claim ${claim.id} payment window expired. Expiring now.`);
-      try {
-        const expired = await db.expirePendingPaymentClaim(claim.id);
-        if (expired) {
-          await db.recordPaymentStrike(claim.owner_phone, claim.id);
-        }
-        // Get updated claim (authoritative state â€” the claim may have been
-        // confirmed paid by a webhook that won the expiry race while we read).
-        const updated = await db.getClaim(claim.id);
-        if (updated) {
-          return updated;
-        }
-      } catch (err) {
-        console.error("Failed to expire claim inline:", err);
-      }
-    }
-  }
+
   return claim;
 }
-
 // P0: automatic retry sweep for social publications. Only ever picks up
 // 'retryable_failure' rows past their scheduled next_attempt_at â€” never
 // 'unknown' (an unknown outcome might already have succeeded on the
@@ -8301,12 +8302,28 @@ const confirmedSessionRepairAttempts = new Map<string, number>();
 
 async function expireStaleClaims() {
   try {
-    // Reuse the existing one-minute claim scan for pre-payment reservation
-    // windows. Each status change is a database CAS across Render instances.
     const allClaims = await db.getClaims();
+    const now = Date.now();
     for (const claim of allClaims) {
       try {
-        await checkClaimExpiry(claim);
+        // Pre-payment reservations expire without a payment strike. The
+        // transition helper uses a status-guarded database compare-and-swap.
+        if (claim.status === 'pending_verification' || claim.status === 'awaiting_agent_confirmation') {
+          await checkClaimExpiry(claim);
+          continue;
+        }
+
+        // Preserve the established 24-hour post-Agent-confirmation payment
+        // window and its race-safe strike behaviour exactly.
+        if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
+          if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at, now)) {
+            console.log(`[SWEEP] Claim ${claim.id} payment window expired. Transitioning status and recording strike for ${maskPhoneForLog(claim.owner_phone)}`);
+            const expired = await db.expirePendingPaymentClaim(claim.id);
+            if (expired) {
+              await db.recordPaymentStrike(claim.owner_phone, claim.id);
+            }
+          }
+        }
       } catch (err) {
         console.error(`Failed to process expiry for claim ${claim.id}:`, err);
       }
@@ -8315,7 +8332,6 @@ async function expireStaleClaims() {
     console.error("Error in expireStaleClaims sweep:", err);
   }
 }
-
 /**
  * Actually moves money for a claim that has already won the
  * attemptSettlementRelease() lock (status='releasing'): sends the real
