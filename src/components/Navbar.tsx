@@ -401,8 +401,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               than a button, because "My Account" is a destination, not an
               action. */}
           {!isTokenOnlySession && (
-            <div className="hidden xl:flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="md" onClick={() => onRegisterAgent ? onRegisterAgent() : handleNavClick('becomeAgent')} aria-label="Register as a Return4me agent">
+            <div className="acts hidden xl:flex shrink-0 items-center gap-2">
+              <Button variant="primary" size="md" onClick={() => onRegisterAgent ? onRegisterAgent() : handleNavClick('becomeAgent')} aria-label="Register as a Return4me agent">
                 Register
               </Button>
               {isAccountView || accountSignedIn ? (
@@ -420,7 +420,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                 </button>
               ) : (
                 <Button
-                  variant="primary"
+                  variant="outline"
                   size="md"
                   onClick={() => handleNavClick('signin')}
                   aria-current={currentView === 'signin' ? 'page' : undefined}
