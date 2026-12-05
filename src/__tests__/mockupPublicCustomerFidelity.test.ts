@@ -10,6 +10,7 @@ describe('Return4me exported mockup fidelity layer', () => {
   const app = read('src/App.tsx');
   const navbar = read('src/components/Navbar.tsx');
   const home = read('src/components/HomeView.tsx');
+  const homeSections = read('src/components/HomeMockupSections.tsx');
   const marketplace = read('src/components/HomeMarketplace.tsx');
   const item = read('src/components/PublicItemView.tsx');
   const report = read('src/components/ReportLostView.tsx');
