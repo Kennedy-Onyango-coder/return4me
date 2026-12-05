@@ -213,7 +213,7 @@ try {
   const desktopReportLostFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
   if (!desktopReportLostFound) throw new Error('Desktop I Lost Something destination was not found');
   await sleep(700);
-  const desktopReportLost = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
+  const desktopReportLost = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const lost=[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');return{path:location.pathname,current:lost?.getAttribute('aria-current')==='page'?lost.innerText.trim():null}})()`);
   if (desktopReportLost.path !== '/report-lost' || desktopReportLost.current !== 'I Lost Something') throw new Error(`Desktop I Lost Something active destination failed: ${JSON.stringify(desktopReportLost)}`);
   screenshots.push(await captureFullPage('report-lost-1440'));
   await evaluate('history.back()'); await sleep(700);
