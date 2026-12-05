@@ -71,7 +71,7 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | Batch | Scope | Status |
 |---|---|---|
 | 1 | Mockup typography foundation: Bricolage Grotesque headings; Plus Jakarta Sans body/UI; JetBrains Mono technical values; design-system contract and regression test | Merged to `main` — PR #79; merge commit `c44f4d83e983b1ea9c77c3de5422ab5f45e56f19` |
-| 2 | Public shell and discovery artboards | In progress — PR #80; initial CI failed on five stale homepage source-contract assertions plus a focus-outline violation; corrections committed, exact-head rerun pending |
+| 2 | Public shell and discovery artboards | Homepage hero/search foundation merged — PR #81; merge commit `3c9a4d1428f49b01832c03b6a77f8f311753695a`; exact-head CI run #47504559877 passed all steps. User live-site review checkpoint pending |
 | 3 | Reporting, auth and claimant/customer workspace | Not started |
 | 4 | Agent and admin workspaces; final acceptance and completeness audit | Not started |
 
@@ -87,6 +87,13 @@ Update this ledger after each reviewed batch with PR/commit, exact-head CI outco
 - [x] Matched the CTA vertical spacing to the shared 24px rhythm.
 - [x] Updated legacy homepage source-contract assertions to the mockup-aligned hero's display-copy token and 500/560/640px responsive minimum heights; the prior 350/380/410px assertions described the compact H-03 hero and no longer matched the user-approved Main artboard.
 - [x] Kept the existing carousel, both journeys, responsive image sources, reduced-motion handling and marketplace-backed search behaviour.
-- [ ] Exact-head rerun: pending; no merge until every configured job/check passes.
+- [x] Exact-head rerun: [Run #47504559877](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47504559877) passed typecheck, Vitest, frontend/server build, Chromium discovery, keyboard/focus browser acceptance, responsive/route acceptance, artifact upload, and committed-secret guard. PR #81 merged to `main` as `3c9a4d1428f49b01832c03b6a77f8f311753695a`.
 
 The five failures were source-contract mismatches in `homepageClarityPerformanceBatch6.test.ts`, `homepageTypographyRegistrationRefresh.test.ts`, and `homepageUx03Hierarchy.test.ts`; the focus-outline and spacing failures exposed real accessibility/design-system issues and were corrected in `HomeView.tsx`. The next exact-head workflow is the acceptance evidence; no check is assumed to pass.
+
+
+### Batch 2 homepage hero merge — 2026-12-05
+
+- [x] PR #81 merged after the complete exact-head CI run passed all workflow steps.
+- [x] Main merge commit: `3c9a4d1428f49b01832c03b6a77f8f311753695a`.
+- [ ] User refreshes the live site and reviews the homepage hero/search before the next implementation batch. Pause further UI work until feedback is received.
