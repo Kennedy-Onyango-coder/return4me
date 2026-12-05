@@ -214,10 +214,12 @@ describe('16-E: the public bar never tells a signed-in operator they are signed 
     expect(navbarCode).not.toMatch(/fetch\(/);
     expect(navbarCode).not.toContain('customer_token');
     expect(navbarCode).not.toContain('agent_token');
-    // The five public destinations are untouched.
-    for (const binding of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    // Browse is moved into the Home hero; the remaining public destinations are unchanged.
+    for (const binding of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarCode, `public destination ${binding} must survive`).toContain(binding);
     }
+    expect(navbarCode).not.toContain('Browse found items');
+    expect(fs.readFileSync(path.resolve(__dirname, '../components/HomeView.tsx'), 'utf8')).toContain('Browse found items');
   });
 
   it('still shows the ONE truthful action — Sign out — for any live session', () => {
