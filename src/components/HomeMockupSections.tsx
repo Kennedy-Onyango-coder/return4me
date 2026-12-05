@@ -95,7 +95,7 @@ export default function HomeMockupSections({
       <section className="r4m-home-promos" aria-label="More ways to use Return4me">
         <article className="r4m-home-promo r4m-home-promo-agent">
           <img src="/assets/return4me-agent-handover-1024w.webp" alt="A Return4me agent receiving an item at a partner location" loading="lazy" decoding="async"/>
-          <div className="r4m-home-promo-copy"><p className="r4m-home-eyebrow">Approved agents</p><h2>Handovers happen at verified partner points.</h2><p>Shops, restaurants and receptions across Kenya receive found items, keep them safe and release them only to the verified owner.</p><Button variant="primary" size="sm" onClick={() => setView('becomeAgent')}>Become an Agent <ArrowRight size={14}/></Button></div>
+          <div className="r4m-home-promo-copy"><p className="r4m-home-eyebrow">Approved agents</p><h2>Handovers happen at verified partner points.</h2><p>Shops, restaurants and receptions across Kenya receive found items, keep them safe and release them only to the verified owner.</p><Button variant="primary" size="sm" onClick={() => setView('becomeAgent')}>Become an Agent <ArrowRight size={ICON_SIZE.metadata}/></Button></div>
         </article>
         <article className="r4m-home-promo r4m-home-promo-phone">
           <img src="/assets/return4me-app-user-nairobi-1024w.webp" alt="A person using Return4me on a smartphone" loading="lazy" decoding="async"/>
@@ -104,7 +104,7 @@ export default function HomeMockupSections({
       </section>
 
       <section className="r4m-home-journey-ctas" aria-label="Choose your journey">
-        <button type="button" className="r4m-home-journey-found" onClick={() => setView('finder')}><span><strong>Found something?</strong><small>Report it, drop it at an agent and get an M-Pesa reward when it is handed over.</small></span><i><ArrowRight size={20}/></i></button>
+        <button type="button" className="r4m-home-journey-found" onClick={() => setView('finder')}><span><strong>Found something?</strong><small>Report it, drop it at an agent and get an M-Pesa reward when it is handed over.</small></span><i><ArrowRight size={ICON_SIZE.heading}/></i></button>
         <button type="button" className="r4m-home-journey-lost" onClick={() => setView('owner')}><span><strong>Lost something?</strong><small>Search what’s been found, or file a private lost report and we’ll alert you on a match.</small></span><i><ArrowRight size={20}/></i></button>
       </section>
     </div>
