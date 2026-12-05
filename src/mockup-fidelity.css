@@ -1048,3 +1048,22 @@
     animation: none !important;
   }
 }
+
+.r4m-mockup-app .r4m-home-category-track {
+  gap: 0;
+  padding: 0;
+}
+.r4m-mockup-app .r4m-home-category-sequence {
+  display: flex;
+  width: max-content;
+  min-height: 54px;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  padding-inline: 24px;
+}
+.r4m-mockup-app .r4m-home-category-sequence span + span::before {
+  content: "•";
+  color: #EA7A1C;
+  margin-right: 18px;
+}
