@@ -230,7 +230,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
+        className="r4m-public-hero relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -283,7 +283,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
+        <div className="r4m-public-hero-copy relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
           <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
@@ -317,7 +317,7 @@ export default function HomeView(props: HomeViewProps) {
                   aria-labelledby={`r4m-hero-tab-${i}`}
                   tabIndex={0}
                 >
-                  <div className="mb-4 flex items-center gap-2">
+                  <div className="r4m-hero-eyebrow mb-4 flex items-center gap-2">
                     <span className="inline-block h-0.5 w-8 bg-accent-orange rounded-full" />
                     <span className="text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]">{s.eyebrow}</span>
                   </div>
@@ -377,7 +377,7 @@ export default function HomeView(props: HomeViewProps) {
                       event.preventDefault();
                       scrollToHowItWorks();
                     }}
-                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-[var(--appearance-primary)] underline underline-offset-4 decoration-[var(--appearance-primary)]/50 hover:decoration-[var(--appearance-primary)]"
+                    className="r4m-hero-note mt-2 inline-flex min-h-11 items-center text-body font-semibold text-[var(--appearance-primary)] underline underline-offset-4 decoration-[var(--appearance-primary)]/50 hover:decoration-[var(--appearance-primary)]"
                   >
                     {'How It Works'}
                   </a>
