@@ -96,7 +96,7 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(home).toContain('HomeMockupSections');
     expect(home).toContain('r4m-home-page');
     expect(homeSections).toContain('Three people. One safe handover.');
-    expect(homeSections).toContain('Waiting for their owners');
+    expect(marketplace).toContain('Waiting for their owners');
     expect(homeSections).toContain('Your documents stay private, even while they’re listed.');
     expect(homeSections).toContain('Handovers happen at verified partner points.');
     expect(homeSections).toContain('Report, search and track from your pocket.');
