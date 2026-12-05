@@ -2588,7 +2588,7 @@ describe('stage 8 â€” settlement release to `released` over real HTTP', () 
     expect(final.ledger).toEqual(before.ledger);
   });
 
-  it('8.15 a legal hold placed AFTER approval still stops the payout (fail closed)', async () => {
+  it('8.15 a legal hold placed AFTER approval blocks payout before the release lock (fail closed)', async () => {
     const { claimId: c, itemId: ci } = await makeReleasableClaim('HOLD-AFTER-APPROVAL', { approve: true });
     // The approval is durable and the window has elapsed - only the hold changes,
     // and it is applied after the sign-off.
@@ -2596,15 +2596,16 @@ describe('stage 8 â€” settlement release to `released` over real HTTP', () 
     payout.reset();
 
     const r = await http(INITIATE(c), { token: adminToken, body: { password: ADMIN_PASSWORD } });
-    // The lock was won (approval + window were valid) and then given back: the
-    // provider was never called and the claim is not stranded in 'releasing'.
-    expect(r.status).toBe(500);
+    // The DB guard checks the linked item while acquiring the release lock.
+    // A held item is rejected before status='releasing', before payout execution,
+    // and without recording a misleading abandoned-attempt event.
+    expect(r.status).toBe(409);
+    expect(r.body?.reasons).toContain('release_lock_lost');
     expect(payout.calls.length).toBe(0);
     expect((await db.getClaim(c))!.status).toBe('pending_settlement');
     expect((await db.getLedgerEntriesForClaim(c)).every((l) => l.status === 'pending')).toBe(true);
-    const abandoned = await auditFor('SETTLEMENT_RELEASE_ABANDONED', c);
-    expect(abandoned.length).toBeGreaterThan(0);
-    expect(String(abandoned[0].details)).toContain('legal_hold');
+    expect(await auditFor('SETTLEMENT_RELEASE_ABANDONED', c)).toHaveLength(0);
+    expect(await auditFor('CLAIM_SETTLEMENT_INITIATED', c)).toHaveLength(0);
   });
 
   it('8.16 a platform-wide payout pause stops a fully approved payout (fail closed)', async () => {
