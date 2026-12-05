@@ -24,6 +24,8 @@ describe('R1 public discovery artboard integration', () => {
     const home = read('src/components/HomeMarketplace.tsx');
     const card = read('src/components/r4m/ItemCard.tsx');
     const media = read('src/components/r4m/ItemMedia.tsx');
+    const browse = read('src/components/OwnerView.tsx');
+    const detail = read('src/components/PublicItemView.tsx');
     expect(home).toContain('item.is_sensitive_document !== false');
     expect(home).toContain('photoUrl,');
     expect(card).toContain('href: string');
@@ -32,6 +34,11 @@ describe('R1 public discovery artboard integration', () => {
     expect(media).toContain('if (sensitive)');
     expect(media).toContain('src={photoUrl}');
     expect(media.indexOf('if (sensitive)')).toBeLessThan(media.indexOf('src={photoUrl}'));
+    expect(browse).toContain('sensitive={item.is_sensitive_document !== false}');
+    expect(browse).toContain('photoUrl={item.is_sensitive_document === false ? item.photo_url : null}');
+    expect(detail).toContain('const itemIsSensitive = item?.is_sensitive_document !== false;');
+    expect(detail).toContain("const safePhotoUrl = !itemIsSensitive && typeof item?.photo_url === 'string' ? item.photo_url : null;");
+    expect(detail).toContain('src={safePhotoUrl}');
   });
 
   it('retains public item detail's server-backed public data boundary', () => {
