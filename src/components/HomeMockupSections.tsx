@@ -38,8 +38,12 @@ export default function HomeMockupSections({
     <div className="r4m-home-mockup-sections">
       <div className="r4m-home-category-ticker" aria-label="Commonly found item categories">
         <div className="r4m-home-category-track">
-          {['Passports','KCSE Certificates','Smartphones','Wallets','Bunch of Keys','Number Plates','Laptops','ATM Cards','Title Deeds','Backpacks','National IDs'].map((name) => <span key={name}>{name}</span>)}
-          {['Passports','KCSE Certificates','Smartphones','Wallets','Bunch of Keys','Number Plates','Laptops','ATM Cards','Title Deeds','Backpacks','National IDs'].map((name) => <span key={name + '-duplicate'} aria-hidden="true">{name}</span>)}
+          <div className="r4m-home-category-sequence">
+            {['Passports','KCSE Certificates','Smartphones','Wallets','Bunch of Keys','Number Plates','Laptops','ATM Cards','Title Deeds','Backpacks','National IDs'].map((name) => <span key={name}>{name}</span>)}
+          </div>
+          <div className="r4m-home-category-sequence" aria-hidden="true">
+            {['Passports','KCSE Certificates','Smartphones','Wallets','Bunch of Keys','Number Plates','Laptops','ATM Cards','Title Deeds','Backpacks','National IDs'].map((name) => <span key={name + '-duplicate'}>{name}</span>)}
+          </div>
         </div>
       </div>
 
