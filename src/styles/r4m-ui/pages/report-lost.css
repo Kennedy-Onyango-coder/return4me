@@ -17,7 +17,7 @@
    so heading, form, progress rail and matching sidebar enter together. */
 @keyframes r4m-report-lost-page-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .r4m-ui[data-r4m-page="report-lost"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-report-lost-page{width:100%;min-height:calc(100vh - 76px);padding:48px 0 90px;animation:r4m-report-lost-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{width:100%;min-height:calc(100vh - 76px);padding:48px 0 90px;animation:r4m-report-lost-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{width:100%;max-width:1280px;margin:0 auto;padding:0 32px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-main{flex:999 1 640px;min-width:0}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading{margin:10px 0 28px}
@@ -31,8 +31,8 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li{display:flex;gap:12px;font-size:14.5px;line-height:1.55;color:#DCEBE1}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li strong{color:#F5A25C;font-family:'JetBrains Mono',monospace}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-guarantee{padding:22px;border:1px solid #E4DDCC;border-radius:22px;background:#fff;color:#3D4D44;font-size:14px;line-height:1.6}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-report-lost-page{padding:32px 0 90px}.r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{padding:20px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{padding-top:0}}
-@media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"] .r4m-report-lost-page{animation:none}.r4m-ui[data-r4m-page="report-lost"],.r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before,.r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{padding:32px 0 90px}.r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{padding:20px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{padding-top:0}}
+@media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{animation:none}.r4m-ui[data-r4m-page="report-lost"],.r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before,.r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}}
 
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out h2{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:52px;line-height:1;font-weight:800;color:#0B3B26}
