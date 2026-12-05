@@ -41,7 +41,7 @@ describe('R1 public discovery artboard integration', () => {
     expect(detail).toContain('src={safePhotoUrl}');
   });
 
-  it('retains public item detail's server-backed public data boundary', () => {
+  it("retains the public item detail server-backed public data boundary", () => {
     const item = read('src/components/PublicItemView.tsx');
     expect(item).toContain('/public');
     expect(item).toContain('onContinueClaim');
