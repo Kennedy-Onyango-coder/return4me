@@ -6,7 +6,8 @@
 .r4m-ui .nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--appearance-surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--appearance-border)}
 .r4m-ui .navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding:8px 32px}
 .r4m-ui .navin>button img{height:42px;width:auto;max-width:210px;object-fit:contain}
-.r4m-ui .links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+ .r4m-ui .links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.r4m-ui .acts{display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
 .r4m-ui .links button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:var(--appearance-text-muted);font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer}
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
 .r4m-ui .links button[aria-current="page"]{color:var(--appearance-primary);font-weight:700}
@@ -18,5 +19,5 @@
 .r4m-ui .foot p{color:#BFD6C7}
 .r4m-ui .foot a,.r4m-ui .foot button{color:#CFE3D6}
 .r4m-ui .foot a:hover,.r4m-ui .foot button:hover{color:#fff}
-@media(max-width:1279px){.r4m-ui .links{display:none}}
+@media(max-width:1279px){.r4m-ui .links,.r4m-ui .acts{display:none}}
 @media(max-width:760px){.r4m-ui .navin{padding:8px 16px}.r4m-ui .foot .wrap{padding:48px 16px 32px}}
