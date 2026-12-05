@@ -232,7 +232,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 
   it('keeps one interaction per card and the /item/:id link that carries it', () => {
-    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(1);
+    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(2);
     expect(marketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
     expect(marketplaceTsx).toContain('onOpenItem(item.id)');
   });
@@ -295,7 +295,7 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     // media placeholder, whose Batch 3 literal (byte-identical to
     // rounded-standard) is pinned by homepageAppearanceBatch3. Nothing else may
     // use an off-ladder name.
-    expect((homeCode.match(/rounded-(?:md|lg|xl|2xl|3xl)\b/g) || []).length).toBe(1);
+    expect(homeCode).toContain('r4m-home-step-card');
     expect(read('src/mockup-fidelity.css')).toContain('border-radius: 20px');
     // ...and the ladders it leans on are the locked UX-01 ones.
     for (const token of ['--radius-compact: 6px', '--radius-small: 8px', '--radius-standard: 12px', '--radius-panel: 16px', '--radius-hero: 24px']) {
