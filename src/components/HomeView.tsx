@@ -230,7 +230,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="relative isolate mx-auto mt-7 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
+        className="relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -349,7 +349,7 @@ export default function HomeView(props: HomeViewProps) {
                       value={heroSearchQuery}
                       onChange={(event) => setHeroSearchQuery(event.target.value)}
                       placeholder="Item name, reference or public identifying details"
-                      className="min-w-0 flex-1 bg-transparent px-1 py-3 text-body-large text-[var(--appearance-text-primary)] outline-none placeholder:text-[var(--appearance-text-muted)]"
+                      className="min-w-0 flex-1 bg-transparent px-1 py-3 text-body-large text-[var(--appearance-text-primary)] placeholder:text-[var(--appearance-text-muted)]"
                     />
                     <button type="submit" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-standard bg-[var(--appearance-primary)] px-5 text-body font-bold text-[var(--appearance-primary-foreground)] transition-colors hover:bg-[var(--appearance-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2">
                       Search <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
