@@ -41,7 +41,8 @@ const stripComments = (src: string) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const homeViewTsx = read('src/components/HomeView.tsx');
-const homeCode = stripComments(homeViewTsx);
+const homeSectionsTsx = read('src/components/HomeMockupSections.tsx');
+const homeCode = stripComments(homeViewTsx + homeSectionsTsx);
 const marketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const marketplaceCode = stripComments(marketplaceTsx);
 const sectionHeadingTsx = stripComments(read('src/components/ui/SectionHeading.tsx'));
@@ -57,12 +58,12 @@ const publicRoutesTs = read('src/utils/publicRoutes.ts');
    page. */
 const HERO = homeCode.slice(
   homeCode.indexOf('aria-roledescription="carousel"'),
-  homeCode.indexOf('Vetted Agents Only'),
+  homeCode.indexOf('<HomeMockupSections'),
 );
 /* Slide definitions precede the returned carousel markup in HomeView. */
 const SLIDES = homeCode.slice(
   homeCode.indexOf('const slides: HeroSlide[] = ['),
-  homeCode.indexOf('const steps = ['),
+  homeCode.indexOf('];', homeCode.indexOf('const slides: HeroSlide[] = [')) + 2,
 );
 /* The discovery section, sliced between its own anchors. */
 const DISCOVERY = marketplaceCode;
@@ -307,6 +308,8 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     expect(homeCode).toContain("import { ICON_SIZE } from './ui/iconSize'");
     expect(homeCode).not.toMatch(/size=\{\d+\}/);
     expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
+    expect(homeSectionsTsx).toContain("import { ICON_SIZE } from './ui/iconSize'");
+    expect(homeSectionsTsx).not.toMatch(/size=\\{\\d+\\}/);
   });
 
   it('keeps the homepage on the 8-point spacing rhythm', () => {
