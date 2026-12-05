@@ -7,7 +7,7 @@ const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8'
 describe('R4 Agent Portal artboard composition', () => {
   const app = read('src/App.tsx');
   const shell = read('src/components/dashboard/DashboardShell.tsx');
-  const css = read('src/styles/r4m-ui/pages/agent.css');
+  const css = read('src/styles/r4m-ui/r4-agent-portal-overrides.css');
   const agent = read('src/components/AgentView.tsx');
   const hub = read('src/components/agent/AgentHub.tsx');
 
