@@ -27,6 +27,8 @@ describe('R2 full-page reporting artboard wiring', () => {
     expect(finder).toContain('className="r4m-artboard-stepper"');
     expect(lostWizard).toContain('className="r4m-artboard-stepper"');
     expect(lostWizard).toContain('className="space-y-5 rv"');
+    expect(lostWizard).toContain('r4m-lost-category-grid');
+    expect(finder).toContain('r4m-finder-dropzone');
   });
 
   it('wires the live photo-analysis scan and disables page motion for reduced-motion users', () => {
