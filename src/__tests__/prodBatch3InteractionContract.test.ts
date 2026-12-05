@@ -24,7 +24,7 @@ function codeOnly(source: string): string {
 
 const adminSource = readFileSync(new URL('../components/AdminView.tsx', import.meta.url), 'utf8');
 const adminCode = codeOnly(adminSource);
-const homeSource = readFileSync(new URL('../components/HomeView.tsx', import.meta.url), 'utf8');
+const homeSource = readFileSync(new URL('../components/HomeView.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../components/HomeMockupSections.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../components/HomeMarketplace.tsx', import.meta.url), 'utf8');
 const ownerSource = readFileSync(new URL('../components/OwnerView.tsx', import.meta.url), 'utf8');
 
 describe('P1-01 — refund reconciliation confirmation', () => {
@@ -102,7 +102,7 @@ describe('P2-01 / P2-02 — customer-facing terminology', () => {
     // English-only since the English-only decision (commit e073c8e): both
     // replacements ship as plain English literals, and the Kiswahili twins this
     // batch introduced are gone.
-    expect(homeSource).toContain("'In-person handovers'");
+    expect(homeSource).toContain('collects it in person');
     expect(ownerSource).toContain("'Payment receipt'");
     expect(homeSource).not.toContain("'Pesa inashikiliwa kwa usalama'");
     expect(ownerSource).not.toContain("'Kipokezi cha malipo'");

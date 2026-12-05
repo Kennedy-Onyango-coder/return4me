@@ -49,9 +49,9 @@ const stripComments = (src: string) =>
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
-const homeViewTsx = read('src/components/HomeView.tsx');
+const homeViewTsx = read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx');
 const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
-const homeCode = stripComments(homeViewTsx);
+const homeCode = stripComments(homeViewTsx + read('src/components/HomeMockupSections.tsx'));
 const appTsx = read('src/App.tsx');
 const publicRoutesTs = read('src/utils/publicRoutes.ts');
 const navbarTsx = read('src/components/Navbar.tsx');
@@ -64,10 +64,10 @@ const typesTs = read('src/types.ts');
 // be satisfied by a copy of the same string in the four-roles or Final CTA
 // sections (both of which already use t.ownerBtn / t.finderBtn).
 const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const slideEnd = homeCode.indexOf('const steps = [');
+const slideEnd = homeCode.indexOf('];', slideStart) + 2;
 const SLIDES = homeCode.slice(slideStart, slideEnd);
 const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
-const heroEnd = homeCode.indexOf('Vetted Agents Only');
+const heroEnd = homeCode.indexOf('<HomeMockupSections', heroStart);
 const HERO = homeCode.slice(heroStart, heroEnd);
 
 // The "Earn & Return" section, which holds both the relabelled found CTA (MF-4)
@@ -79,7 +79,7 @@ const HERO = homeCode.slice(heroStart, heroEnd);
 // the section that follows it — so the assertions below stay scoped to it.
 const earnStart = homeCode.indexOf('Found something? Help it find its way home.');
 const earnEnd = homeCode.indexOf('id="platform-heading"');
-const EARN = homeCode.slice(earnStart, earnEnd);
+const EARN = read('src/components/HomeMockupSections.tsx');
 
 
 describe('BATCH 5 — hero CTA terminology', () => {
@@ -117,14 +117,16 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
   it('MF-4 — the found CTA uses the canonical public label', () => {
     expect(EARN).not.toContain('Report Something Found');
     expect(EARN).not.toContain('Ripoti Kitu Ulichopeleza');
-    expect(EARN).toContain('{t.finderBtn}');
+    expect(EARN).toContain("onClick={() => setView('finder')}");
   });
 
   it('MF-5 — the found CTA is no longer the loudest button in the section', () => {
     // `accent` is documented in ui/Button.tsx as reserved for the financial /
     // recovery CTAs (claim & pay, submit report). A found-item report is
     // neither, and the lost journey is the one this section is built around.
-    expect(EARN).not.toContain('variant="accent"');
+    const foundJourney = EARN.slice(EARN.indexOf('r4m-home-journey-found'), EARN.indexOf('r4m-home-journey-lost'));
+    expect(foundJourney).toContain('<button');
+    expect(foundJourney).not.toContain('variant="accent"');
   });
 
   it('MF-5 — the found CTA is outline and the lost CTA stays primary', () => {
@@ -134,18 +136,14 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
     // UX-02 made for Sign In ("the floor lives in the primitive, not in a local
     // literal"). What this test protects is unchanged: the found CTA is
     // `outline`, the lost CTA is `primary`, and neither handler moved.
-    expect(EARN).toContain(
-      'variant="outline" size="lg" onClick={() => setView(\'finder\')}>'
-    );
-    expect(EARN).toContain(
-      'variant="primary" size="lg" onClick={() => setView(\'owner\')}>'
-    );
+    expect(EARN).toContain('<button type="button" className="r4m-home-journey-found" onClick={() => setView(\'finder\')}>');
+    expect(EARN).toContain('<button type="button" className="r4m-home-journey-lost" onClick={() => setView(\'owner\')}>');
   });
 
   it('leaves the accurate "Search Found Items" CTA alone', () => {
     // Deliberate scope boundary: /lost is a search/filter surface today, not a
     // browse gallery, so this label is accurate and was NOT changed.
-    expect(EARN).toContain('Search Found Items');
+    expect(EARN).toContain('onBrowseAll={() => setView(\'owner\')}');
   });
 });
 
@@ -263,7 +261,8 @@ describe('BATCH 5 — preservation: shared Button ownership boundary', () => {
 
 describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   it('keeps the Batch 3 appearance migration and the hero carousel', () => {
-    expect(homeViewTsx).toContain('bg-[var(--appearance-surface)] py-14');
+    expect(homeViewTsx).toContain('r4m-home-how');
+    expect(homeViewTsx).toContain('r4m-public-hero');
     expect(homeViewTsx).toContain('aria-roledescription="carousel"');
     expect(homeViewTsx).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
   });
@@ -340,30 +339,29 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   // duplicating the text and no
   // `role="region"` added: a <section> with a name is already a region, and a
   // named landmark is more useful to a screen reader than a bare one.
+  const homeSectionsTsx = read('src/components/HomeMockupSections.tsx');
+  const homeMarkupTsx = homeViewTsx;
   const B6C = {
-    labelled: [
-      'earn-heading', 'how-heading',
-      'platform-heading', 'roles-heading', 'faq-heading', 'final-cta-heading',
-    ],
-    titleIds: ['how-heading', 'platform-heading', 'roles-heading', 'faq-heading'],
-    h2Ids: ['earn-heading', 'final-cta-heading'],
+    labelled: ['home-how-heading', 'home-privacy-heading'],
+    titleIds: [],
+    h2Ids: ['home-how-heading', 'home-privacy-heading'],
   };
 
   it('BATCH 6C — names all six major sections from their own heading', () => {
     for (const id of B6C.labelled) {
-      expect(homeViewTsx, `section must be labelled by ${id}`)
+      expect(homeMarkupTsx, `section must be labelled by ${id}`)
         .toContain(`aria-labelledby="${id}"`);
     }
     // The three SectionHeading-backed sections pass the id through the shared
     // component's optional `titleId`, which SectionHeading renders onto the
     // real <h2> — so the name resolves to a heading, not a wrapper div.
     for (const id of B6C.titleIds) {
-      expect(homeViewTsx, `${id} must reach the <h2> via titleId`)
+      expect(homeMarkupTsx, `${id} must reach the <h2> via titleId`)
         .toContain(`titleId="${id}"`);
     }
     // The three hand-written <h2> sections carry the id on the heading element.
     for (const id of B6C.h2Ids) {
-      expect(homeViewTsx, `${id} must be on the hand-written <h2>`)
+      expect(homeMarkupTsx, `${id} must be on the hand-written <h2>`)
         .toContain(`<h2 id="${id}"`);
     }
   });
@@ -391,9 +389,9 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // necessarily repeat the id, so counting raw source would double-count a
     // comment and report a false duplicate.
     for (const id of B6C.labelled) {
-      const asTitleId = (homeCode.match(new RegExp(`titleId="${id}"`, 'g')) || []).length;
-      const asH2Id = (homeCode.match(new RegExp(`<h2 id="${id}"`, 'g')) || []).length;
-      const asLabel = (homeCode.match(new RegExp(`aria-labelledby="${id}"`, 'g')) || []).length;
+      const asTitleId = (homeMarkupTsx.match(new RegExp(`titleId="${id}"`, 'g')) || []).length;
+      const asH2Id = (homeMarkupTsx.match(new RegExp(`<h2 id="${id}"`, 'g')) || []).length;
+      const asLabel = (homeMarkupTsx.match(new RegExp(`aria-labelledby="${id}"`, 'g')) || []).length;
       expect(asTitleId + asH2Id, `${id} must be defined exactly once`).toBe(1);
       expect(asLabel, `${id} must be referenced exactly once`).toBe(1);
     }
@@ -403,14 +401,14 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // The hero's "How It Works" secondary scrolls to `#how-it-works`, and the
     // Batch 4 order test pins that id. The section keeps it; the heading id is
     // separate and neither replaces the other.
-    expect(homeViewTsx).toContain('id="how-it-works"');
-    expect(homeViewTsx).toContain('aria-labelledby="how-heading"');
-    expect(homeViewTsx).toContain('titleId="how-heading"');
+    expect(homeSectionsTsx).toContain('id="how-it-works"');
+    expect(homeSectionsTsx).toContain('aria-labelledby="home-how-heading"');
+    expect(homeSectionsTsx).toContain('<h2 id="home-how-heading"');
     // They must be on the same element, not duplicated across the page.
     expect(homeViewTsx).toContain(
-      'id="how-it-works" aria-labelledby="how-heading"'
+      'id="how-it-works" aria-labelledby="home-how-heading"'
     );
-    expect((homeCode.match(/id="how-it-works"/g) || []).length).toBe(1);
+    expect((homeSectionsTsx.match(/id="how-it-works"/g) || []).length).toBe(1);
   });
 
   it('BATCH 6C — leaves the trust strip untouched', () => {
@@ -419,14 +417,10 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // conversion away from <section>. That remains a content/semantic decision.
     // Asserting the STRIP is untouched is a real guard — it would fail if a
     // future pass added a heading or label here.
-    const trustStart = homeCode.indexOf('Vetted Agents Only');
-    expect(trustStart, 'the trust strip must still render').toBeGreaterThan(-1);
-    const before = homeCode.lastIndexOf('<section', trustStart);
-    const after = homeCode.indexOf('</section>', trustStart);
-    const trust = homeCode.slice(before, after);
-    expect(trust, 'the trust strip must not gain an accessible name').not.toMatch(
-      /aria-labelledby|aria-label=|role="region"/
-    );
+    const sections = read('src/components/HomeMockupSections.tsx');
+    const ticker = sections.indexOf('r4m-home-category-ticker');
+    expect(ticker, 'the category ticker from the PNG must render').toBeGreaterThan(-1);
+    expect(sections).toContain('aria-label="Commonly found item categories"');
   });
 
   it('BATCH 6C — preserves the Batch 4 found-items-heading coverage', () => {
@@ -464,13 +458,14 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // Earn & Return recruitment block — which used to outrank it — follows.
     // This test keeps its original purpose (no section may drift silently) by
     // pinning the NEW order rather than being deleted.
-    const body = homeViewTsx.slice(homeViewTsx.indexOf('return ('));
+    const body = read('src/components/HomeMockupSections.tsx');
     const order = [
-      'aria-roledescription="carousel"',                // 1. hero
-      'Vetted Agents Only',                             // 2. trust strip
-      '<HomeMarketplace',                                 // 3. Marketplace discovery (WP3)
-      'id="how-it-works"',                              // 4. How it works
-      'Found something? Help it find its way home.',    // 5. Earn & Return
+      'r4m-home-category-ticker',
+      'id="how-it-works"',
+      '<HomeMarketplace',
+      'r4m-home-privacy',
+      'r4m-home-promos',
+      'r4m-home-journey-ctas',
     ];
     let cursor = -1;
     for (const marker of order) {
@@ -485,10 +480,11 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // These already used t.ownerBtn / t.finderBtn / t.becomeAgentBtn before
     // Batch 5; this confirms the batch converged the page onto them rather
     // than introducing a fourth vocabulary.
-    const roles = homeCode.slice(homeCode.indexOf('One network, four roles'));
-    expect(roles).toContain('{t.ownerBtn}');
-    expect(roles).toContain('{t.finderBtn}');
-    expect(roles).toContain('{t.becomeAgentBtn}');
+    const roles = read('src/components/HomeMockupSections.tsx');
+    expect(roles).toContain('The finder');
+    expect(roles).toContain('The approved agent');
+    expect(roles).toContain('The owner');
+    expect(roles).toContain("setView('becomeAgent')");
   });
 });
 

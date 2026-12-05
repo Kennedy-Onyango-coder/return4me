@@ -10,6 +10,7 @@ describe('Return4me exported mockup fidelity layer', () => {
   const app = read('src/App.tsx');
   const navbar = read('src/components/Navbar.tsx');
   const home = read('src/components/HomeView.tsx');
+  const homeSections = read('src/components/HomeMockupSections.tsx');
   const marketplace = read('src/components/HomeMarketplace.tsx');
   const item = read('src/components/PublicItemView.tsx');
   const report = read('src/components/ReportLostView.tsx');
@@ -89,4 +90,26 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('transition-duration: .01ms');
   });
+  it('reproduces the full-page Home PNG section sequence and keeps the item preview privacy-safe', () => {
+    const homeSections = read('src/components/HomeMockupSections.tsx');
+    const homeMarketplace = read('src/components/HomeMarketplace.tsx');
+    expect(home).toContain('HomeMockupSections');
+    expect(home).toContain('r4m-home-page');
+    expect(homeSections).toContain('Three people. One safe handover.');
+    expect(marketplace).toContain('Waiting for their owners');
+    expect(homeSections).toContain('Your documents stay private, even while they’re listed.');
+    expect(homeSections).toContain('Handovers happen at verified partner points.');
+    expect(homeSections).toContain('Report, search and track from your pocket.');
+    expect(homeSections).toContain('Found something?');
+    expect(homeSections).toContain('Lost something?');
+    expect(homeMarketplace).toContain('homepagePreview');
+    expect(homeMarketplace).toContain('isSensitive');
+    expect(homeMarketplace).toContain('Photo hidden for privacy');
+    expect(css).toContain('.r4m-home-step-grid');
+    expect(css).toContain('.r4m-home-preview-grid');
+    expect(css).toContain('.r4m-home-privacy');
+    expect(css).toContain('.r4m-home-promos');
+    expect(css).toContain('.r4m-home-journey-ctas');
+  });
+
 });

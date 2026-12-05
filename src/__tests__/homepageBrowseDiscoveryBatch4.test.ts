@@ -6,6 +6,7 @@ import path from 'path';
 const root = path.resolve(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.resolve(root, file), 'utf8');
 const home = read('src/components/HomeView.tsx');
+const homeSections = read('src/components/HomeMockupSections.tsx');
 const marketplace = read('src/components/HomeMarketplace.tsx');
 const app = read('src/App.tsx');
 const owner = read('src/components/OwnerView.tsx');
@@ -14,20 +15,20 @@ const routes = read('src/utils/publicRoutes.ts');
 const navbar = read('src/components/Navbar.tsx');
 
 describe('Homepage marketplace — real public found-item catalogue', () => {
-  it('places the catalogue directly after the trust strip and before explanatory sections', () => {
-    const trust = home.indexOf('Vetted Agents Only');
-    const catalogue = home.indexOf('<HomeMarketplace');
-    const how = home.indexOf('id="how-it-works"');
-    expect(trust).toBeGreaterThan(-1);
-    expect(catalogue).toBeGreaterThan(trust);
-    expect(how).toBeGreaterThan(catalogue);
+  it('places the homepage preview in the PNG-defined sequence after the handover explainer', () => {
+    const ticker = homeSections.indexOf('r4m-home-category-ticker');
+    const how = homeSections.indexOf('id="how-it-works"');
+    const catalogue = homeSections.indexOf('<HomeMarketplace');
+    expect(ticker).toBeGreaterThan(-1);
+    expect(how).toBeGreaterThan(ticker);
+    expect(catalogue).toBeGreaterThan(how);
   });
 
   it('uses the existing public, masked found-item result set and keeps the complete set for client pagination', () => {
     expect(app).toContain("fetch('/api/items/search', { signal: controller.signal })");
     expect(app).toContain('setRecentItems(sorted);');
     expect(app).not.toContain('sorted.slice(0, 4)');
-    expect(home).toContain('items={recentItems}');
+    expect(homeSections).toContain('items={recentItems}');
   });
 
   it('renders public recognition clues and opens the existing public item detail route', () => {
@@ -63,8 +64,8 @@ describe('Homepage marketplace — real public found-item catalogue', () => {
   it('offers distinct lost and found actions without adding a new route', () => {
     expect(marketplace).toContain('Report a lost item');
     expect(marketplace).toContain('Report a found item');
-    expect(home).toContain("onReportLost={() => setView('owner')}");
-    expect(home).toContain("onReportFound={() => setView('finder')}");
+    expect(homeSections).toContain("onReportLost={() => setView('owner')}");
+    expect(homeSections).toContain("onReportFound={() => setView('finder')}");
     expect(routes).not.toContain("'/browse'");
     expect(routes).toContain("{ path: LOST_PATH, view: 'owner' }");
   });

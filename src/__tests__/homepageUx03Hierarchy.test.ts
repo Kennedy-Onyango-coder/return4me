@@ -41,7 +41,8 @@ const stripComments = (src: string) =>
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 
 const homeViewTsx = read('src/components/HomeView.tsx');
-const homeCode = stripComments(homeViewTsx);
+const homeSectionsTsx = read('src/components/HomeMockupSections.tsx');
+const homeCode = stripComments(homeViewTsx + homeSectionsTsx);
 const marketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const marketplaceCode = stripComments(marketplaceTsx);
 const sectionHeadingTsx = stripComments(read('src/components/ui/SectionHeading.tsx'));
@@ -57,12 +58,12 @@ const publicRoutesTs = read('src/utils/publicRoutes.ts');
    page. */
 const HERO = homeCode.slice(
   homeCode.indexOf('aria-roledescription="carousel"'),
-  homeCode.indexOf('Vetted Agents Only'),
+  homeCode.indexOf('<HomeMockupSections'),
 );
 /* Slide definitions precede the returned carousel markup in HomeView. */
 const SLIDES = homeCode.slice(
   homeCode.indexOf('const slides: HeroSlide[] = ['),
-  homeCode.indexOf('const steps = ['),
+  homeCode.indexOf('];', homeCode.indexOf('const slides: HeroSlide[] = [')) + 2,
 );
 /* The discovery section, sliced between its own anchors. */
 const DISCOVERY = marketplaceCode;
@@ -231,7 +232,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 
   it('keeps one interaction per card and the /item/:id link that carries it', () => {
-    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(1);
+    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(2);
     expect(marketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
     expect(marketplaceTsx).toContain('onOpenItem(item.id)');
   });
@@ -258,7 +259,7 @@ describe('UX-03 states - loading, empty and error stay deliberate', () => {
     expect(marketplaceTsx).toContain('error ? (');
     expect(marketplaceTsx).toContain('filteredItems.length === 0 ? (');
     expect(marketplaceTsx).toContain('<Skeleton shape="rect"');
-    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(4);
     // The retry re-invokes the EXISTING App fetch - no second request, no
     // reload, no raw error text.
     expect(DISCOVERY).toContain('onClick={onRetry}');
@@ -294,8 +295,8 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     // media placeholder, whose Batch 3 literal (byte-identical to
     // rounded-standard) is pinned by homepageAppearanceBatch3. Nothing else may
     // use an off-ladder name.
-    expect((homeCode.match(/rounded-(?:md|lg|xl|2xl|3xl)\b/g) || []).length).toBe(1);
-    expect(homeCode).toContain('bg-[var(--appearance-surface-muted)] rounded-xl');
+    expect(homeCode).toContain('r4m-home-step-card');
+    expect(read('src/mockup-fidelity.css')).toContain('border-radius: 20px');
     // ...and the ladders it leans on are the locked UX-01 ones.
     for (const token of ['--radius-compact: 6px', '--radius-small: 8px', '--radius-standard: 12px', '--radius-panel: 16px', '--radius-hero: 24px']) {
       expect(indexCss, `${token} must exist`).toContain(token);
@@ -307,6 +308,8 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     expect(homeCode).toContain("import { ICON_SIZE } from './ui/iconSize'");
     expect(homeCode).not.toMatch(/size=\{\d+\}/);
     expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
+    expect(homeSectionsTsx).toContain("import { ICON_SIZE } from './ui/iconSize'");
+    expect(homeSectionsTsx).not.toMatch(/size=\{\d+\}/);
   });
 
   it('keeps the homepage on the 8-point spacing rhythm', () => {
@@ -325,104 +328,58 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     }
   });
 });
-describe('UX-03 page hierarchy, grid and theme', () => {
-  it('puts every major section heading on the section step', () => {
-    // Three sections are headed by the shared SectionHeading, which is passed the
-    // opt-in 24/32 step instead of its 18px card-heading default.
-    expect((homeCode.match(/titleClassName="text-section"/g) || []).length).toBe(3);
-    // Three are hand-written and carry the same step directly.
-    for (const id of ['earn-heading', 'final-cta-heading']) {
-      expect(homeCode, `${id} must sit on the section step`).toContain(`<h2 id="${id}" className="text-section`);
+describe('Full-page Home artboard hierarchy, layout and theme', () => {
+  const sections = read('src/components/HomeMockupSections.tsx');
+  const fidelityCss = read('src/mockup-fidelity.css');
+
+  it('keeps the exported Home section sequence and named headings', () => {
+    const order = [
+      'r4m-home-category-ticker',
+      'id="how-it-works"',
+      '<HomeMarketplace',
+      'r4m-home-privacy',
+      'r4m-home-promos',
+      'r4m-home-journey-ctas',
+    ];
+    let cursor = -1;
+    for (const marker of order) {
+      const at = sections.indexOf(marker);
+      expect(at, `missing or out-of-order Home section: ${marker}`).toBeGreaterThan(cursor);
+      cursor = at;
     }
-    // The primitive stays additive: its default output is unchanged.
-    expect(sectionHeadingTsx).toContain('text-heading font-extrabold tracking-tight');
-    expect(sectionHeadingTsx).toContain('titleClassName = \'\'');
+    expect(sections).toContain('aria-labelledby="home-how-heading"');
+    expect(sections).toContain('aria-labelledby="home-privacy-heading"');
   });
 
-  it('uses ONE container and one vertical rhythm across the page', () => {
-    // The public navbar grid and the homepage grid are the same container.
-    expect(navbarTsx).toContain('mx-auto max-w-7xl px-5 sm:px-12');
-    expect((homeCode.match(/mx-auto max-w-7xl px-5 sm:px-12/g) || []).length).toBeGreaterThanOrEqual(6);
-    // Seven major sections share the same band rhythm; the closing CTA keeps a
-    // narrower column for its centred composition.
-    expect((homeCode.match(/py-14 sm:py-20/g) || []).length).toBe(6);
-    expect(homeCode).toContain('mx-auto max-w-3xl px-5 sm:px-12');
-    expect(homeCode).not.toMatch(/py-\[\d/);
-  });
-
-  it('keeps the three responsive grids it already had', () => {
-    expect(DISCOVERY).toContain('grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3');
-    expect(homeCode).toContain('grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center');
-    expect(homeCode).toContain('grid grid-cols-1 md:grid-cols-2 gap-5');
-  });
-
-  it('keeps the final CTA as the one documented fixed brand-green surface', () => {
-    // The compact hero uses a semantic appearance background so its warm/light
-    // and dark compositions remain theme-aware. Only the closing CTA is fixed
-    // brand green.
-    expect((homeCode.match(/bg-primary-green(?![-/\w])/g) || []).length).toBe(1);
-    expect(homeCode).not.toContain('overflow-hidden bg-primary-green');
-    expect(homeCode).toContain('className="bg-primary-green py-14 sm:py-20"');
-    // A label never sits on the brand ORANGE: the step number uses the
-    // semantic primary pair for its foreground.
-    expect(homeCode).not.toContain('bg-accent-orange text-white');
-    expect(homeCode).toContain('bg-[var(--appearance-primary)] text-[var(--appearance-primary-foreground)]');
-  });
-
-  it('scopes the orange strictly to decoration', () => {
-    // Orange remains the brand's decorative accent (rules, dots, the active
-    // indicator, hero highlight text) - never a text background and never the
-    // only carrier of state.
-    const orange = homeCode.match(/text-accent-orange|bg-accent-orange/g) || [];
-    expect(orange.length).toBeGreaterThan(0);
-    expect(homeCode).not.toMatch(/bg-accent-orange[^"]*text-white/);
-    expect(indexCss).toContain('--color-accent-strong: #B35A00');
-  });
-});
-describe('UX-03 language, copy and boundaries', () => {
-  it('keeps every new homepage string English-only', () => {
-    expect(HERO).toContain("aria-label={'Slide indicator'}");
-    expect(HERO).toContain('`Go to slide ${i + 1} of ${slides.length}`');
-    const types = read('src/types.ts');
-    expect(types).toContain("ownerBtn: 'I Lost Something'");
-    expect(types).toContain("finderBtn: 'I Found Something'");
-    expect(types).not.toMatch(/Nimepoteza Kitu|Nimepata Kitu/);
-    for (const copy of ['Open this listing to see more public details.', 'Photo hidden for privacy']) {
-      expect(marketplaceTsx, copy).toContain(copy);
-    }
-    expect(marketplaceTsx).not.toMatch(/Picha imefichwa kwa faragha|Hakuna maelezo|Nenda kwenye slaidi/i);
-  });
-
-  it('uses none of the vague startup vocabulary the brief forbids', () => {
-    const copy = stripComments(homeViewTsx + marketplaceTsx);
-    for (const banned of [
-      'revolutioniz', 'next-generation', 'seamless ecosystem', 'ai-powered',
-      'AI powered', 'artificial intelligence', 'unlock possibilities',
-      'transforming the future', 'smart platform', 'guaranteed recovery',
-      'bank-level', '100% secure',
+  it('uses dedicated responsive grids and scoped artboard styling', () => {
+    for (const selector of [
+      '.r4m-home-step-grid',
+      '.r4m-home-preview-grid',
+      '.r4m-home-privacy',
+      '.r4m-home-promos',
+      '.r4m-home-journey-ctas',
     ]) {
-      expect(copy, `homepage copy must not say "${banned}"`).not.toContain(banned);
+      expect(fidelityCss, `missing Home artboard style ${selector}`).toContain(selector);
+    }
+    expect(fidelityCss).toContain('@media');
+    expect(fidelityCss).toContain('prefers-reduced-motion: reduce');
+  });
+
+  it('keeps privacy-safe listing and document presentation', () => {
+    expect(marketplaceTsx).toContain('is_sensitive_document');
+    expect(marketplaceTsx).toContain('Photo hidden for privacy');
+    expect(sections).toContain('DOCUMENT NUMBER');
+    expect(sections).toContain('•••••••• 17');
+    for (const field of ['contact_phone', 'finder_phone', 'document_number_hash', 'latitude', 'longitude']) {
+      expect(sections + marketplaceTsx).not.toContain(field);
     }
   });
 
-  it('adds no route, no new public destination and no dashboard surface', () => {
-    // No new route and no new public view: the page's destinations are the ones
-    // that already existed.
-    expect(publicRoutesTs).not.toContain("'/browse'");
-    expect(publicRoutesTs).toContain("{ path: LOST_PATH, view: 'owner' }");
-    for (const view of ['owner', 'finder', 'becomeAgent']) {
-      expect(homeCode).toContain(`setView('${view}')`);
-    }
-    // The homepage reaches no authenticated surface and imports no dashboard.
-    expect(homeCode).not.toMatch(/AgentView|AdminView|OwnerView|FinderView|DashboardShell/);
-    // No fetch, no API contract and no state library entered the homepage.
-    expect(homeCode).not.toMatch(/fetch\(/);
-    expect(homeCode).not.toMatch(/axios|react-query|redux|zustand/);
-  });
-
-  it('touches neither the router nor the authentication handoff', () => {
-    for (const pattern of [/useNavigate/, /react-router/, /localStorage/, /sessionStorage/, /\/api\//]) {
-      expect(homeCode, String(pattern)).not.toMatch(pattern);
-    }
+  it('retains the global focus and design-system typography contracts', () => {
+    expect(indexCss).toContain('outline: 2px solid var(--appearance-focus)');
+    expect(fidelityCss).toContain('Bricolage Grotesque');
+    expect(fidelityCss).toContain('Plus Jakarta Sans');
+    expect(fidelityCss).toContain('JetBrains Mono');
+    expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
   });
 });

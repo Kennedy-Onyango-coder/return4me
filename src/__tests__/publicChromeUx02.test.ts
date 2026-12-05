@@ -27,7 +27,7 @@ const navbar = stripComments(navbarTsx);
 const appearanceControl = stripComments(read('src/components/AppearanceControl.tsx'));
 const appTsx = read('src/App.tsx');
 const appCode = stripComments(appTsx);
-const homeView = read('src/components/HomeView.tsx');
+const homeView = read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx');
 const indexCss = read('src/index.css');
 
 // Slice once, and bind each assertion to the surface it is about. `bound` fails
