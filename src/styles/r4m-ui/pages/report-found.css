@@ -55,3 +55,8 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
 .r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
+
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{min-height:180px;padding:40px 24px;border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone:hover{border-color:#EA7A1C;background:#FDF6EC}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone>p:first-child{margin:0;text-align:center}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{padding:28px 16px}}
