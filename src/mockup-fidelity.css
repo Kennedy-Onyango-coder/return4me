@@ -712,22 +712,22 @@
   background: #0B3B26;
   color: #FFFFFF;
 }
-.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy > div > div.mt-6 {
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas {
   gap: 10px;
   margin-top: 14px;
 }
-.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy > div > div.mt-6 button {
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button {
   min-height: 40px;
   border-radius: 9px;
   padding-inline: 18px;
   font-size: 12px;
 }
-.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy > div > div.mt-6 button:first-child {
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button:first-child {
   background: #EA7A1C;
   color: #211306;
   border-color: #EA7A1C;
 }
-.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy > div > div.mt-6 button:last-child {
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button:last-child {
   background: rgba(255,255,255,.08);
   color: #FFFFFF;
   border: 1px solid rgba(255,255,255,.35);
