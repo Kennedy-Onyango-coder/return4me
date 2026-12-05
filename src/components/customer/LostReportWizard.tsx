@@ -620,7 +620,7 @@ export default function LostReportWizard({
   const currentStepLabel = stepperSteps[Math.max(0, Math.min(step, stepperSteps.length - 1))].label;
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="mx-auto w-full max-w-2xl space-y-6" aria-busy={submitting}>
+    <form onSubmit={handleSubmit} noValidate className="r4m-lost-report-wizard mx-auto w-full max-w-2xl space-y-6" aria-busy={submitting}>
       {!draftCustomerId && (
         <p className="text-small text-[var(--appearance-text-muted)]" role="status">
           {'Your report details will not be saved in this browser until your account session is confirmed.'}

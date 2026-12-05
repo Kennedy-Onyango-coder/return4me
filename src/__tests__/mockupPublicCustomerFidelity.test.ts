@@ -14,6 +14,9 @@ describe('Return4me exported mockup fidelity layer', () => {
   const marketplace = read('src/components/HomeMarketplace.tsx');
   const item = read('src/components/PublicItemView.tsx');
   const report = read('src/components/ReportLostView.tsx');
+  const browse = read('src/components/OwnerView.tsx');
+  const finder = read('src/components/FinderView.tsx');
+  const lostWizard = read('src/components/customer/LostReportWizard.tsx');
   const account = read('src/components/CustomerAccountView.tsx');
   const dashboard = read('src/components/CustomerDashboard.tsx');
   const footer = read('src/components/PublicFooter.tsx');
@@ -110,6 +113,33 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('.r4m-home-privacy');
     expect(css).toContain('.r4m-home-promos');
     expect(css).toContain('.r4m-home-journey-ctas');
+  });
+
+  it('aligns the Home hero, Browse, Item Detail and both reporting journeys to their full-page artboards', () => {
+    expect(home).toContain('r4m-home-hero');
+    expect(home).toContain('r4m-hero-new-item');
+    expect(home).toContain('r4m-hero-private-item');
+    expect(home).toContain('Recovery is not guaranteed. Results are masked to protect privacy.');
+    expect(css).toContain('.r4m-home-hero');
+    expect(css).toContain('.r4m-hero-floating');
+    expect(browse).toContain('r4m-browse-layout');
+    expect(browse).toContain('r4m-browse-eyebrow');
+    expect(browse).toContain('r4m-browse-entry-grid');
+    expect(browse).toContain('r4m-browse-results-grid');
+    expect(item).toContain('r4m-item-detail-grid');
+    expect(item).toContain('r4m-item-claim-panel');
+    expect(item).toContain('r4m-item-claim-steps');
+    expect(css).toContain('.r4m-item-detail-photo');
+    expect(css).toContain('.r4m-item-claim-panel');
+    expect(report).toContain('r4m-lost-report-layout');
+    expect(report).toContain('r4m-lost-report-aside');
+    expect(report).toContain('r4m-lost-report-card-shell');
+    expect(lostWizard).toContain('r4m-lost-report-wizard');
+    expect(finder).toContain('r4m-finder-layout');
+    expect(finder).toContain('r4m-finder-eyebrow');
+    expect(finder).toContain('r4m-finder-form');
+    expect(css).toContain('.r4m-lost-report-layout');
+    expect(css).toContain('.r4m-finder-form');
   });
 
 });

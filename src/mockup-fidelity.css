@@ -645,3 +645,348 @@
   .r4m-mockup-app .r4m-home-mockup-sections *,
   .r4m-mockup-app .r4m-home-preview-card { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+
+/* Batch 6B — full-page discovery/reporting artboard alignment. These hooks
+   only reshape the existing public components; search, claims, uploads,
+   validation, auth and custody behavior remain owned by their current flows. */
+
+/* Home hero: one editorial, full-bleed opening panel as shown in the Home PNG. */
+.r4m-mockup-app .r4m-home-hero {
+  width: min(calc(100% - 48px), 1216px);
+  min-height: 740px;
+  margin-top: 24px;
+  border-radius: 22px;
+  background: #0B3B26;
+}
+.r4m-mockup-app .r4m-home-hero > div.absolute {
+  width: 100%;
+}
+.r4m-mockup-app .r4m-home-hero > div.absolute img {
+  object-position: 68% center;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-scrim {
+  background: linear-gradient(90deg, rgba(4,34,21,.96) 0%, rgba(4,34,21,.88) 30%, rgba(4,34,21,.58) 50%, rgba(4,34,21,.10) 76%, rgba(4,34,21,0) 100%);
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy {
+  width: 100%;
+  max-width: none;
+  min-height: 740px;
+  padding: 48px 64px;
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy > div {
+  max-width: 560px;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy h1 {
+  max-width: 540px;
+  color: #FFFFFF;
+  font-size: clamp(38px, 3.25vw, 48px);
+  line-height: .99;
+  letter-spacing: -.045em;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy h1 span {
+  color: #F28A32 !important;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-eyebrow { color: #F7F4EC; }
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy p:not(.r4m-hero-disclaimer) {
+  max-width: 510px;
+  color: #E3EDE6;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy form {
+  width: min(100%, 580px);
+  min-height: 58px;
+  margin-top: 18px;
+  padding: 5px 6px 5px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #FFFFFF;
+  box-shadow: 0 12px 28px rgba(0,0,0,.18);
+}
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy form input { min-height: 44px; color: #0F2419; }
+.r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy form button {
+  min-height: 44px;
+  border-radius: 9px;
+  background: #0B3B26;
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas {
+  gap: 10px;
+  margin-top: 14px;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button {
+  min-height: 40px;
+  border-radius: 9px;
+  padding-inline: 18px;
+  font-size: 12px;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button:first-child {
+  background: #EA7A1C;
+  color: #211306;
+  border-color: #EA7A1C;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-home-hero-ctas button:last-child {
+  background: rgba(255,255,255,.08);
+  color: #FFFFFF;
+  border: 1px solid rgba(255,255,255,.35);
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-disclaimer {
+  margin: 6px 0 0;
+  color: rgba(255,255,255,.72);
+  font-size: 10px;
+  line-height: 1.4;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-note,
+.r4m-mockup-app .r4m-home-hero .r4m-hero-arrow,
+.r4m-mockup-app .r4m-home-hero .r4m-hero-rotation,
+.r4m-mockup-app .r4m-home-hero .r4m-hero-tabs { display: none !important; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating {
+  position: absolute;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 210px;
+  padding: 10px 13px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 13px;
+  background: rgba(255,255,255,.94);
+  color: #0F2419;
+  box-shadow: 0 14px 34px rgba(0,0,0,.2);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-new-item { top: 38px; right: 40px; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-private-item {
+  right: 76px;
+  bottom: 34px;
+  background: rgba(11,59,38,.94);
+  color: #FFFFFF;
+  border-color: rgba(255,255,255,.16);
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating-icon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 9px;
+  background: #E5EEE7;
+  color: #0B3B26;
+  font-size: 17px;
+  font-weight: 800;
+}
+.r4m-mockup-app .r4m-home-hero .r4m-hero-private-item .r4m-hero-floating-icon { background: rgba(255,255,255,.13); color: #F5A25C; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating small,
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating strong,
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating em { display: block; font-style: normal; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating small { color: #D86D13; font-size: 9px; font-weight: 800; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating strong { margin-top: 1px; font-size: 12px; font-weight: 800; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-floating em { margin-top: 2px; color: #65736A; font-size: 9px; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-private-item small { color: #F5A25C; }
+.r4m-mockup-app .r4m-home-hero .r4m-hero-private-item em { color: #CFE3D6; }
+
+/* Browse artboard: centred lost-item entry, paired journey cards, search and
+   readable two-column result cards. Existing controls remain fully functional. */
+.r4m-mockup-app .r4m-browse-layout {
+  width: min(calc(100% - 48px), 1216px);
+  max-width: 1216px;
+  margin-inline: auto;
+  padding: 42px 0 64px;
+}
+.r4m-mockup-app .r4m-browse-search-view { gap: 22px; }
+.r4m-mockup-app .r4m-browse-heading { margin-bottom: 8px; }
+.r4m-mockup-app .r4m-browse-eyebrow { margin: 0 0 8px; color: #D86D13; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }\n.r4m-mockup-app .r4m-browse-heading h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(34px, 4vw, 48px);
+  line-height: 1.02;
+  letter-spacing: -.045em;
+}
+.r4m-mockup-app .r4m-browse-heading > p { max-width: 520px; margin: 10px auto 0; font-size: 13px; line-height: 1.55; }
+.r4m-mockup-app .r4m-browse-heading button { min-height: 40px; border-radius: 999px; }
+.r4m-mockup-app .r4m-browse-entry-panel {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.r4m-mockup-app .r4m-browse-entry-panel > h2,
+.r4m-mockup-app .r4m-browse-entry-panel > p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.r4m-mockup-app .r4m-browse-entry-grid { gap: 14px; }
+.r4m-mockup-app .r4m-browse-entry-card {
+  min-height: 132px;
+  padding: 20px 22px;
+  border-radius: 18px;
+}
+.r4m-mockup-app .r4m-browse-entry-card h3 { margin: 0; font-size: 16px; line-height: 1.2; }
+.r4m-mockup-app .r4m-browse-entry-card p { margin-top: 8px; font-size: 11px; line-height: 1.5; }
+.r4m-mockup-app .r4m-browse-entry-card button { min-height: 38px; border-radius: 9px; padding-inline: 16px; font-size: 11px; }
+.r4m-mockup-app .r4m-browse-entry-report { background: #0B3B26; border-color: #0B3B26; color: #FFFFFF; }
+.r4m-mockup-app .r4m-browse-entry-report h3,
+.r4m-mockup-app .r4m-browse-entry-report p { color: #FFFFFF; }
+.r4m-mockup-app .r4m-browse-entry-search { background: #FFFFFF; border-color: #E4DDCC; }
+.r4m-mockup-app .r4m-browse-search-form {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  box-shadow: 0 8px 24px -22px rgba(11,59,38,.4);
+}
+.r4m-mockup-app .r4m-browse-search-form > div:first-child { gap: 12px; }
+.r4m-mockup-app .r4m-browse-search-form input,
+.r4m-mockup-app .r4m-browse-search-form select { min-height: 42px; border-radius: 10px; background: #FFFFFF; }
+.r4m-mockup-app .r4m-browse-search-form > button { min-height: 42px; border-radius: 9px; box-shadow: none; }
+.r4m-mockup-app .r4m-browse-privacy { max-width: 270px; padding: 14px; border-radius: 12px; font-size: 10px; line-height: 1.5; }
+.r4m-mockup-app .r4m-browse-privacy > div > span { font-size: 10px; }
+.r4m-mockup-app .r4m-browse-results > h2 { margin: 0; color: #0B3B26; font-size: 15px; }
+.r4m-mockup-app .r4m-browse-results-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.r4m-mockup-app .r4m-browse-result-card {
+  display: flex;
+  flex-direction: column !important;
+  gap: 0 !important;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  background: #FFFFFF;
+  box-shadow: 0 8px 22px -20px rgba(11,59,38,.4);
+}
+.r4m-mockup-app .r4m-browse-result-image {
+  width: 100%;
+  height: 178px;
+  min-height: 178px;
+  border: 0;
+  border-radius: 0;
+  background: #EAE3D5;
+}
+.r4m-mockup-app .r4m-browse-result-image img { width: 100%; height: 100%; object-fit: cover; }
+.r4m-mockup-app .r4m-browse-result-content { width: 100%; padding: 15px 16px 16px; }
+.r4m-mockup-app .r4m-browse-result-content h3 { font-size: 16px; }
+.r4m-mockup-app .r4m-browse-result-content > div:last-child { border-top: 1px solid #E4DDCC; padding-top: 12px; }
+
+/* Item detail artboard: large product/photo canvas and a distinct claim panel. */
+.r4m-mockup-app .r4m-item-detail-inner { max-width: 1216px; }
+.r4m-mockup-app .r4m-item-detail-card {
+  display: block;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 22px;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.r4m-mockup-app .r4m-item-detail-grid { grid-template-columns: minmax(0,1.12fr) minmax(360px,.88fr); gap: 28px; }
+.r4m-mockup-app .r4m-item-detail-photo {
+  min-height: 490px;
+  aspect-ratio: auto;
+  overflow: hidden;
+  border: 1px solid #E4DDCC;
+  border-radius: 20px;
+  background: radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%);
+}
+.r4m-mockup-app .r4m-item-detail-photo img { object-fit: contain; padding: 24px; }
+.r4m-mockup-app .r4m-item-detail-info {
+  min-height: 490px;
+  padding: 0;
+}
+.r4m-mockup-app .r4m-item-detail-info h1 { margin-top: 8px; font-size: clamp(34px,3.3vw,44px); }
+.r4m-mockup-app .r4m-item-detail-info dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 22px; }
+.r4m-mockup-app .r4m-item-detail-info dl > div { padding: 13px; border: 1px solid #E4DDCC; border-radius: 12px; background: #FFFFFF; }
+.r4m-mockup-app .r4m-item-claim-panel {
+  margin-top: 18px;
+  padding: 20px;
+  border-radius: 17px;
+  background: #0B3B26;
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-item-claim-heading { margin: 0 0 14px; color: #FFFFFF; font-size: 18px; font-weight: 800; }
+.r4m-mockup-app .r4m-item-claim-steps { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.r4m-mockup-app .r4m-item-claim-steps li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; }
+.r4m-mockup-app .r4m-item-claim-steps li > span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #EA7A1C; color: #211306; font-size: 11px; font-weight: 800; }
+.r4m-mockup-app .r4m-item-claim-steps strong { display: block; color: #FFFFFF; font-size: 12px; }
+.r4m-mockup-app .r4m-item-claim-steps p { margin: 2px 0 0; color: #CFE3D6; font-size: 10px; line-height: 1.45; }
+.r4m-mockup-app .r4m-item-claim-panel button { min-height: 44px; border-radius: 9px; background: #EA7A1C; color: #211306; }
+.r4m-mockup-app .r4m-item-claim-panel p { color: #DCEBE1; }
+
+/* Lost-report wizard: left form card with the matching explanation in a right rail. */
+.r4m-mockup-app .r4m-lost-report-layout {
+  display: grid;
+  width: min(calc(100% - 48px), 1216px);
+  max-width: 1216px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+  gap: 32px;
+  margin: 0 auto;
+  padding: 40px 0 72px;
+}
+.r4m-mockup-app .r4m-lost-report-main { min-width: 0; }
+.r4m-mockup-app .r4m-lost-report-heading h2 { color: #0B3B26; font-family: "Bricolage Grotesque",sans-serif; font-size: 36px; line-height: 1.05; }
+.r4m-mockup-app .r4m-lost-report-heading p { max-width: 700px; font-size: 13px; }
+.r4m-mockup-app .r4m-lost-report-wizard {
+  width: 100%;
+  max-width: none;
+  padding: 28px 30px;
+  border: 1px solid #E4DDCC;
+  border-radius: 20px;
+  background: #FFFFFF;
+  box-shadow: 0 10px 30px -28px rgba(11,59,38,.35);
+}
+.r4m-mockup-app .r4m-lost-report-aside { position: sticky; top: 96px; display: grid; gap: 14px; }
+.r4m-mockup-app .r4m-lost-report-aside > section { padding: 20px; border-radius: 18px; background: #0B3B26; color: #FFFFFF; }
+.r4m-mockup-app .r4m-lost-report-aside-eyebrow { margin: 0 0 14px; color: #F5A25C; font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.r4m-mockup-app .r4m-lost-report-aside ol { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.r4m-mockup-app .r4m-lost-report-aside li { display: grid; grid-template-columns: 28px 1fr; gap: 8px; color: #E2EEE6; font-size: 11px; line-height: 1.5; }
+.r4m-mockup-app .r4m-lost-report-aside li strong { color: #F5A25C; font-family: "JetBrains Mono",monospace; }
+.r4m-mockup-app .r4m-lost-report-guarantee { margin: 0; padding: 16px; border: 1px solid #E4DDCC; border-radius: 14px; background: #FFFFFF; color: #56655C; font-size: 11px; line-height: 1.55; }
+
+/* Finder five-step reporting artboard. */
+.r4m-mockup-app .r4m-finder-layout { width: min(calc(100% - 48px), 840px); max-width: 840px; padding: 42px 0 72px; }
+.r4m-mockup-app .r4m-finder-heading { margin-bottom: 24px; }
+.r4m-mockup-app .r4m-finder-eyebrow { margin: 0 0 8px; color: #D86D13; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.r4m-mockup-app .r4m-finder-heading h1 { margin-bottom: 8px; color: #0B3B26; font-family: "Bricolage Grotesque",sans-serif; font-size: clamp(34px,4vw,46px); line-height: 1.03; }
+.r4m-mockup-app .r4m-finder-heading > p:last-child { max-width: 540px; margin-inline: auto; font-size: 13px; line-height: 1.55; }
+.r4m-mockup-app .r4m-finder-form {
+  padding: 28px 30px;
+  border: 1px solid #E4DDCC;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-shadow: 0 16px 38px -32px rgba(11,59,38,.45);
+}
+.r4m-mockup-app .r4m-finder-form input,
+.r4m-mockup-app .r4m-finder-form select,
+.r4m-mockup-app .r4m-finder-form textarea { border-radius: 10px; }
+
+@media (max-width: 767px) {
+  .r4m-mockup-app .r4m-home-hero { width: calc(100% - 28px); min-height: 0; border-radius: 18px; }
+  .r4m-mockup-app .r4m-home-hero > div.absolute img { object-position: 70% center; }
+  .r4m-mockup-app .r4m-home-hero .r4m-hero-scrim { background: linear-gradient(180deg,rgba(4,34,21,.94) 0%,rgba(4,34,21,.88) 62%,rgba(4,34,21,.55) 100%); }
+  .r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy { min-height: 590px; padding: 34px 22px 150px; align-items: start; }
+  .r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy h1 { font-size: clamp(34px,9vw,44px); }
+  .r4m-mockup-app .r4m-home-hero .r4m-hero-new-item { top: auto; right: 14px; bottom: 78px; }
+  .r4m-mockup-app .r4m-home-hero .r4m-hero-private-item { right: 14px; bottom: 14px; }
+  .r4m-mockup-app .r4m-browse-layout,
+  .r4m-mockup-app .r4m-finder-layout { width: calc(100% - 32px); padding-block: 28px 48px; }
+  .r4m-mockup-app .r4m-browse-results-grid { grid-template-columns: 1fr; }
+  .r4m-mockup-app .r4m-browse-privacy { max-width: none; }
+  .r4m-mockup-app .r4m-item-detail-grid { grid-template-columns: 1fr; gap: 18px; }
+  .r4m-mockup-app .r4m-item-detail-photo { min-height: 300px; }
+  .r4m-mockup-app .r4m-item-detail-info { min-height: 0; }
+  .r4m-mockup-app .r4m-item-detail-info dl { grid-template-columns: 1fr 1fr; }
+  .r4m-mockup-app .r4m-lost-report-layout { width: calc(100% - 32px); grid-template-columns: 1fr; gap: 20px; padding-block: 28px 48px; }
+  .r4m-mockup-app .r4m-lost-report-aside { position: static; grid-row: 1; }
+  .r4m-mockup-app .r4m-lost-report-wizard,
+  .r4m-mockup-app .r4m-finder-form { padding: 20px 16px; }
+}
+
+.r4m-mockup-app .r4m-lost-report-card-shell {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.r4m-mockup-app .r4m-lost-report-card-shell > div { width: 100%; }

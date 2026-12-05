@@ -87,8 +87,9 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
   // to search through.
   if (hasSession) {
     return (
-      <section className="r4m-public-report-page w-full" aria-labelledby="report-lost-heading">
-        <div className="mb-5">
+      <section className="r4m-public-report-page r4m-lost-report-layout w-full" aria-labelledby="report-lost-heading">
+        <div className="r4m-lost-report-main">
+        <div className="r4m-lost-report-heading mb-5">
           <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
             {'Report a lost item'}
           </h2>
@@ -97,13 +98,25 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
           </p>
         </div>
 
-        <div className="bg-white border border-brand-border rounded-2xl p-4 sm:p-5">
+        <div className="r4m-lost-report-card-shell bg-white border border-brand-border rounded-2xl p-4 sm:p-5">
           <LostReportsSection
             startInWizard
             onOpenItem={onOpenItem}
             onSessionExpired={onSignIn}
           />
         </div>
+        </div>
+        <aside className="r4m-lost-report-aside" aria-label="How matching works">
+          <section>
+            <p className="r4m-lost-report-aside-eyebrow">How matching works</p>
+            <ol>
+              <li><strong>01</strong><span>Finders hand items to approved agents, who list them.</span></li>
+              <li><strong>02</strong><span>We compare each new item with your private report.</span></li>
+              <li><strong>03</strong><span>You get an alert, review the masked listing and claim it.</span></li>
+            </ol>
+          </section>
+          <p className="r4m-lost-report-guarantee">Recovery is not guaranteed. Many items are never handed in. Reporting early gives you the best chance.</p>
+        </aside>
       </section>
     );
   }
@@ -122,7 +135,7 @@ function SignedOutCard({ onSignIn, onBrowseFound }: Omit<Props, 'onOpenItem'>) {
 
 
   return (
-    <section className="w-full" aria-labelledby="report-lost-heading">
+    <section className="r4m-lost-report-signed-out w-full" aria-labelledby="report-lost-heading">
       <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
         {'Report a lost item'}
       </h2>

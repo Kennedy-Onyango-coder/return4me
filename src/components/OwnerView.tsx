@@ -1122,14 +1122,15 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8">
+    <div className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
       
       {/* Search & Listing View */}
       {verificationStep === 'search' && (
-        <div className="space-y-8">
+        <div className="r4m-browse-search-view space-y-8">
           
           {/* Headline & Track Claim Action */}
-          <div className="text-center space-y-3">
+          <div className="r4m-browse-heading text-center space-y-3">
+            <p className="r4m-browse-eyebrow">I lost something</p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-green mb-2">{t.ownerTitle}</h1>
             <p className="text-ink-muted text-sm sm:text-base max-w-xl mx-auto leading-relaxed">{t.ownerSubtitle}</p>
             <Button
@@ -1173,7 +1174,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
               form is created here. */}
           <section
             aria-labelledby="lost-entry-heading"
-            className="bg-white rounded-2xl border border-line-subtle p-5 sm:p-6 shadow-sm"
+            className="r4m-browse-entry-panel bg-white rounded-2xl border border-line-subtle p-5 sm:p-6 shadow-sm"
           >
             <h2 id="lost-entry-heading" className="text-base sm:text-lg font-extrabold text-ink">
               {'Something of yours is missing?'}
@@ -1182,13 +1183,13 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
               {'There are two different journeys here. Choose the one that matches your situation.'}
             </p>
 
-            <div className="mt-4 grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-primary-green/20 bg-primary-green/5 p-4 sm:p-5 flex flex-col">
+            <div className="r4m-browse-entry-grid mt-4 grid gap-4 md:grid-cols-2">
+              <div className="r4m-browse-entry-card r4m-browse-entry-report rounded-2xl border border-primary-green/20 bg-primary-green/5 p-4 sm:p-5 flex flex-col">
                 <h3 className="text-sm font-extrabold text-ink">
-                  {'I have lost it — I want to report it'}
+                  {'I’ve lost it and want to report it'}
                 </h3>
                 <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
-                  {'File a lost-item report. We compare it with found items that are eligible to be claimed and show you anything that looks similar. Your report stays private to you.'}
+                  {'File a private lost-item report. We compare it with found items that can be claimed and alert you when something looks similar.'}
                 </p>
                 <div className="mt-4">
                   <Button variant="primary" size="md" onClick={() => onReportLost && onReportLost()}>
@@ -1198,12 +1199,12 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-line-subtle bg-brand-beige/40 p-4 sm:p-5 flex flex-col">
+              <div className="r4m-browse-entry-card r4m-browse-entry-search rounded-2xl border border-line-subtle bg-brand-beige/40 p-4 sm:p-5 flex flex-col">
                 <h3 className="text-sm font-extrabold text-ink">
-                  {'It may have been found — I want to search for it'}
+                  {'It may have been found and I want to search'}
                 </h3>
                 <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
-                  {'Search the items reported as found in the search below, then claim the one that is yours. Already started a claim? Track its status above.'}
+                  {'Search the items reported as found below, then claim the one that’s yours. Already started a claim? Track its status above.'}
                 </p>
                 <p className="mt-4 text-xs font-bold text-ink-muted">
                   {'Use the search below'}
@@ -1221,7 +1222,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
 
           {/* Public discovery: broad item query and exact-place context remain
               independent. Structured geography comes only from canonical configs. */}
-          <form onSubmit={handleSearch} className="space-y-5 rounded-2xl border border-line-subtle bg-white p-5 shadow-sm sm:p-6">
+          <form onSubmit={handleSearch} className="r4m-browse-search-form space-y-5 rounded-2xl border border-line-subtle bg-white p-5 shadow-sm sm:p-6">
             <div className="grid gap-4">
               <label className="grid gap-2 sm:grid-cols-[9rem_1fr] sm:items-center">
                 <span className="text-xs font-extrabold uppercase tracking-wider text-primary-green">{'Item details'}</span>
@@ -1270,7 +1271,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           </form>
 
           {/* Privacy masking badge info */}
-          <div className="bg-status-info-surface border border-status-info-border rounded-2xl p-4 flex items-start gap-3 text-xs text-status-info">
+          <div className="r4m-browse-privacy bg-status-info-surface border border-status-info-border rounded-2xl p-4 flex items-start gap-3 text-xs text-status-info">
             <ShieldAlert size={18} className="text-accent-orange shrink-0 mt-0.5" />
             <div>
               <span className="font-bold block mb-0.5">
@@ -1281,7 +1282,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           </div>
 
           {/* Results Grid */}
-          <div className="space-y-4">
+          <div className="r4m-browse-results space-y-4">
             <h2 className="text-lg font-bold text-primary-green">
               {searchLoading ? (
                 <span>{'Searching secure registry...'}</span>
@@ -1327,13 +1328,13 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="r4m-browse-results-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                 {searchResults.map(item => {
                   const cat = categories.find(c => c.id === item.category_id);
                   return (
-                    <div key={item.id} className="flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
+                    <div key={item.id} className="r4m-browse-result-card flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
                       {/* Document photo */}
-                      <div className="w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center">
+                      <div className="r4m-browse-result-image w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center">
                         {item.is_sensitive_document ? (
                           <div className="flex flex-col items-center justify-center p-2 text-center h-full w-full bg-brand-light-gray text-brand-muted-text">
                             <Lock size={18} className="text-ink-muted mb-1 shrink-0" />
@@ -1345,7 +1346,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                       </div>
 
                       {/* Info block */}
-                      <div className="flex-1 space-y-1.5 min-w-0">
+                      <div className="r4m-browse-result-content flex-1 space-y-1.5 min-w-0">
                         <div className="flex items-center justify-between">
                           <span className="bg-status-success-surface text-status-success text-caption font-extrabold px-2.5 py-1 rounded-full uppercase">
                             {cat?.name_en}

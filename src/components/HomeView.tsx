@@ -206,7 +206,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="r4m-public-hero relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
+        className="r4m-public-hero r4m-home-hero relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -257,6 +257,16 @@ export default function HomeView(props: HomeViewProps) {
             </div>
           );
         })}
+
+        {/* Mockup overlay cards: public, privacy-safe sample information only. */}
+        <div className="r4m-hero-floating r4m-hero-new-item" aria-label="New found item: Paper Punch, with approved agent in Westlands">
+          <span className="r4m-hero-floating-icon" aria-hidden="true">↗</span>
+          <span><small>New found item</small><strong>Paper Punch</strong><em>With approved agent · Westlands</em></span>
+        </div>
+        <div className="r4m-hero-floating r4m-hero-private-item" aria-label="National ID Card, personal details masked and photo hidden for privacy">
+          <span className="r4m-hero-floating-icon" aria-hidden="true">⌑</span>
+          <span><small>National ID Card</small><strong>J•••• W•••• · ••17</strong><em>Photo hidden for privacy</em></span>
+        </div>
 
         {/* Foreground content */}
         <div className="r4m-public-hero-copy relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
@@ -335,7 +345,7 @@ export default function HomeView(props: HomeViewProps) {
                       subordinate variant on the same rung. Both are the shared
                       Button at `lg` (52px), so the 44px floor is the primitive's
                       and no local min-height/px override restates it. */}
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <div className="r4m-home-hero-ctas mt-6 flex flex-col gap-3 sm:flex-row">
                     <Button variant="primary" size="lg" onClick={() => handleSlideAction(s.primary)}>
                       {s.primary.label}
                     </Button>
@@ -347,6 +357,7 @@ export default function HomeView(props: HomeViewProps) {
                       {s.secondary.label}
                     </Button>
                   </div>
+                  <p className="r4m-hero-disclaimer">Recovery is not guaranteed. Results are masked to protect privacy.</p>
                   <a
                     href="#how-it-works"
                     onClick={(event) => {
@@ -369,7 +380,7 @@ export default function HomeView(props: HomeViewProps) {
           type="button"
           onClick={prevSlide}
           aria-label={'Previous slide'}
-          className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
+          className="r4m-hero-arrow absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
         >
           <ChevronLeft size={ICON_SIZE.feature} aria-hidden="true" />
         </button>
@@ -377,7 +388,7 @@ export default function HomeView(props: HomeViewProps) {
           type="button"
           onClick={nextSlide}
           aria-label={'Next slide'}
-          className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
+          className="r4m-hero-arrow absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-10 h-11 w-11 rounded-full bg-black/30 hover:bg-black/50 text-white flex items-center justify-center transition-colors motion-reduce:transition-none"
         >
           <ChevronRight size={ICON_SIZE.feature} aria-hidden="true" />
         </button>
@@ -389,7 +400,7 @@ export default function HomeView(props: HomeViewProps) {
             : rotationStopped ? 'Resume slide rotation' : 'Pause slide rotation'}
           aria-pressed={rotationStopped}
           disabled={reducedMotion}
-          className="absolute bottom-2 right-3 z-10 h-11 min-w-11 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors disabled:opacity-60 motion-reduce:transition-none"
+          className="r4m-hero-rotation absolute bottom-2 right-3 z-10 h-11 min-w-11 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center transition-colors disabled:opacity-60 motion-reduce:transition-none"
         >
           {rotationStopped
             ? <Play size={ICON_SIZE.ui} aria-hidden="true" />
@@ -407,7 +418,7 @@ export default function HomeView(props: HomeViewProps) {
             already Kiswahili.
             No new translation key, architecture, helper, state or prop is
             introduced — this reuses the pattern the file already uses. */}
-        <div className="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1" role="tablist" aria-label={'Slide indicator'}>
+        <div className="r4m-hero-tabs absolute bottom-2 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1" role="tablist" aria-label={'Slide indicator'}>
           {slides.map((s, i) => (
             <button
               key={s.img}
