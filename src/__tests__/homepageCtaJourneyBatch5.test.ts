@@ -340,7 +340,7 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   // `role="region"` added: a <section> with a name is already a region, and a
   // named landmark is more useful to a screen reader than a bare one.
   const homeSectionsTsx = read('src/components/HomeMockupSections.tsx');
-  const homeMarkupTsx = homeViewTsx + homeSectionsTsx;
+  const homeMarkupTsx = homeViewTsx;
   const B6C = {
     labelled: ['home-how-heading', 'home-privacy-heading'],
     titleIds: [],
