@@ -350,7 +350,7 @@ export default function PublicItemView({
                     so the "hidden" panel below is a server-enforced fact, not a
                     client-side choice. */}
                 <div
-                  className={`r4m-item-detail-photo media ${itemIsSensitive ? 'sens' : 'ph'}`}
+                  className={`r4m-item-detail-photo media relative aspect-[4/3] ${itemIsSensitive ? 'sens' : 'ph'}`}
                   style={{ position: 'relative', height: 'auto', minHeight: 0, aspectRatio: '4 / 3', borderRadius: 28, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, padding: 32, textAlign: 'center', color: itemIsSensitive ? '#fff' : undefined }}
                 >
                   {itemIsSensitive ? (
@@ -366,7 +366,7 @@ export default function PublicItemView({
                         <rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44" />
                       </svg>
                       <span className="pill" style={{ background: 'rgba(245,162,92,.16)', color: '#F5B37A', border: '1px solid rgba(245,162,92,.35)', fontSize: 13.5, padding: '8px 14px' }}>
-                        <Lock size={14} aria-hidden="true" />{'Photo hidden for privacy'}
+                        <Lock size={ICON_SIZE.ui} aria-hidden="true" />{'Photo hidden for privacy'}
                       </span>
                       <p style={{ margin: 0, maxWidth: 380, color: '#BFD6C7', fontSize: 14.5, lineHeight: 1.6 }}>
                         This is a sensitive document, so its photograph is never published. Only the holding agent sees it, and they check your national ID against it at handover.
@@ -416,7 +416,7 @@ export default function PublicItemView({
                     ) : null}
                   </div>
 
-                  <dl className="mt-6 grid" style={{ marginTop: 14, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  <dl className="mt-6 space-y-4" style={{ marginTop: 14, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
                     {/* PHASE 16.1 (GEO-16-03): the canonical county is one part of
                         this line — the coarsest geography the product models. No
                         coordinate, distance, ward or address detail is derived
