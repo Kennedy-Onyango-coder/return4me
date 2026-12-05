@@ -159,12 +159,13 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
-    for (const view of ['home', 'owner', 'finder']) {
+    for (const view of ['home', 'finder']) {
       expect(tabBar, `tab ${view}`).toContain(
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
     expect(desktopNav).toContain("aria-current={isBrowseView ? 'page' : undefined}");
+    expect(tabBar).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(desktopNav).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     expect(drawer).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     // Sign In advertises "current" only when the visitor is actually there.
