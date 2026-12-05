@@ -1024,6 +1024,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             steps={stepperSteps}
             currentStep={step}
             label={'Report a found item progress'}
+            className="r4m-artboard-stepper"
           />
 
           {/* One polite announcement per stage change, for screen readers that do
