@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Agent Portal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:12px;font:700 14.5px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s,opacity .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.35)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.tab{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:0;background:none;font:700 14.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}
+.tab.on{background:#0B3B26;color:#fff}
+.card{background:#fff;border:1px solid #E4DDCC;border-radius:22px}
+.kpi{padding:22px;border-radius:22px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(11,59,38,.45)}
+.kpi .ic{width:42px;height:42px;border-radius:12px;background:#F3EEE2;color:#0B3B26;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s ease 2}
+.qitem{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;transition:transform .3s,border-color .3s;flex-wrap:wrap}
+.qitem:hover{transform:translateX(4px);border-color:#CFC6B0}
+.sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px)}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.chk{display:flex;gap:12px;align-items:center;padding:16px;border-radius:14px;border:1.5px solid #E4DDCC;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;min-height:56px;transition:border-color .2s,background .2s}
+.chk.on{border-color:#0B3B26;background:#E3EFE6}
+.chk input{width:22px;height:22px;accent-color:#0B3B26}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+</style>
+</helmet>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 60px">
+<header style="background: #0B3B26; color: #fff">
+<div class="wrap" style="display: flex; align-items: center; gap: 16px; min-height: 76px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px">
+<a href="Main.dc.html" style="background: #fff; border-radius: 12px; padding: 7px 10px" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 30px; width: auto"></a>
+<span class="d" style="font-size: 20px; font-weight: 700">Agent Portal</span>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<span class="pill" style="background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Agent</span>
+<button aria-label="Switch appearance" style="width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #0B3B26; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<a href="Main.dc.html" class="btn btn-l">View site</a>
+<a href="Auth.dc.html" class="btn btn-l">Sign out</a>
+</div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 30px">
+<div class="eyebrow" style="color: #56655C">Return4me agent workspace</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 6px">
+<h1 class="d" style="margin: 0; font-size: 44px; font-weight: 800; color: #0B3B26">{{ title }}</h1>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px; background: #fff; border: 1px solid #E4DDCC"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">FJ</span><div><div style="font-weight: 800; font-size: 14px">Furusato Japanese Restaurant</div><div style="font-size: 12.5px; color: #56655C">Off General Mathenge Roundabout</div></div></div>
+</div>
+<p style="margin: 8px 0 0; color: #3D4D44">Everything waiting on you, in one place. Receive drop-offs, verify items and complete handovers here.</p>
+<div style="margin-top: 18px; padding: 14px 18px; border-radius: 16px; background: #E3EFE6; display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span class="pill" style="background: #0B3B26; color: #fff">Next step</span><span style="font-weight: 600; color: #0B3B26">No drop-off is waiting. Open the item you're holding below and complete the handover.</span></div>
+
+<div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start">
+<nav aria-label="Agent sections" style="flex: 1 1 220px; max-width: 100%; padding: 10px; border-radius: 20px; background: #fff; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 4px">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" onClick="{{ t.pick }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg>{{ t.label }}</button></sc-for>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+
+<sc-if value="{{ vQueue }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+<div class="kpi rv"><div style="display: flex; justify-content: space-between"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C">NEEDS YOUR ACTION</span><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4h6v3H9zM9 12h6M9 16h4"></path></svg></span></div><span class="d" style="font-size: 44px; font-weight: 800">0</span><span style="font-size: 13.5px; color: #56655C">Drop-offs to receive, and claims to verify or hand over.</span></div>
+<div class="kpi rv d1" style="background: #0B3B26; color: #fff; border-color: #0B3B26"><div style="display: flex; justify-content: space-between"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #A9C4B3">IN YOUR CUSTODY</span><span class="ic" style="background: rgba(255,255,255,.1); color: #F5A25C"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"></path></svg></span></div><span class="d" style="font-size: 44px; font-weight: 800">5</span><span style="font-size: 13.5px; color: #CFE3D6">Items currently held at your station.</span></div>
+<div class="kpi rv d2"><div style="display: flex; justify-content: space-between"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C">WAITING ON THE OWNER</span><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span></div><span class="d" style="font-size: 44px; font-weight: 800">0</span><span style="font-size: 13.5px; color: #56655C">Held until the owner completes payment.</span></div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div class="{{ verifyCls }}" style="flex: 1 1 380px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; letter-spacing: .04em; color: #0B3B26"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#EA7A1C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg>CONFIRM PHYSICAL DROP-OFF</div>
+<div style="display: flex; gap: 10px"><label for="dc" style="position: absolute; left: -9999px">Finder drop-off code</label><input id="dc" class="in m" placeholder="Finder drop-off code (e.g. R4M-…)" value="{{ code }}" onChange="{{ setCode }}" style="text-transform: uppercase"><button class="btn btn-o" onClick="{{ verify }}">Verify</button></div>
+<sc-if value="{{ ok }}" hint-placeholder-val="{{ false }}"><div class="rv" style="padding: 14px; border-radius: 14px; background: #E3EFE6; display: flex; gap: 12px; align-items: center"><span style="width: 36px; height: 36px; border-radius: 50%; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; flex: none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><div><div style="font-weight: 800">Drop-off matched: Bunch of Keys</div><div style="font-size: 13px; color: #3D4D44">Check the item, then mark it received to add it to your custody.</div></div><button class="btn btn-p" style="margin-left: auto; min-height: 42px">Mark received</button></div></sc-if>
+<sc-if value="{{ bad }}" hint-placeholder-val="{{ false }}"><div class="rv" style="padding: 14px; border-radius: 14px; background: #FCE9D6; color: #5C2A06; font-size: 14px; font-weight: 600">That code doesn't match a pending drop-off. Check it with the finder and try again.</div></sc-if>
+</div>
+<div style="flex: 1 1 320px; padding: 24px; border-radius: 22px; background: #F1ECDF; display: flex; gap: 14px">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#B65410" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+<div><div style="font-weight: 800">Hub handover golden rule</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.6; color: #3D4D44">Always visually match the name on the owner's national ID against the document name on the system before typing collection codes. Incorrect handovers result in permanent agent suspension.</p></div>
+</div>
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 8px"><h2 class="d" style="margin: 0; font-size: 28px; font-weight: 700">Your physical processing queues</h2><button class="btn btn-g" onClick="{{ refresh }}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{ spin }}); transition: transform .8s cubic-bezier(.2,.7,.2,1)"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg>Refresh queue</button></div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12.5px; font-weight: 800; letter-spacing: .08em; color: #56655C">PENDING DROP-OFFS · EXPECTED FROM FINDERS (0)</div>
+<div style="padding: 40px 24px; border-radius: 20px; border: 1.5px dashed #D9CBAE; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#6B786F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.5 5h13L22 12v7H2v-7z"></path></svg><div style="font-weight: 800">No physical drop-offs are pending now.</div><div style="font-size: 13px; color: #56655C; max-width: 280px; line-height: 1.5">A drop-off appears here as soon as a finder hands an item in at your station.</div></div>
+</div>
+<div style="flex: 1.4 1 380px; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 12.5px; font-weight: 800; letter-spacing: .08em; color: #56655C">AWAITING PICKUP · EXPECT OWNERS (5)</div>
+<div class="qitem rv"><div class="ph" style="width: 56px; height: 56px; border-radius: 14px; flex: none"></div><div style="flex: 1; min-width: 180px"><div class="m" style="font-size: 12.5px; color: #56655C">R4M-717HER</div><div style="font-weight: 800; font-size: 16px">Paper Punch</div><div style="font-size: 13px; color: #56655C">Other — Non-document · Westgate Mall Reception · Reported 1 Dec, 16:58</div></div><span class="pill" style="background: #F3EEE2; color: #5C4A1E">No claim information</span></div>
+<div class="qitem rv d1"><div class="sens" style="width: 56px; height: 56px; border-radius: 14px; flex: none; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F5B37A" stroke-width="2.2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div><div style="flex: 1; min-width: 180px"><div class="m" style="font-size: 12.5px; color: #56655C">R4M-342KID</div><div style="font-weight: 800; font-size: 16px">National ID Card</div><div style="font-size: 13px; color: #56655C">Sensitive · Kencom Stage · Claim C-20931</div></div><span class="pill" style="background: #FCE9D6; color: #8A3E0B">Claim · awaiting payment</span></div>
+<div class="qitem rv d2"><div class="ph" style="width: 56px; height: 56px; border-radius: 14px; flex: none"></div><div style="flex: 1; min-width: 180px"><div class="m" style="font-size: 12.5px; color: #56655C">R4M-655TPH</div><div style="font-weight: 800; font-size: 16px">Tecno Spark smartphone</div><div style="font-size: 13px; color: #56655C">Smartphone · Moi Avenue · Reported 30 Nov</div></div><span class="pill" style="background: #F3EEE2; color: #5C4A1E">No claim information</span></div>
+<button class="btn btn-g" style="align-self: flex-start">Show 2 more</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vHand }}" hint-placeholder-val="{{ false }}">
+<section class="card rv" style="padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div><h2 class="d" style="margin: 0; font-size: 28px; font-weight: 700">Complete a handover</h2><p style="margin: 6px 0 0; color: #3D4D44">Owner at the counter? Check their ID first, then enter their collection code.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 1 1 280px; padding: 20px; border-radius: 18px; background: #F7F4EC"><div style="font-size: 12px; font-weight: 800; color: #56655C; letter-spacing: .1em">ITEM</div><div style="font-weight: 800; font-size: 18px; margin-top: 4px">National ID Card · R4M-342KID</div><div style="margin-top: 12px; font-size: 12px; font-weight: 800; color: #56655C; letter-spacing: .1em">NAME ON THE DOCUMENT (AGENT VIEW)</div><div class="m" style="font-size: 18px; font-weight: 600; margin-top: 4px">JANE WANJIRU KAMAU</div></div>
+<div style="flex: 1 1 280px; display: flex; flex-direction: column; gap: 10px">
+<label class="{{ c1Cls }}"><input type="checkbox" checked="{{ c1 }}" onChange="{{ tog1 }}">Name on the owner's national ID matches the name above</label>
+<label class="{{ c2Cls }}"><input type="checkbox" checked="{{ c2 }}" onChange="{{ tog2 }}">The photo on the ID matches the person at the counter</label>
+</div>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap"><label for="cc" style="position: absolute; left: -9999px">Owner collection code</label><input id="cc" class="in m" placeholder="6-digit collection code" style="flex: 1 1 240px; font-size: 18px; letter-spacing: .2em"><button class="btn btn-p" disabled="{{ notChecked }}">Complete handover</button></div>
+<div style="font-size: 13px; color: #56655C">The button unlocks once both checks are ticked.</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ vEarn }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap"><div><h2 class="d" style="margin: 0; font-size: 28px; font-weight: 700">Your payout details and earnings</h2><p style="margin: 6px 0 0; color: #3D4D44; font-size: 14.5px; max-width: 640px; line-height: 1.55">Total earned is money already paid out for completed handovers. Pending settlement is booked but not paid yet, and stays separate until the dispute window closes.</p></div><button class="btn btn-g">Refresh earnings</button></div>
+<div class="rv" style="padding: 26px; border-radius: 24px; background: #0B3B26; color: #fff; display: flex; gap: 18px; align-items: center; flex-wrap: wrap">
+<span style="width: 60px; height: 60px; border-radius: 16px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px">FJ</span>
+<div style="flex: 1; min-width: 220px"><span class="pill" style="background: rgba(245,162,92,.15); color: #F5A25C; border: 1px solid rgba(245,162,92,.35)">Verified Return4me partner point</span><div class="d" style="font-size: 26px; font-weight: 700; margin-top: 8px">Furusato Japanese Restaurant</div><div style="font-size: 14px; color: #BFD6C7">Off General Mathenge Roundabout</div></div>
+<div style="padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16)"><div style="font-size: 11.5px; font-weight: 800; letter-spacing: .1em; color: #A9C4B3">PAYOUT VIA PERSONAL M-PESA</div><div class="m" style="color: #F5A25C; font-size: 18px; font-weight: 600; margin-top: 4px">254702**730</div></div>
+</div>
+<div class="rv d1" style="padding: 24px; border-radius: 22px; background: #fff; border: 1.5px solid #EA7A1C">
+<h3 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Complete your verification documents</h3>
+<p style="margin: 6px 0 0; font-size: 14px; color: #3D4D44">Your existing agent approval remains active. Upload only the documents still missing from your profile.</p>
+<div style="margin-top: 16px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px">
+<label style="display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; border: 2px dashed #D9CBAE; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg><span><b style="display: block; font-size: 14px">National ID photograph</b><span style="font-size: 12.5px; color: #56655C">Max 5MB · authorised reviewers only</span></span><input type="file" style="position: absolute; left: -9999px"></label>
+<label style="display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; border: 2px dashed #D9CBAE; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg><span><b style="display: block; font-size: 14px">Business or shop-front photograph</b><span style="font-size: 12.5px; color: #56655C">Max 5MB · outside of your business</span></span><input type="file" style="position: absolute; left: -9999px"></label>
+</div>
+<button class="btn btn-p" style="margin-top: 14px" disabled="">Upload missing documents</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px">
+<div class="kpi rv d2"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C">TOTAL EARNED · YOUR COMMISSION SHARE</span><span class="d" style="font-size: 40px; font-weight: 800">KES 0</span><span class="pill" style="align-self: flex-start; background: #E3EFE6; color: #0B3B26">0 completed handovers paid out</span></div>
+<div class="kpi rv d3" style="background: #FBF3E8; border-color: #F0D3B4"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #8A3E0B">PAYOUT NEEDS RETURN4ME REVIEW</span><span class="d" style="font-size: 40px; font-weight: 800">KES 170</span><span style="font-size: 13px; color: #5C2A06; line-height: 1.5">3 payouts have an unresolved provider outcome or a claim/ledger mismatch. Return4me reconciles them before another attempt; they're not counted as paid.</span></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ vPay }}" hint-placeholder-val="{{ false }}">
+<section class="card rv" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 28px; font-weight: 700">Payout settings</h2><p style="margin: 6px 0 0; color: #3D4D44; font-size: 14.5px; line-height: 1.6; max-width: 720px">Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called to confirm you control it, and a second, different administrator has approved the change.</p></div>
+<div style="padding: 20px; border-radius: 18px; background: #F7F4EC">
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C">CURRENT PAYOUT DESTINATION · IN USE</div>
+<div style="margin-top: 6px; font-weight: 800; font-size: 17px">Personal M-Pesa · <span class="m">254702**730</span></div>
+<ul style="margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: #3D4D44; line-height: 1.6"><li>Passes the Personal M-Pesa format and method check. That's a format check only; it doesn't confirm who owns the number.</li><li>An administrator confirmed by phone call, when this destination was activated, that you control this number.</li></ul>
+</div>
+<div style="padding: 16px 18px; border-radius: 16px; border: 1.5px solid #EA7A1C; background: #FDF6EC; font-size: 14px; color: #5C2A06; line-height: 1.55"><b>Phone verification isn't available in this deployment.</b> No SMS or WhatsApp delivery channel is configured, so no verification code has been or will be sent. A proposed number can't be activated until real phone verification is available and an administrator has approved the change.</div>
+<div style="padding: 16px 18px; border-radius: 16px; border: 1.5px solid #8CC2A0; background: #EEF7F1; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg><div><div style="font-weight: 800; color: #0B3B26; font-size: 13px; letter-spacing: .08em">CHANGE REQUEST ACTIVATED</div><div style="font-size: 14px; margin-top: 4px">This payout destination change was approved and activated. It's now the destination in use for your commission.</div><div class="m" style="font-size: 13px; color: #56655C; margin-top: 4px">Proposed: 254702**730</div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px"><label for="np" style="font-weight: 800">Propose a replacement Personal M-Pesa number</label><div style="font-size: 13px; color: #56655C">For example 0712 345 678. Submitting records a request only; it doesn't change the number in use.</div><div style="display: flex; gap: 10px; flex-wrap: wrap"><input id="np" class="in" placeholder="07XX XXX XXX" style="flex: 1 1 260px"><button class="btn btn-p">Submit change request</button></div><div style="font-size: 12.5px; color: #56655C">Only Personal M-Pesa is supported. Till Number, Paybill Number and Pochi la Biashara requests are refused.</div></div>
+</section>
+</sc-if>
+
+<div style="padding: 20px 22px; border-radius: 20px; background: #fff; border: 1px solid #E4DDCC"><div style="font-weight: 800">Agent policies and support</div><div style="margin-top: 10px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 600"><a href="#">Agent Partner Agreement</a><a href="#">Code of Conduct</a><a href="#">Claims and Handover</a><a href="#">Fees and Payouts</a><a href="#">Complaints</a><a href="#">Contact Support</a></div></div>
+<div style="font-size: 12.5px; color: #56655C">You're signed in. Dashboard actions are recorded against your session.</div>
+</main>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2200}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'queue', code: '', result: '', spin: 0, c1: false, c2: false }; }
+  renderVals() {
+    const s = this.state;
+    const T = [
+      ['queue', 'Work queue', 'M4 6h16M4 12h16M4 18h10', 'Operations'],
+      ['hand', 'Handovers', 'M7 11l5-5 5 5M12 6v12M5 20h14', 'Handovers'],
+      ['earn', 'Earnings', 'M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', 'Earnings'],
+      ['pay', 'Payout settings', 'M3 6h18v12H3zM3 10h18M7 15h3', 'Payout settings']
+    ];
+    const cur = T.find((t) => t[0] === s.tab);
+    const tabs = T.map(([k, l, icon]) => ({ label: l, icon, cls: 'tab' + (s.tab === k ? ' on' : ''), pick: () => this.setState({ tab: k }) }));
+    return {
+      tabs, title: cur[3],
+      vQueue: s.tab === 'queue', vHand: s.tab === 'hand', vEarn: s.tab === 'earn', vPay: s.tab === 'pay',
+      code: s.code, ok: s.result === 'ok', bad: s.result === 'bad', verifyCls: s.result === 'bad' ? 'shake' : '',
+      setCode: (e) => this.setState({ code: e.target.value.toUpperCase(), result: '' }),
+      verify: () => this.setState({ result: /^R4M-[A-Z0-9]{4,}$/.test(s.code.trim()) ? 'ok' : 'bad' }),
+      spin: s.spin + 'deg', refresh: () => this.setState({ spin: s.spin + 360 }),
+      c1: s.c1, c2: s.c2, c1Cls: 'chk' + (s.c1 ? ' on' : ''), c2Cls: 'chk' + (s.c2 ? ' on' : ''),
+      tog1: () => this.setState({ c1: !s.c1 }), tog2: () => this.setState({ c2: !s.c2 }),
+      notChecked: !(s.c1 && s.c2)
+    };
+  }
+}
+</script>
+</body>
+</html>

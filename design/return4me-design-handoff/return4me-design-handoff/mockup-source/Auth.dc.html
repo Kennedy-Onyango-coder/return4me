@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Sign in or register</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:12px;font:700 15.5px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.in{width:100%;min-height:52px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:5px;border-radius:14px;background:#EFE9DB}
+.tabs button{position:relative;z-index:1;min-height:46px;border:0;background:none;font:700 15px 'Plus Jakarta Sans';color:#56655C;cursor:pointer;transition:color .3s}
+.tabs button.on{color:#0B3B26}
+.thumbk{position:absolute;top:5px;bottom:5px;width:calc(50% - 5px);border-radius:10px;background:#fff;box-shadow:0 4px 12px -6px rgba(11,59,38,.4);transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1)}}
+.kb{animation:kb 10s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-wrap: wrap">
+<div style="flex: 1 1 520px; position: relative; min-height: 420px; overflow: hidden; background: #0B3B26">
+<img class="kb" src="/assets/return4me-app-user-nairobi-1440w.webp" alt="A woman in a Nairobi café using Return4me on her phone" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 50%">
+<div style="position: absolute; inset: 0; background: linear-gradient(0deg, rgba(7,33,21,.9) 0%, rgba(7,33,21,.1) 55%)"></div>
+<a href="Main.dc.html" style="position: absolute; left: 32px; top: 32px; background: #fff; border-radius: 14px; padding: 10px 14px"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me home" style="height: 36px; width: auto"></a>
+<div style="position: absolute; left: 40px; right: 40px; bottom: 44px; color: #fff">
+<p class="d" style="margin: 0; font-size: 40px; line-height: 1.05; font-weight: 800; max-width: 520px">One account to report, claim and track.</p>
+<p style="margin: 12px 0 0; font-size: 15.5px; color: #CFE3D6; max-width: 480px; line-height: 1.6">Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.</p>
+</div>
+</div>
+<div style="flex: 1 1 480px; display: flex; align-items: center; justify-content: center; padding: 56px 24px">
+<div style="width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 24px">
+<div><h1 class="d" style="margin: 0; font-size: 40px; font-weight: 800; color: #0B3B26">{{ heading }}</h1><p style="margin: 8px 0 0; color: #3D4D44; line-height: 1.6">{{ sub }}</p></div>
+<div class="tabs" role="tablist"><span class="thumbk" style="transform: {{ thumbX }}"></span><button role="tab" class="{{ tSignin }}" onClick="{{ toSignin }}">Sign in</button><button role="tab" class="{{ tReg }}" onClick="{{ toReg }}">Register</button></div>
+<sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+<form class="rv" style="display: flex; flex-direction: column; gap: 16px">
+<div class="fld"><label class="lbl" for="s1">Phone number or email</label><input id="s1" class="in" placeholder="07XX XXX XXX"></div>
+<div class="fld"><div style="display: flex; justify-content: space-between"><label class="lbl" for="s2">Password</label><a href="#" style="font-size: 13px; font-weight: 700">Forgot password?</a></div><input id="s2" class="in" type="password" placeholder="••••••••"></div>
+<a href="Claimant.dc.html" class="btn btn-p" style="margin-top: 4px">Sign in</a>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: #56655C">Demo: <a href="Claimant.dc.html">Owner</a>·<a href="Agent.dc.html">Agent</a>·<a href="Admin.dc.html">Admin</a></div>
+</form>
+</sc-if>
+<sc-if value="{{ isReg }}" hint-placeholder-val="{{ false }}">
+<form class="rv" style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div class="fld"><label class="lbl" for="r1">First name</label><input id="r1" class="in"></div><div class="fld"><label class="lbl" for="r2">Last name</label><input id="r2" class="in"></div></div>
+<div class="fld"><label class="lbl" for="r3">Phone number</label><input id="r3" class="in" placeholder="07XX XXX XXX"></div>
+<div class="fld"><label class="lbl" for="r4">Email (optional)</label><input id="r4" class="in" placeholder="you@example.com"></div>
+<div class="fld"><label class="lbl" for="r5">Create password</label><input id="r5" class="in" type="password" placeholder="At least 8 characters"></div>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B3B26; flex: none">I agree to the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</label>
+<a href="Claimant.dc.html" class="btn btn-p">Create account</a>
+</form>
+</sc-if>
+<p style="margin: 0; padding: 14px 16px; border-radius: 14px; background: #F1ECDF; font-size: 13px; color: #3D4D44; line-height: 1.55">Tracking a claim needs a Return4me account. You're returned to where you were straight after signing in.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'in' }; }
+  renderVals() {
+    const isIn = this.state.tab === 'in';
+    return {
+      isSignin: isIn, isReg: !isIn,
+      heading: isIn ? 'Welcome back' : 'Create your account',
+      sub: isIn ? 'Sign in to track claims, manage reports and get match alerts.' : 'It takes a minute. We only use your number for alerts and verification.',
+      tSignin: isIn ? 'on' : '', tReg: isIn ? '' : 'on',
+      thumbX: isIn ? 'translateX(0)' : 'translateX(100%)',
+      toSignin: () => this.setState({ tab: 'in' }), toReg: () => this.setState({ tab: 'reg' })
+    };
+  }
+}
+</script>
+</body>
+</html>

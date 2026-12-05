@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Become an Agent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.lift{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.lift:hover{transform:translateY(-6px);box-shadow:0 28px 50px -26px rgba(11,59,38,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rv{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.kb{animation:kb 8s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.up{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:2px dashed #D9CBAE;background:#FBF8F1;cursor:pointer;transition:border-color .3s}
+.up:hover{border-color:#EA7A1C}
+.faq{border-bottom:1px solid #E4DDCC}
+.faq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border:0;background:none;font:700 17px 'Plus Jakarta Sans';color:#0F2419;cursor:pointer;text-align:left;min-height:44px}
+.faq .pl{width:34px;height:34px;border-radius:50%;background:#EFE9DB;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .35s,background .3s}
+.faq.open .pl{transform:rotate(45deg);background:#EA7A1C}
+@keyframes slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.faq p{margin:0 0 22px;color:#3D4D44;line-height:1.65;font-size:15px;animation:slide .4s ease both;max-width:760px}
+.foot a{color:#CFE3D6;text-decoration:none;font-size:14.5px}.foot a:hover{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}}
+</style>
+</helmet>
+<div style="min-height: 100vh; overflow-x: hidden">
+<header class="nav">
+<div class="wrap navin">
+<a href="Main.dc.html" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main">
+<a href="Main.dc.html">Home</a>
+<a href="Browse.dc.html">Browse found items</a>
+<a href="ReportLost.dc.html">I Lost Something</a>
+<a href="ReportFound.dc.html">I Found Something</a>
+<a href="BecomeAgent.dc.html" class="on">Become an Agent</a>
+</nav>
+<div class="acts"><a href="Auth.dc.html" class="btn btn-g">Sign in</a><a href="Auth.dc.html" class="btn btn-p">Register</a></div>
+</div>
+</header>
+
+<section class="wrap" style="padding-top: 40px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
+<div style="flex: 1 1 460px; display: flex; flex-direction: column; gap: 22px">
+<div class="eyebrow rv">For shops, restaurants & receptions</div>
+<h1 class="d rv d1" style="margin: 0; font-size: 68px; line-height: .98; font-weight: 800; color: #0B3B26">Turn your counter into a <span style="color: #B65410">return point.</span></h1>
+<p class="rv d2" style="margin: 0; font-size: 18px; line-height: 1.6; color: #3D4D44; max-width: 520px">Approved agents receive found items, keep them safe and hand them to verified owners. You earn a commission share on every completed handover, paid to your Personal M-Pesa.</p>
+<div class="rv d3" style="display: flex; gap: 12px; flex-wrap: wrap"><a href="#apply" class="btn btn-o">Apply to become an agent<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a href="Agent.dc.html" class="btn btn-g">Agent sign in</a></div>
+</div>
+<div style="flex: 1 1 520px; position: relative; border-radius: 32px; overflow: hidden; aspect-ratio: 16 / 11; background: #0B3B26">
+<img class="kb" src="/assets/return4me-agent-handover-1440w.webp" alt="A Return4me agent handing a wallet back to its owner" style="width: 100%; height: 100%; object-fit: cover">
+<div style="position: absolute; left: 18px; bottom: 18px; padding: 14px 18px; border-radius: 16px; background: rgba(255,255,255,.95); display: flex; gap: 12px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path><path d="m9 12 2 2 4-4"></path></svg></span><div><div style="font-weight: 800; font-size: 14.5px">Verified Return4me Partner Point</div><div style="font-size: 12.5px; color: #56655C">Shown on every item you hold</div></div></div>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 110px">
+<div class="eyebrow">Why join</div>
+<h2 class="d" style="margin: 12px 0 0; font-size: 48px; line-height: 1.04; font-weight: 800; max-width: 720px">Good for your community. Good for footfall.</h2>
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<div class="lift" style="padding: 30px; border-radius: 24px; background: #fff; border: 1px solid #E4DDCC"><span class="m" style="color: #B65410; font-weight: 600">01</span><h3 class="d" style="margin: 14px 0 0; font-size: 24px; font-weight: 700">Earn on each handover</h3><p style="margin: 8px 0 0; color: #3D4D44; line-height: 1.6; font-size: 15px">A commission share for every completed handover, paid via Personal M-Pesa once the dispute window closes.</p></div>
+<div class="lift" style="padding: 30px; border-radius: 24px; background: #0B3B26; color: #fff"><span class="m" style="color: #F5A25C; font-weight: 600">02</span><h3 class="d" style="margin: 14px 0 0; font-size: 24px; font-weight: 700">New people through your door</h3><p style="margin: 8px 0 0; color: #CFE3D6; line-height: 1.6; font-size: 15px">Finders and owners visit your shop, and your business is named on every listing you hold.</p></div>
+<div class="lift" style="padding: 30px; border-radius: 24px; background: #fff; border: 1px solid #E4DDCC"><span class="m" style="color: #B65410; font-weight: 600">03</span><h3 class="d" style="margin: 14px 0 0; font-size: 24px; font-weight: 700">Simple tools</h3><p style="margin: 8px 0 0; color: #3D4D44; line-height: 1.6; font-size: 15px">One dashboard to confirm drop-off codes, see what's in your custody and complete handovers.</p></div>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 110px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 380px">
+<div class="eyebrow">How it works</div>
+<h2 class="d" style="margin: 12px 0 0; font-size: 44px; line-height: 1.04; font-weight: 800">From drop-off to handover</h2>
+<ol style="margin: 32px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0">
+<li style="display: flex; gap: 18px; padding-bottom: 26px; border-left: 2px solid #E4DDCC; margin-left: 19px; padding-left: 28px; position: relative"><span style="position: absolute; left: -20px; top: 0; width: 38px; height: 38px; border-radius: 50%; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">1</span><div><div style="font-weight: 800; font-size: 17px">Confirm the finder's drop-off code</div><div style="color: #56655C; font-size: 14.5px; line-height: 1.55; margin-top: 4px">Type the R4M code they show you and check the item matches.</div></div></li>
+<li style="display: flex; gap: 18px; padding-bottom: 26px; border-left: 2px solid #E4DDCC; margin-left: 19px; padding-left: 28px; position: relative"><span style="position: absolute; left: -20px; top: 0; width: 38px; height: 38px; border-radius: 50%; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">2</span><div><div style="font-weight: 800; font-size: 17px">Keep it safe</div><div style="color: #56655C; font-size: 14.5px; line-height: 1.55; margin-top: 4px">The item shows as "in your custody" until the owner claims and pays.</div></div></li>
+<li style="display: flex; gap: 18px; padding-bottom: 26px; border-left: 2px solid #E4DDCC; margin-left: 19px; padding-left: 28px; position: relative"><span style="position: absolute; left: -20px; top: 0; width: 38px; height: 38px; border-radius: 50%; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">3</span><div><div style="font-weight: 800; font-size: 17px">Match the owner's national ID</div><div style="color: #56655C; font-size: 14.5px; line-height: 1.55; margin-top: 4px">Always compare the name on their ID with the name on the system before entering the collection code.</div></div></li>
+<li style="display: flex; gap: 18px; margin-left: 19px; padding-left: 28px; position: relative; border-left: 2px solid transparent"><span style="position: absolute; left: -20px; top: 0; width: 38px; height: 38px; border-radius: 50%; background: #EA7A1C; color: #1F1003; display: flex; align-items: center; justify-content: center; font-weight: 800">4</span><div><div style="font-weight: 800; font-size: 17px">Hand over and get paid</div><div style="color: #56655C; font-size: 14.5px; line-height: 1.55; margin-top: 4px">Your commission is booked, then paid once the dispute window closes.</div></div></li>
+</ol>
+</div>
+<div style="flex: 1 1 380px; padding: 32px; border-radius: 28px; background: #F1ECDF; align-self: flex-start">
+<h3 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What you'll need</h3>
+<ul style="margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px">
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>A physical business location with a counter or reception</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>A clear photo of your national ID (seen only by reviewers)</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>A photo of the outside of your shop</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>A Personal M-Pesa number (Till, Paybill and Pochi la Biashara aren't supported)</li>
+<li style="display: flex; gap: 12px; align-items: flex-start; font-size: 15px; line-height: 1.5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M20 6 9 17l-5-5"></path></svg>Agreement to the Agent Partner Agreement and Code of Conduct</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="apply" class="wrap" style="padding-top: 110px">
+<div style="padding: 44px; border-radius: 32px; background: #fff; border: 1px solid #E4DDCC; display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
+<div class="eyebrow">Apply</div>
+<h2 class="d" style="margin: 0; font-size: 40px; line-height: 1.04; font-weight: 800">Agent application</h2>
+<p style="margin: 0; color: #3D4D44; line-height: 1.6">An administrator reviews every application and confirms your payout number by phone before you go live.</p>
+</div>
+<form style="flex: 2 1 520px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px">
+<div class="fld"><label class="lbl" for="a1">Business name</label><input id="a1" class="in" placeholder="e.g. Furusato Japanese Restaurant"></div>
+<div class="fld"><label class="lbl" for="a2">Contact person</label><input id="a2" class="in" placeholder="Full name"></div>
+<div class="fld"><label class="lbl" for="a3">County</label><select id="a3" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
+<div class="fld"><label class="lbl" for="a4">Area / landmark</label><input id="a4" class="in" placeholder="e.g. Off General Mathenge Roundabout"></div>
+<div class="fld"><label class="lbl" for="a5">Personal M-Pesa number</label><input id="a5" class="in" placeholder="07XX XXX XXX"></div>
+<div class="fld"><label class="lbl" for="a6">Opening hours</label><input id="a6" class="in" placeholder="Mon–Sat, 8am–8pm"></div>
+<label class="up"><span style="width: 42px; height: 42px; border-radius: 12px; background: #E3EFE6; color: #0B3B26; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg></span><span><b style="display: block; font-size: 14px">National ID photograph</b><span style="font-size: 12.5px; color: #56655C">Max 5MB · reviewers only</span></span><input type="file" style="position: absolute; left: -9999px"></label>
+<label class="up"><span style="width: 42px; height: 42px; border-radius: 12px; background: #E3EFE6; color: #0B3B26; display: flex; align-items: center; justify-content: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"></path></svg></span><span><b style="display: block; font-size: 14px">Shop-front photograph</b><span style="font-size: 12.5px; color: #56655C">Max 5MB · outside of your business</span></span><input type="file" style="position: absolute; left: -9999px"></label>
+<div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 8px"><label style="display: flex; gap: 10px; align-items: center; font-size: 14px; font-weight: 600"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B3B26">I agree to the <a href="#">Agent Partner Agreement</a> and <a href="#">Code of Conduct</a></label><button type="button" class="btn btn-p">Submit application</button></div>
+</form>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 110px; padding-bottom: 110px">
+<div style="display: flex; flex-wrap: wrap; gap: 40px">
+<div style="flex: 1 1 300px"><div class="eyebrow">Questions</div><h2 class="d" style="margin: 12px 0 0; font-size: 44px; line-height: 1.04; font-weight: 800">Agent FAQ</h2></div>
+<div style="flex: 2 1 560px">
+<sc-for list="{{ faqs }}" as="f" hint-placeholder-count="4">
+<div class="{{ f.cls }}"><button onClick="{{ f.toggle }}" aria-expanded="{{ f.open }}">{{ f.q }}<span class="pl"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span></button>
+<sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}"><p>{{ f.a }}</p></sc-if></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<footer class="foot" style="background: #0B3B26; color: #fff">
+<div class="wrap" style="padding-top: 40px; padding-bottom: 40px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; align-items: center">
+<div style="background: #fff; border-radius: 12px; padding: 8px 12px"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 32px; width: auto"></div>
+<div style="display: flex; gap: 24px; flex-wrap: wrap"><a href="#">Agent Partner Agreement</a><a href="#">Code of Conduct</a><a href="#">Claims and Handover</a><a href="#">Fees and Payouts</a><a href="#">Complaints</a><a href="#">Contact Support</a></div>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2800}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: 0 }; }
+  renderVals() {
+    const F = [
+      ['How much do I earn per handover?', 'Your commission share depends on the item category and is set by Return4me. You see it on each handover in your Earnings tab before it is paid.'],
+      ['When do I get paid?', 'Commission is booked when a handover completes and paid to your Personal M-Pesa once the dispute window closes. Pending amounts stay separate from paid amounts.'],
+      ['What if the wrong person collects an item?', 'Always match the name on the owner’s national ID with the document name on the system before typing the collection code. Incorrect handovers result in permanent agent suspension.'],
+      ['Can I change my payout number later?', 'Yes. A new number is never used until an administrator has called to confirm you control it and a second, different administrator has approved the change.']
+    ];
+    const faqs = F.map(([q, a], i) => ({ q, a, open: this.state.open === i, cls: 'faq' + (this.state.open === i ? ' open' : ''), toggle: () => this.setState({ open: this.state.open === i ? -1 : i }) }));
+    return { faqs };
+  }
+}
+</script>
+</body>
+</html>

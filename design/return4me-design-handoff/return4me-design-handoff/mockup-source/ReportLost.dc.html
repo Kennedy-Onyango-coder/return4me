@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Report a lost item</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.in:disabled{background:#F3EEE2;color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;font:700 14px 'Plus Jakarta Sans';color:#0F2419;text-align:left;min-height:96px;transition:all .25s}
+.tile:hover{border-color:#145236;transform:translateY(-2px)}
+.tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
+.tile.on .ic{background:#0B3B26;color:#fff}
+.stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:700;color:#56655C;text-align:center}
+.stp .c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #D9D1BE;background:#fff;transition:all .4s}
+.stp.done .c{background:#0B3B26;border-color:#0B3B26;color:#fff}
+.stp.cur .c{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.stp.cur{color:#0F2419}
+.bar{height:4px;border-radius:4px;background:#E4DDCC;overflow:hidden}
+.bar i{display:block;height:100%;background:#EA7A1C;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.chk{display:flex;gap:12px;align-items:center;padding:14px;border-radius:14px;border:1px solid #E4DDCC;background:#fff;font-weight:700;font-size:14px;cursor:pointer;min-height:52px}
+.chk input{width:20px;height:20px;accent-color:#0B3B26}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
+</style>
+</helmet>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 90px">
+<header class="nav">
+<div class="wrap navin">
+<a href="Main.dc.html" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main">
+<a href="Main.dc.html">Home</a>
+<a href="Browse.dc.html">Browse found items</a>
+<a href="ReportLost.dc.html" class="on">I Lost Something</a>
+<a href="ReportFound.dc.html">I Found Something</a>
+<a href="BecomeAgent.dc.html">Become an Agent</a>
+</nav>
+<div class="acts"><a href="Claimant.dc.html" class="btn btn-g">My Account</a></div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 48px; display: flex; flex-wrap: wrap; gap: 36px; align-items: flex-start">
+<main style="flex: 999 1 640px; min-width: 0">
+<a href="Browse.dc.html" style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; text-decoration: none; min-height: 44px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"></path></svg>Back to found items</a>
+<h1 class="d" style="margin: 10px 0 0; font-size: 52px; line-height: 1; font-weight: 800; color: #0B3B26">Report a lost item</h1>
+<p style="margin: 12px 0 0; font-size: 17px; color: #3D4D44; line-height: 1.6; max-width: 620px">Not in the found list yet? Tell us what you lost. Your report stays private, and we check every new found item against it.</p>
+
+<sc-if value="{{ notDone }}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: 22px; padding: 14px 16px; border-radius: 14px; background: #FCE9D6; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 14px; color: #5C2A06">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+<span><b>Carried over from your search:</b> “national id” · Nairobi City</span>
+<button onClick="{{ clearCarry }}" style="margin-left: auto; border: 0; background: none; font: 700 13px 'Plus Jakarta Sans'; color: #8A3E0B; cursor: pointer; min-height: 40px">{{ carryLabel }}</button>
+</div>
+
+<div style="margin-top: 28px; padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC">
+<div style="display: flex; gap: 8px">
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><div class="{{ s.cls }}"><span class="c">{{ s.mark }}</span><span class="t">{{ s.label }}</span></div></sc-for>
+</div>
+<div class="bar" style="margin-top: 20px"><i style="width: {{ pct }}"></i></div>
+
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 22px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What did you lose?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Pick the closest match. You can change it later.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8"><button class="{{ t.cls }}" onClick="{{ t.pick }}"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></span>{{ t.label }}</button></sc-for>
+</div>
+<div class="fld"><label class="lbl" for="lc">Or choose from all categories</label><select id="lc" class="in" value="{{ cat }}" onChange="{{ setCat }}"><option value="">Select item type</option><sc-for list="{{ categories }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select></div>
+<div class="fld"><label class="lbl" for="ln">Not listed? Describe it in a few words</label><input id="ln" class="in" placeholder="e.g. musical instrument, umbrella, school blazer"><span class="help">Your suggestion goes to Return4me for review. You can submit without it.</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Details that prove it's yours</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Used only to match and verify. Never shown to finders or the public.</p></div>
+<div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; display: flex; gap: 10px; font-size: 13.5px; color: #0B3B26; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private to you, the holding agent and Return4me reviewers.</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="d1">Name exactly as on the document</label><input id="d1" class="in" placeholder="e.g. Jane Wanjiru Kamau"></div>
+<div class="fld"><label class="lbl" for="d2">Last 4 digits of the number</label><input id="d2" class="in m" placeholder="••••" inputmode="numeric"></div>
+<div class="fld"><label class="lbl" for="d3">Colour, brand or model</label><input id="d3" class="in" placeholder="e.g. Black Tecno Spark 20"></div>
+<div class="fld"><label class="lbl" for="d4">Distinguishing marks</label><input id="d4" class="in" placeholder="Stickers, scratches, case, keyring…"></div>
+</div>
+<div class="fld"><label class="lbl" for="d5">Anything else that would help</label><textarea id="d5" class="in" rows="3" style="padding: 12px 14px; min-height: 96px; resize: vertical" placeholder="What was with it, what was inside, how it was folded…"></textarea></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where and when did you lose it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Your best guess is fine. We search nearby areas too.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="w1">County</label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Machakos</option><option>Kajiado</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
+<div class="fld"><label class="lbl" for="w2">Sub-county</label><select id="w2" class="in"><option>Starehe</option><option>Westlands</option><option>Kamukunji</option><option>Roysambu</option><option>Lang'ata</option></select></div>
+<div class="fld"><label class="lbl" for="w3">Area, landmark or route</label><input id="w3" class="in" placeholder="e.g. Kencom stage, matatu to Rongai"></div>
+<div class="fld"><label class="lbl" for="w4">Date lost</label><input id="w4" class="in" type="date" value="2026-11-28"></div>
+</div>
+<div class="fld"><span class="lbl">Roughly what time?</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ times }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">{{ t.label }}</button></sc-for></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">How should we reach you?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">We'll alert you the moment a similar item is handed in.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="c1">Phone number</label><input id="c1" class="in" placeholder="07XX XXX XXX" inputmode="tel"></div>
+<div class="fld"><label class="lbl" for="c2">Email (optional)</label><input id="c2" class="in" placeholder="you@example.com"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+<label class="chk"><input type="checkbox" checked="">SMS alerts</label>
+<label class="chk"><input type="checkbox" checked="">Email alerts</label>
+<label class="chk"><input type="checkbox">Weekly summary</label>
+</div>
+<div style="padding: 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC">
+<div style="font-weight: 800; font-size: 15px">Review</div>
+<dl style="margin: 12px 0 0; display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; font-size: 14px">
+<dt style="color: #56655C">Item</dt><dd style="margin: 0; font-weight: 700">{{ catShow }}</dd>
+<dt style="color: #56655C">Where</dt><dd style="margin: 0; font-weight: 700">Starehe · Nairobi City</dd>
+<dt style="color: #56655C">When</dt><dd style="margin: 0; font-weight: 700">28 Nov 2026 · {{ timeShow }}</dd>
+<dt style="color: #56655C">Visibility</dt><dd style="margin: 0; font-weight: 700">Private, used for matching only</dd>
+</dl>
+</div>
+<label class="chk" style="font-weight: 600"><input type="checkbox">I confirm this item belongs to me and the details are true.</label>
+</div>
+</sc-if>
+
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" onClick="{{ back }}">Back</button></sc-if>
+<span></span>
+<button class="btn btn-p" onClick="{{ next }}">{{ nextLabel }}<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
+<div class="rv" style="margin-top: 28px; padding: 48px 36px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<div class="pop" style="width: 84px; height: 84px; border-radius: 50%; background: #0B3B26; display: flex; align-items: center; justify-content: center"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="draw" d="M20 6 9 17l-5-5"></path></svg></div>
+<h2 class="d" style="margin: 0; font-size: 36px; font-weight: 800; color: #0B3B26">Your lost report is live</h2>
+<p style="margin: 0; max-width: 460px; color: #3D4D44; line-height: 1.6">We're checking it against every new found item. You'll get an SMS as soon as something looks like a match.</p>
+<div style="padding: 14px 22px; border-radius: 14px; background: #F3EEE2"><span style="font-size: 12px; font-weight: 800; color: #56655C; letter-spacing: .1em">REPORT REFERENCE</span><div class="m" style="font-size: 24px; font-weight: 600; margin-top: 4px">R4M-L-4821</div></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 6px"><a href="Claimant.dc.html" class="btn btn-p">Go to My Account</a><a href="Browse.dc.html" class="btn btn-g">Keep searching found items</a></div>
+</div>
+</sc-if>
+</main>
+
+<aside style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 16px; padding-top: 70px">
+<div style="padding: 26px; border-radius: 24px; background: #0B3B26; color: #fff">
+<div class="eyebrow" style="color: #F5A25C">How matching works</div>
+<ol style="margin: 16px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px">
+<li style="display: flex; gap: 12px"><span class="m" style="color: #F5A25C; font-weight: 600">01</span><span style="font-size: 14.5px; line-height: 1.55; color: #DCEBE1">Finders hand items to approved agents, who list them.</span></li>
+<li style="display: flex; gap: 12px"><span class="m" style="color: #F5A25C; font-weight: 600">02</span><span style="font-size: 14.5px; line-height: 1.55; color: #DCEBE1">We compare each new item with your private report.</span></li>
+<li style="display: flex; gap: 12px"><span class="m" style="color: #F5A25C; font-weight: 600">03</span><span style="font-size: 14.5px; line-height: 1.55; color: #DCEBE1">You get an alert, review the masked listing and claim it.</span></li>
+</ol>
+</div>
+<div style="padding: 22px; border-radius: 22px; background: #fff; border: 1px solid #E4DDCC; font-size: 14px; line-height: 1.6; color: #3D4D44"><b style="color: #0F2419">Recovery is not guaranteed.</b> Many items are never handed in. Reporting early gives you the best chance.</div>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { step: 1, cat: 'National ID Card', time: 'Afternoon', carry: true }; }
+  renderVals() {
+    const s = this.state;
+    const CATS = ["National ID Card","Travelling Passport","Work / Student / Staff ID","Cash / Money Found","Kenya Driving Licence (Smart DL)","ATM / Debit / Credit Cards (Single Card)","KRA PIN / NHIF (SHA) / NSSF Card","Vehicle Logbook","Number Plate (Single/Pair)","Birth Certificate","Job Portfolio / Academic Certificate","Title Deed / Land Document","Wallet with Contents (cards/IDs inside)","Bag/Backpack (with documents inside)","ID Lanyard & Corporate Badge","Work Permit / Alien ID / Visa Document","Insurance Document / Cover Note","Other (describe it) — Sensitive Document","Budget / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)","Mulika Mwizi Phone","Tablet","Laptop","Watch / Smartwatch","Wireless Earphones / AirPods","Headphones","USB Cable","Smartphone Charger","Powerbank","USB Flash Drive / External Hard Drive","Cameras, Lenses, Hard Drives, Flash Disks","Gaming Console / Controller","Memory Card / SD Card","Empty Wallet","Bunch of Keys","Single Key","Padlock","Optical Glasses & Sunglasses","Umbrella","Jewelry (rings, necklaces, bracelets)","Bicycle / Scooter","Bag (without documents)","Bible","School Test Book / Exercise Book","Novel","Notebook / Diary / Planner","Other (describe it) — Non-Document Item","Empty Backpack","Office / Building Access Card","SIM Card / SIM Pack","TV Remote","Academic Document","Vehicle Keys / Remote Key Fob","Refugee ID / Alien Card / Work Permit","Motorcycle / Bicycle Helmet","KCPE / KCSE Original Certificates","Router / MiFi / Modem","Computer Accessories / Adapter","Land Title Deed / Lease Certificate","Business Registration / CR12 / Incorporation Cert","Desktop Computer / Monitor","Cheque Books / Sacco Passbooks","Printer / Scanner","Clothing / Jacket / Uniform","Shoes / Footwear","Sports / Recreational Equipment","Musical Instrument","Tools / Tool Kit","Water Bottle / Flask / Lunchbox","Suitcase / Travel Luggage"];
+    const card = 'M3 6h18v12H3zM7 10h4M7 14h6';
+    const T = [
+      ['National ID Card', 'National ID', card], ['Kenya Driving Licence (Smart DL)', 'Driving Licence', card],
+      ['Travelling Passport', 'Passport', 'M6 3h12v18H6zM12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 17h6'], ['Vehicle Logbook', 'Logbook', 'M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4'],
+      ['Budget / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)', 'Smartphone', 'M7 2h10v20H7zM11 18h2'], ['Wallet with Contents (cards/IDs inside)', 'Wallet', 'M3 7h18v12H3zM16 13h2M3 7l12-4v4'],
+      ['Bunch of Keys', 'Keys', 'M8 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8M11 11l9 9M17 17l2-2'], ['Laptop', 'Laptop', 'M4 5h16v11H4zM2 19h20']
+    ];
+    const tiles = T.map(([v, l, icon]) => ({ label: l, icon, cls: 'tile' + (s.cat === v ? ' on' : ''), pick: () => this.setState({ cat: v }) }));
+    const L = ['What', 'Details', 'Where & when', 'Contact & review'];
+    const steps = L.map((l, i) => { const n = i + 1; return { label: l, mark: n < s.step ? '✓' : String(n), cls: 'stp' + (n < s.step ? ' done' : n === s.step ? ' cur' : '') }; });
+    const times = ['Morning', 'Afternoon', 'Evening', 'Night', 'Not sure'].map((t) => ({ label: t, cls: s.time === t ? 'on' : '', pick: () => this.setState({ time: t }) })).map((t) => ({ ...t, cls: t.cls ? 'btn-p' : 'btn-g' }));
+    const done = s.step > 4;
+    return {
+      steps, tiles, times, categories: CATS, cat: s.cat,
+      s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, done, notDone: !done,
+      pct: Math.min(100, ((s.step - 1) / 3) * 100) + '%',
+      canBack: s.step > 1 && !done, nextLabel: s.step === 4 ? 'Submit lost report' : 'Continue',
+      catShow: (s.cat || 'Not chosen').split(' (')[0], timeShow: s.time,
+      carryLabel: s.carry ? 'Clear' : 'Cleared',
+      clearCarry: () => this.setState({ carry: false }),
+      setCat: (e) => this.setState({ cat: e.target.value }),
+      next: () => this.setState({ step: s.step + 1 }),
+      back: () => this.setState({ step: Math.max(1, s.step - 1) })
+    };
+  }
+}
+</script>
+</body>
+</html>
