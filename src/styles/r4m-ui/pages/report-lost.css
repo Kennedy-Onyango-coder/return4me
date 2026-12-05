@@ -60,3 +60,7 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on .ic{background:#0B3B26;color:#fff}
+
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:0;border:0;background:transparent;color:#0B3B26;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back:hover{color:#B65410}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back:focus-visible{outline:2px solid #145236;outline-offset:4px;border-radius:4px}
