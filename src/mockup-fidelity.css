@@ -654,7 +654,7 @@
 /* Home hero: one editorial, full-bleed opening panel as shown in the Home PNG. */
 .r4m-mockup-app .r4m-home-hero {
   width: min(calc(100% - 48px), 1280px);
-  min-height: 392px;
+  min-height: 740px;
   margin-top: 24px;
   border-radius: 22px;
   background: #0B3B26;
@@ -671,7 +671,7 @@
 .r4m-mockup-app .r4m-home-hero .r4m-public-hero-copy {
   width: 100%;
   max-width: none;
-  min-height: 392px;
+  min-height: 740px;
   padding: 48px 64px;
   color: #FFFFFF;
 }
