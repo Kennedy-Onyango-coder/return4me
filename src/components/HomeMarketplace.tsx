@@ -21,7 +21,6 @@ import Button from './ui/Button';
 import EmptyState from './ui/EmptyState';
 import Skeleton from './ui/Skeleton';
 import { ICON_SIZE } from './ui/iconSize';
-import ItemCard from './r4m/ItemCard';
 
 type MarketplaceMode = 'found' | 'lost';
 
@@ -224,76 +223,52 @@ export default function HomeMarketplace({
 
   if (homepagePreview) {
     return (
-      <section id="found-items" aria-labelledby="found-items-heading" className="wrap" style={{ paddingTop: 120 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 24, flexWrap: 'wrap' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div className="eyebrow">Recently found</div>
-          <h2 id="found-items-heading" className="d" style={{ margin: 0, fontSize: 52, lineHeight: 1.02, fontWeight: 800 }}>Waiting for their owners</h2>
+      <section id="found-items" aria-labelledby="found-items-heading" className="r4m-public-marketplace r4m-home-marketplace-preview">
+        <div className="r4m-home-section-inner">
+          <div className="r4m-home-marketplace-heading">
+            <div><p className="r4m-home-eyebrow">Recently found</p><h2 id="found-items-heading">Waiting for their owners</h2></div>
+            <Button variant="outline" size="sm" onClick={onBrowseAll}>Browse all found items <ChevronRight size={14}/></Button>
+          </div>
+          {loading ? (
+            <div className="r4m-home-preview-grid" aria-label="Loading recently found items"><Skeleton/><Skeleton/><Skeleton/></div>
+          ) : error ? (
+            <EmptyState icon={PackageSearch} title="Found items are temporarily unavailable" description="Please try again in a moment." action={onRetry ? <Button variant="outline" size="sm" onClick={onRetry}>Try Again</Button> : undefined}/>
+          ) : filteredItems.length === 0 ? (
+            <EmptyState icon={PackageSearch} title="No found items to show yet" description="New items appear here after an approved agent has received and verified them."/>
+          ) : (
+            <div className="r4m-home-preview-grid">
+              {filteredItems.slice(0, 3).map((item: any) => {
+                const isSensitive = item.is_sensitive_document !== false;
+                const hasPhoto = Boolean(item.photo_url) && !isSensitive;
+                const categoryTitle = getCategoryName(item.category_id);
+                const title = !isSensitive && typeof item.item_name === 'string' && item.item_name.trim() ? item.item_name.trim() : categoryTitle;
+                const location = [item.location_description, item.administrative_unit_name, resolveCountyName(item.found_county) || item.found_county].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
+                const reference = String(item.id || '').substring(0, 8).toUpperCase();
+                return (
+                  <article className="r4m-home-preview-card" key={item.id}>
+                    <a href={`/item/${encodeURIComponent(item.id)}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onOpenItem(String(item.id)); }}>
+                      <div className={`r4m-home-preview-image ${isSensitive ? 'is-sensitive' : ''}`}>
+                        {hasPhoto ? <img src={item.photo_url} alt="" loading="lazy" decoding="async"/> : isSensitive ? <div className="r4m-home-preview-document"><Lock size={25}/><span>Photo hidden for privacy</span></div> : <div className="r4m-home-preview-generic"><PackageSearch size={38}/></div>}
+                        <span className="r4m-home-preview-status"><ShieldCheck size={11}/> With approved agent</span>
+                        {hasPhoto && <span className="r4m-home-preview-photo"><Lock size={10}/> Photo</span>}
+                      </div>
+                      <div className="r4m-home-preview-content">
+                        <p className="r4m-home-preview-kicker">{isSensitive ? 'Sensitive document' : item.category_label || 'Other · non-document'}</p>
+                        <h3>{title}</h3>
+                        <p className="r4m-home-preview-description">{isSensitive ? 'Details are kept private to protect document information.' : item.description || 'Found item held by an approved agent.'}</p>
+                        {location && <p className="r4m-home-preview-meta"><MapPin size={12}/>{location}</p>}
+                        <p className="r4m-home-preview-meta"><CalendarDays size={12}/>{item.found_date ? formatReportDate(item.found_date) : 'Date found not provided'}</p>
+                        <div className="r4m-home-preview-agent"><span className="r4m-home-preview-agent-mark">FJ</span><span><strong>Held by approved agent</strong><small>Secure collection after ownership checks</small></span></div>
+                        <div className="r4m-home-preview-link"><span>View item details</span><span>{reference} <ArrowRight size={13}/></span></div>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
-        <button type="button" className="btn btn-g" onClick={onBrowseAll}>
-          Browse all found items <ArrowRight className="arr" size={16} aria-hidden="true" />
-        </button>
-      </div>
-      {loading ? (
-        <div className="r4m-home-preview-grid" aria-label="Loading recently found items" aria-busy="true" style={{ marginTop: 40, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
-          <Skeleton/><Skeleton/><Skeleton/>
-        </div>
-      ) : error ? (
-        <div style={{ marginTop: 40 }}>
-          <EmptyState icon={PackageSearch} title="Found items are temporarily unavailable" description="Please try again in a moment." action={onRetry ? <Button variant="outline" size="sm" onClick={onRetry}>Try Again</Button> : undefined}/>
-        </div>
-      ) : filteredItems.length === 0 ? (
-        <div style={{ marginTop: 40 }}>
-          <EmptyState icon={PackageSearch} title="No found items to show yet" description="New items appear here after an approved agent has received and verified them."/>
-        </div>
-      ) : (
-        <div className="r4m-home-preview-grid" style={{ marginTop: 40, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 24 }}>
-          {filteredItems.slice(0, 3).map((item: any, index: number) => {
-            const sensitive = item.is_sensitive_document !== false;
-            const photoUrl = !sensitive && item.photo_url ? item.photo_url : null;
-            const categoryTitle = getCategoryName(item.category_id);
-            const title = !sensitive && typeof item.item_name === 'string' && item.item_name.trim()
-              ? item.item_name.trim()
-              : categoryTitle;
-            const agentName = item.agent?.business_name || 'Approved agent';
-            const agentInitials = agentName.split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join('').toUpperCase() || 'AG';
-            const location = [item.location_description, item.administrative_unit_name, resolveCountyName(item.found_county) || item.found_county]
-              .filter(Boolean).filter((value, position, values) => values.indexOf(value) === position).join(' · ');
-            const statusLabel = item.status === 'claimed' ? 'Claimed' : 'With approved agent';
-            return (
-              <ItemCard
-                key={item.id}
-                className="r4m-home-preview-card"
-                item={{
-                  href: `/item/${encodeURIComponent(item.id)}`,
-                  title,
-                  tag: sensitive ? 'Sensitive document' : item.category_label || categoryTitle,
-                  description: sensitive ? 'Details are kept private to protect document information.' : item.description || 'Found item held by an approved agent.',
-                  location: location || undefined,
-                  foundDate: item.found_date ? formatReportDate(item.found_date) : 'Date found not provided',
-                  reportedDate: item.created_at ? formatReportDateTime(item.created_at) : undefined,
-                  agentName,
-                  agentArea: item.agent?.rough_area || undefined,
-                  agentInitials,
-                  shortCode: String(item.id || '').substring(0, 8).toUpperCase(),
-                  photoUrl,
-                  photoAlt: photoUrl ? `Public photo of ${title}` : undefined,
-                  sensitive,
-                  maskedDescription: sensitive,
-                  statusLabel,
-                  animationDelay: `${index * 0.06}s`,
-                }}
-                onNavigate={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-                  event.preventDefault();
-                  onOpenItem(String(item.id));
-                }}
-              />
-            );
-          })}
-        </div>
-      )}
-    </section>
+      </section>
     );
   }
 
