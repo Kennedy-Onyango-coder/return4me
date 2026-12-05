@@ -27,6 +27,14 @@ describe('R4M exact-design foundation', () => {
     expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
     expect(read('src/components/r4m/PublicFooter.tsx')).toContain('return <ExistingPublicFooter {...props} />');
   });
+  it('captures full-page Home and Browse evidence at desktop and mobile widths', () => {
+    const browserAudit = read('scripts/audit-browser.mjs');
+    for (const name of ['home-1440', 'home-390', 'browse-1440', 'browse-390']) expect(browserAudit).toContain("captureFullPage('" + name + "')");
+    const workflow = read('.github/workflows/ci.yml');
+    expect(workflow).toContain('R4M_SCREENSHOT_DIR');
+    expect(workflow).toContain('return4me-r0-screenshots/*.png');
+  });
+
   it('keeps visible focus and reduced-motion behavior', () => {
     const css = read('src/styles/r4m-ui/components.css');
     expect(css).toContain(':focus-visible{outline:2px solid #145236;outline-offset:2px}');
