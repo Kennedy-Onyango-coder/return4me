@@ -3,7 +3,7 @@ import Pill from './Pill';
 import LiveDot from './LiveDot';
 interface ItemMediaProps { sensitive?: boolean; photoUrl?: string | null; photoAlt?: string; statusLabel?: string; showPhotoBadge?: boolean; className?: string; }
 /** Public media surface. Sensitive categories never render the supplied photo URL. */
-export default function ItemMedia({ sensitive = false, photoUrl, photoAlt = 'Found item photo', statusLabel = 'With approved agent', showPhotoBadge = true, className = '' }: ItemMediaProps) {
+export default function ItemMedia({ sensitive = true, photoUrl, photoAlt = 'Found item photo', statusLabel = 'With approved agent', showPhotoBadge = true, className = '' }: ItemMediaProps) {
   if (sensitive) {
     return (
       <div className={['media', 'sens', className].filter(Boolean).join(' ')} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
