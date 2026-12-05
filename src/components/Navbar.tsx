@@ -247,7 +247,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
 
   return (
     <>
-      <header className="r4m-public-nav h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 text-[var(--appearance-text-primary)] shadow-raised backdrop-blur-xl">
+      <header className="r4m-public-nav nav h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 text-[var(--appearance-text-primary)] shadow-raised backdrop-blur-xl">
         {/* UX-02 — THE HEADER SHARES THE PAGE GRID, AND ITS CHROME IS TOKEN-BASED.
         
             §12 asked for two things here and they are the same fix:
@@ -268,7 +268,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             `gap-2 lg:gap-3`): the row's own breathing room comes from the
             centred nav box, which is a real distribution of space rather than a
             fixed gap, so the extra 4px bought nothing but a tighter fit. */}
-        <div className="r4m-public-nav-inner mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12">
+        <div className="r4m-public-nav-inner wrap navin mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12">
           {/* Brand Logo Group
               BATCH 2 (navbar): this was a `div role="button"` with a hand-rolled
               Enter/Space keydown handler. Return4me navigates by switching the
@@ -310,7 +310,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               The group renders at `xl` and up only — see `navLinkClass` above for
               the measurement behind that breakpoint. Below it, the compact menu
               carries the same four destinations. */}
-          <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
+          <nav className="links hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
             {/* BATCH 2 (navbar): the active destination was only ever expressed
                 as a colour + underline, so assistive technology had no way to
                 tell where the visitor currently was. Each public destination now

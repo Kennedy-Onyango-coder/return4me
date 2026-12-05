@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
-import Navbar from './components/Navbar';
-import PublicFooter from './components/PublicFooter';
+import PublicNav from './components/r4m/PublicNav';
+import PublicFooter from './components/r4m/PublicFooter';
+import R4mPage from './components/r4m/R4mPage';
 import DashboardShell, { type DashboardSurface } from './components/dashboard/DashboardShell';
 // Display-only identity helper for the dashboard shell header. It reads the
 // admin username/userId CLAIM and never the token itself (see the module docs).
@@ -814,7 +815,7 @@ export default function App() {
   }
 
   return (
-    <div className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
+    <R4mPage key={typeof window !== 'undefined' ? window.location.pathname : '/'} page="shell" className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
       {/* WP4 — SKIP TO MAIN CONTENT.
           The public shell puts the five-destination Navbar (plus its fixed mobile
           tab bar) ahead of every page in DOM order, so a keyboard or switch user
@@ -836,7 +837,7 @@ export default function App() {
       </a>
 
       {/* Global Brand Navbar */}
-      <Navbar
+      <PublicNav
         appearance={appearancePreference}
         setAppearance={setAppearancePreference}
         currentView={currentView}
@@ -1111,7 +1112,7 @@ export default function App() {
           setView('terms');
         }}
       />
-    </div>
+    </R4mPage>
   );
 }
 

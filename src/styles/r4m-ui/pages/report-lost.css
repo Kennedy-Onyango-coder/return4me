@@ -1,0 +1,13 @@
+/* ReportLost artboard: rules whose values differ from r4m-ui.base.css. Load after the base file. Root: .r4m-ui[data-r4m-page="report-lost"] */
+.r4m-ui[data-r4m-page="report-lost"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+@keyframes r4m-report-lost-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.r4m-ui[data-r4m-page="report-lost"] .rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-lost"] .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;font:700 14px 'Plus Jakarta Sans';color:#0F2419;text-align:left;min-height:96px;transition:all .25s}
+.r4m-ui[data-r4m-page="report-lost"] .tile:hover{border-color:#145236;transform:translateY(-2px)}
+.r4m-ui[data-r4m-page="report-lost"] .tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.r4m-ui[data-r4m-page="report-lost"] .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
+.r4m-ui[data-r4m-page="report-lost"] .tile.on .ic{background:#0B3B26;color:#fff}
+@keyframes r4m-report-lost-draw{to{stroke-dashoffset:0}}
+.r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:r4m-report-lost-draw .6s .35s ease forwards}
+@media (prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"], .r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before, .r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dashoffset:0}}
+@media (max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .wrap{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.r4m-ui[data-r4m-page="report-lost"] .stp span.t{display:none}}
