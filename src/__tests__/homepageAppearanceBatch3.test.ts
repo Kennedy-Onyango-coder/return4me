@@ -39,7 +39,7 @@ describe('HOMEPAGE BATCH 3 — current artboard appearance contracts', () => {
   });
 
   it('does not introduce a second appearance state in HomeView', () => {
-    expect(code).not.toMatch(/useState\\s*[<(][^)]*(appearance|theme)/i);
+    expect(code).not.toMatch(/useState\s*[<(][^)]*(appearance|theme)/i);
     expect(code).not.toMatch(/localStorage/);
     expect(code).not.toMatch(/data-theme/);
     expect(code).not.toMatch(/AppearanceControl|AppearancePreference/);
