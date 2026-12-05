@@ -176,7 +176,18 @@ try {
   await evaluate('history.back()'); await sleep(700);
   const mobileBack = await evaluate('location.pathname');
   if (mobileBack !== '/') throw new Error(`Mobile browser Back did not restore home: ${mobileBack}`);
-  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack });
+  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
+  await sleep(180);
+  const mobileReportLostFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
+  if (!mobileReportLostFound) throw new Error('Mobile drawer I Lost Something destination was not found');
+  await sleep(700);
+  const mobileReportLost = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
+  if (mobileReportLost.path !== '/report-lost' || mobileReportLost.focus !== 'main-content') throw new Error(`Mobile I Lost Something destination/focus transition failed: ${JSON.stringify(mobileReportLost)}`);
+  screenshots.push(await captureFullPage('report-lost-390'));
+  await evaluate('history.back()'); await sleep(700);
+  const mobileReportLostBack = await evaluate('location.pathname');
+  if (mobileReportLostBack !== '/') throw new Error(`Mobile browser Back after I Lost Something failed: ${mobileReportLostBack}`);
+  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack, mobileReportLostFound, mobileReportLost, mobileReportLostBack });
 
   // Desktop navigation must expose the named landmark, mark the active page,
   // and participate in native browser history as well.
@@ -190,7 +201,16 @@ try {
   await evaluate('history.back()'); await sleep(700);
   const desktopBack = await evaluate('location.pathname');
   if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
-  results.navigation.push({ desktopNav, desktopDestination, desktopBack });
+  const desktopReportLostFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
+  if (!desktopReportLostFound) throw new Error('Desktop I Lost Something destination was not found');
+  await sleep(700);
+  const desktopReportLost = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
+  if (desktopReportLost.path !== '/report-lost' || desktopReportLost.current !== 'I Lost Something') throw new Error(`Desktop I Lost Something active destination failed: ${JSON.stringify(desktopReportLost)}`);
+  screenshots.push(await captureFullPage('report-lost-1440'));
+  await evaluate('history.back()'); await sleep(700);
+  const desktopReportLostBack = await evaluate('location.pathname');
+  if (desktopReportLostBack !== '/') throw new Error(`Desktop browser Back after I Lost Something failed: ${desktopReportLostBack}`);
+  results.navigation.push({ desktopNav, desktopDestination, desktopBack, desktopReportLostFound, desktopReportLost, desktopReportLostBack });
   for (const width of [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     for (const view of ['home', 'owner', 'finder', 'agent', 'admin']) {
