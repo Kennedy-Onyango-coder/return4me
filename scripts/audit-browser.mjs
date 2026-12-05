@@ -113,6 +113,23 @@ try {
     if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
+  const screenshotDir = process.env.R4M_SCREENSHOT_DIR
+    ? path.resolve(process.env.R4M_SCREENSHOT_DIR)
+    : path.join(os.tmpdir(), 'return4me-r0-screenshots');
+  fs.mkdirSync(screenshotDir, { recursive: true });
+  const captureFullPage = async name => {
+    const metrics = await call('Page.getLayoutMetrics');
+    const size = metrics.cssContentSize || metrics.contentSize;
+    if (!size?.width || !size?.height) throw new Error(`Could not measure full-page screenshot: ${JSON.stringify(metrics)}`);
+    const shot = await call('Page.captureScreenshot', {
+      format: 'png', fromSurface: true, captureBeyondViewport: true,
+      clip: { x: 0, y: 0, width: Math.ceil(size.width), height: Math.ceil(size.height), scale: 1 },
+    });
+    const file = path.join(screenshotDir, `${name}.png`);
+    fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+    stage(`captured ${name} (${size.width}x${size.height})`);
+    return path.basename(file);
+  };
   await call('Runtime.enable'); await call('Page.enable');
   stage('Runtime and Page domains enabled');
   await call('Network.enable');
@@ -126,7 +143,14 @@ try {
     console.log(JSON.stringify({ errors, body: await evaluate('document.body.innerText'), html: await evaluate('document.head.innerHTML') }, null, 2));
     throw new Error('Application failed to mount');
   }
-  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [], navigation: [] };
+  const screenshots = [];
+  const results = { synthetic: true, categories: categories.length, errors, surfaces: [], modal: [], navigation: [], screenshots };
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  screenshots.push(await captureFullPage('home-1440'));
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(300);
+  screenshots.push(await captureFullPage('home-390'));
 
   // N-05: exercise the real compact disclosure and browser history in a real
   // browser. The only backend is the synthetic in-process fixture above.
@@ -148,6 +172,7 @@ try {
   await sleep(700);
   const mobileDestination = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
   if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
+  screenshots.push(await captureFullPage('browse-390'));
   await evaluate('history.back()'); await sleep(700);
   const mobileBack = await evaluate('location.pathname');
   if (mobileBack !== '/') throw new Error(`Mobile browser Back did not restore home: ${mobileBack}`);
@@ -161,6 +186,7 @@ try {
   await sleep(700);
   const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
   if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'Browse found items') throw new Error(`Desktop active Browse found items destination failed: ${JSON.stringify(desktopDestination)}`);
+  screenshots.push(await captureFullPage('browse-1440'));
   await evaluate('history.back()'); await sleep(700);
   const desktopBack = await evaluate('location.pathname');
   if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
