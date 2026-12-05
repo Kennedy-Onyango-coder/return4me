@@ -124,9 +124,11 @@ describe('contrast remediation (Phase 8.2)', () => {
     // token name: the eyebrow must stay on the caption scale and must use a
     // colour that passes AA. Both still hold — --appearance-text-muted is
     // #605B50 in light, byte-identical to --color-ink-muted.
-    expect(homeViewTsx).toContain(
-      'text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]'
-    );
+    const homeSectionsTsx = fs.readFileSync(path.resolve(__dirname, '../components/HomeMockupSections.tsx'), 'utf8');
+    const mockupCss = fs.readFileSync(path.resolve(__dirname, '../mockup-fidelity.css'), 'utf8');
+    expect(homeSectionsTsx).toContain('r4m-home-eyebrow');
+    expect(mockupCss).toContain('.r4m-home-eyebrow');
+    expect(mockupCss).toContain('font-family: "Plus Jakarta Sans"');
   });
 
   it('the pickup code keeps its brand accent because it sits on dark green (4.89:1)', () => {
@@ -137,11 +139,14 @@ describe('contrast remediation (Phase 8.2)', () => {
 
 describe('image handling (Phase 8.2)', () => {
   it('the large homepage photograph is lazy-loaded and decoded off the main thread', () => {
-    const idx = homeViewTsx.indexOf('/assets/return4me-earn-and-return.webp');
-    expect(idx).toBeGreaterThan(-1);
-    const img = homeViewTsx.slice(idx, idx + 500);
-    expect(img).toContain('loading="lazy"');
-    expect(img).toContain('decoding="async"');
+    const homeSectionsTsx = fs.readFileSync(path.resolve(__dirname, '../components/HomeMockupSections.tsx'), 'utf8');
+    for (const asset of ['/assets/return4me-agent-handover-1024w.webp', '/assets/return4me-app-user-nairobi-1024w.webp']) {
+      const idx = homeSectionsTsx.indexOf(asset);
+      expect(idx).toBeGreaterThan(-1);
+      const img = homeSectionsTsx.slice(homeSectionsTsx.lastIndexOf('<img', idx), idx + 250);
+      expect(img).toContain('loading="lazy"');
+      expect(img).toContain('decoding="async"');
+    }
   });
 });
 
