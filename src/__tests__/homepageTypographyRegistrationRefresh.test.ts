@@ -55,3 +55,27 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(input).toContain('aria-invalid={error ? true : undefined}');
   });
 });
+
+
+describe('mockup-aligned homepage hero search', () => {
+  it('renders the accessible search field in the hero and forwards the query to the existing marketplace', () => {
+    expect(home).toContain('aria-label="Search found items"');
+    expect(home).toContain('id="home-hero-search"');
+    expect(home).toContain('searchRequest={heroSearchQuery}');
+    expect(home).toContain("scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })");
+  });
+
+  it('applies hero searches to the existing public item result set without introducing a new endpoint', () => {
+    const marketplace = read('src/components/HomeMarketplace.tsx');
+    expect(marketplace).toContain('searchRequest?: string');
+    expect(marketplace).toContain('if (typeof searchRequest === \'string\') setQuery(searchRequest)');
+    expect(marketplace).toContain('const normalizedQuery = query.trim().toLocaleLowerCase(\'en\')');
+  });
+
+  it('uses the mockup display scale and larger editorial hero while preserving the original logo and reduced-motion support', () => {
+    expect(home).toContain('text-[clamp(2.75rem,5vw,4.5rem)]');
+    expect(home).toContain('lg:min-h-[640px]');
+    expect(home).toContain('reducedMotion ? \'auto\' : \'smooth\'');
+    expect(read('src/components/Navbar.tsx')).toContain('/assets/logo_wordmark_transparent.png');
+  });
+});

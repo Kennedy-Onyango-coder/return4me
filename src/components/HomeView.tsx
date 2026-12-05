@@ -64,6 +64,7 @@ export default function HomeView(props: HomeViewProps) {
 
   // ── HERO SLIDESHOW STATE ────────────────────────────────────────────────
   const [current, setCurrent] = useState(0);
+  const [heroSearchQuery, setHeroSearchQuery] = useState('');
   const [reducedMotion, setReducedMotion] = useState(() =>
     typeof window !== 'undefined'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -229,7 +230,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="relative isolate overflow-hidden bg-[var(--appearance-background)]"
+        className="relative isolate mx-auto mt-7 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -282,7 +283,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[350px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12">
+        <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-9 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
           <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
@@ -324,17 +325,41 @@ export default function HomeView(props: HomeViewProps) {
                       The old 3xl/4xl/5xl steps were the same sizes under Tailwind
                       names, with an extra arbitrary leading-[1.1]; the ladder
                       steps carry their own line heights. */}
-                  <h1 className="text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display">
+                  <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-[var(--appearance-text-primary)]">
                     {s.h1}
                   </h1>
-                  <p className="mt-4 max-w-lg text-body leading-relaxed text-[var(--appearance-text-secondary)] sm:text-body-large">
+                  <p className="mt-5 max-w-lg text-[17px] leading-[1.6] text-[var(--appearance-text-secondary)] sm:text-[19px]">
                     {s.copy}
                   </p>
+                  <form
+                    role="search"
+                    aria-label="Search found items"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      setHeroSearchQuery(heroSearchQuery.trim());
+                      document.getElementById('found-items')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+                    }}
+                    className="mt-6 flex min-h-[58px] w-full max-w-2xl items-center gap-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-2 shadow-floating"
+                  >
+                    <Search size={ICON_SIZE.emphasis} className="ml-2 shrink-0 text-[var(--appearance-text-muted)]" aria-hidden="true" />
+                    <label htmlFor="home-hero-search" className="sr-only">Search found items by item name, reference or public details</label>
+                    <input
+                      id="home-hero-search"
+                      type="search"
+                      value={heroSearchQuery}
+                      onChange={(event) => setHeroSearchQuery(event.target.value)}
+                      placeholder="Item name, reference or public identifying details"
+                      className="min-w-0 flex-1 bg-transparent px-1 py-3 text-body-large text-[var(--appearance-text-primary)] outline-none placeholder:text-[var(--appearance-text-muted)]"
+                    />
+                    <button type="submit" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-standard bg-[var(--appearance-primary)] px-5 text-body font-bold text-[var(--appearance-primary-foreground)] transition-colors hover:bg-[var(--appearance-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2">
+                      Search <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
+                    </button>
+                  </form>
                   {/* One obvious primary action per slide; the secondary is the
                       subordinate variant on the same rung. Both are the shared
                       Button at `lg` (52px), so the 44px floor is the primitive's
                       and no local min-height/px override restates it. */}
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <div className="mt-5 flex flex-col gap-3 sm:flex-row">
                     <Button variant="primary" size="lg" onClick={() => handleSlideAction(s.primary)}>
                       {s.primary.label}
                     </Button>
@@ -488,6 +513,7 @@ export default function HomeView(props: HomeViewProps) {
         onOpenItem={onOpenItem}
         onReportLost={() => setView('owner')}
         onReportFound={() => setView('finder')}
+        searchRequest={heroSearchQuery}
       />
 
       {/* ───────── HOW IT WORKS ───────── */}

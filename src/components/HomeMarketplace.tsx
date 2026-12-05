@@ -32,6 +32,8 @@ interface HomeMarketplaceProps {
   onOpenItem: (itemId: string) => void;
   onReportLost: () => void;
   onReportFound: () => void;
+  /** A search submitted from the homepage hero; applied to this existing public result set. */
+  searchRequest?: string;
 }
 
 const PAGE_SIZE = 9;
@@ -68,9 +70,10 @@ export default function HomeMarketplace({
   onOpenItem,
   onReportLost,
   onReportFound,
+  searchRequest,
 }: HomeMarketplaceProps) {
   const [mode, setMode] = useState<MarketplaceMode>('found');
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(searchRequest || '');
   const [categoryId, setCategoryId] = useState('');
   const [county, setCounty] = useState('');
   const [administrativeUnitId, setAdministrativeUnitId] = useState('');
@@ -83,6 +86,10 @@ export default function HomeMarketplace({
     if (category) return category.name_en;
     return categoryId;
   };
+
+  useEffect(() => {
+    if (typeof searchRequest === 'string') setQuery(searchRequest);
+  }, [searchRequest]);
 
   const administrativeUnits = useMemo(
     () => county ? administrativeUnitsForCounty(county) : [],
