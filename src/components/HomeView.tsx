@@ -138,16 +138,16 @@ export default function HomeView(props: HomeViewProps) {
     {
       img: 'return4me-hero-found-id-nairobi',
       alt: 'Person finding a lost identification card on a Nairobi street',
-      eyebrow: 'Return4me',
+      eyebrow: "Kenya's lost & found coordination platform",
       h1: (
         <>
-          {'Lost or found something?'}
+          {'Lost something?'}
           <span className="block mt-2 text-[var(--appearance-accent)]">
-            {'Start with the next step.'}
+            {'Find your way back.'}
           </span>
         </>
       ),
-      copy: 'Browse found items held by approved agents or report something you have found. Ownership checks and in-person handovers are coordinated through Return4me. Recovery is not guaranteed.',
+      copy: 'Report lost items, browse found items and collect yours from an approved agent near you. Document photos stay hidden and personal details stay masked.',
       primary: { label: t.ownerBtn, view: 'owner' },
       secondary: { label: t.finderBtn, view: 'finder' },
     },
@@ -348,7 +348,7 @@ export default function HomeView(props: HomeViewProps) {
                       type="search"
                       value={heroSearchQuery}
                       onChange={(event) => setHeroSearchQuery(event.target.value)}
-                      placeholder="Item name, reference or public identifying details"
+                      placeholder="Name, ID number, plate number or item details"
                       className="min-w-0 flex-1 bg-transparent px-1 py-3 text-body-large text-[var(--appearance-text-primary)] placeholder:text-[var(--appearance-text-muted)]"
                     />
                     <button type="submit" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-standard bg-[var(--appearance-primary)] px-5 text-body font-bold text-[var(--appearance-primary-foreground)] transition-colors hover:bg-[var(--appearance-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2">
