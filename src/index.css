@@ -1098,3 +1098,5 @@ button.r4m-admin-workspace-metric:focus-visible { outline:2px solid var(--appear
 .r4m-admin-recovery-workspace--stranded > dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
 @media(max-width:1023px){.r4m-admin-workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.r4m-admin-recovery-workspace--stranded>dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.r4m-admin-workspace-metrics{grid-template-columns:minmax(0,1fr)}.r4m-admin-workspace-metric{min-height:78px}.r4m-admin-recovery-workspace--stranded>dl{grid-template-columns:minmax(0,1fr)}}
+
+@import "./styles/r4m-ui/r2-reporting-overrides.css";
