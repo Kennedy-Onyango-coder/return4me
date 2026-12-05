@@ -350,7 +350,7 @@ export default function PublicItemView({
                     so the "hidden" panel below is a server-enforced fact, not a
                     client-side choice. */}
                 <div
-                  className={`r4m-item-detail-photo media relative aspect-[4/3] ${itemIsSensitive ? 'sens' : 'ph'}`}
+                  className={`r4m-item-detail-photo media relative aspect-[4/3] md:aspect-auto md:min-h-64 ${itemIsSensitive ? 'sens' : 'ph'}`}
                   style={{ position: 'relative', height: 'auto', minHeight: 0, aspectRatio: '4 / 3', borderRadius: 28, overflow: 'hidden', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 20, padding: 32, textAlign: 'center', color: itemIsSensitive ? '#fff' : undefined }}
                 >
                   {itemIsSensitive ? (
@@ -416,7 +416,7 @@ export default function PublicItemView({
                     ) : null}
                   </div>
 
-                  <dl className="mt-6 space-y-4" style={{ marginTop: 14, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  <dl className="mt-6 space-y-4">
                     {/* PHASE 16.1 (GEO-16-03): the canonical county is one part of
                         this line — the coarsest geography the product models. No
                         coordinate, distance, ward or address detail is derived
