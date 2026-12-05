@@ -173,7 +173,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // the UX-02 contract asks for the shared `Button`, and PI-1/C5
   // (focusContract.test.ts) requires exactly ONE focus treatment, so the whole
   // declaration is gone. Sign In now renders as
-  //   <Button variant="primary" size="md">  →  44px / text-body / rounded-standard
+  //   <Button variant="outline" size="md">  →  44px / text-body / rounded-standard
   // and inherits the primitive's height, radius, type step and single global
   // focus indicator instead of re-deriving them.
   //
