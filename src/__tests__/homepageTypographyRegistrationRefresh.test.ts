@@ -18,10 +18,10 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(app).toContain("onRegisterAgent={() => navigate('/agent_portal', 'agent')}");
   });
 
-  it('uses a compact editorial hero and existing responsive Return4me photography', () => {
-    expect(home).toContain('min-h-[350px]');
-    expect(home).toContain('sm:min-h-[380px] sm:px-12 sm:py-10');
-    expect(home).toContain('lg:min-h-[410px]');
+  it('uses the mockup-aligned editorial hero and existing responsive Return4me photography', () => {
+    expect(home).toContain('min-h-[500px]');
+    expect(home).toContain('sm:min-h-[560px]');
+    expect(home).toContain('lg:min-h-[640px]');
     expect(home).toContain('`/assets/${s.img}-430w.webp`');
     expect(home).toContain('return4me-hero-found-id-nairobi');
     expect(home).toContain('md:w-[58%]');
@@ -53,5 +53,30 @@ describe('Return4me homepage and shared UI refresh', () => {
     expect(select).toContain('h-12');
     expect(textarea).toContain('min-h-[112px]');
     expect(input).toContain('aria-invalid={error ? true : undefined}');
+  });
+});
+
+
+describe('mockup-aligned homepage hero search', () => {
+  it('renders the accessible search field in the hero and forwards the query to the existing marketplace', () => {
+    expect(home).toContain('aria-label="Search found items"');
+    expect(home).toContain('id="home-hero-search"');
+    expect(home).toContain('searchRequest={heroSearchQuery}');
+    expect(home).toContain("scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' })");
+  });
+
+  it('applies hero searches to the existing public item result set without introducing a new endpoint', () => {
+    const marketplace = read('src/components/HomeMarketplace.tsx');
+    expect(marketplace).toContain('searchRequest?: string');
+    expect(marketplace).toContain('if (typeof searchRequest === \'string\') setQuery(searchRequest)');
+    expect(marketplace).toContain('const normalizedQuery = query.trim().toLocaleLowerCase(\'en\')');
+  });
+
+  it('uses the mockup display scale and larger editorial hero while preserving the original logo and reduced-motion support', () => {
+    expect(home).toContain('text-hero-display');
+    expect(read('src/index.css')).toContain('--text-hero-display: clamp(2.75rem, 5vw, 4.5rem)');
+    expect(home).toContain('lg:min-h-[640px]');
+    expect(home).toContain('reducedMotion ? \'auto\' : \'smooth\'');
+    expect(read('src/components/Navbar.tsx')).toContain('/assets/logo_wordmark_transparent.png');
   });
 });
