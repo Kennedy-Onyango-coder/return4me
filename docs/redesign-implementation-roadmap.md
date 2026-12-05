@@ -75,7 +75,8 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | 3 | Reporting, auth and claimant/customer workspace | Not started |
 | 4 | Agent workspace mockup fidelity | Merged to `main` — PR #83; exact-head workflow #47511850290 passed all steps; merge commit `22830f6151f8a5386c9056e8c8c7999134386bfa`; independent visual review pending |
 | 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Merged — PR #84; merge commit `271d262ff68b1ab8f8d35694d4b23c4c394abbb2`; exact-head run #47513522311 passed all 12 steps |
-| 6 | Full-page PNG visual parity audit and implementation across all ten artboards | Starting from PR #84 merge; compare live routes and scroll states against each 2880px PNG; implement verified visual gaps in cohesive batches |
+| 6A | Home full-page PNG parity: section sequence, marketplace preview, privacy panel, promos and journey CTAs | Merged — PR #85; exact-head workflow #47517670295 passed all 12 steps; merge commit `e3fc650d147b00eeaf40610efc8f2fbeb38e125a`; screenshot-to-PNG visual review still pending |
+| 6B | Browse + Item Detail + Lost/Found reporting artboards | Next proposed batch: align Browse, Item Detail, Report Lost and I Found Something together; preserve search/filter, item-detail, reporting, upload, validation and privacy contracts |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
 
@@ -155,3 +156,30 @@ The five failures were source-contract mismatches in `homepageClarityPerformance
 - [ ] Implement verified visual gaps without changing business rules, data access, privacy, auth, claims, custody, payments, payout, audit or provider contracts.
 - [ ] Run exact-head CI and inspect browser evidence before merge.
 - [ ] Do not claim zero visual difference without pixel/overlay comparison against the supplied PNGs at matched viewport and scroll positions.
+
+### Batch 6A — Home full-page PNG composition — 2026-12-05
+
+- [x] Rebuilt the homepage lower-page sequence to follow the Home artboard: category ticker, three-person handover explanation, Recently Found preview, privacy-by-design panel, agent/mobile promotions and paired Lost/Found journey CTAs.
+- [x] Kept existing hero/search behavior, shared navigation/footer, marketplace-backed preview, item-detail links and existing journey handlers.
+- [x] Preserved privacy-safe public item DTOs; sensitive document photos remain masked and are not exposed in the preview.
+- [x] Exact-head workflow [#47517670295](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47517670295) passed all 12 steps on PR #85 head `dea9c3384abc131f56c8e70383fcae0130432139`: typecheck, Vitest, production build, Chromium discovery, keyboard/focus acceptance, responsive/route acceptance, evidence upload and secret guard.
+- [x] PR [#85](https://github.com/Kennedy-Onyango-coder/return4me/pull/85) squash-merged to `main` as `e3fc650d147b00eeaf40610efc8f2fbeb38e125a`.
+- [ ] Compare the merged live Home route against the supplied Home PNG at matched viewport widths and scroll positions. CI passing is not proof of pixel parity.
+
+### Next batch — 6B: Browse, Item Detail, Report Lost and I Found Something
+
+Combine these four related artboards into one presentation-focused batch, provided the initial audit confirms the current components and tests allow it safely:
+
+1. **Browse found items / I Lost Something:** match the full-page Browse artboard, including header, search/filter controls, category and result layout, cards, empty/loading states, pagination or load-more behavior, and footer.
+2. **Item Detail:** match the detail artboard's information hierarchy, image/privacy treatment, trust and handover details, claim CTA, related content and responsive layout.
+3. **Report a lost item:** align the complete reporting wizard, progress/navigation, field groups, validation, upload and review/confirmation states to its artboard.
+4. **I Found Something:** align the finder intake flow, item details, photos, handover/location choices, privacy notices, validation and confirmation states to its artboard.
+
+Implementation guardrails:
+- Start by auditing the current `main` head, all four PNGs, route/component ownership, focused roadmaps and relevant tests.
+- Reuse existing flows and server contracts; do not replace functional forms with static mockup-only content.
+- Keep identity documents and private lost-report data masked and access-controlled.
+- Preserve authentication, claim ownership/status transitions, upload constraints, validation, custody and handover safeguards.
+- Add screenshot evidence at matched desktop and mobile viewport sizes; compare section order and geometry to the PNGs before calling the batch visually complete.
+- Run every exact-head CI/browser acceptance step; merge only after all pass.
+- After merge, pause for the user's visual review before moving to the remaining Become an Agent, Auth, Claimant, Agent and Admin artboards.
