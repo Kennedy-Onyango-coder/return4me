@@ -87,9 +87,9 @@ export const agentApi = {
     }, 'Reject drop-off failed');
   },
 
-  confirmViewing(token: string, claimId: string): Promise<AgentMutationResponse> {
+  confirmViewing(token: string, claimId: string, verification: AgentClaimVerification): Promise<AgentMutationResponse> {
     return request<AgentMutationResponse>(token, `/api/agents/claims/${encodeURIComponent(claimId)}/confirm-viewing`, {
-      method: 'POST', headers: jsonHeaders(token),
+      method: 'POST', headers: jsonHeaders(token), body: JSON.stringify({ verification }),
     }, 'Confirm viewing failed');
   },
 

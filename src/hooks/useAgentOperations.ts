@@ -52,9 +52,19 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
   const [rejectionReason, setRejectionReason] = useState('Not a real item');
   const [rejectionCustomText, setRejectionCustomText] = useState('');
 
+  const [claimVerification, setClaimVerification] = useState({
+    claimantIdentityChecked: false,
+    privateDetailsMatched: false,
+    physicalItemMatched: false,
+    documentOrSerialChecked: false,
+  });
+  const claimVerificationRef = useRef(claimVerification);
+  claimVerificationRef.current = claimVerification;
+
   const [confirmModal, setConfirmModal] = useState<{
     title: string;
     message: string;
+    verificationRequired?: boolean;
     onConfirm: () => Promise<boolean>;
   } | null>(null);
   const [modalBusy, setModalBusy] = useState(false);
@@ -306,11 +316,31 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
   };
   const handleConfirmViewing = (claimId: string) => {
     setActionSuccessMsg(''); setOperationError('');
-    setConfirmModal({ title: 'Confirm Viewing', message: "Are you sure you want to confirm that the owner has visually inspected and verified this item? This will open the claim's 24-hour payment window and cannot be undone.", onConfirm: async () => {
-      setActionProcessing(true); setProcessingItemId(claimId);
-      try { const data = await agentApi.confirmViewing(token!, claimId); setActionSuccessMsg(data.message); void fetchQueues(); return true; }
-      catch (e: any) { setOperationError(e.message); return false; } finally { finishProcessing(); }
-    } });
+    setClaimVerification({
+      claimantIdentityChecked: false,
+      privateDetailsMatched: false,
+      physicalItemMatched: false,
+      documentOrSerialChecked: false,
+    });
+    setConfirmModal({
+      title: 'Record Ownership Verification',
+      message: 'Complete the checks below only after meeting the claimant and comparing their answers with the item. Do not record full document numbers or other unnecessary personal data.',
+      verificationRequired: true,
+      onConfirm: async () => {
+        const verification = claimVerificationRef.current;
+        if (!Object.values(verification).every(Boolean)) {
+          setOperationError('Complete all four verification checks before confirming.');
+          return false;
+        }
+        setActionProcessing(true); setProcessingItemId(claimId);
+        try {
+          const data = await agentApi.confirmViewing(token!, claimId, verification);
+          setActionSuccessMsg(data.message); void fetchQueues(); return true;
+        } catch (e: any) {
+          setOperationError(e.message); return false;
+        } finally { finishProcessing(); }
+      },
+    });
   };
 
   useEffect(() => {
@@ -337,5 +367,5 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     };
   }, [anyModalOpen, modalBusy]);
 
-  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
+  return { agentStatus, queueErrorCode, queueError, queueLoading, expectedDropoffs, holdingPickups, agentProfile, agentEarnings, dropoffCodeInput, setDropoffCodeInput, operationError, setOperationError, actionSuccessMsg, setActionSuccessMsg, actionProcessing, processingItemId, verifyingItemId, setVerifyingItemId, verifyCategoryId, setVerifyCategoryId, verifyName, setVerifyName, verifyDocNumber, setVerifyDocNumber, verifyDescription, setVerifyDescription, verifyFoundArea, setVerifyFoundArea, verifyPhysicallyChecked, setVerifyPhysicallyChecked, verifyReason, setVerifyReason, verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal, rejectingItemId, setRejectingItemId, rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, claimVerification, setClaimVerification, confirmModal, setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera, handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue, openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff, handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera, stopHandoverCamera, captureHandoverFrame, submitConfirmHandover, handleConfirmViewing };
 }

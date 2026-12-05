@@ -213,7 +213,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
     verifyReasonDetail, setVerifyReasonDetail, verifyError, categoryProposalName, setCategoryProposalName, categoryProposalBusy, categoryProposalMessage, submitAgentCategoryProposal,
     rejectingItemId, setRejectingItemId,
     rejectionReason, setRejectionReason, rejectionCustomText, setRejectionCustomText, confirmModal,
-    setConfirmModal, modalBusy, setModalBusy, pickupCodeModal, setPickupCodeModal, useHandoverCamera,
+    setConfirmModal, modalBusy, setModalBusy, claimVerification, setClaimVerification, pickupCodeModal, setPickupCodeModal, useHandoverCamera,
     handoverPhotoInputRef, handoverVideoRef, handoverCanvasRef, dialogRef, retryQueue,
     openVerificationPanel, hasCorrections, handleSubmitVerification, handleLookupDropoff,
     handleRejectDropoff, handleConfirmHandover, handleHandoverPhotoCapture, startHandoverCamera,
@@ -1439,6 +1439,28 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 </p>
               </div>
             </div>
+            {confirmModal.verificationRequired && (
+              <div className="space-y-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-3">
+                <p className="text-caption font-bold text-[var(--appearance-text-primary)]">Required checks</p>
+                <label className="flex items-start gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <input type="checkbox" checked={claimVerification.claimantIdentityChecked} onChange={(e) => setClaimVerification({ ...claimVerification, claimantIdentityChecked: e.target.checked })} />
+                  <span>Claimant identity checked against their identification</span>
+                </label>
+                <label className="flex items-start gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <input type="checkbox" checked={claimVerification.privateDetailsMatched} onChange={(e) => setClaimVerification({ ...claimVerification, privateDetailsMatched: e.target.checked })} />
+                  <span>Claimant’s private answers match details not shown in the public listing</span>
+                </label>
+                <label className="flex items-start gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <input type="checkbox" checked={claimVerification.physicalItemMatched} onChange={(e) => setClaimVerification({ ...claimVerification, physicalItemMatched: e.target.checked })} />
+                  <span>Physical item and distinguishing features match the claim</span>
+                </label>
+                <label className="flex items-start gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <input type="checkbox" checked={claimVerification.documentOrSerialChecked} onChange={(e) => setClaimVerification({ ...claimVerification, documentOrSerialChecked: e.target.checked })} />
+                  <span>Document or serial details checked, or not applicable to this item</span>
+                </label>
+                <p className="text-caption text-[var(--appearance-text-muted)]">Do not enter or store full ID numbers, passwords, PINs or OTPs.</p>
+              </div>
+            )}
             <div className="flex justify-end space-x-2 pt-2">
               <button
                 onClick={() => setConfirmModal(null)}
@@ -1448,7 +1470,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                 {'Cancel'}
               </button>
               <button
-                disabled={modalBusy}
+                disabled={modalBusy || Boolean(confirmModal.verificationRequired && !Object.values(claimVerification).every(Boolean))}
                 aria-busy={modalBusy}
                 onClick={async () => {
                   // UX guard against a double-click. The AUTHORITATIVE
