@@ -933,7 +933,7 @@ describe('stage 4 â€” agent authorization boundary', () => {
   });
 
   it('allows the ASSIGNED active agent, and the transition is attributed to it', async () => {
-    const r = await http(VIEWING(), { token: agentToken(AGENT_ID), body: { verification: { claimantIdentityChecked: true, privateDetailsMatched: true, physicalItemMatched: true, documentOrSerialChecked: true } } });
+    const r = await http(VIEWING(), { token: agentToken(AGENT_ID), body: { verification: { claimantIdentityChecked: true, privateDetailsMatched: true, physicalItemMatched: true, documentOrSerialChecked: true, categorySpecificEvidenceChecked: true } } });
     expect(r.status).toBe(200);
 
     const claim: any = await db.getClaim(claimId);
