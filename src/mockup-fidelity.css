@@ -122,7 +122,14 @@
 .r4m-mockup-app .r4m-public-item-page article > div > div:first-child:has(svg) {
   background-color: #0B3B26;
 }
+.r4m-mockup-app .r4m-public-report-shell { padding: 0 !important; }
 .r4m-mockup-app .r4m-public-report-page { padding: 56px 24px 72px; }
+.r4m-mockup-app .r4m-public-browse-page,
+.r4m-mockup-app .r4m-public-finder-page,
+.r4m-mockup-app .r4m-public-signin-page { padding: 0 32px 64px; }
+.r4m-mockup-app .r4m-public-browse-page > *,
+.r4m-mockup-app .r4m-public-finder-page > *,
+.r4m-mockup-app .r4m-public-signin-page > * { max-width: 1216px; margin-left: auto; margin-right: auto; }
 .r4m-mockup-app .r4m-public-report-page > section { max-width: 960px; margin: 0 auto; }
 .r4m-mockup-app .r4m-public-auth-page { padding: 56px 20px 72px; }
 .r4m-mockup-app .r4m-public-auth-page > div { max-width: 520px; }
@@ -149,6 +156,9 @@
   .r4m-mockup-app .r4m-public-nav-inner { gap: 12px; }
 }
 @media (max-width: 767px) {
+  .r4m-mockup-app .r4m-public-browse-page,
+  .r4m-mockup-app .r4m-public-finder-page,
+  .r4m-mockup-app .r4m-public-signin-page { padding: 0 16px 48px; }
   .r4m-mockup-app .r4m-public-hero { min-height: 0; border-radius: 22px; }
   .r4m-mockup-app .r4m-public-hero-copy { padding: 32px 22px; }
   .r4m-mockup-app .r4m-public-hero-copy h1 { font-size: clamp(2.5rem, 11vw, 3.5rem); }
