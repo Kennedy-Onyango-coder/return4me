@@ -51,7 +51,7 @@ const stripComments = (src: string) =>
 
 const homeViewTsx = read('src/components/HomeView.tsx');
 const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
-const homeCode = stripComments(homeViewTsx);
+const homeCode = stripComments(homeViewTsx + read('src/components/HomeMockupSections.tsx'));
 const appTsx = read('src/App.tsx');
 const publicRoutesTs = read('src/utils/publicRoutes.ts');
 const navbarTsx = read('src/components/Navbar.tsx');
@@ -124,7 +124,9 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
     // `accent` is documented in ui/Button.tsx as reserved for the financial /
     // recovery CTAs (claim & pay, submit report). A found-item report is
     // neither, and the lost journey is the one this section is built around.
-    expect(EARN).not.toContain('variant="accent"');
+    const foundJourney = EARN.slice(EARN.indexOf('r4m-home-journey-found'), EARN.indexOf('r4m-home-journey-lost'));
+    expect(foundJourney).toContain('<button');
+    expect(foundJourney).not.toContain('variant="accent"');
   });
 
   it('MF-5 — the found CTA is outline and the lost CTA stays primary', () => {
