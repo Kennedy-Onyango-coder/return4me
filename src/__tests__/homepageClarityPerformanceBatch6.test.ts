@@ -12,12 +12,12 @@ const stripComments = (source: string) =>
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-const homeCode = stripComments(home);
+const homeCode = stripComments(home + read('src/components/HomeMockupSections.tsx'));
 const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const slideEnd = homeCode.indexOf('const steps = [');
+const slideEnd = homeCode.indexOf('];', slideStart) + 2;
 const slides = homeCode.slice(slideStart, slideEnd);
 const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
-const heroEnd = homeCode.indexOf('Vetted Agents Only');
+const heroEnd = homeCode.indexOf('<HomeMockupSections', heroStart);
 const hero = homeCode.slice(heroStart, heroEnd);
 
 describe('Homepage Batch 6 — honest recovery and payment language', () => {
