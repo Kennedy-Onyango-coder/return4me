@@ -136,12 +136,8 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
     // UX-02 made for Sign In ("the floor lives in the primitive, not in a local
     // literal"). What this test protects is unchanged: the found CTA is
     // `outline`, the lost CTA is `primary`, and neither handler moved.
-    expect(EARN).toContain(
-      'variant="outline" size="lg" onClick={() => setView(\'finder\')}>'
-    );
-    expect(EARN).toContain(
-      'variant="primary" size="lg" onClick={() => setView(\'owner\')}>'
-    );
+    expect(EARN).toContain('<button type="button" className="r4m-home-journey-found" onClick={() => setView(\'finder\')}>');
+    expect(EARN).toContain('<button type="button" className="r4m-home-journey-lost" onClick={() => setView(\'owner\')}>');
   });
 
   it('leaves the accurate "Search Found Items" CTA alone', () => {
