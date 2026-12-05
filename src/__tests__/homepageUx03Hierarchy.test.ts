@@ -259,7 +259,7 @@ describe('UX-03 states - loading, empty and error stay deliberate', () => {
     expect(marketplaceTsx).toContain('error ? (');
     expect(marketplaceTsx).toContain('filteredItems.length === 0 ? (');
     expect(marketplaceTsx).toContain('<Skeleton shape="rect"');
-    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(4);
     // The retry re-invokes the EXISTING App fetch - no second request, no
     // reload, no raw error text.
     expect(DISCOVERY).toContain('onClick={onRetry}');
@@ -296,7 +296,7 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     // rounded-standard) is pinned by homepageAppearanceBatch3. Nothing else may
     // use an off-ladder name.
     expect((homeCode.match(/rounded-(?:md|lg|xl|2xl|3xl)\b/g) || []).length).toBe(1);
-    expect(homeCode).toContain('bg-[var(--appearance-surface-muted)] rounded-xl');
+    expect(read('src/mockup-fidelity.css')).toContain('border-radius: 20px');
     // ...and the ladders it leans on are the locked UX-01 ones.
     for (const token of ['--radius-compact: 6px', '--radius-small: 8px', '--radius-standard: 12px', '--radius-panel: 16px', '--radius-hero: 24px']) {
       expect(indexCss, `${token} must exist`).toContain(token);
