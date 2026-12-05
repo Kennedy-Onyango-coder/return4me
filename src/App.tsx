@@ -878,7 +878,7 @@ export default function App() {
              bearer token from the URL fragment and never puts it in route state. */
           <ErrorBoundary fallbackTitle="Private Tracking Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <FinderTrackingView />
+              <R4mPage page="report-found" className="r4m-report-found-page"><FinderTrackingView /></R4mPage>
             </Suspense>
           </ErrorBoundary>
         ) : route.kind === 'item' ? (
@@ -915,13 +915,15 @@ export default function App() {
              /account authentication boundary with a validated return path. */
           <ErrorBoundary fallbackTitle="Lost Report Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <div className="r4m-public-report-shell w-full p-4 sm:p-8">
+              <R4mPage page="report-lost" className="r4m-report-lost-page">
+                <div className="r4m-public-report-shell">
                 <ReportLostView
                   onSignIn={() => navigate(reportLostSignInPath(), 'owner')}
                   onOpenItem={(itemId) => navigate(itemPath(itemId), 'owner')}
                   onBrowseFound={() => navigate('/lost', 'owner')}
                 />
-              </div>
+                </div>
+              </R4mPage>
             </Suspense>
           </ErrorBoundary>
         ) : route.kind === 'activateEmail' ? (
@@ -988,13 +990,15 @@ export default function App() {
           )}
 
           {currentView === 'finder' && (
-            <div className="r4m-public-finder-page w-full p-4 sm:p-8">
+            <R4mPage page="report-found" className="r4m-report-found-page">
+              <div className="r4m-public-finder-page">
               <FinderView
                 categories={categories}
                 categoriesLoading={categoriesLoading}
                 categoriesError={categoriesError}
               />
-            </div>
+              </div>
+            </R4mPage>
           )}
 
           {currentView === 'owner' && (

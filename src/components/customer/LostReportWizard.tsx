@@ -630,6 +630,7 @@ export default function LostReportWizard({
         steps={stepperSteps}
         currentStep={step}
         label={'Report a lost item progress'}
+        className="r4m-artboard-stepper"
       />
 
       {/* One polite announcement per step change, for screen readers that do not
@@ -642,7 +643,7 @@ export default function LostReportWizard({
 
       {/* ---------------- STEP 1 — WHAT WAS LOST ---------------- */}
       {step === 0 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
           <StepIntro
             headingRef={stepHeadingRef}
             title={'What did you lose?'}
@@ -678,6 +679,26 @@ export default function LostReportWizard({
               a category error: it keeps this field's inline-error and focus
               contract identical to every other field on the step, and renders
               nothing while there is no error. */}
+          <div className="r4m-lost-category-grid">
+            {(categories || []).slice(0, 8).map((category: any) => {
+              const categoryId = String(category.id);
+              const categoryName = String(category.name_en || category.name || category.id);
+              const selected = form.categoryId === categoryId;
+              return (
+                <Button
+                  key={categoryId}
+                  variant={selected ? 'secondary' : 'outline'}
+                  className={selected ? 'tile on' : 'tile'}
+                  aria-pressed={selected}
+                  onClick={() => handleCategoryChange(categoryId)}
+                  disabled={submitting}
+                >
+                  <span>{categoryName}</span>
+                </Button>
+              );
+            })}
+          </div>
+
           <Select
             label={'Item category'}
             value={form.categoryId}
@@ -745,7 +766,7 @@ export default function LostReportWizard({
 
       {/* ---------------- STEP 2 — DESCRIBE IT ---------------- */}
       {step === 1 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
           <StepIntro
             headingRef={stepHeadingRef}
             title={'Describe the item'}
@@ -822,7 +843,7 @@ export default function LostReportWizard({
 
       {/* ---------------- STEP 3 — WHERE AND WHEN ---------------- */}
       {step === 2 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
           <StepIntro
             headingRef={stepHeadingRef}
             title={'Where and when did you lose it?'}
@@ -955,7 +976,7 @@ export default function LostReportWizard({
 
       {/* ---------------- STEP 4 — REVIEW ---------------- */}
       {step === 3 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
           <StepIntro
             headingRef={stepHeadingRef}
             title={'Check your report'}

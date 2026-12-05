@@ -888,7 +888,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
       {/* Success View / Handover instructions */}
       {dropoffResult ? (
-        <div className="bg-white rounded-2xl border border-line-subtle p-6 md:p-8 shadow-sm text-center space-y-6">
+        <div className="r4m-finder-success rv bg-white rounded-2xl border border-line-subtle p-6 md:p-8 shadow-sm text-center space-y-6">
           <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto text-emerald-600">
             <CheckCircle size={36} />
           </div>
@@ -1024,6 +1024,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             steps={stepperSteps}
             currentStep={step}
             label={'Report a found item progress'}
+            className="r4m-artboard-stepper"
           />
 
           {/* One polite announcement per stage change, for screen readers that do
@@ -1034,7 +1035,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
           {/* ---------------- STAGE 1 — WHAT DID YOU FIND? ---------------- */}
           {step === 0 && (
-            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'What did you find?'}
@@ -1043,7 +1044,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
 
               {/* Photo Capture Section */}
-              <div className="space-y-3">
+              <div className="r4m-finder-dropzone space-y-3">
                 {/* A group heading, not a form label: it names the photo step for
                     the whole control group (camera, upload, retake, remove) rather
                     than one input, so a <label> without a control was misleading
@@ -1052,6 +1053,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             
                 {useCamera ? (<FoundItemCamera open={useCamera} onCapture={handleImageSelected} onClose={stopCamera} previewLabel={t.takeSnap} ariaLabel={t.takeSnap} />) : photoBase64 ? (
                   <div className="relative rounded-2xl overflow-hidden border border-line-subtle bg-brand-beige aspect-video">
+                    {isAnalyzing && <div className="scan" aria-hidden="true" /> }
                     <img
                       src={photoBase64}
                       alt={
@@ -1200,7 +1202,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
           {/* ---------------- STAGE 2 — IDENTIFY IT ---------------- */}
           {step === 1 && (
-            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'Identify the item'}
@@ -1277,7 +1279,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
           {/* ---------------- STAGE 3 — WHERE DID YOU FIND IT? ---------------- */}
           {step === 2 && (
-            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'Where did you find it?'}
@@ -1475,7 +1477,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
           {/* ---------------- STAGE 4 — HOW CAN WE REACH YOU? ---------------- */}
           {step === 3 && (
-            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'How can we reach you?'}
@@ -1513,7 +1515,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
           {/* ---------------- STAGE 5 — REVIEW AND SUBMIT ---------------- */}
           {isLastStep && (
-            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5">
+            <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
               <StepIntro
                 headingRef={stepHeadingRef}
                 title={'Check your report'}

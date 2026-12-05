@@ -659,6 +659,7 @@ try {
     { id: 'home', path: '/', identity: 'anon' },
     { id: 'lost (I Lost Something)', path: '/lost', identity: 'anon' },
     { id: 'found (I Found Something)', path: '/found', identity: 'anon' },
+    { id: 'finder-tracking (invalid private link)', path: '/found/track', identity: 'anon' },
     { id: 'become-an-agent', path: '/become-an-agent', identity: 'anon' },
     { id: 'sign-in', path: '/sign-in', identity: 'anon' },
     { id: 'help', path: '/help', identity: 'anon' },
