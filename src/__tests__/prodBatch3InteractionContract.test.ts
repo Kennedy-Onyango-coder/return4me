@@ -24,7 +24,7 @@ function codeOnly(source: string): string {
 
 const adminSource = readFileSync(new URL('../components/AdminView.tsx', import.meta.url), 'utf8');
 const adminCode = codeOnly(adminSource);
-const homeSource = readFileSync(new URL('../components/HomeView.tsx', import.meta.url), 'utf8');
+const homeSource = readFileSync(new URL('../components/HomeView.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../components/HomeMockupSections.tsx', import.meta.url), 'utf8') + readFileSync(new URL('../components/HomeMarketplace.tsx', import.meta.url), 'utf8');
 const ownerSource = readFileSync(new URL('../components/OwnerView.tsx', import.meta.url), 'utf8');
 
 describe('P1-01 — refund reconciliation confirmation', () => {
