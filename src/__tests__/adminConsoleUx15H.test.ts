@@ -208,7 +208,7 @@ describe('the veil is genuinely viewport-anchored now', () => {
   it('records the transform that trapped its `fixed` geometry', () => {
     // The console root carries the entrance animation, which is what made it the
     // containing block for the `fixed` veil.
-    expect(CODE).toContain('<div className="w-full fade-in">');
+    expect(CODE).toContain('<div className="r4m-admin-workspace w-full fade-in">');
     expect(INDEX_CSS).toContain('.fade-in {');
     expect(INDEX_CSS).toContain('animation: fadeIn 0.4s ease-out forwards;');
     expect(INDEX_CSS).toContain('transform: translateY(0);');
