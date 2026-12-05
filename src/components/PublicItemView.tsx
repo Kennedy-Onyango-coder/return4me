@@ -366,10 +366,10 @@ export default function PublicItemView({
                         <rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44" />
                       </svg>
                       <span className="pill" style={{ background: 'rgba(245,162,92,.16)', color: '#F5B37A', border: '1px solid rgba(245,162,92,.35)', fontSize: 13.5, padding: '8px 14px' }}>
-                        <Lock size={14} aria-hidden="true" />Photo hidden for privacy
+                        <Lock size={14} aria-hidden="true" />{'Photo hidden for privacy'}
                       </span>
                       <p style={{ margin: 0, maxWidth: 380, color: '#BFD6C7', fontSize: 14.5, lineHeight: 1.6 }}>
-                        This is a sensitive document. Only the holding agent sees it, and they check your national ID against it at handover.
+                        This is a sensitive document, so its photograph is never published. Only the holding agent sees it, and they check your national ID against it at handover.
                       </p>
                     </>
                   ) : safePhotoUrl ? (
@@ -386,7 +386,7 @@ export default function PublicItemView({
                   ) : (
                     <>
                       <Package size={ICON_SIZE.feature} aria-hidden="true" />
-                      <p className="text-small font-bold">No photo available</p>
+                      <p className="text-small font-bold">{'No photo available'}</p>
                       <p className="max-w-xs text-caption leading-relaxed">
                         The finder reported this item without a photograph, so the details below are the only way to recognise it.
                       </p>
