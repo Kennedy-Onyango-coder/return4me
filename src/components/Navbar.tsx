@@ -149,6 +149,16 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     document.getElementById('main-content')?.focus();
   };
 
+  const handleReportLostClick = () => {
+    if (onReportLost) {
+      onReportLost();
+      setIsOpen(false);
+      document.getElementById('main-content')?.focus();
+    } else {
+      handleNavClick('owner');
+    }
+  };
+
   const handleAccountClick = () => {
     if (onOpenAccount) onOpenAccount();
     setIsOpen(false);
@@ -326,9 +336,13 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               {'Home'}
               {navLinkUnderline('home')}
             </button>
-            <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner')} aria-current={currentView === 'owner' ? 'page' : undefined}>
+            <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner', isBrowseView)} aria-current={isBrowseView ? 'page' : undefined}>
               {'Browse found items'}
-              {navLinkUnderline('owner')}
+              {navLinkUnderline('owner', isBrowseView)}
+            </button>
+            <button onClick={handleReportLostClick} className={navLinkClass('owner', isReportLostView)} aria-current={isReportLostView ? 'page' : undefined}>
+              {'I Lost Something'}
+              {navLinkUnderline('owner', isReportLostView)}
             </button>
             <button onClick={() => handleNavClick('finder')} className={navLinkClass('finder')} aria-current={currentView === 'finder' ? 'page' : undefined}>
               {t.finderBtn}
@@ -555,15 +569,28 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   {/* Owner (Lost) */}
                   <button
                     onClick={() => handleNavClick('owner')}
-                    aria-current={currentView === 'owner' ? 'page' : undefined}
+                    aria-current={isBrowseView ? 'page' : undefined}
                     className={`w-full flex min-h-[44px] items-center gap-3 rounded-standard px-3 py-3 text-body font-semibold transition-colors text-left cursor-pointer ${
-                      currentView === 'owner' 
+                      isBrowseView
                         ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' 
                         : 'text-[var(--appearance-text-primary)] hover:bg-[var(--appearance-surface-muted)]'
                     }`}
                   >
                     <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
                     <span>{'Browse found items'}</span>
+                  </button>
+
+                  <button
+                    onClick={handleReportLostClick}
+                    aria-current={isReportLostView ? 'page' : undefined}
+                    className={`w-full flex min-h-[44px] items-center gap-3 rounded-standard px-3 py-3 text-body font-semibold transition-colors text-left cursor-pointer ${
+                      isReportLostView
+                        ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]'
+                        : 'text-[var(--appearance-text-primary)] hover:bg-[var(--appearance-surface-muted)]'
+                    }`}
+                  >
+                    <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
+                    <span>{'I Lost Something'}</span>
                   </button>
 
                   {/* Finder (Found) */}
