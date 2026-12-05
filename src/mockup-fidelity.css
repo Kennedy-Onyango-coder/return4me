@@ -976,3 +976,11 @@
   .r4m-mockup-app .r4m-lost-report-wizard,
   .r4m-mockup-app .r4m-finder-form { padding: 20px 16px; }
 }
+
+.r4m-mockup-app .r4m-lost-report-card-shell {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.r4m-mockup-app .r4m-lost-report-card-shell > div { width: 100%; }
