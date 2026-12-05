@@ -220,6 +220,34 @@ try {
   const desktopReportLostBack = await evaluate('location.pathname');
   if (desktopReportLostBack !== '/') throw new Error(`Desktop browser Back after I Lost Something failed: ${desktopReportLostBack}`);
   results.navigation.push({ desktopNav, desktopDestination, desktopBack, desktopReportLostFound, desktopReportLost, desktopReportLostBack });
+  // R2 — capture the complete Report Found and private Finder Tracking artboards
+  // at desktop and phone widths. The tracking capture deliberately uses an
+  // absent fragment so the audit exercises the safe invalid-link state without
+  // inventing or exposing a bearer token.
+  const r2Navigate = async (path) => {
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${path}` });
+    await sleep(1100);
+  };
+  await r2Navigate('/found');
+  const foundDesktop = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||''})`);
+  if (foundDesktop.path !== '/found' || !foundDesktop.heading.toLowerCase().includes('report a found item')) throw new Error(`Report Found page did not mount: ${JSON.stringify(foundDesktop)}`);
+  screenshots.push(await captureFullPage('report-found-1440'));
+  await r2Navigate('/found/track');
+  const trackingDesktop = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||''})`);
+  if (trackingDesktop.path !== '/found/track' || !trackingDesktop.heading.toLowerCase().includes('private tracking unavailable')) throw new Error(`Private Finder Tracking unavailable state did not mount safely: ${JSON.stringify(trackingDesktop)}`);
+  screenshots.push(await captureFullPage('finder-tracking-1440'));
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await r2Navigate('/found');
+  const foundMobile = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||'',scrollWidth:document.documentElement.scrollWidth,innerWidth})`);
+  if (foundMobile.path !== '/found' || foundMobile.scrollWidth > foundMobile.innerWidth) throw new Error(`Report Found mobile layout overflowed or failed to mount: ${JSON.stringify(foundMobile)}`);
+  screenshots.push(await captureFullPage('report-found-390'));
+  await r2Navigate('/found/track');
+  const trackingMobile = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||'',scrollWidth:document.documentElement.scrollWidth,innerWidth})`);
+  if (trackingMobile.path !== '/found/track' || trackingMobile.scrollWidth > trackingMobile.innerWidth) throw new Error(`Finder Tracking mobile layout overflowed or failed to mount: ${JSON.stringify(trackingMobile)}`);
+  screenshots.push(await captureFullPage('finder-tracking-390'));
+  await r2Navigate('/');
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  results.navigation.push({ r2: { foundDesktop, trackingDesktop, foundMobile, trackingMobile } });
   for (const width of [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     for (const view of ['home', 'owner', 'finder', 'agent', 'admin']) {
