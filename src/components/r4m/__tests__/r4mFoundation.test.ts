@@ -27,9 +27,18 @@ describe('R4M exact-design foundation', () => {
     expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
     expect(read('src/components/r4m/PublicFooter.tsx')).toContain('return <ExistingPublicFooter {...props} />');
   });
+  it('connects the I Lost Something nav item to the real report-lost route', () => {
+    const app = read('src/App.tsx');
+    const navbar = read('src/components/Navbar.tsx');
+    expect(navbar).toContain("{'I Lost Something'}");
+    expect(navbar).toContain('handleReportLostClick');
+    expect(app).toContain("onReportLost={() => navigate(reportLostPath(), 'owner')}");
+    expect(app).toContain("isReportLostView={route.kind === 'reportLost'}");
+  });
+
   it('captures full-page Home and Browse evidence at desktop and mobile widths', () => {
     const browserAudit = read('scripts/audit-browser.mjs');
-    for (const name of ['home-1440', 'home-390', 'browse-1440', 'browse-390']) expect(browserAudit).toContain("captureFullPage('" + name + "')");
+    for (const name of ['home-1440', 'home-390', 'browse-1440', 'browse-390', 'report-lost-1440', 'report-lost-390']) expect(browserAudit).toContain("captureFullPage('" + name + "')");
     const workflow = read('.github/workflows/ci.yml');
     expect(workflow).toContain('R4M_SCREENSHOT_DIR');
     expect(workflow).toContain('return4me-r0-screenshots/*.png');
