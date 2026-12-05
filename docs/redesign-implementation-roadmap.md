@@ -76,7 +76,7 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | 4 | Agent workspace mockup fidelity | Merged to `main` — PR #83; exact-head workflow #47511850290 passed all steps; merge commit `22830f6151f8a5386c9056e8c8c7999134386bfa`; independent visual review pending |
 | 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Merged — PR #84; merge commit `271d262ff68b1ab8f8d35694d4b23c4c394abbb2`; exact-head run #47513522311 passed all 12 steps |
 | 6A | Home full-page PNG parity: section sequence, marketplace preview, privacy panel, promos and journey CTAs | Merged — PR #85; exact-head workflow #47517670295 passed all 12 steps; merge commit `e3fc650d147b00eeaf40610efc8f2fbeb38e125a`; screenshot-to-PNG visual review still pending |
-| 6B | Browse + Item Detail + Lost/Found reporting artboards | Next proposed batch: align Browse, Item Detail, Report Lost and I Found Something together; preserve search/filter, item-detail, reporting, upload, validation and privacy contracts |
+| 6B | Browse + Item Detail + Lost/Found reporting artboards + Home hero correction | In progress on `feat/batch-6b-discovery-reporting-hero`; exact-head CI and browser visual evidence pending |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
 
@@ -166,7 +166,7 @@ The five failures were source-contract mismatches in `homepageClarityPerformance
 - [x] PR [#85](https://github.com/Kennedy-Onyango-coder/return4me/pull/85) squash-merged to `main` as `e3fc650d147b00eeaf40610efc8f2fbeb38e125a`.
 - [ ] Compare the merged live Home route against the supplied Home PNG at matched viewport widths and scroll positions. CI passing is not proof of pixel parity.
 
-### Next batch — 6B: Browse, Item Detail, Report Lost and I Found Something
+### Batch 6B — Browse, Item Detail, Report Lost, I Found Something and Home hero correction — in progress
 
 Combine these four related artboards into one presentation-focused batch, provided the initial audit confirms the current components and tests allow it safely:
 
@@ -176,7 +176,10 @@ Combine these four related artboards into one presentation-focused batch, provid
 4. **I Found Something:** align the finder intake flow, item details, photos, handover/location choices, privacy notices, validation and confirmation states to its artboard.
 
 Implementation guardrails:
-- Start by auditing the current `main` head, all four PNGs, route/component ownership, focused roadmaps and relevant tests.
+- Audited the current `main` head and the source PDF artboards for Home hero, Browse (pages 4–5), Item Detail (page 6), Report Lost (page 7) and I Found Something (page 8); the 2880px PNG export remains the visual authority.
+- Added the Home hero's mockup floating cards, recovery/privacy disclaimer, full-bleed photo treatment, target height and action styling to correct the known hero mismatch.
+- Added scoped presentation hooks for Browse, Item Detail, the authenticated lost-report wizard and the five-step finder report. Added the lost-report matching guidance rail. Existing flows and server contracts remain in place.
+- Added regression assertions for the new artboard hooks. Exact-head CI and screenshot evidence are still pending.
 - Reuse existing flows and server contracts; do not replace functional forms with static mockup-only content.
 - Keep identity documents and private lost-report data masked and access-controlled.
 - Preserve authentication, claim ownership/status transitions, upload constraints, validation, custody and handover safeguards.
