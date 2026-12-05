@@ -69,8 +69,18 @@ describe('typed operational Agent API transport', () => {
     await agentApi.rejectDropoff('token', { dropoffCode: 'R4M-1', reason: 'Not a real item' });
     expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/agents/reject-dropoff', expect.objectContaining({ method: 'POST', body: JSON.stringify({ dropoffCode: 'R4M-1', reason: 'Not a real item' }) }));
 
-    await agentApi.confirmViewing('token', 'CLM-1');
-    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/agents/claims/CLM-1/confirm-viewing', expect.objectContaining({ method: 'POST', headers: expect.objectContaining({ Authorization: 'Bearer token' }) }));
+    const verification = {
+      claimantIdentityChecked: true,
+      privateDetailsMatched: true,
+      physicalItemMatched: true,
+      documentOrSerialChecked: true,
+    };
+    await agentApi.confirmViewing('token', 'CLM-1', verification);
+    expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/agents/claims/CLM-1/confirm-viewing', expect.objectContaining({
+      method: 'POST',
+      headers: expect.objectContaining({ Authorization: 'Bearer token' }),
+      body: JSON.stringify({ verification }),
+    }));
 
     await agentApi.confirmHandover('token', { claimId: 'CLM-1', pickupCode: '123456', handoverPhotoBase64: 'data:image/jpeg;base64,AA==' });
     expect(fetchMock).toHaveBeenNthCalledWith(4, '/api/agents/confirm-handover', expect.objectContaining({ method: 'POST', body: JSON.stringify({ claimId: 'CLM-1', pickupCode: '123456', handoverPhotoBase64: 'data:image/jpeg;base64,AA==' }) }));

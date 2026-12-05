@@ -1,3 +1,5 @@
+import type { AgentClaimVerification } from './agentClaimVerification';
+
 import type {
   AgentMutationResponse,
   AgentPayoutChangeRequestResponse,
