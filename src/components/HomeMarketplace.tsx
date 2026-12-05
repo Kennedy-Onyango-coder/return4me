@@ -294,6 +294,8 @@ export default function HomeMarketplace({
         </div>
       )}
     </section>
+    );
+  }
 
   return (
     <section
