@@ -1130,6 +1130,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           
           {/* Headline & Track Claim Action */}
           <div className="r4m-browse-heading text-center space-y-3">
+            <p className="r4m-browse-eyebrow">I lost something</p>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-green mb-2">{t.ownerTitle}</h1>
             <p className="text-ink-muted text-sm sm:text-base max-w-xl mx-auto leading-relaxed">{t.ownerSubtitle}</p>
             <Button
