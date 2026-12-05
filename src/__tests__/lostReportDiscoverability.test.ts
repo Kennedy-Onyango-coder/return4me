@@ -78,8 +78,8 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
   });
 
   it('keeps Browse discoverable in the Home hero and retains lost-report access', () => {
-    // The brief fixes the public IA at five destinations; reporting is reached
-    // from within /lost, not from a sixth nav item.
+    // Browse is a Home-hero action; the navbar retains lost-report access and
+    // the remaining public destinations without duplicating the browse CTA.
     expect(navbarTsx).not.toContain('report-lost');
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
     expect(navbarTsx).not.toContain('Browse found items');
