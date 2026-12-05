@@ -141,7 +141,7 @@ export default function CustomerActivationView({ onSignIn, onExit, hasToken }: P
   // one where a second attempt could plausibly help.
   const retryable = state === 'unavailable';
   return (
-    <div className="w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12">
+    <div className="w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12 rv">
       <div className="w-full max-w-md space-y-4">
         <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-5 sm:p-6">
           <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
