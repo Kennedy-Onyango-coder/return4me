@@ -625,7 +625,7 @@ describe('CAT-19 — the admin category routes validate their numeric inputs', (
 });
 
 describe('CAT-10 / CAT-11 — no misleading non-canonical category vocabulary remains', () => {
-  const HOME = stripComments(read('src/components/HomeView.tsx'));
+  const HOME = stripComments(read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx'));
   const HOME_MARKETPLACE = stripComments(read('src/components/HomeMarketplace.tsx'));
   const FINDER = stripComments(read('src/components/FinderView.tsx'));
 
