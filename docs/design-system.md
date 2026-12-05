@@ -21,8 +21,7 @@ Nothing in this document is a new dependency or a new visual direction. It is
 the consolidation of the brand the product already had: deep green, restrained
 orange accent, warm cream/beige canvas, white/light surfaces, dark-mode
 equivalents, real Return4me photography, Lucide iconography, and
-**Plus Jakarta Sans** (`--font-sans`) with **JetBrains Mono** (`--font-mono`)
-for machine identifiers.
+**Bricolage Grotesque** (`--font-heading`) for display and heading roles, **Plus Jakarta Sans** (`--font-sans`) for body and interface text, and **JetBrains Mono** (`--font-mono`) for machine identifiers. This heading/body pairing follows the approved Return4me redesign artboards.
 
 ---
 
