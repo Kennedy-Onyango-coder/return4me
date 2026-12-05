@@ -1281,7 +1281,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
           </div>
 
           {/* Results Grid */}
-          <div className="space-y-4">
+          <div className="r4m-browse-results space-y-4">
             <h2 className="text-lg font-bold text-primary-green">
               {searchLoading ? (
                 <span>{'Searching secure registry...'}</span>
@@ -1327,7 +1327,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="r4m-browse-results-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                 {searchResults.map(item => {
                   const cat = categories.find(c => c.id === item.category_id);
                   return (
