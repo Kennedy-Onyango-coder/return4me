@@ -69,7 +69,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     // to the width where it fits the page grid); the group's CONTENTS — the four
     // public destinations plus the session-gated admin item — are what this
     // assertion protects and they are unchanged.
-    const nav = code.slice(code.indexOf('<nav className="hidden xl:flex'), code.indexOf('</nav>'));
+    const nav = code.slice(code.indexOf('<nav className="links hidden xl:flex'), code.indexOf('</nav>'));
     expect(nav).toContain("handleNavClick('home')");
     expect(nav).toContain("handleNavClick('owner')");
     expect(nav).toContain("handleNavClick('finder')");
