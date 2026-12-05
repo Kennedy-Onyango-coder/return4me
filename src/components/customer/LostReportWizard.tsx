@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Check, MapPin, Pencil, type LucideIcon } from 'lucide-react';
+import { AlertCircle, Check, MapPin, Package, Pencil, type LucideIcon } from 'lucide-react';
 import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';
 import { ICON_SIZE } from '../ui/iconSize';
 import { countiesByUxGroup, resolveCountyName } from '../../config/kenyaCounties';
