@@ -43,7 +43,7 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(item).toContain('r4m-public-item-page');
     expect(item).toContain('/api/items/');
     expect(item).toContain('handleClaimClick');
-    expect(css).toContain('Photo hidden for privacy');
+    expect(item).toContain('Photo hidden for privacy');
   });
 
   it('styles existing reporting, customer auth/workspace and footer surfaces only', () => {
