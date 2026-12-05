@@ -98,7 +98,7 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
           </p>
         </div>
 
-        <div className="bg-white border border-brand-border rounded-2xl p-4 sm:p-5">
+        <div className="r4m-lost-report-card-shell bg-white border border-brand-border rounded-2xl p-4 sm:p-5">
           <LostReportsSection
             startInWizard
             onOpenItem={onOpenItem}
