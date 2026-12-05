@@ -100,18 +100,18 @@ describe('Request 13 — Sign In is a distinct control, not a nav link', () => {
     const desktopButtons = [...navbarCode.matchAll(/<Button\b[\s\S]*?<\/Button>/g)];
     const signInButton = desktopButtons[1]?.[0] ?? '';
     expect(signInButton).toContain('size="md"');
-    expect(signInButton).toContain('variant="primary"');
+    expect(signInButton).toContain('variant="outline"');
+    expect(desktopButtons[0]?.[0] ?? '').toContain('variant="primary"');
     // The 44px floor lives in the primitive, not in a local literal.
     expect(read('src/components/ui/Button.tsx')).toContain("md: 'h-11 px-5 text-body");
   });
 
   it('keeps readable text in every state (no white-on-light, no gradients)', () => {
-    // The control no longer sets a text colour by hand at all: the foreground is
-    // the variant's (brand-green surface + its own foreground, ~12:1 in the light
-    // theme), so the "white-on-light" defect class cannot return here.
+    // The outline variant uses a white surface with forest foreground, so the
+    // "white-on-light" defect class cannot return here.
     const desktopButtons = [...navbarCode.matchAll(/<Button\b[\s\S]*?<\/Button>/g)];
     const signInButton = desktopButtons[1]?.[0] ?? '';
-    expect(signInButton).toContain('variant="primary"');
+    expect(signInButton).toContain('variant="outline"');
     expect(signInButton).not.toMatch(/text-(white|primary-green)|gradient|from-|to-/);
     expect(read('src/components/ui/Button.tsx')).toContain('bg-primary-green hover:bg-primary-hover text-white');
   });

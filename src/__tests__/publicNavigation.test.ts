@@ -36,10 +36,12 @@ const signInCode = stripComments(signInTsx);
 const becomeAgentCode = stripComments(becomeAgentTsx);
 
 describe('public navigation IA (Phase 8.1)', () => {
-  it('exposes exactly the five public destinations on desktop', () => {
-    // Home · Browse Found Items · I Found Something · Become an Agent · Sign In
+  it('exposes all five artboard destinations plus the Sign In action on desktop', () => {
+    // Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
     expect(navbarTsx).toContain("handleNavClick('home')");
     expect(navbarTsx).toContain("{'Browse found items'}");
+    expect(navbarTsx).toContain("{'I Lost Something'}");
+    expect(navbarTsx).toContain('handleReportLostClick');
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');

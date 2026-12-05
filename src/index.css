@@ -1,5 +1,17 @@
 
 @import "tailwindcss";
+@import "./styles/r4m-ui/base.css";
+@import "./styles/r4m-ui/pages/home.css";
+@import "./styles/r4m-ui/pages/browse.css";
+@import "./styles/r4m-ui/pages/item.css";
+@import "./styles/r4m-ui/pages/report-lost.css";
+@import "./styles/r4m-ui/pages/report-found.css";
+@import "./styles/r4m-ui/pages/become-agent.css";
+@import "./styles/r4m-ui/pages/auth.css";
+@import "./styles/r4m-ui/pages/account.css";
+@import "./styles/r4m-ui/pages/agent.css";
+@import "./styles/r4m-ui/pages/admin.css";
+@import "./styles/r4m-ui/components.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;

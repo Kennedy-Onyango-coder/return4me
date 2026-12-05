@@ -1,7 +1,7 @@
 # Return4me platform redesign — implementation operating roadmap
 
 **Status:** Active. User-approved on 2026-12-05.
-**Design source of truth:** `Return4me Platform Redesign-png.zip` (10 full-page PNG artboards, 2880px wide). The original HTML ZIP and accompanying PDF are supporting source material only; when a visual difference exists, the PNG artboard governs.
+**Design source of truth:** `design/return4me-design-handoff/` — `mockup-source/*.dc.html` is authoritative for markup, copy, layout, CSS values and motion; `styles/r4m-ui.base.css` and `styles/pages/*.css` are copied unchanged. PNG exports are visual-comparison references only; when a PNG differs from the source artboard, the source wins.
 **Implementation baseline:** Always re-audit the current `main` head before each batch. The baseline at approval was `d14b7863672dc3fefc2a24a5f6d9a42446e23943`.
 
 This is the durable operating contract for all subsequent redesign batches and continuation chats. Existing focused roadmaps remain authoritative for their feature domains; this document coordinates the visual redesign without superseding their product, security, payment, privacy, or API contracts.
@@ -76,7 +76,8 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | 4 | Agent workspace mockup fidelity | Merged to `main` — PR #83; exact-head workflow #47511850290 passed all steps; merge commit `22830f6151f8a5386c9056e8c8c7999134386bfa`; independent visual review pending |
 | 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Merged — PR #84; merge commit `271d262ff68b1ab8f8d35694d4b23c4c394abbb2`; exact-head run #47513522311 passed all 12 steps |
 | 6A | Home full-page PNG parity: section sequence, marketplace preview, privacy panel, promos and journey CTAs | Merged — PR #85; exact-head workflow #47517670295 passed all 12 steps; merge commit `e3fc650d147b00eeaf40610efc8f2fbeb38e125a`; screenshot-to-PNG visual review still pending |
-| 6B | Browse + Item Detail + Lost/Found reporting artboards + Home hero correction | In progress on `feat/batch-6b-discovery-reporting-hero`; exact-head CI and browser visual evidence pending |
+| 6B | Browse + Item Detail + Lost/Found reporting artboards + Home hero correction | Merged — PR #86; exact-head workflow #47528155838 passed all 12 steps on `5fa3fd070e53b20e3052efb66ae3f4dfb655301d`; merge commit `48a1b51f489d041a4fd57bc8db2494c4ada22f62`; screenshot-to-PNG visual review remains separate |
+| R0 | Exact-design foundation, shared primitives, public shell adapters and canonical handoff location | In progress on `feat/r0-exact-design-foundation`; handoff relocation commit `ad8144257413867160b4de79e9f031b810dfc289`; 25/25 committed files hash-match the attached ZIP |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
 
@@ -186,3 +187,13 @@ Implementation guardrails:
 - Add screenshot evidence at matched desktop and mobile viewport sizes; compare section order and geometry to the PNGs before calling the batch visually complete.
 - Run every exact-head CI/browser acceptance step; merge only after all pass.
 - After merge, pause for the user's visual review before moving to the remaining Become an Agent, Auth, Claimant, Agent and Admin artboards.
+
+
+### R0 — exact-design foundation — in progress
+
+- [x] Fast-forwarded `feat/r0-exact-design-foundation` onto latest `main` (`48a1b51f489d041a4fd57bc8db2494c4ada22f62`, including handoff commit `69dc1b3eed0e56d905a1cdee9c39b7f5ce013b0a`).
+- [x] Moved the complete handoff pack to `design/return4me-design-handoff/` in commit `ad8144257413867160b4de79e9f031b810dfc289`; all 25 files match the attached ZIP by Git blob SHA and byte size. The content-preserving path move was committed through GitHub's Git tree API because no local Git working tree is available to invoke shell `git mv`.
+- [ ] Copy the base and ten page stylesheets unchanged into `src/styles/r4m-ui/`, import them after Tailwind, and preserve existing font links in `index.html`.
+- [ ] Add shared `R4mPage`, `PublicNav`, `PublicFooter`, `Button`, `Pill`, `LiveDot`, `ItemCard` and `ItemMedia`; retain existing session-aware navigation, theme control, legal/support destinations and app actions.
+- [ ] Add focused source-contract tests for stylesheet parity, page wrapper, sensitive media masking, keyboard focus and reduced motion. Do not weaken contrast/focus guards.
+- [ ] Run exact-head lint, tests, build, browser/responsive audits and secret guard; compare changed public-shell screenshots at 1440px and 390px before merge. Stop for user review after R0.

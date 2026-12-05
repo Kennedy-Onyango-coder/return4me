@@ -50,10 +50,12 @@ const drawer = bound(navbar, '<AnimatePresence>', 'className="fixed bottom-0', '
 const tabBar = bound(navbar, 'className="fixed bottom-0', '</>', 'tab bar');
 
 describe('UX-02 public navigation (locked information architecture)', () => {
-  it('exposes the four public destinations on desktop and routes Sign In through the chooser', () => {
-    // Home · Browse Found Items · I Found Something · Become an Agent
+  it('exposes the five artboard destinations on desktop and routes Sign In through the chooser', () => {
+    // Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent
     expect(desktopNav).toContain("handleNavClick('home')");
     expect(desktopNav).toContain("handleNavClick('owner')");
+    expect(desktopNav).toContain('handleReportLostClick');
+    expect(desktopNav).toContain("{'I Lost Something'}");
     expect(desktopNav).toContain("handleNavClick('finder')");
     expect(desktopNav).toContain("handleNavClick('becomeAgent')");
     expect(desktopNav).toContain("{'Browse found items'}");
@@ -123,8 +125,10 @@ describe('UX-02 Sign In treatment (shared Button, not a second button system)', 
   it('renders Sign In with the shared Button primitive at the standard size', () => {
     expect(navbarTsx).toContain("import Button from './ui/Button'");
     expect(header).toContain('<Button');
-    expect(header).toContain('variant="primary"');
+    expect(header).toContain('variant="outline"');
     expect(header).toContain('size="md"');
+    expect(header).toMatch(/<Button[\s\S]*?variant="outline"[\s\S]*?handleNavClick\('signin'\)/);
+    expect(header).toContain('variant="primary"');
     expect(drawer).toContain('<Button');
     // The hand-rolled declaration this batch deleted must not come back.
     expect(navbar).not.toContain('signInButtonClass');
@@ -145,7 +149,7 @@ describe('UX-02 Sign In treatment (shared Button, not a second button system)', 
 
 describe('UX-02 active route (never colour alone, never stale)', () => {
   it('marks the current destination with a conditional aria-current in every surface', () => {
-    for (const view of ['home', 'owner', 'finder', 'becomeAgent']) {
+    for (const view of ['home', 'finder', 'becomeAgent']) {
       // Scoped per surface: the desktop group, the drawer and the tab bar each
       // have to carry it themselves, so removing it from ONE surface fails here.
       expect(desktopNav, `desktop ${view}`).toContain(
@@ -155,11 +159,15 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
-    for (const view of ['home', 'owner', 'finder']) {
+    for (const view of ['home', 'finder']) {
       expect(tabBar, `tab ${view}`).toContain(
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
+    expect(desktopNav).toContain("aria-current={isBrowseView ? 'page' : undefined}");
+    expect(tabBar).toContain("aria-current={isBrowseView ? 'page' : undefined}");
+    expect(desktopNav).toContain("aria-current={isReportLostView ? 'page' : undefined}");
+    expect(drawer).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     // Sign In advertises "current" only when the visitor is actually there.
     expect(navbar).toMatch(/aria-current=\{currentView === 'signin' \? 'page' : undefined\}/);
     // Inactive destinations never claim to be current.
@@ -233,7 +241,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     // No arbitrary shadow survives on the chrome (the elevation tokens replace
     // them). The logo's `xl:h-[50px]` is a pinned size from Phase 8.1 and stays.
     expect(navbar).not.toMatch(/shadow-\[/);
-    expect(navbarTsx).toContain('<header className="r4m-public-nav h-18 xl:h-19 sticky top-0');
+    expect(navbarTsx).toContain('<header className="r4m-public-nav nav h-18 xl:h-19 sticky top-0');
   });
 });
 
@@ -279,6 +287,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     for (const binding of [
       "handleNavClick('home')",
       "handleNavClick('owner')",
+      'handleReportLostClick',
       "handleNavClick('finder')",
       "handleNavClick('becomeAgent')",
       "handleNavClick('signin')",
@@ -286,6 +295,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
       expect(drawer, `drawer must offer ${binding}`).toContain(binding);
     }
     expect(drawer).toContain("{'Browse found items'}");
+    expect(drawer).toContain("{'I Lost Something'}");
     expect(drawer).toContain('t.finderBtn');
     expect(drawer).toContain('t.becomeAgentBtn');
     expect(drawer).not.toMatch(/<LanguageControl/);
@@ -376,8 +386,9 @@ describe('UX-02 authenticated / public boundary', () => {
     const dashboardBranch = appCode.slice(appCode.indexOf('if (dashboardSurface)'), publicReturnStart);
     const publicBranch = appCode.slice(publicReturnStart);
     expect(dashboardBranch).toContain('<DashboardShell');
-    expect(dashboardBranch).not.toContain('<Navbar');
-    expect(publicBranch).toContain('<Navbar');
+    expect(dashboardBranch).not.toContain('<PublicNav');
+    expect(publicBranch).toContain('<PublicNav');
+    expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
     // Every authenticated surface routes through the one shell.
     for (const surface of ["'account'", "'agent'", "'admin'"]) {
       expect(appCode).toContain(`dashboardSurface === ${surface}`);

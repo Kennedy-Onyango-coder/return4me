@@ -35,7 +35,7 @@ describe('Batch F incremental appearance surface migration', () => {
   });
 
   it('mounts the dedicated public footer only in the public shell', () => {
-    expect(app).toContain("import PublicFooter from './components/PublicFooter'");
+    expect(app).toContain("import PublicFooter from './components/r4m/PublicFooter'");
     expect(app).toContain('<PublicFooter');
     expect(footer).toContain('<footer');
     expect(footer).toContain('aria-label="Explore Return4me"');

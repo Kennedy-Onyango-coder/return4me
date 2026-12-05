@@ -1,0 +1,36 @@
+/* Admin artboard: rules whose values differ from r4m-ui.base.css. Load after the base file. Root: .r4m-ui[data-r4m-page="admin"] */
+.r4m-ui[data-r4m-page="admin"] .wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 28px}
+.r4m-ui[data-r4m-page="admin"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:12px;font:700 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.r4m-ui[data-r4m-page="admin"] .btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}
+.r4m-ui[data-r4m-page="admin"] .btn-r{background:#B42318;color:#fff}
+.r4m-ui[data-r4m-page="admin"] .btn-r:hover{background:#912018;color:#fff}
+.r4m-ui[data-r4m-page="admin"] .sw{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;transition:border-color .3s,background .3s}
+.r4m-ui[data-r4m-page="admin"] .sw.off{background:#FDF1EF;border-color:#F1C4BE}
+.r4m-ui[data-r4m-page="admin"] .tg{position:relative;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;flex:none;transition:background .3s}
+.r4m-ui[data-r4m-page="admin"] .tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.r4m-ui[data-r4m-page="admin"] .tg.on{background:#16834A}
+.r4m-ui[data-r4m-page="admin"] .tg.on i{transform:translateX(22px)}
+.r4m-ui[data-r4m-page="admin"] .tg.offb{background:#B42318}
+.r4m-ui[data-r4m-page="admin"] .side{background:#0B3B26;color:#fff;border-radius:24px;padding:18px 12px}
+.r4m-ui[data-r4m-page="admin"] .side .g{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#8FB7A0;padding:16px 12px 8px}
+.r4m-ui[data-r4m-page="admin"] .side a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#DCEBE1;text-decoration:none;font-weight:600;font-size:14.5px;transition:background .2s,color .2s}
+.r4m-ui[data-r4m-page="admin"] .side a:hover{background:rgba(255,255,255,.07);color:#fff}
+.r4m-ui[data-r4m-page="admin"] .side a.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 #EA7A1C}
+.r4m-ui[data-r4m-page="admin"] .side .bd{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#EA7A1C;color:#1F1003;font-weight:800}
+.r4m-ui[data-r4m-page="admin"] .att{padding:22px;border-radius:20px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.r4m-ui[data-r4m-page="admin"] .att:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(11,59,38,.45)}
+.r4m-ui[data-r4m-page="admin"] .att .k{font-size:12px;font-weight:800;letter-spacing:.1em;color:#56655C}
+.r4m-ui[data-r4m-page="admin"] .att .n{font-size:44px;font-weight:800}
+.r4m-ui[data-r4m-page="admin"] .att a{margin-top:auto;padding-top:10px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.r4m-ui[data-r4m-page="admin"] .att a svg{transition:transform .25s}
+.r4m-ui[data-r4m-page="admin"] .att a:hover svg{transform:translateX(4px)}
+@keyframes r4m-admin-rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.r4m-ui[data-r4m-page="admin"] .rv{animation:r4m-admin-rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="admin"] .d4{animation-delay:.24s}
+@keyframes r4m-admin-ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.r4m-ui[data-r4m-page="admin"] .ringa{position:absolute;border-radius:50%;border:1.5px solid rgba(245,162,92,.5);animation:r4m-admin-ring 3.2s ease-out infinite}
+.r4m-ui[data-r4m-page="admin"] table{width:100%;border-collapse:collapse;font-size:14px}
+.r4m-ui[data-r4m-page="admin"] th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.08em;color:#56655C;padding:12px 16px;border-bottom:1px solid #E4DDCC;white-space:nowrap}
+.r4m-ui[data-r4m-page="admin"] td{padding:14px 16px;border-bottom:1px solid #EFE9DB;white-space:nowrap}
+.r4m-ui[data-r4m-page="admin"] tr:hover td{background:#FBF8F1}
+@media (max-width:760px){.r4m-ui[data-r4m-page="admin"] .wrap{padding:0 16px}}

@@ -1,0 +1,17 @@
+/* BecomeAgent artboard: rules whose values differ from r4m-ui.base.css. Load after the base file. Root: .r4m-ui[data-r4m-page="become-agent"] */
+.r4m-ui[data-r4m-page="become-agent"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.r4m-ui[data-r4m-page="become-agent"] .lift{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+.r4m-ui[data-r4m-page="become-agent"] .lift:hover{transform:translateY(-6px);box-shadow:0 28px 50px -26px rgba(11,59,38,.45)}
+.r4m-ui[data-r4m-page="become-agent"] .rv{animation:r4m-rise .9s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="become-agent"] .d1{animation-delay:.1s}
+.r4m-ui[data-r4m-page="become-agent"] .d2{animation-delay:.2s}
+.r4m-ui[data-r4m-page="become-agent"] .d3{animation-delay:.3s}
+.r4m-ui[data-r4m-page="become-agent"] .in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419}
+.r4m-ui[data-r4m-page="become-agent"] .up{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;border:2px dashed #D9CBAE;background:#FBF8F1;cursor:pointer;transition:border-color .3s}
+.r4m-ui[data-r4m-page="become-agent"] .up:hover{border-color:#EA7A1C}
+.r4m-ui[data-r4m-page="become-agent"] .faq{border-bottom:1px solid #E4DDCC}
+.r4m-ui[data-r4m-page="become-agent"] .faq button{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;border:0;background:none;font:700 17px 'Plus Jakarta Sans';color:#0F2419;cursor:pointer;text-align:left;min-height:44px}
+.r4m-ui[data-r4m-page="become-agent"] .faq .pl{width:34px;height:34px;border-radius:50%;background:#EFE9DB;display:flex;align-items:center;justify-content:center;flex:none;transition:transform .35s,background .3s}
+.r4m-ui[data-r4m-page="become-agent"] .faq.open .pl{transform:rotate(45deg);background:#EA7A1C}
+@keyframes r4m-become-agent-slide{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.r4m-ui[data-r4m-page="become-agent"] .faq p{margin:0 0 22px;color:#3D4D44;line-height:1.65;font-size:15px;animation:r4m-become-agent-slide .4s ease both;max-width:760px}

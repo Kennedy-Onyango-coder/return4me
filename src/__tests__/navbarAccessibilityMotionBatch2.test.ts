@@ -50,11 +50,13 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
 
   // --------------------------------------------------------------- B. aria-current
   it('marks every main public destination with a current-view-aware aria-current', () => {
-    for (const view of ['home', 'owner', 'finder', 'becomeAgent', 'admin']) {
+    for (const view of ['home', 'finder', 'becomeAgent', 'admin']) {
       expect(code).toContain(
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
+    expect(code).toContain("aria-current={isBrowseView ? 'page' : undefined}");
+    expect(code).toContain("aria-current={isReportLostView ? 'page' : undefined}");
   });
 
   it('never hardcodes aria-current to always-on for a destination', () => {
@@ -66,12 +68,14 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
 
   it('keeps the five-item public IA and still gates the admin item', () => {
     // UX-02: the desktop link group is `hidden xl:flex` now (the full row moved
-    // to the width where it fits the page grid); the group's CONTENTS — the four
-    // public destinations plus the session-gated admin item — are what this
+    // to the width where it fits the page grid); the group's CONTENTS — the five
+    // artboard destinations plus the session-gated admin item — are what this
     // assertion protects and they are unchanged.
-    const nav = code.slice(code.indexOf('<nav className="hidden xl:flex'), code.indexOf('</nav>'));
+    const nav = code.slice(code.indexOf('<nav className="links hidden xl:flex'), code.indexOf('</nav>'));
     expect(nav).toContain("handleNavClick('home')");
     expect(nav).toContain("handleNavClick('owner')");
+    expect(nav).toContain('handleReportLostClick');
+    expect(nav).toContain("{'I Lost Something'}");
     expect(nav).toContain("handleNavClick('finder')");
     expect(nav).toContain("handleNavClick('becomeAgent')");
     // Agent Portal remains absent from public navigation.
@@ -85,7 +89,8 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     // active state must be announced there too.
     const drawer = code.slice(code.indexOf('<AnimatePresence>'));
     expect(drawer).toContain("aria-current={currentView === 'home' ? 'page' : undefined}");
-    expect(drawer).toContain("aria-current={currentView === 'owner' ? 'page' : undefined}");
+    expect(drawer).toContain("aria-current={isBrowseView ? 'page' : undefined}");
+    expect(drawer).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     expect(drawer).toContain("aria-current={currentView === 'finder' ? 'page' : undefined}");
     // The tab bar is identified by its rendered container class, not by the JSX
     // comment above it (comments are stripped from `code`).
@@ -93,7 +98,7 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     expect(tabsStart).toBeGreaterThan(-1);
     const tabs = code.slice(tabsStart);
     expect(tabs).toContain("aria-current={currentView === 'home' ? 'page' : undefined}");
-    expect(tabs).toContain("aria-current={currentView === 'owner' ? 'page' : undefined}");
+    expect(tabs).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(tabs).toContain("aria-current={currentView === 'finder' ? 'page' : undefined}");
   });
 

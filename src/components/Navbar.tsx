@@ -33,18 +33,20 @@ interface NavbarProps {
    *  the account surface on any nav click. Falls back to setView. */
   onNavigate?: (view: 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'help' | 'signin' | 'becomeAgent') => void;
   onRegisterAgent?: () => void;
+  onReportLost?: () => void;
+  isReportLostView?: boolean;
 }
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
 // The unauthenticated public destinations are exactly:
-//   Home · Browse Found Items · I Found Something · Become an Agent · Sign In
+//   Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
 // "Agent Portal" is deliberately NOT a public destination any more. Agent
 // ACCESS is unchanged and still lives at /agent_portal — it is now reached
 // through "Become an Agent" (the public explanation of the role) and through
 // Sign In → Agent. The internal label still exists in translations for
 // non-navigation use, but no public surface renders it as a destination.
 
-export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent }: NavbarProps) {
+export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, isReportLostView = false }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -147,6 +149,16 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     document.getElementById('main-content')?.focus();
   };
 
+  const handleReportLostClick = () => {
+    if (onReportLost) {
+      onReportLost();
+      setIsOpen(false);
+      document.getElementById('main-content')?.focus();
+    } else {
+      handleNavClick('owner');
+    }
+  };
+
   const handleAccountClick = () => {
     if (onOpenAccount) onOpenAccount();
     setIsOpen(false);
@@ -161,7 +173,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // the UX-02 contract asks for the shared `Button`, and PI-1/C5
   // (focusContract.test.ts) requires exactly ONE focus treatment, so the whole
   // declaration is gone. Sign In now renders as
-  //   <Button variant="primary" size="md">  →  44px / text-body / rounded-standard
+  //   <Button variant="outline" size="md">  →  44px / text-body / rounded-standard
   // and inherits the primitive's height, radius, type step and single global
   // focus indicator instead of re-deriving them.
   //
@@ -224,9 +236,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // `whitespace-nowrap` (a label never wraps) and `shrink-0` (a label never
   // compresses) stay: they are correctness, not style. The 40px minimum is
   // raised to the 44px touch floor.
-  const navLinkClass = (view: string) =>
+  const isBrowseView = currentView === 'owner' && !isReportLostView;
+  const navLinkClass = (view: string, active = currentView === view) =>
     'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small px-2 text-body font-medium transition-colors cursor-pointer ' +
-    (currentView === view
+    (active
       ? 'bg-[var(--appearance-surface)] font-semibold text-[var(--appearance-primary)] shadow-raised'
       : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]');
 
@@ -236,8 +249,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 300, damping: 30 };
 
-  const navLinkUnderline = (view) =>
-    currentView === view ? (
+  const navLinkUnderline = (view: string, active = currentView === view) =>
+    active ? (
       <motion.span
         layoutId="nav-underline"
         className="absolute bottom-0 left-2 right-2 h-0.5 bg-[var(--appearance-primary)] rounded-full"
@@ -247,7 +260,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
 
   return (
     <>
-      <header className="r4m-public-nav h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 text-[var(--appearance-text-primary)] shadow-raised backdrop-blur-xl">
+      <header className="r4m-public-nav nav h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95 text-[var(--appearance-text-primary)] shadow-raised backdrop-blur-xl">
         {/* UX-02 — THE HEADER SHARES THE PAGE GRID, AND ITS CHROME IS TOKEN-BASED.
         
             §12 asked for two things here and they are the same fix:
@@ -268,7 +281,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             `gap-2 lg:gap-3`): the row's own breathing room comes from the
             centred nav box, which is a real distribution of space rather than a
             fixed gap, so the extra 4px bought nothing but a tighter fit. */}
-        <div className="r4m-public-nav-inner mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12">
+        <div className="r4m-public-nav-inner wrap navin mx-auto flex w-full max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-12">
           {/* Brand Logo Group
               BATCH 2 (navbar): this was a `div role="button"` with a hand-rolled
               Enter/Space keydown handler. Return4me navigates by switching the
@@ -309,8 +322,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               fixing a width constraint.
               The group renders at `xl` and up only — see `navLinkClass` above for
               the measurement behind that breakpoint. Below it, the compact menu
-              carries the same four destinations. */}
-          <nav className="hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
+              carries the same five destinations. */}
+          <nav className="links hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
             {/* BATCH 2 (navbar): the active destination was only ever expressed
                 as a colour + underline, so assistive technology had no way to
                 tell where the visitor currently was. Each public destination now
@@ -323,9 +336,13 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               {'Home'}
               {navLinkUnderline('home')}
             </button>
-            <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner')} aria-current={currentView === 'owner' ? 'page' : undefined}>
+            <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner', isBrowseView)} aria-current={isBrowseView ? 'page' : undefined}>
               {'Browse found items'}
-              {navLinkUnderline('owner')}
+              {navLinkUnderline('owner', isBrowseView)}
+            </button>
+            <button onClick={handleReportLostClick} className={navLinkClass('owner', isReportLostView)} aria-current={isReportLostView ? 'page' : undefined}>
+              {'I Lost Something'}
+              {navLinkUnderline('owner', isReportLostView)}
             </button>
             <button onClick={() => handleNavClick('finder')} className={navLinkClass('finder')} aria-current={currentView === 'finder' ? 'page' : undefined}>
               {t.finderBtn}
@@ -384,8 +401,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               than a button, because "My Account" is a destination, not an
               action. */}
           {!isTokenOnlySession && (
-            <div className="hidden xl:flex shrink-0 items-center gap-2">
-              <Button variant="outline" size="md" onClick={() => onRegisterAgent ? onRegisterAgent() : handleNavClick('becomeAgent')} aria-label="Register as a Return4me agent">
+            <div className="acts hidden xl:flex shrink-0 items-center gap-2">
+              <Button variant="primary" size="md" onClick={() => onRegisterAgent ? onRegisterAgent() : handleNavClick('becomeAgent')} aria-label="Register as a Return4me agent">
                 Register
               </Button>
               {isAccountView || accountSignedIn ? (
@@ -403,7 +420,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                 </button>
               ) : (
                 <Button
-                  variant="primary"
+                  variant="outline"
                   size="md"
                   onClick={() => handleNavClick('signin')}
                   aria-current={currentView === 'signin' ? 'page' : undefined}
@@ -552,15 +569,28 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   {/* Owner (Lost) */}
                   <button
                     onClick={() => handleNavClick('owner')}
-                    aria-current={currentView === 'owner' ? 'page' : undefined}
+                    aria-current={isBrowseView ? 'page' : undefined}
                     className={`w-full flex min-h-[44px] items-center gap-3 rounded-standard px-3 py-3 text-body font-semibold transition-colors text-left cursor-pointer ${
-                      currentView === 'owner' 
+                      isBrowseView
                         ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' 
                         : 'text-[var(--appearance-text-primary)] hover:bg-[var(--appearance-surface-muted)]'
                     }`}
                   >
                     <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
                     <span>{'Browse found items'}</span>
+                  </button>
+
+                  <button
+                    onClick={handleReportLostClick}
+                    aria-current={isReportLostView ? 'page' : undefined}
+                    className={`w-full flex min-h-[44px] items-center gap-3 rounded-standard px-3 py-3 text-body font-semibold transition-colors text-left cursor-pointer ${
+                      isReportLostView
+                        ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]'
+                        : 'text-[var(--appearance-text-primary)] hover:bg-[var(--appearance-surface-muted)]'
+                    }`}
+                  >
+                    <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
+                    <span>{'I Lost Something'}</span>
                   </button>
 
                   {/* Finder (Found) */}
@@ -726,9 +756,9 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
         <button
           type="button"
           onClick={() => handleNavClick('owner')}
-          aria-current={currentView === 'owner' ? 'page' : undefined}
+          aria-current={isBrowseView ? 'page' : undefined}
           className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-small px-1 py-1 text-caption font-semibold transition-colors ${
-            currentView === 'owner' ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
+            isBrowseView ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >
           <Search size={ICON_SIZE.emphasis} aria-hidden="true" />

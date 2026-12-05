@@ -82,6 +82,7 @@ jobs:
         run: npm run audit:browser
         env:
           R4M_BROWSER_AUDIT_OUTPUT: ${{ runner.temp }}/return4me-browser-audit.json
+          R4M_SCREENSHOT_DIR: ${{ runner.temp }}/return4me-r0-screenshots
 
       - name: Responsive and route acceptance (synthetic data)
         run: npm run audit:responsive
@@ -97,6 +98,7 @@ jobs:
           path: |
             ${{ runner.temp }}/return4me-browser-audit.json
             ${{ runner.temp }}/return4me-responsive-audit.json
+            ${{ runner.temp }}/return4me-r0-screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
 

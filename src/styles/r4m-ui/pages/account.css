@@ -1,0 +1,25 @@
+/* Claimant artboard: rules whose values differ from r4m-ui.base.css. Load after the base file. Root: .r4m-ui[data-r4m-page="account"] */
+.r4m-ui[data-r4m-page="account"] .wrap{width:100%;max-width:1320px;margin:0 auto;padding:0 32px}
+.r4m-ui[data-r4m-page="account"] .top{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.9);backdrop-filter:blur(14px);border-bottom:1px solid #E4DDCC}
+.r4m-ui[data-r4m-page="account"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:12px;font:700 14.5px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.r4m-ui[data-r4m-page="account"] .btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.r4m-ui[data-r4m-page="account"] .btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(234,122,28,.8)}
+.r4m-ui[data-r4m-page="account"] .side a, .r4m-ui[data-r4m-page="account"] .side button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:0;background:none;font:700 14.5px 'Plus Jakarta Sans';color:#3D4D44;text-decoration:none;cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.r4m-ui[data-r4m-page="account"] .side button:hover{background:#EEE8DA;color:#0B3B26}
+.r4m-ui[data-r4m-page="account"] .side button.on{background:#0B3B26;color:#fff}
+.r4m-ui[data-r4m-page="account"] .side .cnt{margin-left:auto;font-size:12px;padding:2px 8px;border-radius:999px;background:#EA7A1C;color:#1F1003}
+@keyframes r4m-account-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.r4m-ui[data-r4m-page="account"] .rv{animation:r4m-account-rise .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes r4m-account-pulse{0%{box-shadow:0 0 0 0 rgba(234,122,28,.55)}70%{box-shadow:0 0 0 10px rgba(234,122,28,0)}100%{box-shadow:0 0 0 0 rgba(234,122,28,0)}}
+.r4m-ui[data-r4m-page="account"] .tlr{display:flex;gap:16px;position:relative;padding-bottom:22px}
+.r4m-ui[data-r4m-page="account"] .tlr:last-child{padding-bottom:0}
+.r4m-ui[data-r4m-page="account"] .tlr .b{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none;z-index:1}
+.r4m-ui[data-r4m-page="account"] .tlr .ln{position:absolute;left:15px;top:32px;bottom:0;width:2px}
+.r4m-ui[data-r4m-page="account"] .b.done{background:#0B3B26;color:#fff}
+.r4m-ui[data-r4m-page="account"] .b.cur{background:#EA7A1C;color:#1F1003;animation:r4m-account-pulse 2s infinite}
+.r4m-ui[data-r4m-page="account"] .b.todo{background:#EFE9DB;color:#56655C}
+.r4m-ui[data-r4m-page="account"] .mini{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;border:1px solid #E4DDCC;background:#fff;text-decoration:none;color:#0F2419;transition:transform .3s,border-color .3s}
+.r4m-ui[data-r4m-page="account"] .mini:hover{transform:translateX(4px);border-color:#0B3B26;color:#0F2419}
+.r4m-ui[data-r4m-page="account"] .sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px)}
+.r4m-ui[data-r4m-page="account"] .row{display:flex;gap:16px;align-items:center;padding:18px 20px;border-top:1px solid #EFE9DB;flex-wrap:wrap}
+@media (max-width:760px){.r4m-ui[data-r4m-page="account"] .wrap{padding:0 16px}}

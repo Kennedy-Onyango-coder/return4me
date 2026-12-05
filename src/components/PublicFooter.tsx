@@ -56,7 +56,7 @@ export default function PublicFooter({
   onFeeSchedule,
 }: PublicFooterProps) {
   return (
-    <footer className="r4m-public-footer relative isolate overflow-hidden border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
+    <footer className="r4m-public-footer foot relative isolate overflow-hidden border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--appearance-primary)] to-transparent opacity-80"
@@ -70,7 +70,7 @@ export default function PublicFooter({
         className="pointer-events-none absolute -right-12 -top-20 h-48 w-48 rounded-full border border-[var(--appearance-primary)] opacity-[0.08]"
       />
 
-      <div className="relative mx-auto max-w-7xl px-5 pb-6 pt-12 sm:px-12 sm:pt-16">
+      <div className="wrap relative mx-auto max-w-7xl px-5 pb-6 pt-12 sm:px-12 sm:pt-16">
         <div className="grid gap-12 border-b border-[var(--appearance-border)] pb-11 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)] lg:gap-16">
           <div className="max-w-md">
             <div className="flex min-h-12 flex-col items-start justify-center gap-2">
