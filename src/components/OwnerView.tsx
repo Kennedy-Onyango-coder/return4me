@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import R4mPage from './r4m/R4mPage';
 import { translations } from '../types';
 import VerificationForm from './VerificationForm';
 import { trapModalFocus } from '../utils/modalFocus';
@@ -1122,7 +1123,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   };
 
   return (
-    <div className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
+    <R4mPage page="browse" className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
       
       {/* Search & Listing View */}
       {verificationStep === 'search' && (
@@ -2426,6 +2427,6 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
         </div>
       )}
 
-    </div>
+    </R4mPage>
   );
 }
