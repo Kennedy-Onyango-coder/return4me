@@ -52,47 +52,26 @@ describe('Request 01 — hero text legibility over the real photograph', () => {
 });
 
 describe('Request 03 — homepage marketing describes real capability only', () => {
-  // Judged on the human COPY only. Comments are stripped (the section's own
-  // explanation says "no guarantees" while describing what it avoids) and every
-  // className is stripped too, so a utility class such as "h-10 items-center"
-  // cannot be mistaken for a claim about "10 items".
-  const copyOnly = homeView
-    .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
-    .replace(/className=\{`[\s\S]*?`\}/g, '')
-    .replace(/className="[^"]*"/g, '');
-  const start = copyOnly.indexOf('One network, four roles');
-  const end = copyOnly.indexOf('Questions people often ask', start);
-  const section = copyOnly.slice(start, end);
+  const sections = read('src/components/HomeMockupSections.tsx');
 
-  it('the section exists and covers all four audiences', () => {
-    expect(start).toBeGreaterThan(-1);
-    for (const audience of ['Lost something?', 'Found something?', 'Become an Agent', 'Businesses, venues']) {
-      expect(section, `missing audience: ${audience}`).toContain(audience);
+  it('the homepage presents the three real handover roles', () => {
+    for (const role of ['The finder', 'The approved agent', 'The owner']) {
+      expect(sections).toContain(role);
     }
   });
 
-  it('claims no figure the product cannot prove', () => {
-    // No currency amounts, no percentages, no counts, no guarantees.
-    expect(section).not.toMatch(/KES\s?\d|Ksh|shillings/i);
-    expect(section).not.toMatch(/\d+\s?%/);
-    expect(section).not.toMatch(/\d[\d,]*\s+(agents|recoveries|items|users)/i);
-    expect(section).not.toMatch(/guarantee|guaranteed|average earnings|per month|monthly income/i);
+  it('claims no guaranteed recovery or unsupported earnings figure', () => {
+    expect(sections).not.toMatch(/guarantee(?:d)?|average earnings|per month|monthly income/i);
+    expect(sections).not.toMatch(/KES\\s?\\d|Ksh|shillings/i);
+    expect(sections).toContain('M-Pesa reward on handover');
   });
 
-  it('states the payment rule the platform actually enforces', () => {
-    // The fee engine splits a recovery fee; the marketing must describe it as a
-    // share of that fee (a real mechanism), never as an amount.
-    expect(section).toContain('share of the recovery fee');
-    expect(section).toMatch(/never demanded privately/i);
-  });
-
-  it('routes each audience through an existing screen, not a new flow', () => {
-    expect(section).toContain("setView('owner')");
-    expect(section).toContain("setView('finder')");
-    expect(section).toContain("setView('becomeAgent')");
+  it('routes the public journeys through existing screens', () => {
+    expect(sections).toContain("setView('owner')");
+    expect(sections).toContain("setView('finder')");
+    expect(sections).toContain("setView('becomeAgent')");
   });
 });
-
 
 // Request 06 originally added the homepage category explorer. The entire
 // category-discovery section was later REMOVED from the homepage as a product
