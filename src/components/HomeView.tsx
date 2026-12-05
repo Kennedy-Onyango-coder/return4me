@@ -1,17 +1,12 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { translations } from '../types';
 import {
-  Search, MapPin, ShieldCheck, Lock,
-  Users, ChevronLeft, ChevronRight,
-  ScanLine, Smartphone, CheckCircle, ArrowRight, Clock, Monitor, Store,
-  Pause, Play
+  Search, ChevronLeft, ChevronRight, ArrowRight, Pause, Play
 } from 'lucide-react';
 import Button from './ui/Button';
 import SectionHeading from './ui/SectionHeading';
 import { ICON_SIZE } from './ui/iconSize';
 import { motion, AnimatePresence } from 'motion/react';
-import { formatActiveAgentCount } from '../utils/agentCountLabel';
-import HomeMarketplace from './HomeMarketplace';
 import HomeMockupSections from './HomeMockupSections';
 
 type ViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'signin' | 'becomeAgent';
@@ -40,7 +35,7 @@ interface HomeViewProps {
 export default function HomeView(props: HomeViewProps) {
   const {
     setView, categories,
-    activeAgentsCount, recentItems, recentItemsLoading, recentItemsError,
+    recentItems, recentItemsLoading, recentItemsError,
     onRetryRecentItems, onOpenItem,
   } = props;
   const t = translations.en;
@@ -202,28 +197,8 @@ export default function HomeView(props: HomeViewProps) {
     },
   ];
 
-  // ── HOW IT WORKS STEPS ──────────────────────────────────────────────────
-  const steps = [
-    {
-      title: 'Search or report',
-      desc: 'Browse found items held by approved agents, or submit a report for something you have found.',
-    },
-    {
-      title: 'Verify ownership',
-      desc: 'If you recognise an item, follow the private claim process and provide the information needed to verify that it belongs to you.',
-    },
-    {
-      title: 'Review the fee',
-      desc: 'M-Pesa supports applicable fees. Any applicable claim fee is shown before payment.',
-    },
-    {
-      title: 'Collect in person',
-      desc: 'Complete the handover with the assigned approved agent after the ownership checks are complete.',
-    },
-  ];
-
   return (
-    <div className="w-full">
+    <div className="r4m-home-page w-full">
       {/* ───────── HERO STORY SLIDESHOW ───────── */}
       <section
         role="region"
