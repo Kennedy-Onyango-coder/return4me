@@ -429,30 +429,30 @@ export default function PublicItemView({
                     ) : null}
 
                     {foundDate ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Found date'}</dt>
-                        <dd className={factValueClass}>{foundDate}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass + " k"}>{'Found date'}</dt>
+                        <dd className={factValueClass + " v"}>{foundDate}</dd>
                       </div>
                     ) : null}
 
                     {reportedAt ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Reported'}</dt>
-                        <dd className={factValueClass}>{reportedAt}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass + " k"}>{'Reported'}</dt>
+                        <dd className={factValueClass + " v"}>{reportedAt}</dd>
                       </div>
                     ) : null}
 
                     {identifyingDetails ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Identifying details'}</dt>
-                        <dd className={factValueClass}>{identifyingDetails}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass + " k"}>{'Identifying details'}</dt>
+                        <dd className={factValueClass + " v"}>{identifyingDetails}</dd>
                       </div>
                     ) : null}
 
                     {heldAtLine ? (
-                      <div>
-                        <dt className={factLabelClass}>{'Held at'}</dt>
-                        <dd className={factValueClass}>{heldAtLine}</dd>
+                      <div className="fact">
+                        <dt className={factLabelClass + " k"}>{'Held at'}</dt>
+                        <dd className={factValueClass + " v"}>{heldAtLine}</dd>
                       </div>
                     ) : null}
                   </dl>
