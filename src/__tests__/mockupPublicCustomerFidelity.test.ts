@@ -80,8 +80,9 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('.r4m-admin-overview-command');
     expect(css).toContain('.r4m-admin-overview-attention');
     expect(css).toContain('prefers-reduced-motion: reduce');
-    expect(admin).toContain('PayoutIntegrityHubsTable');
-    expect(admin).toContain('Payment Webhooks');
+    expect(navRegistry).toContain("id: 'payouts'");
+    expect(navRegistry).toContain("label: 'Payment Webhooks'");
+    expect(navRegistry).toContain("id: 'webhook_deliveries'");
   });
 
   it('keeps the mockup motion treatment subordinate to reduced-motion preferences', () => {
