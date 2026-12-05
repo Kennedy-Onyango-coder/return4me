@@ -232,7 +232,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 
   it('keeps one interaction per card and the /item/:id link that carries it', () => {
-    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(2);
+    expect((DISCOVERY.match(/<a\\s/g) || []).length).toBe(2);
     expect(marketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
     expect(marketplaceTsx).toContain('onOpenItem(item.id)');
   });
