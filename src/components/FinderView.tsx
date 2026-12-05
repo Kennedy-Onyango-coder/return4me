@@ -867,7 +867,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
     <div className="r4m-finder-layout max-w-3xl mx-auto px-4 py-8 fade-in">
       {/* Title */}
       <div className="r4m-finder-heading text-center mb-8">
-        <p className="r4m-finder-eyebrow">I found something</p>\n        <h1 className="text-3xl font-extrabold text-primary-green mb-2">{t.finderTitle}</h1>
+        <p className="r4m-finder-eyebrow">I found something</p>
+        <h1 className="text-3xl font-extrabold text-primary-green mb-2">{t.finderTitle}</h1>
         <p className="text-ink-muted text-sm max-w-xl mx-auto">{t.finderSubtitle}</p>
       </div>
 
