@@ -19,8 +19,8 @@ describe('R5 Admin Console artboard composition', () => {
   });
 
   it('animates the complete authenticated Admin shell and respects reduced motion', () => {
-    expect(shell).toContain("surface === 'admin' ? 'r4m-admin-shell' : ''");
-    expect(css).toContain('.r4m-admin-shell');
+    expect(shell).toContain("surface === 'admin' ? 'r4m-admin-full-shell' : ''");
+    expect(css).toContain('.r4m-admin-full-shell');
     expect(css).toContain('animation: r4m-admin-rise .6s');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('animation: none !important');
