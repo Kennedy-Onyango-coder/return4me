@@ -449,6 +449,12 @@ export default function PublicItemView({
                       ownership claim. 52px tall, the full width of the details
                       column, and the same session-gated handler as before. */}
                   <div className="r4m-item-claim-panel mt-auto pt-8">
+                    <h2 className="r4m-item-claim-heading">Is this yours?</h2>
+                    <ol className="r4m-item-claim-steps">
+                      <li><span>1</span><div><strong>Prove it’s yours</strong><p>Answer a few questions only the owner would know.</p></div></li>
+                      <li><span>2</span><div><strong>Pay the recovery fee by M-Pesa</strong><p>The fee for this category is shown before you pay.</p></div></li>
+                      <li><span>3</span><div><strong>Collect with your code and ID</strong><p>The agent matches your national ID before release.</p></div></li>
+                    </ol>
                     <Button
                       variant="accent"
                       size="lg"
