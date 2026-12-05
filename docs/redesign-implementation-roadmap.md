@@ -193,7 +193,9 @@ Implementation guardrails:
 
 - [x] Fast-forwarded `feat/r0-exact-design-foundation` onto latest `main` (`48a1b51f489d041a4fd57bc8db2494c4ada22f62`, including handoff commit `69dc1b3eed0e56d905a1cdee9c39b7f5ce013b0a`).
 - [x] Moved the complete handoff pack to `design/return4me-design-handoff/` in commit `ad8144257413867160b4de79e9f031b810dfc289`; all 25 files match the attached ZIP by Git blob SHA and byte size. The content-preserving path move was committed through GitHub's Git tree API because no local Git working tree is available to invoke shell `git mv`.
-- [ ] Copy the base and ten page stylesheets unchanged into `src/styles/r4m-ui/`, import them after Tailwind, and preserve existing font links in `index.html`.
+- [x] Copy the base and ten page stylesheets unchanged into `src/styles/r4m-ui/`, import them after Tailwind, and preserve the existing font links in `index.html`.
 - [ ] Add shared `R4mPage`, `PublicNav`, `PublicFooter`, `Button`, `Pill`, `LiveDot`, `ItemCard` and `ItemMedia`; retain existing session-aware navigation, theme control, legal/support destinations and app actions.
-- [ ] Add focused source-contract tests for stylesheet parity, page wrapper, sensitive media masking, keyboard focus and reduced motion. Do not weaken contrast/focus guards.
-- [ ] Run exact-head lint, tests, build, browser/responsive audits and secret guard; compare changed public-shell screenshots at 1440px and 390px before merge. Stop for user review after R0.
+- [x] Add focused source-contract tests for stylesheet parity, page wrapper, sensitive media masking, keyboard focus, reduced motion, public navigation and footer destinations. Do not weaken contrast/focus guards.
+- [ ] Run exact-head lint, tests, build, browser/responsive audits and secret guard; compare the anonymous Home/Browse and authenticated Report Lost screenshots at 1440px and 390px against the approved PNG artboards before merge. Stop for user review after R0.
+
+- Browser CI now captures six full-page screenshots (Home, Browse, Report Lost at 1440px and 390px) and uploads them with the browser/responsive audit JSON; anonymous public-shell captures are separated from authenticated Report Lost captures.

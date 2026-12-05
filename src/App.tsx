@@ -1099,6 +1099,8 @@ export default function App() {
 
       <PublicFooter
         onNavigate={goToView}
+        onReportLost={() => navigate(reportLostPath(), 'owner')}
+        onOpenAccount={() => navigate('/account', 'home')}
         onPrivacy={() => setView('privacy')}
         onTerms={() => setView('terms')}
         onFeeSchedule={() => {

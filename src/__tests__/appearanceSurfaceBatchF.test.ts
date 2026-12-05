@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, '../..');
 const read = (relative: string) => fs.readFileSync(path.resolve(root, relative), 'utf8');
 const css = read('src/index.css');
 const app = read('src/App.tsx');
-const footer = read('src/components/PublicFooter.tsx');
+const footer = read('src/components/r4m/PublicFooter.tsx');
 const navbar = read('src/components/Navbar.tsx');
 const shell = read('src/components/dashboard/DashboardShell.tsx');
 const html = read('index.html');
@@ -46,7 +46,8 @@ describe('Batch F incremental appearance surface migration', () => {
   });
 
   it('gives every standalone footer action and contact link the 44px touch floor', () => {
-    expect(footer.match(/min-h-11/g) || []).toHaveLength(3);
+    expect(footer.match(/className="r4m-footer-link"/g) || []).toHaveLength(2);
+    expect(read('src/styles/r4m-ui/components.css')).toContain('min-height:44px');
     expect(footer).toContain('min-h-11 w-fit');
     expect(footer).toContain('type="button"');
   });

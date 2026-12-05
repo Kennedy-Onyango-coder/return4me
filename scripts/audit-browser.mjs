@@ -17,10 +17,21 @@ const source = fs.readFileSync(path.join(root, 'src/db/database.ts'), 'utf8');
 const seed = source.slice(source.indexOf('const list = ['), source.indexOf('// Derives Recovery Fee Engine inputs'));
 const categories = [...seed.matchAll(/id: "([^"]+)",[\s\S]*?name_en: "([^"]+)",[\s\S]*?name_sw: "([^"]+)",[\s\S]*?total_fee: (\d+),[\s\S]*?is_sensitive_document: (true|false)/g)]
   .map((m) => ({ id: m[1], name_en: m[2], name_sw: m[3], total_fee: +m[4], is_sensitive_document: m[5] === 'true' }));
+let customerSessionEnabled = false;
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/__audit/customer-session') {
+    customerSessionEnabled = url.searchParams.get('enabled') === 'true';
+    res.writeHead(204).end();
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
+    if (url.pathname === '/api/customer/me' && !customerSessionEnabled) {
+      res.statusCode = 401;
+      res.end(JSON.stringify({ error: 'Unauthorized' }));
+      return;
+    }
     const responses = {
       '/api/categories': categories,
       '/api/stats': { activeAgentsCount: 0 }, '/api/items/search': [],
@@ -187,7 +198,24 @@ try {
   await evaluate('history.back()'); await sleep(700);
   const mobileReportLostBack = await evaluate('location.pathname');
   if (mobileReportLostBack !== '/') throw new Error(`Mobile browser Back after I Lost Something failed: ${mobileReportLostBack}`);
-  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack, mobileReportLostFound, mobileReportLost, mobileReportLostBack });
+
+  // Capture Browse in the anonymous public state to match the public artboards.
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const anonDesktopBrowseFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='Browse found items');if(!b)return false;b.click();return true})()`);
+  if (!anonDesktopBrowseFound) throw new Error('Anonymous desktop Browse destination was not found');
+  await sleep(700);
+  const anonDesktopDestination = await evaluate(`({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()})`);
+  if (anonDesktopDestination.path !== '/lost' || anonDesktopDestination.current !== 'Browse found items') throw new Error(`Anonymous desktop Browse state failed: ${JSON.stringify(anonDesktopDestination)}`);
+  screenshots.push(await captureFullPage('browse-1440'));
+  await evaluate('history.back()'); await sleep(700);
+  const anonDesktopBack = await evaluate('location.pathname');
+  if (anonDesktopBack !== '/') throw new Error(`Anonymous desktop browser Back failed: ${anonDesktopBack}`);
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  const sessionEnabled = await fetch(`http://127.0.0.1:${HTTP_PORT}/__audit/customer-session?enabled=true`);
+  if (!sessionEnabled.ok) throw new Error('Could not enable the synthetic customer session for authenticated route audits');
+  await evaluate('location.reload()'); await sleep(1800);
+
+  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack, mobileReportLostFound, mobileReportLost, mobileReportLostBack, anonDesktopBrowseFound, anonDesktopDestination, anonDesktopBack });
 
   // Desktop navigation must expose the named landmark, mark the active page,
   // and participate in native browser history as well.
@@ -197,7 +225,6 @@ try {
   await sleep(700);
   const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
   if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'Browse found items') throw new Error(`Desktop active Browse found items destination failed: ${JSON.stringify(desktopDestination)}`);
-  screenshots.push(await captureFullPage('browse-1440'));
   await evaluate('history.back()'); await sleep(700);
   const desktopBack = await evaluate('location.pathname');
   if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
