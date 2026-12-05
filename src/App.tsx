@@ -790,7 +790,7 @@ export default function App() {
         onSignOut={logout}
       >
         <Suspense fallback={<ViewLoadingFallback />}>
-          {dashboardSurface === 'account' && <R4mPage page="account" className="r4m-customer-account-page">{accountSurface}</R4mPage>}
+          {dashboardSurface === 'account' && <R4mPage page="account" className="r4m-customer-account-page"><div className="r4m-account-content">{accountSurface}</div></R4mPage>}
 
           {dashboardSurface === 'agent' && (
             /* PHASE 16.1 BATCH 3 (H-1 / M-6) — the App-level category source and
