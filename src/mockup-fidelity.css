@@ -258,3 +258,128 @@
 @media (prefers-reduced-motion: reduce) {
   .r4m-mockup-app .r4m-agent-nav a { transition-duration: .01ms !important; }
 }
+
+
+/* Admin Console artboard: green operator rail, restrained cream workspace,
+   and a high-contrast operations command surface. Existing controls and
+   server-owned values remain untouched. */
+.r4m-mockup-app .r4m-admin-workspace {
+  color: #0F2419;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar {
+  background: #0B3B26;
+  border: 1px solid #145236;
+  border-radius: 18px;
+  padding: 14px 10px;
+  color: #FFFFFF;
+  box-shadow: none;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar .r4m-admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 0;
+  overflow: visible;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar .r4m-admin-nav button {
+  width: 100%;
+  min-height: 42px;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: 9px;
+  margin: 0;
+  padding: 9px 11px;
+  color: #DCEBE1;
+  text-align: left;
+  white-space: normal;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar .r4m-admin-nav button[aria-current="page"] {
+  background: #24563D;
+  color: #FFFFFF;
+  box-shadow: inset 3px 0 #EA7A1C;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar .r4m-admin-nav button:hover {
+  background: #194B32;
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar [class*="border-"] {
+  border-color: rgba(220,235,225,.2);
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar button[aria-label*="navigation sidebar"] {
+  color: #DCEBE1;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-topbar {
+  min-height: 56px;
+  border-radius: 12px;
+  box-shadow: none;
+  background: #FFFFFF;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-page-heading {
+  border-color: #E4DDCC;
+  padding-bottom: 16px;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command {
+  min-height: 156px;
+  border: 0;
+  border-radius: 18px;
+  background: #0B3B26;
+  color: #FFFFFF;
+  box-shadow: none;
+  padding: 28px;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command h2,
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command p {
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command > div:first-child {
+  display: none;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command nav {
+  gap: 8px;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command nav button {
+  border: 1px solid rgba(255,255,255,.28);
+  background: rgba(255,255,255,.08);
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command nav button:hover {
+  background: rgba(255,255,255,.16);
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-attention {
+  gap: 12px;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-attention > * {
+  min-width: 0;
+  border: 1px solid #E4DDCC;
+  border-radius: 16px;
+  background: #FFFFFF;
+  box-shadow: none;
+}
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-activity,
+.r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-money {
+  border-radius: 16px;
+}
+@media (max-width: 1023px) {
+  .r4m-mockup-app .r4m-admin-workspace .r4m-admin-sidebar {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command {
+    padding: 22px;
+  }
+  .r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command nav {
+    width: 100%;
+  }
+  .r4m-mockup-app .r4m-admin-workspace .r4m-admin-overview-command nav button {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-mockup-app .r4m-admin-workspace * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
