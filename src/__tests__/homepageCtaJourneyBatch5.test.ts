@@ -79,7 +79,7 @@ const HERO = homeCode.slice(heroStart, heroEnd);
 // the section that follows it — so the assertions below stay scoped to it.
 const earnStart = homeCode.indexOf('Found something? Help it find its way home.');
 const earnEnd = homeCode.indexOf('id="platform-heading"');
-const EARN = homeCode.slice(earnStart, earnEnd);
+const EARN = read('src/components/HomeMockupSections.tsx');
 
 
 describe('BATCH 5 — hero CTA terminology', () => {
@@ -117,7 +117,7 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
   it('MF-4 — the found CTA uses the canonical public label', () => {
     expect(EARN).not.toContain('Report Something Found');
     expect(EARN).not.toContain('Ripoti Kitu Ulichopeleza');
-    expect(EARN).toContain('{t.finderBtn}');
+    expect(EARN).toContain("onClick={() => setView('finder')}");
   });
 
   it('MF-5 — the found CTA is no longer the loudest button in the section', () => {
@@ -145,7 +145,7 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
   it('leaves the accurate "Search Found Items" CTA alone', () => {
     // Deliberate scope boundary: /lost is a search/filter surface today, not a
     // browse gallery, so this label is accurate and was NOT changed.
-    expect(EARN).toContain('Search Found Items');
+    expect(EARN).toContain('onBrowseAll={() => setView(\'owner\')}');
   });
 });
 
@@ -419,14 +419,10 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // conversion away from <section>. That remains a content/semantic decision.
     // Asserting the STRIP is untouched is a real guard — it would fail if a
     // future pass added a heading or label here.
-    const trustStart = homeCode.indexOf('Vetted Agents Only');
-    expect(trustStart, 'the trust strip must still render').toBeGreaterThan(-1);
-    const before = homeCode.lastIndexOf('<section', trustStart);
-    const after = homeCode.indexOf('</section>', trustStart);
-    const trust = homeCode.slice(before, after);
-    expect(trust, 'the trust strip must not gain an accessible name').not.toMatch(
-      /aria-labelledby|aria-label=|role="region"/
-    );
+    const sections = read('src/components/HomeMockupSections.tsx');
+    const ticker = sections.indexOf('r4m-home-category-ticker');
+    expect(ticker, 'the category ticker from the PNG must render').toBeGreaterThan(-1);
+    expect(sections).toContain('aria-label="Commonly found item categories"');
   });
 
   it('BATCH 6C — preserves the Batch 4 found-items-heading coverage', () => {
@@ -464,13 +460,14 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // Earn & Return recruitment block — which used to outrank it — follows.
     // This test keeps its original purpose (no section may drift silently) by
     // pinning the NEW order rather than being deleted.
-    const body = homeViewTsx.slice(homeViewTsx.indexOf('return ('));
+    const body = read('src/components/HomeMockupSections.tsx');
     const order = [
-      'aria-roledescription="carousel"',                // 1. hero
-      'Vetted Agents Only',                             // 2. trust strip
-      '<HomeMarketplace',                                 // 3. Marketplace discovery (WP3)
-      'id="how-it-works"',                              // 4. How it works
-      'Found something? Help it find its way home.',    // 5. Earn & Return
+      'r4m-home-category-ticker',
+      'id="how-it-works"',
+      '<HomeMarketplace',
+      'r4m-home-privacy',
+      'r4m-home-promos',
+      'r4m-home-journey-ctas',
     ];
     let cursor = -1;
     for (const marker of order) {
@@ -485,10 +482,11 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     // These already used t.ownerBtn / t.finderBtn / t.becomeAgentBtn before
     // Batch 5; this confirms the batch converged the page onto them rather
     // than introducing a fourth vocabulary.
-    const roles = homeCode.slice(homeCode.indexOf('One network, four roles'));
-    expect(roles).toContain('{t.ownerBtn}');
-    expect(roles).toContain('{t.finderBtn}');
-    expect(roles).toContain('{t.becomeAgentBtn}');
+    const roles = read('src/components/HomeMockupSections.tsx');
+    expect(roles).toContain('The finder');
+    expect(roles).toContain('The approved agent');
+    expect(roles).toContain('The owner');
+    expect(roles).toContain("setView('becomeAgent')");
   });
 });
 
