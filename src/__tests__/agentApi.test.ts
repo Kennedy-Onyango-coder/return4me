@@ -74,6 +74,7 @@ describe('typed operational Agent API transport', () => {
       privateDetailsMatched: true,
       physicalItemMatched: true,
       documentOrSerialChecked: true,
+      categorySpecificEvidenceChecked: true,
     };
     await agentApi.confirmViewing('token', 'CLM-1', verification);
     expect(fetchMock).toHaveBeenNthCalledWith(3, '/api/agents/claims/CLM-1/confirm-viewing', expect.objectContaining({
