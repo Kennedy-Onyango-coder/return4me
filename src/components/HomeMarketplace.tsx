@@ -218,6 +218,8 @@ export default function HomeMarketplace({
   return (
     <section
       id="found-items"
+      className="r4m-public-marketplace border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)] py-12 sm:py-16"
+      
       aria-labelledby="found-items-heading"
       className="border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)] py-12 sm:py-16"
     >
