@@ -472,7 +472,7 @@ export default function CustomerDashboard({
   };
 
   return (
-    <div className="w-full space-y-6">
+    <div className="r4m-public-account-page w-full space-y-6">
       {/*
         PHASE 15 BATCH 1 - PRIVATE DASHBOARD WORKSPACE.
         The navigation below contains exactly the destinations this surface
