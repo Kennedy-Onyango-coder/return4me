@@ -195,15 +195,15 @@ try {
   // Desktop navigation must expose the named landmark, mark the active page,
   // and participate in native browser history as well.
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='Browse found items');if(!b)return{landmark:!!nav,found:false};b.click();return{landmark:!!nav,found:true}})()`);
-  if (!desktopNav.landmark || !desktopNav.found) throw new Error(`Desktop navigation landmark/Browse found items destination missing: ${JSON.stringify(desktopNav)}`);
-  await sleep(700);
-  const desktopDestination = await evaluate(`(()=>({path:location.pathname,current:document.querySelector('nav[aria-label="Main navigation"] button[aria-current="page"]')?.innerText.trim()}))()`);
-  if (desktopDestination.path !== '/lost' || desktopDestination.current !== 'Browse found items') throw new Error(`Desktop active Browse found items destination failed: ${JSON.stringify(desktopDestination)}`);
+  const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const navBrowse=nav&&[...nav.querySelectorAll('button,a')].some(x=>x.innerText.trim()==='Browse found items');const hero=[...document.querySelectorAll('a.r4m-home-browse-link')].find(x=>x.innerText.trim().startsWith('Browse found items'));if(hero)hero.click();return{landmark:!!nav,browseAbsent:!navBrowse,heroBrowseFound:!!hero,heroBrowseHref:hero?.getAttribute('href')||null}})()`);
+  if (!desktopNav.landmark || !desktopNav.browseAbsent || !desktopNav.heroBrowseFound || desktopNav.heroBrowseHref !== '#found-items') throw new Error(`Desktop compact navigation/Home hero Browse placement failed: ${JSON.stringify(desktopNav)}`);
+  await sleep(500);
+  const desktopDestination = await evaluate(`(()=>{const target=document.getElementById('found-items');return{path:location.pathname,targetFound:!!target,targetVisible:!!target&&target.getBoundingClientRect().top<innerHeight,scrollY:scrollY}})()`);
+  if (desktopDestination.path !== '/' || !desktopDestination.targetFound || !desktopDestination.targetVisible || desktopDestination.scrollY < 1) throw new Error(`Home hero Browse action did not scroll to the found-items section: ${JSON.stringify(desktopDestination)}`);
   screenshots.push(await captureFullPage('browse-1440'));
-  await evaluate('history.back()'); await sleep(700);
+  await evaluate('window.scrollTo(0,0)'); await sleep(150);
   const desktopBack = await evaluate('location.pathname');
-  if (desktopBack !== '/') throw new Error(`Desktop browser Back did not restore home: ${desktopBack}`);
+  if (desktopBack !== '/') throw new Error(`Desktop Home hero Browse action changed route unexpectedly: ${desktopBack}`);
   const desktopReportLostFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
   if (!desktopReportLostFound) throw new Error('Desktop I Lost Something destination was not found');
   await sleep(700);
