@@ -860,6 +860,8 @@ export default function App() {
         }}
         onNavigate={(view) => goToView(view)}
         onRegisterAgent={() => navigate('/agent_portal', 'agent')}
+        onReportLost={() => navigate(reportLostPath(), 'owner')}
+        isReportLostView={route.kind === 'reportLost'}
       />
 
       {/* Main Content Area */}
