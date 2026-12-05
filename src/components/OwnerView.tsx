@@ -1185,25 +1185,25 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
             <div className="r4m-browse-entry-grid mt-4 grid gap-4 md:grid-cols-2">
               <div className="r4m-browse-entry-card r4m-browse-entry-report rounded-2xl border border-primary-green/20 bg-primary-green/5 p-4 sm:p-5 flex flex-col">
                 <h3 className="text-sm font-extrabold text-ink">
-                  {'I have lost it — I want to report it'}
+                  {'I’ve lost it and want to report it'}
                 </h3>
                 <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
-                  {'File a lost-item report. We compare it with found items that are eligible to be claimed and show you anything that looks similar. Your report stays private to you.'}
+                  {'File a private lost-item report. We compare it with found items that can be claimed and alert you when something looks similar.'}
                 </p>
                 <div className="mt-4">
                   <Button variant="primary" size="md" onClick={() => onReportLost && onReportLost()}>
                     <AlertTriangle size={14} />
-                    {'Report a Lost Item'}
+                    {'Report a lost item'}
                   </Button>
                 </div>
               </div>
 
               <div className="r4m-browse-entry-card r4m-browse-entry-search rounded-2xl border border-line-subtle bg-brand-beige/40 p-4 sm:p-5 flex flex-col">
                 <h3 className="text-sm font-extrabold text-ink">
-                  {'It may have been found — I want to search for it'}
+                  {'It may have been found and I want to search'}
                 </h3>
                 <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
-                  {'Search the items reported as found in the search below, then claim the one that is yours. Already started a claim? Track its status above.'}
+                  {'Search the items reported as found below, then claim the one that’s yours. Already started a claim? Track its status above.'}
                 </p>
                 <p className="mt-4 text-xs font-bold text-ink-muted">
                   {'Use the search below'}
