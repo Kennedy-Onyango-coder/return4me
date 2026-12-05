@@ -14,7 +14,7 @@ For every batch:
 2. Map the relevant artboard details to existing routes/components and identify missing states or functions. Preserve all existing capabilities unless the user explicitly approves a change.
 3. Implement directly in the GitHub repository in a small, cohesive batch.
 4. Run focused tests plus the repository's required CI checks: typecheck (`npm run lint`), Vitest (`npm test`), production build (`npm run build`), and the configured browser keyboard/focus and responsive/route acceptance checks.
-5. Merge/push to `main) only after checks pass on the exact commit being merged. Never force-push or overwrite a newer `main` head.
+5. Merge/push to `main` only after checks pass on the exact commit being merged. Never force-push or overwrite a newer `main` head.
 6. Report the batch scope, changed files, commit, exact test outcomes, and live URL/refresh instruction.
 7. Stop and wait for the user to inspect the live site before beginning the next batch.
 
@@ -70,9 +70,23 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 
 | Batch | Scope | Status |
 |---|---|---|
-| 1 | Mockup typography foundation: Bricolage Grotesque headings; Plus Jakarta Sans body/UI; JetBrains Mono technical values; design-system contract and regression test | In progress — PR #79; CI pending |
-| 2 | Public shell and discovery artboards | Not started |
+| 1 | Mockup typography foundation: Bricolage Grotesque headings; Plus Jakarta Sans body/UI; JetBrains Mono technical values; design-system contract and regression test | Merged to `main` — PR #79; merge commit `c44f4d83e983b1ea9c77c3de5422ab5f45e56f19` |
+| 2 | Public shell and discovery artboards | In progress — PR #80; initial CI failed on five stale homepage source-contract assertions plus a focus-outline violation; corrections committed, exact-head rerun pending |
 | 3 | Reporting, auth and claimant/customer workspace | Not started |
 | 4 | Agent and admin workspaces; final acceptance and completeness audit | Not started |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
+
+
+### Batch 2 CI failure audit and corrections — 2026-12-05
+
+**Initial exact-head run:** [Run #47503950514](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47503950514) failed after TypeScript lint passed. Vitest reported five homepage contract failures; production build, browser keyboard/focus, responsive/route acceptance and secret scan were skipped by the fail-fast workflow.
+
+- [x] Removed `outline-none` from the new hero search input so the global keyboard focus indicator remains visible.
+- [x] Restored the 8-point spacing rhythm in the hero's outer top margin.
+- [x] Matched the CTA vertical spacing to the shared 24px rhythm.
+- [x] Updated legacy homepage source-contract assertions to the mockup-aligned hero's display-copy token and 500/560/640px responsive minimum heights; the prior 350/380/410px assertions described the compact H-03 hero and no longer matched the user-approved Main artboard.
+- [x] Kept the existing carousel, both journeys, responsive image sources, reduced-motion handling and marketplace-backed search behaviour.
+- [ ] Exact-head rerun: pending; no merge until every configured job/check passes.
+
+The five failures were source-contract mismatches in `homepageClarityPerformanceBatch6.test.ts`, `homepageTypographyRegistrationRefresh.test.ts`, and `homepageUx03Hierarchy.test.ts`; the focus-outline and spacing failures exposed real accessibility/design-system issues and were corrected in `HomeView.tsx`. The next exact-head workflow is the acceptance evidence; no check is assumed to pass.
