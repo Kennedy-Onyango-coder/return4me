@@ -27,7 +27,7 @@ const withoutComments = (src: string) =>
 
 const stepperTsx = read('src/components/ui/Stepper.tsx');
 const ownerViewTsx = read('src/components/OwnerView.tsx');
-const homeViewTsx = read('src/components/HomeView.tsx');
+const homeViewTsx = read('src/components/HomeView.tsx') + read('src/components/HomeMockupSections.tsx') + read('src/components/HomeMarketplace.tsx');
 const homeMarketplaceTsx = read('src/components/HomeMarketplace.tsx');
 const finderViewTsx = read('src/components/FinderView.tsx');
 const publicItemTsx = read('src/components/PublicItemView.tsx');
@@ -287,7 +287,7 @@ describe('homepage found-item discovery (Phase 8.4)', () => {
     expect(homeMarketplaceTsx).toContain('error ? (');
     expect(homeMarketplaceTsx).toContain('filteredItems.length === 0 ? (');
     expect(homeMarketplaceTsx).toContain('<Skeleton shape="rect"');
-    expect((homeMarketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect((homeMarketplaceTsx.match(/<EmptyState/g) || []).length).toBe(4);
   });
 
   it('the empty state offers only the capability that actually exists', () => {
