@@ -9,7 +9,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), 'src', p), 'utf8');
 const HOME = read('components/HomeView.tsx');
 const SECTIONS = read('components/HomeMockupSections.tsx');
 const MARKETPLACE = read('components/HomeMarketplace.tsx');
-const code = [HOME, SECTIONS, MARKETPLACE].join('\n').replace(/\\/\*[\\s\\S]*?\\*\\//g, ' ').replace(/^[ \\t]*\\/\\/.*$/gm, ' ');
+const code = [HOME, SECTIONS, MARKETPLACE].join('\n');
 const CSS = read('index.css');
 const MOCKUP_CSS = read('mockup-fidelity.css');
 
