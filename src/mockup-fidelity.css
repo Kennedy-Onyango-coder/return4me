@@ -1044,7 +1044,10 @@
   .r4m-mockup-app .r4m-public-hero picture img,
   .r4m-mockup-app .r4m-hero-new-item,
   .r4m-mockup-app .r4m-hero-private-item,
-  .r4m-mockup-app .r4m-home-category-track {
+  .r4m-mockup-app .r4m-home-category-track,
+  .r4m-mockup-app .r4m-public-hero,
+  .r4m-mockup-app .r4m-browse-layout,
+  .r4m-mockup-app .r4m-item-detail-inner {
     animation: none !important;
   }
 }
