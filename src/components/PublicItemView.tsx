@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import R4mPage from './r4m/R4mPage';
 import { AlertCircle, ArrowLeft, Loader2, Lock, Package, ShieldCheck } from 'lucide-react';
 // UX-06 — the shared foundation, imported through the design-system barrel the
 // same way every other migrated surface imports it (never an individual ui
@@ -269,7 +270,7 @@ export default function PublicItemView({
   );
 
   return (
-    <div className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
+    <R4mPage page="item" className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
       <div className="r4m-item-detail-inner mx-auto max-w-5xl">
         {backLink}
 
@@ -490,6 +491,6 @@ export default function PublicItemView({
           </>
         )}
       </div>
-    </div>
+    </R4mPage>
   );
 }
