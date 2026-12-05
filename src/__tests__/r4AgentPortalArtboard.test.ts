@@ -18,7 +18,7 @@ describe('R4 Agent Portal artboard composition', () => {
   });
 
   it('applies full-page entrance motion to the authenticated shell, not only its content', () => {
-    expect(shell).toMatch(/surface === 'agent' \\? 'r4m-agent-shell'/);
+    expect(shell).toContain("surface === 'agent' ? 'r4m-agent-shell'");
     expect(css).toContain('.r4m-agent-shell');
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('.r4m-agent-portal-page > .w-full.fade-in');
