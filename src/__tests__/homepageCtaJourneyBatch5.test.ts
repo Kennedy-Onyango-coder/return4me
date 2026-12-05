@@ -261,7 +261,8 @@ describe('BATCH 5 — preservation: shared Button ownership boundary', () => {
 
 describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   it('keeps the Batch 3 appearance migration and the hero carousel', () => {
-    expect(homeViewTsx).toContain('r4m-home-how');\n    expect(homeViewTsx).toContain('r4m-public-hero');
+    expect(homeViewTsx).toContain('r4m-home-how');
+    expect(homeViewTsx).toContain('r4m-public-hero');
     expect(homeViewTsx).toContain('aria-roledescription="carousel"');
     expect(homeViewTsx).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
   });
