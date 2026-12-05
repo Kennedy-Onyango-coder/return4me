@@ -428,6 +428,7 @@
 }
 .r4m-mockup-app .r4m-home-section-heading > div { max-width: 560px; }
 .r4m-mockup-app .r4m-home-eyebrow {
+  font-family: "Plus Jakarta Sans", sans-serif;
   margin: 0 0 10px;
   color: #D86D13;
   font-size: 11px;
