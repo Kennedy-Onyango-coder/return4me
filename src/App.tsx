@@ -991,11 +991,13 @@ export default function App() {
 
           {currentView === 'finder' && (
             <R4mPage page="report-found" className="r4m-report-found-page">
+              <div className="r4m-public-finder-page">
               <FinderView
                 categories={categories}
                 categoriesLoading={categoriesLoading}
                 categoriesError={categoriesError}
               />
+              </div>
             </R4mPage>
           )}
 
