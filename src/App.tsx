@@ -796,12 +796,14 @@ export default function App() {
             /* PHASE 16.1 BATCH 3 (H-1 / M-6) — the App-level category source and
                its existing refresh callback, so AgentView no longer keeps a
                second, unrefreshed copy of /api/categories. */
-            <AgentView
-              token={agentToken}
-              setToken={handleSetAgentToken}
-              categories={categories}
-              refreshCategories={fetchCategories}
-            />
+            <R4mPage page="agent" className="r4m-agent-portal-page">
+              <AgentView
+                token={agentToken}
+                setToken={handleSetAgentToken}
+                categories={categories}
+                refreshCategories={fetchCategories}
+              />
+            </R4mPage>
           )}
 
           {dashboardSurface === 'admin' && (
