@@ -256,7 +256,7 @@ export default function HomeMarketplace({
               ? item.item_name.trim()
               : categoryTitle;
             const agentName = item.agent?.business_name || 'Approved agent';
-            const agentInitials = agentName.split(/\\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join('').toUpperCase() || 'AG';
+            const agentInitials = agentName.split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join('').toUpperCase() || 'AG';
             const location = [item.location_description, item.administrative_unit_name, resolveCountyName(item.found_county) || item.found_county]
               .filter(Boolean).filter((value, position, values) => values.indexOf(value) === position).join(' · ');
             const statusLabel = item.status === 'claimed' ? 'Claimed' : 'With approved agent';
