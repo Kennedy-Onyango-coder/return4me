@@ -32,7 +32,7 @@ describe('R3 public onboarding, authentication and account artboard roots', () =
     expect(agentActivation).toContain('verifiedPending');
     expect(account).toContain('/api/customer/login');
     expect(account).toContain('/api/customer/register');
-    expect(account).toContain('one-time code');
+    expect(account).toContain('one-time verification code');
   });
 
   it('applies the handoff motion treatment and respects reduced-motion preferences', () => {
@@ -42,6 +42,8 @@ describe('R3 public onboarding, authentication and account artboard roots', () =
     expect(read('src/components/SignInView.tsx')).toContain('fade-in rv');
     expect(customerActivation).toContain('py-8 sm:py-12 rv');
     expect(agentActivation).toContain('py-8 sm:py-12 rv');
+    expect(css).toContain('.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page');
+    expect(css).toContain('.r4m-ui[data-r4m-page="auth"].r4m-customer-activation-page');
     expect(css).toContain('@media(prefers-reduced-motion:reduce)');
     expect(css).toContain('r4m-public-legal-content');
   });
