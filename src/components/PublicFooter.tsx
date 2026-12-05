@@ -56,7 +56,7 @@ export default function PublicFooter({
   onFeeSchedule,
 }: PublicFooterProps) {
   return (
-    <footer className="relative isolate overflow-hidden border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
+    <footer className="r4m-public-footer relative isolate overflow-hidden border-t border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[var(--appearance-primary)] to-transparent opacity-80"

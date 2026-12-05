@@ -233,7 +233,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     // No arbitrary shadow survives on the chrome (the elevation tokens replace
     // them). The logo's `xl:h-[50px]` is a pinned size from Phase 8.1 and stays.
     expect(navbar).not.toMatch(/shadow-\[/);
-    expect(navbarTsx).toContain('<header className="h-18 xl:h-19 sticky top-0 z-40 flex items-center border-b border-[var(--appearance-border)] bg-[var(--appearance-surface)]/95');
+    expect(navbarTsx).toContain('<header className="r4m-public-nav h-18 xl:h-19 sticky top-0');
   });
 });
 

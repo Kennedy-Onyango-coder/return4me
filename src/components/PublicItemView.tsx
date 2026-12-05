@@ -269,7 +269,7 @@ export default function PublicItemView({
   );
 
   return (
-    <div className="w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
+    <div className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
       <div className="mx-auto max-w-5xl">
         {backLink}
 

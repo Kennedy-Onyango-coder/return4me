@@ -87,7 +87,7 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
   // to search through.
   if (hasSession) {
     return (
-      <section className="w-full" aria-labelledby="report-lost-heading">
+      <section className="r4m-public-report-page w-full" aria-labelledby="report-lost-heading">
         <div className="mb-5">
           <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
             {'Report a lost item'}

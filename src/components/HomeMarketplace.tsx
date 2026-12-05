@@ -219,7 +219,7 @@ export default function HomeMarketplace({
     <section
       id="found-items"
       aria-labelledby="found-items-heading"
-      className="border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)] py-12 sm:py-16"
+      className="r4m-public-marketplace border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)] py-12 sm:py-16"
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-12">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">

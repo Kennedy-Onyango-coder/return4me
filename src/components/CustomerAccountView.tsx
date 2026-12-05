@@ -339,7 +339,7 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
   };
 
   return (
-    <div className="w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12">
+    <div className="r4m-public-auth-page w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-md space-y-4">
         {/* ACCOUNT ENTRY CARD - eyebrow, one clear heading and the explanation
             of why a session is needed, then the SAME register/sign-in flow this

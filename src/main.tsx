@@ -2,6 +2,7 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './mockup-fidelity.css';
 import * as Sentry from '@sentry/react';
 // PHASE 10 (F-5): the SAME DSN acceptability policy the Node server uses.
 // The previous inline guard here only rejected an empty value and the substring

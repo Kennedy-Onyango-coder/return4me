@@ -814,7 +814,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
+    <div className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
       {/* WP4 — SKIP TO MAIN CONTENT.
           The public shell puts the five-destination Navbar (plus its fixed mobile
           tab bar) ahead of every page in DOM order, so a keyboard or switch user
@@ -912,7 +912,7 @@ export default function App() {
              /account authentication boundary with a validated return path. */
           <ErrorBoundary fallbackTitle="Lost Report Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <div className="w-full p-4 sm:p-8">
+              <div className="r4m-public-report-shell w-full p-4 sm:p-8">
                 <ReportLostView
                   onSignIn={() => navigate(reportLostSignInPath(), 'owner')}
                   onOpenItem={(itemId) => navigate(itemPath(itemId), 'owner')}
@@ -985,7 +985,7 @@ export default function App() {
           )}
 
           {currentView === 'finder' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-finder-page w-full p-4 sm:p-8">
               <FinderView
                 categories={categories}
                 categoriesLoading={categoriesLoading}
@@ -995,7 +995,7 @@ export default function App() {
           )}
 
           {currentView === 'owner' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-browse-page w-full p-4 sm:p-8">
               <OwnerView
                 categories={categories}
                 categoriesLoading={categoriesLoading}
@@ -1048,7 +1048,7 @@ export default function App() {
               (/account for Owner/Claimant, /agent_portal for Agent), so no
               authentication mechanism is duplicated or replaced. */}
           {currentView === 'signin' && (
-            <div className="w-full p-4 sm:p-8">
+            <div className="r4m-public-signin-page w-full p-4 sm:p-8">
               <SignInView
                 onOwnerSignIn={() => navigate('/account', 'home')}
                 onAgentSignIn={() => navigate('/agent_portal', 'agent')}

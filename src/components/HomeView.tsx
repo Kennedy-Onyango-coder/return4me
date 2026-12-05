@@ -138,16 +138,16 @@ export default function HomeView(props: HomeViewProps) {
     {
       img: 'return4me-hero-found-id-nairobi',
       alt: 'Person finding a lost identification card on a Nairobi street',
-      eyebrow: 'Return4me',
+      eyebrow: "Kenya's lost & found coordination platform",
       h1: (
         <>
-          {'Lost or found something?'}
+          {'Lost something?'}
           <span className="block mt-2 text-[var(--appearance-accent)]">
-            {'Start with the next step.'}
+            {'Find your way back.'}
           </span>
         </>
       ),
-      copy: 'Browse found items held by approved agents or report something you have found. Ownership checks and in-person handovers are coordinated through Return4me. Recovery is not guaranteed.',
+      copy: 'Report lost items, browse found items and collect yours from an approved agent near you. Document photos stay hidden and personal details stay masked.',
       primary: { label: t.ownerBtn, view: 'owner' },
       secondary: { label: t.finderBtn, view: 'finder' },
     },
@@ -230,7 +230,7 @@ export default function HomeView(props: HomeViewProps) {
         aria-label={'How Return4me works'}
         onKeyDown={handleCarouselKeyDown}
         tabIndex={-1}
-        className="relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
+        className="r4m-public-hero relative isolate mx-auto mt-8 max-w-7xl overflow-hidden rounded-hero bg-[var(--appearance-background)]"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
         /* WCAG 2.2.2 — reading the hero holds it still; leaving it resumes. No
@@ -283,7 +283,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
+        <div className="r4m-public-hero-copy relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
           <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
@@ -317,7 +317,7 @@ export default function HomeView(props: HomeViewProps) {
                   aria-labelledby={`r4m-hero-tab-${i}`}
                   tabIndex={0}
                 >
-                  <div className="mb-4 flex items-center gap-2">
+                  <div className="r4m-hero-eyebrow mb-4 flex items-center gap-2">
                     <span className="inline-block h-0.5 w-8 bg-accent-orange rounded-full" />
                     <span className="text-caption font-bold uppercase tracking-widest text-[var(--appearance-text-muted)]">{s.eyebrow}</span>
                   </div>
@@ -348,7 +348,7 @@ export default function HomeView(props: HomeViewProps) {
                       type="search"
                       value={heroSearchQuery}
                       onChange={(event) => setHeroSearchQuery(event.target.value)}
-                      placeholder="Item name, reference or public identifying details"
+                      placeholder="Name, ID number, plate number or item details"
                       className="min-w-0 flex-1 bg-transparent px-1 py-3 text-body-large text-[var(--appearance-text-primary)] placeholder:text-[var(--appearance-text-muted)]"
                     />
                     <button type="submit" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-standard bg-[var(--appearance-primary)] px-5 text-body font-bold text-[var(--appearance-primary-foreground)] transition-colors hover:bg-[var(--appearance-primary-hover)] focus-visible:outline-2 focus-visible:outline-offset-2">
@@ -377,7 +377,7 @@ export default function HomeView(props: HomeViewProps) {
                       event.preventDefault();
                       scrollToHowItWorks();
                     }}
-                    className="mt-2 inline-flex min-h-11 items-center text-body font-semibold text-[var(--appearance-primary)] underline underline-offset-4 decoration-[var(--appearance-primary)]/50 hover:decoration-[var(--appearance-primary)]"
+                    className="r4m-hero-note mt-2 inline-flex min-h-11 items-center text-body font-semibold text-[var(--appearance-primary)] underline underline-offset-4 decoration-[var(--appearance-primary)]/50 hover:decoration-[var(--appearance-primary)]"
                   >
                     {'How It Works'}
                   </a>
