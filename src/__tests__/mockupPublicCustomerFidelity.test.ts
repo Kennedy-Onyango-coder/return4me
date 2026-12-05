@@ -68,6 +68,22 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('prefers-reduced-motion: reduce');
   });
 
+  it('styles the Admin Console artboard while preserving the complete section registry and existing shell controls', () => {
+    const admin = read('src/components/AdminView.tsx');
+    const navRegistry = read('src/components/admin/shell/adminNavRegistry.ts');
+    expect(admin).toContain('r4m-admin-workspace');
+    expect(admin).toContain('AdminSidebar');
+    expect(admin).toContain('AdminTopBar');
+    expect(admin).toContain('ADMIN_NAV_GROUPS');
+    expect(navRegistry).toContain('ADMIN_SECTION_IDS');
+    expect(css).toContain('.r4m-admin-workspace .r4m-admin-sidebar');
+    expect(css).toContain('.r4m-admin-overview-command');
+    expect(css).toContain('.r4m-admin-overview-attention');
+    expect(css).toContain('prefers-reduced-motion: reduce');
+    expect(admin).toContain('PayoutIntegrityHubsTable');
+    expect(admin).toContain('Payment Webhooks');
+  });
+
   it('keeps the mockup motion treatment subordinate to reduced-motion preferences', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('transition-duration: .01ms');
