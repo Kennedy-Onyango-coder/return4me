@@ -423,36 +423,36 @@ export default function PublicItemView({
                         here, and an item with no location simply has no row. */}
                     {locationLine ? (
                       <div className="fact">
-                        <dt className={factLabelClass}><span className="k">'Found location'</span></dt>
-                        <dd className={factValueClass}><span className="v block">locationLine</span></dd>
+                        <dt className={factLabelClass}><span className="k">{'Found location'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{locationLine}</span></dd>
                       </div>
                     ) : null}
 
                     {foundDate ? (
                       <div className="fact">
-                        <dt className={factLabelClass}><span className="k">'Found date'</span></dt>
-                        <dd className={factValueClass}><span className="v block">foundDate</span></dd>
+                        <dt className={factLabelClass}><span className="k">{'Found date'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{foundDate}</span></dd>
                       </div>
                     ) : null}
 
                     {reportedAt ? (
                       <div className="fact">
-                        <dt className={factLabelClass}><span className="k">'Reported'</span></dt>
-                        <dd className={factValueClass}><span className="v block">reportedAt</span></dd>
+                        <dt className={factLabelClass}><span className="k">{'Reported'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{reportedAt}</span></dd>
                       </div>
                     ) : null}
 
                     {identifyingDetails ? (
                       <div className="fact">
-                        <dt className={factLabelClass}><span className="k">'Identifying details'</span></dt>
-                        <dd className={factValueClass}><span className="v block">identifyingDetails</span></dd>
+                        <dt className={factLabelClass}><span className="k">{'Identifying details'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{identifyingDetails}</span></dd>
                       </div>
                     ) : null}
 
                     {heldAtLine ? (
                       <div className="fact">
-                        <dt className={factLabelClass}><span className="k">'Held at'</span></dt>
-                        <dd className={factValueClass}><span className="v block">heldAtLine</span></dd>
+                        <dt className={factLabelClass}><span className="k">{'Held at'}</span></dt>
+                        <dd className={factValueClass}><span className="v block">{heldAtLine}</span></dd>
                       </div>
                     ) : null}
                   </dl>
