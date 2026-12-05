@@ -43,5 +43,8 @@ describe('R2 full-page reporting artboard wiring', () => {
     expect(app).toContain('ReportLostView');
     expect(app).toContain('reportLostSignInPath()');
     expect(read('src/components/ReportLostView.tsx')).toContain('Back to found items');
+    expect(read('scripts/audit-browser.mjs')).toContain('report-found-1440');
+    expect(read('scripts/audit-browser.mjs')).toContain('finder-tracking-390');
+    expect(read('scripts/audit-responsive.mjs')).toContain("path: '/found/track'");
   });
 });
