@@ -39,7 +39,7 @@ interface NavbarProps {
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
 // The unauthenticated public destinations are exactly:
-//   Home · Browse Found Items · I Found Something · Become an Agent · Sign In
+//   Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
 // "Agent Portal" is deliberately NOT a public destination any more. Agent
 // ACCESS is unchanged and still lives at /agent_portal — it is now reached
 // through "Become an Agent" (the public explanation of the role) and through
@@ -322,7 +322,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               fixing a width constraint.
               The group renders at `xl` and up only — see `navLinkClass` above for
               the measurement behind that breakpoint. Below it, the compact menu
-              carries the same four destinations. */}
+              carries the same five destinations. */}
           <nav className="links hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
             {/* BATCH 2 (navbar): the active destination was only ever expressed
                 as a colour + underline, so assistive technology had no way to
@@ -756,9 +756,9 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
         <button
           type="button"
           onClick={() => handleNavClick('owner')}
-          aria-current={currentView === 'owner' ? 'page' : undefined}
+          aria-current={isBrowseView ? 'page' : undefined}
           className={`flex min-h-[44px] flex-1 flex-col items-center justify-center gap-1 rounded-small px-1 py-1 text-caption font-semibold transition-colors ${
-            currentView === 'owner' ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
+            isBrowseView ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' : 'text-[var(--appearance-text-muted)]'
           }`}
         >
           <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
