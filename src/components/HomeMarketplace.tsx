@@ -34,6 +34,9 @@ interface HomeMarketplaceProps {
   onReportFound: () => void;
   /** A search submitted from the homepage hero; applied to this existing public result set. */
   searchRequest?: string;
+  /** Render the three-card Recently Found artboard on the homepage. */
+  homepagePreview?: boolean;
+  onBrowseAll?: () => void;
 }
 
 const PAGE_SIZE = 9;
@@ -71,6 +74,8 @@ export default function HomeMarketplace({
   onReportLost,
   onReportFound,
   searchRequest,
+  homepagePreview = false,
+  onBrowseAll,
 }: HomeMarketplaceProps) {
   const [mode, setMode] = useState<MarketplaceMode>('found');
   const [query, setQuery] = useState(searchRequest || '');
@@ -214,6 +219,57 @@ export default function HomeMarketplace({
       </Button>
     </div>
   );
+
+  if (homepagePreview) {
+    return (
+      <section id="found-items" aria-labelledby="found-items-heading" className="r4m-public-marketplace r4m-home-marketplace-preview">
+        <div className="r4m-home-section-inner">
+          <div className="r4m-home-marketplace-heading">
+            <div><p className="r4m-home-eyebrow">Recently found</p><h2 id="found-items-heading">Waiting for their owners</h2></div>
+            <Button variant="outline" size="sm" onClick={onBrowseAll}>Browse all found items <ChevronRight size={14}/></Button>
+          </div>
+          {loading ? (
+            <div className="r4m-home-preview-grid" aria-label="Loading recently found items"><Skeleton/><Skeleton/><Skeleton/></div>
+          ) : error ? (
+            <EmptyState icon={PackageSearch} title="Found items are temporarily unavailable" description="Please try again in a moment." action={onRetry ? <Button variant="outline" size="sm" onClick={onRetry}>Try Again</Button> : undefined}/>
+          ) : filteredItems.length === 0 ? (
+            <EmptyState icon={PackageSearch} title="No found items to show yet" description="New items appear here after an approved agent has received and verified them."/>
+          ) : (
+            <div className="r4m-home-preview-grid">
+              {filteredItems.slice(0, 3).map((item: any) => {
+                const isSensitive = item.is_sensitive_document !== false;
+                const hasPhoto = Boolean(item.photo_url) && !isSensitive;
+                const categoryTitle = getCategoryName(item.category_id);
+                const title = !isSensitive && typeof item.item_name === 'string' && item.item_name.trim() ? item.item_name.trim() : categoryTitle;
+                const location = [item.location_description, item.administrative_unit_name, resolveCountyName(item.found_county) || item.found_county].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
+                const reference = String(item.id || '').substring(0, 8).toUpperCase();
+                return (
+                  <article className="r4m-home-preview-card" key={item.id}>
+                    <a href={`/item/${encodeURIComponent(item.id)}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onOpenItem(String(item.id)); }}>
+                      <div className={`r4m-home-preview-image ${isSensitive ? 'is-sensitive' : ''}`}>
+                        {hasPhoto ? <img src={item.photo_url} alt="" loading="lazy" decoding="async"/> : isSensitive ? <div className="r4m-home-preview-document"><Lock size={25}/><span>Photo hidden for privacy</span></div> : <div className="r4m-home-preview-generic"><PackageSearch size={38}/></div>}
+                        <span className="r4m-home-preview-status"><ShieldCheck size={11}/> With approved agent</span>
+                        {hasPhoto && <span className="r4m-home-preview-photo"><Lock size={10}/> Photo</span>}
+                      </div>
+                      <div className="r4m-home-preview-content">
+                        <p className="r4m-home-preview-kicker">{isSensitive ? 'Sensitive document' : item.category_label || 'Other · non-document'}</p>
+                        <h3>{title}</h3>
+                        <p className="r4m-home-preview-description">{isSensitive ? 'Details are kept private to protect document information.' : item.description || 'Found item held by an approved agent.'}</p>
+                        {location && <p className="r4m-home-preview-meta"><MapPin size={12}/>{location}</p>}
+                        <p className="r4m-home-preview-meta"><CalendarDays size={12}/>{item.found_date ? formatReportDate(item.found_date) : 'Date found not provided'}</p>
+                        <div className="r4m-home-preview-agent"><span className="r4m-home-preview-agent-mark">FJ</span><span><strong>Held by approved agent</strong><small>Secure collection after ownership checks</small></span></div>
+                        <div className="r4m-home-preview-link"><span>View item details</span><span>{reference} <ArrowRight size={13}/></span></div>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section
