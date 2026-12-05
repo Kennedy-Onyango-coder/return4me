@@ -30,6 +30,7 @@ const stripComments = (source: string) =>
 
 const appTsx = read('src/App.tsx');
 const footerTsx = read('src/components/PublicFooter.tsx');
+const publicNavTsx = read('src/components/r4m/PublicNav.tsx');
 const appCode = stripComments(appTsx);
 const shellTsx = read('src/components/dashboard/DashboardShell.tsx');
 const shellCode = stripComments(shellTsx);
@@ -50,9 +51,11 @@ describe('dashboard shell boundary: the public Navbar is not mounted on dashboar
 
   it('the public Navbar appears in the PUBLIC branch only — never in the dashboard branch', () => {
     // The public bar exists...
-    expect(publicBranch).toContain('<Navbar');
-    // ...and is not rendered anywhere inside the authenticated branch.
-    expect(dashboardBranch).not.toContain('<Navbar');
+    expect(publicBranch).toContain('<PublicNav');
+    // The adapter mounts the established session-aware Navbar implementation.
+    expect(publicNavTsx).toContain('return <Navbar {...props} />');
+    // ...and the adapter is not rendered anywhere inside the authenticated branch.
+    expect(dashboardBranch).not.toContain('<PublicNav');
   });
 
   it('the public footer likewise stays out of the authenticated branch', () => {
