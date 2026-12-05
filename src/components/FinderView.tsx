@@ -1044,7 +1044,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
 
 
               {/* Photo Capture Section */}
-              <div className="space-y-3">
+              <div className="r4m-finder-dropzone space-y-3">
                 {/* A group heading, not a form label: it names the photo step for
                     the whole control group (camera, upload, retake, remove) rather
                     than one input, so a <label> without a control was misleading
