@@ -1,0 +1,41 @@
+/* R5 Admin Console artboard composition.
+   The handoff-owned pages/admin.css remains byte-for-byte unchanged. */
+.r4m-ui[data-r4m-page="admin"].r4m-admin-console-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+.r4m-admin-console-page .r4m-admin-workspace {
+  width: 100%;
+  min-width: 0;
+}
+.r4m-admin-console-page :focus-visible {
+  outline: 2px solid #145236;
+  outline-offset: 2px;
+}
+.r4m-admin-shell {
+  animation: r4m-admin-rise .6s cubic-bezier(.2,.7,.2,1) both;
+}
+@media (max-width: 760px) {
+  .r4m-admin-console-page {
+    overflow-x: clip;
+  }
+  .r4m-admin-console-page .r4m-admin-workspace {
+    max-width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-admin-shell,
+  .r4m-admin-console-page *,
+  .r4m-admin-console-page *::before,
+  .r4m-admin-console-page *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+  .r4m-admin-shell {
+    animation: none !important;
+  }
+}
