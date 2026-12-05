@@ -82,6 +82,10 @@
   --text-display--line-height: 3rem;
   --text-hero: 3rem;
   --text-hero--line-height: 3.5rem;
+  --text-hero-display: clamp(2.75rem, 5vw, 4.5rem);
+  --text-hero-display--line-height: 0.98;
+  --text-hero-copy: 1.1875rem;
+  --text-hero-copy--line-height: 1.9rem;
 
   /* RETURN4ME RADIUS LADDER (UX-01) */
   --radius-compact: 6px;

@@ -283,7 +283,7 @@ export default function HomeView(props: HomeViewProps) {
         })}
 
         {/* Foreground content */}
-        <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-9 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
+        <div className="relative z-10 mx-auto flex min-h-[500px] w-full max-w-7xl items-center px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16">
           <div className="w-full max-w-xl">
             {slides.map((s, i) => {
               const active = i === current;
@@ -325,10 +325,10 @@ export default function HomeView(props: HomeViewProps) {
                       The old 3xl/4xl/5xl steps were the same sizes under Tailwind
                       names, with an extra arbitrary leading-[1.1]; the ladder
                       steps carry their own line heights. */}
-                  <h1 className="text-[clamp(2.75rem,5vw,4.5rem)] font-extrabold leading-[0.98] tracking-tight text-[var(--appearance-text-primary)]">
+                  <h1 className="text-hero-display font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
                     {s.h1}
                   </h1>
-                  <p className="mt-5 max-w-lg text-[17px] leading-[1.6] text-[var(--appearance-text-secondary)] sm:text-[19px]">
+                  <p className="mt-5 max-w-lg text-hero-copy text-[var(--appearance-text-secondary)]">
                     {s.copy}
                   </p>
                   <form

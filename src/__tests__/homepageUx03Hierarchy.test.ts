@@ -114,7 +114,8 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
   });
 
   it('puts the headline on the locked display ladder, not an arbitrary size', () => {
-    expect(HERO).toContain('text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display');
+    expect(HERO).toContain('text-hero-display font-extrabold tracking-tight text-[var(--appearance-text-primary)]');
+    expect(HERO).toContain('text-hero-copy text-[var(--appearance-text-secondary)]');
     expect(HERO).toContain('text-body leading-relaxed text-[var(--appearance-text-secondary)] sm:text-body-large');
     // No arbitrary size and no off-ladder Tailwind type step in the hero.
     expect(HERO).not.toMatch(/text-\[\d+px\]/);
@@ -195,10 +196,10 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     // which is a stated minimum (the section grows with its content) rather
     // than a fixed box - the same documented class of exception as the nav
     // bar's 44px floor.
-    expect(HERO).toContain('min-h-[350px]');
-    expect(HERO).toContain('sm:min-h-[380px]');
-    expect(HERO).toContain('lg:min-h-[410px]');
-    expect(HERO).toContain('px-5 py-8 sm:min-h-[380px] sm:px-12 sm:py-10 lg:min-h-[410px] lg:py-12');
+    expect(HERO).toContain('min-h-[500px]');
+    expect(HERO).toContain('sm:min-h-[560px]');
+    expect(HERO).toContain('lg:min-h-[640px]');
+    expect(HERO).toContain('px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16');
     // The image layer intentionally occupies 58% of the desktop hero;
     // the copy container itself remains max-w-xl and introduces no width hack.
     expect(HERO).toContain('md:w-[58%]');

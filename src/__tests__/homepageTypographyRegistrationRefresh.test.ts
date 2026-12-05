@@ -73,7 +73,8 @@ describe('mockup-aligned homepage hero search', () => {
   });
 
   it('uses the mockup display scale and larger editorial hero while preserving the original logo and reduced-motion support', () => {
-    expect(home).toContain('text-[clamp(2.75rem,5vw,4.5rem)]');
+    expect(home).toContain('text-hero-display');
+    expect(read('src/index.css')).toContain('--text-hero-display: clamp(2.75rem, 5vw, 4.5rem)');
     expect(home).toContain('lg:min-h-[640px]');
     expect(home).toContain('reducedMotion ? \'auto\' : \'smooth\'');
     expect(read('src/components/Navbar.tsx')).toContain('/assets/logo_wordmark_transparent.png');
