@@ -36,6 +36,8 @@ describe('R3 public onboarding, authentication and account artboard roots', () =
   });
 
   it('applies the handoff motion treatment and respects reduced-motion preferences', () => {
+    const customerActivation = read('src/components/CustomerActivationView.tsx');
+    const agentActivation = read('src/components/AgentActivationView.tsx');
     expect(read('src/components/BecomeAgentView.tsx')).toContain('fade-in rv');
     expect(read('src/components/SignInView.tsx')).toContain('fade-in rv');
     expect(customerActivation).toContain('py-8 sm:py-12 rv');
