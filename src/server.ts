@@ -8100,10 +8100,8 @@ async function generateUniqueClaimId(maxAttempts: number = 5): Promise<string> {
 }
 
 async function checkClaimExpiry(claim: any): Promise<any> {
-  // 24-HOUR CLAIM PAYMENT WINDOW (config/paymentWindows.ts). A claimant who logs
-  // out, closes the browser or simply returns later keeps the claim for a full
-  // day; only the individual short-lived STK session expires quickly, and that
-  // never expires the claim.
+  // Existing 24-hour payment-window expiry remains unchanged and is the ONLY
+  // expiry path that records a payment strike.
   if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
     if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at)) {
       console.log(`[INLINE-CHECK] Claim ${claim.id} payment window expired. Expiring now.`);
@@ -8123,9 +8121,46 @@ async function checkClaimExpiry(claim: any): Promise<any> {
       }
     }
   }
+
+  // Pre-payment reservation windows never create a payment strike:
+  // pending_verification gets 30 minutes from created_at; after successful OTP,
+  // awaiting_agent_confirmation gets 24 hours from updated_at (the OTP transition
+  // updates that timestamp atomically).
+  const reservationWindowMs =
+    claim.status === 'pending_verification' ? 30 * 60 * 1000 :
+    claim.status === 'awaiting_agent_confirmation' ? 24 * 60 * 60 * 1000 : 0;
+  if (reservationWindowMs > 0) {
+    const enteredAt = claim.status === 'pending_verification' ? claim.created_at : claim.updated_at;
+    const enteredAtMs = enteredAt ? new Date(enteredAt).getTime() : NaN;
+    if (Number.isFinite(enteredAtMs) && Date.now() - enteredAtMs >= reservationWindowMs) {
+      try {
+        // Legal holds, suspected-stolen items and missing item records stay
+        // reserved for human review; never free them through this automatic path.
+        const item = await db.getItem(claim.item_id);
+        if (!item || item.status === 'legal_hold' || item.status === 'suspected_stolen') return claim;
+        const expired = await db.transitionClaimStatus({
+          claimId: claim.id,
+          expected: [claim.status],
+          to: 'payment_window_expired',
+          actor: 'SYSTEM',
+          action: claim.status === 'pending_verification'
+            ? 'CLAIM_VERIFICATION_RESERVATION_EXPIRED'
+            : 'CLAIM_AGENT_CONFIRMATION_RESERVATION_EXPIRED',
+          details: `Claim ${claim.id} reservation expired from ${claim.status}; no payment strike was applied.`,
+        });
+        if (expired.ok && !expired.alreadyInState) {
+          const updated = await db.getClaim(claim.id);
+          if (updated) return updated;
+        }
+      } catch (err) {
+        console.error(`Failed to expire reservation for claim ${claim.id}:`, err);
+      }
+    }
+  }
+
+
   return claim;
 }
-
 // P0: automatic retry sweep for social publications. Only ever picks up
 // 'retryable_failure' rows past their scheduled next_attempt_at â€” never
 // 'unknown' (an unknown outcome might already have succeeded on the
@@ -8270,27 +8305,33 @@ async function expireStaleClaims() {
     const allClaims = await db.getClaims();
     const now = Date.now();
     for (const claim of allClaims) {
-      if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
-        // 24-HOUR claim payment window (config/paymentWindows.ts) — not the
-        // 15-minute STK session window.
-        if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at, now)) {
-          console.log(`[SWEEP] Claim ${claim.id} payment window expired. Transitioning status and recording strike for ${maskPhoneForLog(claim.owner_phone)}`);
-          try {
+      try {
+        // Pre-payment reservations expire without a payment strike. The
+        // transition helper uses a status-guarded database compare-and-swap.
+        if (claim.status === 'pending_verification' || claim.status === 'awaiting_agent_confirmation') {
+          await checkClaimExpiry(claim);
+          continue;
+        }
+
+        // Preserve the established 24-hour post-Agent-confirmation payment
+        // window and its race-safe strike behaviour exactly.
+        if (claim.status === 'pending_payment' && claim.agent_confirmed_at) {
+          if (hasClaimPaymentWindowElapsed(claim.agent_confirmed_at, now)) {
+            console.log(`[SWEEP] Claim ${claim.id} payment window expired. Transitioning status and recording strike for ${maskPhoneForLog(claim.owner_phone)}`);
             const expired = await db.expirePendingPaymentClaim(claim.id);
             if (expired) {
               await db.recordPaymentStrike(claim.owner_phone, claim.id);
             }
-          } catch (err) {
-            console.error(`Failed to expire claim ${claim.id} in sweep:`, err);
           }
         }
+      } catch (err) {
+        console.error(`Failed to process expiry for claim ${claim.id}:`, err);
       }
     }
   } catch (err) {
     console.error("Error in expireStaleClaims sweep:", err);
   }
 }
-
 /**
  * Actually moves money for a claim that has already won the
  * attemptSettlementRelease() lock (status='releasing'): sends the real

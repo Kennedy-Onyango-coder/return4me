@@ -174,8 +174,8 @@ export const TERMINAL_CLAIM_STATUSES: ReadonlySet<string> = new Set<string>([
  */
 export const CLAIM_ALLOWED_TRANSITIONS: Readonly<Record<string, readonly string[]>> = {
   '*': ['disputed'],                          // createDispute() — a second claimant arrives
-  pending_verification: ['awaiting_agent_confirmation', 'rejected'],
-  awaiting_agent_confirmation: ['pending_payment', 'rejected'],
+  pending_verification: ['awaiting_agent_confirmation', 'payment_window_expired', 'rejected'],
+  awaiting_agent_confirmation: ['pending_payment', 'payment_window_expired', 'rejected'],
   pending_payment: ['escrow_held', 'payment_window_expired', 'rejected'],
   escrow_held: ['pending_settlement', 'disputed'],
   pending_settlement: ['releasing', 'disputed'],

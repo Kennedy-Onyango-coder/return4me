@@ -1458,6 +1458,10 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                   <input type="checkbox" checked={claimVerification.documentOrSerialChecked} onChange={(e) => setClaimVerification({ ...claimVerification, documentOrSerialChecked: e.target.checked })} />
                   <span>Document or serial details checked, or not applicable to this item</span>
                 </label>
+                <label className="flex items-start gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <input type="checkbox" checked={claimVerification.categorySpecificEvidenceChecked} onChange={(e) => setClaimVerification({ ...claimVerification, categorySpecificEvidenceChecked: e.target.checked })} />
+                  <span>Category-specific private evidence matched (for example, document name/last digits, device make/model/colour, or distinctive marks on keys and personal items)</span>
+                </label>
                 <p className="text-caption text-[var(--appearance-text-muted)]">Do not enter or store full ID numbers, passwords, PINs or OTPs.</p>
                 <p className="text-caption text-[var(--appearance-text-muted)]">After confirmation, the claimant has the claim's 24-hour payment window to complete payment; each M-Pesa prompt has its own shorter expiry.</p>
               </div>

@@ -57,6 +57,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     privateDetailsMatched: false,
     physicalItemMatched: false,
     documentOrSerialChecked: false,
+    categorySpecificEvidenceChecked: false,
   });
   const claimVerificationRef = useRef(claimVerification);
   claimVerificationRef.current = claimVerification;
@@ -321,6 +322,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
       privateDetailsMatched: false,
       physicalItemMatched: false,
       documentOrSerialChecked: false,
+      categorySpecificEvidenceChecked: false,
     });
     setConfirmModal({
       title: 'Record Ownership Verification',

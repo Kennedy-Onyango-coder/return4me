@@ -41,7 +41,7 @@ const CLAIM_STATUS_MAP: Record<string, StatusEntry> = {
   pending_verification: { en: 'Pending Verification', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Your claim is being checked before it can move to the next stage.' },
   awaiting_agent_confirmation: { en: 'Awaiting Agent Confirmation', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Visit the assigned agent station so the agent can verify the item with you.' },
   pending_payment: { en: 'Payment Pending', className: 'bg-amber-100 text-amber-800', variant: 'warning', description: 'Complete the payment within the displayed payment window to continue.' },
-  payment_window_expired: { en: 'Payment Window Expired', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'The payment window has expired. This claim is no longer awaiting payment.' },
+  payment_window_expired: { en: 'Payment Window Expired', className: 'bg-red-100 text-red-800', variant: 'danger', description: 'The claim window expired. This claim is closed and no longer reserves the item.' },
   escrow_held: { en: 'Payment Confirmed', className: 'bg-emerald-100 text-emerald-800', variant: 'success', description: 'Your payment is confirmed. Arrange the in-person handover with the assigned agent.' },
   // Handover is complete and payout rows are booked. The server records
   // automatic approval after the configured review deadline, then starts payout
