@@ -19,8 +19,9 @@ describe('R4M exact-design foundation', () => {
   });
   it('uses one route-keyed scoped root and the public shell adapters', () => {
     const app = read('src/App.tsx');
-    expect(app).toContain('page="shell"');
-    expect(app).toContain('window.location.pathname');
+    expect(app).toContain('<R4mPage page="shell"');
+    expect(app).not.toContain('<R4mPage key=');
+    expect(read('src/components/r4m/R4mPage.tsx')).toContain('key={pageKey}');
     expect(app).toContain('<PublicNav');
     expect(app).toContain('<PublicFooter');
     expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
@@ -33,6 +34,7 @@ describe('R4M exact-design foundation', () => {
   });
   it('never renders a sensitive item photo', () => {
     const media = read('src/components/r4m/ItemMedia.tsx');
+    expect(media).toContain('sensitive = true');
     expect(media).toContain('if (sensitive)');
     expect(media).toContain('Photo hidden for privacy');
     expect(media).toContain('className="doc"');
