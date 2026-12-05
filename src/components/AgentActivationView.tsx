@@ -171,7 +171,7 @@ export default function AgentActivationView({ onSignIn, onExit, hasToken }: Prop
   // one where a second attempt could plausibly help.
   const retryable = state === 'unavailable';
   return (
-    <div className="w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12">
+    <div className="w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12 rv">
       <div className="w-full max-w-md space-y-4">
         {/* aria-labelledby points the landmark at the heading, so a screen reader
             announces WHICH outcome this is rather than just "region". The heading
