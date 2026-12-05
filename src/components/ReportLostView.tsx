@@ -89,6 +89,7 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
     return (
       <section className="r4m-public-report-page r4m-lost-report-layout w-full" aria-labelledby="report-lost-heading">
         <div className="r4m-lost-report-main">
+        <button type="button" className="r4m-lost-report-back" onClick={onBrowseFound}><span aria-hidden="true">←</span> Back to found items</button>
         <div className="r4m-lost-report-heading mb-5">
           <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
             {'Report a lost item'}
@@ -136,6 +137,7 @@ function SignedOutCard({ onSignIn, onBrowseFound }: Omit<Props, 'onOpenItem'>) {
 
   return (
     <section className="r4m-lost-report-signed-out w-full" aria-labelledby="report-lost-heading">
+      <button type="button" className="r4m-lost-report-back" onClick={onBrowseFound}><span aria-hidden="true">←</span> Back to found items</button>
       <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
         {'Report a lost item'}
       </h2>
