@@ -131,6 +131,7 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('.r4m-item-claim-panel');
     expect(report).toContain('r4m-lost-report-layout');
     expect(report).toContain('r4m-lost-report-aside');
+    expect(report).toContain('r4m-lost-report-card-shell');
     expect(lostWizard).toContain('r4m-lost-report-wizard');
     expect(finder).toContain('r4m-finder-layout');
     expect(finder).toContain('r4m-finder-eyebrow');
