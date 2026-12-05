@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(__dirname, '../..');
+const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+
+describe('Return4me exported mockup fidelity layer', () => {
+  const css = read('src/mockup-fidelity.css');
+  const app = read('src/App.tsx');
+  const navbar = read('src/components/Navbar.tsx');
+  const home = read('src/components/HomeView.tsx');
+  const marketplace = read('src/components/HomeMarketplace.tsx');
+  const item = read('src/components/PublicItemView.tsx');
+  const report = read('src/components/ReportLostView.tsx');
+  const account = read('src/components/CustomerAccountView.tsx');
+  const dashboard = read('src/components/CustomerDashboard.tsx');
+  const footer = read('src/components/PublicFooter.tsx');
+
+  it('loads a scoped palette matching the supplied artboards', () => {
+    expect(read('src/main.tsx')).toContain("import './mockup-fidelity.css'");
+    expect(app).toContain('r4m-mockup-app');
+    expect(css).toContain('--appearance-background: #F7F4EC');
+    expect(css).toContain('--appearance-primary: #0B3B26');
+    expect(css).toContain('--appearance-accent: #EA7A1C');
+    expect(css).toContain('Bricolage Grotesque');
+    expect(css).toContain('Plus Jakarta Sans');
+    expect(css).toContain('JetBrains Mono');
+  });
+
+  it('applies the artboard shell, navbar and editorial hero without replacing app navigation', () => {
+    expect(navbar).toContain('r4m-public-nav');
+    expect(navbar).toContain('r4m-public-nav-inner');
+    expect(home).toContain('r4m-public-hero');
+    expect(home).toContain('r4m-public-hero-copy');
+    expect(home).toContain('heroSearchQuery');
+    expect(home).toContain('rotationStopped');
+  });
+
+  it('styles the existing browse and item-detail surfaces while preserving public item links', () => {
+    expect(app).toContain('r4m-public-browse-page');
+    expect(marketplace).toContain('r4m-public-marketplace');
+    expect(item).toContain('r4m-public-item-page');
+    expect(item).toContain('/api/items/');
+    expect(item).toContain('handleClaimClick');
+    expect(css).toContain('Photo hidden for privacy');
+  });
+
+  it('styles existing reporting, customer auth/workspace and footer surfaces only', () => {
+    expect(app).toContain('r4m-public-report-shell');
+    expect(app).toContain('r4m-public-finder-page');
+    expect(report).toContain('r4m-public-report-page');
+    expect(account).toContain('r4m-public-auth-page');
+    expect(dashboard).toContain('r4m-public-account-page');
+    expect(footer).toContain('r4m-public-footer');
+  });
+
+  it('keeps the mockup motion treatment subordinate to reduced-motion preferences', () => {
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain('transition-duration: .01ms');
+  });
+});
