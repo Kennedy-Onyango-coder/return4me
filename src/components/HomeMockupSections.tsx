@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Check, LockKeyhole } from 'lucide-react';
 import HomeMarketplace from './HomeMarketplace';
 import Button from './ui/Button';
+import { ICON_SIZE } from './ui/iconSize';
 
 type ViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'signin' | 'becomeAgent';
 
@@ -56,7 +57,7 @@ export default function HomeMockupSections({
                 <span className="r4m-home-step-number">{step.number}</span>
                 <h3>{step.title}</h3>
                 <p>{step.copy}</p>
-                <ul>{step.points.map((point) => <li key={point}><Check size={14} aria-hidden="true"/>{point}</li>)}</ul>
+                <ul>{step.points.map((point) => <li key={point}><Check size={ICON_SIZE.metadata} aria-hidden="true"/>{point}</li>)}</ul>
               </article>
             ))}
           </div>
@@ -86,8 +87,8 @@ export default function HomeMockupSections({
           </div>
         </div>
         <div className="r4m-home-document-art" aria-label="Illustration of a masked Kenyan identity document">
-          <div className="r4m-home-document-top"><span>REPUBLIC OF KENYA</span><span><LockKeyhole size={12}/> Masked</span></div>
-          <div className="r4m-home-document-body"><div className="r4m-home-document-photo"><LockKeyhole size={26}/></div><div><span>NAME</span><strong>J•••• M•••• K••••</strong><span>DOCUMENT NUMBER</span><strong>•••••••• 17</strong><span>DATE OF BIRTH</span><strong>•• / •• / ••••</strong></div></div>
+          <div className="r4m-home-document-top"><span>REPUBLIC OF KENYA</span><span><LockKeyhole size={ICON_SIZE.metadata}/> Masked</span></div>
+          <div className="r4m-home-document-body"><div className="r4m-home-document-photo"><LockKeyhole size={ICON_SIZE.feature}/></div><div><span>NAME</span><strong>J•••• M•••• K••••</strong><span>DOCUMENT NUMBER</span><strong>•••••••• 17</strong><span>DATE OF BIRTH</span><strong>•• / •• / ••••</strong></div></div>
         </div>
       </section>
 
