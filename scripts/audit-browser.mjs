@@ -194,6 +194,12 @@ try {
 
   // Desktop navigation must expose the named landmark, mark the active page,
   // and participate in native browser history as well.
+  // The mobile route/history checks above intentionally exercise several views.
+  // Restore Home explicitly before inspecting its hero CTA so this desktop
+  // assertion is independent of the browser-history implementation under test.
+  await evaluate(`window.setView('home')`);
+  await sleep(500);
+  await evaluate('window.scrollTo(0,0)');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const navBrowse=nav&&[...nav.querySelectorAll('button,a')].some(x=>x.innerText.trim()==='Browse found items');const hero=[...document.querySelectorAll('a.r4m-home-browse-link')].find(x=>x.innerText.trim().startsWith('Browse found items'));if(hero)hero.click();return{landmark:!!nav,browseAbsent:!navBrowse,heroBrowseFound:!!hero,heroBrowseHref:hero?.getAttribute('href')||null}})()`);
   if (!desktopNav.landmark || !desktopNav.browseAbsent || !desktopNav.heroBrowseFound || desktopNav.heroBrowseHref !== '#found-items') throw new Error(`Desktop compact navigation/Home hero Browse placement failed: ${JSON.stringify(desktopNav)}`);
