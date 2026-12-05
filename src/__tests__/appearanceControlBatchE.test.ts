@@ -71,10 +71,13 @@ describe('premium appearance selector', () => {
     }
   });
 
-  it('preserves the five public destinations and mounts no language control', () => {
-    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('keeps Browse in the Home hero rather than the global navigation and mounts no language control', () => {
+    for (const destination of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
+    expect(navbar).not.toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
     expect(navbar).not.toMatch(/t\.agentBtn/);
     expect((navbar.match(/<LanguageControl /g) || [])).toHaveLength(0);
     expect(shell).not.toContain('<LanguageControl');
