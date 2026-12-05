@@ -864,10 +864,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 fade-in">
+    <div className="r4m-finder-layout max-w-3xl mx-auto px-4 py-8 fade-in">
       {/* Title */}
-      <div className="text-center mb-8">
-        <h1 className="text-3xl font-extrabold text-primary-green mb-2">{t.finderTitle}</h1>
+      <div className="r4m-finder-heading text-center mb-8">
+        <p className="r4m-finder-eyebrow">I found something</p>\n        <h1 className="text-3xl font-extrabold text-primary-green mb-2">{t.finderTitle}</h1>
         <p className="text-ink-muted text-sm max-w-xl mx-auto">{t.finderSubtitle}</p>
       </div>
 
@@ -1016,7 +1016,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
         <form
           onSubmit={submitFoundReport}
           aria-describedby={errorMsg ? 'finder-error' : undefined}
-          className="bg-white rounded-2xl border border-line-subtle p-6 md:p-8 shadow-sm space-y-6"
+          className="r4m-finder-form bg-white rounded-2xl border border-line-subtle p-6 md:p-8 shadow-sm space-y-6"
         >
           
           <Stepper
