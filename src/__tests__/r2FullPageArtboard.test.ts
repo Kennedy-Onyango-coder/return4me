@@ -8,6 +8,7 @@ describe('R2 full-page reporting artboard wiring', () => {
   const app = read('src/App.tsx');
   const finder = read('src/components/FinderView.tsx');
   const tracking = read('src/components/FinderTrackingView.tsx');
+  const lostWizard = read('src/components/customer/LostReportWizard.tsx');
   const lostCss = read('src/styles/r4m-ui/pages/report-lost.css');
   const foundCss = read('src/styles/r4m-ui/pages/report-found.css');
 
@@ -23,6 +24,9 @@ describe('R2 full-page reporting artboard wiring', () => {
     expect(foundCss).toContain('r4m-report-found-page-enter .6s cubic-bezier(.2,.7,.2,1)');
     expect(finder).toContain('className="space-y-5 rv"');
     expect(finder).toContain('r4m-finder-success rv');
+    expect(finder).toContain('className="r4m-artboard-stepper"');
+    expect(lostWizard).toContain('className="r4m-artboard-stepper"');
+    expect(lostWizard).toContain('className="space-y-5 rv"');
   });
 
   it('wires the live photo-analysis scan and disables page motion for reduced-motion users', () => {
