@@ -807,9 +807,11 @@ export default function App() {
           )}
 
           {dashboardSurface === 'admin' && (
-            <ErrorBoundary fallbackTitle="Admin Panel Crash">
-              <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} />
-            </ErrorBoundary>
+            <R4mPage page="admin" className="r4m-admin-console-page">
+              <ErrorBoundary fallbackTitle="Admin Panel Crash">
+                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} />
+              </ErrorBoundary>
+            </R4mPage>
           )}
         </Suspense>
       </DashboardShell>
