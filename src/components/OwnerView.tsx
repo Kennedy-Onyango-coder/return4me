@@ -1194,7 +1194,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                 <div className="mt-4">
                   <Button variant="primary" size="md" onClick={() => onReportLost && onReportLost()}>
                     <AlertTriangle size={14} />
-                    {'Report a lost item'}
+                    {'Report a Lost Item'}
                   </Button>
                 </div>
               </div>
