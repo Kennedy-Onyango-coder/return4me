@@ -73,7 +73,8 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | 1 | Mockup typography foundation: Bricolage Grotesque headings; Plus Jakarta Sans body/UI; JetBrains Mono technical values; design-system contract and regression test | Merged to `main` — PR #79; merge commit `c44f4d83e983b1ea9c77c3de5422ab5f45e56f19` |
 | 2 | Public shell and discovery artboards | Homepage hero/search foundation merged — PR #81; merge commit `3c9a4d1428f49b01832c03b6a77f8f311753695a`; exact-head CI run #47504559877 passed all steps. User live-site review checkpoint pending |
 | 3 | Reporting, auth and claimant/customer workspace | Not started |
-| 4 | Agent and admin workspaces; final acceptance and completeness audit | Not started |
+| 4 | Agent workspace mockup fidelity | Merged to `main` — PR #83; exact-head workflow #47511850290 passed all steps; merge commit `22830f6151f8a5386c9056e8c8c7999134386bfa`; independent visual review pending |
+| 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Starting from the PR #83 merge; exact Admin artboard mapping and presentation-only scope to be audited before implementation |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
 
@@ -115,3 +116,23 @@ The five failures were source-contract mismatches in `homepageClarityPerformance
 - [x] Added source-contract coverage for the Agent workspace styling hooks and reduced-motion support.
 - [ ] PR #83 exact-head CI and browser keyboard/focus + responsive/route acceptance must pass before merge.
 - [ ] User visual acceptance remains pending; no production deployment, storage smoke test, or private-object credential check is implied by CI.
+
+
+### Batch 4 — Agent workspace mockup fidelity — 2026-12-05
+
+- [x] Added scoped Agent Portal styling hooks for the workspace heading, navigation rail, operational summary cards, queue cards and business-profile surface.
+- [x] Preserved all existing queue data, actions, claims, handovers, payout settings and authorization behavior.
+- [x] Added regression coverage for Agent workspace hooks, queue anchors and reduced-motion support.
+- [x] Exact-head workflow [#47511850290](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47511850290), commit `712fbf81bb8b5136ecfd08de1d0ba8f4e752447c`, passed all 12 configured steps: typecheck, Vitest, frontend/server build, Chromium discovery, keyboard/focus acceptance, responsive/route acceptance, evidence upload and secret guard.
+- [x] PR [#83](https://github.com/Kennedy-Onyango-coder/return4me/pull/83) squash-merged as `22830f6151f8a5386c9056e8c8c7999134386bfa`.
+- [ ] User visual review of the Agent Portal remains a separate acceptance checkpoint.
+
+### Batch 5 — Admin workspace mockup fidelity and cross-surface acceptance — starting 2026-12-05
+
+- [ ] Audit the Admin artboard against the current Admin shell and all 16 operational sections before adding any styling hooks.
+- [ ] Combine Admin shell/overview/navigation and consistent operational-section presentation with a cross-surface regression audit for public, customer, Agent and Admin routes.
+- [ ] Preserve all existing role boundaries, section visibility, request ownership, API contracts, audit/re-authentication controls, truthful loading/error/empty states and all financial/provider safeguards.
+- [ ] Keep webhook diagnostics read-only; do not introduce retry/replay, refund, payout repair, settlement, money movement, role elevation or production operations.
+- [ ] Add focused tests for Admin mockup hooks, route/section coverage, responsive behavior, focus visibility and reduced motion.
+- [ ] Run full exact-head CI and browser acceptance; merge only if every required check passes.
+- [ ] User visual review remains mandatory after merge; CI does not substitute for artboard comparison.
