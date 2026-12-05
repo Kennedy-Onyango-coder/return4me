@@ -97,3 +97,21 @@ The five failures were source-contract mismatches in `homepageClarityPerformance
 - [x] PR #81 merged after the complete exact-head CI run passed all workflow steps.
 - [x] Main merge commit: `3c9a4d1428f49b01832c03b6a77f8f311753695a`.
 - [ ] User refreshes the live site and reviews the homepage hero/search before the next implementation batch. Pause further UI work until feedback is received.
+
+
+### Batch 3 — Public discovery and customer entry mockup fidelity — 2026-12-05
+
+- [x] Combined the public discovery and customer entry portions of Phases A and B into one cohesive presentation-only batch.
+- [x] Applied the scoped artboard palette/typography layer to the shared public shell, navbar/footer, homepage, browse/item detail, lost/found entry shells, customer auth and claimant/customer workspace.
+- [x] Preserved the existing marketplace filtering/search, claim/session hand-off, customer authentication, lost-report wizard, finder reporting, and privacy-safe public DTO contracts.
+- [x] Exact-head CI [#47510794861](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47510794861), commit `a431de45fa5525fe5d664b9aa31dd501cd091c73`, passed every configured step after correcting the technical mono-font role and updating the navbar source contract to the new scoped class.
+- [x] PR #82 squash-merged to `main` as `8ce5f7dba368899fdcfb523c06dc0362bc33d9ca`.
+- [ ] User review of the merged public/customer pages remains a product-acceptance checkpoint; CI does not replace visual review.
+
+### Batch 4 — Agent workspace mockup fidelity — 2026-12-05
+
+- [x] Started from the merged PR #82 head and inspected the Agent Portal artboard (PDF page 13), Agent workspace components, focused Agent roadmap and shared design-system constraints.
+- [x] Added scoped workspace styling hooks for the Agent heading, left navigation, operational summary, queue cards and business-profile surface. Existing operational data/actions remain unchanged.
+- [x] Added source-contract coverage for the Agent workspace styling hooks and reduced-motion support.
+- [ ] PR #83 exact-head CI and browser keyboard/focus + responsive/route acceptance must pass before merge.
+- [ ] User visual acceptance remains pending; no production deployment, storage smoke test, or private-object credential check is implied by CI.
