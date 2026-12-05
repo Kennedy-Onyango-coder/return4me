@@ -106,30 +106,16 @@ describe('M1 — the pending Terms anchor is cleared after it is applied', () =>
   });
 });
 
-describe('L1 — the active-agent count is rendered only for a real number', () => {
-  it('routes the trust-strip label through the guarded formatter', () => {
-    expect(homeView).toContain("import { formatActiveAgentCount } from '../utils/agentCountLabel';");
+describe('L1 — homepage avoids unsupported agent-count claims', () => {
+  const homeSections = stripComments(read('src/components/HomeMockupSections.tsx'));
 
-    const strip = bound(homeView, "{'Vetted Agents Only'}", "{'In-person handovers'}", 'trust strip');
-    expect(strip).toContain('{formatActiveAgentCount(activeAgentsCount)}');
+  it('does not render an unverified active-agent count on the public homepage', () => {
+    expect(homeSections).not.toContain('activeAgentsCount');
+    expect(homeSections).not.toContain('Growing Agent Network');
+    expect(homeSections).not.toContain('Active Agents');
   });
 
-  it('no longer admits nullish or junk input through an inline null check', () => {
-    const strip = bound(homeView, "{'Vetted Agents Only'}", "{'In-person handovers'}", 'trust strip');
-
-    // The old guard — the one `undefined` walked straight through.
-    expect(strip).not.toContain('!== null');
-    // No inline interpolation of the raw API value either.
-    expect(strip).not.toMatch(/\$\{activeAgentsCount\}/);
-  });
-
-  it('keeps a single copy of the fallback copy — in the helper only', () => {
-    // After comment stripping, HomeView contains no copy of the fallback label:
-    // it can only be produced by `formatActiveAgentCount`. This is what stops a
-    // second, differently-worded fallback from creeping back into the JSX.
-    expect(homeView).not.toContain('Agent network in Kenya');
-    // And the old marketing claim never returns.
-    expect(homeView).not.toContain('Growing Agent Network');
-    expect(homeView).not.toContain('Active Agents');
+  it('keeps agent recruitment available through the dedicated public route', () => {
+    expect(homeSections).toContain("setView('becomeAgent')");
   });
 });
