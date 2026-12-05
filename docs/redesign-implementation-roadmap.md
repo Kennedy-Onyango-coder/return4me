@@ -1,7 +1,7 @@
 # Return4me platform redesign — implementation operating roadmap
 
 **Status:** Active. User-approved on 2026-12-05.
-**Design source:** `Return4me Platform Redesign-project.zip` (10 exported HTML artboards) and the accompanying 14-page PDF.
+**Design source of truth:** `Return4me Platform Redesign-png.zip` (10 full-page PNG artboards, 2880px wide). The original HTML ZIP and accompanying PDF are supporting source material only; when a visual difference exists, the PNG artboard governs.
 **Implementation baseline:** Always re-audit the current `main` head before each batch. The baseline at approval was `d14b7863672dc3fefc2a24a5f6d9a42446e23943`.
 
 This is the durable operating contract for all subsequent redesign batches and continuation chats. Existing focused roadmaps remain authoritative for their feature domains; this document coordinates the visual redesign without superseding their product, security, payment, privacy, or API contracts.
@@ -74,7 +74,8 @@ No role widening (including owner/Admin equivalence), financial policy change, p
 | 2 | Public shell and discovery artboards | Homepage hero/search foundation merged — PR #81; merge commit `3c9a4d1428f49b01832c03b6a77f8f311753695a`; exact-head CI run #47504559877 passed all steps. User live-site review checkpoint pending |
 | 3 | Reporting, auth and claimant/customer workspace | Not started |
 | 4 | Agent workspace mockup fidelity | Merged to `main` — PR #83; exact-head workflow #47511850290 passed all steps; merge commit `22830f6151f8a5386c9056e8c8c7999134386bfa`; independent visual review pending |
-| 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Starting from the PR #83 merge; exact Admin artboard mapping and presentation-only scope to be audited before implementation |
+| 5 | Admin workspace mockup fidelity + cross-surface quality/completeness acceptance | Merged — PR #84; merge commit `271d262ff68b1ab8f8d35694d4b23c4c394abbb2`; exact-head run #47513522311 passed all 12 steps |
+| 6 | Full-page PNG visual parity audit and implementation across all ten artboards | Starting from PR #84 merge; compare live routes and scroll states against each 2880px PNG; implement verified visual gaps in cohesive batches |
 
 Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
 
@@ -136,3 +137,21 @@ The five failures were source-contract mismatches in `homepageClarityPerformance
 - [ ] Add focused tests for Admin mockup hooks, route/section coverage, responsive behavior, focus visibility and reduced motion.
 - [ ] Run full exact-head CI and browser acceptance; merge only if every required check passes.
 - [ ] User visual review remains mandatory after merge; CI does not substitute for artboard comparison.
+
+
+### Batch 5 — Admin workspace and cross-surface acceptance — 2026-12-05
+
+- [x] Added scoped Admin workspace styling hooks and artboard-aligned shell/overview presentation while preserving all operational sections and server-provided values.
+- [x] Extended cross-surface regression coverage for public/customer, Agent and Admin workspaces, including Admin navigation registry, payout/webhook section presence and reduced-motion support.
+- [x] Corrected two source-contract tests after the initial run: Admin root markup assertion and canonical payment/webhook navigation registry assertions.
+- [x] Exact-head workflow #47513522311 passed all 12 steps on `a81e010c5a0f2b631924c6e72957214d668776f1`.
+- [x] PR #84 merged to `main` as `271d262ff68b1ab8f8d35694d4b23c4c394abbb2`.
+- [ ] User visual review remains distinct from CI acceptance.
+
+### Batch 6 — Full-page PNG visual parity audit — 2026-12-05
+
+- [x] Inspected the newly attached `Return4me Platform Redesign-png.zip`: ten full-page PNGs, each 2880px wide, covering Home, Browse, Item Detail, Report Lost, I Found Something, Become an Agent, Sign In/Register, Claimant Dashboard, Agent Portal and Admin Console.
+- [ ] Establish per-artboard section-by-section visual inventory and compare actual route rendering at matching desktop and responsive widths. Full-page section order, heights, imagery, typography, card geometry, whitespace, footer and sticky/navigation behavior are acceptance criteria.
+- [ ] Implement verified visual gaps without changing business rules, data access, privacy, auth, claims, custody, payments, payout, audit or provider contracts.
+- [ ] Run exact-head CI and inspect browser evidence before merge.
+- [ ] Do not claim zero visual difference without pixel/overlay comparison against the supplied PNGs at matched viewport and scroll positions.
