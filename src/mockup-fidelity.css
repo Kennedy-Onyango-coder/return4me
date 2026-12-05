@@ -1024,8 +1024,12 @@
   animation-play-state: paused;
 }
 .r4m-mockup-app .r4m-home-browse-link {
+  color: #FFFFFF;
   text-decoration-color: rgba(245,162,92,.8);
   text-underline-offset: 5px;
+}
+.r4m-mockup-app .r4m-home-browse-link:hover {
+  color: #F5A25C;
 }
 @media (prefers-reduced-motion: reduce) {
   .r4m-mockup-app .r4m-public-hero picture img,
