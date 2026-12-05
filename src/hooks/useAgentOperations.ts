@@ -324,7 +324,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     });
     setConfirmModal({
       title: 'Record Ownership Verification',
-      message: 'Complete the checks below only after meeting the claimant and comparing their answers with the item. Do not record full document numbers or other unnecessary personal data. After confirmation, the claimant has the claim\'s 24-hour payment window to complete payment; each M-Pesa prompt has its own shorter expiry.',
+      message: 'Complete the checks below only after meeting the claimant and comparing their answers with the item. Do not record full document numbers or other unnecessary personal data.',
       verificationRequired: true,
       onConfirm: async () => {
         const verification = claimVerificationRef.current;
