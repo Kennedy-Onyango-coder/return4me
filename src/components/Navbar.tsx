@@ -33,6 +33,8 @@ interface NavbarProps {
    *  the account surface on any nav click. Falls back to setView. */
   onNavigate?: (view: 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'help' | 'signin' | 'becomeAgent') => void;
   onRegisterAgent?: () => void;
+  onReportLost?: () => void;
+  isReportLostView?: boolean;
 }
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
@@ -44,7 +46,7 @@ interface NavbarProps {
 // Sign In → Agent. The internal label still exists in translations for
 // non-navigation use, but no public surface renders it as a destination.
 
-export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent }: NavbarProps) {
+export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, isReportLostView = false }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -224,9 +226,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // `whitespace-nowrap` (a label never wraps) and `shrink-0` (a label never
   // compresses) stay: they are correctness, not style. The 40px minimum is
   // raised to the 44px touch floor.
-  const navLinkClass = (view: string) =>
+  const isBrowseView = currentView === 'owner' && !isReportLostView;
+  const navLinkClass = (view: string, active = currentView === view) =>
     'relative inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-small px-2 text-body font-medium transition-colors cursor-pointer ' +
-    (currentView === view
+    (active
       ? 'bg-[var(--appearance-surface)] font-semibold text-[var(--appearance-primary)] shadow-raised'
       : 'text-[var(--appearance-text-muted)] hover:bg-[var(--appearance-surface-muted)] hover:text-[var(--appearance-text-primary)]');
 
@@ -236,8 +239,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     ? { duration: 0 }
     : { type: 'spring' as const, stiffness: 300, damping: 30 };
 
-  const navLinkUnderline = (view) =>
-    currentView === view ? (
+  const navLinkUnderline = (view: string, active = currentView === view) =>
+    active ? (
       <motion.span
         layoutId="nav-underline"
         className="absolute bottom-0 left-2 right-2 h-0.5 bg-[var(--appearance-primary)] rounded-full"
