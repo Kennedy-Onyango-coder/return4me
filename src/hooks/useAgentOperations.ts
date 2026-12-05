@@ -324,7 +324,7 @@ export function useAgentOperations({ token, refreshCategories, categories = [] }
     });
     setConfirmModal({
       title: 'Record Ownership Verification',
-      message: 'Complete the checks below only after meeting the claimant and comparing their answers with the item. Do not record full document numbers or other unnecessary personal data.',
+      message: "Complete the checks below only after meeting the claimant and comparing their answers with the item. Do not record full document numbers or other unnecessary personal data. Once you confirm the claimant's ownership verification, the claim's 24-hour payment window begins.",
       verificationRequired: true,
       onConfirm: async () => {
         const verification = claimVerificationRef.current;
