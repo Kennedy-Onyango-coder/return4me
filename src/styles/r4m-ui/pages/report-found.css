@@ -13,3 +13,15 @@
 .r4m-ui[data-r4m-page="report-found"] .agentopt.on .radio{border-color:#0B3B26}
 .r4m-ui[data-r4m-page="report-found"] .agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
 @media (max-width:760px){.r4m-ui[data-r4m-page="report-found"] .wrap{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.r4m-ui[data-r4m-page="report-found"] .stp span.t{display:none}}
+
+
+/* R2 full-page composition and entrance motion for Finder and private tracking.
+   The wrapper animates the entire report surface, not a detached card. */
+@keyframes r4m-report-found-page-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.r4m-ui[data-r4m-page="report-found"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page{width:100%;min-height:calc(100vh - 76px);padding:52px 0 90px;animation:r4m-report-found-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
+.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page .rv{animation:r4m-report-found-rise .6s cubic-bezier(.2,.7,.2,1) both}
+.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page .scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:r4m-report-found-scan 2.4s ease-in-out infinite}
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page{padding:32px 16px 90px}}
+@media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-found"] .r4m-report-found-page{animation:none}.r4m-ui[data-r4m-page="report-found"],.r4m-ui[data-r4m-page="report-found"] *, .r4m-ui[data-r4m-page="report-found"] *::before,.r4m-ui[data-r4m-page="report-found"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-found"] .scan{display:none}}
