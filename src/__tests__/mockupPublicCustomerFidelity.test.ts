@@ -123,10 +123,12 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('.r4m-home-hero');
     expect(css).toContain('.r4m-hero-floating');
     expect(browse).toContain('r4m-browse-layout');
+    expect(browse).toContain('r4m-browse-eyebrow');
     expect(browse).toContain('r4m-browse-entry-grid');
     expect(browse).toContain('r4m-browse-results-grid');
     expect(item).toContain('r4m-item-detail-grid');
     expect(item).toContain('r4m-item-claim-panel');
+    expect(item).toContain('r4m-item-claim-steps');
     expect(css).toContain('.r4m-item-detail-photo');
     expect(css).toContain('.r4m-item-claim-panel');
     expect(report).toContain('r4m-lost-report-layout');
