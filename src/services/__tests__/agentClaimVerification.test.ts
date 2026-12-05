@@ -6,6 +6,7 @@ const complete = {
   privateDetailsMatched: true,
   physicalItemMatched: true,
   documentOrSerialChecked: true,
+  categorySpecificEvidenceChecked: true,
 };
 
 describe('Agent ownership verification checklist', () => {
