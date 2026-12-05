@@ -270,7 +270,7 @@ export default function PublicItemView({
 
   return (
     <div className="r4m-public-item-page w-full flex-grow bg-[var(--appearance-background)] px-5 sm:px-12 py-8 sm:py-12">
-      <div className="mx-auto max-w-5xl">
+      <div className="r4m-item-detail-inner mx-auto max-w-5xl">
         {backLink}
 
         {/* The view's single polite live region. It is mounted for the whole
@@ -341,12 +341,12 @@ export default function PublicItemView({
 
         {state === 'ready' && item && (
           <>
-            <article className="mt-6 overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-raised">
-              <div className="grid grid-cols-1 md:grid-cols-2">
+            <article className="r4m-item-detail-card mt-6 overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] shadow-raised">
+              <div className="r4m-item-detail-grid grid grid-cols-1 md:grid-cols-2">
                 {/* Media — a sensitive document's photo is never sent by the API,
                     so the "hidden" panel below is a server-enforced fact, not a
                     client-side choice. */}
-                <div className="relative aspect-[4/3] bg-[var(--appearance-surface-muted)] md:aspect-auto md:min-h-64">
+                <div className="r4m-item-detail-photo relative aspect-[4/3] bg-[var(--appearance-surface-muted)] md:aspect-auto md:min-h-64">
                   {item.photo_url ? (
                     <img
                       src={item.photo_url}
@@ -384,7 +384,7 @@ export default function PublicItemView({
 
                 {/* Identity: the item's name, its public status and its own
                     public reference — nothing an owner would have to guess. */}
-                <div className="flex flex-col p-5 sm:p-8">
+                <div className="r4m-item-detail-info flex flex-col p-5 sm:p-8">
                   <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
                     {'Found item'}
                   </p>
@@ -448,7 +448,7 @@ export default function PublicItemView({
                   {/* ONE primary action: the existing "It's Mine" entry into the
                       ownership claim. 52px tall, the full width of the details
                       column, and the same session-gated handler as before. */}
-                  <div className="mt-auto pt-8">
+                  <div className="r4m-item-claim-panel mt-auto pt-8">
                     <Button
                       variant="accent"
                       size="lg"
