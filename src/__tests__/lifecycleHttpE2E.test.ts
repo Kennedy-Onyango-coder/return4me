@@ -134,6 +134,19 @@ vi.mock('../services/emailOtp', async (importOriginal) => {
   };
 });
 
+// The lifecycle HTTP suite verifies claim/payment state transitions, not the
+// separate in-app notification persistence layer. Keep those producers isolated
+// here so a successful Agent confirmation does not open a second DB path; their
+// ownership and persistence rules have dedicated notification tests.
+vi.mock('../services/claimNotificationProducers.ts', async (importOriginal) => {
+  const actual = await importOriginal<any>();
+  return {
+    ...actual,
+    produceAgentConfirmedViewing: vi.fn(async () => null),
+    produceItemHandedOver: vi.fn(async () => null),
+  };
+});
+
 // Imported AFTER the mocks are registered.
 const { createApp } = await import('../server.ts');
 const { generateToken, hashCode } = await import('../services/auth');
