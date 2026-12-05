@@ -105,7 +105,7 @@ export default function HomeMockupSections({
 
       <section className="r4m-home-journey-ctas" aria-label="Choose your journey">
         <button type="button" className="r4m-home-journey-found" onClick={() => setView('finder')}><span><strong>Found something?</strong><small>Report it, drop it at an agent and get an M-Pesa reward when it is handed over.</small></span><i><ArrowRight size={ICON_SIZE.heading}/></i></button>
-        <button type="button" className="r4m-home-journey-lost" onClick={() => setView('owner')}><span><strong>Lost something?</strong><small>Search what’s been found, or file a private lost report and we’ll alert you on a match.</small></span><i><ArrowRight size={20}/></i></button>
+        <button type="button" className="r4m-home-journey-lost" onClick={() => setView('owner')}><span><strong>Lost something?</strong><small>Search what’s been found, or file a private lost report and we’ll alert you on a match.</small></span><i><ArrowRight size={ICON_SIZE.metadata}/></i></button>
       </section>
     </div>
   );
