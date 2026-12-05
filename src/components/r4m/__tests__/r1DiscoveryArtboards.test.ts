@@ -20,8 +20,8 @@ describe('R1 public discovery artboard integration', () => {
     expect(home).toContain('role="tabpanel"');
     expect(home).toContain('onMouseEnter={() => setRotationPaused(true)}');
     expect(home).toContain('scrollIntoView');
-    expect(home).toContain("setView('owner')");
-    expect(home).toContain("setView('finder')");
+    expect(home).toContain("view: 'owner'");
+    expect(home).toContain("view: 'finder'");
   });
 
   it('keeps the shared item-card and media primitives privacy-safe and navigable', () => {
