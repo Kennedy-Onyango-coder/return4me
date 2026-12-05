@@ -6,7 +6,7 @@ const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'u
 const pageStyles = ['home', 'browse', 'item', 'report-lost', 'report-found', 'become-agent', 'auth', 'account', 'agent', 'admin'];
 describe('R4M exact-design foundation', () => {
   it('copies the approved base and page stylesheets byte-for-byte', () => {
-    const pairs: Array<[string, string]> = [['design/return4me-design-handoff/styles/r4m-ui.base.css', 'src/styles/r4m-ui/base.css'], ...pageStyles.map((page) => ['design/return4me-design-handoff/styles/pages/' + page + '.css', 'src/styles/r4m-ui/pages/' + page + '.css'])];
+    const pairs: Array<[string, string]> = [['design/return4me-design-handoff/styles/r4m-ui.base.css', 'src/styles/r4m-ui/base.css'], ...pageStyles.map((page): [string, string] => ['design/return4me-design-handoff/styles/pages/' + page + '.css', 'src/styles/r4m-ui/pages/' + page + '.css'])];
     for (const [source, target] of pairs) expect(read(target), target).toBe(read(source));
   });
   it('loads the R4M layer after Tailwind and keeps the existing font links', () => {
