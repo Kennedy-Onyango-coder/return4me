@@ -1459,6 +1459,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
                   <span>Document or serial details checked, or not applicable to this item</span>
                 </label>
                 <p className="text-caption text-[var(--appearance-text-muted)]">Do not enter or store full ID numbers, passwords, PINs or OTPs.</p>
+                <p className="text-caption text-[var(--appearance-text-muted)]">After confirmation, the claimant has the claim's 24-hour payment window to complete payment; each M-Pesa prompt has its own shorter expiry.</p>
               </div>
             )}
             <div className="flex justify-end space-x-2 pt-2">
