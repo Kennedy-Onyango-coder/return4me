@@ -107,7 +107,7 @@ export default function DashboardShell({
   };
 
   return (
-    <div className={`min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased ${surface === 'agent' ? 'r4m-agent-shell' : surface === 'admin' ? 'r4m-admin-shell' : ''}`}>
+    <div className={`min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased ${surface === 'agent' ? 'r4m-agent-shell' : surface === 'admin' ? 'r4m-admin-full-shell' : ''}`}>
       {/* Dashboard header — a dark brand band (not the public bar), so the
           change of context is unmistakable. PHASE 16: full-bleed, because an
           authenticated workspace is an operations surface rather than a
