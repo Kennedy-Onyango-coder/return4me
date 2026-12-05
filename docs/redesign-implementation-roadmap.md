@@ -1,0 +1,78 @@
+# Return4me platform redesign — implementation operating roadmap
+
+**Status:** Active. User-approved on 2026-12-05.
+**Design source:** `Return4me Platform Redesign-project.zip` (10 exported HTML artboards) and the accompanying 14-page PDF.
+**Implementation baseline:** Always re-audit the current `main` head before each batch. The baseline at approval was `d14b7863672dc3fefc2a24a5f6d9a42446e23943`.
+
+This is the durable operating contract for all subsequent redesign batches and continuation chats. Existing focused roadmaps remain authoritative for their feature domains; this document coordinates the visual redesign without superseding their product, security, payment, privacy, or API contracts.
+
+## Non-negotiable delivery loop
+
+For every batch:
+
+1. Audit the latest repository state, open PRs, changed files, relevant roadmap docs, and current CI before editing.
+2. Map the relevant artboard details to existing routes/components and identify missing states or functions. Preserve all existing capabilities unless the user explicitly approves a change.
+3. Implement directly in the GitHub repository in a small, cohesive batch.
+4. Run focused tests plus the repository's required CI checks: typecheck (`npm run lint`), Vitest (`npm test`), production build (`npm run build`), and the configured browser keyboard/focus and responsive/route acceptance checks.
+5. Merge/push to `main) only after checks pass on the exact commit being merged. Never force-push or overwrite a newer `main` head.
+6. Report the batch scope, changed files, commit, exact test outcomes, and live URL/refresh instruction.
+7. Stop and wait for the user to inspect the live site before beginning the next batch.
+
+Do not claim a check passed unless its result is visible for the exact commit. If CI is pending or unavailable, pause before merging. Do not deploy manually, alter production configuration, run migrations, or perform provider/financial operations as part of a visual batch without separate explicit authorization.
+
+## Visual fidelity contract
+
+- Match the supplied mockups, not an approximate interpretation: typography family, optical sizing, weights, sizes, line heights, letter spacing, casing, spacing, geometry, color, border, radius, shadows, responsive behavior, icons, imagery, and micro-interactions.
+- Mockup typography: **Bricolage Grotesque** for display/headings; **Plus Jakarta Sans** for body and interface text; **JetBrains Mono** for technical identifiers. Match the font weights and variable optical-size settings used by the HTML artboards. Keep font loading efficient with swap behavior.
+- Respect the existing design-system token source `src/index.css`, semantic appearance tokens, named typography ladder, spacing/radius/elevation rules, accessibility and reduced-motion policy. If the mockup needs a value not represented in the system, document and test the deliberate extension rather than scattering literals.
+- Reproduce the mockup's transitions and animations while honoring `prefers-reduced-motion`, keyboard operation, focus visibility, touch targets, and responsive layouts.
+- Compare all ten exported artboards: `Main`, `Browse`, `ItemDetail`, `ReportLost`, `ReportFound`, `BecomeAgent`, `Auth`, `Claimant`, `Agent`, and `Admin`. The ZIP export may omit hidden/editor-managed dependencies; verify assets and runtime behavior instead of assuming the export is complete.
+
+## Consolidated implementation phases
+
+Phases may be combined into 3–4 tightly scoped batches when dependencies and tests make that safe. Keep user review checkpoints between batches.
+
+### Phase A — foundations and public discovery
+- Typography and design tokens; shared page/shell primitives; navbar/footer; homepage; browse/search/filter; item detail.
+- Ensure responsive states, empty/loading/error states, privacy-safe listing treatment, accessible controls, and functional navigation/search.
+
+### Phase B — reporting, authentication, and customer workspace
+- Lost/found multi-step reporting; validation, upload progress, review/confirmation, recovery/error states.
+- Auth and activation flows; customer dashboard, claims, lost reports, matches, notifications, profile/security, payments and support surfaces.
+- Preserve private lost-report semantics, claim ownership, server-authoritative status and payment truth.
+
+### Phase C — agent workspace and custody operations
+- Agent onboarding/profile/verification; assigned location; found-item intake and custody; verification evidence; claim checks; handover; earnings/commission/settlement visibility; payout settings/history; alerts and support.
+- Agent UI must not grant money movement or bypass server authorization, required evidence, review windows, or handover safeguards.
+
+### Phase D — administrator workspace, quality and completion
+- Admin shell and all existing operational sections, including overview, claims, ledger, disputes/refunds, payout integrity, webhooks, agents, found items, stranded items, lost reports, manual review, notification outbox, categories/fees, strikes, security, and audit log.
+- Preserve emergency pause controls, role/permission boundaries, re-authentication, audit/reason capture, reconciliation states, read-only diagnostics, human review and financial integrity.
+- Complete cross-surface motion, accessibility, responsive, visual-regression and route acceptance checks; resolve missing mockup states and verify no existing feature was lost.
+
+## Design/source privacy requirements
+
+The exported README identifies Paper Punch and TV Remote as live examples; other displayed sample records are demo data. Never treat demo values as production records. Sensitive documents (National IDs, passports, logbooks, certificates) must never expose actual photos publicly: use safe document illustrations, lock indicators and masked details. Keep private document URLs and identity details out of public DTOs and unauthorized surfaces.
+
+## Existing contracts that must remain intact
+
+Before touching a feature, read its current focused roadmap and tests. Especially preserve:
+- Claim status legal transitions, ownership checks, reservation/payment expiry semantics, and server-authoritative claim/payment state.
+- M-Pesa/provider reconciliation truth; STK push alone is not payment confirmation; refunds and payout repair must fail safely on unknown provider outcomes.
+- Agent location assignment, custody evidence, OTP and physical handover controls; agents do not independently move money.
+- Sensitive identity/document privacy, private lost reports, account/session ownership and role authorization.
+- Admin emergency pause controls, audit trails, approval/initiation separation, re-authentication and human review.
+- Existing email-only notification delivery and retry/idempotency rules.
+
+No role widening (including owner/Admin equivalence), financial policy change, payout-repair enablement, migration, or destructive simplification is implied by this redesign approval.
+
+## Batch ledger
+
+| Batch | Scope | Status |
+|---|---|---|
+| 1 | Mockup typography foundation: Bricolage Grotesque headings; Plus Jakarta Sans body/UI; JetBrains Mono technical values; design-system contract and regression test | In progress — PR #79; CI pending |
+| 2 | Public shell and discovery artboards | Not started |
+| 3 | Reporting, auth and claimant/customer workspace | Not started |
+| 4 | Agent and admin workspaces; final acceptance and completeness audit | Not started |
+
+Update this ledger after each reviewed batch with PR/commit, exact-head CI outcome, and user acceptance checkpoint.
