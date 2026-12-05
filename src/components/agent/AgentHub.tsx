@@ -255,7 +255,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
     );
   };
 
-  return (        <div className="space-y-8 fade-in"><div className="grid grid-cols-1 gap-y-6 space-y-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
+  return (        <div className="r4m-agent-workspace space-y-8 fade-in"><div className="grid grid-cols-1 gap-y-6 space-y-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
 
           {/* UX-13 - AGENT WORKSPACE HEADER.
               Establishes WHERE the agent is and WHAT this page is for, in one
@@ -317,7 +317,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               Answers "what needs me?" before anything else. Every tile is a REAL
               count of a real state in the two queues rendered below - nothing is
               manufactured for visual balance, and no new data source is read. */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="r4m-agent-summary grid grid-cols-1 gap-4 sm:grid-cols-3">
               <StatCard
                 icon={ClipboardList}
                 label={t.agentNeedsAttention}
