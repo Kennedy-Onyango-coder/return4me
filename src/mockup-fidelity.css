@@ -18,6 +18,13 @@
   background: #F7F4EC;
   color: #0F2419;
 }
+/* Technical identifiers retain the third typeface from the approved system. */
+.r4m-mockup-app .r4m-type-mono,
+.r4m-mockup-app code,
+.r4m-mockup-app kbd,
+.r4m-mockup-app samp {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
 .r4m-mockup-app h1,
 .r4m-mockup-app h2,
 .r4m-mockup-app h3,
