@@ -916,11 +916,13 @@ export default function App() {
           <ErrorBoundary fallbackTitle="Lost Report Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
               <R4mPage page="report-lost" className="r4m-report-lost-page">
+                <div className="r4m-public-report-shell">
                 <ReportLostView
                   onSignIn={() => navigate(reportLostSignInPath(), 'owner')}
                   onOpenItem={(itemId) => navigate(itemPath(itemId), 'owner')}
                   onBrowseFound={() => navigate('/lost', 'owner')}
                 />
+                </div>
               </R4mPage>
             </Suspense>
           </ErrorBoundary>
