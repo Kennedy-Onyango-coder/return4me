@@ -232,7 +232,7 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 
   it('keeps one interaction per card and the /item/:id link that carries it', () => {
-    expect((DISCOVERY.match(/<a\\s/g) || []).length).toBe(2);
+    expect((DISCOVERY.match(/<a\s/g) || []).length).toBe(2);
     expect(marketplaceTsx).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
     expect(marketplaceTsx).toContain('onOpenItem(item.id)');
   });
@@ -309,7 +309,7 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
     expect(homeCode).not.toMatch(/size=\{\d+\}/);
     expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
     expect(homeSectionsTsx).toContain("import { ICON_SIZE } from './ui/iconSize'");
-    expect(homeSectionsTsx).not.toMatch(/size=\\{\\d+\\}/);
+    expect(homeSectionsTsx).not.toMatch(/size=\{\d+\}/);
   });
 
   it('keeps the homepage on the 8-point spacing rhythm', () => {
