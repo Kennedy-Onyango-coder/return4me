@@ -1,0 +1,163 @@
+/* Return4me mockup fidelity layer — scoped to the app shell so existing
+   operator surfaces retain their established, tested workspace layout. */
+.r4m-mockup-app {
+  --appearance-background: #F7F4EC;
+  --appearance-surface: #FFFFFF;
+  --appearance-surface-muted: #F1ECDF;
+  --appearance-text-primary: #0F2419;
+  --appearance-text-secondary: #3D4D44;
+  --appearance-text-muted: #56655C;
+  --appearance-border: #E4DDCC;
+  --appearance-border-strong: #D9D1BE;
+  --appearance-primary: #0B3B26;
+  --appearance-primary-hover: #145236;
+  --appearance-primary-foreground: #FFFFFF;
+  --appearance-accent: #EA7A1C;
+  --appearance-accent-hover: #F28B2E;
+  --appearance-accent-foreground: #1F1003;
+  background: #F7F4EC;
+  color: #0F2419;
+}
+.r4m-mockup-app h1,
+.r4m-mockup-app h2,
+.r4m-mockup-app h3,
+.r4m-mockup-app h4 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.025em;
+}
+.r4m-mockup-app .r4m-public-nav {
+  min-height: 76px;
+  background: rgba(247,244,236,.92);
+  border-color: #E4DDCC;
+  box-shadow: none;
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+.r4m-mockup-app .r4m-public-nav-inner { gap: 24px; }
+.r4m-mockup-app .r4m-public-nav-inner > nav {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  gap: 2px;
+}
+.r4m-mockup-app .r4m-public-nav-inner > nav button {
+  position: relative;
+  min-height: 44px;
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #3D4D44;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.r4m-mockup-app .r4m-public-nav-inner > nav button:hover {
+  background: #EEE8DA;
+  color: #0B3B26;
+}
+.r4m-mockup-app .r4m-public-nav-inner > nav button[aria-current="page"] {
+  color: #0B3B26;
+  background: transparent;
+}
+.r4m-mockup-app .r4m-public-nav-inner > nav button[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 4px;
+  height: 2px;
+  border-radius: 2px;
+  background: #EA7A1C;
+}
+.r4m-mockup-app .r4m-public-nav-inner > nav button > span[aria-hidden="true"] { display: none; }
+.r4m-mockup-app .r4m-public-nav-inner > button img {
+  height: 42px;
+  max-width: 210px;
+}
+.r4m-mockup-app .r4m-public-hero {
+  margin-top: 28px;
+  border-radius: 32px;
+  min-height: 640px;
+  background: #0B3B26;
+}
+.r4m-mockup-app .r4m-public-hero-copy {
+  max-width: 700px;
+  padding: 64px;
+  color: #FFFFFF;
+}
+.r4m-mockup-app .r4m-public-hero-copy h1 { color: #FFFFFF; font-size: clamp(2.8rem, 5vw, 4.5rem); line-height: .98; }
+.r4m-mockup-app .r4m-public-hero-copy > p { color: #DCEBE1; }
+.r4m-mockup-app .r4m-public-hero-copy .r4m-hero-eyebrow { color: #FFFFFF; }
+.r4m-mockup-app .r4m-public-hero-copy form {
+  max-width: 620px;
+  border-radius: 18px;
+  border-color: transparent;
+  box-shadow: 0 20px 40px -20px rgba(0,0,0,.5);
+}
+.r4m-mockup-app .r4m-public-hero-copy form input { min-height: 50px; }
+.r4m-mockup-app .r4m-public-hero-copy .r4m-hero-note { color: #A9C4B3; }
+.r4m-mockup-app .r4m-public-hero .r4m-hero-scrim {
+  background: linear-gradient(90deg,rgba(7,33,21,.92) 0%,rgba(7,33,21,.72) 42%,rgba(7,33,21,.08) 75%);
+}
+.r4m-mockup-app .r4m-public-marketplace {
+  border-top: 1px solid #E4DDCC;
+  background: #FFFFFF;
+}
+.r4m-mockup-app .r4m-public-marketplace article a,
+.r4m-mockup-app .r4m-public-item-card {
+  border-radius: 24px;
+}
+.r4m-mockup-app .r4m-public-item-page { padding-top: 40px; padding-bottom: 64px; }
+.r4m-mockup-app .r4m-public-item-page > div { max-width: 1280px; }
+.r4m-mockup-app .r4m-public-item-page article {
+  border-radius: 28px;
+  border-color: #E4DDCC;
+  box-shadow: 0 12px 30px -24px rgba(11,59,38,.28);
+}
+.r4m-mockup-app .r4m-public-item-page article h1 { font-size: clamp(2rem,4vw,3.375rem); line-height: 1; }
+.r4m-mockup-app .r4m-public-item-page article > div > div:first-child {
+  min-height: 440px;
+  background: radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%);
+}
+.r4m-mockup-app .r4m-public-item-page article > div > div:first-child:has(svg) {
+  background-color: #0B3B26;
+}
+.r4m-mockup-app .r4m-public-report-page { padding: 56px 24px 72px; }
+.r4m-mockup-app .r4m-public-report-page > section { max-width: 960px; margin: 0 auto; }
+.r4m-mockup-app .r4m-public-auth-page { padding: 56px 20px 72px; }
+.r4m-mockup-app .r4m-public-auth-page > div { max-width: 520px; }
+.r4m-mockup-app .r4m-public-auth-page > div > div:first-child {
+  border-radius: 24px;
+  padding: 28px;
+  box-shadow: 0 20px 50px -36px rgba(11,59,38,.35);
+}
+.r4m-mockup-app .r4m-public-account-page { padding-top: 44px; padding-bottom: 72px; }
+.r4m-mockup-app .r4m-public-footer {
+  background: #0B3B26;
+  color: #FFFFFF;
+  border-color: #145236;
+}
+.r4m-mockup-app .r4m-public-footer,
+.r4m-mockup-app .r4m-public-footer h2,
+.r4m-mockup-app .r4m-public-footer p { color: #FFFFFF; }
+.r4m-mockup-app .r4m-public-footer a,
+.r4m-mockup-app .r4m-public-footer button { color: #CFE3D6; }
+.r4m-mockup-app .r4m-public-footer a:hover,
+.r4m-mockup-app .r4m-public-footer button:hover { color: #FFFFFF; }
+.r4m-mockup-app .r4m-public-footer [class*="border-"] { border-color: rgba(207,227,214,.22); }
+@media (max-width: 1279px) {
+  .r4m-mockup-app .r4m-public-nav-inner { gap: 12px; }
+}
+@media (max-width: 767px) {
+  .r4m-mockup-app .r4m-public-hero { min-height: 0; border-radius: 22px; }
+  .r4m-mockup-app .r4m-public-hero-copy { padding: 32px 22px; }
+  .r4m-mockup-app .r4m-public-hero-copy h1 { font-size: clamp(2.5rem, 11vw, 3.5rem); }
+  .r4m-mockup-app .r4m-public-hero .r4m-hero-scrim { background: rgba(7,33,21,.82); }
+  .r4m-mockup-app .r4m-public-item-page article > div > div:first-child { min-height: 280px; }
+  .r4m-mockup-app .r4m-public-report-page { padding: 32px 16px 48px; }
+  .r4m-mockup-app .r4m-public-auth-page { padding: 32px 16px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-mockup-app .r4m-public-nav *,
+  .r4m-mockup-app .r4m-public-hero * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
