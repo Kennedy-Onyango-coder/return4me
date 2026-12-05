@@ -2,7 +2,6 @@ import React from 'react';
 import { ArrowRight, Check, LockKeyhole } from 'lucide-react';
 import HomeMarketplace from './HomeMarketplace';
 import Button from './r4m/Button';
-import { ICON_SIZE } from './ui/iconSize';
 
 type ViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'signin' | 'becomeAgent';
 
