@@ -53,3 +53,10 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
+
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile{min-height:96px;padding:16px;border:1.5px solid #E4DDCC;border-radius:16px;background:#fff;color:#0F2419;text-align:left;font:700 14px 'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:all .25s}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile:hover{border-color:#145236;transform:translateY(-2px)}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on .ic{background:#0B3B26;color:#fff}
