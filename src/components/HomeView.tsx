@@ -345,7 +345,7 @@ export default function HomeView(props: HomeViewProps) {
                       subordinate variant on the same rung. Both are the shared
                       Button at `lg` (52px), so the 44px floor is the primitive's
                       and no local min-height/px override restates it. */}
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <div className="r4m-home-hero-ctas mt-6 flex flex-col gap-3 sm:flex-row">
                     <Button variant="primary" size="lg" onClick={() => handleSlideAction(s.primary)}>
                       {s.primary.label}
                     </Button>
