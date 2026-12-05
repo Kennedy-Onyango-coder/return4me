@@ -233,7 +233,7 @@ describe('UX-02 responsive navigation (measured breakpoint, paired gates)', () =
     // No arbitrary shadow survives on the chrome (the elevation tokens replace
     // them). The logo's `xl:h-[50px]` is a pinned size from Phase 8.1 and stays.
     expect(navbar).not.toMatch(/shadow-\[/);
-    expect(navbarTsx).toContain('<header className="r4m-public-nav h-18 xl:h-19 sticky top-0');
+    expect(navbarTsx).toContain('<header className="r4m-public-nav nav h-18 xl:h-19 sticky top-0');
   });
 });
 
@@ -376,8 +376,9 @@ describe('UX-02 authenticated / public boundary', () => {
     const dashboardBranch = appCode.slice(appCode.indexOf('if (dashboardSurface)'), publicReturnStart);
     const publicBranch = appCode.slice(publicReturnStart);
     expect(dashboardBranch).toContain('<DashboardShell');
-    expect(dashboardBranch).not.toContain('<Navbar');
-    expect(publicBranch).toContain('<Navbar');
+    expect(dashboardBranch).not.toContain('<PublicNav');
+    expect(publicBranch).toContain('<PublicNav');
+    expect(read('src/components/r4m/PublicNav.tsx')).toContain('return <Navbar {...props} />');
     // Every authenticated surface routes through the one shell.
     for (const surface of ["'account'", "'agent'", "'admin'"]) {
       expect(appCode).toContain(`dashboardSurface === ${surface}`);
