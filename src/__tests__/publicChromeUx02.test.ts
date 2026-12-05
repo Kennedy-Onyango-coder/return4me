@@ -50,15 +50,16 @@ const drawer = bound(navbar, '<AnimatePresence>', 'className="fixed bottom-0', '
 const tabBar = bound(navbar, 'className="fixed bottom-0', '</>', 'tab bar');
 
 describe('UX-02 public navigation (locked information architecture)', () => {
-  it('exposes the five artboard destinations on desktop and routes Sign In through the chooser', () => {
-    // Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent
+  it('keeps Browse in the Home hero, exposes the remaining desktop destinations and routes Sign In through the chooser', () => {
+    // Browse is a hero action; the desktop nav prioritises the remaining public destinations.
     expect(desktopNav).toContain("handleNavClick('home')");
-    expect(desktopNav).toContain("handleNavClick('owner')");
     expect(desktopNav).toContain('handleReportLostClick');
     expect(desktopNav).toContain("{'I Lost Something'}");
     expect(desktopNav).toContain("handleNavClick('finder')");
     expect(desktopNav).toContain("handleNavClick('becomeAgent')");
-    expect(desktopNav).toContain("{'Browse found items'}");
+    expect(desktopNav).not.toContain('Browse found items');
+    expect(homeView).toContain('Browse found items');
+    expect(homeView).toContain('href="#found-items"');
     expect(desktopNav).toContain('t.finderBtn');
     expect(desktopNav).toContain('t.becomeAgentBtn');
     // Sign In sits in the header (after the utilities), not inside the link group.
@@ -164,7 +165,6 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
-    expect(desktopNav).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(tabBar).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(desktopNav).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     expect(drawer).toContain("aria-current={isReportLostView ? 'page' : undefined}");
@@ -286,7 +286,6 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
   it('exposes every required destination inside the open panel', () => {
     for (const binding of [
       "handleNavClick('home')",
-      "handleNavClick('owner')",
       'handleReportLostClick',
       "handleNavClick('finder')",
       "handleNavClick('becomeAgent')",
@@ -294,7 +293,7 @@ describe('UX-02 compact menu: behaviour, state and keyboard', () => {
     ]) {
       expect(drawer, `drawer must offer ${binding}`).toContain(binding);
     }
-    expect(drawer).toContain("{'Browse found items'}");
+    expect(drawer).not.toContain('Browse found items');
     expect(drawer).toContain("{'I Lost Something'}");
     expect(drawer).toContain('t.finderBtn');
     expect(drawer).toContain('t.becomeAgentBtn');

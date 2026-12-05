@@ -29,10 +29,13 @@ describe('Batch B — the public bar is English-only (no language control)', () 
     }
   });
 
-  it('does not alter the five-item public information architecture', () => {
-    for (const destination of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('keeps Browse in the Home hero and preserves the remaining public navigation', () => {
+    for (const destination of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
+    expect(navbar).not.toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
     expect(navbar).not.toMatch(/t\.agentBtn/);
   });
 });

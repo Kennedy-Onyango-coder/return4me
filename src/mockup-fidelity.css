@@ -990,3 +990,83 @@
   background: transparent;
 }
 .r4m-mockup-app .r4m-lost-report-card-shell > div { width: 100%; }
+
+
+/* R0/R1 parity remediation: connect the approved Home motion inventory to the
+   actual React class names. Keep motion decorative, non-blocking and opt-out
+   under the user's reduced-motion preference. */
+@keyframes r4m-home-ken-burns {
+  from { transform: scale(1.08); }
+  to { transform: scale(1); }
+}
+@keyframes r4m-home-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes r4m-home-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.r4m-mockup-app .r4m-public-hero > div:not([aria-hidden="true"]) picture img {
+  animation: r4m-home-ken-burns 9s cubic-bezier(.2,.7,.2,1) both;
+}
+.r4m-mockup-app .r4m-public-hero {
+  animation: r4m-rise .9s cubic-bezier(.2,.7,.2,1) both;
+}
+.r4m-mockup-app .r4m-browse-layout {
+  animation: r4m-rise .8s cubic-bezier(.2,.7,.2,1) both;
+}
+.r4m-mockup-app .r4m-item-detail-inner {
+  animation: r4m-rise .8s cubic-bezier(.2,.7,.2,1) both;
+}
+.r4m-mockup-app .r4m-hero-new-item {
+  animation: r4m-home-float 5s ease-in-out infinite;
+}
+.r4m-mockup-app .r4m-hero-private-item {
+  animation: r4m-home-float 6s ease-in-out 1.2s infinite;
+}
+.r4m-mockup-app .r4m-home-category-track {
+  animation: r4m-home-marquee 40s linear infinite;
+}
+.r4m-mockup-app .r4m-home-category-track:hover,
+.r4m-mockup-app .r4m-home-category-track:focus-within {
+  animation-play-state: paused;
+}
+.r4m-mockup-app .r4m-home-browse-link {
+  color: #FFFFFF;
+  text-decoration-color: rgba(245,162,92,.8);
+  text-underline-offset: 5px;
+}
+.r4m-mockup-app .r4m-home-browse-link:hover {
+  color: #F5A25C;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-mockup-app .r4m-public-hero picture img,
+  .r4m-mockup-app .r4m-hero-new-item,
+  .r4m-mockup-app .r4m-hero-private-item,
+  .r4m-mockup-app .r4m-home-category-track,
+  .r4m-mockup-app .r4m-public-hero,
+  .r4m-mockup-app .r4m-browse-layout,
+  .r4m-mockup-app .r4m-item-detail-inner {
+    animation: none !important;
+  }
+}
+
+.r4m-mockup-app .r4m-home-category-track {
+  gap: 0;
+  padding: 0;
+}
+.r4m-mockup-app .r4m-home-category-sequence {
+  display: flex;
+  width: max-content;
+  min-height: 54px;
+  flex: none;
+  align-items: center;
+  gap: 18px;
+  padding-inline: 24px;
+}
+.r4m-mockup-app .r4m-home-category-sequence span + span::before {
+  content: "•";
+  color: #EA7A1C;
+  margin-right: 18px;
+}

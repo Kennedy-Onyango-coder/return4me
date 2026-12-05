@@ -342,6 +342,16 @@ export default function HomeView(props: HomeViewProps) {
                       Search <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
                     </button>
                   </form>
+                  <a
+                    href="#found-items"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      document.getElementById('found-items')?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth' });
+                    }}
+                    className="r4m-home-browse-link mt-3 inline-flex min-h-11 w-fit items-center gap-2 text-body font-bold text-[var(--appearance-primary-foreground)] underline underline-offset-4 transition-colors hover:text-[var(--appearance-accent)] focus-visible:outline-2 focus-visible:outline-offset-4"
+                  >
+                    Browse found items <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
+                  </a>
                   {/* One obvious primary action per slide; the secondary is the
                       subordinate variant on the same rung. Both are the shared
                       Button at `lg` (52px), so the 44px floor is the primitive's

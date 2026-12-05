@@ -39,7 +39,7 @@ interface NavbarProps {
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
 // The unauthenticated public destinations are exactly:
-//   Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
+//   Home · I Lost Something · I Found Something · Become an Agent · Sign In
 // "Agent Portal" is deliberately NOT a public destination any more. Agent
 // ACCESS is unchanged and still lives at /agent_portal — it is now reached
 // through "Become an Agent" (the public explanation of the role) and through
@@ -322,7 +322,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               fixing a width constraint.
               The group renders at `xl` and up only — see `navLinkClass` above for
               the measurement behind that breakpoint. Below it, the compact menu
-              carries the same five destinations. */}
+              carries the same four public destinations. */}
           <nav className="links hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)]/70 p-1" aria-label={'Main navigation'}>
             {/* BATCH 2 (navbar): the active destination was only ever expressed
                 as a colour + underline, so assistive technology had no way to
@@ -335,10 +335,6 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
             <button onClick={() => handleNavClick('home')} className={navLinkClass('home')} aria-current={currentView === 'home' ? 'page' : undefined}>
               {'Home'}
               {navLinkUnderline('home')}
-            </button>
-            <button onClick={() => handleNavClick('owner')} className={navLinkClass('owner', isBrowseView)} aria-current={isBrowseView ? 'page' : undefined}>
-              {'Browse found items'}
-              {navLinkUnderline('owner', isBrowseView)}
             </button>
             <button onClick={handleReportLostClick} className={navLinkClass('owner', isReportLostView)} aria-current={isReportLostView ? 'page' : undefined}>
               {'I Lost Something'}
@@ -567,19 +563,6 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
                   </button>
 
                   {/* Owner (Lost) */}
-                  <button
-                    onClick={() => handleNavClick('owner')}
-                    aria-current={isBrowseView ? 'page' : undefined}
-                    className={`w-full flex min-h-[44px] items-center gap-3 rounded-standard px-3 py-3 text-body font-semibold transition-colors text-left cursor-pointer ${
-                      isBrowseView
-                        ? 'bg-[var(--appearance-surface-muted)] font-bold text-[var(--appearance-primary)]' 
-                        : 'text-[var(--appearance-text-primary)] hover:bg-[var(--appearance-surface-muted)]'
-                    }`}
-                  >
-                    <Search size={ICON_SIZE.emphasis} aria-hidden="true" />
-                    <span>{'Browse found items'}</span>
-                  </button>
-
                   <button
                     onClick={handleReportLostClick}
                     aria-current={isReportLostView ? 'page' : undefined}

@@ -77,12 +77,14 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
     expect(appTsx).toContain('ReportLostView');
   });
 
-  it('the public navbar retains five destinations and prioritises found-item browsing', () => {
-    // The brief fixes the public IA at five destinations; reporting is reached
-    // from within /lost, not from a sixth nav item.
+  it('keeps Browse discoverable in the Home hero and retains lost-report access', () => {
+    // Browse is a Home-hero action; the navbar retains lost-report access and
+    // the remaining public destinations without duplicating the browse CTA.
     expect(navbarTsx).not.toContain('report-lost');
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
-    expect(navbarTsx).toContain("{'Browse found items'}");
+    expect(navbarTsx).not.toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');

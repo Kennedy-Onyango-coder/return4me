@@ -88,10 +88,12 @@ describe('11B: ending a session actually ends it everywhere', () => {
 });
 
 describe('11B: the public navigation IA is unchanged', () => {
-  it('still exposes exactly the five public destinations', () => {
-    for (const binding of ["handleNavClick('home')", "{'Browse found items'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('keeps the four primary public destinations with Browse promoted to the Home hero', () => {
+    for (const binding of ["handleNavClick('home')", "{'I Lost Something'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarTsx).toContain(binding);
     }
+    expect(navbarTsx).not.toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
     // Phase 11A: reporting is reached from within /lost, never as a sixth item.
     expect(navbarTsx).not.toContain('report-lost');

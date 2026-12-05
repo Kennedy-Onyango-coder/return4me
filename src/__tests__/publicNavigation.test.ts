@@ -36,15 +36,17 @@ const signInCode = stripComments(signInTsx);
 const becomeAgentCode = stripComments(becomeAgentTsx);
 
 describe('public navigation IA (Phase 8.1)', () => {
-  it('exposes all five artboard destinations plus the Sign In action on desktop', () => {
+  it('keeps the primary public destinations and Sign In action without the extra Browse nav item', () => {
     // Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
     expect(navbarTsx).toContain("handleNavClick('home')");
-    expect(navbarTsx).toContain("{'Browse found items'}");
+    expect(navbarTsx).not.toContain("{'Browse found items'}");
+    expect(homeViewTsx).toContain('Browse found items');
     expect(navbarTsx).toContain("{'I Lost Something'}");
     expect(navbarTsx).toContain('handleReportLostClick');
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');
+    expect(navbarTsx).not.toContain("'Browse found items'");
   });
 
   it('no longer exposes the Agent Portal as a public navigation destination', () => {
@@ -253,5 +255,27 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
     expect(appTsx).toContain("becomeAgent: 'Become an Agent | Return4me'");
     expect(appTsx).not.toMatch(/signin:\s*\{\s*en:/);
     expect(appTsx).not.toMatch(/becomeAgent:\s*\{\s*en:/);
+  });
+});
+
+
+describe('R0/R1 design handoff parity — Home navigation and motion', () => {
+  it('keeps Browse out of the crowded global navigation and exposes it in the Home hero', () => {
+    expect(navbarTsx).not.toContain('Browse found items');
+    expect(homeViewTsx).toContain('Browse found items');
+    expect(homeViewTsx).toContain('href="#found-items"');
+  });
+
+  it('wires the Home artboard motion to the live React markup', () => {
+    const fidelityCss = read('src/mockup-fidelity.css');
+    const sections = read('src/components/HomeMockupSections.tsx');
+    expect(fidelityCss).toContain('.r4m-public-hero > div:not([aria-hidden="true"]) picture img');
+    expect(fidelityCss).toContain('.r4m-browse-layout');
+    expect(fidelityCss).toContain('.r4m-item-detail-inner');
+    expect(fidelityCss).toContain('.r4m-hero-new-item');
+    expect(fidelityCss).toContain('.r4m-hero-private-item');
+    expect(fidelityCss).toContain('.r4m-home-category-track');
+    expect(fidelityCss).toContain('prefers-reduced-motion: reduce');
+    expect(sections).toContain('className="r4m-home-category-sequence" aria-hidden="true"');
   });
 });

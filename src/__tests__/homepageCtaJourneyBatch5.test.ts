@@ -190,17 +190,19 @@ describe('BATCH 5 — preservation: routing and public IA', () => {
     expect(publicRoutesTs).toContain('export function reportLostPath()');
   });
 
-  it('exposes exactly the five public destinations in the Navbar', () => {
-    // Home · Browse Found Items · I Found Something · Become an Agent · Sign In
+  it('keeps Browse discoverable in the Home hero, not the crowded Navbar', () => {
+    // Home hero owns Browse; the global nav keeps the remaining primary destinations.
     for (const binding of [
       "handleNavClick('home')",
-      "{'Browse found items'}",
       't.finderBtn',
       't.becomeAgentBtn',
       't.signInBtn',
     ]) {
       expect(navbarTsx, `public destination ${binding} must survive`).toContain(binding);
     }
+    expect(navbarTsx).not.toContain('Browse found items');
+    expect(homeViewTsx).toContain('Browse found items');
+    expect(homeViewTsx).toContain('href="#found-items"');
   });
 
   it('still has NO public Agent Portal navigation item', () => {

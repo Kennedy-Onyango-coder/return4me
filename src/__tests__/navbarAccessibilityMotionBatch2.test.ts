@@ -49,13 +49,12 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
   });
 
   // --------------------------------------------------------------- B. aria-current
-  it('marks every main public destination with a current-view-aware aria-current', () => {
+  it('marks every remaining main public destination with a current-view-aware aria-current', () => {
     for (const view of ['home', 'finder', 'becomeAgent', 'admin']) {
       expect(code).toContain(
         `aria-current={currentView === '${view}' ? 'page' : undefined}`
       );
     }
-    expect(code).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(code).toContain("aria-current={isReportLostView ? 'page' : undefined}");
   });
 
@@ -66,18 +65,19 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     expect(unconditional).toHaveLength(0);
   });
 
-  it('keeps the five-item public IA and still gates the admin item', () => {
-    // UX-02: the desktop link group is `hidden xl:flex` now (the full row moved
-    // to the width where it fits the page grid); the group's CONTENTS — the five
-    // artboard destinations plus the session-gated admin item — are what this
-    // assertion protects and they are unchanged.
+  it('keeps Browse in the Home hero, retains the compact public IA and gates admin', () => {
+    // Browse is intentionally a Home-hero action, not another crowded global
+    // nav destination. Lost-report access remains in the public navigation.
     const nav = code.slice(code.indexOf('<nav className="links hidden xl:flex'), code.indexOf('</nav>'));
     expect(nav).toContain("handleNavClick('home')");
-    expect(nav).toContain("handleNavClick('owner')");
+    expect(nav).not.toContain("handleNavClick('owner')");
+    expect(nav).not.toContain('Browse found items');
     expect(nav).toContain('handleReportLostClick');
     expect(nav).toContain("{'I Lost Something'}");
     expect(nav).toContain("handleNavClick('finder')");
     expect(nav).toContain("handleNavClick('becomeAgent')");
+    expect(read('components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('components/HomeView.tsx')).toContain('href="#found-items"');
     // Agent Portal remains absent from public navigation.
     expect(nav).not.toContain('Agent Portal');
     // The admin destination stays conditional on the admin session.
@@ -89,7 +89,6 @@ describe('NAVBAR BATCH 2 - accessibility + motion polish', () => {
     // active state must be announced there too.
     const drawer = code.slice(code.indexOf('<AnimatePresence>'));
     expect(drawer).toContain("aria-current={currentView === 'home' ? 'page' : undefined}");
-    expect(drawer).toContain("aria-current={isBrowseView ? 'page' : undefined}");
     expect(drawer).toContain("aria-current={isReportLostView ? 'page' : undefined}");
     expect(drawer).toContain("aria-current={currentView === 'finder' ? 'page' : undefined}");
     // The tab bar is identified by its rendered container class, not by the JSX
