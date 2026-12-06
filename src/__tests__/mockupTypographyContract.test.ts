@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const css = readFileSync('src/index.css', 'utf8');
-const html = readFileSync('index.html', 'utf8');
-const designSystem = readFileSync('docs/design-system.md', 'utf8');
+// Line endings are normalised: this checkout is CRLF on Windows, and a `\n`
+// assertion against CRLF text fails for reasons that have nothing to do with the
+// typography contract it is guarding. (GROUP A: the assertions below still
+// assert the same font tokens; the normalisation only stops the file's EOLs
+// from being the thing under test.)
+const read = (file: string) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const css = read('src/index.css');
+const html = read('index.html');
+const designSystem = read('docs/design-system.md');
 
 describe('approved mockup typography foundation', () => {
   it('loads the exact heading, body and technical typefaces used by the artboards', () => {

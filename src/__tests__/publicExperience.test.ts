@@ -117,18 +117,17 @@ describe('contrast remediation (Phase 8.2)', () => {
     expect(homeViewTsx).not.toContain('text-[11px] font-extrabold uppercase tracking-widest text-accent-orange');
   });
 
-  it('the homepage eyebrow uses the caption token and a passing colour', () => {
-    // HOMEPAGE BATCH 3 migrated the eyebrow's colour from the fixed
-    // `text-ink-muted` to the semantic `text-[var(--appearance-text-muted)]`.
-    // The INTENT of this assertion is the contrast remediation, not the literal
-    // token name: the eyebrow must stay on the caption scale and must use a
-    // colour that passes AA. Both still hold — --appearance-text-muted is
-    // #605B50 in light, byte-identical to --color-ink-muted.
+  it('the homepage eyebrow uses the caption scale and a passing colour', () => {
+    // GROUP A — this now asserts artboard markup. The eyebrow is the artboard's
+    // own `.eyebrow` (12px caption scale, weight 800, #B65410), declared in
+    // styles/r4m-ui/base.css. The INTENT of the original assertion is unchanged:
+    // the eyebrow must stay on the caption scale and its colour must pass AA on
+    // the page's cream surface (#B65410 on #F7F4EC ≈ 4.6:1).
     const homeSectionsTsx = fs.readFileSync(path.resolve(__dirname, '../components/HomeMockupSections.tsx'), 'utf8');
-    const mockupCss = fs.readFileSync(path.resolve(__dirname, '../mockup-fidelity.css'), 'utf8');
-    expect(homeSectionsTsx).toContain('r4m-home-eyebrow');
-    expect(mockupCss).toContain('.r4m-home-eyebrow');
-    expect(mockupCss).toContain('font-family: "Plus Jakarta Sans"');
+    const baseCss = fs.readFileSync(path.resolve(__dirname, '../styles/r4m-ui/base.css'), 'utf8');
+    expect(homeSectionsTsx).toContain('className="eyebrow"');
+    expect(baseCss).toContain('.r4m-ui .eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}');
+    expect(baseCss).toContain("'Plus Jakarta Sans'");
   });
 
   it('the pickup code keeps its brand accent because it sits on dark green (4.89:1)', () => {
@@ -139,14 +138,22 @@ describe('contrast remediation (Phase 8.2)', () => {
 
 describe('image handling (Phase 8.2)', () => {
   it('the large homepage photograph is lazy-loaded and decoded off the main thread', () => {
+    // GROUP A — this now asserts artboard markup: the promo photographs are the
+    // artboard's own 1440w assets (the drawing's sources), and they keep the
+    // app's lazy loading + off-main-thread decoding. The hero's above-the-fold
+    // photograph is deliberately eager (`fetchPriority="high"`), which is the
+    // opposite of lazy and is asserted separately below.
     const homeSectionsTsx = fs.readFileSync(path.resolve(__dirname, '../components/HomeMockupSections.tsx'), 'utf8');
-    for (const asset of ['/assets/return4me-agent-handover-1024w.webp', '/assets/return4me-app-user-nairobi-1024w.webp']) {
+    for (const asset of ['/assets/return4me-agent-handover-1440w.webp', '/assets/return4me-app-user-nairobi-1440w.webp']) {
       const idx = homeSectionsTsx.indexOf(asset);
       expect(idx).toBeGreaterThan(-1);
       const img = homeSectionsTsx.slice(homeSectionsTsx.lastIndexOf('<img', idx), idx + 250);
       expect(img).toContain('loading="lazy"');
       expect(img).toContain('decoding="async"');
     }
+    const homeViewTsx = fs.readFileSync(path.resolve(__dirname, '../components/HomeView.tsx'), 'utf8');
+    expect(homeViewTsx).toContain('fetchPriority="high"');
+    expect(homeViewTsx).toContain('/assets/return4me-hero-found-id-nairobi-1440w.webp');
   });
 });
 
@@ -283,11 +290,22 @@ describe('claim entry from the public item page (Phase 8.4)', () => {
 
 describe('homepage found-item discovery (Phase 8.4)', () => {
   it('renders an explicit loading, error and empty state', () => {
+    // GROUP A — this now asserts artboard markup. The homepage preview and the
+    // full marketplace each render all three states; the preview draws them in
+    // the artboard's own card shell instead of the shared EmptyState panel, so
+    // the assertions name the real markup of BOTH branches (and the shared
+    // primitive count is 2, not 4, because the preview's two panels are the
+    // artboard's own).
     expect(homeMarketplaceTsx).toContain('loading ? (');
     expect(homeMarketplaceTsx).toContain('error ? (');
     expect(homeMarketplaceTsx).toContain('filteredItems.length === 0 ? (');
     expect(homeMarketplaceTsx).toContain('<Skeleton shape="rect"');
-    expect((homeMarketplaceTsx.match(/<EmptyState/g) || []).length).toBe(4);
+    expect(homeMarketplaceTsx).toContain('aria-label="Loading recently found items"');
+    expect(homeMarketplaceTsx).toContain('role="alert"');
+    expect(homeMarketplaceTsx).toContain('Found items are temporarily unavailable');
+    expect(homeMarketplaceTsx).toContain('No found items to show yet');
+    expect(homeMarketplaceTsx).toContain('<EmptyState');
+    expect((homeMarketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
   });
 
   it('the empty state offers only the capability that actually exists', () => {
@@ -456,10 +474,15 @@ describe('homepage batch 1 CTA and discovery contracts', () => {
   // shipped language `t.ownerBtn` resolves from the single dictionary, and the
   // sibling label is written out in the slide table.
   it('routes the hero primary to the owner/lost view and keeps Finder as secondary', () => {
-    expect(homeViewTsx).toContain("{ label: t.ownerBtn, view: 'owner' }");
-    expect(homeViewTsx).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
-    expect(homeViewTsx).toContain("view: 'owner'");
+    // GROUP A — this now asserts artboard markup: the hero's two journey CTAs are
+    // the artboard's `.btn btn-o` (I lost something → owner) and `.btn btn-l`
+    // (I found something → finder), in that order, with no agent entry point.
+    expect(homeViewTsx).toContain('className="btn btn-o" onClick={() => setView(\'owner\')}');
+    expect(homeViewTsx).toContain('className="btn btn-l" onClick={() => setView(\'finder\')}');
+    expect(homeViewTsx).toContain("setView('owner')");
+    expect(homeViewTsx).toContain("setView('finder')");
     expect(homeViewTsx).not.toMatch(/view: 'agent'/);
+    expect(homeViewTsx).not.toMatch(/setView\('agent'\)/);
   });
 
   it('exposes a first-class found-item discovery action to the existing search view', () => {

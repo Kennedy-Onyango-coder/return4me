@@ -12,16 +12,21 @@ describe('R1 public discovery artboard integration', () => {
     expect(read('src/components/PublicItemView.tsx')).toContain('<R4mPage page="item"');
   });
 
-  it('preserves Home carousel, search and existing customer journeys during the visual migration', () => {
+  it('preserves the Home hero, search and existing customer journeys during the visual migration', () => {
+    // GROUP A — this now asserts artboard markup: the visual migration landed as
+    // the artboard's single hero (no carousel), so the carousel pins are replaced
+    // by the artboard's own markers for the same things: the hero, its search,
+    // and both customer journeys.
     const home = read('src/components/HomeView.tsx');
-    expect(home).toContain('const slides: HeroSlide[] = [');
-    expect(home).toContain('rotationStopped');
-    expect(home).toContain('role="tablist"');
-    expect(home).toContain('role="tabpanel"');
-    expect(home).toContain('onMouseEnter={() => setRotationPaused(true)}');
+    expect(home).toContain('className="heroimg"');
+    expect(home).toContain('className="search rv d3"');
     expect(home).toContain('scrollIntoView');
-    expect(home).toContain("view: 'owner'");
-    expect(home).toContain("view: 'finder'");
+    expect(home).toContain("setView('owner')");
+    expect(home).toContain("setView('finder')");
+    // The customers journeys stay on the two public destinations, and the
+    // carousel it replaced is really gone.
+    expect(home).not.toContain('role="tablist"');
+    expect(home).not.toContain('rotationStopped');
   });
 
   it('keeps the shared item-card and media primitives privacy-safe and navigable', () => {

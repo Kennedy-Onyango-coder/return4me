@@ -29,13 +29,13 @@ describe('Batch B — the public bar is English-only (no language control)', () 
     }
   });
 
-  it('keeps Browse in the Home hero and preserves the remaining public navigation', () => {
-    for (const destination of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('keeps the artboard destinations and preserves the hero search', () => {
+    // GROUP A — this now asserts artboard markup: Browse is the drawing's second
+    // destination, so the header carries it; the hero keeps its own search.
+    for (const destination of ["handleNavClick('home')", "label: 'Browse found items'", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
-    expect(navbar).not.toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
+    expect(read('src/components/HomeView.tsx')).toContain('scrollToFoundItems');
     expect(navbar).not.toMatch(/t\.agentBtn/);
   });
 });

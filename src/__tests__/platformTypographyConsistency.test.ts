@@ -25,10 +25,22 @@ const css = read('src/index.css');
 
 describe('UX-16A platform typography consistency', () => {
   it('keeps every primary surface connected to the shared semantic type ladder', () => {
+    // GROUP A — the ported Home page is drawn on the artboard's own type scale
+    // (72/52/48/30px steps in styles/r4m-ui), so it is excluded from the Tailwind
+    // ladder check and asserted against the artboard layer that replaced it. Every
+    // other surface stays on the ladder, unchanged.
     const semanticRole = /\btext-(?:caption|small|body|body-large|heading|subsection|section|page|display|hero)\b/;
     for (const [name, source] of sources) {
+      // The two ported public-chrome surfaces (Home and the header) are drawn on
+      // the artboard's own type scale, so they are asserted against that layer
+      // below instead of the Tailwind ladder every other surface still uses.
+      if (name === 'Home' || name === 'Public navigation') continue;
       expect(source, name).toMatch(semanticRole);
     }
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    const baseCss = read('src/styles/r4m-ui/base.css');
+    expect(baseCss).toContain('.r4m-ui .d{font-family:\'Bricolage Grotesque\',\'Plus Jakarta Sans\',sans-serif;letter-spacing:-0.025em}');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page=\"home\"] .mqi{display:flex;align-items:center;gap:18px;padding:0 18px;font-weight:700;font-size:17px');
   });
 
   it('does not ship arbitrary 9px, 10px or 11px text utilities in primary surfaces', () => {

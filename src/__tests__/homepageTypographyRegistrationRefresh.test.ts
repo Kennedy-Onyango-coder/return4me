@@ -12,35 +12,42 @@ const textarea = read('src/components/ui/Textarea.tsx');
 
 describe('Return4me homepage and shared UI refresh', () => {
   it('keeps the original wordmark and routes Register to agent registration', () => {
+    // GROUP A — this now asserts artboard markup: Register is the artboard's
+    // `.btn btn-p` in the action tray, and it still registers an agent.
     expect(navbar).toContain('/assets/logo_wordmark_transparent.png');
     expect(navbar).toContain('Register as a Return4me agent');
-    expect(navbar).toContain('Register as an Agent');
     expect(app).toContain("onRegisterAgent={() => navigate('/agent_portal', 'agent')}");
   });
 
-  it('uses the mockup-aligned editorial hero and existing responsive Return4me photography', () => {
-    expect(home).toContain('min-h-[500px]');
-    expect(home).toContain('sm:min-h-[560px]');
-    expect(home).toContain('lg:min-h-[640px]');
-    expect(home).toContain('`/assets/${s.img}-430w.webp`');
+  it('uses the artboard hero and the existing responsive Return4me photography', () => {
+    // GROUP A — this now asserts artboard markup: the hero is the artboard's
+    // 640px panel (not the retired 500/560/640 Tailwind ladder) and the
+    // photograph is the artboard's own responsive srcSet. The palette/scrim
+    // contracts are asserted where they now live.
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    expect(home).toContain("minHeight: '640px'");
+    expect(home).toContain('return4me-hero-found-id-nairobi-430w.webp 430w');
     expect(home).toContain('return4me-hero-found-id-nairobi');
-    expect(home).toContain('md:w-[58%]');
-    expect(css).toContain('fade left instead of washing over the centre-right image.');
-    expect(css).toContain("html[data-theme='dark'] .r4m-hero-scrim");
+    expect(home).toContain('sizes="(max-width: 760px) 100vw, 1216px"');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,33,21,.92)');
+    expect(css).toContain("html[data-theme='dark']");
   });
 
-  it('keeps both hero actions legible and the trust strip free of payment marketing', () => {
+  it('keeps both hero actions legible and the hero free of payment marketing', () => {
+    // GROUP A — this now asserts artboard markup: the hero's two actions are the
+    // artboard's `.btn btn-o` / `.btn btn-l`, which are the same "one solid, one
+    // outline" pair the carousel expressed with Button variants, and the hero
+    // still says nothing about payment support.
     const hero = home.slice(
-      home.indexOf('aria-roledescription="carousel"'),
-      home.indexOf("Vetted Agents Only"),
+      home.indexOf('className="search rv d3"'),
+      home.indexOf('<HomeMockupSections'),
     );
-    expect(hero).toContain('variant="primary"');
-    expect(hero).toContain('variant="outline"');
-    expect(hero).not.toContain('variant="inverse"');
+    expect(hero).toContain('className="btn btn-o"');
+    expect(hero).toContain('className="btn btn-l"');
+    expect(hero).not.toContain('variant="accent"');
     expect(home).not.toContain('M-Pesa Supported');
     expect(home).not.toContain('CreditCard');
-    expect(css).toContain('rgba(253, 248, 238, 0.58) 43%');
-    expect(css).toContain('rgba(253, 248, 238, 0.08) 64%');
+    expect(home).not.toContain('escrow');
   });
 
   it('keeps shared fields readable, consistent and accessible', () => {
@@ -72,11 +79,15 @@ describe('mockup-aligned homepage hero search', () => {
     expect(marketplace).toContain('const normalizedQuery = query.trim().toLocaleLowerCase(\'en\')');
   });
 
-  it('uses the mockup display scale and larger editorial hero while preserving the original logo and reduced-motion support', () => {
-    expect(home).toContain('text-hero-display');
+  it('uses the artboard display scale and larger hero while preserving the original logo and reduced-motion support', () => {
+    // GROUP A — this now asserts artboard markup: the display step is the
+    // artboard's own 72px headline (the locked `--text-hero-display` ladder is
+    // still asserted to exist for the surfaces that use it), the hero keeps its
+    // 640px composition and the reduced-motion escape.
+    expect(home).toContain("fontSize: '72px'");
     expect(read('src/index.css')).toContain('--text-hero-display: clamp(2.75rem, 5vw, 4.5rem)');
-    expect(home).toContain('lg:min-h-[640px]');
-    expect(home).toContain('reducedMotion ? \'auto\' : \'smooth\'');
+    expect(home).toContain("minHeight: '640px'");
+    expect(home).toContain("reducedMotion ? 'auto' : 'smooth'");
     expect(read('src/components/Navbar.tsx')).toContain('/assets/logo_wordmark_transparent.png');
   });
 });

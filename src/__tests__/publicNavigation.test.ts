@@ -13,7 +13,9 @@ import path from 'path';
 // ---------------------------------------------------------------------------
 
 const repoRoot = path.resolve(__dirname, '../..');
-const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8');
+// GROUP A — line endings are normalised so a `\n`-shaped assertion is about the
+// markup, not about this checkout's CRLF. Nothing else about the reads changed.
+const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8').replace(/\r\n/g, '\n');
 
 // The "new code must not introduce X" tripwires below must judge the CODE, not
 // the prose: these files document the very defects they fix (they name stone-*,
@@ -36,17 +38,32 @@ const signInCode = stripComments(signInTsx);
 const becomeAgentCode = stripComments(becomeAgentTsx);
 
 describe('public navigation IA (Phase 8.1)', () => {
-  it('keeps the primary public destinations and Sign In action without the extra Browse nav item', () => {
-    // Home · Browse Found Items · I Lost Something · I Found Something · Become an Agent · Sign In
+  it('keeps the primary public destinations and Sign In action, in the artboard\'s five-link order', () => {
+    // GROUP A — this now asserts artboard markup: the approved Main artboard's
+    // header carries FIVE destinations (Home · Browse found items · I Lost
+    // Something · I Found Something · Become an Agent) plus the session-aware
+    // account control. The earlier expectation that Browse stayed out of the
+    // navigation is superseded by the drawing, and the rest of the contract —
+    // every destination routes through the app's one navigation handler, and
+    // the account control keeps its own label — is asserted exactly as before.
     expect(navbarTsx).toContain("handleNavClick('home')");
-    expect(navbarTsx).not.toContain("{'Browse found items'}");
-    expect(homeViewTsx).toContain('Browse found items');
-    expect(navbarTsx).toContain("{'I Lost Something'}");
+    expect(navbarTsx).toContain("label: 'Browse found items'");
+    expect(navbarTsx).toContain('onBrowseFound');
+    // GROUP A — the hero keeps its own search entry point (the artboard's
+    // `.search` bar) even though Browse now also sits in the header.
+    expect(homeViewTsx).toContain('role="search"');
+    expect(homeViewTsx).toContain('scrollToFoundItems');
+    expect(navbarTsx).toContain("{ id: 'report-lost', label: 'I Lost Something'");
     expect(navbarTsx).toContain('handleReportLostClick');
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');
-    expect(navbarTsx).not.toContain("'Browse found items'");
+    // The five destinations are declared in exactly one list, in the
+    // artboard's order, so the header cannot drift into two rows of different
+    // meaning.
+    const destinations = navbarTsx.slice(navbarTsx.indexOf('const destinations'), navbarTsx.indexOf('return ('));
+    const order = ["label: 'Home'", "label: 'Browse found items'", "label: 'I Lost Something'", 'label: t.finderBtn', 'label: t.becomeAgentBtn'];
+    for (const label of order) expect(destinations).toContain(label);
   });
 
   it('no longer exposes the Agent Portal as a public navigation destination', () => {
@@ -62,15 +79,24 @@ describe('public navigation IA (Phase 8.1)', () => {
     expect(homeViewTsx).not.toMatch(/view: 'agent'/);
   });
 
-  it('the mobile drawer and tab bar carry the same public IA, not a divergent one', () => {
-    // Bottom tab bar: no Agent tab; Sign In sits in its place.
+  it('the one navigation strip carries the whole public IA, with no divergent second surface', () => {
+    // GROUP A — this now asserts artboard markup: the artboard has ONE
+    // `<nav class="links">` strip (no drawer, no bottom tab bar), so the
+    // danger the original assertion guarded against — two navigation surfaces
+    // drifting apart — is structurally gone. What is asserted is stronger: all
+    // five destinations render from the single `destinations` array, and no
+    // second navigation surface exists to diverge.
     expect(navbarTsx).not.toMatch(/handleNavClick\('agent'\)/);
-    // All three surfaces route Sign In through the one chooser view.
-    const signInBindings = navbarTsx.match(/handleNavClick\('signin'\)/g) || [];
-    expect(signInBindings.length).toBeGreaterThanOrEqual(3);
-    // ...and all three route the public agent journey through 'becomeAgent'.
-    const becomeAgentBindings = navbarTsx.match(/handleNavClick\('becomeAgent'\)/g) || [];
-    expect(becomeAgentBindings.length).toBeGreaterThanOrEqual(2);
+    expect(navbarTsx).toContain('<nav className="links" aria-label="Main navigation">');
+    expect(navbarTsx).toContain('{destinations.map((destination) => (');
+    expect(navbarTsx).not.toContain('Mobile Bottom Tab Bar');
+    // The word "drawer" only survives in the comment that records WHY it is
+    // gone, so the code-only view is what must be free of it.
+    expect(stripComments(navbarTsx)).not.toContain('drawer');
+    // Sign In still routes through the one chooser view, and the public agent
+    // journey still routes through 'becomeAgent'.
+    expect(navbarTsx).toMatch(/handleNavClick\('signin'\)/);
+    expect(navbarTsx).toMatch(/handleNavClick\('becomeAgent'\)/);
   });
 
   it('the unauthenticated drawer no longer offers "Account"/"My Account" as a destination', () => {
@@ -187,40 +213,46 @@ describe('design foundation (Phase 8.1)', () => {
 });
 
 describe('accessibility + addressability of the new public screens (Phase 8.1)', () => {
-  it('keeps desktop navigation text-led and keeps utility controls reachable at every desktop width', () => {
-    // UX-02 moved the full desktop row from `lg` to `xl`: the header now shares
-    // the public page container (`max-w-7xl px-5 sm:px-12`, the same grid the
-    // public views use), and at 1024px that grid leaves 928px for a row that
-    // measures ~1000px at the smallest legible ladder step. The contract is
-    // unchanged — the desktop row is text-led, and the utility controls are
-    // reachable at EVERY width — because the compact header and the tray are
-    // gated at the SAME breakpoint, which is what the pair below pins.
-    expect(navbarTsx).toContain('hidden xl:flex min-w-0 flex-1 items-center justify-center');
-    expect(navbarTsx).toContain('flex xl:hidden items-center gap-1');
-    // BATCH 1's blackout came from two DIFFERENT gates (`hidden xl:flex` there,
-    // `lg:hidden` here); a gate wider than the fallback blacks out 1280-1535px.
+  it('keeps desktop navigation text-led and keeps utility controls reachable at every width', () => {
+    // GROUP A — this now asserts artboard markup. The artboard's header is a
+    // single text-led `.links` strip inside `.wrap .navin`, with the utility
+    // controls in `.acts`; there is no breakpoint-gated desktop row and no
+    // compact fallback that could black out a width range, because the strip
+    // never disappears — below 760px it becomes a horizontally scrolling strip
+    // (the artboard's own responsive rule). The components below are asserted in
+    // the app-owned layer where the artboard's `<a>` rules are restated for the
+    // app's buttons.
+    const components = read('src/styles/r4m-ui/components.css');
+    expect(navbarTsx).toContain('<div className="wrap navin">');
+    expect(navbarTsx).toContain('<div className="acts">');
+    expect(navbarTsx).not.toContain('hidden xl:flex');
     expect(navbarTsx).not.toContain('hidden 2xl:flex');
-    expect(navbarTsx).toContain('whitespace-nowrap');
-    expect(navbarTsx).toContain('h-10 md:h-12 xl:h-[50px]');
-    expect(navbarTsx).toContain('bg-[var(--appearance-surface)]');
-    expect(navbarTsx).not.toContain('border-2 px-4 text-sm font-bold');
+    // ...and the strip really is the artboard's: base.css carries the
+    // 760px scrolling rule, and the buttons keep the artboard's text-led look.
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(base).toContain('.r4m-ui .links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}');
+    expect(base).toContain('@media (max-width:760px){.r4m-ui .wrap{padding:0 16px}.r4m-ui .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}}');
+    expect(components).toContain('.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px');
+    expect(components).toContain('white-space:nowrap');
   });
 
-  it('gives every public bottom tab a 44px keyboard/touch target', () => {
-    const bar = navbarTsx.slice(navbarTsx.indexOf('{/* Mobile Bottom Tab Bar Navigation'));
-    const buttons = bar.match(/<button[\s\S]*?<\/button>/g) || [];
-    expect(buttons.length).toBeGreaterThanOrEqual(5);
-    for (const button of buttons) {
-      expect(button).toContain('type="button"');
-      expect(button).toContain('min-h-[44px]');
-      // UX-02 removed the tab bar's own `focus-visible:ring-2` + `outline-none`:
-      // it was the duplicated indicator PI-1/C5 (focusContract.test.ts) deleted
-      // from the shared primitives, stacked on the global :focus-visible rule.
-      // The keyboard indicator is therefore asserted as "not suppressed", which
-      // is the stronger of the two contracts.
-      expect(button).not.toContain('outline-none');
-      expect(button).not.toContain('focus-visible:ring');
-    }
+  it('gives every public destination a 44px keyboard/touch target on the mobile strip', () => {
+    // GROUP A — this now asserts artboard markup: the bottom tab bar the
+    // original assertion walked is gone, and every destination now lives in the
+    // one `.links` strip. The 44px floor it protected is asserted where it is
+    // now declared — the sub-760px rule that turns the strip into the app's
+    // mobile navigation — so no destination can be smaller than a thumb target
+    // at the width where the strip IS the navigation.
+    const components = read('src/styles/r4m-ui/components.css');
+    const mobileRule = components.slice(components.indexOf('@media (max-width:760px){\n  .r4m-ui .links button'));
+    expect(mobileRule).toContain('min-height:44px');
+    // Every destination is a real button with native activation and focus.
+    expect(navbarTsx).toContain('type="button"');
+    expect(navbarTsx).not.toContain('outline-none');
+    expect(navbarTsx).not.toContain('focus-visible:ring');
+    // ...and the focus indicator itself is the shared one, never suppressed.
+    const componentsLayer = read('src/styles/r4m-ui/components.css');
+    expect(componentsLayer).toContain('.r4m-ui :is(a,button,[role="button"]):focus-visible{outline:2px solid #145236;outline-offset:2px}');
   });
 
   it('primary CTAs meet the 44px touch-target floor (Button size="lg" is 52px)', () => {
@@ -229,8 +261,12 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
       const largeButtons = code.match(/size="lg"/g) || [];
       expect(largeButtons.length, `${name} primary CTAs must be large`).toBeGreaterThanOrEqual(2);
     }
-    // ...and the mobile drawer's Sign In entry was raised to the same floor.
-    expect(navbarTsx).toContain('min-h-[44px]');
+    // GROUP A — the header's controls now take their height from the artboard's
+    // `.btn` (min-height:46px) and `.ib` (44px) instead of a Tailwind class, so
+    // the floor is asserted on the artboard rules that own it.
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(base).toContain('min-height:46px');
+    expect(base).toContain('.r4m-ui .ib{width:44px;height:44px');
   });
 
   it('the new screens are restorable public views (Back/refresh do not dead-end)', () => {
@@ -260,22 +296,34 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
 
 
 describe('R0/R1 design handoff parity — Home navigation and motion', () => {
-  it('keeps Browse out of the crowded global navigation and exposes it in the Home hero', () => {
-    expect(navbarTsx).not.toContain('Browse found items');
-    expect(homeViewTsx).toContain('Browse found items');
-    expect(homeViewTsx).toContain('href="#found-items"');
+  it('gives Browse its own destination in the artboard header, and keeps the hero search', () => {
+    // GROUP A — this now asserts artboard markup: the drawing puts "Browse found
+    // items" in the header between Home and I Lost Something, so the earlier
+    // "keep Browse out of the global navigation" rule is superseded. The rest of
+    // the contract is unchanged: the destination is real, and the hero still
+    // lands the visitor on the found-items section.
+    expect(navbarTsx).toContain("label: 'Browse found items'");
+    expect(navbarTsx).toContain("onClick: () => {\n        if (onBrowseFound) onBrowseFound();");
+    expect(appTsx).toContain("onBrowseFound={() => navigate('/lost', 'owner')}");
+    expect(homeViewTsx).toContain('scrollToFoundItems');
+    expect(homeViewTsx).toContain("document.getElementById('found-items')");
   });
 
   it('wires the Home artboard motion to the live React markup', () => {
-    const fidelityCss = read('src/mockup-fidelity.css');
+    // GROUP A — this now asserts artboard markup: the motion is the artboard's
+    // own CSS (`.rv`/`.bob`/`.mq`/`.dashline` in styles/r4m-ui), not the retired
+    // mockup-fidelity.css Home blocks, so the assertions point at the layer that
+    // actually animates the page — including its reduced-motion escape.
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    const baseCss = read('src/styles/r4m-ui/base.css');
     const sections = read('src/components/HomeMockupSections.tsx');
-    expect(fidelityCss).toContain('.r4m-public-hero > div:not([aria-hidden="true"]) picture img');
-    expect(fidelityCss).toContain('.r4m-browse-layout');
-    expect(fidelityCss).toContain('.r4m-item-detail-inner');
-    expect(fidelityCss).toContain('.r4m-hero-new-item');
-    expect(fidelityCss).toContain('.r4m-hero-private-item');
-    expect(fidelityCss).toContain('.r4m-home-category-track');
-    expect(fidelityCss).toContain('prefers-reduced-motion: reduce');
-    expect(sections).toContain('className="r4m-home-category-sequence" aria-hidden="true"');
+    expect(homeCss).toContain("@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}");
+    expect(homeCss).toContain('animation:mq 40s linear infinite');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .bob{animation:r4m-home-bob 5s ease-in-out infinite}');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .dashline{stroke-dasharray:6 8;animation:dash 2.4s linear infinite}');
+    expect(baseCss).toContain('@keyframes r4m-rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}');
+    expect(baseCss).toContain('@media (prefers-reduced-motion:reduce){.r4m-ui, .r4m-ui *, .r4m-ui *::before, .r4m-ui *::after{animation:none!important;transition:none!important}}');
+    expect(sections).toContain('className="mq"');
+    expect(sections).toContain('className="mqi" aria-hidden="true"');
   });
 });

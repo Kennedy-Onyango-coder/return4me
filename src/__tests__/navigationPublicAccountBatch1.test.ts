@@ -13,12 +13,15 @@ describe('public and account navigation batch N-01/N-02', () => {
     expect(parsePublicRoute('/terms')).toEqual({ kind: 'view', view: 'terms' });
   });
 
-  it('keeps the public mobile drawer and bottom bar exposed as navigation landmarks', () => {
+  it('exposes the public navigation strip as the navigation landmark', () => {
+    // GROUP A — this now asserts artboard markup: the artboard has ONE
+    // navigation landmark (no drawer, no bottom bar), and it keeps the same
+    // main-content focus handoff after every destination click.
     const navbar = read('components/Navbar.tsx');
-    expect(navbar).toContain('role="navigation"');
-    expect(navbar).toContain("aria-label={'Mobile navigation'}");
-    expect(navbar).toContain("aria-label={'Site menu'}");
-    expect(navbar).toContain("document.getElementById('main-content')?.focus()");
+    expect(navbar).toContain('<nav className="links" aria-label="Main navigation">');
+    expect(navbar).toContain('document.getElementById(\'main-content\')?.focus()');
+    expect(navbar).not.toContain("aria-label={'Mobile navigation'}");
+    expect(navbar).not.toContain("aria-label={'Site menu'}");
   });
 
   it('uses a closed account-section allowlist and reflects section state in the URL', () => {

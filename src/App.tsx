@@ -655,6 +655,16 @@ export default function App() {
     fetchRecentItems();
     return () => {
       recentItemsAbortRef.current?.abort();
+      // GROUP A — aborting a request must also release the in-flight guard.
+      // In-flight work and the guard are one piece of state: once this request
+      // is aborted, nothing is in flight, so the next call must be allowed to
+      // start. Without this, a setup→cleanup→setup cycle (React StrictMode in
+      // development, or any remount that re-runs this effect) aborted the first
+      // request and then hit `isFetchingRecentItemsRef` still `true`, so the
+      // retry returned immediately and the homepage kept its loading skeleton
+      // forever. Production behaviour is unchanged: on unmount the ref dies
+      // with the component, so the reset is invisible there.
+      isFetchingRecentItemsRef.current = false;
     };
   }, [fetchRecentItems]);
 
@@ -819,7 +829,7 @@ export default function App() {
   }
 
   return (
-    <R4mPage page="shell" className="r4m-mockup-app min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased">
+    <R4mPage page="shell" className="r4m-mockup-app min-h-screen text-[var(--appearance-text-primary)] flex flex-col antialiased">
       {/* WP4 — SKIP TO MAIN CONTENT.
           The public shell puts the five-destination Navbar (plus its fixed mobile
           tab bar) ahead of every page in DOM order, so a keyboard or switch user
@@ -865,11 +875,19 @@ export default function App() {
         onNavigate={(view) => goToView(view)}
         onRegisterAgent={() => navigate('/agent_portal', 'agent')}
         onReportLost={() => navigate(reportLostPath(), 'owner')}
+        /* The artboard's second destination: the public browse-found-items
+           journey, addressable at /lost exactly like every other nav target. */
+        onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
       />
 
-      {/* Main Content Area */}
-      <main id="main-content" tabIndex={-1} className="flex-grow flex flex-col md:flex-row max-w-7xl w-full mx-auto border-x border-[var(--appearance-border)] bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] shadow-sm pb-24 md:pb-0 focus:outline-none">
+      {/* Main Content Area — GROUP A ARTBOARD PORT. The public page grid
+          (`max-w-7xl border-x shadow-sm`) framed every public page in a bordered
+          column, which the artboards do not draw: Home is full-bleed `.wrap`
+          with its own 32px panel, marquee and footer. The framed grid is kept
+          for the routes whose groups have not landed yet, so nothing changes for
+          them until their own port does. */}
+      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${currentView === 'home' && !customerMode ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${currentView === 'home' && !customerMode ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
         
         {/* FEATURE WORKSPACE ROUTING */}
         {/* Only one of these views ever renders at a time (mutually exclusive
@@ -1125,6 +1143,7 @@ export default function App() {
           setTermsAnchor('fee-schedule');
           setView('terms');
         }}
+        onReportLost={() => navigate(reportLostPath(), 'owner')}
       />
     </R4mPage>
   );

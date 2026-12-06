@@ -132,9 +132,19 @@ describe('design-token contrast (recomputed from src/index.css)', () => {
     expect(contrastRatio(TOKENS['accent-orange'], TOKENS['brand-beige'])).toBeLessThan(3);
     expect(contrastRatio(TOKENS['accent-orange'], '#FFFFFF')).toBeLessThan(3);
 
-    const homeView = fs.readFileSync(path.resolve(repoRoot, 'src/components/HomeView.tsx'), 'utf8');
-    expect(homeView, 'the active slide indicator must differ in size, not only in colour')
-      .toMatch(/i === current \? 'w-8 h-2 bg-accent-orange' : 'w-2 h-2 bg-white\/40/);
+    // GROUP A — this now asserts artboard markup. The hero has no slide
+    // indicators left (one panel, no carousel), so the "orange never carries
+    // state alone" rule is asserted where the brand orange still marks state: the
+    // active destination's underline is a 2px rule combined with a weight and
+    // colour change, and it sits on the link's own box, not on colour alone.
+    const navbar = fs.readFileSync(path.resolve(repoRoot, 'src/components/Navbar.tsx'), 'utf8');
+    expect(navbar, 'the active destination must differ in weight, not only in colour')
+      .toContain('aria-current={destination.active ? \'page\' : undefined}');
+    const components = fs.readFileSync(path.resolve(repoRoot, 'src/styles/r4m-ui/components.css'), 'utf8');
+    expect(components, 'the active destination adds a 2px rule under the label')
+      .toContain('.r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}');
+    expect(components, 'the active destination also changes weight')
+      .toContain('.r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}');
   });
 });
 

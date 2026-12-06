@@ -1,23 +1,92 @@
-/* R0 shell adaptations and accessibility additions. Supplied artboard CSS remains unchanged. */
-.r4m-ui{background:var(--appearance-background);color:var(--appearance-text-primary)}
-.r4m-ui a{color:var(--appearance-primary)}
-.r4m-ui a:hover{color:var(--appearance-primary)}
+/* App-owned adaptations layered on top of the artboard CSS
+   (r4m-ui.base.css + pages/home.css). GROUP A: every rule that fought the
+   artboard — the shell background, the link palette, the nav padding, the
+   reversed action tray and the <xl drawer gate — has been removed, so the
+   artboard's own values win. What remains is what the app genuinely adds. */
+
+/* The single public focus indicator (PI-1/C5). It is additive: no artboard
+   value is restated, only the indicator the artboard never had. */
 .r4m-ui :is(a,button,[role="button"]):focus-visible{outline:2px solid #145236;outline-offset:2px}
-.r4m-ui .nav{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--appearance-surface) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--appearance-border)}
-.r4m-ui .navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding:8px 32px}
-.r4m-ui .navin>button img{height:42px;width:auto;max-width:210px;object-fit:contain}
- .r4m-ui .links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
-.r4m-ui .acts{display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
-.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:var(--appearance-text-muted);font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer}
+
+/* Brand lockup: the artboard renders the wordmark as a bare <img> inside the
+   header link. The app navigates by state, so the same image sits in a
+   <button>; these two rules strip the button chrome and pin the artboard's
+   42px wordmark height. */
+.r4m-ui .navin>button.logo{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center}
+.r4m-ui .navin>button.logo img{height:42px;width:auto;max-width:210px;object-fit:contain}
+
+/* The artboard's `.links a` rules, restated for the app's <button> destinations
+   (Return4me navigates by switching App state, not by URL). Same padding,
+   radius, type, hover and active underline — and the same 38px line box the
+   artboard's `padding:10px 14px` + `normal` line-height produce, because a
+   taller control pushes the whole strip off the drawing's centre (the artboard
+   measures 38 against a 44px floor, so the desktop strip uses the artboard's
+   own box; the 44px touch floor is kept on the scrolling strip below 760px,
+   where these links are the only navigation affordance). */
+.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:#3D4D44;font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer}
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
-.r4m-ui .links button[aria-current="page"]{color:var(--appearance-primary);font-weight:700}
+.r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
-.r4m-ui .links button>span{display:none}
-.r4m-ui .foot{background:#0B3B26;color:#fff;border-top:0}
+
+/* Below 760px the artboard turns `.links` into a full-width strip that the five
+   labels divide between them; the labels themselves are allowed to wrap, which
+   is what gives the artboard's mobile header its 74px strip. The app's
+   `white-space:nowrap` (needed above 760px so a label never breaks in the
+   one-row bar) is released here to match it, and every control keeps its 44px
+   target. */
+@media (max-width:760px){
+  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center}
+}
+
+/* ARTBOARD TEXT DEFAULTS FOR THE HOME PAGE.
+   index.css gives `body` a reading line-height, gives headings a heading
+   line-height and `text-wrap: balance`, and gives paragraphs `text-wrap:
+   pretty`. None of that is part of the artboards: it re-broke the artboard's
+   own line breaks (a 52px heading balanced into two short lines instead of
+   filling the measure) and made single-line labels taller than drawn. These
+   declarations restore the reference's inheritance inside the ported page
+   only; no artboard value is restated, because the artboard never set these.
+   The value is `wrap`, CSS's own "no automatic wrapping niceties" keyword —
+   `normal` is NOT a valid `text-wrap` value, and an invalid declaration is
+   dropped silently, which is exactly how `balance` was still winning. */
+.r4m-ui[data-r4m-page="home"]{line-height:normal}
+.r4m-ui[data-r4m-page="home"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m){text-wrap:wrap;line-height:normal}
+.r4m-ui[data-r4m-page="home"] :where(p,li){text-wrap:wrap}
+
+/* The public chrome lives on the shell page, not inside the ported page, so
+   the same restoration has to be stated for it: index.css's reading
+   line-height made every footer link row and bottom-bar line taller than the
+   artboard's (which inherits the browser's `normal`). Scoped to the two
+   chrome landmarks so no other surface's typography moves. */
+.r4m-ui .nav,
+.r4m-ui .foot{line-height:normal}
+
+/* HEADER HEIGHT — no override.
+   The earlier `min-height:94px` here was treating a symptom. Measured cause:
+   the artboard's `.navin` is `min-height:76px` + 8px padding, and its links
+   strip is `flex:1` inside a 1216px row shared with a 170px wordmark and a
+   256px action tray, leaving 649px for the five labels. They need ~700px with
+   the fallback stack (wider glyphs than Plus Jakarta Sans), so the strip
+   wrapped to two rows and the bar rendered 95px. With the packaged webfonts
+   loaded the reference renders the five labels on ONE row and measures 77px
+   (`.navin` 76 + 1px border) — so the artificial 94px was pushing the whole
+   page 18px down. The bar now takes its natural artboard height; the fifth
+   destination ("Browse found items") is what makes the strip complete. */
+
+/* The footer's brand surface is drawn on the artboard's own palette, so only
+   the wordmark tile padding and the link colours need stating. */
 .r4m-ui .foot .wrap{width:100%;max-width:1280px;margin:0 auto;padding:72px 32px 40px}
-.r4m-ui .foot h2{color:#F5A25C}
 .r4m-ui .foot p{color:#BFD6C7}
 .r4m-ui .foot a,.r4m-ui .foot button{color:#CFE3D6}
 .r4m-ui .foot a:hover,.r4m-ui .foot button:hover{color:#fff}
-@media(max-width:1279px){.r4m-ui .links,.r4m-ui .acts{display:none}}
-@media(max-width:760px){.r4m-ui .navin{padding:8px 16px}.r4m-ui .foot .wrap{padding:48px 16px 32px}}
+
+/* The bottom bar carries the app's real small print (operator, both support
+   mailboxes) where the artboard prints one short line. It must stay ONE line
+   per span at every width or the footer would be taller than the drawing, so on
+   the narrow breakpoints — where 13.5px would wrap it — the row steps down to
+   the 12px/17px pair that keeps both spans on a single line. */
+.r4m-ui .foot-legal{font-size:13.5px}
+@media(max-width:760px){
+  .r4m-ui .foot .wrap{padding:48px 16px 32px}
+  .r4m-ui .foot-legal{font-size:12px;line-height:17px}
+}

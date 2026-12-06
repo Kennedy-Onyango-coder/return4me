@@ -16,7 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -30,7 +30,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
 const states = JSON.parse(fs.readFileSync(path.join(PACK, 'reference', 'states.json'), 'utf8'))
   .filter(s => !only || s.board === only || s.id === only);
-const config = (await import(path.join(HERE, 'parity.config.mjs'))).default;
+const config = (await import(pathToFileURL(path.join(HERE, 'parity.config.mjs')).href)).default;
 
 // 1. Static server for the reference pages (/assets comes from the repo's public/ folder).
 const types = { '.html': 'text/html', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript' };
@@ -46,7 +46,9 @@ const refServer = http.createServer((req, res) => {
 let preview;
 const LIVE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:4292';
 if (!process.env.PARITY_BASE_URL) {
-  preview = spawn('npx', ['vite', 'preview', '--port', '4292', '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore' });
+  // Windows needs the .cmd shim: `spawn('npx', …)` fails with ENOENT there.
+  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
+  preview = spawn(npx, ['vite', 'preview', '--port', '4292', '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore', shell: process.platform === 'win32' });
   for (let i = 0; i < 60; i++) { try { await fetch(LIVE); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
 }
 
@@ -62,6 +64,21 @@ async function shot(url, width, cfg = {}) {
   if (cfg.after) await cfg.after(page, { width });
   await page.addStyleTag({ content: FREEZE });
   await page.evaluate(() => document.fonts.ready);
+  // Walk the whole page before capturing. The artboard ships every image
+  // eagerly, while the app lazy-loads the below-the-fold ones, so without this
+  // walk a full-page screenshot can catch those panels still empty and report a
+  // difference that no visitor would ever see. The walk is identical on both
+  // pages and changes no threshold — it only makes sure decoded pixels exist.
+  await page.evaluate(async () => {
+    const step = window.innerHeight;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    await Promise.all([...document.images].map((img) => (img.complete ? null : img.decode().catch(() => null))));
+    window.scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 150));
+  });
   await page.waitForTimeout(300);
   const buf = await page.screenshot({ fullPage: true, mask: (cfg.mask || []).map(s => page.locator(s)), maskColor: '#FF00FF' });
   await ctx.close();

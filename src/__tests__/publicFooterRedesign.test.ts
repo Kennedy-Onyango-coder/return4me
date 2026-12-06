@@ -8,11 +8,23 @@ const app = fs.readFileSync(path.join(root, 'src/App.tsx'), 'utf8');
 
 describe('premium public footer redesign', () => {
   it('establishes a distinct brand-led hierarchy and responsive information grid', () => {
-    expect(footer).toContain('Lost &amp; found coordination');
-    expect(footer).toContain('A more considered way to bring lost and found together.');
-    expect(footer).toContain('Return4me is operated by Elligrace Technologies Limited.');
-    expect(footer).toContain('lg:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)]');
-    expect(footer).toContain('sm:grid-cols-3');
+    // GROUP A — this now asserts artboard markup: the footer is the approved
+    // Main artboard's `<footer class="foot">` (brand column + PLATFORM /
+    // POLICIES / ACCOUNT), not the earlier Tailwind grid. The hierarchy the
+    // original assertion protected — a brand-led first column beside an
+    // information grid that reflows — is the same hierarchy, drawn with the
+    // artboard's own structure and copy.
+    expect(footer).toContain('className="foot"');
+    expect(footer).toContain('background: \'#0B3B26\'');
+    expect(footer).toContain('Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.');
+    // GROUP A — the operator disclosure moved into the artboard's single small-print
+    // row (the drawing has one line there), so the sentence is now the operator's
+    // legal name beside the mailboxes. The disclosure itself is still asserted.
+    expect(footer).toContain('Elligrace Technologies Ltd');
+    expect(footer).toContain('support@return4me.co.ke');
+    expect(footer).toContain('privacy@return4me.co.ke');
+    expect(footer).toContain('display: \'flex\', flexWrap: \'wrap\', gap: \'48px\', justifyContent: \'space-between\'');
+    expect(footer).toContain("display: 'flex', gap: '64px', flexWrap: 'wrap'");
   });
 
   it('uses the exact official Return4me wordmark asset instead of a text approximation', () => {
@@ -41,14 +53,22 @@ describe('premium public footer redesign', () => {
     expect(app).toContain("setTermsAnchor('fee-schedule')");
   });
 
-  it('uses semantic theme tokens, accessible controls and no emoji decoration', () => {
-    expect(footer).toContain('bg-[var(--appearance-surface-muted)]');
-    expect(footer).toContain('text-[var(--appearance-text-primary)]');
-    expect(footer).toContain('text-[var(--appearance-text-muted)]');
-    expect(footer).toContain('text-[var(--appearance-primary)]');
-    expect(footer).toContain('min-h-11');
+  it('uses artboard brand colours, accessible controls and no emoji decoration', () => {
+    // GROUP A — this now asserts artboard markup: the footer is a dark brand
+    // surface in both appearances (the artboard's fixed `#0B3B26` panel and
+    // `#CFE3D6`/`#BFD6C7` type), so the semantic appearance tokens the earlier
+    // footer used are replaced by the artboard's own palette. What is asserted
+    // is unchanged in kind: a brand-led palette, real buttons, no emoji.
+    expect(footer).toContain('background: \'#0B3B26\'');
+    expect(footer).toContain('color: \'#BFD6C7\'');
+    expect(footer).toContain('color: \'#A9C4B3\'');
+    expect(footer).toContain('color: \'#F5A25C\'');
     expect(footer).toContain('type="button"');
     expect(footer).not.toMatch(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
+    // The artboard's brand palette is declared for the footer's links in the
+    // app-owned component layer, and every destination stays a real control.
+    const components = fs.readFileSync(path.join(root, 'src/styles/r4m-ui/components.css'), 'utf8');
+    expect(components).toContain('.r4m-ui .foot a,.r4m-ui .foot button{color:#CFE3D6}');
   });
 
   it('keeps the footer outside authenticated dashboard chrome', () => {

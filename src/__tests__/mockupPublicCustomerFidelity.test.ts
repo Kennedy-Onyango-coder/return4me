@@ -32,13 +32,21 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('JetBrains Mono');
   });
 
-  it('applies the artboard shell, navbar and editorial hero without replacing app navigation', () => {
-    expect(navbar).toContain('r4m-public-nav');
-    expect(navbar).toContain('r4m-public-nav-inner');
-    expect(home).toContain('r4m-public-hero');
-    expect(home).toContain('r4m-public-hero-copy');
+  it('applies the artboard shell, header and hero without replacing app navigation', () => {
+    // GROUP A — this now asserts artboard markup: the header is the approved
+    // Main artboard's `<header class="nav"><div class="wrap navin">` with its
+    // `.links` strip and `.acts` tray, and the hero is the artboard's own
+    // `.wrap` panel. The app's navigation logic (state-driven destinations, the
+    // hero search) is asserted beside it so the port cannot have replaced it.
+    expect(navbar).toContain('<header className="nav">');
+    expect(navbar).toContain('<div className="wrap navin">');
+    expect(navbar).toContain('className="links"');
+    expect(navbar).toContain('className="acts"');
+    expect(navbar).toContain('handleNavClick');
+    expect(home).toContain('className="heroimg"');
+    expect(home).toContain('className="search rv d3"');
     expect(home).toContain('heroSearchQuery');
-    expect(home).toContain('rotationStopped');
+    expect(home).toContain('r4m-home-page');
   });
 
   it('styles the existing browse and item-detail surfaces while preserving public item links', () => {
@@ -51,12 +59,15 @@ describe('Return4me exported mockup fidelity layer', () => {
   });
 
   it('styles existing reporting, customer auth/workspace and footer surfaces only', () => {
+    // GROUP A — the footer is now the artboard's `<footer class="foot">`; every
+    // other surface here belongs to a group that has not been ported yet, so its
+    // markers are asserted unchanged.
     expect(app).toContain('r4m-public-report-shell');
     expect(app).toContain('r4m-public-finder-page');
     expect(report).toContain('r4m-public-report-page');
     expect(account).toContain('r4m-public-auth-page');
     expect(dashboard).toContain('r4m-public-account-page');
-    expect(footer).toContain('r4m-public-footer');
+    expect(footer).toContain('<footer className="foot"');
   });
 
   it('styles the Agent Portal workspace to the supplied operations artboard without changing queue behavior', () => {
@@ -93,14 +104,20 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(css).toContain('@media (prefers-reduced-motion: reduce)');
     expect(css).toContain('transition-duration: .01ms');
   });
-  it('reproduces the full-page Home PNG section sequence and keeps the item preview privacy-safe', () => {
+  it('reproduces the full-page Home artboard sequence and keeps the item preview privacy-safe', () => {
+    // GROUP A — this now asserts artboard markup: the sequence markers are the
+    // artboard's own classes (`.step`, `.icard`, `.zoom`, the privacy panel)
+    // instead of the retired mockup-fidelity Home blocks, and one heading is the
+    // drawing's straight-apostrophe copy.
     const homeSections = read('src/components/HomeMockupSections.tsx');
     const homeMarketplace = read('src/components/HomeMarketplace.tsx');
+    const baseCss = read('src/styles/r4m-ui/base.css');
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
     expect(home).toContain('HomeMockupSections');
     expect(home).toContain('r4m-home-page');
     expect(homeSections).toContain('Three people. One safe handover.');
     expect(marketplace).toContain('Waiting for their owners');
-    expect(homeSections).toContain('Your documents stay private, even while they’re listed.');
+    expect(homeSections).toContain("Your documents stay private, even while they're listed.");
     expect(homeSections).toContain('Handovers happen at verified partner points.');
     expect(homeSections).toContain('Report, search and track from your pocket.');
     expect(homeSections).toContain('Found something?');
@@ -108,20 +125,26 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(homeMarketplace).toContain('homepagePreview');
     expect(homeMarketplace).toContain('isSensitive');
     expect(homeMarketplace).toContain('Photo hidden for privacy');
-    expect(css).toContain('.r4m-home-step-grid');
-    expect(css).toContain('.r4m-home-preview-grid');
-    expect(css).toContain('.r4m-home-privacy');
-    expect(css).toContain('.r4m-home-promos');
-    expect(css).toContain('.r4m-home-journey-ctas');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .step{');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .icard{');
+    expect(baseCss).toContain('.r4m-ui .media{');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .zoom img{');
+    expect(homeSections).toContain('aria-labelledby="home-privacy-heading"');
+    expect(homeSections).toContain('aria-label="Choose your journey"');
   });
 
-  it('aligns the Home hero, Browse, Item Detail and both reporting journeys to their full-page artboards', () => {
-    expect(home).toContain('r4m-home-hero');
-    expect(home).toContain('r4m-hero-new-item');
-    expect(home).toContain('r4m-hero-private-item');
+  it('aligns the Home hero to its artboard and leaves the other groups on their own artboards', () => {
+    // GROUP A — the Home-specific markers are the artboard's (`.heroimg`,
+    // `.scrim`, the two `.bob` examples, the honest recovery line). The Browse,
+    // Item, Report and Finder markers belong to groups that have not been ported
+    // yet and are asserted unchanged.
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    expect(home).toContain('className="heroimg"');
+    expect(home).toContain('className="bob"');
+    expect(home).toContain('className="bob2"');
     expect(home).toContain('Recovery is not guaranteed. Results are masked to protect privacy.');
-    expect(css).toContain('.r4m-home-hero');
-    expect(css).toContain('.r4m-hero-floating');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .heroimg{');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .bob{');
     expect(browse).toContain('r4m-browse-layout');
     expect(browse).toContain('r4m-browse-eyebrow');
     expect(browse).toContain('r4m-browse-entry-grid');
