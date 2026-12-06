@@ -192,6 +192,12 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
         </nav>
         <div className="acts">
           <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
+          {/* GROUP B — THE ARTBOARDS' ACTION TRAY: outline "Register", then the
+              dark primary "Sign in". The handlers are untouched (Register still
+              opens the agent registration it always opened, Sign in still opens
+              the account chooser); only the order and the two button styles are
+              the drawing's, which is what every public artboard shows. */}
+          <button type="button" className="btn btn-g" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
           {!isTokenOnlySession && (isAccountView || accountSignedIn ? (
             <button
               type="button"
@@ -204,14 +210,13 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           ) : (
             <button
               type="button"
-              className="btn btn-g"
+              className="btn btn-p"
               onClick={() => handleNavClick('signin')}
               aria-current={currentView === 'signin' ? 'page' : undefined}
             >
               {accountControlLabel}
             </button>
           ))}
-          <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
           {signedIn && (
             <button type="button" className="btn btn-g" onClick={logout}>
               <LogOut size={ICON_SIZE.ui} aria-hidden="true" />

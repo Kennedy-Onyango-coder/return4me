@@ -257,10 +257,13 @@ describe('UX-06 public data boundary — the page renders only the published rea
     const sensitiveView = toPublicItemView(rawItem({ is_sensitive_document: true }), RAW_AGENT);
     expect(sensitiveView.photo_url).toBeNull();
     expect(sensitiveView.description).toBeNull();
-    // ...so the "hidden" panel, and the absence of a description row, are the
-    // server's decision rather than a client-side hide.
+    // ...so the "hidden" panel, and the masked clue line, are the server's
+    // decision rather than a client-side hide. GROUP B — the clue line is the
+    // artboard's single `clueLine`, which falls back to the description only for
+    // an ordinary item.
     expect(ITEM).toContain(copy('Photo hidden for privacy', 'Picha imefichwa kwa faragha'));
-    expect(ITEM).toContain('{identifyingDetails ? (');
+    expect(ITEM).toContain('{clueLine ? (');
+    expect(ITEM).toContain("const clueLine = itemIsSensitive");
   });
 });
 
@@ -272,9 +275,11 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
     expect(ITEM).toContain('{itemTitle}');
   });
 
-  it('shows the item status in the established vocabulary, on the shared Badge', () => {
-    expect(ITEM).toContain('<Badge variant="info" icon={ShieldCheck}>');
-    expect(ITEM).toContain(copy('Held by an agent', 'Inashikiliwa na wakala'));
+  it('shows the item status in the established vocabulary, on the artboard pill', () => {
+    // GROUP B — the artboard draws the status as a `.pill` with the same words the
+    // discovery card uses ("With approved agent"), not on the shared Badge.
+    expect(ITEM).toContain('className="pill"');
+    expect(ITEM).toContain(copy('With approved agent', 'Inashikiliwa na wakala'));
     expect(ITEM).toContain(copy('Found', 'Imepatikana'));
     expect(ITEM).toContain("item?.status === 'at_agent'");
     // No invented lifecycle state is consulted on this surface.
@@ -294,12 +299,11 @@ describe('UX-06 item identity — name, status, image and its fallback', () => {
   });
 
   it('makes a missing photograph feel deliberate rather than broken', () => {
-    expect(ITEM).toContain(copy('No photo available', 'Hakuna picha'));
-    expect(ITEM).toContain('itemIsSensitive ? (');
-    expect(ITEM).toContain('This is a sensitive document, so its photograph is never published.');
-    expect(ITEM).toContain(
-      'The finder reported this item without a photograph, so the details below are the only way to recognise it.'
-    );
+    // GROUP B — the artboard draws the absence as a labelled placeholder and, for
+    // a sensitive document, the panel that explains why no photograph exists.
+    expect(ITEM).toContain(copy('No finder photo', 'Hakuna picha ya mpataji'));
+    expect(ITEM).toContain('{itemIsSensitive ? (');
+    expect(ITEM).toContain('This is a sensitive document. Only the holding agent sees it');
   });
 });
 
@@ -330,49 +334,64 @@ describe('UX-06 found location and found date', () => {
     expect(ITEM).not.toContain('toISOString');
   });
 
-  it('renders every fact row conditionally, so a missing value is simply absent', () => {
-    for (const derived of ['locationLine', 'foundDate', 'reportedAt', 'identifyingDetails', 'heldAtLine']) {
-      expect(ITEM, `${derived} must be rendered conditionally`).toContain(`{${derived} ? (`);
-    }
+  it('renders every fact tile, with an honest fallback instead of a blank', () => {
+    // GROUP B — the artboard draws FOUR fixed `.fact` tiles and an always-present
+    // holding-partner card, so a missing value says so in words rather than
+    // collapsing the layout or standing in for real data.
+    expect(ITEM).toContain("locationLine || 'Not provided'");
+    expect(ITEM).toContain("foundDate || 'Date found not provided'");
+    expect(ITEM).toContain("reportedAt || 'Not available'");
+    expect(ITEM).toContain("{agentBusinessName || 'Approved agent'}");
+    expect(ITEM).toContain('Secure collection after ownership checks');
     expect(ITEM).not.toContain('${undefined');
     expect(ITEM).not.toContain('String(undefined');
     expect(ITEM).not.toContain('String(null');
   });
 
-  it('labels every fact row from the caption step, never below the 12px floor', () => {
-    expect(ITEM).toContain("const factLabelClass = 'text-caption font-bold uppercase tracking-wider");
-    expect(ITEM).toContain("const factValueClass = 'mt-1 break-words text-body-large");
-    expect(ITEM).toContain(copy('Found location', 'Mahali ilipopatikana'));
-    expect(ITEM).toContain(copy('Found date', 'Tarehe ilipopatikana'));
-    expect(ITEM).toContain(copy('Identifying details', 'Maelezo ya kutambua'));
-    expect(ITEM).toContain(copy('Held at', 'Inashikiliwa'));
+  it('labels every fact tile from the caption step, never below the 12px floor', () => {
+    // GROUP B — the artboard's tile is `.fact` > `.k` (label) + `.v` (value), and
+    // the 12px caption floor is declared once in the item page's own stylesheet.
+    expect(ITEM).toContain('<div className="k">');
+    expect(ITEM).toContain('<div className="v">');
+    expect(copy('Where found', 'Mahali ilipopatikana')).toBeTruthy();
+    expect(ITEM).toContain("'Where found'");
+    expect(ITEM).toContain("'Date found'");
+    expect(ITEM).toContain("'Reported'");
+    expect(ITEM).toContain("'Category'");
+    expect(read('src/styles/r4m-ui/pages/item.css')).toContain(
+      '.r4m-ui[data-r4m-page="item"] .fact .k{font-size:12px',
+    );
   });
 });
 
+
 describe('UX-06 the primary action is the existing claim entry point', () => {
-  const handoff = ITEM.slice(0, ITEM.indexOf('const backLink'));
+  // GROUP B — the artboard draws the action as one dark-orange `.btn btn-o`
+  // inside the "Is this yours?" panel. The gate behind it is unchanged.
+  const handoff = ITEM.slice(0, ITEM.indexOf('const breadcrumb'));
 
   it('keeps exactly one claim control, wired to the existing handler', () => {
     expect(ITEM).toContain('onClick={handleClaimClick}');
     expect((ITEM.match(/onClick=\{handleClaimClick\}/g) || []).length).toBe(1);
-    expect(ITEM.match(/<Button/g) || []).toHaveLength(4); // 1 in each state branch
+    // The only <Button>s left are the shared buttons of the two dead-end states.
+    expect(ITEM.match(/<Button/g) || []).toHaveLength(3);
   });
 
   it('keeps the established business wording for the action', () => {
-    expect(ITEM).toContain('{"It\'s Mine"}');
+    expect(ITEM).toContain("'This is mine, start a claim'");
     // ...and does not replace it with marketing language.
     expect(ITEM).not.toMatch(/Claim Now|Start Claim|Get Started|Buy/i);
   });
 
   it('makes the action visually dominant and at least 44px tall', () => {
     const cta = ITEM.slice(ITEM.indexOf('onClick={handleClaimClick}') - 500);
-    expect(cta).toContain('variant="accent"');
-    expect(cta).toContain('size="lg"');
-    expect(cta).toContain('className="w-full"');
-    expect(cta).toContain('loading={claimBusy}');
-    // The ladder itself: md = 44px, lg = 52px, measured by the primitive.
+    expect(cta).toContain('className="btn btn-o"');
+    expect(cta).toContain('minHeight: 54');
+    expect(cta).toContain('disabled={claimBusy}');
+    expect(cta).toContain("claimBusy ? 'Checking your session…'");
+    // The ladder itself: the shared button's floor is 46px, the artboard asks
+    // for 54 on this one control.
     expect(BUTTON_TSX).toContain("md: 'h-11 px-5 text-body rounded-standard'");
-    expect(BUTTON_TSX).toContain("lg: 'h-13 px-6 text-body-large rounded-standard'");
   });
 
   it('still proves the session before entering the claim journey, and fails closed', () => {
@@ -395,29 +414,30 @@ describe('UX-06 the primary action is the existing claim entry point', () => {
 });
 
 describe('UX-06 the privacy explanation', () => {
-  it('explains in English why some details are limited', () => {
-    expect(ITEM).toContain(copy('Why some details stay private', 'Kwa nini baadhi ya maelezo hayachapishwi'));
+  it('explains, in customer language, why some details are limited', () => {
+    // GROUP B — the artboard draws this as one small-print band rather than a
+    // titled section, so the full statement is carried in the same band as a
+    // visually-hidden sentence (assistive tech and search still get it) and the
+    // visible line is the artboard's own disclaimer.
+    expect(ITEM).toContain('id="item-privacy-heading"');
+    expect(ITEM).toContain('className="sr-only"');
     expect(ITEM).toContain(PRIVACY_EN);
-    // One real heading, named for assistive tech, on the shared primitive.
-    expect(ITEM).toContain('<SectionHeading');
-    expect(ITEM).toContain('titleId="item-privacy-heading"');
-    expect(ITEM).toContain('aria-labelledby="item-privacy-heading"');
+    expect(ITEM).toContain('Recovery is not guaranteed. Return4me coordinates the handover through approved agents');
   });
 
   it('keeps the explanation in customer language — no internal vocabulary', () => {
-    const explanation = ITEM.slice(ITEM.lastIndexOf('Why some details stay private')).toLowerCase();
+    const explanation = ITEM.slice(ITEM.lastIndexOf('Recovery is not guaranteed')).toLowerCase();
     // Whole words only: "hayachapishwi" contains the letters "api" without
     // being the word, and a substring guard would fail on its own translation.
     for (const term of ['escrow', 'api', 'database', 'sql', 'token', 'hash', 'otp', 'endpoint', 'schema']) {
       expect(explanation, `the privacy explanation must not use "${term}"`).not.toMatch(
-        new RegExp(`\b${term}\b`),
+        new RegExp(`\\b${term}\\b`),
       );
     }
-    // It supports the verification the claim flow performs rather than
-    // describing how that verification is implemented.
-    expect(explanation).toContain('proof of ownership');
+    expect(ITEM.slice(ITEM.lastIndexOf('Anyone can open this page')).toLowerCase()).toContain('proof of ownership');
   });
 });
+
 
 describe('UX-06 loading, not-found and error states', () => {
   it('keeps all four states, with a route back to discovery from the dead ends', () => {
@@ -447,14 +467,12 @@ describe('UX-06 loading, not-found and error states', () => {
 });
 
 describe('UX-06 accessibility', () => {
-  it('has one page-level heading per state, and a semantic heading for the privacy note', () => {
+  it('has one page-level heading in every state, and a real heading for the claim panel', () => {
     expect((ITEM.match(/<h1\b/g) || []).length).toBe(3);
-    expect((ITEM.match(/<h1 className="[^"]*text-section/g) || []).length).toBe(3);
-    expect(ITEM).toContain('<SectionHeading');
-    // The fact rows are a description list, so label/value pairing is real.
-    expect(ITEM).toContain('<dl className="mt-6 space-y-4">');
-    expect(ITEM).toContain('<dt className={factLabelClass}>');
-    expect(ITEM).toContain('<dd className={factValueClass}>');
+    expect(ITEM).toContain("'Is this yours?'");
+    // The four facts are a labelled tile grid, so each value keeps its own label.
+    expect(ITEM).toContain('<div className="k">');
+    expect(ITEM).toContain('<div className="v">');
   });
 
   it('keeps one polite live region that announces the state the page is in', () => {
@@ -466,80 +484,73 @@ describe('UX-06 accessibility', () => {
     expect(ITEM).toContain('className="sr-only" role="status" aria-live="polite"');
   });
 
-  it('keeps the primary action reachable, labelled and on the 44px floor', () => {
-    expect(ITEM).toContain("loadingLabel={'Checking your session…'}");
-    expect(ITEM).toContain("{\"It's Mine\"}");
-    // The subordinate back link clears the touch-target floor too.
-    expect(ITEM).toContain('min-h-11');
+  it('keeps the primary action reachable and labelled, and the breadcrumb keyboard-operable', () => {
+    expect(ITEM).toContain('aria-busy={claimBusy || undefined}');
+    expect(ITEM).toContain('aria-label={\'Copy item code\'}');
+    // The breadcrumb's first crumb is a real anchor that clears the touch floor
+    // through the shared focus treatment.
+    expect(ITEM).toContain('aria-label="Breadcrumb"');
+    expect(ITEM).toContain('href="/lost"');
   });
 
-  it('sizes every icon from the shared ladder and hides it from assistive tech', () => {
-    for (const icon of ['ArrowLeft', 'AlertCircle', 'Loader2', 'Lock', 'Package']) {
+  it('hides every decorative icon from assistive tech', () => {
+    for (const icon of ['AlertCircle', 'Loader2', 'Package']) {
       expect(ITEM, `${icon} must be decorative`).toMatch(new RegExp(`<${icon}[\\s\\S]{0,220}?aria-hidden="true"`));
     }
     expect(ITEM).toContain('ICON_SIZE.feature');
-    expect(ITEM).toContain('ICON_SIZE.ui');
     expect(ITEM).not.toMatch(/size=\{\d/);
-    expect(BADGE_TSX).toContain('aria-hidden="true"');
+    // The one meaningful graphic (the verified-partner shield) is labelled.
+    expect(ITEM).toContain('aria-label="Verified"');
   });
 
   it('does not suppress or duplicate the single global focus treatment', () => {
     expect(ITEM).not.toContain('outline-none');
     expect(ITEM).not.toContain('focus:ring');
     expect(ITEM).not.toContain('focus-visible:');
-    // Reduced motion is honoured globally, which is what neutralises the
-    // loading spinner and the panel transitions on this page.
     expect(INDEX_CSS).toContain('prefers-reduced-motion');
   });
 });
 
-describe('UX-06 design and responsive contracts (UX-01)', () => {
-  it('sits on the public page container without going full-width', () => {
-    expect(ITEM).toContain('mx-auto max-w-5xl');
-    expect(ITEM).toContain('px-5 sm:px-12');
+
+describe('UX-06 design and responsive contracts (UX-01) — GROUP B artboard', () => {
+  it('sits on the public page container the artboard draws', () => {
+    // GROUP B — the page is the ItemDetail artboard's own `.wrap` inside the
+    // artboard root, not the old `max-w-5xl` framed column.
+    expect(ITEM).toContain('className="r4m-public-item-page w-full flex-grow"');
+    expect(ITEM).toContain('className="wrap"');
+    expect(ITEM).toContain('r4m-item-detail-inner');
   });
 
-  it('is mobile-first: one column, then a deliberate two-column composition', () => {
-    expect(ITEM).toContain('grid grid-cols-1 md:grid-cols-2');
-    expect(ITEM).not.toMatch(/\bsm:grid-cols-2\b/);
-    // The photograph keeps its own aspect on mobile and fills the column on
-    // desktop, so neither layout stretches or clips it.
-    expect(ITEM).toContain('relative aspect-[4/3]');
-    expect(ITEM).toContain('md:aspect-auto');
-    expect(ITEM).toContain('md:min-h-64');
-    expect(ITEM).not.toMatch(/w-\[\d+px\]/);
-    expect(ITEM).not.toMatch(/min-w-\[\d+px\]/);
+  it('is mobile-first: one column, then the artboard two-column composition', () => {
+    // GROUP B — the artboard composes with wrapping flex columns rather than a
+    // Tailwind grid, and each column carries a real minimum basis.
+    expect(ITEM).toContain("flexWrap: 'wrap'");
+    expect(ITEM).toContain("flex: '1 1 520px'");
+    expect(ITEM).toContain("flex: '1 1 420px'");
+    // The photograph keeps the artboard's 4/3 frame.
+    expect(ITEM).toContain("aspectRatio: '4 / 3'");
+    expect(ITEM).toContain('minWidth: 0');
   });
 
-  it('uses the type, radius, elevation and appearance ladders', () => {
+  it('uses the artboard values it draws with, and keeps the page palette in CSS', () => {
+    // GROUP B — the artboards specify their own brand palette as literal values
+    // (the port copies them verbatim), so the guard here is that the values are
+    // the artboard's and that no Tailwind arbitrary-value or off-ladder utility
+    // re-entered the component.
+    expect(ITEM).toContain('#0B3B26');
+    expect(ITEM).toContain('#E4DDCC');
+    expect(ITEM).toContain('#56655C');
     expect(ITEM).not.toMatch(/text-\[\d+px\]/);
-    for (const token of [
-      '--appearance-background',
-      '--appearance-surface',
-      '--appearance-surface-muted',
-      '--appearance-border',
-      '--appearance-text-primary',
-      '--appearance-text-muted',
-      '--appearance-primary',
-      '--appearance-danger',
-    ]) {
-      expect(ITEM, `missing appearance token ${token}`).toContain(token);
-    }
-    expect(ITEM).toContain('rounded-panel');
-    expect(ITEM).toContain('rounded-compact');
     expect(ITEM).not.toMatch(/rounded-(?:xl|2xl|3xl)/);
-    expect(ITEM).toContain('shadow-raised');
     expect(ITEM).not.toMatch(/shadow-\[/);
-    expect(ITEM).toContain('text-section');
-    expect(ITEM).toContain('text-page');
-    expect(ITEM).toContain('text-body-large');
-    expect(ITEM).toContain('text-caption');
+    // The page's own ladder (12px caption, 4/3 panel, tile radius) lives in its
+    // stylesheet, loaded after the shared base layer.
+    const itemCss = read('src/styles/r4m-ui/pages/item.css');
+    expect(itemCss).toContain('.r4m-ui[data-r4m-page="item"] .fact .k{font-size:12px');
+    expect(itemCss).toContain('.r4m-ui[data-r4m-page="item"] .thumb{width:84px;height:68px');
   });
 
-  it('takes every colour from an appearance token, and drops the legacy literals', () => {
-    expect(ITEM).not.toMatch(
-      /\b(?:bg|text|border|ring)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?\b/,
-    );
+  it('drops the legacy palette and appearance-token shims this artboard replaced', () => {
     for (const legacy of [
       'bg-white',
       'border-brand-border',
@@ -564,11 +575,12 @@ describe('UX-06 keeps the public item page English-only', () => {
     expect(ITEM).toContain('cat.name_en');
   });
 
-  it('retains the critical English copy and privacy explanation', () => {
-    for (const copy of [
-      'Back to home', 'Item not found', 'Browse found items', 'Loading this found item…',
-      'Why some details stay private', 'Photo hidden for privacy',
-    ]) expect(ITEM).toContain(`'${copy}'`);
+  it('retains the critical English copy and the privacy statement', () => {
+    for (const phrase of [
+      'Found items', 'Item not found', 'Browse found items', 'Loading this found item…',
+      'Photo hidden for privacy', 'Is this yours?', 'Item code', 'HELD BY VERIFIED PARTNER POINT',
+    ]) expect(ITEM).toContain(`'${phrase}'`);
     expect(ITEM).toContain(PRIVACY_EN);
   });
 });
+

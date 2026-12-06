@@ -245,9 +245,13 @@ describe('public discovery surfaces (Phase 8.4)', () => {
 });
 
 describe('claim entry from the public item page (Phase 8.4)', () => {
-  it("renders \"It's Mine\" only on the ready item and wires it to the session gate", () => {
+  it("renders the claim action only on the ready item and wires it to the session gate", () => {
+    // GROUP B — the action's label is the ItemDetail artboard's ("This is mine,
+    // start a claim") instead of the older "It's Mine" chip. The gate itself is
+    // unchanged: it still renders only in the ready state and still calls the
+    // one session-checking handler.
     expect(publicItemTsx).toContain('{state === \'ready\' && item && (');
-    expect(publicItemTsx).toContain('{"It\'s Mine"}');
+    expect(publicItemTsx).toContain("'This is mine, start a claim'");
     expect(publicItemTsx).toContain('onClick={handleClaimClick}');
   });
 
@@ -520,20 +524,36 @@ describe('public discovery structured geography', () => {
   });
 
   it('keeps the exact-place query independent and sends only validated unit IDs', () => {
+    // GROUP B — the Browse artboard's "Reset all" has to clear the filters AND
+    // re-run the one search in the same tick, so `handleSearch` reads its four
+    // filter values from an optional override object that defaults to the live
+    // state. The request itself is built exactly as before: the same `q`, `area`,
+    // `categoryId`, `county` and validated `administrativeUnitId` parameters.
     expect(ownerViewTsx).toContain('const [selectedArea, setSelectedArea]');
-    expect(ownerViewTsx).toContain("params.append('q', searchQuery)");
-    expect(ownerViewTsx).toContain("params.append('area', selectedArea)");
+    expect(ownerViewTsx).toContain("params.append('q', query)");
+    expect(ownerViewTsx).toContain("params.append('area', area)");
     expect(ownerViewTsx).toContain("params.append('administrativeUnitId', validUnit)");
-    expect(ownerViewTsx).toMatch(/if \(selectedArea\) params\.append\('area'/);
+    expect(ownerViewTsx).toMatch(/if \(area\) params\.append\('area'/);
     expect(ownerViewTsx).not.toContain('administrativeUnitId: selectedAdministrativeUnit');
     expect(ownerViewTsx).toContain("setSelectedAdministrativeUnit('')");
   });
 
-  it('clears structured geography atomically and uses a responsive filter grid', () => {
-    const clearBlock = ownerViewTsx.slice(ownerViewTsx.indexOf("setSearchQuery('')"), ownerViewTsx.indexOf("if (selectedCat === ''"));
+  it('clears structured geography atomically and uses the artboard filter card', () => {
+    // GROUP B — the old inline "Clear Filters & Show All" link is gone; its
+    // behaviour now lives in the artboard's "Reset all", which clears every
+    // filter (query, area, category, county, sub-county and the quick chip) and
+    // re-runs the search with the cleared values.
+    const clearBlock = ownerViewTsx.slice(
+      ownerViewTsx.indexOf('const resetSearchFilters = ()'),
+      ownerViewTsx.indexOf('handleSearch(undefined, {'),
+    );
     expect(clearBlock).toContain("setSelectedCounty('')");
     expect(clearBlock).toContain("setSelectedAdministrativeUnit('')");
-    expect(ownerViewTsx).toContain('grid gap-3 sm:grid-cols-2');
+    expect(clearBlock).toContain("setSearchQuery('')");
+    expect(clearBlock).toContain("setSelectedArea('')");
+    expect(clearBlock).toContain("setSelectedCat('')");
+    expect(ownerViewTsx).toContain('className="fld"');
+    expect(ownerViewTsx).toContain('flex: \'1 1 280px\'');
     expect(ownerViewTsx).not.toContain('flex flex-col md:flex-row gap-3');
   });
 });

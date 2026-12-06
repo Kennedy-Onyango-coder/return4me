@@ -291,8 +291,11 @@ try {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     await evaluate(`window.setView('owner')`); await sleep(600);
     for (let cycle = 0; cycle < 3; cycle++) {
-      const clicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Track My')); if(!b) return false; b.click(); return true})()`);
-      if (!clicked) throw new Error('Track My Claim button not found');
+      // GROUP B — the Browse artboard's hero action reads "Track my existing
+      // claim" (sentence case). The selector matches the words, not the old
+      // title-case label, so it follows the artboard.
+      const clicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('Track my existing claim')||e.textContent.includes('Track My')); if(!b) return false; b.click(); return true})()`);
+      if (!clicked) throw new Error('Track my existing claim button not found');
       await sleep(250);
       const snapshot = await evaluate(`(()=>{const d=document.querySelector('[role=dialog]');const overlay=d.parentElement;const r=d.getBoundingClientRect();const o=overlay.getBoundingClientRect();const ancestors=[];for(let e=overlay;e;e=e.parentElement){const s=getComputedStyle(e);if(s.transform!=='none'||s.filter!=='none'||s.perspective!=='none')ancestors.push({tag:e.tagName,class:e.className,transform:s.transform,filter:s.filter,perspective:s.perspective})}return {width:${width},cycle:${cycle},top:r.top,bottom:r.bottom,height:r.height,overlayTop:o.top,overlayBottom:o.bottom,overlayHeight:o.height,viewport:innerHeight,focus:document.activeElement.id,overflow:document.body.style.overflow,ancestors};})()`);
       await evaluate(`(()=>{const d=document.querySelector('[role=dialog]');const b=d.querySelectorAll('button');b[b.length-1].focus()})()`);

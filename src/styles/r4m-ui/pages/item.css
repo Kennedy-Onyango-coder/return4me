@@ -13,3 +13,13 @@
 .r4m-ui[data-r4m-page="item"] .slide{animation:r4m-slide .45s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="item"] .tl{display:flex;gap:14px}
 .r4m-ui[data-r4m-page="item"] .tl .b{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+/* GROUP B — on the item page the sensitive panel's copy is longer than its 4 / 3
+   box, and the artboard lets that panel grow with its own text below the narrow
+   breakpoint (its reference renders 359px tall at 390px wide). The aspect ratio
+   is therefore released where the text cannot fit inside it, so the copy is
+   never clipped. */
+@media (max-width:760px){
+  /* `!important` is required: the artboard's own inline `aspect-ratio` sits on
+     the element and inline declarations win without it. */
+  .r4m-ui[data-r4m-page="item"] .sens{aspect-ratio:auto !important}
+}

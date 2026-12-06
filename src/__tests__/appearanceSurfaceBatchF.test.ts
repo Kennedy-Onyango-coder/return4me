@@ -27,15 +27,15 @@ function contrast(a: string, b: string) {
 
 describe('Batch F incremental appearance surface migration', () => {
   it('migrates the global canvas and App shell to semantic appearance tokens', () => {
-    // GROUP A — the Home view now opts out of the framed token grid (it is the
-    // artboard's full-bleed page), so the shell token assertions are made on the
-    // route-framed branch that still uses them, exactly as before for every
-    // other group.
+    // GROUP A — the Home view opted out of the framed token grid (it is the
+    // artboard's full-bleed page). GROUP B — Browse and the item detail page do
+    // the same, so the condition is now the ONE `artboardBleed` flag rather than
+    // a Home-only inline test. The token assertions themselves are unchanged.
     expect(css).toMatch(/body\s*\{[\s\S]*background-color: var\(--appearance-background\)/);
     expect(css).toMatch(/body\s*\{[\s\S]*color: var\(--appearance-text-primary\)/);
     expect(app).toContain('bg-[var(--appearance-surface)]');
     expect(app).toContain('border-[var(--appearance-border)]');
-    expect(app).toContain("currentView === 'home' && !customerMode ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'");
+    expect(app).toContain("${artboardBleed ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}");
   });
 
   it('mounts the dedicated public footer only in the public shell', () => {

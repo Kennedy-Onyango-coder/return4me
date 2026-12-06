@@ -20,6 +20,9 @@ import Button from './ui/Button';
 // re-typed here. The same source the Finder and the lost-report wizard use.
 import { countiesByUxGroup } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty, resolveAdministrativeUnitId } from '../config/kenyaAdministrativeUnits';
+// GROUP B (Browse artboard): the chips group live categories through the ONE
+// canonical taxonomy, exactly as the homepage does. Imported, never re-typed.
+import { CATEGORY_TAXONOMY } from '../config/categoryTaxonomy';
 // E2-A: the two payment clocks are imported, never re-typed. CLAIM_PAYMENT_WINDOW_MS
 // drives the countdown below (the window the SERVER enforces), and the two labels
 // let the copy name each window by the number that actually governs it.
@@ -31,6 +34,73 @@ import {
 
 /** The 47 canonical counties, grouped for display. Static data — read once. */
 const COUNTY_GROUPS = countiesByUxGroup();
+
+// GROUP B — BROWSE ARTBOARD: QUICK-FILTER CHIPS
+// =============================================
+// The Browse artboard draws four chips above the results: All items, Documents &
+// IDs, Electronics, Everyday items. They are a PRESENTATION of the result set the
+// existing search already returned — no extra request, no second endpoint — and
+// each one is defined by data the app already owns:
+//   · "Documents & IDs" is the public DTO's own `is_sensitive_document` flag,
+//     i.e. exactly the document categories the server masks;
+//   · "Electronics" is the canonical taxonomy's `phones-electronics` group
+//     (config/categoryTaxonomy.ts) — the same ids the homepage groups by, so
+//     there is no second category source to drift;
+//   · "Everyday items" is everything else.
+// A chip can never invent a category: an item whose category is not in the
+// taxonomy stays visible under "All items" and "Everyday items".
+type BrowseChipKey = 'all' | 'documents' | 'electronics' | 'everyday';
+const BROWSE_CHIPS: { key: BrowseChipKey; label: string }[] = [
+  { key: 'all', label: 'All items' },
+  { key: 'documents', label: 'Documents & IDs' },
+  { key: 'electronics', label: 'Electronics' },
+  { key: 'everyday', label: 'Everyday items' },
+];
+const ELECTRONICS_CATEGORY_IDS: string[] = (() => {
+  const group = CATEGORY_TAXONOMY.find((entry) => entry.key === 'phones-electronics');
+  return group ? [...group.ids] : [];
+})();
+// The artboard draws "Newest first" / "Oldest first" / "Nearest agent". Only the
+// first two can be honoured: the public DTO publishes no agent coordinates or
+// distance, so "Nearest agent" would be a control that cannot work. "Newest
+// first" is the server's own ordering and therefore the default.
+type BrowseSortOrder = 'newest' | 'oldest';
+
+/** The order key the discovery feed already uses: the finder's declared found
+ *  date, falling back to when Return4me received the report. */
+function browseSortTimestamp(item: any): number {
+  const value = item?.found_date || item?.created_at;
+  const timestamp = value ? new Date(value).getTime() : 0;
+  return Number.isFinite(timestamp) ? timestamp : 0;
+}
+
+/** The two card date lines. Same formatters (and same fallbacks) the homepage
+ *  discovery card already uses, so a card never reads differently on the two
+ *  surfaces. */
+function formatBrowseDate(value: unknown): string {
+  if (typeof value !== 'string' && !(value instanceof Date)) return 'Date unavailable';
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Date unavailable';
+  return date.toLocaleDateString('en-KE', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function formatBrowseDateTime(value: unknown): string {
+  if (typeof value !== 'string' && !(value instanceof Date)) return 'Time unavailable';
+  const date = value instanceof Date ? new Date(value.getTime()) : new Date(value);
+  if (Number.isNaN(date.getTime())) return 'Time unavailable';
+  return date.toLocaleString('en-KE', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: 'numeric', minute: '2-digit',
+  });
+}
+
+/** The artboard's two-letter agent mark: initials of the first two words of the
+ *  published business name, or the privacy-safe "AG" when nothing is published. */
+function browseAgentInitials(item: any): string {
+  const name = typeof item?.agent?.business_name === 'string' ? item.agent.business_name.trim() : '';
+  if (!name) return 'AG';
+  return name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+}
 
 // PHASE 8.2 — CLAIM PROGRESS MODEL (presentation only)
 // ====================================================
@@ -356,6 +426,15 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   const [hasSearched, setHasSearched] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  // GROUP B (Browse artboard) — the quick-filter chips the artboard draws and
+  // the sort control beside the result count. Both are LOCAL view state over the
+  // SAME result set the existing search already returned: no extra request, no
+  // second endpoint, and no change to what the server is asked for. The chips
+  // group the live categories through the canonical taxonomy
+  // (config/categoryTaxonomy.ts) and the public DTO's own
+  // `is_sensitive_document` flag, so no new category source is introduced here.
+  const [activeChip, setActiveChip] = useState<BrowseChipKey>('all');
+  const [sortOrder, setSortOrder] = useState<BrowseSortOrder>('newest');
   const [testModeEnabled, setTestModeEnabled] = useState(false);
   const [simulatedPickupCode, setSimulatedPickupCode] = useState<string | null>(null);
   // P1 (B-2) — pickup-code recovery. Holds NO code, ever: the server returns
@@ -715,25 +794,39 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   const [ratingSubmitted, setRatingSubmitted] = useState(false);
 
   // Trigger search
-  const handleSearch = async (e?: React.FormEvent) => {
+  // GROUP B — the only change here is that the four filter values can be passed
+  // explicitly. "Reset all" (the artboard's control, which replaces the old
+  // "Clear Filters & Show All" link) has to clear the filters AND re-run the one
+  // search in the same tick; reading the just-set state would send the previous,
+  // still-filtered request. Same URL, same params, same request.
+  const handleSearch = async (
+    e?: React.FormEvent,
+    overrides?: { query?: string; area?: string; cat?: string; county?: string; unit?: string },
+  ) => {
     if (e) e.preventDefault();
     setSearchLoading(true);
     setErrorMsg('');
     setHasSearched(true);
 
+    const query = overrides?.query ?? searchQuery;
+    const area = overrides?.area ?? selectedArea;
+    const category = overrides?.cat ?? selectedCat;
+    const county = overrides?.county ?? selectedCounty;
+    const administrativeUnit = overrides?.unit ?? selectedAdministrativeUnit;
+
     try {
       const params = new URLSearchParams();
       // `q` is the broad item query (name, identifying/plate number, details).
       // `area` is deliberately independent exact/free-text place context.
-      if (searchQuery) params.append('q', searchQuery);
-      if (selectedArea) params.append('area', selectedArea);
-      if (selectedCat) params.append('categoryId', selectedCat);
+      if (query) params.append('q', query);
+      if (area) params.append('area', area);
+      if (category) params.append('categoryId', category);
       // PHASE 16.1 (GEO-16-01): a STRUCTURED canonical county filter. Omitted
       // entirely when no county is selected, so an unfiltered search is the
       // pre-16.1 request and legacy items with no county stay searchable.
-      if (selectedCounty) params.append('county', selectedCounty);
-       if (selectedAdministrativeUnit) {
-         const validUnit = resolveAdministrativeUnitId(selectedCounty, selectedAdministrativeUnit);
+      if (county) params.append('county', county);
+       if (administrativeUnit) {
+         const validUnit = resolveAdministrativeUnitId(county, administrativeUnit);
          if (validUnit) params.append('administrativeUnitId', validUnit);
        }
 
@@ -767,6 +860,46 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
     }
     handleSearch();
   }, [selectedCat, selectedCounty, selectedAdministrativeUnit]);
+
+  // ---------------------------------------------------------------------------
+  // GROUP B — the artboard's quick-filter chips and sort control, applied to the
+  // results the ONE search already returned. Nothing here re-requests data, and
+  // the server is never asked a different question.
+  // ---------------------------------------------------------------------------
+  const chipFilteredResults = searchResults.filter((item: any) => {
+    if (activeChip === 'all') return true;
+    const isSensitive = item?.is_sensitive_document !== false;
+    if (activeChip === 'documents') return isSensitive;
+    const isElectronics = ELECTRONICS_CATEGORY_IDS.includes(String(item?.category_id || ''));
+    if (activeChip === 'electronics') return isElectronics;
+    return !isSensitive && !isElectronics;
+  });
+  // "Newest first" is the server's own ordering, so it is a passthrough: the
+  // client never re-sorts a list the API already ordered. "Oldest first" is the
+  // explicit opposite.
+  const visibleResults = sortOrder === 'oldest'
+    ? [...chipFilteredResults].sort((a: any, b: any) => browseSortTimestamp(a) - browseSortTimestamp(b))
+    : chipFilteredResults;
+
+  // The artboard's "Reset all" (in the filter card). It clears every filter and
+  // the chips, then re-runs the SAME search with the cleared values so the list
+  // on screen matches the empty controls immediately. It replaces the old
+  // "Clear Filters & Show All" link in the empty state, which did the same thing.
+  const resetSearchFilters = () => {
+    setSearchQuery('');
+    setSelectedArea('');
+    setSelectedCat('');
+    setSelectedCounty('');
+    setSelectedAdministrativeUnit('');
+    setActiveChip('all');
+    handleSearch(undefined, { query: '', area: '', cat: '', county: '', unit: '' });
+  };
+
+  // The artboard's empty-state action names the search that found nothing
+  // ("Report “laptop bag hp” as lost") when there is one; otherwise it is the
+  // plain invitation. Either way it opens the SAME lost-report journey.
+  const trimmedQuery = searchQuery.trim();
+  const reportLostLabel = trimmedQuery ? `Report “${trimmedQuery}” as lost` : 'Report it as lost';
 
   // Submit Tier 1 Security answers — collected by the category-specific
   // VerificationForm (field keys are defined in verificationProfiles.ts).
@@ -1124,314 +1257,494 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
   };
 
   return (
-    <R4mPage page="browse" className="r4m-browse-layout max-w-4xl mx-auto px-4 py-8">
+    <R4mPage page="browse" className="r4m-browse-page w-full flex-grow">
       
       {/* Search & Listing View */}
       {verificationStep === 'search' && (
-        <div className="r4m-browse-search-view space-y-8">
-          
-          {/* Headline & Track Claim Action */}
-          <div className="r4m-browse-heading text-center space-y-3">
-            <p className="r4m-browse-eyebrow">I lost something</p>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-primary-green mb-2">{t.ownerTitle}</h1>
-            <p className="text-ink-muted text-sm sm:text-base max-w-xl mx-auto leading-relaxed">{t.ownerSubtitle}</p>
-            <Button
-              ref={trackModalTriggerRef}
-              type="button"
-              variant="secondary"
-              size="md"
-              onClick={() => {
-                // PHASE 16 — Track My Claim is a customer-authenticated action.
-                // A signed-out visitor is handed to the EXISTING /account
-                // boundary (with a validated return to this page and the
-                // ?track=1 intent) instead of being shown a lookup form the
-                // server now refuses. No second auth mechanism is involved.
-                if (!isSignedIn) {
-                  onRequireTrackSignIn?.();
-                  return;
-                }
-                setShowTrackModal(true);
-                setTrackError('');
-                setTrackResult(null);
-              }}
-            >
-              <Clock size={14} className="text-accent-orange" aria-hidden="true" />
-              <span>{'Track My Existing Claim'}</span>
-            </Button>
-            {!isSignedIn && (
-              <p className="text-caption text-ink-muted">
-                {'Tracking a claim needs a Return4me account. You are returned here straight after signing in.'}
-              </p>
-            )}
-          </div>
+        <>
+          {/* Hero — GROUP B: the Browse artboard's centred lost-item heading,
+              the track-claim action and its account note. */}
+          <section className="wrap" style={{ paddingTop: 64, display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 18 }}>
+            <div className="eyebrow rv">{'I lost something'}</div>
+            <h1 className="d rv d1" style={{ margin: 0, fontSize: 64, lineHeight: 1, fontWeight: 800, color: '#0B3B26' }}>{t.ownerTitle}</h1>
+            <p className="rv d2" style={{ margin: 0, maxWidth: 600, fontSize: 18, lineHeight: 1.6, color: '#3D4D44' }}>{t.ownerSubtitle}</p>
+            <div className="rv d3" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+              <button
+                ref={trackModalTriggerRef}
+                type="button"
+                className="btn btn-g"
+                onClick={() => {
+                  // PHASE 16 — Track My Claim is a customer-authenticated action.
+                  // A signed-out visitor is handed to the EXISTING /account
+                  // boundary (with a validated return to this page and the
+                  // ?track=1 intent) instead of being shown a lookup form the
+                  // server now refuses. No second auth mechanism is involved.
+                  if (!isSignedIn) {
+                    onRequireTrackSignIn?.();
+                    return;
+                  }
+                  setShowTrackModal(true);
+                  setTrackError('');
+                  setTrackResult(null);
+                }}
+              >
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B65410" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+                {'Track my existing claim'}
+              </button>
+              {!isSignedIn && (
+                <span style={{ fontSize: '12.5px', color: '#56655C' }}>
+                  {"Tracking a claim needs a Return4me account. You're returned here straight after signing in."}
+                </span>
+              )}
+            </div>
+          </section>
 
-          {/* PHASE 11A — LOST-REPORT ENTRY POINT
-              Two genuinely different situations arrive on this page and the
-              page used to serve only the second one:
-                (1) "I have lost something and have not reported it yet"
-                (2) "Something of mine may already have been found"
+          {/* PHASE 11A — the two journeys the artboard draws side by side.
               Reporting is a customer-authenticated journey, so the CTA hands off
               to /report-lost (which itself routes an unauthenticated visitor
               through the existing /account sign-in and back). No second report
               form is created here. */}
-          <section
-            aria-labelledby="lost-entry-heading"
-            className="r4m-browse-entry-panel bg-white rounded-2xl border border-line-subtle p-5 sm:p-6 shadow-sm"
-          >
-            <h2 id="lost-entry-heading" className="text-base sm:text-lg font-extrabold text-ink">
-              {'Something of yours is missing?'}
-            </h2>
-            <p className="mt-1 text-sm text-ink-muted leading-relaxed max-w-2xl">
-              {'There are two different journeys here. Choose the one that matches your situation.'}
-            </p>
-
-            <div className="r4m-browse-entry-grid mt-4 grid gap-4 md:grid-cols-2">
-              <div className="r4m-browse-entry-card r4m-browse-entry-report rounded-2xl border border-primary-green/20 bg-primary-green/5 p-4 sm:p-5 flex flex-col">
-                <h3 className="text-sm font-extrabold text-ink">
-                  {'I’ve lost it and want to report it'}
-                </h3>
-                <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
+          <section className="wrap" style={{ paddingTop: 44 }} aria-label="Report a lost item or search found items">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }}>
+              <div className="journey" style={{ background: '#0B3B26', color: '#fff' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ width: 40, height: 40, borderRadius: 12, background: 'rgba(245,162,92,.18)', color: '#F5A25C', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 9v4M12 17h.01" />
+                      <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+                    </svg>
+                  </span>
+                  <h2 className="d" style={{ margin: 0, fontSize: 22, fontWeight: 700 }}>{'I’ve lost it and want to report it'}</h2>
+                </div>
+                <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.6, color: '#CFE3D6' }}>
                   {'File a private lost-item report. We compare it with found items that can be claimed and alert you when something looks similar.'}
                 </p>
-                <div className="mt-4">
-                  <Button variant="primary" size="md" onClick={() => onReportLost && onReportLost()}>
-                    <AlertTriangle size={14} />
-                    {'Report a Lost Item'}
-                  </Button>
+                <div style={{ marginTop: 6 }}>
+                  <button type="button" className="btn btn-o" onClick={() => onReportLost && onReportLost()}>
+                    {'Report a lost item'}
+                    <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </button>
                 </div>
               </div>
-
-              <div className="r4m-browse-entry-card r4m-browse-entry-search rounded-2xl border border-line-subtle bg-brand-beige/40 p-4 sm:p-5 flex flex-col">
-                <h3 className="text-sm font-extrabold text-ink">
-                  {'It may have been found and I want to search'}
-                </h3>
-                <p className="mt-1.5 text-xs text-ink-muted leading-relaxed flex-1">
+              <div className="journey" style={{ background: '#fff', border: '1px solid #E4DDCC' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ width: 40, height: 40, borderRadius: 12, background: '#E3EFE6', color: '#0B3B26', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5" />
+                    </svg>
+                  </span>
+                  <h2 className="d" style={{ margin: 0, fontSize: 22, fontWeight: 700, color: '#0B3B26' }}>{'It may have been found and I want to search'}</h2>
+                </div>
+                <p style={{ margin: 0, fontSize: '14.5px', lineHeight: 1.6, color: '#3D4D44' }}>
                   {'Search the items reported as found below, then claim the one that’s yours. Already started a claim? Track its status above.'}
                 </p>
-                <p className="mt-4 text-xs font-bold text-ink-muted">
-                  {'Use the search below'}
-                </p>
+                <div style={{ marginTop: 6 }}>
+                  <a href="#results" className="btn btn-g">
+                    {'Use the search below'}
+                    <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M12 5v14M6 13l6 6 6-6" />
+                    </svg>
+                  </a>
+                </div>
               </div>
             </div>
           </section>
 
-          {errorMsg && (
-            <div className="bg-status-danger-surface border border-status-danger-border text-status-danger px-4 py-3 rounded-2xl flex items-center gap-2.5 text-sm">
-              <AlertCircle size={18} className="shrink-0" />
-              <span>{errorMsg}</span>
-            </div>
-          )}
-
-          {/* Public discovery: broad item query and exact-place context remain
-              independent. Structured geography comes only from canonical configs. */}
-          <form onSubmit={handleSearch} className="r4m-browse-search-form space-y-5 rounded-2xl border border-line-subtle bg-white p-5 shadow-sm sm:p-6">
-            <div className="grid gap-4">
-              <label className="grid gap-2 sm:grid-cols-[9rem_1fr] sm:items-center">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-primary-green">{'Item details'}</span>
-                <span className="relative">
-                  <input type="text" value={searchQuery} onChange={e => setSearchQuery(e.target.value)} placeholder={t.searchPlaceholder} aria-label={t.searchPlaceholder} className="w-full rounded-2xl border border-line-subtle bg-brand-beige py-3 pl-10 pr-4 text-sm focus:border-[var(--appearance-focus)]" />
-                  <Search className="absolute left-3.5 top-3.5 text-ink-muted" size={18} aria-hidden="true" />
+          <section id="results" className="wrap" style={{ paddingTop: 48 }}>
+            {/* The search pill. Enter submits the form; the submit button is
+                visually hidden because the artboard draws no button here. */}
+            <form onSubmit={handleSearch} role="search">
+              <div style={{ padding: 10, borderRadius: 22, background: '#fff', border: '1px solid #E4DDCC', display: 'flex', gap: 10, alignItems: 'center', boxShadow: '0 20px 40px -32px rgba(11,59,38,.5)' }}>
+                <span style={{ paddingLeft: 10, color: '#6B786F', display: 'flex' }}>
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
                 </span>
-              </label>
-
-              <fieldset className="grid gap-3 sm:grid-cols-2">
-                <legend className="mb-1 text-xs font-extrabold uppercase tracking-wider text-primary-green sm:col-span-2">{'Where was it found?'}</legend>
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-bold text-ink-muted">{'Category'}</span>
-                  <select value={selectedCat} onChange={e => setSelectedCat(e.target.value)} aria-label={'Filter by category'} className="w-full rounded-2xl border border-line-subtle bg-white px-3 py-3 text-sm focus:border-[var(--appearance-focus)] disabled:bg-brand-light-gray disabled:text-brand-muted-text" disabled={categoriesLoading || categoriesError}>
-                    {categoriesLoading ? <option value="">{'Loading categories...'}</option> : categoriesError ? <option value="">{'Categories unavailable — please refresh'}</option> : [<option key="all-categories" value="">{'All categories'}</option>, ...categories.filter(cat => cat.name_en).map(cat => <option key={cat.id} value={cat.id}>{cat.name_en}</option>)]}
-                  </select>
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="text-xs font-bold text-ink-muted">{'County'}</span>
-                  <select value={selectedCounty} onChange={e => { setSelectedCounty(e.target.value); setSelectedAdministrativeUnit(''); }} aria-label={'Filter by county'} className="w-full rounded-2xl border border-line-subtle bg-white px-3 py-3 text-sm focus:border-[var(--appearance-focus)]">
-                    <option value="">{'All counties'}</option>
-                    {COUNTY_GROUPS.map(group => <optgroup key={group.group} label={group.group}>{group.counties.map(county => <option key={county.code} value={county.name}>{county.name}</option>)}</optgroup>)}
-                  </select>
-                </label>
-                <label className="grid gap-1.5 sm:col-span-2">
-                  <span className="text-xs font-bold text-ink-muted">{'Sub-county'}</span>
-                  <select value={selectedAdministrativeUnit} onChange={e => setSelectedAdministrativeUnit(e.target.value)} disabled={!selectedCounty} aria-label={'Filter by sub-county'} className="w-full rounded-2xl border border-line-subtle bg-white px-3 py-3 text-sm focus:border-[var(--appearance-focus)] disabled:bg-brand-light-gray disabled:text-brand-muted-text">
-                    <option value="">{(selectedCounty ? 'All sub-counties' : 'Select county first')}</option>
-                    {selectedCounty && administrativeUnitsForCounty(selectedCounty).map(unit => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
-                  </select>
-                </label>
-              </fieldset>
-
-              <label className="grid gap-2 sm:grid-cols-[9rem_1fr] sm:items-center">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-primary-green">{'Exact place / area'}</span>
-                <span className="relative">
-                  <input type="text" value={selectedArea} onChange={e => setSelectedArea(e.target.value)} aria-label={'Exact place or area'} placeholder={'Street, estate, building, landmark, stage or market'} className="w-full rounded-2xl border border-line-subtle bg-brand-beige py-3 pl-10 pr-4 text-sm focus:border-[var(--appearance-focus)]" />
-                  <MapPin className="absolute left-3.5 top-3.5 text-ink-muted" size={18} aria-hidden="true" />
-                </span>
-              </label>
-            </div>
-            <button type="submit" disabled={searchLoading} className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-accent-strong px-8 py-3 font-bold text-white shadow-lg shadow-orange-500/10 transition hover:bg-accent-strong-hover disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
-              {searchLoading ? <Loader2 className="animate-spin" size={18} aria-hidden="true" /> : <Search size={18} aria-hidden="true" />}
-              <span>{'Search found items'}</span>
-            </button>
-          </form>
-
-          {/* Privacy masking badge info */}
-          <div className="r4m-browse-privacy bg-status-info-surface border border-status-info-border rounded-2xl p-4 flex items-start gap-3 text-xs text-status-info">
-            <ShieldAlert size={18} className="text-accent-orange shrink-0 mt-0.5" />
-            <div>
-              <span className="font-bold block mb-0.5">
-                {'Kenyan Privacy Shield Activated'}
-              </span>
-              {'To safeguard owners, we never reveal exact document numbers, full names, or finder details in search. Exact matches require entering correct search queries (salted-hash matching).'}
-            </div>
-          </div>
-
-          {/* Results Grid */}
-          <div className="r4m-browse-results space-y-4">
-            <h2 className="text-lg font-bold text-primary-green">
-              {searchLoading ? (
-                <span>{'Searching secure registry...'}</span>
-              ) : (
-                <span>
-                  {searchResults.length} {searchResults.length === 1 ? ('found item') : ('found items')} {'matching:'}
-                </span>
-              )}
-            </h2>
-
-            {searchLoading ? (
-              <div className="bg-white border border-line-subtle rounded-2xl p-12 text-center text-ink-muted flex flex-col items-center justify-center space-y-3 shadow-sm">
-                <Loader2 className="animate-spin text-accent-orange" size={32} />
-                <span className="text-sm font-medium">{'Searching the secure registry...'}</span>
-              </div>
-            ) : errorMsg ? (
-              <div className="bg-status-danger-surface border border-status-danger-border text-status-danger px-6 py-8 rounded-2xl text-center text-sm space-y-2">
-                <AlertCircle size={28} className="mx-auto text-status-danger" />
-                <p className="font-bold">{'Search Failed'}</p>
-                <p className="text-xs text-status-danger">{errorMsg}</p>
-              </div>
-            ) : searchResults.length === 0 ? (
-              <div className="bg-white border border-line-subtle rounded-2xl p-12 text-center text-ink-muted text-sm space-y-3">
-                <p className="font-bold text-base text-primary-green">{'No Items Found'}</p>
-                <p className="max-w-md mx-auto text-ink-muted leading-relaxed">{t.noResults}</p>
-                <div className="pt-2">
+                <label htmlFor="browse-q" className="sr-only">{'Search found items'}</label>
+                <input
+                  id="browse-q"
+                  className="in"
+                  style={{ border: 0, minHeight: 54, fontSize: 16, boxShadow: 'none' }}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t.searchPlaceholder}
+                />
+                <button type="submit" className="sr-only">{'Search found items'}</button>
+                {/* The artboard draws this beside the query only when there is a
+                    query to clear, which is exactly when it is rendered here. */}
+                {searchQuery && (
                   <button
                     type="button"
+                    className="btn btn-g"
+                    style={{ minHeight: 44 }}
                     onClick={() => {
                       setSearchQuery('');
-                      setSelectedArea('');
-                      setSelectedCat('');
-                      setSelectedCounty('');
-                      setSelectedAdministrativeUnit('');
-                      if (selectedCat === '' && selectedCounty === '') {
-                        handleSearch();
-                      }
+                      handleSearch(undefined, { query: '' });
                     }}
-                    className="text-caption font-black text-primary-green hover:underline cursor-pointer"
                   >
-                    {'Clear Filters & Show All'}
+                    {'Clear'}
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {/* Quick filters — the artboard's chips. Local view state over the
+                result set the ONE search already returned. */}
+            <div style={{ marginTop: 18, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              {BROWSE_CHIPS.map((chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  className={chip.key === activeChip ? 'chipb on' : 'chipb'}
+                  aria-pressed={chip.key === activeChip}
+                  onClick={() => setActiveChip(chip.key)}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+
+            <div style={{ marginTop: 28, display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'flex-start' }}>
+              <aside aria-label="Filter found items" style={{ flex: '1 1 280px', maxWidth: '100%', padding: 24, borderRadius: 22, background: '#fff', border: '1px solid #E4DDCC', display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h2 className="d" style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>{'Filter items'}</h2>
+                  <button
+                    type="button"
+                    onClick={resetSearchFilters}
+                    style={{ border: 0, background: 'none', font: "700 13px 'Plus Jakarta Sans',sans-serif", color: '#B65410', cursor: 'pointer', minHeight: 44 }}
+                  >
+                    {'Reset all'}
                   </button>
                 </div>
-              </div>
-            ) : (
-              <div className="r4m-browse-results-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                {searchResults.map(item => {
-                  const cat = categories.find(c => c.id === item.category_id);
-                  return (
-                    <div key={item.id} className="r4m-browse-result-card icard lift rv flex flex-col gap-4 bg-white rounded-2xl border border-line-subtle p-5 shadow-md sm:flex-row sm:items-start sm:space-x-4">
-                      <ItemMedia
-                        sensitive={item.is_sensitive_document !== false}
-                        photoUrl={item.is_sensitive_document === false ? item.photo_url : null}
-                        photoAlt={item.is_sensitive_document === false ? 'Found item' : undefined}
-                        statusLabel="With approved agent"
-                        className="r4m-browse-result-image w-full h-28 sm:w-20 sm:h-20 bg-brand-beige rounded-2xl overflow-hidden shrink-0 border border-line-subtle flex items-center justify-center"
-                      />
 
-                      {/* Info block */}
-                      <div className="r4m-browse-result-content ibody flex-1 space-y-1.5 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="bg-status-success-surface text-status-success text-caption font-extrabold px-2.5 py-1 rounded-full uppercase">
-                            {cat?.name_en}
-                          </span>
-                          <span className="text-caption text-ink-muted font-mono font-medium">
-                            {new Date(item.created_at).toLocaleDateString()}
-                          </span>
-                        </div>
 
-                        <h3 className="font-extrabold text-primary-green truncate">
-                          {/* Phase 7B: a public found item is openable at its own
-                              addressable page. The existing claim button below is
-                              untouched, so the current claim flow still works. */}
-                          {onOpenItem ? (
-                            <a
-                              href={`/item/${encodeURIComponent(item.id)}`}
-                              onClick={(e) => {
-                                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                                e.preventDefault();
-                                onOpenItem(item.id);
-                              }}
-                              className="hover:underline"
-                              aria-label={`Open details for found item: ${item.item_name || item.document_name_fuzzy}`}
-                            >
-                              {item.item_name || item.document_name_fuzzy}
-                            </a>
-                          ) : (
-                            item.item_name || item.document_name_fuzzy
-                          )}
-                        </h3>
+                <div className="fld">
+                  <label className="lbl" htmlFor="browse-cat">{'Category'}</label>
+                  <select
+                    id="browse-cat"
+                    className="in"
+                    value={selectedCat}
+                    onChange={(e) => setSelectedCat(e.target.value)}
+                    disabled={categoriesLoading || categoriesError}
+                  >
+                    {categoriesLoading ? <option value="">{'Loading categories…'}</option>
+                      : categoriesError ? <option value="">{'Categories unavailable — please refresh'}</option>
+                        : [<option key="all-categories" value="">{'All categories'}</option>,
+                          ...categories.filter((cat: any) => cat.name_en).map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name_en}</option>)]}
+                  </select>
+                </div>
 
-                        {/* PHASE 16.1 (GEO-16-03): the canonical COUNTY, read
-                            straight from the public DTO field — a recognition
-                            clue the claimant can judge, and coarser than
-                            anything private. An item with no declared county
-                            (a legacy row) simply renders no county line. */}
-                        {item.found_county && (
-                          <p className="text-caption font-extrabold text-ink-muted uppercase tracking-widest">
-                            {'County'}: {item.found_county}
-                          </p>
-                        )}
+                <div className="fld">
+                  <label className="lbl" htmlFor="browse-county">{'County'}</label>
+                  <select
+                    id="browse-county"
+                    className="in"
+                    value={selectedCounty}
+                    onChange={(e) => { setSelectedCounty(e.target.value); setSelectedAdministrativeUnit(''); }}
+                  >
+                    <option value="">{'All counties'}</option>
+                    {COUNTY_GROUPS.map((group: any) => (
+                      <optgroup key={group.group} label={group.group}>
+                        {group.counties.map((county: any) => <option key={county.code} value={county.name}>{county.name}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                </div>
 
-                        {item.administrative_unit_name && (
-                          <p className="text-caption text-ink-muted">
-                            {'Sub-county'}: {item.administrative_unit_name}
-                          </p>
-                        )}
-                        <p className="text-ink-muted text-xs line-clamp-2">
-                          <MapPin size={10} className="inline mr-1 text-accent-orange" />
-                          {item.location_description}
-                        </p>
+                <div className="fld">
+                  <label className="lbl" htmlFor="browse-sub">{'Sub-county'}</label>
+                  <select
+                    id="browse-sub"
+                    className="in"
+                    value={selectedAdministrativeUnit}
+                    onChange={(e) => setSelectedAdministrativeUnit(e.target.value)}
+                    disabled={!selectedCounty}
+                  >
+                    <option value="">{selectedCounty ? 'All sub-counties' : 'Select county first'}</option>
+                    {selectedCounty && administrativeUnitsForCounty(selectedCounty).map((unit: any) => <option key={unit.id} value={unit.id}>{unit.name}</option>)}
+                  </select>
+                </div>
 
-                        <div className="ifoot">
-                          <span className="text-caption font-extrabold text-ink-muted uppercase tracking-widest">
-                            Hub: {item.agent?.business_name.split(' ')[0]}
-                          </span>
-                          <button
-                            onClick={() => {
-                              // PI-1 / A2 — ONE authentication policy for claiming.
-                              // The public /item/:id page already gates "It's Mine" on a
-                              // real session and returns the visitor to this item after
-                              // sign-in. This search-result "Claim" button used to jump
-                              // STRAIGHT into the claim's confidence gate, which would have
-                              // made it the only claim entry point that skipped the
-                              // customer-account boundary. Routing a signed-out visitor
-                              // through the same gated page keeps the two entries identical
-                              // without a second auth mechanism.
-                              if (!isSignedIn) {
-                                onOpenItem?.(item.id);
-                                return;
-                              }
-                              setSelectedItem(item);
-                              setVerificationStep('confidence_gate');
-                            }}
-                            className="bg-accent-strong hover:bg-accent-strong-hover text-white text-xs font-bold px-4 py-1.5 rounded-xl transition"
+                <div className="fld">
+                  <label className="lbl" htmlFor="browse-area">{'Area or neighbourhood'}</label>
+                  <input
+                    id="browse-area"
+                    className="in"
+                    type="text"
+                    value={selectedArea}
+                    onChange={(e) => setSelectedArea(e.target.value)}
+                    placeholder="e.g. Westgate, Kencom, Eastleigh"
+                  />
+                </div>
+
+                <div style={{ padding: 14, borderRadius: 14, background: '#F3EEE2', display: 'flex', gap: 10, fontSize: '12.5px', lineHeight: 1.5, color: '#3D4D44' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" strokeWidth="2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none', marginTop: 1 }}>
+                    <rect x="4" y="11" width="16" height="10" rx="2" />
+                    <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                  </svg>
+                  <span>{'Sensitive documents never show photos. Names and numbers are partly masked; you prove ownership when you claim.'}</span>
+                </div>
+              </aside>
+
+              <div style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <div>
+                    <div role="status" aria-live="polite" style={{ fontWeight: 800, fontSize: 18 }}>
+                      {searchLoading
+                        ? 'Searching the secure registry…'
+                        : `Showing ${visibleResults.length} found ${visibleResults.length === 1 ? 'item' : 'items'}`}
+                    </div>
+                    <div style={{ fontSize: 13, color: '#56655C', display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
+                      <span className="dot" />
+                      {'Approved-agent listings'}
+                    </div>
+                  </div>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, fontWeight: 700 }}>
+                    {'Sort'}
+                    <select
+                      className="in"
+                      style={{ width: 'auto', minHeight: 44 }}
+                      value={sortOrder}
+                      onChange={(e) => setSortOrder(e.target.value as BrowseSortOrder)}
+                    >
+                      <option value="newest">{'Newest first'}</option>
+                      <option value="oldest">{'Oldest first'}</option>
+                    </select>
+                  </label>
+                </div>
+
+
+                {errorMsg && (
+                  <div role="alert" style={{ padding: 24, borderRadius: 22, background: '#FDE8E8', border: '1px solid #F5B5B5', color: '#8A1C1C', display: 'flex', alignItems: 'center', gap: 10, fontSize: 14 }}>
+                    <AlertCircle size={18} aria-hidden="true" />
+                    <span>{'Search failed: '}{errorMsg}</span>
+                  </div>
+                )}
+
+                {!errorMsg && searchLoading && (
+                  <div style={{ padding: 48, borderRadius: 24, background: '#fff', border: '1px solid #E4DDCC', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, color: '#56655C' }}>
+                    <Loader2 className="animate-spin" size={28} aria-hidden="true" />
+                    <span style={{ fontSize: 14 }}>{'Searching the secure registry…'}</span>
+                  </div>
+                )}
+
+                {/* The artboard's empty state (Browse--no-results-report-lost):
+                    one dashed card that names the search, then the dark banner
+                    that offers the lost report. "Reset all" in the filter card
+                    clears the filters, which the old "Clear Filters & Show All"
+                    link used to do here. */}
+                {!errorMsg && !searchLoading && hasSearched && visibleResults.length === 0 && (
+                  <>
+                    <div style={{ padding: '48px 32px', borderRadius: 24, background: '#fff', border: '1.5px dashed #D9CBAE', display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: 12 }}>
+                      <span style={{ width: 64, height: 64, borderRadius: 20, background: '#FCE9D6', color: '#B65410', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m20 20-3.5-3.5M8.5 11h5" />
+                        </svg>
+                      </span>
+                      <h3 className="d" style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>{'No found items match yet'}</h3>
+                      <p style={{ margin: 0, maxWidth: 440, color: '#3D4D44', lineHeight: 1.6 }}>
+                        {"It may not have been handed in yet. Report it as lost and we'll keep checking every new found item against your report."}
+                      </p>
+                      <button type="button" className="btn btn-o" style={{ marginTop: 6 }} onClick={() => onReportLost && onReportLost()}>
+                        {reportLostLabel}
+                      </button>
+                    </div>
+
+                    {/* The artboard keeps its (empty) results grid in this state,
+                        so the banner below sits exactly where the drawing puts
+                        it: one row-space and two gaps after the empty card. */}
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 22 }} />
+                  </>
+                )}
+
+
+                {/* The result cards — the artboard's `.icard`: the media panel
+                    with its pills, the category eyebrow, the title, the masked
+                    clue, the three facts, the holding agent and the footer that
+                    opens the item's own page. The whole card is the link, which
+                    is how the discovery card on the homepage already behaves. */}
+                {!errorMsg && visibleResults.length > 0 && (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))', gap: 22 }}>
+                    {visibleResults.map((item: any, index: number) => {
+                      const isSensitive = item.is_sensitive_document !== false;
+                      const hasPhoto = Boolean(item.photo_url) && !isSensitive;
+                      const categoryTitle = categories.find((c: any) => c.id === item.category_id)?.name_en || '';
+                      const title = !isSensitive && typeof item.item_name === 'string' && item.item_name.trim()
+                        ? item.item_name.trim()
+                        : (categoryTitle || item.category_label);
+                      const tag = item.category_label
+                        || (isSensitive ? 'Sensitive document' : (categoryTitle || 'Other · Non-document'));
+                      const reference = String(item.id || '').substring(0, 8).toUpperCase();
+                      const location = [item.location_description, item.administrative_unit_name, item.found_county]
+                        .filter((part: any) => typeof part === 'string' && part.trim().length > 0)
+                        .filter((value: string, position: number, all: string[]) => all.indexOf(value) === position)
+                        .join(' · ');
+                      return (
+                        <a
+                          key={item.id}
+                          href={`/item/${encodeURIComponent(item.id)}`}
+                          className="icard lift rv"
+                          style={{ animationDelay: `${index * 0.06}s` }}
+                          aria-label={`Open details for found item: ${title}`}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                            event.preventDefault();
+                            onOpenItem?.(item.id);
+                          }}
+                        >
+                          <div
+                            className={isSensitive ? 'media sens' : 'media ph'}
+                            style={isSensitive ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 14 } : undefined}
                           >
-                            {t.claimBtn}
-                          </button>
-                        </div>
+                            {hasPhoto ? (
+                              <img className="obj" src={item.photo_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                            ) : isSensitive ? (
+                              <svg className="doc" viewBox="0 0 160 100" width="140" height="88" aria-hidden="true">
+                                <rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" strokeWidth="2.5" />
+                                <rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A" />
+                                <circle cx="34" cy="38" r="8" fill="#2C6E50" />
+                                <path d="M22 62c3-10 21-10 24 0" fill="#2C6E50" />
+                                <rect x="62" y="24" width="72" height="6" rx="3" fill="#2C6E50" />
+                                <rect x="62" y="38" width="56" height="6" rx="3" fill="#2C6E50" />
+                                <rect x="62" y="52" width="64" height="6" rx="3" fill="#2C6E50" />
+                                <rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44" />
+                              </svg>
+                            ) : (
+                              <svg className="obj" viewBox="0 0 200 140" width="100%" height="100%" aria-hidden="true">
+                                <ellipse cx="100" cy="118" rx="52" ry="8" fill="#000" opacity=".08" />
+                                <path d="M60 56h80a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60a10 10 0 0 1-10-10V66a10 10 0 0 1 10-10z" fill="#C9BEA6" />
+                                <path d="M50 66h100v-6a10 10 0 0 0-10-10h-80a10 10 0 0 0-10 10z" fill="#DCD3C0" />
+                                <rect x="86" y="56" width="28" height="74" rx="4" fill="#B4A78C" opacity=".7" />
+                              </svg>
+                            )}
+
+                            {isSensitive && (
+                              <span className="pill" style={{ background: 'rgba(245,162,92,.16)', color: '#F5B37A', border: '1px solid rgba(245,162,92,.35)' }}>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                                  <rect x="4" y="11" width="16" height="10" rx="2" />
+                                  <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                                </svg>
+                                {'Photo hidden for privacy'}
+                              </span>
+                            )}
+                            <span className="pill" style={{ position: 'absolute', left: 14, top: 14, background: '#fff', color: '#0B3B26' }}>
+                              <span className="dot" />
+                              {'With approved agent'}
+                            </span>
+                            {hasPhoto && (
+                              <span className="pill" style={{ position: 'absolute', right: 14, top: 14, background: 'rgba(15,36,25,.75)', color: '#fff' }}>
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                                  <path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                  <circle cx="12" cy="13" r="3.5" />
+                                </svg>
+                                {'Finder photo'}
+                              </span>
+                            )}
+                          </div>
+                          <div className="ibody">
+                            <div style={{ fontSize: '11.5px', fontWeight: 800, color: '#B65410', textTransform: 'uppercase', letterSpacing: '.08em' }}>
+                              {tag}
+                            </div>
+                            <h3 className="d" style={{ margin: 0, fontSize: 23, fontWeight: 700 }}>{title}</h3>
+                            <p className={isSensitive ? 'm' : undefined} style={{ margin: 0, fontSize: 14, color: '#56655C' }}>
+                              {isSensitive
+                                ? (item.document_name_fuzzy ? `Name ${item.document_name_fuzzy}` : 'Details are kept private to protect document information.')
+                                : (item.description || 'Found item held by an approved agent')}
+                            </p>
+
+                            <ul className="facts">
+                              {location && (
+                                <li>
+                                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                                    <circle cx="12" cy="9.5" r="2.5" />
+                                  </svg>
+                                  {location}
+                                </li>
+                              )}
+                              <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                  <rect x="3" y="5" width="18" height="16" rx="2" />
+                                  <path d="M3 10h18M8 3v4M16 3v4" />
+                                </svg>
+                                {item.found_date ? `Found ${formatBrowseDate(item.found_date)}` : 'Date found not provided'}
+                              </li>
+                              <li>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                                  <circle cx="12" cy="12" r="9" />
+                                  <path d="M12 7v5l3 2" />
+                                </svg>
+                                {item.created_at ? `Reported ${formatBrowseDateTime(item.created_at)}` : 'Report time unavailable'}
+                              </li>
+                            </ul>
+                            <div className="agent">
+                              <div className="av">{browseAgentInitials(item)}</div>
+                              <div style={{ minWidth: 0 }}>
+                                <div style={{ fontSize: '13.5px', fontWeight: 700 }}>
+                                  {item.agent?.business_name ? `Held by ${item.agent.business_name}` : 'Held by an approved agent'}
+                                </div>
+                                <div style={{ fontSize: '12.5px', color: '#56655C' }}>
+                                  {item.agent?.rough_area ? `Agent area: ${item.agent.rough_area}` : 'Secure collection after ownership checks'}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="ifoot">
+                            <span>{'View item details'}</span>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <span className="m" style={{ fontSize: '12.5px', color: '#56655C' }}>{reference}</span>
+                              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                              </svg>
+                            </span>
+                          </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* The artboard draws this dark band under the results in BOTH
+                    the "found items" and "no results" states, so it is rendered
+                    whenever a search has completed without an error. It is the
+                    same lost-report journey the page already offers above. */}
+                {!errorMsg && !searchLoading && hasSearched && (
+                  <div style={{ marginTop: 12, padding: 32, borderRadius: 26, background: '#0B3B26', color: '#fff', display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ flex: '1 1 380px', display: 'flex', gap: 18, alignItems: 'flex-start' }}>
+                      <span style={{ width: 56, height: 56, borderRadius: 18, background: '#EA7A1C', color: '#1F1003', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
+                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                          <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+                        </svg>
+                      </span>
+                      <div>
+                        <h3 className="d" style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>{'Not in the list? Report it as lost.'}</h3>
+                        <p style={{ margin: '8px 0 0', fontSize: 15, lineHeight: 1.6, color: '#CFE3D6' }}>
+                          {"We'll carry over your search and filters, keep your report private, and alert you by email the moment a similar item is handed in."}
+                        </p>
                       </div>
                     </div>
-                  );
-                })}
+                    <button type="button" className="btn btn-o" style={{ minHeight: 52, padding: '0 24px' }} onClick={() => onReportLost && onReportLost()}>
+                      {reportLostLabel}
+                      <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M5 12h14M13 6l6 6-6 6" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          </section>
+        </>
       )}
 
       {/* The guided claim journey (Phase 8.2, refined in UX-09). Renders for
