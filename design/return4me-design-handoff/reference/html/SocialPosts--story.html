@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: SocialPosts--story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rv{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.1s}.d2{animation-delay:.2s}.d3{animation-delay:.3s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,160,90,.55)}70%{box-shadow:0 0 0 7px rgba(34,160,90,0)}100%{box-shadow:0 0 0 0 rgba(34,160,90,0)}}
+.live{width:7px;height:7px;border-radius:50%;background:#22A05A;animation:pulse 2s infinite;flex:none}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+
+/* segmented controls */
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:14px;background:#EFE9DB;gap:2px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:transparent;font:700 14px 'Plus Jakarta Sans',sans-serif;color:#3D4D44;cursor:pointer;transition:background .25s,color .25s,box-shadow .25s}
+.seg button:hover{color:#0B3B26}
+.seg button.on{background:#fff;color:#0B3B26;box-shadow:0 6px 14px -8px rgba(11,59,38,.45)}
+.seg button:focus-visible{outline:3px solid #145236;outline-offset:2px}
+.ctl{display:flex;flex-direction:column;gap:8px}
+.ctl span{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#56655C}
+
+/* template rows */
+.row{display:flex;gap:40px;align-items:flex-start;padding:44px 0;border-top:1px solid #E4DDCC;flex-wrap:wrap}
+.meta{flex:0 0 250px;display:flex;flex-direction:column;gap:12px}
+.num{width:40px;height:40px;border-radius:12px;background:#0B3B26;color:#F5A25C;display:grid;place-items:center;font:800 17px 'Bricolage Grotesque',sans-serif}
+.meta h3{margin:0;font-size:26px;line-height:1.05}
+.meta p{margin:0;font-size:14.5px;line-height:1.6;color:#3D4D44}
+.trig{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;background:#E3EFE6;color:#0B3B26;font-size:12.5px;font-weight:700}
+.trig.new{background:#FCE9D6;color:#5C2A06}
+.stage{flex:0 0 440px;display:flex;justify-content:center;min-height:440px}
+
+/* post canvas (shown at 0.4x of 1080 wide export) */
+.post{width:432px;height:540px;background:#F7F4EC;border-radius:6px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 1px 0 #E4DDCC,0 30px 60px -34px rgba(11,59,38,.55);transition:width .6s cubic-bezier(.2,.7,.2,1),height .6s cubic-bezier(.2,.7,.2,1),transform .45s cubic-bezier(.2,.7,.2,1)}
+.post:hover{transform:translateY(-4px)}
+.post.sq{height:432px}
+.post.st{width:360px;height:640px}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 12px}
+.ph img{height:22px;width:auto}
+.st .ph{padding-top:26px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.p-found{background:#EA7A1C;color:#1F1003}
+.p-doc{background:#0B3B26;color:#F5B37A}
+.p-lost{background:#FCE9D6;color:#5C2A06;box-shadow:inset 0 0 0 1px #F5A25C}
+.p-done{background:rgba(255,255,255,.12);color:#DCEBE1}
+.pb{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 18px}
+.sq .pb{flex-direction:row;gap:14px}
+.media{flex:1;min-height:0;border-radius:16px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.sq .media{flex:0 0 46%}
+.media .obj{position:absolute;inset:12% 14%;width:72%;height:76%}
+.sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)}
+.sens .doc{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:46%;height:auto}
+.lock{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.28);color:#F5B37A;font-size:9.5px;font-weight:800;letter-spacing:.06em}
+.held{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.92);color:#0B3B26;font-size:9.5px;font-weight:800}
+.info{display:flex;flex-direction:column;gap:9px}
+.sq .info{flex:1;min-width:0;justify-content:center}
+.cat{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.ttl{margin:0;font-size:26px;line-height:1.02;font-weight:800;color:#0F2419;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.st .ttl{font-size:30px}
+.sq .ttl{font-size:22px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;padding-top:9px;border-top:1px solid #E4DDCC}
+.sq .facts{grid-template-columns:1fr;gap:6px}
+.fact{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fact b{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#56655C}
+.fact span{font-size:12px;font-weight:700;color:#0F2419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact .m{font-size:11.5px;font-weight:600}
+.clue{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:10px;background:#EFE9DB;font-size:11px}
+.clue b{font-size:8.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#56655C;align-self:center}
+.pf{margin-top:14px;background:#0B3B26;color:#fff;padding:13px 18px;display:flex;gap:14px;align-items:center}
+.st .pf{padding-bottom:30px}
+.pf .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.pf .k{font-size:10px;font-weight:700;color:#BFD6C7}
+.pf .u{font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf .pv{font-size:8.5px;color:#A9C4B3;line-height:1.4}
+.qr{flex:none;width:62px;height:62px;padding:5px;border-radius:8px;background:#fff}
+.qr svg{display:block;width:100%;height:100%}
+.post.lostp .pf{background:#EA7A1C;color:#1F1003}
+.post.lostp .pf .k{color:#5C2A06}.post.lostp .pf .u{color:#1F1003}.post.lostp .pf .pv{color:#5C2A06}
+.post.lostp .ph{background:#FCE9D6}
+.reward{display:inline-flex;align-self:flex-start;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;background:#FCE9D6;color:#5C2A06;font-size:10.5px;font-weight:700}
+
+/* reunited */
+.post.re{background:#0B3B26;color:#fff}
+.post.re .ph img{filter:brightness(0) invert(1);opacity:.95}
+.re .pb{justify-content:center;align-items:flex-start;gap:14px}
+.sq.re .pb{flex-direction:column}
+.badge{width:64px;height:64px;border-radius:20px;background:#22A05A;display:grid;place-items:center;animation:pop .9s cubic-bezier(.2,.7,.2,1) both .3s}
+.re .ttl{color:#fff;font-size:44px;-webkit-line-clamp:1}
+.sq.re .ttl{font-size:38px}
+.re .lead{margin:0;font-size:15px;line-height:1.45;color:#DCEBE1;font-weight:600}
+.re .lead b{color:#fff}
+.tl{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07)}
+.tl div{display:flex;flex-direction:column;gap:2px}
+.tl b{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#A9C4B3}
+.tl span{font-size:12.5px;font-weight:700}
+.tl i{flex:1;height:2px;background:linear-gradient(90deg,#F5A25C,#22A05A);border-radius:2px}
+.re .pf{background:#EA7A1C;color:#1F1003}
+.re .pf .k{color:#5C2A06}.re .pf .u{color:#1F1003}.re .pf .pv{color:#5C2A06}
+
+/* digest */
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;min-height:0}
+.st .dg{grid-template-columns:repeat(2,1fr)}
+.tile{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%);display:flex;flex-direction:column;justify-content:flex-end;min-height:0}
+.tile.sens .doc{width:54%;top:40%}
+.tile .obj{position:absolute;inset:8% 14% 30%;width:72%;height:62%}
+.tile .cap2{position:relative;padding:6px 8px;background:linear-gradient(0deg,rgba(255,255,255,.96),rgba(255,255,255,.85));display:flex;flex-direction:column;gap:1px}
+.tile .cap2 b{font-size:10px;font-weight:800;color:#0F2419;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .cap2 span{font-size:8.5px;color:#56655C}
+.tile.sens .cap2{background:rgba(7,33,21,.75)}
+.tile.sens .cap2 b{color:#fff}.tile.sens .cap2 span{color:#A9C4B3}
+.tlk{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:7px;background:rgba(0,0,0,.3);display:grid;place-items:center}
+.dh{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.dh .ttl{font-size:24px}
+.sq .dh .ttl{font-size:20px}
+.cnt{font:800 34px 'Bricolage Grotesque',sans-serif;color:#EA7A1C;line-height:1}
+.sq .dg{grid-template-columns:repeat(3,1fr)}
+
+/* caption preview */
+.capw{flex:1 1 380px;min-width:300px;display:flex;flex-direction:column;gap:16px}
+.cap{background:#fff;border:1px solid #E4DDCC;border-radius:20px;overflow:hidden}
+.caph{display:flex;align-items:center;gap:12px;padding:16px 18px}
+.av{width:40px;height:40px;border-radius:50%;background:#0B3B26;color:#F5A25C;display:grid;place-items:center;font:800 14px 'Bricolage Grotesque',sans-serif;flex:none}
+.caph b{display:block;font-size:14.5px}
+.caph small{font-size:12.5px;color:#56655C}
+.plat{margin-left:auto;padding:5px 10px;border-radius:999px;background:#EFE9DB;font-size:12px;font-weight:800;color:#3D4D44}
+.capb{padding:0 18px 18px;font-size:14.5px;line-height:1.6;color:#0F2419}
+.capb .hd{font-weight:800}
+.capb .bd{white-space:pre-wrap;margin-top:6px}
+.capb .lk{display:block;margin-top:10px;color:#145236;font-weight:700;word-break:break-all}
+.capb .tg{display:block;margin-top:10px;color:#145236}
+.capf{display:flex;justify-content:space-between;gap:10px;padding:11px 18px;border-top:1px solid #EFE9DB;font-size:12.5px;color:#56655C;background:#FBF9F4}
+.slots{border:1px dashed #D9CBAE;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.slots h4{margin:0;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#56655C}
+.slot{display:flex;gap:10px;font-size:13px;line-height:1.5;color:#3D4D44}
+.slot code{font:600 12px 'JetBrains Mono',monospace;color:#0B3B26;background:#EFE9DB;padding:1px 6px;border-radius:6px;white-space:nowrap;align-self:flex-start}
+
+/* bottom panels */
+.grid2{display:flex;gap:24px;flex-wrap:wrap}
+.panel{flex:1 1 380px;background:#fff;border:1px solid #E4DDCC;border-radius:24px;padding:28px}
+.panel h3{margin:0 0 16px;font-size:24px}
+.fix{display:flex;gap:14px;padding:12px 0;border-top:1px solid #EFE9DB}
+.fix:first-of-type{border-top:0}
+.fix .was{flex:1;font-size:13.5px;line-height:1.55;color:#56655C}
+.fix .now{flex:1;font-size:13.5px;line-height:1.55;color:#0F2419;font-weight:600}
+.spec{display:grid;grid-template-columns:150px 1fr;gap:10px 16px;font-size:13.5px;line-height:1.55}
+.spec b{color:#0B3B26}
+@media (max-width:760px){.wrap{padding:0 16px}.stage{flex-basis:100%}.meta{flex-basis:100%}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div style="padding: 64px 0 24px">
+<div class="wrap">
+<div class="rv" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; flex-wrap: wrap">
+<div style="max-width: 720px; display: flex; flex-direction: column; gap: 14px">
+<span class="eyebrow">Publishing · Admin approved</span>
+<h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800">Social post templates</h1>
+<p style="margin: 0; font-size: 18px; line-height: 1.6; color: #3D4D44">One branded system for every post Return4me publishes. Each template is drawn from the same privacy-checked facts, has the same anatomy (brand bar, status, picture, title, four facts, a scannable claim link), and fits feed, square and story sizes without text overflowing.</p>
+</div>
+<div class="rv d1" style="display: flex; gap: 20px; flex-wrap: wrap">
+<div class="ctl"><span>Image size</span>
+<div class="seg" role="group" aria-label="Image size">
+<button aria-pressed="">Feed 4:5</button>
+<button aria-pressed="">Square 1:1</button>
+<button class="on" aria-pressed="true">Story 9:16</button>
+</div></div>
+<div class="ctl"><span>Caption for</span>
+<div class="seg" role="group" aria-label="Caption platform">
+<button class="on">Facebook</button>
+<button>Telegram</button>
+<button>X</button>
+<button>WhatsApp</button>
+</div></div>
+</div>
+</div>
+<p class="rv d2 m" style="margin: 22px 0 0; font-size: 13px; color: #56655C">Exports at 1080 × 1920 · previews shown at 0.33× · sample data from the live listings</p>
+</div>
+</div>
+
+<div class="wrap" style="padding-bottom: 24px">
+
+
+<section class="row">
+<div class="meta">
+<div class="num">1</div>
+<h3 class="d">Found item</h3>
+<p>Ordinary items with the finder's approved photo. The photo is the hero because it's what an owner recognises first.</p>
+<span class="trig"><span class="live"></span>Agent confirms drop-off</span>
+</div>
+<div class="stage">
+<article class="post rv st" aria-label="Found item post preview">
+<div class="ph"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me"><span class="pill p-found">Found · Nairobi City</span></div>
+<div class="pb">
+<div class="media">
+<svg class="obj" viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="122" rx="40" ry="6" fill="#000" opacity=".08"></ellipse><rect x="80" y="18" width="40" height="102" rx="14" fill="#1C1F1E" transform="rotate(-14 100 70)"></rect><g transform="rotate(-14 100 70)"><circle cx="100" cy="36" r="5" fill="#C9372C"></circle><circle cx="92" cy="56" r="3.2" fill="#555"></circle><circle cx="108" cy="56" r="3.2" fill="#555"></circle><circle cx="92" cy="68" r="3.2" fill="#555"></circle><circle cx="108" cy="68" r="3.2" fill="#555"></circle><circle cx="92" cy="80" r="3.2" fill="#555"></circle><circle cx="108" cy="80" r="3.2" fill="#555"></circle><rect x="90" y="94" width="20" height="8" rx="4" fill="#444"></rect></g></svg>
+<span class="held"><span class="live"></span>With a verified agent</span>
+</div>
+<div class="info">
+<span class="cat">TV Remote</span>
+<h2 class="d ttl">Black Vitron TV remote</h2>
+<div class="facts">
+<div class="fact"><b>Found near</b><span>Kiambiu, Kamukunji</span></div>
+<div class="fact"><b>Date found</b><span>9 Oct 2026</span></div>
+<div class="fact"><b>Held by</b><span>Verified Return4me agent</span></div>
+<div class="fact"><b>Reference</b><span class="m">R4M-801YAI</span></div>
+</div>
+</div>
+</div>
+<div class="pf">
+<div class="tx"><span class="k">Is it yours? Scan or visit to claim</span><span class="u m">return4me.co.ke/item/R4M-801YAI</span><span class="pv">Ownership is checked privately before handover. Never pay anyone in the comments.</span></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM21 0h1v1h-1zM21 2h1v1h-1zM21 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM22 0h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 6h1v1h-1zM23 0h1v1h-1zM23 6h1v1h-1zM24 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h1v1h-1zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM0 21h1v1h-1zM0 22h1v1h-1zM0 23h1v1h-1zM0 24h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM2 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM3 21h1v1h-1zM3 22h1v1h-1zM3 24h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM4 21h1v1h-1zM4 22h1v1h-1zM4 24h1v1h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM6 21h1v1h-1zM6 22h1v1h-1zM6 23h1v1h-1zM6 24h1v1h-1zM0 8h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM1 8h1v1h-1zM1 11h1v1h-1zM1 16h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 15h1v1h-1zM3 8h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM3 14h1v1h-1zM3 15h1v1h-1zM3 16h1v1h-1zM4 11h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM5 8h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 15h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM7 11h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1zM7 16h1v1h-1zM8 0h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 8h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM8 23h1v1h-1zM9 1h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v1h-1zM9 13h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 16h1v1h-1zM9 21h1v1h-1zM9 23h1v1h-1zM9 24h1v1h-1zM10 1h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 15h1v1h-1zM10 16h1v1h-1zM10 18h1v1h-1zM10 21h1v1h-1zM10 22h1v1h-1zM10 23h1v1h-1zM10 24h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 8h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM11 14h1v1h-1zM11 16h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM11 21h1v1h-1zM11 22h1v1h-1zM11 23h1v1h-1zM12 0h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 6h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM12 13h1v1h-1zM12 16h1v1h-1zM12 21h1v1h-1zM12 22h1v1h-1zM12 24h1v1h-1zM13 1h1v1h-1zM13 3h1v1h-1zM13 7h1v1h-1zM13 9h1v1h-1zM13 16h1v1h-1zM13 23h1v1h-1zM13 24h1v1h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 14h1v1h-1zM14 15h1v1h-1zM14 16h1v1h-1zM14 17h1v1h-1zM14 18h1v1h-1zM14 21h1v1h-1zM14 23h1v1h-1zM14 24h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM15 2h1v1h-1zM15 3h1v1h-1zM15 5h1v1h-1zM15 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 17h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 20h1v1h-1zM16 21h1v1h-1zM16 22h1v1h-1zM16 23h1v1h-1zM16 24h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 15h1v1h-1zM17 16h1v1h-1zM17 19h1v1h-1zM17 20h1v1h-1zM17 21h1v1h-1zM17 22h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 12h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 21h1v1h-1zM18 22h1v1h-1zM19 9h1v1h-1zM19 12h1v1h-1zM19 14h1v1h-1zM19 15h1v1h-1zM19 16h1v1h-1zM19 17h1v1h-1zM19 18h1v1h-1zM19 19h1v1h-1zM19 20h1v1h-1zM19 21h1v1h-1zM19 22h1v1h-1zM19 23h1v1h-1zM20 10h1v1h-1zM20 11h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM20 18h1v1h-1zM20 20h1v1h-1zM20 23h1v1h-1zM21 10h1v1h-1zM21 11h1v1h-1zM21 13h1v1h-1zM21 14h1v1h-1zM21 15h1v1h-1zM21 20h1v1h-1zM21 24h1v1h-1zM22 9h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM22 17h1v1h-1zM22 22h1v1h-1zM22 23h1v1h-1zM22 24h1v1h-1zM23 9h1v1h-1zM23 13h1v1h-1zM23 15h1v1h-1zM23 16h1v1h-1zM23 17h1v1h-1zM23 18h1v1h-1zM24 8h1v1h-1zM24 12h1v1h-1zM24 16h1v1h-1zM24 17h1v1h-1zM24 20h1v1h-1zM24 23h1v1h-1zM24 24h1v1h-1z" fill="#0B3B26"></path></svg></div>
+</div>
+</article>
+</div>
+<div class="capw">
+<div class="cap">
+<div class="caph"><div class="av">R4</div><div><b>Return4me Kenya</b><small>Just now · Public</small></div><span class="plat">Facebook</span></div>
+<div class="capb"><div class="hd">FOUND: TV remote in Kamukunji</div><div class="bd">A black Vitron TV remote was found at Kiambiu, Kamukunji (Nairobi City). A verified Return4me agent is keeping it safe.
+
+Date found: 9 Oct 2026
+Reference: R4M-801YAI
+
+Is it yours? Open the listing and start a claim. You’ll answer a few private questions before handover.
+
+Please don’t share personal details or pay anyone in the comments.</div><span class="lk">return4me.co.ke/item/R4M-801YAI?utm_source=facebook</span><span class="tg">#Return4me #LostAndFoundKE #Nairobi #Kamukunji</span></div>
+<div class="capf"><span>467 characters · no practical limit</span><span>Alt text: Found TV remote, Kamukunji, Nairobi. Reference R4M-801YAI.</span></div>
+</div>
+<div class="slots"><h4>Data slots</h4>
+<div class="slot"><code>title</code><span>Finder's item name, cleaned. Falls back to the verified category.</span></div>
+<div class="slot"><code>photo</code><span>Verified item photo only. No photo → category illustration on the cream frame.</span></div>
+<div class="slot"><code>facts</code><span>Always exactly four: area + sub-county, date found, holder, reference. Missing date → "Date not given".</span></div>
+</div>
+</div>
+</section>
+
+
+<section class="row">
+<div class="meta">
+<div class="num">2</div>
+<h3 class="d">Found document</h3>
+<p>IDs, passports, logbooks, certificates, cards and wallets with cards inside. No photo ever, blurred or not. The owner recognises it from the masked name and number.</p>
+<span class="trig"><span class="live"></span>Agent confirms drop-off</span>
+</div>
+<div class="stage">
+<article class="post rv st" aria-label="Found document post preview">
+<div class="ph"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me"><span class="pill p-doc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Document found</span></div>
+<div class="pb">
+<div class="media sens">
+<svg class="doc" viewBox="0 0 160 100" aria-hidden="true"><rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" stroke-width="2.5"></rect><rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A"></rect><circle cx="34" cy="38" r="8" fill="#2C6E50"></circle><path d="M22 62c3-10 21-10 24 0" fill="#2C6E50"></path><rect x="62" y="24" width="72" height="6" rx="3" fill="#2C6E50"></rect><rect x="62" y="38" width="56" height="6" rx="3" fill="#2C6E50"></rect><rect x="62" y="52" width="64" height="6" rx="3" fill="#2C6E50"></rect><rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44"></rect></svg>
+<span class="lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Photo withheld for privacy</span>
+</div>
+<div class="info">
+<span class="cat">Sensitive document</span>
+<h2 class="d ttl">National ID Card</h2>
+<div class="clue"><b>Name</b><span class="m">J•••• W•••• K••••</span></div>
+<div class="clue"><b>ID ends</b><span class="m">••17</span></div>
+<div class="facts">
+<div class="fact"><b>Found near</b><span>Kencom Stage, Starehe</span></div>
+<div class="fact"><b>Reference</b><span class="m">R4M-342KFJ</span></div>
+</div>
+</div>
+</div>
+<div class="pf">
+<div class="tx"><span class="k">Is it yours? Prove it privately at</span><span class="u m">return4me.co.ke/item/R4M-342KFJ</span><span class="pv">Never post your ID number, photos or documents in the comments.</span></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM21 0h1v1h-1zM21 2h1v1h-1zM21 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM22 0h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 6h1v1h-1zM23 0h1v1h-1zM23 6h1v1h-1zM24 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h1v1h-1zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM0 21h1v1h-1zM0 22h1v1h-1zM0 23h1v1h-1zM0 24h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM2 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM3 21h1v1h-1zM3 22h1v1h-1zM3 24h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM4 21h1v1h-1zM4 22h1v1h-1zM4 24h1v1h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM6 21h1v1h-1zM6 22h1v1h-1zM6 23h1v1h-1zM6 24h1v1h-1zM0 8h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM1 8h1v1h-1zM1 11h1v1h-1zM1 16h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 15h1v1h-1zM3 8h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM3 14h1v1h-1zM3 15h1v1h-1zM3 16h1v1h-1zM4 11h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM5 8h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 15h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM7 11h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1zM7 16h1v1h-1zM8 0h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 8h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM8 23h1v1h-1zM9 1h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v1h-1zM9 13h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 16h1v1h-1zM9 21h1v1h-1zM9 23h1v1h-1zM9 24h1v1h-1zM10 1h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 15h1v1h-1zM10 16h1v1h-1zM10 18h1v1h-1zM10 21h1v1h-1zM10 22h1v1h-1zM10 23h1v1h-1zM10 24h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 8h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM11 14h1v1h-1zM11 16h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM11 21h1v1h-1zM11 22h1v1h-1zM11 23h1v1h-1zM12 0h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 6h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM12 13h1v1h-1zM12 16h1v1h-1zM12 21h1v1h-1zM12 22h1v1h-1zM12 24h1v1h-1zM13 1h1v1h-1zM13 3h1v1h-1zM13 7h1v1h-1zM13 9h1v1h-1zM13 16h1v1h-1zM13 23h1v1h-1zM13 24h1v1h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 14h1v1h-1zM14 15h1v1h-1zM14 16h1v1h-1zM14 17h1v1h-1zM14 18h1v1h-1zM14 21h1v1h-1zM14 23h1v1h-1zM14 24h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM15 2h1v1h-1zM15 3h1v1h-1zM15 5h1v1h-1zM15 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 17h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 20h1v1h-1zM16 21h1v1h-1zM16 22h1v1h-1zM16 23h1v1h-1zM16 24h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 15h1v1h-1zM17 16h1v1h-1zM17 19h1v1h-1zM17 20h1v1h-1zM17 21h1v1h-1zM17 22h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 12h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 21h1v1h-1zM18 22h1v1h-1zM19 9h1v1h-1zM19 12h1v1h-1zM19 14h1v1h-1zM19 15h1v1h-1zM19 16h1v1h-1zM19 17h1v1h-1zM19 18h1v1h-1zM19 19h1v1h-1zM19 20h1v1h-1zM19 21h1v1h-1zM19 22h1v1h-1zM19 23h1v1h-1zM20 10h1v1h-1zM20 11h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM20 18h1v1h-1zM20 20h1v1h-1zM20 23h1v1h-1zM21 10h1v1h-1zM21 11h1v1h-1zM21 13h1v1h-1zM21 14h1v1h-1zM21 15h1v1h-1zM21 20h1v1h-1zM21 24h1v1h-1zM22 9h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM22 17h1v1h-1zM22 22h1v1h-1zM22 23h1v1h-1zM22 24h1v1h-1zM23 9h1v1h-1zM23 13h1v1h-1zM23 15h1v1h-1zM23 16h1v1h-1zM23 17h1v1h-1zM23 18h1v1h-1zM24 8h1v1h-1zM24 12h1v1h-1zM24 16h1v1h-1zM24 17h1v1h-1zM24 20h1v1h-1zM24 23h1v1h-1zM24 24h1v1h-1z" fill="#0B3B26"></path></svg></div>
+</div>
+</article>
+</div>
+<div class="capw">
+<div class="cap">
+<div class="caph"><div class="av">R4</div><div><b>Return4me Kenya</b><small>Just now · Public</small></div><span class="plat">Facebook</span></div>
+<div class="capb"><div class="hd">FOUND: National ID card in Starehe</div><div class="bd">A National ID card was found at Kencom Stage, Starehe (Nairobi City) and is with a verified Return4me agent.
+
+Name: J•••• W•••• K••••
+ID ends: ••17
+Reference: R4M-342KFJ
+
+The photo and full details stay private. If it’s yours, open the listing and prove ownership privately.
+
+Never share ID numbers, photos or documents in the comments.</div><span class="lk">return4me.co.ke/item/R4M-342KFJ?utm_source=facebook</span><span class="tg">#Return4me #LostAndFoundKE #Nairobi #Starehe</span></div>
+<div class="capf"><span>468 characters · no practical limit</span><span>Alt text: Found National ID card, Starehe, Nairobi. Photo withheld for privacy.</span></div>
+</div>
+<div class="slots"><h4>Data slots</h4>
+<div class="slot"><code>title</code><span>Verified category name only. The finder's free-text name is never shown for documents.</span></div>
+<div class="slot"><code>clues</code><span>Up to two masked values from the public recognition service, in mono.</span></div>
+<div class="slot"><code>photo</code><span>None. The patterned tile and document drawing replace the blurred-photo and logo placeholders used today.</span></div>
+</div>
+</div>
+</section>
+
+
+<section class="row">
+<div class="meta">
+<div class="num">3</div>
+<h3 class="d">Lost item</h3>
+<p>Asks the public to look out for something. Inverted colours (peach header, orange footer) so it never looks like a found notice.</p>
+<span class="trig new">New · needs owner opt-in</span>
+<p style="font-size: 13px; color: #56655C">The app has no lost-report publishing yet. Add it only with a "share my report publicly" checkbox, for non-sensitive items.</p>
+</div>
+<div class="stage">
+<article class="post lostp rv st" aria-label="Lost item post preview">
+<div class="ph"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me"><span class="pill p-lost">Lost · Help find it</span></div>
+<div class="pb" style="padding-top: 14px">
+<div class="media">
+<svg class="obj" viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="124" rx="50" ry="6" fill="#000" opacity=".08"></ellipse><rect x="58" y="30" width="84" height="92" rx="22" fill="#23272B"></rect><rect x="70" y="70" width="60" height="40" rx="10" fill="#33383E"></rect><path d="M80 30c0-16 40-16 40 0" fill="none" stroke="#23272B" stroke-width="8" stroke-linecap="round"></path><rect x="94" y="80" width="12" height="4" rx="2" fill="#EA7A1C"></rect></svg>
+</div>
+<div class="info">
+<span class="cat">Bag / Backpack</span>
+<h2 class="d ttl">Black JanSport backpack</h2>
+<div class="facts">
+<div class="fact"><b>Last seen</b><span>Route 44 matatu, Ngara</span></div>
+<div class="fact"><b>Date lost</b><span>2 Dec 2026, about 6pm</span></div>
+<div class="fact"><b>Look for</b><span>Grey laptop sleeve inside</span></div>
+<div class="fact"><b>Reference</b><span class="m">R4M-L204BX</span></div>
+</div>
+</div>
+</div>
+<div class="pf">
+<div class="tx"><span class="k">Found it? Hand it to any Return4me agent or report it at</span><span class="u m">return4me.co.ke/found</span><span class="pv">The owner is told by email. Their contact details are never shared.</span></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM21 0h1v1h-1zM21 2h1v1h-1zM21 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM22 0h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 6h1v1h-1zM23 0h1v1h-1zM23 6h1v1h-1zM24 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h1v1h-1zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM0 21h1v1h-1zM0 22h1v1h-1zM0 23h1v1h-1zM0 24h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM2 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM3 21h1v1h-1zM3 22h1v1h-1zM3 24h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM4 21h1v1h-1zM4 22h1v1h-1zM4 24h1v1h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM6 21h1v1h-1zM6 22h1v1h-1zM6 23h1v1h-1zM6 24h1v1h-1zM0 8h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM1 8h1v1h-1zM1 11h1v1h-1zM1 16h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 15h1v1h-1zM3 8h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM3 14h1v1h-1zM3 15h1v1h-1zM3 16h1v1h-1zM4 11h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM5 8h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 15h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM7 11h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1zM7 16h1v1h-1zM8 0h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 8h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM8 23h1v1h-1zM9 1h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v1h-1zM9 13h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 16h1v1h-1zM9 21h1v1h-1zM9 23h1v1h-1zM9 24h1v1h-1zM10 1h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 15h1v1h-1zM10 16h1v1h-1zM10 18h1v1h-1zM10 21h1v1h-1zM10 22h1v1h-1zM10 23h1v1h-1zM10 24h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 8h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM11 14h1v1h-1zM11 16h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM11 21h1v1h-1zM11 22h1v1h-1zM11 23h1v1h-1zM12 0h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 6h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM12 13h1v1h-1zM12 16h1v1h-1zM12 21h1v1h-1zM12 22h1v1h-1zM12 24h1v1h-1zM13 1h1v1h-1zM13 3h1v1h-1zM13 7h1v1h-1zM13 9h1v1h-1zM13 16h1v1h-1zM13 23h1v1h-1zM13 24h1v1h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 14h1v1h-1zM14 15h1v1h-1zM14 16h1v1h-1zM14 17h1v1h-1zM14 18h1v1h-1zM14 21h1v1h-1zM14 23h1v1h-1zM14 24h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM15 2h1v1h-1zM15 3h1v1h-1zM15 5h1v1h-1zM15 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 17h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 20h1v1h-1zM16 21h1v1h-1zM16 22h1v1h-1zM16 23h1v1h-1zM16 24h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 15h1v1h-1zM17 16h1v1h-1zM17 19h1v1h-1zM17 20h1v1h-1zM17 21h1v1h-1zM17 22h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 12h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 21h1v1h-1zM18 22h1v1h-1zM19 9h1v1h-1zM19 12h1v1h-1zM19 14h1v1h-1zM19 15h1v1h-1zM19 16h1v1h-1zM19 17h1v1h-1zM19 18h1v1h-1zM19 19h1v1h-1zM19 20h1v1h-1zM19 21h1v1h-1zM19 22h1v1h-1zM19 23h1v1h-1zM20 10h1v1h-1zM20 11h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM20 18h1v1h-1zM20 20h1v1h-1zM20 23h1v1h-1zM21 10h1v1h-1zM21 11h1v1h-1zM21 13h1v1h-1zM21 14h1v1h-1zM21 15h1v1h-1zM21 20h1v1h-1zM21 24h1v1h-1zM22 9h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM22 17h1v1h-1zM22 22h1v1h-1zM22 23h1v1h-1zM22 24h1v1h-1zM23 9h1v1h-1zM23 13h1v1h-1zM23 15h1v1h-1zM23 16h1v1h-1zM23 17h1v1h-1zM23 18h1v1h-1zM24 8h1v1h-1zM24 12h1v1h-1zM24 16h1v1h-1zM24 17h1v1h-1zM24 20h1v1h-1zM24 23h1v1h-1zM24 24h1v1h-1z" fill="#1F1003"></path></svg></div>
+</div>
+</article>
+</div>
+<div class="capw">
+<div class="cap">
+<div class="caph"><div class="av">R4</div><div><b>Return4me Kenya</b><small>Just now · Public</small></div><span class="plat">Facebook</span></div>
+<div class="capb"><div class="hd">LOST: Black JanSport backpack, Ngara</div><div class="bd">Left on a route 44 matatu around Ngara on 2 Dec 2026, about 6pm. It has a grey laptop sleeve inside.
+
+Reference: R4M-L204BX
+
+Found it? Hand it to any verified Return4me agent or report it online. The owner is told by email.
+
+Please don’t share personal details or pay anyone in the comments.</div><span class="lk">return4me.co.ke/found?utm_source=facebook</span><span class="tg">#Return4me #LostInNairobi #Nairobi #Ngara</span></div>
+<div class="capf"><span>412 characters · no practical limit</span><span>Alt text: Lost black backpack, last seen Ngara, Nairobi.</span></div>
+</div>
+<div class="slots"><h4>Data slots</h4>
+<div class="slot"><code>look for</code><span>One owner-written identifying detail they're happy to make public. Hidden proof details stay private.</span></div>
+<div class="slot"><code>link</code><span>Goes to the found-item form, so whoever has the item can hand it in.</span></div>
+</div>
+</div>
+</section>
+
+
+<section class="row">
+<div class="meta">
+<div class="num">4</div>
+<h3 class="d">Reunited</h3>
+<p>Replaces the old text-only "notice closed" post. A success story builds trust and points new visitors to report what they've lost.</p>
+<span class="trig"><span class="live"></span>Agent confirms handover</span>
+</div>
+<div class="stage">
+<article class="post re rv st" aria-label="Reunited post preview">
+<div class="ph"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me"><span class="pill p-done">Case closed</span></div>
+<div class="pb">
+<div class="badge"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"></path></svg></div>
+<h2 class="d ttl">Reunited.</h2>
+<p class="lead">A <b>Tecno Spark smartphone</b> found on Moi Avenue is back with its owner, who proved it was theirs before collecting it.</p>
+<div class="tl"><div><b>Found</b><span>30 Nov</span></div><i></i><div><b>Returned</b><span>3 Dec</span></div><i></i><div><b>Time taken</b><span>3 days</span></div></div>
+</div>
+<div class="pf">
+<div class="tx"><span class="k">Lost something? Report it and we'll email you if it turns up</span><span class="u m">return4me.co.ke/report-lost</span><span class="pv">This listing is now closed and can't be claimed.</span></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM21 0h1v1h-1zM21 2h1v1h-1zM21 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM22 0h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 6h1v1h-1zM23 0h1v1h-1zM23 6h1v1h-1zM24 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h1v1h-1zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM0 21h1v1h-1zM0 22h1v1h-1zM0 23h1v1h-1zM0 24h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM2 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM3 21h1v1h-1zM3 22h1v1h-1zM3 24h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM4 21h1v1h-1zM4 22h1v1h-1zM4 24h1v1h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM6 21h1v1h-1zM6 22h1v1h-1zM6 23h1v1h-1zM6 24h1v1h-1zM0 8h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM1 8h1v1h-1zM1 11h1v1h-1zM1 16h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 15h1v1h-1zM3 8h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM3 14h1v1h-1zM3 15h1v1h-1zM3 16h1v1h-1zM4 11h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM5 8h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 15h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM7 11h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1zM7 16h1v1h-1zM8 0h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 8h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM8 23h1v1h-1zM9 1h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v1h-1zM9 13h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 16h1v1h-1zM9 21h1v1h-1zM9 23h1v1h-1zM9 24h1v1h-1zM10 1h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 15h1v1h-1zM10 16h1v1h-1zM10 18h1v1h-1zM10 21h1v1h-1zM10 22h1v1h-1zM10 23h1v1h-1zM10 24h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 8h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM11 14h1v1h-1zM11 16h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM11 21h1v1h-1zM11 22h1v1h-1zM11 23h1v1h-1zM12 0h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 6h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM12 13h1v1h-1zM12 16h1v1h-1zM12 21h1v1h-1zM12 22h1v1h-1zM12 24h1v1h-1zM13 1h1v1h-1zM13 3h1v1h-1zM13 7h1v1h-1zM13 9h1v1h-1zM13 16h1v1h-1zM13 23h1v1h-1zM13 24h1v1h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 14h1v1h-1zM14 15h1v1h-1zM14 16h1v1h-1zM14 17h1v1h-1zM14 18h1v1h-1zM14 21h1v1h-1zM14 23h1v1h-1zM14 24h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM15 2h1v1h-1zM15 3h1v1h-1zM15 5h1v1h-1zM15 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 17h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 20h1v1h-1zM16 21h1v1h-1zM16 22h1v1h-1zM16 23h1v1h-1zM16 24h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 15h1v1h-1zM17 16h1v1h-1zM17 19h1v1h-1zM17 20h1v1h-1zM17 21h1v1h-1zM17 22h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 12h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 21h1v1h-1zM18 22h1v1h-1zM19 9h1v1h-1zM19 12h1v1h-1zM19 14h1v1h-1zM19 15h1v1h-1zM19 16h1v1h-1zM19 17h1v1h-1zM19 18h1v1h-1zM19 19h1v1h-1zM19 20h1v1h-1zM19 21h1v1h-1zM19 22h1v1h-1zM19 23h1v1h-1zM20 10h1v1h-1zM20 11h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM20 18h1v1h-1zM20 20h1v1h-1zM20 23h1v1h-1zM21 10h1v1h-1zM21 11h1v1h-1zM21 13h1v1h-1zM21 14h1v1h-1zM21 15h1v1h-1zM21 20h1v1h-1zM21 24h1v1h-1zM22 9h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM22 17h1v1h-1zM22 22h1v1h-1zM22 23h1v1h-1zM22 24h1v1h-1zM23 9h1v1h-1zM23 13h1v1h-1zM23 15h1v1h-1zM23 16h1v1h-1zM23 17h1v1h-1zM23 18h1v1h-1zM24 8h1v1h-1zM24 12h1v1h-1zM24 16h1v1h-1zM24 17h1v1h-1zM24 20h1v1h-1zM24 23h1v1h-1zM24 24h1v1h-1z" fill="#1F1003"></path></svg></div>
+</div>
+</article>
+</div>
+<div class="capw">
+<div class="cap">
+<div class="caph"><div class="av">R4</div><div><b>Return4me Kenya</b><small>Just now · Public</small></div><span class="plat">Facebook</span></div>
+<div class="capb"><div class="hd">REUNITED: a Tecno Spark phone is home</div><div class="bd">Found on Moi Avenue on 30 Nov and handed to a verified Return4me agent. The owner proved it was theirs and collected it on 3 Dec. This listing is now closed.
+
+
+
+Lost something? Report it and we’ll email you if a match turns up.
+
+Please don’t share personal details or pay anyone in the comments.</div><span class="lk">return4me.co.ke/report-lost?utm_source=facebook</span><span class="tg">#Return4me #Reunited #Nairobi</span></div>
+<div class="capf"><span>411 characters · no practical limit</span><span>Alt text: Reunited: smartphone returned to its owner, Nairobi.</span></div>
+</div>
+<div class="slots"><h4>Data slots</h4>
+<div class="slot"><code>item</code><span>Item name for ordinary items. Documents say "a National ID card" with no clues at all.</span></div>
+<div class="slot"><code>timeline</code><span>Date found, handover date and the days between, from the item's own records. Hide the row if a date is missing.</span></div>
+</div>
+</div>
+</section>
+
+
+<section class="row">
+<div class="meta">
+<div class="num">5</div>
+<h3 class="d">Weekly roundup</h3>
+<p>One post per county with up to six items still waiting, so the page carries all listings without flooding followers.</p>
+<span class="trig new">New · scheduled, Admin approved</span>
+</div>
+<div class="stage">
+<article class="post rv st" aria-label="Weekly roundup post preview">
+<div class="ph"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me"><span class="pill p-found">This week</span></div>
+<div class="pb">
+<div class="dh"><div style="display: flex; flex-direction: column; gap: 4px"><span class="cat">Nairobi City · 30 Nov – 6 Dec</span><h2 class="d ttl">Still waiting for their owners</h2></div><span class="cnt">6</span></div>
+<div class="dg">
+<div class="tile"><svg class="obj" viewBox="0 0 200 140" aria-hidden="true"><rect x="80" y="18" width="40" height="102" rx="14" fill="#1C1F1E" transform="rotate(-14 100 70)"></rect><circle cx="96" cy="38" r="5" fill="#C9372C"></circle></svg><div class="cap2"><b>TV remote</b><span>Kamukunji</span></div></div>
+<div class="tile sens"><svg class="doc" viewBox="0 0 160 100" aria-hidden="true"><rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" stroke-width="4"></rect><rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A"></rect><rect x="62" y="24" width="72" height="8" rx="4" fill="#2C6E50"></rect><rect x="62" y="42" width="56" height="8" rx="4" fill="#2C6E50"></rect></svg><span class="tlk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F5B37A" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><div class="cap2"><b>National ID</b><span>Starehe</span></div></div>
+<div class="tile"><svg class="obj" viewBox="0 0 200 140" aria-hidden="true"><rect x="70" y="14" width="60" height="112" rx="12" fill="#1C1F1E"></rect><rect x="76" y="24" width="48" height="88" rx="6" fill="#2B4A5E"></rect><path d="M76 24l20 18" stroke="#9FB7C6" stroke-width="2"></path></svg><div class="cap2"><b>Tecno Spark</b><span>Starehe</span></div></div>
+<div class="tile sens"><svg class="doc" viewBox="0 0 160 100" aria-hidden="true"><rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" stroke-width="4"></rect><rect x="16" y="20" width="128" height="10" rx="5" fill="#2C6E50"></rect><rect x="16" y="42" width="90" height="8" rx="4" fill="#2C6E50"></rect><rect x="16" y="60" width="110" height="8" rx="4" fill="#2C6E50"></rect></svg><span class="tlk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F5B37A" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><div class="cap2"><b>Logbook</b><span>Roysambu</span></div></div>
+<div class="tile"><svg class="obj" viewBox="0 0 200 140" aria-hidden="true"><rect x="48" y="62" width="104" height="50" rx="10" fill="#1E5BB8"></rect><rect x="48" y="62" width="104" height="14" rx="7" fill="#2E72D6"></rect><path d="M62 62c0-18 76-18 76 0" fill="none" stroke="#1A3F7A" stroke-width="10" stroke-linecap="round"></path></svg><div class="cap2"><b>Paper punch</b><span>Westlands</span></div></div>
+<div class="tile sens"><svg class="doc" viewBox="0 0 160 100" aria-hidden="true"><rect x="20" y="16" width="120" height="70" rx="14" fill="none" stroke="#7FB394" stroke-width="4"></rect><rect x="20" y="34" width="120" height="10" fill="#2C6E50"></rect></svg><span class="tlk"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#F5B37A" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span><div class="cap2"><b>Wallet</b><span>Kamukunji</span></div></div>
+</div>
+</div>
+<div class="pf">
+<div class="tx"><span class="k">Search every found item in Nairobi City</span><span class="u m">return4me.co.ke/lost?county=nairobi</span><span class="pv">Locked tiles are documents. Their photos are never published.</span></div>
+<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><path d="M0 0h1v1h-1zM0 1h1v1h-1zM0 2h1v1h-1zM0 3h1v1h-1zM0 4h1v1h-1zM0 5h1v1h-1zM0 6h1v1h-1zM1 0h1v1h-1zM1 6h1v1h-1zM2 0h1v1h-1zM2 2h1v1h-1zM2 3h1v1h-1zM2 4h1v1h-1zM2 6h1v1h-1zM3 0h1v1h-1zM3 2h1v1h-1zM3 3h1v1h-1zM3 4h1v1h-1zM3 6h1v1h-1zM4 0h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM4 4h1v1h-1zM4 6h1v1h-1zM5 0h1v1h-1zM5 6h1v1h-1zM6 0h1v1h-1zM6 1h1v1h-1zM6 2h1v1h-1zM6 3h1v1h-1zM6 4h1v1h-1zM6 5h1v1h-1zM6 6h1v1h-1zM18 0h1v1h-1zM18 1h1v1h-1zM18 2h1v1h-1zM18 3h1v1h-1zM18 4h1v1h-1zM18 5h1v1h-1zM18 6h1v1h-1zM19 0h1v1h-1zM19 6h1v1h-1zM20 0h1v1h-1zM20 2h1v1h-1zM20 3h1v1h-1zM20 4h1v1h-1zM20 6h1v1h-1zM21 0h1v1h-1zM21 2h1v1h-1zM21 3h1v1h-1zM21 4h1v1h-1zM21 6h1v1h-1zM22 0h1v1h-1zM22 2h1v1h-1zM22 3h1v1h-1zM22 4h1v1h-1zM22 6h1v1h-1zM23 0h1v1h-1zM23 6h1v1h-1zM24 0h1v1h-1zM24 1h1v1h-1zM24 2h1v1h-1zM24 3h1v1h-1zM24 4h1v1h-1zM24 5h1v1h-1zM24 6h1v1h-1zM0 18h1v1h-1zM0 19h1v1h-1zM0 20h1v1h-1zM0 21h1v1h-1zM0 22h1v1h-1zM0 23h1v1h-1zM0 24h1v1h-1zM1 18h1v1h-1zM1 24h1v1h-1zM2 18h1v1h-1zM2 20h1v1h-1zM2 21h1v1h-1zM2 22h1v1h-1zM2 24h1v1h-1zM3 18h1v1h-1zM3 20h1v1h-1zM3 21h1v1h-1zM3 22h1v1h-1zM3 24h1v1h-1zM4 18h1v1h-1zM4 20h1v1h-1zM4 21h1v1h-1zM4 22h1v1h-1zM4 24h1v1h-1zM5 18h1v1h-1zM5 24h1v1h-1zM6 18h1v1h-1zM6 19h1v1h-1zM6 20h1v1h-1zM6 21h1v1h-1zM6 22h1v1h-1zM6 23h1v1h-1zM6 24h1v1h-1zM0 8h1v1h-1zM0 10h1v1h-1zM0 11h1v1h-1zM0 12h1v1h-1zM0 13h1v1h-1zM0 14h1v1h-1zM0 15h1v1h-1zM1 8h1v1h-1zM1 11h1v1h-1zM1 16h1v1h-1zM2 8h1v1h-1zM2 9h1v1h-1zM2 10h1v1h-1zM2 12h1v1h-1zM2 15h1v1h-1zM3 8h1v1h-1zM3 11h1v1h-1zM3 12h1v1h-1zM3 13h1v1h-1zM3 14h1v1h-1zM3 15h1v1h-1zM3 16h1v1h-1zM4 11h1v1h-1zM4 14h1v1h-1zM4 16h1v1h-1zM5 8h1v1h-1zM5 11h1v1h-1zM5 14h1v1h-1zM5 15h1v1h-1zM6 8h1v1h-1zM6 9h1v1h-1zM6 11h1v1h-1zM6 14h1v1h-1zM6 15h1v1h-1zM7 11h1v1h-1zM7 14h1v1h-1zM7 15h1v1h-1zM7 16h1v1h-1zM8 0h1v1h-1zM8 4h1v1h-1zM8 5h1v1h-1zM8 8h1v1h-1zM8 11h1v1h-1zM8 12h1v1h-1zM8 18h1v1h-1zM8 20h1v1h-1zM8 22h1v1h-1zM8 23h1v1h-1zM9 1h1v1h-1zM9 5h1v1h-1zM9 10h1v1h-1zM9 12h1v1h-1zM9 13h1v1h-1zM9 14h1v1h-1zM9 15h1v1h-1zM9 16h1v1h-1zM9 21h1v1h-1zM9 23h1v1h-1zM9 24h1v1h-1zM10 1h1v1h-1zM10 3h1v1h-1zM10 4h1v1h-1zM10 7h1v1h-1zM10 8h1v1h-1zM10 9h1v1h-1zM10 15h1v1h-1zM10 16h1v1h-1zM10 18h1v1h-1zM10 21h1v1h-1zM10 22h1v1h-1zM10 23h1v1h-1zM10 24h1v1h-1zM11 1h1v1h-1zM11 3h1v1h-1zM11 6h1v1h-1zM11 8h1v1h-1zM11 11h1v1h-1zM11 13h1v1h-1zM11 14h1v1h-1zM11 16h1v1h-1zM11 18h1v1h-1zM11 19h1v1h-1zM11 21h1v1h-1zM11 22h1v1h-1zM11 23h1v1h-1zM12 0h1v1h-1zM12 3h1v1h-1zM12 4h1v1h-1zM12 6h1v1h-1zM12 11h1v1h-1zM12 12h1v1h-1zM12 13h1v1h-1zM12 16h1v1h-1zM12 21h1v1h-1zM12 22h1v1h-1zM12 24h1v1h-1zM13 1h1v1h-1zM13 3h1v1h-1zM13 7h1v1h-1zM13 9h1v1h-1zM13 16h1v1h-1zM13 23h1v1h-1zM13 24h1v1h-1zM14 0h1v1h-1zM14 3h1v1h-1zM14 4h1v1h-1zM14 7h1v1h-1zM14 8h1v1h-1zM14 14h1v1h-1zM14 15h1v1h-1zM14 16h1v1h-1zM14 17h1v1h-1zM14 18h1v1h-1zM14 21h1v1h-1zM14 23h1v1h-1zM14 24h1v1h-1zM15 0h1v1h-1zM15 1h1v1h-1zM15 2h1v1h-1zM15 3h1v1h-1zM15 5h1v1h-1zM15 7h1v1h-1zM15 8h1v1h-1zM15 9h1v1h-1zM15 10h1v1h-1zM15 11h1v1h-1zM15 13h1v1h-1zM15 15h1v1h-1zM15 17h1v1h-1zM15 19h1v1h-1zM15 20h1v1h-1zM16 4h1v1h-1zM16 5h1v1h-1zM16 6h1v1h-1zM16 8h1v1h-1zM16 9h1v1h-1zM16 12h1v1h-1zM16 13h1v1h-1zM16 20h1v1h-1zM16 21h1v1h-1zM16 22h1v1h-1zM16 23h1v1h-1zM16 24h1v1h-1zM17 8h1v1h-1zM17 9h1v1h-1zM17 10h1v1h-1zM17 11h1v1h-1zM17 15h1v1h-1zM17 16h1v1h-1zM17 19h1v1h-1zM17 20h1v1h-1zM17 21h1v1h-1zM17 22h1v1h-1zM18 9h1v1h-1zM18 10h1v1h-1zM18 12h1v1h-1zM18 16h1v1h-1zM18 17h1v1h-1zM18 21h1v1h-1zM18 22h1v1h-1zM19 9h1v1h-1zM19 12h1v1h-1zM19 14h1v1h-1zM19 15h1v1h-1zM19 16h1v1h-1zM19 17h1v1h-1zM19 18h1v1h-1zM19 19h1v1h-1zM19 20h1v1h-1zM19 21h1v1h-1zM19 22h1v1h-1zM19 23h1v1h-1zM20 10h1v1h-1zM20 11h1v1h-1zM20 12h1v1h-1zM20 13h1v1h-1zM20 15h1v1h-1zM20 17h1v1h-1zM20 18h1v1h-1zM20 20h1v1h-1zM20 23h1v1h-1zM21 10h1v1h-1zM21 11h1v1h-1zM21 13h1v1h-1zM21 14h1v1h-1zM21 15h1v1h-1zM21 20h1v1h-1zM21 24h1v1h-1zM22 9h1v1h-1zM22 10h1v1h-1zM22 11h1v1h-1zM22 13h1v1h-1zM22 17h1v1h-1zM22 22h1v1h-1zM22 23h1v1h-1zM22 24h1v1h-1zM23 9h1v1h-1zM23 13h1v1h-1zM23 15h1v1h-1zM23 16h1v1h-1zM23 17h1v1h-1zM23 18h1v1h-1zM24 8h1v1h-1zM24 12h1v1h-1zM24 16h1v1h-1zM24 17h1v1h-1zM24 20h1v1h-1zM24 23h1v1h-1zM24 24h1v1h-1z" fill="#0B3B26"></path></svg></div>
+</div>
+</article>
+</div>
+<div class="capw">
+<div class="cap">
+<div class="caph"><div class="av">R4</div><div><b>Return4me Kenya</b><small>Just now · Public</small></div><span class="plat">Facebook</span></div>
+<div class="capb"><div class="hd">Still waiting: 6 found items in Nairobi City</div><div class="bd">These items were handed to verified Return4me agents and are waiting for their owners.
+
+TV remote · Kamukunji · R4M-801YAI
+National ID card · Starehe · R4M-342KFJ
+Tecno Spark phone · Starehe · R4M-655TFJ
+Vehicle logbook · Roysambu · R4M-590LMI
+Paper punch · Westlands · R4M-717HER
+Wallet with cards · Kamukunji · R4M-718WMI
+
+See something yours? Search the full list and claim it securely.
+
+Please don’t share personal details or pay anyone in the comments.</div><span class="lk">return4me.co.ke/lost?county=nairobi&amp;utm_source=facebook</span><span class="tg">#Return4me #LostAndFoundKE #Nairobi</span></div>
+<div class="capf"><span>594 characters · no practical limit</span><span>Alt text: Six found items waiting for owners in Nairobi City.</span></div>
+</div>
+<div class="slots"><h4>Data slots</h4>
+<div class="slot"><code>items</code><span>Up to six unclaimed items in one county, oldest first. Each tile follows the same photo-or-lock rule as the cards.</span></div>
+<div class="slot"><code>count</code><span>Real number of items waiting this week. If there are more than six, the link says "and 8 more".</span></div>
+</div>
+</div>
+</section>
+</div>
+
+<div style="padding: 24px 0 96px">
+<div class="wrap grid2">
+<div class="panel">
+<span class="eyebrow">Audit of the current template</span>
+<h3 class="d" style="margin-top: 8px">What changes and why</h3>
+<div class="fix"><div class="was">The reunited post writes the characters "\n\n" instead of line breaks.</div><div class="now">Fix the escaping in both reunited strings (a live bug).</div></div>
+<div class="fix"><div class="was">The reunited graphic reuses the found card: "FOUND PROPERTY" badge and "Check details securely" footer on a closed notice.</div><div class="now">Its own template (4), saying "Case closed".</div></div>
+<div class="fix"><div class="was">Arial, #054F31 green and #F1D18A gold: not the brand.</div><div class="now">Brand fonts and tokens, loaded before drawing.</div></div>
+<div class="fix"><div class="was">Fields stack at fixed heights; with all clues present, text runs past the box into the footer.</div><div class="now">Exactly four facts, 2-line title clamp, slots that measure before drawing.</div></div>
+<div class="fix"><div class="was">Square only, with the long /?claim= link printed in full and no QR.</div><div class="now">Feed, square and story sizes. Short /item/ link with a QR code.</div></div>
+<div class="fix"><div class="was">Captions list 10+ "Label: value" lines, show "Not recorded" and have no hashtags.</div><div class="now">Headline, one-sentence summary, the link, then county and sub-county hashtags.</div></div>
+<div class="fix"><div class="was">"Document or not" is decided by matching words in the category name.</div><div class="now">Use the category's sensitive flag and clue style, as the cards do.</div></div>
+</div>
+<div class="panel">
+<span class="eyebrow">Build spec</span>
+<h3 class="d" style="margin-top: 8px">How to produce them</h3>
+<div class="spec">
+<b>Sizes</b><span>Feed 1080×1350 (Facebook, Instagram). Square 1200×1200 (Telegram, X). Story 1080×1920 (WhatsApp Status, Stories). Previews here are 0.4×, 0.36× and 0.33×.</span>
+<b>Renderer</b><span>Keep the browser canvas in the Admin preview, or render this HTML with Playwright on the server, so preview and post are pixel-identical.</span>
+<b>Fonts</b><span>Wait for <span class="m">document.fonts.load()</span> for all three families before drawing. Never fall back to Arial.</span>
+<b>Fitting</b><span>Title at most two lines, then shrink 10% once, then ellipsis. Fact values on one line with ellipsis. Never move a block.</span>
+<b>Link</b><span><span class="m">/item/&lt;ref&gt;?utm_source=&lt;platform&gt;</span>. Already-published /?claim= links keep working.</span>
+<b>Privacy</b><span>Documents never carry any photo, including blurred previews. Clues come only from the public recognition service.</span>
+<b>Alt text</b><span>Sent with every image: "Found TV remote, Kamukunji, Nairobi. Reference R4M-801YAI."</span>
+<b>Approval</b><span>Unchanged. Every platform post still needs an Admin to approve its exact image and caption.</span>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>

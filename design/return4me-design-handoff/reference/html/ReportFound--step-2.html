@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: ReportFound--step-2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:700;color:#56655C;text-align:center}
+.stp .c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #D9D1BE;background:#fff;transition:all .4s}
+.stp.done .c{background:#0B3B26;border-color:#0B3B26;color:#fff}
+.stp.cur .c{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.stp.cur{color:#0F2419}
+.bar{height:4px;border-radius:4px;background:#E4DDCC;overflow:hidden}
+.bar i{display:block;height:100%;background:#EA7A1C;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.drop{border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
+.drop:hover{border-color:#EA7A1C;background:#FDF6EC}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:scan 2.4s ease-in-out infinite}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.agentopt{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;text-align:left;font-family:inherit;color:#0F2419;transition:all .25s;width:100%}
+.agentopt:hover{border-color:#145236}
+.agentopt.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9B09A;flex:none;display:flex;align-items:center;justify-content:center}
+.agentopt.on .radio{border-color:#0B3B26}
+.agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
+.code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 90px">
+<header class="nav">
+<div class="wrap navin">
+<a href="/" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main">
+<a href="/">Home</a>
+<a href="/lost">Browse found items</a>
+<a href="/report-lost">I Lost Something</a>
+<a href="/found" class="on">I Found Something</a>
+<a href="/become-an-agent">Become an Agent</a>
+</nav>
+<div class="acts"><a href="/account" class="btn btn-g">My Account</a></div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<div class="eyebrow">I found something</div>
+<h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+</div>
+
+<div class="wrap" style="max-width: 900px; margin-top: 36px">
+
+<div style="padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC; box-shadow: 0 30px 60px -44px rgba(11,59,38,.5)">
+<div style="display: flex; gap: 8px"><div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp cur"><span class="c">2</span><span class="t">Identify</span></div><div class="stp"><span class="c">3</span><span class="t">Where</span></div><div class="stp"><span class="c">4</span><span class="t">Contact</span></div><div class="stp"><span class="c">5</span><span class="t">Review &amp; submit</span></div></div>
+<div class="bar" style="margin-top: 20px"><i style="width: 25%"></i></div>
+
+
+
+
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Help us identify it</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Describe what people can see. For documents, the full name and number stay private.</p></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="i1">Short title</label><input id="i1" class="in" value="Paper Punch"></div>
+<div class="fld"><label class="lbl" for="i2">Colour, brand or model</label><input id="i2" class="in" value="Blue Kangaroo 520"></div>
+</div>
+<div class="fld"><label class="lbl" for="i3">Name or number printed on it (if any)</label><input id="i3" class="in" placeholder="Leave blank if none"><span class="help">Shown publicly only in masked form, like J•••• W•••• · ••17.</span></div>
+<div class="fld"><label class="lbl" for="i4">Anything else</label><textarea id="i4" class="in" rows="3" style="padding: 12px 14px; min-height: 90px; resize: vertical" placeholder="Condition, what was with it…"></textarea></div>
+</div>
+
+
+
+
+
+
+
+
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<button class="btn btn-g">Back</button>
+<span></span>
+<button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+
+
+
+</div>
+</div>
+</body>
+</html>

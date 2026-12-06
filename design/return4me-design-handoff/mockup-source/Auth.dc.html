@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -50,19 +50,27 @@ img{display:block;max-width:100%}
 <div><h1 class="d" style="margin: 0; font-size: 40px; font-weight: 800; color: #0B3B26">{{ heading }}</h1><p style="margin: 8px 0 0; color: #3D4D44; line-height: 1.6">{{ sub }}</p></div>
 <div class="tabs" role="tablist"><span class="thumbk" style="transform: {{ thumbX }}"></span><button role="tab" class="{{ tSignin }}" onClick="{{ toSignin }}">Sign in</button><button role="tab" class="{{ tReg }}" onClick="{{ toReg }}">Register</button></div>
 <sc-if value="{{ isSignin }}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{ askPhone }}" hint-placeholder-val="{{ true }}">
 <form class="rv" style="display: flex; flex-direction: column; gap: 16px">
-<div class="fld"><label class="lbl" for="s1">Phone number or email</label><input id="s1" class="in" placeholder="07XX XXX XXX"></div>
-<div class="fld"><div style="display: flex; justify-content: space-between"><label class="lbl" for="s2">Password</label><a href="#" style="font-size: 13px; font-weight: 700">Forgot password?</a></div><input id="s2" class="in" type="password" placeholder="••••••••"></div>
-<a href="Claimant.dc.html" class="btn btn-p" style="margin-top: 4px">Sign in</a>
-<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 13px; color: #56655C">Demo: <a href="Claimant.dc.html">Owner</a>·<a href="Agent.dc.html">Agent</a>·<a href="Admin.dc.html">Admin</a></div>
+<div class="fld"><label class="lbl" for="s1">Phone number</label><input id="s1" class="in" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
+<button type="button" class="btn btn-p" style="margin-top: 4px" onClick="{{ sendCode }}">Send sign-in code</button>
+<p style="margin: 0; font-size: 13px; color: #56655C; line-height: 1.55; text-align: center">We email a one-time code to the verified email address on your account.</p>
 </form>
+</sc-if>
+<sc-if value="{{ askCode }}" hint-placeholder-val="{{ false }}">
+<form class="rv" style="display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55">Code sent to <b>j••••@gmail.com</b>. It expires in 10 minutes.</div>
+<div class="fld"><div style="display: flex; justify-content: space-between"><label class="lbl" for="s2">6-digit code</label><button type="button" onClick="{{ backToPhone }}" style="border: 0; background: none; padding: 0; color: #145236; font: 700 13px 'Plus Jakarta Sans'; cursor: pointer">Change number</button></div><input id="s2" class="in" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" style="font: 600 22px 'JetBrains Mono', monospace; letter-spacing: .4em; text-align: center"></div>
+<a href="Claimant.dc.html" class="btn btn-p" style="margin-top: 4px">Verify and sign in</a>
+<p style="margin: 0; font-size: 13px; color: #56655C; text-align: center">Didn't get it? <a href="#" style="font-weight: 700">Resend code</a> in 0:45</p>
+</form>
+</sc-if>
 </sc-if>
 <sc-if value="{{ isReg }}" hint-placeholder-val="{{ false }}">
 <form class="rv" style="display: flex; flex-direction: column; gap: 16px">
-<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div class="fld"><label class="lbl" for="r1">First name</label><input id="r1" class="in"></div><div class="fld"><label class="lbl" for="r2">Last name</label><input id="r2" class="in"></div></div>
-<div class="fld"><label class="lbl" for="r3">Phone number</label><input id="r3" class="in" placeholder="07XX XXX XXX"></div>
-<div class="fld"><label class="lbl" for="r4">Email (optional)</label><input id="r4" class="in" placeholder="you@example.com"></div>
-<div class="fld"><label class="lbl" for="r5">Create password</label><input id="r5" class="in" type="password" placeholder="At least 8 characters"></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div class="fld"><label class="lbl" for="r1">First name</label><input id="r1" class="in" autocomplete="given-name"></div><div class="fld"><label class="lbl" for="r2">Last name</label><input id="r2" class="in" autocomplete="family-name"></div></div>
+<div class="fld"><label class="lbl" for="r3">Phone number</label><input id="r3" class="in" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
+<div class="fld"><label class="lbl" for="r4">Email address</label><input id="r4" class="in" type="email" autocomplete="email" placeholder="you@example.com"><span style="font-size: 12.5px; color: #56655C">We send an activation link here. Sign-in codes and alerts also come by email.</span></div>
 <label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B3B26; flex: none">I agree to the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</label>
 <a href="Claimant.dc.html" class="btn btn-p">Create account</a>
 </form>
@@ -74,16 +82,17 @@ img{display:block;max-width:100%}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { tab: 'in' }; }
+  constructor(p) { super(p); this.state = { tab: 'in', sent: false }; }
   renderVals() {
     const isIn = this.state.tab === 'in';
     return {
-      isSignin: isIn, isReg: !isIn,
+      isSignin: isIn, isReg: !isIn, askPhone: isIn && !this.state.sent, askCode: isIn && this.state.sent,
+      sendCode: () => this.setState({ sent: true }), backToPhone: () => this.setState({ sent: false }),
       heading: isIn ? 'Welcome back' : 'Create your account',
-      sub: isIn ? 'Sign in to track claims, manage reports and get match alerts.' : 'It takes a minute. We only use your number for alerts and verification.',
+      sub: isIn ? 'Enter your phone number and we\u2019ll email you a one-time code.' : 'It takes a minute. We use your email for sign-in codes and alerts.',
       tSignin: isIn ? 'on' : '', tReg: isIn ? '' : 'on',
       thumbX: isIn ? 'translateX(0)' : 'translateX(100%)',
-      toSignin: () => this.setState({ tab: 'in' }), toReg: () => this.setState({ tab: 'reg' })
+      toSignin: () => this.setState({ tab: 'in', sent: false }), toReg: () => this.setState({ tab: 'reg' })
     };
   }
 }

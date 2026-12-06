@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: Agent--payout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1360px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:12px;font:700 14.5px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s,opacity .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.35)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.tab{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:0;background:none;font:700 14.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;text-align:left;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}
+.tab.on{background:#0B3B26;color:#fff}
+.card{background:#fff;border:1px solid #E4DDCC;border-radius:22px}
+.kpi{padding:22px;border-radius:22px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(11,59,38,.45)}
+.kpi .ic{width:42px;height:42px;border-radius:12px;background:#F3EEE2;color:#0B3B26;display:flex;align-items:center;justify-content:center}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s ease 2}
+.qitem{display:flex;gap:16px;align-items:center;padding:16px 18px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;transition:transform .3s,border-color .3s;flex-wrap:wrap}
+.qitem:hover{transform:translateX(4px);border-color:#CFC6B0}
+.sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 10px)}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.chk{display:flex;gap:12px;align-items:center;padding:16px;border-radius:14px;border:1.5px solid #E4DDCC;background:#fff;font-weight:700;font-size:14.5px;cursor:pointer;min-height:56px;transition:border-color .2s,background .2s}
+.chk.on{border-color:#0B3B26;background:#E3EFE6}
+.chk input{width:22px;height:22px;accent-color:#0B3B26}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 60px">
+<header style="background: #0B3B26; color: #fff">
+<div class="wrap" style="display: flex; align-items: center; gap: 16px; min-height: 76px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px">
+<a href="/" style="background: #fff; border-radius: 12px; padding: 7px 10px" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 30px; width: auto"></a>
+<span class="d" style="font-size: 20px; font-weight: 700">Agent Portal</span>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<span class="pill" style="background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21a8 8 0 0 1 16 0"></path></svg>Agent</span>
+<button aria-label="Switch appearance" style="width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #0B3B26; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<a href="/" class="btn btn-l">View site</a>
+<a href="/sign-in" class="btn btn-l">Sign out</a>
+</div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 30px">
+<div class="eyebrow" style="color: #56655C">Return4me agent workspace</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-top: 6px">
+<h1 class="d" style="margin: 0; font-size: 44px; font-weight: 800; color: #0B3B26">Payout settings</h1>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border-radius: 16px; background: #fff; border: 1px solid #E4DDCC"><span style="width: 40px; height: 40px; border-radius: 12px; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800">FJ</span><div><div style="font-weight: 800; font-size: 14px">Furusato Japanese Restaurant</div><div style="font-size: 12.5px; color: #56655C">Off General Mathenge Roundabout</div></div></div>
+</div>
+<p style="margin: 8px 0 0; color: #3D4D44">Everything waiting on you, in one place. Receive drop-offs, verify items and complete handovers here.</p>
+<div style="margin-top: 18px; padding: 14px 18px; border-radius: 16px; background: #E3EFE6; display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span class="pill" style="background: #0B3B26; color: #fff">Next step</span><span style="font-weight: 600; color: #0B3B26">No drop-off is waiting. Open the item you're holding below and complete the handover.</span></div>
+
+<div style="margin-top: 26px; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start">
+<nav aria-label="Agent sections" style="flex: 1 1 220px; max-width: 100%; padding: 10px; border-radius: 20px; background: #fff; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 4px">
+<button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"></path></svg>Work queue</button><button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11l5-5 5 5M12 6v12M5 20h14"></path></svg>Handovers</button><button class="tab"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>Earnings</button><button class="tab on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h3"></path></svg>Payout settings</button>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+
+
+
+
+
+
+
+
+<section class="card rv" style="padding: 28px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 28px; font-weight: 700">Payout settings</h2><p style="margin: 6px 0 0; color: #3D4D44; font-size: 14.5px; line-height: 1.6; max-width: 720px">Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called to confirm you control it, and a second, different administrator has approved the change.</p></div>
+<div style="padding: 20px; border-radius: 18px; background: #F7F4EC">
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C">CURRENT PAYOUT DESTINATION · IN USE</div>
+<div style="margin-top: 6px; font-weight: 800; font-size: 17px">Personal M-Pesa · <span class="m">254702**730</span></div>
+<ul style="margin: 10px 0 0; padding-left: 18px; font-size: 13.5px; color: #3D4D44; line-height: 1.6"><li>Passes the Personal M-Pesa format and method check. That's a format check only; it doesn't confirm who owns the number.</li><li>An administrator confirmed by phone call, when this destination was activated, that you control this number.</li></ul>
+</div>
+<div style="padding: 16px 18px; border-radius: 16px; border: 1.5px solid #EA7A1C; background: #FDF6EC; font-size: 14px; color: #5C2A06; line-height: 1.55"><b>Phone verification isn't available in this deployment.</b> No SMS or WhatsApp delivery channel is configured, so no verification code has been or will be sent. A proposed number can't be activated until real phone verification is available and an administrator has approved the change.</div>
+<div style="padding: 16px 18px; border-radius: 16px; border: 1.5px solid #8CC2A0; background: #EEF7F1; display: flex; gap: 12px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><circle cx="12" cy="12" r="9"></circle><path d="m8 12 3 3 5-6"></path></svg><div><div style="font-weight: 800; color: #0B3B26; font-size: 13px; letter-spacing: .08em">CHANGE REQUEST ACTIVATED</div><div style="font-size: 14px; margin-top: 4px">This payout destination change was approved and activated. It's now the destination in use for your commission.</div><div class="m" style="font-size: 13px; color: #56655C; margin-top: 4px">Proposed: 254702**730</div></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px"><label for="np" style="font-weight: 800">Propose a replacement Personal M-Pesa number</label><div style="font-size: 13px; color: #56655C">For example 0712 345 678. Submitting records a request only; it doesn't change the number in use.</div><div style="display: flex; gap: 10px; flex-wrap: wrap"><input id="np" class="in" placeholder="07XX XXX XXX" style="flex: 1 1 260px"><button class="btn btn-p">Submit change request</button></div><div style="font-size: 12.5px; color: #56655C">Only Personal M-Pesa is supported. Till Number, Paybill Number and Pochi la Biashara requests are refused.</div></div>
+</section>
+
+
+<div style="padding: 20px 22px; border-radius: 20px; background: #fff; border: 1px solid #E4DDCC"><div style="font-weight: 800">Agent policies and support</div><div style="margin-top: 10px; display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; font-weight: 600"><a href="#">Agent Partner Agreement</a><a href="#">Code of Conduct</a><a href="#">Claims and Handover</a><a href="#">Fees and Payouts</a><a href="#">Complaints</a><a href="#">Contact Support</a></div></div>
+<div style="font-size: 12.5px; color: #56655C">You're signed in. Dashboard actions are recorded against your session.</div>
+</main>
+</div>
+</div>
+</div>
+</body>
+</html>
