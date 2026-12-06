@@ -38,20 +38,33 @@
   .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center}
 }
 
-/* ARTBOARD TEXT DEFAULTS FOR THE HOME PAGE.
+/* ARTBOARD TEXT DEFAULTS FOR THE PORTED PAGES (Group A: Home; Group B: Browse
+   and Item detail).
    index.css gives `body` a reading line-height, gives headings a heading
    line-height and `text-wrap: balance`, and gives paragraphs `text-wrap:
    pretty`. None of that is part of the artboards: it re-broke the artboard's
    own line breaks (a 52px heading balanced into two short lines instead of
    filling the measure) and made single-line labels taller than drawn. These
-   declarations restore the reference's inheritance inside the ported page
+   declarations restore the reference's inheritance inside the ported pages
    only; no artboard value is restated, because the artboard never set these.
    The value is `wrap`, CSS's own "no automatic wrapping niceties" keyword —
    `normal` is NOT a valid `text-wrap` value, and an invalid declaration is
    dropped silently, which is exactly how `balance` was still winning. */
-.r4m-ui[data-r4m-page="home"]{line-height:normal}
-.r4m-ui[data-r4m-page="home"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m){text-wrap:wrap;line-height:normal}
-.r4m-ui[data-r4m-page="home"] :where(p,li){text-wrap:wrap}
+.r4m-ui[data-r4m-page="home"],
+.r4m-ui[data-r4m-page="browse"],
+.r4m-ui[data-r4m-page="item"]{line-height:normal}
+/* The artboards inherit the browser's 16px default for any text that does not
+   state its own size; index.css sets `body` to the app's body step instead, so
+   an unstyled artboard paragraph rendered smaller and wrapped into fewer lines.
+   Restated for the Group B pages only — Home's pixels are already accepted. */
+.r4m-ui[data-r4m-page="browse"],
+.r4m-ui[data-r4m-page="item"]{font-size:16px}
+.r4m-ui[data-r4m-page="home"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
+.r4m-ui[data-r4m-page="browse"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
+.r4m-ui[data-r4m-page="item"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m){text-wrap:wrap;line-height:normal}
+.r4m-ui[data-r4m-page="home"] :where(p,li,span,div),
+.r4m-ui[data-r4m-page="browse"] :where(p,li,span,div),
+.r4m-ui[data-r4m-page="item"] :where(p,li,span,div){text-wrap:wrap}
 
 /* The public chrome lives on the shell page, not inside the ported page, so
    the same restoration has to be stated for it: index.css's reading

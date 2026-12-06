@@ -89,27 +89,18 @@
 .r4m-mockup-app .r4m-public-item-card {
   border-radius: 24px;
 }
-.r4m-mockup-app .r4m-public-item-page { padding-top: 40px; padding-bottom: 64px; }
-.r4m-mockup-app .r4m-public-item-page > div { max-width: 1280px; }
-.r4m-mockup-app .r4m-public-item-page article {
-  border-radius: 28px;
-  border-color: #E4DDCC;
-  box-shadow: 0 12px 30px -24px rgba(11,59,38,.28);
-}
-.r4m-mockup-app .r4m-public-item-page article h1 { font-size: clamp(2rem,4vw,3.375rem); line-height: 1; }
-.r4m-mockup-app .r4m-public-item-page article > div > div:first-child {
-  min-height: 440px;
-  background: radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%);
-}
-.r4m-mockup-app .r4m-public-item-page article > div > div:first-child:has(svg) {
-  background-color: #0B3B26;
-}
+/* GROUP B — the item detail page is now drawn entirely by the ItemDetail
+   artboard: its own `.wrap` grid, its own 4/3 media panel, its own `.fact` grid
+   and claim panel. The legacy page-level padding, the `> div` width cap and the
+   `article` rules that used to shape the old card layout are therefore gone, so
+   nothing fights the artboard's measurements. */
 .r4m-mockup-app .r4m-public-report-shell { padding: 0 !important; }
 .r4m-mockup-app .r4m-public-report-page { padding: 56px 24px 72px; }
-.r4m-mockup-app .r4m-public-browse-page,
+/* GROUP B — the browse page no longer renders inside `.r4m-public-browse-page`:
+   the Browse artboard draws its own full-bleed `.wrap` grid, so those legacy
+   padding/max-width rules are gone for it. Finder and sign-in keep theirs. */
 .r4m-mockup-app .r4m-public-finder-page,
 .r4m-mockup-app .r4m-public-signin-page { padding: 0 32px 64px; }
-.r4m-mockup-app .r4m-public-browse-page > *,
 .r4m-mockup-app .r4m-public-finder-page > *,
 .r4m-mockup-app .r4m-public-signin-page > * { max-width: 1216px; margin-left: auto; margin-right: auto; }
 .r4m-mockup-app .r4m-public-report-page > section { max-width: 960px; margin: 0 auto; }
@@ -138,7 +129,6 @@
   .r4m-mockup-app .r4m-public-nav-inner { gap: 12px; }
 }
 @media (max-width: 767px) {
-  .r4m-mockup-app .r4m-public-browse-page,
   .r4m-mockup-app .r4m-public-finder-page,
   .r4m-mockup-app .r4m-public-signin-page { padding: 0 16px 48px; }
   .r4m-mockup-app .r4m-public-item-page article > div > div:first-child { min-height: 280px; }
@@ -375,7 +365,8 @@
 }
 .r4m-mockup-app .r4m-browse-search-view { gap: 22px; }
 .r4m-mockup-app .r4m-browse-heading { margin-bottom: 8px; }
-.r4m-mockup-app .r4m-browse-eyebrow { margin: 0 0 8px; color: #D86D13; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }\n.r4m-mockup-app .r4m-browse-heading h1 {
+.r4m-mockup-app .r4m-browse-eyebrow { margin: 0 0 8px; color: #D86D13; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.r4m-mockup-app .r4m-browse-heading h1 {
   margin: 0;
   color: #0B3B26;
   font-family: "Bricolage Grotesque", sans-serif;
@@ -446,49 +437,16 @@
 .r4m-mockup-app .r4m-browse-result-content h3 { font-size: 16px; }
 .r4m-mockup-app .r4m-browse-result-content > div:last-child { border-top: 1px solid #E4DDCC; padding-top: 12px; }
 
-/* Item detail artboard: large product/photo canvas and a distinct claim panel. */
-.r4m-mockup-app .r4m-item-detail-inner { max-width: 1216px; }
-.r4m-mockup-app .r4m-item-detail-card {
-  display: block;
-  margin-top: 18px;
-  border: 0;
-  border-radius: 22px;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
-}
-.r4m-mockup-app .r4m-item-detail-grid { grid-template-columns: minmax(0,1.12fr) minmax(360px,.88fr); gap: 28px; }
-.r4m-mockup-app .r4m-item-detail-photo {
-  min-height: 490px;
-  aspect-ratio: auto;
-  overflow: hidden;
-  border: 1px solid #E4DDCC;
-  border-radius: 20px;
-  background: radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%);
-}
-.r4m-mockup-app .r4m-item-detail-photo img { object-fit: contain; padding: 24px; }
-.r4m-mockup-app .r4m-item-detail-info {
-  min-height: 490px;
-  padding: 0;
-}
-.r4m-mockup-app .r4m-item-detail-info h1 { margin-top: 8px; font-size: clamp(34px,3.3vw,44px); }
-.r4m-mockup-app .r4m-item-detail-info dl { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-top: 22px; }
-.r4m-mockup-app .r4m-item-detail-info dl > div { padding: 13px; border: 1px solid #E4DDCC; border-radius: 12px; background: #FFFFFF; }
+/* Item detail artboard. GROUP B — the ready state is the artboard's own markup
+   (`.wrap` grid, 4/3 media panel, `.fact` tiles, claim panel), so the legacy
+   `.r4m-item-detail-card` / `-grid` / `-photo` / `-info` shims that shaped the
+   previous card layout are removed rather than left to fight it. The claim panel
+   keeps only the brand surface, because `.r4m-item-claim-panel` is still the
+   hook the artboard port and the tests use. */
 .r4m-mockup-app .r4m-item-claim-panel {
-  margin-top: 18px;
-  padding: 20px;
-  border-radius: 17px;
   background: #0B3B26;
   color: #FFFFFF;
 }
-.r4m-mockup-app .r4m-item-claim-heading { margin: 0 0 14px; color: #FFFFFF; font-size: 18px; font-weight: 800; }
-.r4m-mockup-app .r4m-item-claim-steps { display: grid; gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
-.r4m-mockup-app .r4m-item-claim-steps li { display: grid; grid-template-columns: 26px 1fr; gap: 9px; align-items: start; }
-.r4m-mockup-app .r4m-item-claim-steps li > span { display: grid; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: #EA7A1C; color: #211306; font-size: 11px; font-weight: 800; }
-.r4m-mockup-app .r4m-item-claim-steps strong { display: block; color: #FFFFFF; font-size: 12px; }
-.r4m-mockup-app .r4m-item-claim-steps p { margin: 2px 0 0; color: #CFE3D6; font-size: 10px; line-height: 1.45; }
-.r4m-mockup-app .r4m-item-claim-panel button { min-height: 44px; border-radius: 9px; background: #EA7A1C; color: #211306; }
-.r4m-mockup-app .r4m-item-claim-panel p { color: #DCEBE1; }
 
 /* Lost-report wizard: left form card with the matching explanation in a right rail. */
 .r4m-mockup-app .r4m-lost-report-layout {

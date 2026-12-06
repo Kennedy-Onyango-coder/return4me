@@ -7,6 +7,10 @@ const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
 
 describe('Return4me exported mockup fidelity layer', () => {
   const css = read('src/mockup-fidelity.css');
+// GROUP B — the artboard's own page CSS (the `.fact`, `.thumb` and `.tl` rules the
+// Item detail port renders against) lives in the r4m-ui page layer, not in the
+// legacy fidelity file.
+const itemCss = read('src/styles/r4m-ui/pages/item.css');
   const app = read('src/App.tsx');
   const navbar = read('src/components/Navbar.tsx');
   const home = read('src/components/HomeView.tsx');
@@ -50,7 +54,14 @@ describe('Return4me exported mockup fidelity layer', () => {
   });
 
   it('styles the existing browse and item-detail surfaces while preserving public item links', () => {
-    expect(app).toContain('r4m-public-browse-page');
+    // GROUP B — the browse page is now the Browse artboard's own full-bleed
+    // `.wrap` layout inside `R4mPage page="browse"`, so the legacy
+    // `r4m-public-browse-page` padding box (whose 1216px cap fought the
+    // artboard's 1280px wrap) is gone from App. The page identity is kept by the
+    // artboard root instead, and every public item link and claim gate is
+    // unchanged.
+    expect(app).toContain('<div className="w-full">');
+    expect(browse).toContain('r4m-browse-page');
     expect(marketplace).toContain('r4m-public-marketplace');
     expect(item).toContain('r4m-public-item-page');
     expect(item).toContain('/api/items/');
@@ -135,9 +146,12 @@ describe('Return4me exported mockup fidelity layer', () => {
 
   it('aligns the Home hero to its artboard and leaves the other groups on their own artboards', () => {
     // GROUP A — the Home-specific markers are the artboard's (`.heroimg`,
-    // `.scrim`, the two `.bob` examples, the honest recovery line). The Browse,
-    // Item, Report and Finder markers belong to groups that have not been ported
-    // yet and are asserted unchanged.
+    // `.scrim`, the two `.bob` examples, the honest recovery line).
+    // GROUP B — Browse and Item detail are now ported too, so their markers are
+    // their own artboards' (`.journey` cards, `.chipb` quick filters, `.icard`
+    // result cards; the `.fact` tile grid, the photo strip and the claim panel).
+    // The Report and Finder markers still belong to groups that have not been
+    // ported yet and are asserted unchanged.
     const homeCss = read('src/styles/r4m-ui/pages/home.css');
     expect(home).toContain('className="heroimg"');
     expect(home).toContain('className="bob"');
@@ -145,14 +159,14 @@ describe('Return4me exported mockup fidelity layer', () => {
     expect(home).toContain('Recovery is not guaranteed. Results are masked to protect privacy.');
     expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .heroimg{');
     expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .bob{');
-    expect(browse).toContain('r4m-browse-layout');
-    expect(browse).toContain('r4m-browse-eyebrow');
-    expect(browse).toContain('r4m-browse-entry-grid');
-    expect(browse).toContain('r4m-browse-results-grid');
-    expect(item).toContain('r4m-item-detail-grid');
+    expect(browse).toContain('className="journey"');
+    expect(browse).toContain("className={chip.key === activeChip ? 'chipb on' : 'chipb'}");
+    expect(browse).toContain("className=\"icard lift rv\"");
+    expect(browse).toContain('className="fld"');
+    expect(item).toContain('className="fact"');
+    expect(item).toContain('className="thumb ph on"');
     expect(item).toContain('r4m-item-claim-panel');
-    expect(item).toContain('r4m-item-claim-steps');
-    expect(css).toContain('.r4m-item-detail-photo');
+    expect(itemCss).toContain('.r4m-ui[data-r4m-page="item"] .fact{');
     expect(css).toContain('.r4m-item-claim-panel');
     expect(report).toContain('r4m-lost-report-layout');
     expect(report).toContain('r4m-lost-report-aside');

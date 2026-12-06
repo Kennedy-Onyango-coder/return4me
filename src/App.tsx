@@ -718,6 +718,16 @@ export default function App() {
         ? 'admin'
         : null;
 
+  // GROUP B — THE ARTBOARD-BLEED SURFACES.
+  // Home was the first page ported to its approved artboard (Group A); Browse
+  // (/lost) and the public item detail page (/item/:id) are the second group.
+  // Those three pages render their own full-bleed `.wrap` grid, so the shared
+  // public <main> must not frame them in the bordered `max-w-7xl` column the
+  // artboards do not draw, and must not keep the mobile tab bar's bottom padding
+  // under an artboard footer.
+  const artboardBleed = !customerMode
+    && (currentView === 'home' || currentView === 'owner' || route.kind === 'item');
+
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
   //               the username/userId claim and can never return the token;
@@ -881,13 +891,15 @@ export default function App() {
         isReportLostView={route.kind === 'reportLost'}
       />
 
-      {/* Main Content Area — GROUP A ARTBOARD PORT. The public page grid
-          (`max-w-7xl border-x shadow-sm`) framed every public page in a bordered
-          column, which the artboards do not draw: Home is full-bleed `.wrap`
-          with its own 32px panel, marquee and footer. The framed grid is kept
-          for the routes whose groups have not landed yet, so nothing changes for
-          them until their own port does. */}
-      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${currentView === 'home' && !customerMode ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${currentView === 'home' && !customerMode ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
+      {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
+          the item detail page). The public page grid (`max-w-7xl border-x
+          shadow-sm`) framed every public page in a bordered column, which the
+          artboards do not draw: those pages are full-bleed `.wrap` with their own
+          panels. The framed grid is kept for the routes whose groups have not
+          landed yet, so nothing changes for them until their own port does. The
+          same switch drops the mobile tab bar's bottom padding on those pages,
+          because their own artboard footer already ends the page. */}
+      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${artboardBleed ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${artboardBleed ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
         
         {/* FEATURE WORKSPACE ROUTING */}
         {/* Only one of these views ever renders at a time (mutually exclusive
@@ -912,7 +924,12 @@ export default function App() {
               <PublicItemView
                 itemId={route.itemId}
                 categories={categories}
-                onBack={() => navigate('/', 'home')}
+                /* GROUP B — the breadcrumb's first crumb and the "Browse found
+                   items" buttons name the found-item DISCOVERY surface, which is
+                   /lost. They used to navigate to the homepage, which no longer
+                   holds the search the visitor came from. Same `navigate`, correct
+                   destination. */
+                onBack={() => navigate('/lost', 'owner')}
                 onContinueClaim={(item) => {
                   // Authenticated visitor: carry the SAME masked public item
                   // into the existing claim journey (the item id is preserved
@@ -1028,7 +1045,11 @@ export default function App() {
           )}
 
           {currentView === 'owner' && (
-            <div className="r4m-public-browse-page w-full p-4 sm:p-8">
+            /* GROUP B — the browse page draws its own full-bleed `.wrap` grid
+               (Browse artboard), so it no longer sits inside the legacy
+               `r4m-public-browse-page` padding box, whose `max-width: 1216px`
+               and 32px gutters fought the artboard's 1280px wrap. */
+            <div className="w-full">
               <OwnerView
                 categories={categories}
                 categoriesLoading={categoriesLoading}
@@ -1127,7 +1148,14 @@ export default function App() {
 
       </main>
 
-      <PublicFooter
+      {/* GROUP B — the item detail artboard draws NO footer: the page ends with
+          the item's own small print and reserves 100px of breathing room, so the
+          shared public footer is not rendered on /item/:id. Every other public
+          route keeps it. */}
+      {route.kind !== 'item' && (
+        <PublicFooter
+          /* GROUP B — the browse page draws its own compact artboard footer. */
+          compact={currentView === 'owner'}
         onNavigate={goToView}
         onPrivacy={() => setView('privacy')}
         onTerms={() => setView('terms')}
@@ -1144,8 +1172,8 @@ export default function App() {
           setView('terms');
         }}
         onReportLost={() => navigate(reportLostPath(), 'owner')}
-      />
+        />
+      )}
     </R4mPage>
   );
 }
-

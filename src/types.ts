@@ -175,9 +175,13 @@ export const translations = {
     agentDetails: 'Assigned Return4me Agent Hub',
 
     // Owner Journey
-    ownerTitle: 'Find My Lost Item',
-    ownerSubtitle: 'Search available found items by name, identifying number, plate number, or other details. Results are masked to protect privacy.',
-    searchPlaceholder: 'Search by name, ID number, plate number, or item details...',
+    // GROUP B — the Browse artboard's own copy. The hero heading is sentence
+    // case with the artboard's wording, the subtitle is the artboard's exact
+    // sentence and the placeholder uses its ellipsis, so the ported page does
+    // not paraphrase the approved design.
+    ownerTitle: 'Find my lost item',
+    ownerSubtitle: 'Search found items by name, identifying number, plate number or other details. Results are masked to protect privacy.',
+    searchPlaceholder: 'Search by name, ID number, plate number or item details…',
     noResults: 'No matches found yet. Try searching for partial names, or check back later!',
     maskedName: 'Holder Name',
     foundAt: 'Found Near',

@@ -66,8 +66,12 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
   it('the /lost page visibly offers the two situations', () => {
     // Presenting a report entry point...
     expect(ownerView).toContain('onReportLost');
-    expect(ownerView).toContain('Report a Lost Item');
-    expect(ownerView).toContain('lost-entry-heading');
+    // GROUP B — the entry point is now the Browse artboard's journey card: its
+    // CTA reads "Report a lost item" (the artboard's sentence case) and its
+    // heading is the artboard's own line, so the older "Report a Lost Item"
+    // button label and the `lost-entry-heading` id no longer exist.
+    expect(ownerView).toContain('Report a lost item');
+    expect(ownerView).toContain('I’ve lost it and want to report it');
     // ...alongside, not instead of, the search/claim situation.
     expect(ownerView).toContain('It may have been found');
   });

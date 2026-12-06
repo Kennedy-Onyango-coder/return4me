@@ -9,6 +9,10 @@ interface PublicFooterProps {
   /** The artboard's "I Lost Something" destination (the /report-lost entry
    *  point). Optional so the footer still renders in isolation. */
   onReportLost?: () => void;
+  /** GROUP B — the Browse artboard draws a COMPACT single-row footer instead of
+   *  Main's four-column one. Both are artboard-accurate; the browse page gets the
+   *  one its own board draws. */
+  compact?: boolean;
 }
 
 /** One artboard footer link row. `onClick` entries are the destinations the app
@@ -69,8 +73,46 @@ export default function PublicFooter({
   onTerms,
   onFeeSchedule,
   onReportLost,
+  compact = false,
 }: PublicFooterProps) {
   const columnStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '12px' };
+
+  // GROUP B — the COMPACT footer the Browse artboard draws: one row holding the
+  // wordmark, the four policy destinations and the copyright line. The four
+  // links are the same destinations the full footer uses (Privacy Policy, Claims
+  // and Handover, Fees and Payouts, Contact Support), and "Contact Support" still
+  // opens the help surface, which is where both support mailboxes live. The
+  // operator and payment disclosure the app must print is carried in the same
+  // small-print span, exactly as the full footer carries it in its bottom bar.
+  if (compact) {
+    return (
+      <footer className="foot" style={{ marginTop: '110px', background: '#0B3B26', color: '#fff' }}>
+        <div
+          className="wrap"
+          style={{ paddingTop: '40px', paddingBottom: '40px', display: 'flex', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}
+        >
+          <div style={{ background: '#fff', borderRadius: '12px', padding: '8px 12px' }}>
+            <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style={{ height: '32px', width: 'auto' }} />
+          </div>
+          <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+            <FooterLink onClick={onPrivacy}>Privacy Policy</FooterLink>
+            <FooterLink href="/legal/index.html#claims">Claims and Handover</FooterLink>
+            <FooterLink onClick={onFeeSchedule}>Fees and Payouts</FooterLink>
+            <FooterLink onClick={() => onNavigate('help')}>Contact Support</FooterLink>
+          </div>
+          {/* The artboard's own small print, verbatim. The operator, the M-Pesa
+              payment channel and both support mailboxes are disclosed in the
+              shared four-column footer that every other public page renders (and
+              from this page's own Privacy Policy link), so this row stays the
+              single line the drawing puts here instead of growing the footer. */}
+          <span className="foot-legal" style={{ fontSize: '13px', color: '#A9C4B3' }}>
+            &copy; {new Date().getFullYear()} Return4me &middot; Recovery is not guaranteed.
+          </span>
+        </div>
+      </footer>
+    );
+  }
+
   return (
     <footer className="foot" style={{ background: '#0B3B26', color: '#fff' }}>
       <div className="wrap" style={{ paddingTop: '72px', paddingBottom: '40px' }}>

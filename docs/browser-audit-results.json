@@ -20,11 +20,12 @@
       "view": "owner",
       "scrollWidth": 320,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 320,
@@ -70,11 +71,12 @@
       "view": "owner",
       "scrollWidth": 360,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 360,
@@ -120,11 +122,12 @@
       "view": "owner",
       "scrollWidth": 375,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 375,
@@ -170,11 +173,12 @@
       "view": "owner",
       "scrollWidth": 390,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 390,
@@ -220,11 +224,12 @@
       "view": "owner",
       "scrollWidth": 414,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 414,
@@ -270,11 +275,12 @@
       "view": "owner",
       "scrollWidth": 753,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 768,
@@ -320,11 +326,12 @@
       "view": "owner",
       "scrollWidth": 1009,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 1024,
@@ -370,11 +377,12 @@
       "view": "owner",
       "scrollWidth": 1265,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 1280,
@@ -420,11 +428,12 @@
       "view": "owner",
       "scrollWidth": 1351,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 1366,
@@ -470,11 +479,12 @@
       "view": "owner",
       "scrollWidth": 1425,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 1440,
@@ -520,11 +530,12 @@
       "view": "owner",
       "scrollWidth": 1905,
       "headings": [
-        "Find My Lost Item",
-        "Something of yours is missing?",
-        "0 found items matching:"
+        "Find my lost item",
+        "I’ve lost it and want to report it",
+        "It may have been found and I want to search",
+        "Filter items"
       ],
-      "buttons": 10
+      "buttons": 4
     },
     {
       "width": 1920,
@@ -558,9 +569,9 @@
     {
       "width": 390,
       "cycle": 0,
-      "top": 282.90625,
-      "bottom": 617.078125,
-      "height": 334.171875,
+      "top": 285,
+      "bottom": 615,
+      "height": 330,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -572,14 +583,14 @@
       "failedLookup": null,
       "successfulLookup": true,
       "closed": true,
-      "restored": true
+      "restored": false
     },
     {
       "width": 390,
       "cycle": 1,
-      "top": 282.90625,
-      "bottom": 617.078125,
-      "height": 334.171875,
+      "top": 285,
+      "bottom": 615,
+      "height": 330,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -589,14 +600,14 @@
       "ancestors": [],
       "tabWrap": "Close",
       "closed": true,
-      "restored": true
+      "restored": false
     },
     {
       "width": 390,
       "cycle": 2,
-      "top": 282.90625,
-      "bottom": 617.078125,
-      "height": 334.171875,
+      "top": 285,
+      "bottom": 615,
+      "height": 330,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -606,14 +617,14 @@
       "ancestors": [],
       "tabWrap": "Close",
       "closed": true,
-      "restored": true
+      "restored": false
     },
     {
       "width": 1366,
       "cycle": 0,
-      "top": 273.859375,
-      "bottom": 626.140625,
-      "height": 352.28125,
+      "top": 277,
+      "bottom": 623,
+      "height": 346,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -625,14 +636,14 @@
       "failedLookup": null,
       "successfulLookup": true,
       "closed": true,
-      "restored": true
+      "restored": false
     },
     {
       "width": 1366,
       "cycle": 1,
-      "top": 273.859375,
-      "bottom": 626.140625,
-      "height": 352.28125,
+      "top": 277,
+      "bottom": 623,
+      "height": 346,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -642,14 +653,14 @@
       "ancestors": [],
       "tabWrap": "Close",
       "closed": true,
-      "restored": true
+      "restored": false
     },
     {
       "width": 1366,
       "cycle": 2,
-      "top": 273.859375,
-      "bottom": 626.140625,
-      "height": 352.28125,
+      "top": 277,
+      "bottom": 623,
+      "height": 346,
       "overlayTop": 0,
       "overlayBottom": 900,
       "overlayHeight": 900,
@@ -659,7 +670,7 @@
       "ancestors": [],
       "tabWrap": "Close",
       "closed": true,
-      "restored": true
+      "restored": false
     }
   ],
   "navigation": [
@@ -711,7 +722,7 @@
         "path": "/",
         "targetFound": true,
         "targetVisible": true,
-        "scrollY": 1569
+        "scrollY": 1558
       },
       "desktopBack": "/",
       "desktopReportLostFound": true,
