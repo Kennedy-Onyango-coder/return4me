@@ -77,14 +77,14 @@ describe('11A: /lost offers a way to REPORT a lost item', () => {
     expect(appTsx).toContain('ReportLostView');
   });
 
-  it('keeps Browse discoverable in the Home hero and retains lost-report access', () => {
-    // Browse is a Home-hero action; the navbar retains lost-report access and
-    // the remaining public destinations without duplicating the browse CTA.
-    expect(navbarTsx).not.toContain('report-lost');
+  it('keeps Browse discoverable in the artboard header and retains lost-report access', () => {
+    // GROUP A — this now asserts artboard markup: the drawing's second header
+    // destination IS Browse found items, and the lost-report entry point keeps its
+    // own destination beside it.
+    expect(navbarTsx).toContain('onReportLost');
+    expect(navbarTsx).toContain("label: 'Browse found items'");
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
-    expect(navbarTsx).not.toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
+    expect(read('src/components/HomeView.tsx')).toContain('scrollToFoundItems');
     expect(navbarTsx).toContain('t.finderBtn');
     expect(navbarTsx).toContain('t.becomeAgentBtn');
     expect(navbarTsx).toContain('t.signInBtn');

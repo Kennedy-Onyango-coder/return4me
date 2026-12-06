@@ -60,9 +60,14 @@ describe('premium appearance selector', () => {
     expect(nextAppearancePreference('system', { matchMedia: vi.fn(() => ({ matches: false })) })).toBe('dark');
   });
 
-  it('integrates one shared control in desktop, compact header, drawer and authenticated shell', () => {
+  it('integrates one shared control in the artboard action tray and authenticated shell', () => {
+    // GROUP A — this now asserts artboard markup: the artboard header has ONE
+    // action tray (no desktop row + compact header + drawer trio), so the shared
+    // control is mounted once there and once in the authenticated shell. The
+    // property the original assertion protected — one shared component, not a
+    // second appearance implementation — is asserted by the import and the props.
     expect(navbar).toContain("import AppearanceControl from './AppearanceControl'");
-    expect((navbar.match(/<AppearanceControl /g) || [])).toHaveLength(3);
+    expect((navbar.match(/<AppearanceControl /g) || [])).toHaveLength(1);
     expect(shell).toContain("import AppearanceControl from '../AppearanceControl'");
     expect((shell.match(/<AppearanceControl /g) || [])).toHaveLength(1);
     for (const source of [navbar, shell]) {
@@ -71,13 +76,11 @@ describe('premium appearance selector', () => {
     }
   });
 
-  it('keeps Browse in the Home hero rather than the global navigation and mounts no language control', () => {
-    for (const destination of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('gives Browse its own artboard destination and mounts no language control', () => {
+    for (const destination of ["handleNavClick('home')", "label: 'Browse found items'", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbar).toContain(destination);
     }
-    expect(navbar).not.toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('href="#found-items"');
+    expect(read('src/components/HomeView.tsx')).toContain('scrollToFoundItems');
     expect(navbar).not.toMatch(/t\.agentBtn/);
     expect((navbar.match(/<LanguageControl /g) || [])).toHaveLength(0);
     expect(shell).not.toContain('<LanguageControl');

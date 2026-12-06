@@ -875,6 +875,9 @@ export default function App() {
         onNavigate={(view) => goToView(view)}
         onRegisterAgent={() => navigate('/agent_portal', 'agent')}
         onReportLost={() => navigate(reportLostPath(), 'owner')}
+        /* The artboard's second destination: the public browse-found-items
+           journey, addressable at /lost exactly like every other nav target. */
+        onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
       />
 
@@ -884,7 +887,7 @@ export default function App() {
           with its own 32px panel, marquee and footer. The framed grid is kept
           for the routes whose groups have not landed yet, so nothing changes for
           them until their own port does. */}
-      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] pb-24 md:pb-0 focus:outline-none ${currentView === 'home' && !customerMode ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
+      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${currentView === 'home' && !customerMode ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${currentView === 'home' && !customerMode ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
         
         {/* FEATURE WORKSPACE ROUTING */}
         {/* Only one of these views ever renders at a time (mutually exclusive
@@ -1140,6 +1143,7 @@ export default function App() {
           setTermsAnchor('fee-schedule');
           setView('terms');
         }}
+        onReportLost={() => navigate(reportLostPath(), 'owner')}
       />
     </R4mPage>
   );

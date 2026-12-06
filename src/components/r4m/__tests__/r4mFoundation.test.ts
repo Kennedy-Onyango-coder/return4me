@@ -30,7 +30,10 @@ describe('R4M exact-design foundation', () => {
   it('connects the I Lost Something nav item to the real report-lost route', () => {
     const app = read('src/App.tsx');
     const navbar = read('src/components/Navbar.tsx');
-    expect(navbar).toContain("{'I Lost Something'}");
+    // GROUP A — this now asserts artboard markup: the destination is the
+    // artboard's third `.links` entry and it still opens the real /report-lost
+    // route through the app's existing handler.
+    expect(navbar).toContain("label: 'I Lost Something'");
     expect(navbar).toContain('handleReportLostClick');
     expect(app).toContain("onReportLost={() => navigate(reportLostPath(), 'owner')}");
     expect(app).toContain("isReportLostView={route.kind === 'reportLost'}");

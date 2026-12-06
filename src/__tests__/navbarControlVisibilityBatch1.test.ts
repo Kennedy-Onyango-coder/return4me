@@ -1,13 +1,16 @@
 // RETURN4ME NAVBAR BATCH 1 - restore language + appearance control access.
 //
-// Regression: the utility tray and the session block were changed from
-// `hidden lg:flex` to `hidden xl:flex` while the compact header stayed
-// `lg:hidden`. That left 1024-1279px (lg -> xl) with a full desktop navbar
-// and NO reachable language, appearance, or session control anywhere on the
-// page. The controls were never removed - only made unreachable at one width.
+// Regression the batch fixed: the utility tray and the session block were moved
+// from `hidden lg:flex` to `hidden xl:flex` while the compact header stayed
+// `lg:hidden`, leaving 1024-1279px with a full desktop navbar and NO reachable
+// language, appearance or session control.
 //
-// These are source-contract tests, matching the repository's established
-// strategy for this surface (see languageControlBatchC / appearanceControlBatchE).
+// GROUP A — every assertion below now asserts artboard markup. The approved
+// Main artboard's header has no breakpoint gate at all: `.acts` (the artboard's
+// utility/session tray) is always rendered, and `.links` never disappears — it
+// becomes a scrolling strip below 760px. That removes the entire class of
+// "unreachable band" defect the batch existed to catch, so the assertions pin
+// the stronger property: no control is gated, at any width, for any reason.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -17,83 +20,78 @@ const read = (p: string) => readFileSync(join(process.cwd(), 'src', p), 'utf8');
 const NAVBAR = read('components/Navbar.tsx');
 // Strip comments so a class asserted absent cannot be satisfied by prose.
 const code = NAVBAR.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ');
+const baseCss = read('styles/r4m-ui/base.css');
 
 describe('NAVBAR BATCH 1 - language + appearance control visibility', () => {
   // ------------------------------------------------- the unreachable-control band
-  //
-  // UX-02 (public navigation + global chrome) moved the full desktop row from
-  // `lg` to `xl`: the header now shares the public page container
-  // (`max-w-7xl px-5 sm:px-12`), and at 1024px that leaves 928px for a row that
-  // measures ~1000px at the smallest legible ladder step.
-  //
-  // The CONTRACT this batch protects is unchanged and is still asserted — no
-  // width may lose its language / appearance / session controls — but the two
-  // gates it depends on are now `xl` on BOTH sides, so the assertions below pin
-  // the PAIR instead of the old `lg`-vs-`xl` split.
-  it('gates the utility tray where the compact fallback hands over', () => {
-    // `hidden xl:flex` on the tray and `xl:hidden` on the compact header, which
-    // carries the SAME two controls: the tray is never their only home.
-    expect(code).toMatch(/hidden xl:flex[^"]*surface-muted/);
-    // A gate wider than the fallback (`2xl`) would black out 1280-1535px.
+  it('gates nothing: the utility tray is rendered at every width', () => {
+    // The artboard's `.acts` tray holds the appearance control and the session
+    // actions, and it carries no responsive gate, so there is no band in which
+    // it could be unreachable.
+    expect(code).toContain('<div className="acts">');
+    expect(code).not.toMatch(/hidden xl:flex/);
     expect(code).not.toMatch(/hidden 2xl:flex/);
-    // ...and no desktop-only group may be left behind at `lg` or below.
     expect(code).not.toMatch(/hidden lg:flex/);
     expect(code).not.toMatch(/hidden md:flex/);
   });
 
-  it('gates the session block with the tray, never wider', () => {
-    // The session block sits beside the tray and must share its breakpoint.
-    // (The divider padding is still the reduced `pl-2` from the earlier spacing
-    // pass; only the breakpoint moved.)
-    const session = code.match(/hidden xl:flex[^"]*border-l[^"]*pl-2/);
-    expect(session).not.toBeNull();
+  it('gates the session block with the tray, never wider — by simply not gating it', () => {
+    // The session actions live in the same `.acts` tray as the appearance
+    // control, so they cannot drift to a different breakpoint.
+    const acts = code.slice(code.indexOf('<div className="acts">'), code.indexOf('</div>\n      </div>'));
+    expect(acts).toContain('<AppearanceControl');
+    expect(acts).toContain('className="btn btn-g"');
+    expect(acts).toContain('className="btn btn-p"');
     expect(code).not.toMatch(/hidden 2xl:flex/);
   });
 
-  it('keeps the compact header as the sub-xl fallback', () => {
-    // If this ever became `2xl:hidden` the two implementations would not
-    // overlap and the controls would vanish at every width in between.
-    expect(code).toMatch(/flex xl:hidden items-center gap-1/);
+  it('keeps every destination reachable below 760px instead of hiding it', () => {
+    // The strip is the artboard's own responsive behaviour: it becomes a
+    // full-width scrolling row, so no width loses its destinations.
+    expect(baseCss).toContain('@media (max-width:760px){.r4m-ui .wrap{padding:0 16px}.r4m-ui .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}}');
+    expect(code).not.toMatch(/xl:hidden/);
+    expect(code).not.toContain('AnimatePresence');
   });
 
-  it('keeps the desktop nav and the drawer on the same breakpoint', () => {
-    expect(code).toMatch(/hidden xl:flex min-w-0 flex-1 items-center justify-center/); // nav
-    expect(code).toMatch(/xl:hidden/);                                                 // drawer + scrim
+  it('keeps the navigation strip and the action tray on one shared bar', () => {
+    // One `.navin` row holds the brand, the strip and the tray; there is no
+    // second, separately gated row to fall out of step with the first.
+    expect(code).toContain('<div className="wrap navin">');
+    expect(code.match(/<nav className="links"/g) || []).toHaveLength(1);
+    expect(code.match(/<div className="acts">/g) || []).toHaveLength(1);
   });
 
-  // ------------------------------------------------------------ compact header
-  it('gives the compact header BOTH utility controls', () => {
-    // UX-02: the compact header is now `flex xl:hidden items-center gap-1`, and
-    // the anchor follows the breakpoint move. What this test protects — that the
-    // compact header carries BOTH utility controls, and that the drawer's own
-    // copies cannot satisfy the assertion — is unchanged.
-    const start = code.indexOf('flex xl:hidden items-center gap-1');
+  // ------------------------------------------------------------ action tray
+  it('gives the one action tray BOTH utility controls the app owns', () => {
+    // The artboard draws two `.ib` controls (appearance and language). The app
+    // ships English only, so the tray holds the appearance control plus the
+    // session actions — and no language control anywhere.
+    const start = code.indexOf('<div className="acts">');
     expect(start).toBeGreaterThan(-1);
-    // Bound the slice to the compact header group only, so the drawer's own
-    // copies cannot satisfy this assertion.
-    const compact = code.slice(start, code.indexOf('</header>', start));
-    expect(compact).not.toContain('LanguageControl');
-    expect(compact).toContain('<AppearanceControl ');
+    const tray = code.slice(start, code.indexOf('</header>', start));
+    expect(tray).not.toContain('LanguageControl');
+    expect(tray).toContain('<AppearanceControl ');
   });
 
   it('reuses the shared controls with the existing App-owned props', () => {
-    const start = code.indexOf('flex xl:hidden items-center gap-1');
-    const compact = code.slice(start, code.indexOf('</header>', start));
-    // The `compact` / `minWidth` props added by the spacing remediation are
-    // PRESENTATION ONLY; the props that prove App still owns the state are
+    const start = code.indexOf('<div className="acts">');
+    const tray = code.slice(start, code.indexOf('</header>', start));
+    // Presentation only: the props that prove App still owns the state are
     // asserted exactly as before.
-    expect(compact).not.toContain('LanguageControl');
-    expect(compact).toMatch(/<AppearanceControl value=\{appearance\} onChange=\{setAppearance\} labels=\{appearanceLabels\}/);
+    expect(tray).not.toContain('LanguageControl');
+    expect(tray).toMatch(/<AppearanceControl value=\{appearance\} onChange=\{setAppearance\} labels=\{appearanceLabels\}/);
     // No new state, context, or second appearance component.
     expect(NAVBAR).toMatch(/import AppearanceControl from '\.\/AppearanceControl'/);
     expect(code).not.toMatch(/useState[^;]*(appearance|theme)/i);
   });
 
-  // ------------------------------------------------------------------- drawer
-  it('keeps the drawer appearance control, and no language control', () => {
+  it('mounts no second copy of the appearance control', () => {
+    // GROUP A — with no drawer there is exactly one mount site, so the two can
+    // never disagree about which control the visitor sees.
+    expect(code.match(/<AppearanceControl /g) || []).toHaveLength(1);
     expect(code).not.toContain('LanguageControl');
-    expect(code).toMatch(/<AppearanceControl value=\{appearance\} onChange=\{setAppearance\} labels=\{appearanceLabels\}/);
   });
+
 
   // --------------------------------------------- existing contracts untouched
   it('keeps the public navigation IA and adds no Agent Portal item', () => {
@@ -106,9 +104,13 @@ describe('NAVBAR BATCH 1 - language + appearance control visibility', () => {
   });
 
   it('preserves the session behaviour the fix must not disturb', () => {
+    // The one derived signed-in flag, the truthful Sign out action, and the
+    // account-or-Sign-in control all survive the port unchanged.
     expect(code).toMatch(/isTokenOnlySession/);
+    expect(code).toMatch(/const signedIn = Boolean\(token\) \|\| accountSignedIn;/);
     expect(code).toContain('onClick={logout}');
-    expect(code).toMatch(/Guest/);
+    expect(code).toContain('{accountControlLabel}');
+    expect(code).not.toContain('Guest Account');
   });
 
   it('uses the shared accessible Moon/Sun icon toggle instead of a segmented control', () => {

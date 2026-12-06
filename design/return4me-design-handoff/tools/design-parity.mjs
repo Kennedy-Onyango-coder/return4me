@@ -64,6 +64,21 @@ async function shot(url, width, cfg = {}) {
   if (cfg.after) await cfg.after(page, { width });
   await page.addStyleTag({ content: FREEZE });
   await page.evaluate(() => document.fonts.ready);
+  // Walk the whole page before capturing. The artboard ships every image
+  // eagerly, while the app lazy-loads the below-the-fold ones, so without this
+  // walk a full-page screenshot can catch those panels still empty and report a
+  // difference that no visitor would ever see. The walk is identical on both
+  // pages and changes no threshold — it only makes sure decoded pixels exist.
+  await page.evaluate(async () => {
+    const step = window.innerHeight;
+    for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    await Promise.all([...document.images].map((img) => (img.complete ? null : img.decode().catch(() => null))));
+    window.scrollTo(0, 0);
+    await new Promise((r) => setTimeout(r, 150));
+  });
   await page.waitForTimeout(300);
   const buf = await page.screenshot({ fullPage: true, mask: (cfg.mask || []).map(s => page.locator(s)), maskColor: '#FF00FF' });
   await ctx.close();

@@ -203,28 +203,35 @@ describe('16-E: the public bar never tells a signed-in operator they are signed 
   });
 
   it('withholds the customer account control from a token-only (agent/admin) session', () => {
-    // All three surfaces — desktop bar, mobile drawer and bottom tab bar.
-    expect((navbarCode.match(/\{!isTokenOnlySession && \(/g) || []).length).toBeGreaterThanOrEqual(3);
+    // GROUP A — this now asserts artboard markup: the header has ONE action tray,
+    // so there is one place the control can be withheld from (`{`!isTokenOnlySession
+    // && (`), and one binding that keeps routing through the existing chooser.
+    expect((navbarCode.match(/\{!isTokenOnlySession && \(/g) || []).length).toBeGreaterThanOrEqual(1);
     // The control is withheld, not re-pointed: the customer entry point keeps
     // routing through the existing chooser for every other state.
-    expect((navbarCode.match(/handleNavClick\('signin'\)/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect((navbarCode.match(/handleNavClick\('signin'\)/g) || []).length).toBeGreaterThanOrEqual(1);
   });
 
   it('introduces no second session mechanism and no new public destination', () => {
     expect(navbarCode).not.toMatch(/fetch\(/);
     expect(navbarCode).not.toContain('customer_token');
     expect(navbarCode).not.toContain('agent_token');
-    // Browse is moved into the Home hero; the remaining public destinations are unchanged.
-    for (const binding of ["handleNavClick('home')", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+    // GROUP A — the artboard adds Browse to the header; every other public
+    // destination is unchanged, and no destination beyond the drawing's five is
+    // introduced.
+    for (const binding of ["handleNavClick('home')", "label: 'Browse found items'", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarCode, `public destination ${binding} must survive`).toContain(binding);
     }
-    expect(navbarCode).not.toContain('Browse found items');
-    expect(fs.readFileSync(path.resolve(__dirname, '../components/HomeView.tsx'), 'utf8')).toContain('Browse found items');
+    // Exactly the drawing's five destinations, no more.
+    const destinationsBlock = navbarCode.slice(navbarCode.indexOf('const destinations'), navbarCode.indexOf('return ('));
+    expect((destinationsBlock.match(/id: '/g) || []).length).toBe(5);
   });
 
   it('still shows the ONE truthful action — Sign out — for any live session', () => {
-    expect((navbarCode.match(/\{signedIn \? \(/g) || []).length).toBeGreaterThanOrEqual(2);
+    // GROUP A — one tray, one Sign out action, driven by the same derived flag.
+    expect((navbarCode.match(/\{signedIn && \(/g) || []).length).toBeGreaterThanOrEqual(1);
     expect(navbarCode).toContain('const signedIn = Boolean(token) || accountSignedIn;');
+    expect(navbarCode).toContain('{t.logout}');
   });
 });
 

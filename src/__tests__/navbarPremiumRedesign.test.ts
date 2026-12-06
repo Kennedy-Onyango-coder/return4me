@@ -14,27 +14,35 @@ describe('premium global navigation redesign', () => {
     expect(navbar).not.toContain('return4me-logo-new');
   });
 
-  it('uses the measured xl desktop row and one compact disclosure below xl', () => {
-    expect(navbar).toContain('hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full');
-    expect(navbar).toContain('flex xl:hidden items-center gap-1 md:gap-2');
-    expect(navbar).toContain("aria-label={'Open menu'}");
-    expect(navbar).toContain("aria-label={'More navigation options'}");
-    expect(navbar).toContain('aria-controls="public-nav-menu"');
-    expect(navbar).toContain('lastMenuTriggerRef.current = event.currentTarget');
-    expect(navbar).toContain('lastMenuTriggerRef.current?.focus()');
-    expect(navbar).toContain("aria-label={'Site menu'}");
+  it('uses the artboard bar and needs no compact disclosure', () => {
+    // GROUP A — this now asserts artboard markup: the drawing has one `.wrap
+    // navin` bar whose destination strip never disappears, so there is no
+    // breakpoint gate and no disclosure to keep in step with it.
+    expect(navbar).toContain('<div className="wrap navin">');
+    expect(navbar).toContain('<nav className="links" aria-label="Main navigation">');
+    expect(navbar).toContain('<div className="acts">');
+    expect(navbar).not.toContain("aria-label={'Open menu'}");
+    expect(navbar).not.toContain('public-nav-menu');
+    expect(navbar).not.toContain('lastMenuTriggerRef');
   });
 
-  it('keeps desktop destinations text-led and gives the navigation group a premium container', () => {
-    expect(navbar).toContain('hidden xl:flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full');
-    expect(navbar).toContain('rounded-full px-3 text-body');
-    expect(navbar).toContain("aria-current={currentView === 'becomeAgent' ? 'page' : undefined}");
+  it('keeps destinations text-led inside the artboard strip and active state wired', () => {
+    expect(navbar).toContain('<nav className="links" aria-label="Main navigation">');
+    expect(navbar).toContain("aria-current={destination.active ? 'page' : undefined}");
+    expect(navbar).toContain("active: currentView === 'becomeAgent'");
+    // The strip's own look is the artboard's, declared once in the app layer.
+    const components = read('styles/r4m-ui/components.css');
+    expect(components).toContain(".r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px");
   });
 
-  it('tests Escape focus restoration through the compact header menu control', () => {
-    expect(browserAudit).toContain('button[aria-label="Open menu"]');
-    expect(browserAudit).not.toContain('button[aria-label="More navigation options"]');
-    expect(browserAudit).toContain('focusRestored:document.activeElement===b');
+  it('exercises the artboard header in the browser audit without a disclosure control', () => {
+    // GROUP A — the audit no longer has an Escape/menu control to test, so it
+    // asserts the artboard strip instead: five destinations, one row, one
+    // active marker, and no drawer trigger anywhere.
+    expect(browserAudit).toContain('nav[aria-label="Main navigation"]');
+    expect(browserAudit).toContain('Browse found items');
+    expect(browserAudit).toContain('drawerTrigger');
+    expect(browserAudit).not.toContain('lastMenuTriggerRef');
   });
 
   it('keeps the icon appearance switch stateless, keyboard-operable and reduced-motion aware', () => {

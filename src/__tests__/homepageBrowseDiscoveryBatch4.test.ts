@@ -15,8 +15,11 @@ const routes = read('src/utils/publicRoutes.ts');
 const navbar = read('src/components/Navbar.tsx');
 
 describe('Homepage marketplace — real public found-item catalogue', () => {
-  it('places the homepage preview in the PNG-defined sequence after the handover explainer', () => {
-    const ticker = homeSections.indexOf('r4m-home-category-ticker');
+  it('places the homepage preview in the artboard sequence after the handover explainer', () => {
+    // GROUP A — this now asserts artboard markup: the PNG's category ticker is
+    // the marquee (`.mq`), the explainer is still #how-it-works, and the found
+    // items section still follows it. Only the ticker's class changed.
+    const ticker = homeSections.indexOf('className="mq"');
     const how = homeSections.indexOf('id="how-it-works"');
     const catalogue = homeSections.indexOf('<HomeMarketplace');
     expect(ticker).toBeGreaterThan(-1);

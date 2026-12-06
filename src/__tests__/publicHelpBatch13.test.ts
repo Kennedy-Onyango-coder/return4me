@@ -65,13 +65,20 @@ describe('Batch 13 public Help & FAQ: the route and the way in', () => {
     expect(appTs).toContain("{currentView === 'help' && (");
     expect(appTs).toContain('<HelpView setView={goToView} />');
     expect(footerTs).toContain("onNavigate('help')");
-    expect(footerTs).toContain('Help &amp; FAQ');
+    // GROUP A — this now asserts artboard markup: the artboard's fourth ACCOUNT
+    // row is "Contact Support", and it opens the same Help surface (where both
+    // support addresses live). The destination is unchanged; only the label the
+    // drawing uses is.
+    expect(footerTs).toContain('Contact Support');
     expect(appTs).toContain("help: 'Help & FAQ | Return4me',");
     // The shell's view union accepts the new screen, so no `as any` was needed.
     expect(navbarTs).toContain("| 'help'");
-    // ...and the drawer's public "Legals & Info" group carries the entry itself,
-    // next to Terms and Privacy, so the page is reachable without a URL.
-    expect(navbarTs).toContain("onClick={() => handleNavClick('help')}");
+    // ...and the footer's public "ACCOUNT" column carries the entry itself, next
+    // to Sign in and My Account, so the page is reachable without a URL.
+    // GROUP A — the header's drawer that used to hold this link is gone with the
+    // artboard port; the footer is now the public entry point (asserted above).
+    expect(navbarTs).not.toContain('public-nav-menu');
+    expect(footerTs).toContain("onClick={() => onNavigate('help')}");
   });
 
   it('is static — no request, no storage, no session, no second flow', () => {

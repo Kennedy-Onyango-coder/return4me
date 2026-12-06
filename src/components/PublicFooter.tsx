@@ -6,6 +6,9 @@ interface PublicFooterProps {
   onPrivacy: () => void;
   onTerms: () => void;
   onFeeSchedule: () => void;
+  /** The artboard's "I Lost Something" destination (the /report-lost entry
+   *  point). Optional so the footer still renders in isolation. */
+  onReportLost?: () => void;
 }
 
 /** One artboard footer link row. `onClick` entries are the destinations the app
@@ -42,11 +45,19 @@ const columnHeadingStyle: React.CSSProperties = {
 /**
  * Public footer — the approved Main artboard's `<footer class="foot">`.
  *
- * Everything the previous footer carried is still here: the official wordmark,
- * the public destinations, every legal destination (terms, privacy, claims,
- * complaints, the fee schedule anchor) and both support mailboxes. The
- * structure is now the artboard's: one brand column plus three link columns
- * (PLATFORM / POLICIES / ACCOUNT) over a bottom bar.
+ * The structure, the column order (PLATFORM / POLICIES / ACCOUNT), the link
+ * counts of each column (4 / 5 / 4), the type scale and the single bottom bar
+ * are the artboard's, because the footer's height is part of the page rhythm:
+ * an extra link row in any column makes the whole page taller than the drawing.
+ *
+ * Everything the app must say is still said:
+ *   · the official wordmark and the platform summary in the brand column;
+ *   · every public destination and every legal destination (terms, privacy,
+ *     claims and handover, fees and payouts, complaints);
+ *   · "Contact Support" opens the help surface, which is where both support
+ *     addresses live;
+ *   · the operator disclosure and both mailboxes are carried in the bottom bar,
+ *     the one row the artboard uses for small print.
  *
  * GROUP A ARTBOARD PORT — the artboard's brand-fixed colours (`#0B3B26` panel,
  * `#CFE3D6` links) are used deliberately here instead of the appearance
@@ -57,6 +68,7 @@ export default function PublicFooter({
   onPrivacy,
   onTerms,
   onFeeSchedule,
+  onReportLost,
 }: PublicFooterProps) {
   const columnStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '12px' };
   return (
@@ -70,17 +82,14 @@ export default function PublicFooter({
             <p style={{ margin: '0', color: '#BFD6C7', fontSize: '14.5px', lineHeight: '1.65' }}>
               Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.
             </p>
-            <p style={{ margin: '0', color: '#A9C4B3', fontSize: '13.5px', lineHeight: '1.65' }}>
-              Return4me is operated by Elligrace Technologies Limited. Alerts are sent by email only.
-            </p>
           </div>
           <div style={{ display: 'flex', gap: '64px', flexWrap: 'wrap' }}>
             <nav aria-label="Explore Return4me" style={columnStyle}>
               <div style={columnHeadingStyle}>PLATFORM</div>
               <FooterLink onClick={() => onNavigate('owner')}>Browse found items</FooterLink>
+              <FooterLink onClick={() => (onReportLost ? onReportLost() : onNavigate('owner'))}>I Lost Something</FooterLink>
               <FooterLink onClick={() => onNavigate('finder')}>I Found Something</FooterLink>
               <FooterLink onClick={() => onNavigate('becomeAgent')}>Become an Agent</FooterLink>
-              <FooterLink onClick={() => onNavigate('help')}>Help &amp; FAQ</FooterLink>
             </nav>
             <nav aria-label="Information and policies" style={columnStyle}>
               <div style={columnHeadingStyle}>POLICIES</div>
@@ -89,20 +98,21 @@ export default function PublicFooter({
               <FooterLink href="/legal/index.html#claims">Claims and Handover</FooterLink>
               <FooterLink onClick={onFeeSchedule}>Fees and Payouts</FooterLink>
               <FooterLink href="/legal/index.html#complaints">Complaints</FooterLink>
-              <FooterLink href="/privacy">Data access and erasure request</FooterLink>
             </nav>
             <div style={columnStyle}>
               <div style={columnHeadingStyle}>ACCOUNT</div>
               <FooterLink onClick={() => onNavigate('signin')}>Sign in</FooterLink>
               <FooterLink href="/account">My Account</FooterLink>
-              <FooterLink href="mailto:support@return4me.co.ke">Contact Support</FooterLink>
-              <FooterLink href="mailto:privacy@return4me.co.ke">Privacy requests</FooterLink>
+              <FooterLink href="/agent_portal">Agent Portal</FooterLink>
+              {/* The help surface is where support contacts live; the two
+                  addresses themselves are printed in the bottom bar. */}
+              <FooterLink onClick={() => onNavigate('help')}>Contact Support</FooterLink>
             </div>
           </div>
         </div>
-        <div style={{ marginTop: '56px', paddingTop: '24px', borderTop: '1px solid rgba(255,255,255,.14)', display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', fontSize: '13.5px', color: '#A9C4B3' }}>
-          <span>&copy; {new Date().getFullYear()} Return4me &middot; return4me.co.ke</span>
-          <span>Payments and rewards via M-Pesa</span>
+        <div className="foot-legal" style={{ marginTop: '56px', paddingTop: '24px', borderTop: '1px solid rgba(255,255,255,.14)', display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap', color: '#A9C4B3' }}>
+          <span>&copy; {new Date().getFullYear()} Return4me &middot; M-Pesa &middot; Elligrace Technologies Ltd</span>
+          <span>support@return4me.co.ke &middot; privacy@return4me.co.ke</span>
         </div>
       </div>
     </footer>

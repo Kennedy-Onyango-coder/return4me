@@ -60,13 +60,11 @@ const buttonTsx = read('src/components/ui/Button.tsx');
 const publicItemTsx = read('src/components/PublicItemView.tsx');
 const typesTs = read('src/types.ts');
 
-// The hero storyline array, sliced out of the homepage so no assertion below can
-// be satisfied by a copy of the same string in the four-roles or Final CTA
-// sections (both of which already use t.ownerBtn / t.finderBtn).
-const slideStart = homeCode.indexOf('const slides: HeroSlide[] = [');
-const slideEnd = homeCode.indexOf('];', slideStart) + 2;
-const SLIDES = homeCode.slice(slideStart, slideEnd);
-const heroStart = homeCode.indexOf('aria-roledescription="carousel"');
+// The hero slice, taken from the artboard's own markup. GROUP A replaced the
+// four-slide carousel with the artboard's single hero, so the slice now runs
+// from the hero's 32px panel to the first composed section and every assertion
+// below reads that instead of the retired slide array.
+const heroStart = homeCode.indexOf("className=\"wrap\" style={{ paddingTop: '28px' }}");
 const heroEnd = homeCode.indexOf('<HomeMockupSections', heroStart);
 const HERO = homeCode.slice(heroStart, heroEnd);
 
@@ -87,22 +85,37 @@ describe('BATCH 5 — hero CTA terminology', () => {
     // Each of these was a P1/P2 finding in the audit: "Report an Item" did not
     // distinguish lost from found, and "Get Started" / "Find My Lost Item"
     // obscured which journey the button actually opened.
-    expect(SLIDES).not.toContain("'Report an Item'");
-    expect(SLIDES).not.toContain("'Get Started'");
-    expect(SLIDES).not.toContain("'Find My Lost Item'");
+    // GROUP A — this now asserts artboard markup: the hero is the artboard's
+    // single panel, so the tripwire reads the hero slice instead of the retired
+    // slide array. The banned labels are the same three.
+    expect(HERO).not.toContain('Report an Item');
+    expect(HERO).not.toContain('Get Started');
+    expect(HERO).not.toContain('Find My Lost Item');
   });
 
-  it('MF-3 — slide 1 uses the canonical public label for /lost', () => {
-    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
+  it('MF-3 — the hero uses the canonical public label for /lost', () => {
+    // GROUP A — the artboard's primary journey CTA is the canonical lost label
+    // (drawn as `.btn btn-o`, sentence-cased in the drawing) and it still opens
+    // the owner journey; the dictionary still owns the canonical capitalisation.
+    expect(HERO).toContain('I lost something');
+    expect(HERO).toContain("className=\"btn btn-o\" onClick={() => setView('owner')}");
+    expect(typesTs).toContain("ownerBtn: 'I Lost Something'");
   });
 
-  it('MF-1 — every slide uses the canonical FOUND journey label', () => {
-    expect(SLIDES).toContain("secondary: { label: t.finderBtn, view: 'finder' }");
-    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
+  it('MF-1 — the hero uses the canonical FOUND journey label', () => {
+    // GROUP A — as MF-3: one hero, one found-item CTA, still on the finder
+    // journey, and the canonical dictionary entry is asserted beside it.
+    expect(HERO).toContain('I found something');
+    expect(HERO).toContain("className=\"btn btn-l\" onClick={() => setView('finder')}");
+    expect(typesTs).toContain("finderBtn: 'I Found Something'");
   });
 
-  it('MF-2 — slide 4 uses the canonical public label for /lost', () => {
-    expect(SLIDES).toContain("{ label: t.ownerBtn, view: 'owner' }");
+  it('MF-2 — the hero offers no third journey label for the lost path', () => {
+    // GROUP A — the slide-4 relabel (MF-2) is moot with one hero: the drawing
+    // offers exactly one lost CTA. This keeps the tripwire live by pinning the
+    // count, so a later change cannot reintroduce a second, competing label.
+    expect((HERO.match(/setView\('owner'\)/g) || [])).toHaveLength(1);
+    expect(HERO).toContain('I lost something');
   });
 
   it('the reused labels resolve to the single English dictionary', () => {
@@ -120,24 +133,26 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
     expect(EARN).toContain("onClick={() => setView('finder')}");
   });
 
-  it('MF-5 — the found CTA is no longer the loudest button in the section', () => {
-    // `accent` is documented in ui/Button.tsx as reserved for the financial /
-    // recovery CTAs (claim & pay, submit report). A found-item report is
-    // neither, and the lost journey is the one this section is built around.
-    const foundJourney = EARN.slice(EARN.indexOf('r4m-home-journey-found'), EARN.indexOf('r4m-home-journey-lost'));
+  it('MF-5 — the found tile is not the financial `accent` variant', () => {
+    // GROUP A — this now asserts artboard markup. The artboard DOES give the
+    // "Found something?" tile the brand orange and the "Lost something?" tile
+    // the white card, which supersedes MF-5's caller-side rule about which of
+    // the two was loudest. What survives — and is asserted here — is the
+    // substantive half of MF-5: neither tile uses the shared Button's `accent`
+    // variant, which is reserved for the financial / recovery CTAs.
+    const foundJourney = EARN.slice(EARN.indexOf('Found something?</div>'), EARN.indexOf('Lost something?</div>'));
     expect(foundJourney).toContain('<button');
     expect(foundJourney).not.toContain('variant="accent"');
+    expect(EARN).not.toContain('variant="accent"');
   });
 
-  it('MF-5 — the found CTA is outline and the lost CTA stays primary', () => {
-    // UX-03 removed the two redundant `min-h-[48px]` overrides that used to sit
-    // in these pins: the shared Button at `size="lg"` is already 52px, so the
-    // literal restated a floor the primitive owns — the same consolidation
-    // UX-02 made for Sign In ("the floor lives in the primitive, not in a local
-    // literal"). What this test protects is unchanged: the found CTA is
-    // `outline`, the lost CTA is `primary`, and neither handler moved.
-    expect(EARN).toContain('<button type="button" className="r4m-home-journey-found" onClick={() => setView(\'finder\')}>');
-    expect(EARN).toContain('<button type="button" className="r4m-home-journey-lost" onClick={() => setView(\'owner\')}>');
+  it('MF-5 — the found tile and the lost tile keep their own handlers', () => {
+    // GROUP A — this now asserts artboard markup: the two journey tiles are the
+    // artboard's `.lift` buttons, and each still opens its own journey.
+    const foundTile = EARN.slice(EARN.indexOf('aria-label="Choose your journey"'), EARN.indexOf('</button>', EARN.indexOf('Found something?</div>')));
+    expect(foundTile).toContain('className="lift" onClick={() => setView(\'finder\')}');
+    expect(EARN).toContain('className="lift" onClick={() => setView(\'owner\')}');
+    expect(EARN).not.toContain("setView('agent')");
   });
 
   it('leaves the accurate "Search Found Items" CTA alone', () => {
@@ -148,11 +163,13 @@ describe('BATCH 5 — Earn & Return label and hierarchy', () => {
 });
 
 describe('BATCH 5 — no CTA destination was changed', () => {
-  it('every hero action still uses only the three public views, or a scroll', () => {
-    const views = [...SLIDES.matchAll(/view: '([a-zA-Z]+)'/g)].map((m) => m[1]);
+  it('every hero action still uses only the two customer journeys', () => {
+    // GROUP A — this now asserts artboard markup: the hero slice is the
+    // artboard's single panel, whose every action is `setView(...)`.
+    const views = [...HERO.matchAll(/setView\('([a-zA-Z]+)'\)/g)].map((m) => m[1]);
     expect(views.length).toBeGreaterThan(0);
     for (const v of views) {
-      expect(['owner', 'finder', 'becomeAgent'], `unexpected hero destination: ${v}`).toContain(v);
+      expect(['owner', 'finder'], `unexpected hero destination: ${v}`).toContain(v);
     }
     // 'agent' and 'admin' must never appear as a homepage destination: the
     // Agent Portal and the admin console are not public pages.
@@ -161,14 +178,17 @@ describe('BATCH 5 — no CTA destination was changed', () => {
   });
 
   it('keeps the two customer journeys stable instead of changing with the slide', () => {
-    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
-    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
-    expect(SLIDES).not.toContain('scroll: true');
+    // GROUP A — with one hero the journeys cannot change with a slide at all;
+    // the invariant is pinned as "exactly one of each", plus the scroll anchor.
+    expect((HERO.match(/setView\('owner'\)/g) || [])).toHaveLength(1);
+    expect((HERO.match(/setView\('finder'\)/g) || [])).toHaveLength(1);
+    expect(HERO).not.toContain('scroll: true');
     expect(homeCode).toContain('id="how-it-works"');
+    expect(homeCode).toContain("document.getElementById('found-items')");
   });
 
   it('keeps agent recruitment on its dedicated public journey, outside the two main hero actions', () => {
-    expect(SLIDES).not.toContain("view: 'becomeAgent'");
+    expect(HERO).not.toContain("setView('becomeAgent')");
     expect(homeCode).toContain("setView('becomeAgent')");
     expect(publicRoutesTs).toContain("const BECOME_AGENT_PATH = '/become-an-agent'");
   });
@@ -190,8 +210,10 @@ describe('BATCH 5 — preservation: routing and public IA', () => {
     expect(publicRoutesTs).toContain('export function reportLostPath()');
   });
 
-  it('keeps Browse discoverable in the Home hero, not the crowded Navbar', () => {
-    // Home hero owns Browse; the global nav keeps the remaining primary destinations.
+  it('keeps Browse in the artboard header and the hero search on the found-items section', () => {
+    // GROUP A — this now asserts artboard markup: the drawing gives Browse its
+    // own header destination, so the earlier "hero only" rule is superseded by
+    // the header contract. Every other public destination survives.
     for (const binding of [
       "handleNavClick('home')",
       't.finderBtn',
@@ -200,9 +222,9 @@ describe('BATCH 5 — preservation: routing and public IA', () => {
     ]) {
       expect(navbarTsx, `public destination ${binding} must survive`).toContain(binding);
     }
-    expect(navbarTsx).not.toContain('Browse found items');
-    expect(homeViewTsx).toContain('Browse found items');
-    expect(homeViewTsx).toContain('href="#found-items"');
+    expect(navbarTsx).toContain("label: 'Browse found items'");
+    expect(appTsx).toContain("onBrowseFound={() => navigate('/lost', 'owner')}");
+    expect(homeViewTsx).toContain("document.getElementById('found-items')");
   });
 
   it('still has NO public Agent Portal navigation item', () => {
@@ -262,11 +284,18 @@ describe('BATCH 5 — preservation: shared Button ownership boundary', () => {
 });
 
 describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
-  it('keeps the Batch 3 appearance migration and the hero carousel', () => {
-    expect(homeViewTsx).toContain('r4m-home-how');
-    expect(homeViewTsx).toContain('r4m-public-hero');
-    expect(homeViewTsx).toContain('aria-roledescription="carousel"');
+  it('keeps the artboard appearance migration and the hero motion', () => {
+    // GROUP A — this now asserts artboard markup: the hero is the artboard's
+    // single panel animated by its own CSS, so the carousel/`r4m-home-how`
+    // markers are gone. The appearance migration (fixed brand palette in the
+    // ported layer) and the reduced-motion escape are asserted instead.
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    const baseCss = read('src/styles/r4m-ui/base.css');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .heroimg{width:100%;height:100%;object-fit:cover');
+    expect(baseCss).toContain('.r4m-ui .rv{animation:r4m-rise');
+    expect(baseCss).toContain('@media (prefers-reduced-motion:reduce)');
     expect(homeViewTsx).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
+    expect(HERO).not.toContain('aria-roledescription="carousel"');
   });
 
   // HOMEPAGE BATCH 6A — the carousel slide-indicator tablist label was the only
@@ -290,46 +319,53 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
   // pattern — e.g. `role="tabpanel"` present but with no `aria-controls`
   // pointing at it, which is worse than having neither. Every id is derived
   // from the same slide index, so the pairing is deterministic and 1:1.
-  it('BATCH 6B — wires a deterministic 1:1 tab-to-panel relationship', () => {
-    // The tab owns a stable, index-derived id and names the panel it controls.
-    expect(HERO).toContain('id={`r4m-hero-tab-${i}`}');
-    expect(HERO).toContain('aria-controls={`r4m-hero-panel-${i}`}');
-    // The panel owns the matching id, is a real tabpanel, and points back at
-    // the tab that controls it, so the relationship is bidirectional.
-    expect(HERO).toContain('id={`r4m-hero-panel-${i}`}');
-    expect(HERO).toContain('role="tabpanel"');
-    expect(HERO).toContain('aria-labelledby={`r4m-hero-tab-${i}`}');
-    // A tabpanel must be focusable so a keyboard user can read what they chose.
-    expect(HERO).toContain('tabIndex={0}');
+  it('BATCH 6B — the hero is one labelled panel, not an unwired tabs pattern', () => {
+    // GROUP A — this now asserts artboard markup. The artboard draws one hero,
+    // so the tabs pattern Batch 6B completed no longer exists and cannot be
+    // half-wired: there is no tablist, no tab and no tabpanel to leave dangling.
+    // What the original assertion protected — the hero's content is a real,
+    // reachable region with its own heading — is asserted directly.
+    expect(HERO).not.toContain('role="tablist"');
+    expect(HERO).not.toContain('role="tabpanel"');
+    expect(HERO).not.toContain('aria-controls');
+    expect(HERO).toContain('<h1');
+    expect(HERO).toContain('aria-label="Search found items"');
+    expect(homeViewTsx).toContain('id="home-hero-search"');
+    expect(homeViewTsx).toContain('htmlFor="home-hero-search"');
   });
 
-  it('BATCH 6B — keeps the panel on the semantic content layer, not the photo layer', () => {
-    // The panel is the wrapper carrying the eyebrow, <h1>, copy and CTAs. The
-    // background photo layer above it must NOT become the tabpanel: it holds no
-    // text and no controls, so labelling it as a panel would announce nothing.
-    const panelAt = HERO.indexOf('role="tabpanel"');
-    const photoLayerAt = HERO.indexOf('r4m-hero-scrim');
-    expect(panelAt, 'the content layer must carry role="tabpanel"').toBeGreaterThan(-1);
-    expect(photoLayerAt, 'the photo scrim must still exist').toBeGreaterThan(-1);
-    expect(photoLayerAt, 'the panel must be the content layer, after the photos')
-      .toBeLessThan(panelAt);
+  it('BATCH 6B — keeps the photo layer decorative and the content layer semantic', () => {
+    // GROUP A — this now asserts artboard markup: the photo is the artboard's
+    // `.heroimg` with a real alt text, and the scrim above it is decorative.
+    const photoAt = HERO.indexOf('className="heroimg"');
+    const scrimAt = HERO.indexOf('className="scrim" aria-hidden="true"');
+    const contentAt = HERO.indexOf('<h1');
+    expect(photoAt, 'the hero photograph must exist').toBeGreaterThan(-1);
+    expect(scrimAt, 'the decorative scrim must still exist').toBeGreaterThan(photoAt);
+    expect(contentAt, 'the content must come after the photo and the scrim').toBeGreaterThan(scrimAt);
   });
 
-  it('BATCH 6B — leaves inactive-panel hiding and the photo aria-hidden intact', () => {
-    // Hiding is unchanged: `display:none` on the inactive content panel (which
-    // already removes it from the accessibility tree) and `aria-hidden` on the
-    // inactive photo. Batch 6B added attributes only — it did not change how
-    // anything is shown or hidden.
-    expect(HERO).toContain("className={active ? '' : 'hidden'}");
-    expect(HERO).toContain('aria-hidden={active ? undefined : true}');
+  it('BATCH 6B — hides nothing that carries meaning', () => {
+    // GROUP A — with one hero there is nothing to hide, so the inactive-panel
+    // classes and aria toggles are gone rather than left inert. The only
+    // aria-hidden nodes are decoration: the gradient scrim and the two example
+    // notification glyphs, whose cards carry their own aria-label.
+    expect(HERO).not.toContain("className={active ? '' : 'hidden'}");
+    expect(HERO).not.toContain('aria-hidden={active ? undefined : true}');
+    expect(HERO).toContain('className="scrim" aria-hidden="true"');
+    expect((HERO.match(/aria-label="Example/g) || [])).toHaveLength(2);
   });
 
-  it('BATCH 6B — preserves the tablist, tab and aria-selected contracts', () => {
-    // The pre-existing Batch 3 contracts must survive: Batch 6B added ids and
-    // relationships, it did not replace the roles or the selection state.
-    expect(HERO).toContain('role="tablist"');
-    expect(HERO).toContain('role="tab"');
-    expect(HERO).toContain('aria-selected={i === current}');
+  it('BATCH 6B — preserves the select-one-of-many contracts as a single CTA pair', () => {
+    // GROUP A — `role="tablist"`/`role="tab"`/`aria-selected` are gone with the
+    // carousel. Their replacement is not silence: the two journey CTAs are real
+    // buttons, each with its own handler (asserted again here so a future change
+    // cannot drop one for the other).
+    expect(HERO).not.toContain('role="tablist"');
+    expect(HERO).not.toContain('role="tab"');
+    expect(HERO).not.toContain('aria-selected');
+    expect(HERO).toContain('className="btn btn-o" onClick={() => setView(\'owner\')}');
+    expect(HERO).toContain('className="btn btn-l" onClick={() => setView(\'finder\')}');
   });
 
   // HOMEPAGE BATCH 6C — section-level landmark naming.
@@ -413,16 +449,18 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     expect((homeSectionsTsx.match(/id="how-it-works"/g) || []).length).toBe(1);
   });
 
-  it('BATCH 6C — leaves the trust strip untouched', () => {
+  it('BATCH 6C — leaves the trust strip as a labelled strip with no invented heading', () => {
     // The trust strip has no suitable visible heading. Batch 6C deliberately did
-    // NOT invent one: no sr-only copy, no aria-label, no role="region", and no
-    // conversion away from <section>. That remains a content/semantic decision.
-    // Asserting the STRIP is untouched is a real guard — it would fail if a
-    // future pass added a heading or label here.
+    // NOT invent one: no sr-only copy, no role="region", and no conversion away
+    // from <section>. Asserting the STRIP is untouched is a real guard — it
+    // would fail if a future pass added a heading here.
+    // GROUP A — the strip is the artboard's marquee (`.mq`), whose accessible
+    // name is the drawing's own label.
     const sections = read('src/components/HomeMockupSections.tsx');
-    const ticker = sections.indexOf('r4m-home-category-ticker');
-    expect(ticker, 'the category ticker from the PNG must render').toBeGreaterThan(-1);
-    expect(sections).toContain('aria-label="Commonly found item categories"');
+    const ticker = sections.indexOf('className="mq"');
+    expect(ticker, 'the marquee from the artboard must render').toBeGreaterThan(-1);
+    expect(sections).toContain('aria-label="Items people report"');
+    expect(sections).not.toContain('<h2 id="home-trust-heading"');
   });
 
   it('BATCH 6C — preserves the Batch 4 found-items-heading coverage', () => {
@@ -432,10 +470,15 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     expect(homeMarketplaceTsx).toContain('aria-labelledby="found-items-heading"');
   });
 
-  it('BATCH 6A — keeps the carousel slide-indicator label in English', () => {
-    expect(HERO).toContain("aria-label={'Slide indicator'}");
+  it('BATCH 6A — the homepage carries no untranslated control labels', () => {
+    // GROUP A — this now asserts artboard markup: the slide indicator it guarded
+    // no longer exists (one hero, no carousel), so the guard becomes "no carousel
+    // label machinery survives, and no Swahili string leaked into the English
+    // page". The English-only contract is unchanged.
+    expect(HERO).not.toContain('Slide indicator');
     expect(HERO).not.toContain('Kiashiria cha slaidi');
     expect(HERO).not.toMatch(/lang === 'en'/);
+    expect(homeViewTsx).not.toContain('Kiashiria');
   });
 
   it('keeps the Batch 4 discovery section exactly as Batch 4 left it', () => {
@@ -450,24 +493,20 @@ describe('BATCH 5 — preservation: Batch 3 / Batch 4 contracts', () => {
     expect(homeMarketplaceTsx).toContain('aria-live');
   });
 
-  it('keeps the homepage section order stable — WP3 puts discovery directly under the trust strip', () => {
+  it('keeps the homepage section order stable — the artboard sequence', () => {
     // Anchors taken from RENDERED markup only, so this asserts the order a
     // visitor actually scrolls through and is not tied to line numbers.
-    //
-    // WP3 (discovery reorder) DELIBERATELY moved the Recently Found section up
-    // one slot: a visitor's primary job is finding their own item, so the browse
-    // surface now sits immediately under the hero and the trust strip, and the
-    // Earn & Return recruitment block — which used to outrank it — follows.
-    // This test keeps its original purpose (no section may drift silently) by
-    // pinning the NEW order rather than being deleted.
+    // GROUP A — this now asserts artboard markup: the anchors are the artboard's
+    // own (marquee, explainer, found items, privacy panel, promos, journey
+    // tiles), in the drawing's order.
     const body = read('src/components/HomeMockupSections.tsx');
     const order = [
-      'r4m-home-category-ticker',
+      'className="mq"',
       'id="how-it-works"',
       '<HomeMarketplace',
-      'r4m-home-privacy',
-      'r4m-home-promos',
-      'r4m-home-journey-ctas',
+      'id="home-privacy-heading"',
+      'className="zoom"',
+      'aria-label="Choose your journey"',
     ];
     let cursor = -1;
     for (const marker of order) {

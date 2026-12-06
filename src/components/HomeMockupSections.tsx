@@ -56,7 +56,7 @@ const steps: Step[] = [
     number: '02',
     title: 'The approved agent',
     copy: 'A verified partner shop that receives, holds and hands items over.',
-    points: ['Confirms the finder\u2019s drop-off code', 'Verifies and lists the item', 'Matches the owner\u2019s ID before release'],
+    points: ["Confirms the finder's drop-off code", "Verifies and lists the item", "Matches the owner's ID before release"],
     tone: { background: '#0B3B26', color: '#fff' },
   },
   {
@@ -113,7 +113,7 @@ export default function HomeMockupSections({
             </h2>
           </div>
           <p style={{ margin: '0', maxWidth: '420px', fontSize: '16.5px', lineHeight: '1.65', color: '#3D4D44' }}>
-            Items never change hands between strangers. Every handover happens at an approved agent who checks the owner&rsquo;s ID against the item.
+            Items never change hands between strangers. Every handover happens at an approved agent who checks the owner's ID against the item.
           </p>
         </div>
         <div style={{ position: 'relative', marginTop: '48px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
@@ -149,12 +149,12 @@ export default function HomeMockupSections({
         onBrowseAll={() => setView('owner')}
       />
 
-      <section className="wrap" style={{ paddingTop: '120px' }}>
+      <section className="wrap" aria-labelledby="home-privacy-heading" style={{ paddingTop: '120px' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '48px', alignItems: 'center', padding: '56px', borderRadius: '32px', background: '#0B3B26', color: '#fff' }}>
           <div style={{ flex: '1 1 420px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
             <div className="eyebrow" style={{ color: '#F5A25C' }}>Privacy by design</div>
             <h2 id="home-privacy-heading" className="d" style={{ margin: '0', fontSize: '48px', lineHeight: '1.04', fontWeight: '800' }}>
-              Your documents stay private, even while they&rsquo;re listed.
+              Your documents stay private, even while they're listed.
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '18px', marginTop: '12px' }}>
               {privacyPoints.map(([title, copy]) => (
@@ -236,7 +236,7 @@ export default function HomeMockupSections({
             <div className="d" style={{ fontSize: '44px', lineHeight: '1', fontWeight: '800' }}>Found something?</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
               <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.55', maxWidth: '360px' }}>
-                Report it, drop it at an agent and get an M-Pesa reward when it&rsquo;s handed over.
+                Report it, drop it at an agent and get an M-Pesa reward when it's handed over.
               </p>
               <span style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#1F1003', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                 <ArrowGlyph size={22} />
@@ -247,7 +247,7 @@ export default function HomeMockupSections({
             <div className="d" style={{ fontSize: '44px', lineHeight: '1', fontWeight: '800', color: '#0B3B26' }}>Lost something?</div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '16px' }}>
               <p style={{ margin: '0', fontSize: '16.5px', lineHeight: '1.55', maxWidth: '360px', color: '#3D4D44' }}>
-                Search what&rsquo;s been found, or file a private lost report and we&rsquo;ll alert you on a match.
+                Search what's been found, or file a private lost report and we'll alert you on a match.
               </p>
               <span style={{ width: '56px', height: '56px', borderRadius: '50%', background: '#0B3B26', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
                 <ArrowGlyph size={22} />

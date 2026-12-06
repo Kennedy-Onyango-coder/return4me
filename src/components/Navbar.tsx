@@ -32,22 +32,31 @@ interface NavbarProps {
   onNavigate?: (view: 'home' | 'finder' | 'owner' | 'agent' | 'admin' | 'terms' | 'privacy' | 'help' | 'signin' | 'becomeAgent') => void;
   onRegisterAgent?: () => void;
   onReportLost?: () => void;
+  /** Opens the public browse-found-items journey (OwnerView at /lost). The
+   *  artboard's second destination; falls back to the owner view. */
+  onBrowseFound?: () => void;
   isReportLostView?: boolean;
 }
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
-// The unauthenticated public destinations are exactly:
-//   Home · I Lost Something · I Found Something · Become an Agent · Sign In
-// "Agent Portal" is deliberately NOT a public destination any more. Agent
-// ACCESS is unchanged and still lives at /agent_portal — it is now reached
-// through "Become an Agent" (the public explanation of the role) and through
-// Sign In → Agent. The internal label still exists in translations for
-// non-navigation use, but no public surface renders it as a destination.
+// The unauthenticated public destinations are exactly the artboard's five:
+//   Home · Browse found items · I Lost Something · I Found Something · Become an
+//   Agent, plus the session-aware account control in `.acts`.
+// "Agent Portal" is deliberately NOT a public destination. Agent ACCESS is
+// unchanged and still lives at /agent_portal — it is now reached through
+// "Become an Agent" (the public explanation of the role) and through Sign In →
+// Agent. The internal label still exists in translations for non-navigation
+// use, but no public surface renders it as a destination.
 //
 // GROUP A ARTBOARD PORT — the markup is the approved Main artboard's header:
 // `<header class="nav"><div class="wrap navin">` with the brand lockup, one
 // `<nav class="links">` strip and the `.acts` action group carrying `.ib`
 // (appearance), `.btn btn-g` (account) and `.btn btn-p` (Register).
+//
+// "Browse found items" (`/lost`, the OwnerView search journey) is the
+// artboard's second destination and is restored here: the artboard's header has
+// five links and the earlier four-link bar was the reason its strip wrapped to
+// two rows (see the measurements in styles/r4m-ui/components.css).
 //
 // Three deliberate differences from the artboard, all app-owned:
 //   · Sign in / My Account / Register / Sign out are the bar's real
@@ -59,9 +68,9 @@ interface NavbarProps {
 //     control the app actually owns;
 //   · the compact drawer is gone in favour of the artboard's own responsive
 //     behaviour: below 760px `.links` becomes a horizontally scrolling strip
-//     (styles/r4m-ui.base.css), so every destination stays reachable without a
+//     (styles/r4m-ui/base.css), so every destination stays reachable without a
 //     disclosure, and every control keeps its 44px target.
-export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, isReportLostView = false }: NavbarProps) {
+export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, onBrowseFound, isReportLostView = false }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -137,6 +146,19 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
    *  `.links [aria-current="page"]` rule adds weight and an underline. */
   const destinations: Array<{ id: string; label: string; active: boolean; onClick: () => void }> = [
     { id: 'home', label: 'Home', active: currentView === 'home', onClick: () => handleNavClick('home') },
+    {
+      id: 'browse-found',
+      label: 'Browse found items',
+      // The artboard's second destination. It is active on the owner/browse
+      // journey, but NOT while that same journey is showing the lost-report
+      // entry point — there "I Lost Something" is the truthful marker.
+      active: currentView === 'owner' && !isReportLostView,
+      onClick: () => {
+        if (onBrowseFound) onBrowseFound();
+        else handleNavClick('owner');
+        document.getElementById('main-content')?.focus();
+      },
+    },
     { id: 'report-lost', label: 'I Lost Something', active: isReportLostView, onClick: handleReportLostClick },
     { id: 'found', label: t.finderBtn, active: currentView === 'finder', onClick: () => handleNavClick('finder') },
     { id: 'become-agent', label: t.becomeAgentBtn, active: currentView === 'becomeAgent', onClick: () => handleNavClick('becomeAgent') },

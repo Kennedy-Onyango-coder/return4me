@@ -65,6 +65,15 @@ function itemSortTimestamp(item: any): number {
   return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
+/** The artboard's two-letter agent mark ("FJ" for Furusato Japanese
+ *  Restaurant, "MI" for Mustafa innerwears): initials of the first two words.
+ *  Falls back to the privacy-safe "AG" when no business name is published. */
+function agentInitials(item: any): string {
+  const name = typeof item?.agent?.business_name === 'string' ? item.agent.business_name.trim() : '';
+  if (!name) return 'AG';
+  return name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('').toUpperCase();
+}
+
 export default function HomeMarketplace({
   categories,
   items,
@@ -316,7 +325,13 @@ export default function HomeMarketplace({
                       </div>
                       <h3 className="d" style={{ margin: '0', fontSize: '24px', fontWeight: '700' }}>{title}</h3>
                       <p className={isSensitive ? 'm' : undefined} style={isSensitive ? { margin: '0', fontSize: '13.5px', color: '#56655C' } : { margin: '0', fontSize: '14.5px', color: '#56655C' }}>
-                        {isSensitive ? 'Details are kept private to protect document information.' : (item.description || 'Found item held by an approved agent.')}
+                        {isSensitive
+                          /* The artboard's clue line. It is drawn from the masked
+                             field the public DTO already publishes
+                             (`document_name_fuzzy`); free text is never shown for
+                             a sensitive document. */
+                          ? (item.document_name_fuzzy ? `Name ${item.document_name_fuzzy}` : 'Details are kept private to protect document information.')
+                          : (item.description || 'Found item held by an approved agent.')}
                       </p>
                       <ul className="facts">
                         {location && (
@@ -338,10 +353,18 @@ export default function HomeMarketplace({
                         </li>
                       </ul>
                       <div className="agent">
-                        <div className="av">AG</div>
+                        <div className="av">{agentInitials(item)}</div>
                         <div style={{ minWidth: '0' }}>
-                          <div style={{ fontSize: '13.5px', fontWeight: '700' }}>Held by an approved agent</div>
-                          <div style={{ fontSize: '12.5px', color: '#56655C' }}>Secure collection after ownership checks</div>
+                          {/* The agent the public search response names, when it
+                              names one; otherwise the privacy-safe placeholder.
+                              The same fields already drive the full marketplace
+                              card below, so no extra data or request is added. */}
+                          <div style={{ fontSize: '13.5px', fontWeight: '700' }}>
+                            {item.agent?.business_name ? `Held by ${item.agent.business_name}` : 'Held by an approved agent'}
+                          </div>
+                          <div style={{ fontSize: '12.5px', color: '#56655C' }}>
+                            {item.agent?.rough_area ? `Agent area: ${item.agent.rough_area}` : 'Secure collection after ownership checks'}
+                          </div>
                         </div>
                       </div>
                     </div>

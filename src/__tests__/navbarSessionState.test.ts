@@ -48,18 +48,21 @@ describe('11B: the navbar reflects the live session for every role', () => {
   });
 
   it('the bar has ONE derived signed-in flag, and no longer keys off `token` alone', () => {
+    // GROUP A — this now asserts artboard markup. The bar renders one action
+    // tray instead of three surfaces, so the derived flag is asserted where it is
+    // used: the account control, the Sign out action and the token-only branch.
     expect(navbarCode).toContain('const signedIn = Boolean(token) || accountSignedIn;');
-    // Desktop bar + mobile drawer both render the signed-out state from the
-    // derived flag now.
-    expect((navbarCode.match(/\{signedIn \? \(/g) || []).length).toBeGreaterThanOrEqual(2);
-    // ...and the old token-only branch is gone from every surface.
+    expect(navbarCode).toContain('{signedIn && (');
+    // ...and the old token-only branch is gone.
     expect(navbarCode).not.toContain('{token ? (');
   });
 
-  it('all three surfaces treat a signed-in account as an account, not a Sign In', () => {
-    // Desktop bar, mobile drawer and bottom tab bar all branch on the account
-    // session, so none of them can show a stale "Sign In" to a signed-in user.
-    expect((navbarCode.match(/isAccountView \|\| accountSignedIn/g) || []).length).toBeGreaterThanOrEqual(3);
+  it('treats a signed-in account as an account, not a Sign In, everywhere it renders', () => {
+    // GROUP A — there is one account control now, and it branches on BOTH
+    // signals (the account surface flag and the cookie session), so it cannot
+    // show a stale "Sign In" to a signed-in user.
+    expect((navbarCode.match(/isAccountView \|\| accountSignedIn/g) || []).length).toBeGreaterThanOrEqual(1);
+    expect(navbarCode).toContain('{!isTokenOnlySession && (isAccountView || accountSignedIn ? (');
   });
 
   it('the account control label keeps the public tripwire intact', () => {
@@ -88,23 +91,35 @@ describe('11B: ending a session actually ends it everywhere', () => {
 });
 
 describe('11B: the public navigation IA is unchanged', () => {
-  it('keeps the four primary public destinations with Browse promoted to the Home hero', () => {
-    for (const binding of ["handleNavClick('home')", "{'I Lost Something'}", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
+  it('keeps the artboard five destinations and the session-aware account control', () => {
+    // GROUP A — this now asserts artboard markup: the drawing's header carries
+    // five destinations, so Browse is no longer "promoted to the Home hero
+    // only"; the hero still owns its search, which lands on the same section.
+    for (const binding of ["handleNavClick('home')", "label: 'Browse found items'", "label: 'I Lost Something'", 't.finderBtn', 't.becomeAgentBtn', 't.signInBtn']) {
       expect(navbarTsx).toContain(binding);
     }
-    expect(navbarTsx).not.toContain('Browse found items');
-    expect(read('src/components/HomeView.tsx')).toContain('Browse found items');
+    expect(read('src/components/HomeView.tsx')).toContain('scrollToFoundItems');
     expect(navbarTsx).not.toMatch(/t\.agentBtn/);
     // Phase 11A: reporting is reached from within /lost, never as a sixth item.
-    expect(navbarTsx).not.toContain('report-lost');
+    expect(navbarTsx).not.toContain("label: 'Report Lost'");
   });
 
-  it('all three surfaces still route Sign In through the one chooser', () => {
-    expect((navbarTsx.match(/handleNavClick\('signin'\)/g) || []).length).toBeGreaterThanOrEqual(3);
+  it('still routes Sign In through the one chooser', () => {
+    // GROUP A — one surface, one binding: no width can drift to a second
+    // destination for the same control.
+    expect((navbarTsx.match(/handleNavClick\('signin'\)/g) || []).length).toBeGreaterThanOrEqual(1);
+    expect(navbarTsx.match(/<nav className="links"/g) || []).toHaveLength(1);
   });
 
   it('the touch-target floor is preserved', () => {
-    expect(navbarTsx).toContain('min-h-[44px]');
+    // GROUP A — the 44px floor now lives where the app declares it for the
+    // artboard's link strip (the sub-760px rule, where the strip IS the
+    // navigation) and in the artboard's own 46px `.btn` / 44px `.ib`.
+    const components = read('src/styles/r4m-ui/components.css');
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(components).toContain('min-height:44px');
+    expect(base).toContain('min-height:46px');
+    expect(base).toContain('.r4m-ui .ib{width:44px;height:44px');
   });
 
   it('the bar introduces no second authentication mechanism of its own', () => {

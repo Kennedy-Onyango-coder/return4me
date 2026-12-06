@@ -152,37 +152,46 @@ try {
   await sleep(300);
   screenshots.push(await captureFullPage('home-390'));
 
-  // N-05: exercise the real compact disclosure and browser history in a real
-  // browser. The only backend is the synthetic in-process fixture above.
+  // N-05 / GROUP A: exercise the artboard header on a real phone. The Main
+  // artboard has ONE navigation strip and no disclosure, so this block asserts
+  // the artboard's own mobile behaviour: below 760px the strip becomes the
+  // app's navigation, every destination is reachable in it, and the drawer and
+  // bottom tab bar it replaced are gone rather than merely unused.
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-  // React commits the disclosure state after the click event returns. Wait for
-  // the rendered state rather than reading the pre-commit DOM in the same task.
-  const mobileTriggerClicked = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');if(!b)return false;b.click();return true})()`);
-  if (!mobileTriggerClicked) throw new Error('Mobile navigation trigger was not found');
-  await sleep(180);
-  const mobileOpen = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{found:!!b,expanded:b?.getAttribute('aria-expanded'),panel:!!document.querySelector('[role="navigation"][aria-label="Site menu"]')}})()`);
-  if (!mobileOpen.found || mobileOpen.expanded !== 'true' || !mobileOpen.panel) throw new Error(`Mobile navigation disclosure failed: ${JSON.stringify(mobileOpen)}`);
-  await call('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
-  await sleep(180);
-  const escapeClose = await evaluate(`(()=>{const b=document.querySelector('button[aria-label="Open menu"]');return{expanded:b?.getAttribute('aria-expanded'),focusRestored:document.activeElement===b}})()`);
-  if (escapeClose.expanded !== 'false' || !escapeClose.focusRestored) throw new Error(`Mobile menu Escape/focus restoration failed: ${JSON.stringify(escapeClose)}`);
-  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
-  const drawerBrowseAbsent = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');return !!panel && ![...panel.querySelectorAll('button,a')].some(x=>x.innerText.trim()==='Browse found items')})()`);
-  if (!drawerBrowseAbsent) throw new Error('Mobile drawer must not duplicate the Home hero Browse found items action');
-  // The compact bottom tab's Search action remains the mobile route to /lost.
-  const mobileSearchClicked = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Mobile navigation"]');const b=[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='Search');if(!b)return false;b.click();return true})()`);
-  if (!mobileSearchClicked) throw new Error('Mobile bottom Search destination was not found');
+  await sleep(300);
+  const mobileNav = await evaluate(`(()=>{
+    const nav=document.querySelector('nav[aria-label="Main navigation"]');
+    const items=nav?[...nav.querySelectorAll('button')].map(b=>b.innerText.trim()):[];
+    const links=nav?getComputedStyle(nav):null;
+    return {
+      landmark:!!nav,
+      items,
+      drawerTrigger:!!document.querySelector('button[aria-label="Open menu"]'),
+      drawerPanel:!!document.getElementById('public-nav-menu'),
+      tabBar:!!document.querySelector('nav[aria-label="Mobile navigation"]'),
+      scrolls:links?links.flexWrap==='nowrap'&&links.overflowX==='auto':false,
+      fullRow:links?links.order==='3':false,
+    };
+  })()`);
+  if (!mobileNav.landmark) throw new Error(`Mobile navigation landmark missing: ${JSON.stringify(mobileNav)}`);
+  for (const label of ['Home', 'Browse found items', 'I Lost Something', 'I Found Something', 'Become an Agent']) {
+    if (!mobileNav.items.includes(label)) throw new Error(`Mobile navigation is missing "${label}": ${JSON.stringify(mobileNav)}`);
+  }
+  if (mobileNav.drawerTrigger || mobileNav.drawerPanel) throw new Error(`The artboard header has no drawer, but one is rendered: ${JSON.stringify(mobileNav)}`);
+  if (mobileNav.tabBar) throw new Error(`The artboard header has no bottom tab bar, but one is rendered: ${JSON.stringify(mobileNav)}`);
+  if (!mobileNav.scrolls || !mobileNav.fullRow) throw new Error(`Mobile strip is not the artboard's own: ${JSON.stringify(mobileNav)}`);
+  // The strip's second destination is the mobile route to the browse surface.
+  const mobileBrowseClicked = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='Browse found items');if(!b)return false;b.click();return true})()`);
+  if (!mobileBrowseClicked) throw new Error('Mobile Browse found items destination was not found');
   await sleep(700);
   const mobileDestination = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
-  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile Search destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
+  if (mobileDestination.path !== '/lost' || mobileDestination.focus !== 'main-content') throw new Error(`Mobile Browse destination/focus transition failed: ${JSON.stringify(mobileDestination)}`);
   screenshots.push(await captureFullPage('browse-390'));
   await evaluate('history.back()'); await sleep(700);
   const mobileBack = await evaluate('location.pathname');
   if (mobileBack !== '/') throw new Error(`Mobile browser Back did not restore home: ${mobileBack}`);
-  await evaluate(`document.querySelector('button[aria-label="Open menu"]').click()`);
-  await sleep(180);
-  const mobileReportLostFound = await evaluate(`(()=>{const panel=document.getElementById('public-nav-menu');const b=[...panel.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
-  if (!mobileReportLostFound) throw new Error('Mobile drawer I Lost Something destination was not found');
+  const mobileReportLostFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
+  if (!mobileReportLostFound) throw new Error('Mobile I Lost Something destination was not found');
   await sleep(700);
   const mobileReportLost = await evaluate(`({path:location.pathname,focus:document.activeElement.id})`);
   if (mobileReportLost.path !== '/report-lost' || mobileReportLost.focus !== 'main-content') throw new Error(`Mobile I Lost Something destination/focus transition failed: ${JSON.stringify(mobileReportLost)}`);
@@ -190,26 +199,43 @@ try {
   await evaluate('history.back()'); await sleep(700);
   const mobileReportLostBack = await evaluate('location.pathname');
   if (mobileReportLostBack !== '/') throw new Error(`Mobile browser Back after I Lost Something failed: ${mobileReportLostBack}`);
-  results.navigation.push({ mobileOpen, escapeClose, mobileDestination, mobileBack, mobileReportLostFound, mobileReportLost, mobileReportLostBack });
+  results.navigation.push({ mobileNav, mobileDestination, mobileBack, mobileReportLostFound, mobileReportLost, mobileReportLostBack });
 
-  // Desktop navigation must expose the named landmark, mark the active page,
-  // and participate in native browser history as well.
-  // The mobile route/history checks above intentionally exercise several views.
-  // Restore Home explicitly before inspecting its hero CTA so this desktop
-  // assertion is independent of the browser-history implementation under test.
+  // Desktop: the same one strip, with `aria-current` marking the active page,
+  // the artboard's five destinations in order, and the hero search still
+  // scrolling the visitor to the found-items section.
   await evaluate(`window.setView('home')`);
   await sleep(500);
   await evaluate('window.scrollTo(0,0)');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  const desktopNav = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const navBrowse=nav&&[...nav.querySelectorAll('button,a')].some(x=>x.innerText.trim()==='Browse found items');const hero=[...document.querySelectorAll('a.r4m-home-browse-link')].find(x=>x.innerText.trim().startsWith('Browse found items'));if(hero)hero.click();return{landmark:!!nav,browseAbsent:!navBrowse,heroBrowseFound:!!hero,heroBrowseHref:hero?.getAttribute('href')||null}})()`);
-  if (!desktopNav.landmark || !desktopNav.browseAbsent || !desktopNav.heroBrowseFound || desktopNav.heroBrowseHref !== '#found-items') throw new Error(`Desktop compact navigation/Home hero Browse placement failed: ${JSON.stringify(desktopNav)}`);
+  await sleep(300);
+  const desktopNav = await evaluate(`(()=>{
+    const nav=document.querySelector('nav[aria-label="Main navigation"]');
+    const items=nav?[...nav.querySelectorAll('button')].map(b=>b.innerText.trim()):[];
+    const row=nav?nav.getBoundingClientRect():null;
+    const form=document.querySelector('form[role="search"]');
+    const submit=form?form.querySelector('button[type="submit"]'):null;
+    if(submit)submit.click();
+    return {
+      landmark:!!nav,
+      items,
+      oneRow:!!row&&row.height<50,
+      current:nav?[...nav.querySelectorAll('[aria-current="page"]')].map(b=>b.innerText.trim()):[],
+      heroSearch:!!submit,
+    };
+  })()`);
+  const expectedOrder = ['Home', 'Browse found items', 'I Lost Something', 'I Found Something', 'Become an Agent'];
+  if (!desktopNav.landmark || !desktopNav.heroSearch) throw new Error(`Desktop navigation/Home search missing: ${JSON.stringify(desktopNav)}`);
+  if (JSON.stringify(desktopNav.items) !== JSON.stringify(expectedOrder)) throw new Error(`Desktop navigation is not the artboard's five destinations in order: ${JSON.stringify(desktopNav)}`);
+  if (!desktopNav.oneRow) throw new Error(`Desktop navigation is not on one row: ${JSON.stringify(desktopNav)}`);
+  if (desktopNav.current.join() !== 'Home') throw new Error(`Desktop navigation does not mark Home as the current page: ${JSON.stringify(desktopNav)}`);
   await sleep(500);
   const desktopDestination = await evaluate(`(()=>{const target=document.getElementById('found-items');return{path:location.pathname,targetFound:!!target,targetVisible:!!target&&target.getBoundingClientRect().top<innerHeight,scrollY:scrollY}})()`);
-  if (desktopDestination.path !== '/' || !desktopDestination.targetFound || !desktopDestination.targetVisible || desktopDestination.scrollY < 1) throw new Error(`Home hero Browse action did not scroll to the found-items section: ${JSON.stringify(desktopDestination)}`);
+  if (desktopDestination.path !== '/' || !desktopDestination.targetFound || !desktopDestination.targetVisible || desktopDestination.scrollY < 1) throw new Error(`Home hero search did not scroll to the found-items section: ${JSON.stringify(desktopDestination)}`);
   screenshots.push(await captureFullPage('browse-1440'));
   await evaluate('window.scrollTo(0,0)'); await sleep(150);
   const desktopBack = await evaluate('location.pathname');
-  if (desktopBack !== '/') throw new Error(`Desktop Home hero Browse action changed route unexpectedly: ${desktopBack}`);
+  if (desktopBack !== '/') throw new Error(`Desktop Home hero search changed route unexpectedly: ${desktopBack}`);
   const desktopReportLostFound = await evaluate(`(()=>{const nav=document.querySelector('nav[aria-label="Main navigation"]');const b=nav&&[...nav.querySelectorAll('button')].find(x=>x.innerText.trim()==='I Lost Something');if(!b)return false;b.click();return true})()`);
   if (!desktopReportLostFound) throw new Error('Desktop I Lost Something destination was not found');
   await sleep(700);

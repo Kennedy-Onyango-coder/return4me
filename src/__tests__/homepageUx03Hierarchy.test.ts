@@ -51,51 +51,47 @@ const indexCss = read('src/index.css');
 const navbarTsx = read('src/components/Navbar.tsx');
 const publicRoutesTs = read('src/utils/publicRoutes.ts');
 
-/* The hero, sliced from RENDERED markup: from the carousel's own region
-   attribute to the trust strip that follows it. Deliberately not sliced on a
-   comment marker (comment stripping removes those) and not on the whole file,
-   so a hero assertion can never be satisfied by a string further down the
-   page. */
+/* The hero, sliced from RENDERED markup: from the artboard's own 32px hero
+   panel to the first composed section. GROUP A replaced the carousel with the
+   artboard's single hero, so the slice starts at the panel that carries the
+   photograph, the headline, the search bar and the two journey CTAs. */
 const HERO = homeCode.slice(
-  homeCode.indexOf('aria-roledescription="carousel"'),
+  homeCode.indexOf("className=\"wrap\" style={{ paddingTop: '28px' }}"),
   homeCode.indexOf('<HomeMockupSections'),
-);
-/* Slide definitions precede the returned carousel markup in HomeView. */
-const SLIDES = homeCode.slice(
-  homeCode.indexOf('const slides: HeroSlide[] = ['),
-  homeCode.indexOf('];', homeCode.indexOf('const slides: HeroSlide[] = [')) + 2,
 );
 /* The discovery section, sliced between its own anchors. */
 const DISCOVERY = marketplaceCode;
 
-describe('UX-03 hero - one dominant, editorial story per slide', () => {
-  it('keeps the four-slide storyline and its rotation timer intact', () => {
-    expect(homeCode).toContain('const slides: HeroSlide[] = [');
-    // Four real slides, four photos.
-    expect((homeCode.match(/img: '/g) || []).length).toBe(4);
-    // The rotation is still a 4-slide cycle on the same interval.
-    expect(homeCode).toContain('((i % 4) + 4) % 4');
-    expect(homeCode).toContain('}, 6500);');
+describe('UX-03 hero - one dominant, editorial story', () => {
+  it('keeps the artboard hero and its one dominant story intact', () => {
+    // GROUP A — this now asserts artboard markup: the approved Main artboard has
+    // ONE hero (four rotating slides are not part of the drawing), so the
+    // "four slides, four photos, one timer" pins are superseded by "one panel,
+    // one photograph, no timer".
+    expect(HERO).toContain('className="heroimg"');
+    expect((HERO.match(/<img/g) || []).length).toBe(1);
+    expect(HERO).not.toContain('setInterval');
+    expect(HERO).not.toContain('rotationStopped');
+    expect(HERO).toContain('<h1');
   });
 
-  it('gives every slide exactly one primary action and one subordinate fallback', () => {
-    // One obvious primary action per hero state: each slide renders exactly two
-    // controls - the primary and its subordinate fallback. The secondary uses a solid-surface
-    // `outline` variant for contrast over bright photography, never a second
-    // primary and never the financial/recovery `accent`, reserved for claim and pay.
-    expect((HERO.match(/<Button/g) || []).length).toBe(2);
-    expect((HERO.match(/<Button\s+variant="primary"/g) || []).length).toBe(1);
-    expect((HERO.match(/<Button\s+variant="outline"/g) || []).length).toBe(1);
-    expect(HERO).toContain('handleSlideAction(s.primary)');
-    expect(HERO).toContain('handleSlideAction(s.secondary)');
+  it('gives the hero exactly one primary action and one subordinate fallback', () => {
+    // GROUP A — this now asserts artboard markup: the drawing's two journey CTAs
+    // are `.btn btn-o` (loud) and `.btn btn-l` (quiet outline) on the photograph,
+    // which is the same "one primary, one subordinate" hierarchy the carousel
+    // expressed through Button variants. Neither is the financial `accent`.
+    expect((HERO.match(/className="btn btn-o"/g) || [])).toHaveLength(1);
+    expect((HERO.match(/className="btn btn-l"/g) || [])).toHaveLength(1);
     expect(HERO).not.toContain('variant="accent"');
-    expect(HERO).not.toContain('variant="secondary"');
+    expect(HERO).not.toContain('variant="primary"');
   });
 
-  it('keeps both customer journeys visible and consistent on every hero slide', () => {
-    expect((SLIDES.match(/primary: \{ label: t\.ownerBtn, view: 'owner' \}/g) || [])).toHaveLength(4);
-    expect((SLIDES.match(/secondary: \{ label: t\.finderBtn, view: 'finder' \}/g) || [])).toHaveLength(4);
-    expect(SLIDES).not.toContain("view: 'becomeAgent'");
+  it('keeps both customer journeys visible and consistent on the hero', () => {
+    // GROUP A — one hero, one CTA per journey, on the destinations the
+    // application really has; agent recruitment stays in its own section.
+    expect((HERO.match(/setView\('owner'\)/g) || [])).toHaveLength(1);
+    expect((HERO.match(/setView\('finder'\)/g) || [])).toHaveLength(1);
+    expect(HERO).not.toContain("setView('becomeAgent')");
     // Agent recruitment remains available in its dedicated public section.
     expect(homeCode).toContain("setView('becomeAgent')");
     // The Agent Portal and admin console are never public homepage destinations.
@@ -105,107 +101,104 @@ describe('UX-03 hero - one dominant, editorial story per slide', () => {
     expect(homeCode).not.toMatch(/setView\('agent'\)/);
   });
 
-  it('uses the shared Button and does not restate the height it owns', () => {
-    expect(homeCode).toContain("import Button from './ui/Button'");
-    // UX-02 precedent: the 44px floor lives in the primitive (Button lg is
-    // 52px), not in a per-call min-height or px literal. Neither hero action
-    // passes a className at all.
-    expect(HERO).not.toMatch(/<Button[^>]*className=/);
+  it('uses the artboard button primitive without restating the shared one', () => {
+    // GROUP A — this now asserts artboard markup: the hero's actions are the
+    // artboard's `.btn` (min-height:46px, its own type and radius), so the hero
+    // no longer imports the shared Button. The shared primitive is asserted
+    // untouched, which is what the original test was really protecting.
+    expect(HERO).not.toContain('<Button');
     expect(buttonTsx).toContain("lg: 'h-13 px-6 text-body-large rounded-standard'");
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(base).toContain('.r4m-ui .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px');
   });
 
-  it('puts the headline on the locked display ladder, not an arbitrary size', () => {
-    expect(HERO).toContain('text-hero-display font-extrabold tracking-tight text-[var(--appearance-text-primary)]');
-    expect(HERO).toContain('text-hero-copy text-[var(--appearance-text-secondary)]');
-    expect(HERO).toContain('text-hero-copy text-[var(--appearance-text-secondary)]');
-    // No arbitrary size and no off-ladder Tailwind type step in the hero.
-    expect(HERO).not.toMatch(/text-\[\d+px\]/);
-    expect(HERO).not.toMatch(/leading-\[/);
-    expect(HERO).not.toMatch(/text-(xs|sm|base|lg|xl|2xl|3xl|4xl|5xl)(?![\w-])/);
+  it('puts the headline on the artboard display scale, not an arbitrary size', () => {
+    // GROUP A — this now asserts artboard markup: the headline is the drawing's
+    // own 72px/0.98 display step and the copy is its 19px/1.6 lead. The locked
+    // ladder the hero used to read is still asserted to exist in index.css for
+    // every other surface.
+    expect(HERO).toContain("fontSize: '72px', lineHeight: '.98', fontWeight: '800'");
+    expect(HERO).toContain("fontSize: '19px', lineHeight: '1.6'");
     for (const step of ['--text-page: 2rem', '--text-display: 2.5rem', '--text-hero: 3rem']) {
       expect(indexCss, `${step} must be the locked ladder step it names`).toContain(step);
     }
   });
 
   it('keeps the real photography, its responsive sources and its scrim', () => {
-    expect(HERO).toContain('type="image/webp"');
-    expect(HERO).toContain("alt={active ? s.alt : ''}");
-    expect(HERO).toContain('r4m-hero-scrim');
-    expect(indexCss).toContain('.r4m-hero-scrim');
-    // The first slide is still the high-priority paint; the rest decode off the
-    // main thread.
-    expect(HERO).toContain("fetchPriority={active ? 'high' : 'low'}");
-    expect(HERO).toContain("loading={active ? 'eager' : 'lazy'}");
-    expect(HERO).toContain('srcSet={active ?');
-    expect(HERO).toContain('src={active ?');
+    // GROUP A — this now asserts artboard markup: one photograph, with the
+    // artboard's `srcSet`/`sizes` ladder, its alt text and the `.scrim` gradient.
+    expect(HERO).toContain('src="/assets/return4me-hero-found-id-nairobi-1440w.webp"');
+    expect(HERO).toContain('srcSet=');
+    expect(HERO).toContain('430w');
+    expect(HERO).toContain('1440w');
+    expect(HERO).toContain('sizes="(max-width: 760px) 100vw, 1216px"');
+    expect(HERO).toContain('alt="A passer-by picking up a Kenyan national ID card from a Nairobi pavement"');
+    expect(HERO).toContain('className="scrim" aria-hidden="true"');
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    expect(homeCss).toContain('.r4m-ui[data-r4m-page="home"] .scrim{position:absolute;inset:0;background:linear-gradient');
+    // The hero is the high-priority paint and decodes off the main thread.
+    expect(HERO).toContain('fetchPriority="high"');
     expect(HERO).toContain('decoding="async"');
-    expect(HERO).toContain('object-cover');
+    expect(homeCss).toContain('object-fit:cover');
   });
 
-  it('honours reduced motion in the CSS transition AND the animated panel', () => {
+  it('honours reduced motion in the artboard CSS AND the in-page scroll', () => {
     expect(homeCode).toContain("window.matchMedia('(prefers-reduced-motion: reduce)')");
     expect(homeCode).toContain("preference.addEventListener('change', syncPreference)");
-    expect(homeCode).toContain('motion-reduce:transition-none');
-    // The slide panel is animated by JS, which the global CSS policy cannot
-    // reach; it now reads the same reduced-motion flag the carousel already had.
-    expect(homeCode).toContain('duration: reducedMotion ? 0 : 0.4');
+    expect(homeCode).toContain("behavior: reducedMotion ? 'auto' : 'smooth'");
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(base).toContain('@media (prefers-reduced-motion:reduce){.r4m-ui, .r4m-ui *, .r4m-ui *::before, .r4m-ui *::after{animation:none!important;transition:none!important}}');
   });
 
-  it('is pausable and stays stopped once the visitor takes control (WCAG 2.2.2)', () => {
-    // Reading it (pointer over / focus inside) holds the rotation still.
-    expect(homeCode).toContain('onMouseEnter={() => setRotationPaused(true)}');
-    expect(homeCode).toContain('onMouseLeave={() => setRotationPaused(false)}');
-    expect(homeCode).toContain('onFocus={() => setRotationPaused(true)}');
-    expect(homeCode).toContain('onBlur={() => setRotationPaused(false)}');
-    // Taking control (a dot, an arrow, a swipe or an arrow key) stops it.
-    expect(homeCode).toContain('setRotationStopped(true)');
-    // ...and the timer honours all three reasons to stand still.
-    expect(homeCode).toContain('if (reducedMotion || rotationPaused || rotationStopped) return;');
-    expect(homeCode).toContain('[reducedMotion, rotationPaused, rotationStopped]');
-    expect(homeCode).toContain("rotationStopped ? 'Resume slide rotation' : 'Pause slide rotation'");
-    expect(homeCode).toContain('aria-pressed={rotationStopped}');
-    expect(homeCode).toContain('disabled={reducedMotion}');
+  it('moves nothing the visitor cannot stop (WCAG 2.2.2)', () => {
+    // GROUP A — this now asserts artboard markup. The carousel's pause/resume
+    // control is gone with the carousel, and the artboard hero does not rotate,
+    // slide or auto-advance: nothing time-based moves the content. The only
+    // motion left on the page is decorative (the marquee strip and the rise/float
+    // animations) and every one of them is switched off by the reduced-motion
+    // media query asserted above, so there is no auto-updating content left for a
+    // pause control to govern.
+    expect(HERO).not.toContain('setRotationPaused');
+    expect(HERO).not.toContain('setRotationStopped');
+    expect(HERO).not.toContain('setInterval');
+    expect(HERO).not.toContain('Pause slide rotation');
+    const base = read('src/styles/r4m-ui/base.css');
+    expect(base).toContain('animation:none!important;transition:none!important');
   });
 
-  it('states the current slide with position, size, colour and state', () => {
-    // Position in the accessible name, in English.
-    expect(HERO).toContain('`Go to slide ${i + 1} of ${slides.length}`');
+  it('states the hero it is showing, with a labelled search and no slide chrome', () => {
+    // GROUP A — with one hero there is no position to announce. What remains is
+    // the accessible search control, which keeps its visible-off-screen label,
+    // its id/for pairing and its English name.
+    expect(HERO).toContain('aria-label="Search found items"');
+    expect(HERO).toContain('htmlFor="home-hero-search"');
+    expect(HERO).toContain('id="home-hero-search"');
+    expect(HERO).toContain('placeholder="Name, ID number, plate number or item details"');
+    expect(HERO).not.toContain('Go to slide');
+    expect(HERO).not.toContain('aria-selected');
     expect(HERO).not.toMatch(/kati ya|Slaidi iliyotangulia|Kiashiria cha slaidi/i);
-    // The tablist itself is named in English.
-    expect(HERO).toContain("aria-label={'Slide indicator'}");
-    // The relationship and the selected state remain wired.
-    expect(HERO).toContain('id={`r4m-hero-tab-${i}`}');
-    expect(HERO).toContain('aria-controls={`r4m-hero-panel-${i}`}');
-    expect(HERO).toContain('aria-selected={i === current}');
-    expect(HERO).toContain("aria-current={i === current ? 'true' : undefined}");
-    // Never colour alone: the active indicator also changes SIZE, and the dot
-    // itself is decorative (the tab carries the name and the state).
-    expect(HERO).toContain("i === current ? 'w-8 h-2 bg-accent-orange' : 'w-2 h-2 bg-white/40");
-    expect(HERO).toMatch(/<span\s+aria-hidden="true"/);
   });
 
-  it('keeps every hero control on the 44px touch floor', () => {
-    // Prev/next were 40px; the indicator dots were 8px targets.
-    expect((HERO.match(/h-11 w-11/g) || []).length).toBe(2);
-    expect(HERO).toContain('h-11 min-w-11');
+  it('keeps every hero control on the touch floor', () => {
+    // GROUP A — this now asserts artboard markup: the artboard's `.btn` is a
+    // 46px control and its `.in` field is 50px, both above the 44px floor, and
+    // the search is one full-width row rather than a pair of 40px arrows.
+    const base = read('src/styles/r4m-ui/base.css');
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    expect(base).toContain('min-height:46px');
+    expect(homeCss).toContain('min-height:50px');
+    expect(HERO).toContain("minHeight: '50px'");
     expect(HERO).not.toContain('w-10 h-10');
-    expect(HERO).not.toContain('bottom-5');
   });
 
-  it('composes on a deliberate height and the 8-point rhythm, with no width hacks', () => {
-    // The only arbitrary literal left in the hero is the composition height,
-    // which is a stated minimum (the section grows with its content) rather
-    // than a fixed box - the same documented class of exception as the nav
-    // bar's 44px floor.
-    expect(HERO).toContain('min-h-[500px]');
-    expect(HERO).toContain('sm:min-h-[560px]');
-    expect(HERO).toContain('lg:min-h-[640px]');
-    expect(HERO).toContain('px-5 py-8 sm:min-h-[560px] sm:px-12 sm:py-12 lg:min-h-[640px] lg:py-16');
-    // The image layer intentionally occupies 58% of the desktop hero;
-    // the copy container itself remains max-w-xl and introduces no width hack.
-    expect(HERO).toContain('md:w-[58%]');
-    expect(HERO).toContain('w-full max-w-xl');
-    expect(HERO).not.toMatch(/max-w-\[|overflow-x/);
+  it('composes on the artboard height and rhythm, with no width hacks', () => {
+    // GROUP A — this now asserts artboard markup: the hero panel is the
+    // drawing's 640px minimum with 64px of padding and a 700px measure, and it
+    // introduces no overflow hack.
+    expect(HERO).toContain("minHeight: '640px'");
+    expect(HERO).toContain("padding: '64px'");
+    expect(HERO).toContain("maxWidth: '700px'");
+    expect(HERO).not.toMatch(/overflow-x|max-w-\[/);
   });
 });
 
@@ -254,12 +247,18 @@ describe('UX-03 discovery - a real lost-and-found catalogue', () => {
   });
 });
 describe('UX-03 states - loading, empty and error stay deliberate', () => {
-  it('keeps all three discovery states on the shared primitives', () => {
+  it('keeps all three discovery states explicit', () => {
     expect(marketplaceTsx).toContain('loading ? (');
     expect(marketplaceTsx).toContain('error ? (');
     expect(marketplaceTsx).toContain('filteredItems.length === 0 ? (');
     expect(marketplaceTsx).toContain('<Skeleton shape="rect"');
-    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(4);
+    // GROUP A — the homepage preview draws its loading/error/empty states in the
+    // artboard's own card shell, so the shared EmptyState panel is used twice
+    // (the full listing's error and empty states) rather than four times.
+    expect((marketplaceTsx.match(/<EmptyState/g) || []).length).toBe(2);
+    expect(marketplaceTsx).toContain('aria-label="Loading recently found items"');
+    expect(marketplaceTsx).toContain('role="alert"');
+    expect(marketplaceTsx).toContain('No found items to show yet');
     // The retry re-invokes the EXISTING App fetch - no second request, no
     // reload, no raw error text.
     expect(DISCOVERY).toContain('onClick={onRetry}');
@@ -291,25 +290,34 @@ describe('UX-03 homepage-local legacy audit (ladders, focus, palette)', () => {
       expect(source, `${name} must not hand-roll a shadow`)
         .not.toMatch(/shadow-\[|shadow-lg|shadow-xl|shadow-2xl/);
     }
-    // Exactly one legacy radius NAME survives in HomeView: the "Earn & Return"
-    // media placeholder, whose Batch 3 literal (byte-identical to
-    // rounded-standard) is pinned by homepageAppearanceBatch3. Nothing else may
-    // use an off-ladder name.
-    expect(homeCode).toContain('r4m-home-step-card');
-    expect(read('src/mockup-fidelity.css')).toContain('border-radius: 20px');
-    // ...and the ladders it leans on are the locked UX-01 ones.
+    // GROUP A — this now asserts artboard markup: the ported page's radii are the
+    // artboard's own (24px steps, 28px promos, 32px hero panel) declared in the
+    // scoped artboard layer, so the legacy mockup names are gone. The ladders the
+    // rest of the app leans on are still asserted to be the locked UX-01 ones.
+    const homeCssHome = read('src/styles/r4m-ui/pages/home.css');
+    expect(homeCssHome).toContain('border-radius:24px');
+    expect(homeCssHome).toContain('border-radius:18px');
     for (const token of ['--radius-compact: 6px', '--radius-small: 8px', '--radius-standard: 12px', '--radius-panel: 16px', '--radius-hero: 24px']) {
       expect(indexCss, `${token} must exist`).toContain(token);
     }
     expect(indexCss).toContain('--shadow-floating: var(--elevation-floating)');
   });
 
-  it('reads every homepage Lucide icon from the UX-01 ladder', () => {
-    expect(homeCode).toContain("import { ICON_SIZE } from './ui/iconSize'");
-    expect(homeCode).not.toMatch(/size=\{\d+\}/);
+  it('reads every homepage icon from a single ladder or an inline glyph', () => {
+    // GROUP A — this now asserts artboard markup: the ported page draws its own
+    // 16/20/22px inline SVG glyphs (the artboard's icons) instead of Lucide React
+    // icons, so the ladder import is no longer needed here. What the original
+    // test protected is unchanged: no ad-hoc numeric icon sizes anywhere on the
+    // page, and the ladder still exists for the surfaces that use it.
     expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
-    expect(homeSectionsTsx).toContain("import { ICON_SIZE } from './ui/iconSize'");
-    expect(homeSectionsTsx).not.toMatch(/size=\{\d+\}/);
+    // The only glyph sizes the page may use are the artboard's two (16px in
+    // rows, 22px in the journey tiles); a third arbitrary size fails here, and
+    // the page draws no Lucide icon at all any more.
+    const glyphSizes = [...homeCode.matchAll(/size=\{(\d+)\}/g)].map((m) => m[1]);
+    expect(glyphSizes.length).toBeGreaterThan(0);
+    for (const size of glyphSizes) expect(['16', '22']).toContain(size);
+    expect(homeCode).not.toContain('lucide-react');
+    expect(homeSectionsTsx).toContain('const ArrowGlyph = ({ size = 16, strokeWidth = 2.4 }');
   });
 
   it('keeps the homepage on the 8-point spacing rhythm', () => {
@@ -332,14 +340,16 @@ describe('Full-page Home artboard hierarchy, layout and theme', () => {
   const sections = read('src/components/HomeMockupSections.tsx');
   const fidelityCss = read('src/mockup-fidelity.css');
 
-  it('keeps the exported Home section sequence and named headings', () => {
+  it('keeps the artboard section sequence and named headings', () => {
+    // GROUP A — this now asserts artboard markup: the anchors are the artboard's
+    // own hooks, in the drawing's order.
     const order = [
-      'r4m-home-category-ticker',
+      'className="mq"',
       'id="how-it-works"',
       '<HomeMarketplace',
-      'r4m-home-privacy',
-      'r4m-home-promos',
-      'r4m-home-journey-ctas',
+      'id="home-privacy-heading"',
+      'className="zoom"',
+      'aria-label="Choose your journey"',
     ];
     let cursor = -1;
     for (const marker of order) {
@@ -351,25 +361,33 @@ describe('Full-page Home artboard hierarchy, layout and theme', () => {
     expect(sections).toContain('aria-labelledby="home-privacy-heading"');
   });
 
-  it('uses dedicated responsive grids and scoped artboard styling', () => {
+  it('uses the artboard responsive rules and scoped artboard styling', () => {
+    // GROUP A — this now asserts artboard markup: the artboard's own classes and
+    // its 760px responsive rules live in styles/r4m-ui, which replaced the
+    // retired mockup-fidelity Home blocks.
+    const homeCss = read('src/styles/r4m-ui/pages/home.css');
+    const baseCss = read('src/styles/r4m-ui/base.css');
     for (const selector of [
-      '.r4m-home-step-grid',
-      '.r4m-home-preview-grid',
-      '.r4m-home-privacy',
-      '.r4m-home-promos',
-      '.r4m-home-journey-ctas',
+      '.r4m-ui[data-r4m-page="home"] .step{',
+      '.r4m-ui[data-r4m-page="home"] .icard{',
+      '.r4m-ui[data-r4m-page="home"] .zoom img{',
+      '.r4m-ui[data-r4m-page="home"] .search{',
     ]) {
-      expect(fidelityCss, `missing Home artboard style ${selector}`).toContain(selector);
+      expect(homeCss, `missing Home artboard style ${selector}`).toContain(selector);
     }
-    expect(fidelityCss).toContain('@media');
-    expect(fidelityCss).toContain('prefers-reduced-motion: reduce');
+    expect(baseCss).toContain('@media (max-width:760px){.r4m-ui .wrap{padding:0 16px}');
+    expect(baseCss).toContain('@media (prefers-reduced-motion:reduce)');
+    expect(homeCss).toContain('@media (max-width:760px)');
   });
 
   it('keeps privacy-safe listing and document presentation', () => {
     expect(marketplaceTsx).toContain('is_sensitive_document');
     expect(marketplaceTsx).toContain('Photo hidden for privacy');
-    expect(sections).toContain('DOCUMENT NUMBER');
-    expect(sections).toContain('•••••••• 17');
+    // GROUP A — the masked document mock is the artboard's own (NAME / ID NUMBER
+    // / DATE OF BIRTH with only the last digits visible).
+    expect(sections).toContain('ID NUMBER');
+    expect(sections).toContain('DATE OF BIRTH');
+    expect(sections).toContain('&bull;&bull;&bull;&bull;&bull;&bull;17');
     for (const field of ['contact_phone', 'finder_phone', 'document_number_hash', 'latitude', 'longitude']) {
       expect(sections + marketplaceTsx).not.toContain(field);
     }
@@ -377,9 +395,12 @@ describe('Full-page Home artboard hierarchy, layout and theme', () => {
 
   it('retains the global focus and design-system typography contracts', () => {
     expect(indexCss).toContain('outline: 2px solid var(--appearance-focus)');
-    expect(fidelityCss).toContain('Bricolage Grotesque');
-    expect(fidelityCss).toContain('Plus Jakarta Sans');
-    expect(fidelityCss).toContain('JetBrains Mono');
+    // GROUP A — the artboard's three typefaces are declared where the ported
+    // page actually reads them.
+    const baseCss = read('src/styles/r4m-ui/base.css');
+    expect(baseCss).toContain("Bricolage Grotesque");
+    expect(baseCss).toContain("Plus Jakarta Sans");
+    expect(baseCss).toContain("JetBrains Mono");
     expect(read('src/components/ui/iconSize.ts')).toContain('export const ICON_LADDER');
   });
 });
