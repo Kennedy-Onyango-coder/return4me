@@ -295,11 +295,22 @@ const mockFoundReportPage = async (page) => {
 
 // The two endpoints the photograph really hits: the OCR read and the category
 // suggestion. Both answer with an ordinary non-document item.
+//
+// `available: true` is NOT decoration: the live page only accepts a suggestion
+// when the answer says it was available (`if (result?.available && …)` in
+// FinderView), because the service returns `available: false` when the provider
+// is unconfigured. services/ocr.ts returns
+// `{ categoryId, confidence, available: true }` on success, so a mock without
+// the flag made the page render its "We could not identify the item type"
+// fallback — the harness was measuring an error state the drawing never shows
+// instead of the drawn one.
 const mockFoundAnalysis = async (page) => {
   await page.route('**/api/items/analyze', (route) => route.fulfill({
-    json: { documentType: 'other', confidence: 0.92, documentNumber: null, fullName: null },
+    json: { documentType: 'other', documentNumber: null, fullName: null, confidence: 0.92, flaggedForReview: false, available: true },
   }));
-  await page.route('**/api/items/suggest-category', (route) => route.fulfill({ json: { categoryId: 'other' } }));
+  await page.route('**/api/items/suggest-category', (route) => route.fulfill({
+    json: { categoryId: 'other', confidence: 0.92, available: true },
+  }));
 };
 
 // A real 1×1 PNG, uploaded through the page's own file input. The camera is not

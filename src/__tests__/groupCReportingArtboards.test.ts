@@ -19,7 +19,15 @@ const app = read('src/App.tsx');
 const reportLostView = read('src/components/ReportLostView.tsx');
 const lostSection = read('src/components/customer/LostReportsSection.tsx');
 const lostWizard = read('src/components/customer/LostReportWizard.tsx');
+const finderView = read('src/components/FinderView.tsx');
+const reportingOverrides = read('src/styles/r4m-ui/r2-reporting-overrides.css');
 const parityConfig = read('design/return4me-design-handoff/tools/parity.config.mjs');
+const lostPresentation = read('src/config/lostReportPresentation.ts');
+
+// The React-free descriptor is imported, not re-read as text: its behaviour (the
+// short drawn label, and the fall-through for a category the drawing does not
+// draw) is what the two source assertions below are checking the wizard honours.
+import { getLostReportCategoryTile } from '../config/lostReportPresentation';
 
 describe('GROUP C — the lost-report page survives a remount', () => {
   it('re-arms its mounted ref when the effect runs, like FinderView does', () => {
@@ -28,6 +36,51 @@ describe('GROUP C — the lost-report page survives a remount', () => {
     // report reads: the wizard stayed on "Loading categories…" forever.
     expect(lostSection).toContain('mountedRef.current = true;');
     expect(lostSection).toContain('return () => { mountedRef.current = false; };');
+  });
+});
+
+describe('GROUP C — the lost-report category tiles are the drawing\'s tiles', () => {
+  // The drawing's step 1 is eight tiles, each an icon chip over one or two words.
+  // The live page used to print the whole taxonomy name in a tile with no chip,
+  // which is why that grid was the largest single block of difference on the
+  // state. These assertions pin both halves of the fix: the descriptor prints the
+  // short word, and the wizard renders the chip.
+  it('prints the drawing\'s short word for each drawn category', () => {
+    expect(getLostReportCategoryTile('national-id', 'National ID Card')).toEqual({
+      label: 'National ID',
+      icon: 'document',
+      drawn: true,
+    });
+    expect(getLostReportCategoryTile('kenya-driving-licence', 'Kenya Driving Licence (Smart DL)'))
+      .toMatchObject({ label: 'Driving Licence', icon: 'licence', drawn: true });
+    expect(getLostReportCategoryTile('passport', 'Travelling Passport'))
+      .toMatchObject({ label: 'Passport', drawn: true });
+    expect(getLostReportCategoryTile('bunch-of-keys', 'Bunch of Keys'))
+      .toMatchObject({ label: 'Keys', icon: 'keys', drawn: true });
+  });
+
+  it('falls through to the real name for a category the drawing does not draw', () => {
+    // No invented short word and no invented icon: an unknown category renders its
+    // true taxonomy name, so a newly seeded category can never be mislabelled.
+    expect(getLostReportCategoryTile('drone', 'Drone (quadcopter)')).toEqual({
+      label: 'Drone (quadcopter)',
+      icon: null,
+      drawn: false,
+    });
+  });
+
+  it('renders the chip and keeps the full category name as the accessible name', () => {
+    expect(lostPresentation).toContain('export function getLostReportCategoryTile');
+    expect(lostWizard).toContain('CATEGORY_TILE_ICONS');
+    expect(lostWizard).toContain('getLostReportCategoryTile(categoryId, categoryName)');
+    // The chip: `.ic` is the class the reporting overrides already style at 36px,
+    // and the glyph inside it is decorative (the label carries the meaning).
+    expect(lostWizard).toContain('<span className="ic" aria-hidden="true">');
+    // Neither the announced name nor the hover title is shortened.
+    expect(lostWizard).toContain('aria-label={categoryName}');
+    expect(lostWizard).toContain('title={categoryName}');
+    // The visible text is the descriptor's word, never the raw taxonomy name.
+    expect(lostWizard).toContain('<span>{tile.label}</span>');
   });
 });
 
@@ -85,6 +138,59 @@ describe('GROUP C — the reporting artboards draw no site footer', () => {
     expect(app).toContain("route.kind !== 'item'");
     expect(app).toContain("&& route.kind !== 'reportLost'");
     expect(app).toContain("&& !(route.kind === 'view' && route.view === 'finder') && (");
+  });
+});
+
+describe('GROUP C — the reporting cards carry the drawing\'s progress bar', () => {
+  it('draws the rail\'s `.bar` under the lost wizard, derived from the step', () => {
+    // The ReportLost artboard carries a 4px `.bar` > `i` under the four circles
+    // at 0% / 33% / 67% / 100%; the page had no bar at all, so every drawn state
+    // differed on a full-width 4px band. The width is computed from the SAME
+    // `step` the rail reads — it cannot describe a step the wizard is not on.
+    expect(lostWizard).toContain('<div className="bar">');
+    expect(lostWizard).toContain('(step / (LOST_REPORT_WIZARD_STEPS.length - 1)) * 100');
+  });
+
+  it('draws the same bar under the found wizard, derived from the step', () => {
+    // ReportFound draws five circles at 0/25/50/75/100%.
+    expect(finderView).toContain('<div className="bar">');
+    expect(finderView).toContain('(step / (FINDER_STEPS.length - 1)) * 100');
+  });
+});
+
+describe('GROUP C — /report-lost is ONE card, drawn once', () => {
+  it('strips the legacy wizard card so the page card is the only frame', () => {
+    // `mockup-fidelity.css` still gives `.r4m-lost-report-wizard` a border,
+    // radius, padding and shadow for the legacy shell. Inside the artboard card
+    // that drew a card inside a card (two frames, 56px of invented padding) in
+    // every drawn state. The override wins on specificity, so the legacy rule
+    // itself is untouched.
+    const rule = reportingOverrides.slice(reportingOverrides.indexOf('.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{'));
+    expect(rule.startsWith('.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{')).toBe(true);
+    for (const declaration of ['padding:0', 'border:0', 'border-radius:0', 'background:transparent', 'box-shadow:none']) {
+      expect(rule.slice(0, rule.indexOf('}'))).toContain(declaration);
+    }
+  });
+
+  it('shows the page heading once: the section\'s copy is dashboard-only', () => {
+    // The public entry point renders the drawing's heading above the card and
+    // opens the section with `startInWizard`, so the section must not print a
+    // second "Report a lost item" inside the card. The private account dashboard
+    // (no page heading, wizard opened from a button) still gets it.
+    expect(lostSection).toContain('{!startInWizard && (');
+    expect(reportLostView).toContain("{'Report a lost item'}");
+    expect(reportLostView).toContain('startInWizard');
+  });
+});
+
+describe('GROUP C — the harness mocks the endpoints\' real contract', () => {
+  it('answers the category suggestion as services/ocr.ts does', () => {
+    // services/ocr.ts returns `{ categoryId, confidence, available: true }`, and
+    // the page only accepts a suggestion when `available` is truthy. A mock
+    // without it made the walk render the "could not identify the item type"
+    // fallback — an error state the drawing never shows.
+    expect(parityConfig).toContain("json: { categoryId: 'other', confidence: 0.92, available: true }");
+    expect(parityConfig).toContain('available: true }');
   });
 });
 

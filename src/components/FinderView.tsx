@@ -1026,6 +1026,15 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             label={'Report a found item progress'}
             className="r4m-artboard-stepper"
           />
+          {/* GROUP C — the ReportFound artboard carries the rail's progress bar
+              (`.bar` > `i`) under the five circles, at 0/25/50/75/100%, and the
+              live page had no bar. Presentation only: the width is derived from
+              the same `step` the rail reads, and it carries no text, so the rail's
+              `aria-current` and the announcement below already say where the
+              journey is. */}
+          <div className="bar">
+            <i style={{ width: `${Math.round((step / (FINDER_STEPS.length - 1)) * 100)}%` }} />
+          </div>
 
           {/* One polite announcement per stage change, for screen readers that do
               not track the rail's aria-current. */}

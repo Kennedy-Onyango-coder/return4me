@@ -246,16 +246,25 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
 
   // ---------------- WIZARD MODE ----------------
   if (wizardOpen) {
+    // GROUP C — on the public /report-lost entry point the page itself renders
+    // the drawing's heading ("Report a lost item" + its one-line explanation)
+    // above the card, and the card in the drawing starts at the step rail. The
+    // section's own copy of that heading therefore stays only for the private
+    // account dashboard (which opens the wizard from a button and has no page
+    // heading of its own) — the same `startInWizard` flag that opened this view.
+    // No state, request or submit path changes.
     return (
       <div className="space-y-5">
-        <div>
-          <h2 className="text-base font-extrabold text-brand-dark-text">
-            {'Report a lost item'}
-          </h2>
-          <p className="mt-1 text-xs text-brand-muted-text leading-relaxed max-w-xl">
-            {'Tell us what you lost and where. We will compare it with found items that are eligible to be claimed.'}
-          </p>
-        </div>
+        {!startInWizard && (
+          <div>
+            <h2 className="text-base font-extrabold text-brand-dark-text">
+              {'Report a lost item'}
+            </h2>
+            <p className="mt-1 text-xs text-brand-muted-text leading-relaxed max-w-xl">
+              {'Tell us what you lost and where. We will compare it with found items that are eligible to be claimed.'}
+            </p>
+          </div>
+        )}
 
         <LostReportWizard
           categories={categories}
