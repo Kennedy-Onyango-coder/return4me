@@ -7,7 +7,7 @@
 .r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{width:100%;min-height:calc(100vh - 76px);padding:48px 0 90px;animation:r4m-report-lost-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{width:100%;max-width:1280px;margin:0 auto;padding:0 32px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-main{flex:999 1 640px;min-width:0}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading{margin:10px 0 28px}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading{margin:10px 0 0}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:52px;line-height:1;font-weight:800;letter-spacing:-.025em;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading p{margin-top:12px;font-size:17px;line-height:1.6;color:#3D4D44;max-width:620px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{margin-top:28px;padding:32px;border:1px solid #E4DDCC;border-radius:28px;background:#fff}
@@ -38,6 +38,11 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out>div{max-width:640px;border-radius:28px;border-color:#E4DDCC;padding:28px}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out h2{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out>div{padding:20px}}
 
+/* GROUP C v2 — the drawing's carried-over band (reference/jsx/ReportLost--step-*.tsx):
+   a 14px #FCE9D6 strip 22px under the intro, magnifier, the carried values and
+   the Clear action pushed to the right end. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-carry{margin-top:22px;padding:14px 16px;border-radius:14px;background:#FCE9D6;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:#5C2A06}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-carry>button{margin-left:auto;border:0;background:none;font:700 13px 'Plus Jakarta Sans',sans-serif;color:#8A3E0B;cursor:pointer;min-height:40px}
 /* The LostReportWizard remains the sole source of report state and validation.
    Widen its existing form to the artboard card and bind the approved step rail. */
 /* GROUP C — ONE CARD, NOT TWO. The ReportLost artboard draws a single white card
@@ -96,7 +101,11 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form .scan{position:absolute;left:0;right:0;top:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:r4m-report-found-scan 2.4s ease-in-out infinite;pointer-events:none}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-success{border-radius:28px;border-color:#E4DDCC}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:20px;border-radius:22px}}
+/* GROUP C v2 — the drawing's phone breakpoint changes ONE thing on this page
+   (`.wrap{padding:0 16px}`), so the 56px heading and the 32px card frame are
+   kept at 390px exactly as at 1440px. The earlier 38–48px clamp and 20px card
+   padding were invented and have been removed. */
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{padding:0 16px}}
 
 /* The handoff step rail is the drawing's `.stp` rail + `.bar`, rendered once by
    the shared Stepper (ui/Stepper.tsx). The `>ol>li>div` overrides that used to
@@ -106,3 +115,17 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone:hover{border-color:#EA7A1C;background:#FDF6EC}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone>p:first-child{margin:0;text-align:center}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{padding:28px 16px}}
+
+/* GROUP C v2 — the drawn stage furniture that has no `.r4m-` prefix in the
+   reference: the accept-state photo tile (220×180, 20px radius), its document
+   lock panel, and the 60px drop-zone icon. Values are copied from
+   reference/jsx/ReportFound--step-1*.tsx. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile{position:relative;flex:0 0 220px;height:180px;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile>img{width:100%;height:100%;object-fit:cover}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-lock{display:grid;place-items:center;width:100%;height:100%;color:#0B3B26}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-drop-icon{width:60px;height:60px;border-radius:50%;background:#E3EFE6;color:#0B3B26;display:flex;align-items:center;justify-content:center}
+/* States the drawing does not paint: the one error banner and the two
+   informational notes (a failed read, and a captured location). Kept in the
+   page's own visual language so they cannot be mistaken for the drawn chrome. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-error{display:flex;gap:10px;align-items:center;margin:0 0 18px;padding:14px 16px;border:1px solid #F2C4C0;border-radius:14px;background:#FDECEA;color:#8A1C12;font-size:14px}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-note{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid #E4DDCC;border-radius:16px;background:#FBF8F1;font-size:13.5px;color:#3D4D44}

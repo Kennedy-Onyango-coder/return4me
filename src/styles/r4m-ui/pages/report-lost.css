@@ -26,5 +26,8 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-reference>div{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:24px;font-weight:600;margin-top:4px;color:#0F2419}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-note{margin:4px 0 0;font-size:13px;line-height:1.5;color:#56655C;max-width:460px}
-@media (max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success{padding:32px 20px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-title{font-size:28px}}
+/* GROUP C v2 — the drawing's phone breakpoint carries ONE rule for this page
+   (`.wrap{padding:0 16px}`), so the success panel keeps its 48px/36px frame and
+   its 36px heading at 390px exactly as it does at 1440px. The earlier 32px/20px
+   shrink and 28px heading were invented and have been removed. */
 @media (prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success .pop{animation:none}}

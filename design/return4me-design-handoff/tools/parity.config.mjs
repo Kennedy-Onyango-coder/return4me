@@ -347,10 +347,10 @@ const uploadFinderPhoto = async (page) => {
 
 /** Stage 3's four required answers, typed the way the drawing shows them. */
 const fillFinderLocation = async (page) => {
-  await page.getByLabel('Date you found the item').fill('2026-11-28');
+  await page.getByLabel('Date you found the item').fill('2026-12-01');
   await page.getByRole('combobox', { name: 'County where you found it', exact: true }).selectOption({ label: 'Nairobi City' });
   await page.getByRole('combobox', { name: 'Sub-county where you found it', exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Exact place').fill('Westgate Mall Reception');
+  await page.getByLabel('Where exactly did you find it?').fill('Westgate Mall Reception');
 };
 
 /** Stage 4's two required answers. */
@@ -380,7 +380,7 @@ const walkFinderToIdentify = async (page) => {
 
 /**
  * The lost wizard's step-3 answers. The two selectors are asked for by ROLE,
- * because their visible labels carry a required "*" that the accessible name
+ * because their visible labels carry a required " *" that the accessible name
  * does not (and "County" is a substring of "Sub-county").
  */
 const fillLostLocation = async (page) => {
@@ -389,6 +389,18 @@ const fillLostLocation = async (page) => {
   await page.getByLabel('Area or neighbourhood').fill('Kencom Stage');
   await page.getByLabel('Lost from').fill('2026-11-28T09:00');
 };
+
+/**
+ * GROUP C v2 — THE DRAWN ROUTE FOR EVERY ReportLost STATE.
+ *
+ * All five states draw the carried-over band ("Carried over from your search:
+ * “national id” · Nairobi City"), because the visitor the drawing depicts came
+ * from a Browse search. The live page reads exactly those two values from the
+ * page's own query string, so the walk arrives the way that visitor did —
+ * `/report-lost?q=national%20id&county=Nairobi%20City` — instead of mocking a
+ * banner into place.
+ */
+const LOST_ROUTE = '/report-lost?q=national%20id&county=Nairobi%20City';
 
 export default {
   'Main--default': {
@@ -526,25 +538,21 @@ export default {
   // Continue, and so on). Nothing here changes the form, its validation or the
   // payload — the walk is what a customer would actually click.
   'ReportLost--step-1': {
-    route: '/report-lost',
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
-    // The drawing shows the first tile chosen and the "all categories" select
-    // reading that same choice, so the walk makes that one click.
+    // The drawing shows the first tile chosen and the category select reading
+    // that same choice, so the walk makes that one click.
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
       await page.waitForTimeout(200);
     },
-    // Mask: the identifying-number cluster the product reveals once a category is
-    // chosen. The drawing's step 1 has no such block, so it is masked rather than
-    // called a defect — the tiles, the select, the free-text field and the footer
-    // are NOT masked.
-    mask: ['.r4m-lost-identifier-cluster'],
-    note: 'the identifier cluster is product-only on this step; everything else is compared',
+    mask: [],
+    note: 'nothing is masked: the field set, the tiles, the select and the footer are the drawing\u2019s',
   },
   'ReportLost--step-2': {
-    route: '/report-lost',
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
@@ -555,10 +563,10 @@ export default {
       await page.waitForTimeout(250);
     },
     mask: [],
-    note: 'the two steps ask for the same kind of detail with different words',
+    note: 'the identifying-number cluster, brand/model/colour/material, description and marks are all drawn on this step',
   },
   'ReportLost--step-3': {
-    route: '/report-lost',
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
@@ -571,10 +579,10 @@ export default {
       await page.waitForTimeout(250);
     },
     mask: [],
-    note: 'the product asks for a lost-from/lost-until window and offers device location; the drawing asks for one date plus five time pills',
+    note: 'county, sub-county, area, landmark and the lost-from/lost-until window are the drawing\u2019s own five answers',
   },
   'ReportLost--step-4': {
-    route: '/report-lost',
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
@@ -590,10 +598,10 @@ export default {
       await page.waitForTimeout(300);
     },
     mask: [],
-    note: 'the product reviews every group with an edit action; the drawing draws a four-row summary and a contact block',
+    note: 'four drawn review cards with one Edit each; the identifying number reads "Saved privately (never shown)"',
   },
   'ReportLost--success': {
-    route: '/report-lost',
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
       await page.route('**/api/lost-reports', (route) => {
@@ -642,7 +650,30 @@ export default {
       await page.waitForTimeout(900);
     },
     mask: [],
-    note: 'the product confirms the type by pre-selecting it in the item-type card and reporting the read there; the drawing draws a separate confirmation card beside the photo',
+    note: 'the accept state is the drawn photo tile beside the "Type confirmed" card; the type card below is the drawing\u2019s own',
+  },
+  'ReportFound--step-2-document': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await uploadFinderPhoto(page);
+      await page.waitForTimeout(250);
+      // A sensitive document is chosen by hand, which is what switches the
+      // details card to its document variant and hides the photo.
+      await page.getByLabel('Choose or correct the item type').selectOption({ label: 'National ID Card' });
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(500);
+      await page.getByLabel('Document type').fill('National ID Card');
+      await page.getByLabel('Name on document').fill('Jane Wanjiru Kamau');
+      await page.getByLabel('Document or reference number').fill('12345617');
+      await page.waitForTimeout(300);
+    },
+    mask: [],
+    note: 'the document variant is chosen by the category\u2019s is_sensitive_document flag, not by its name',
   },
   'ReportFound--step-2': {
     route: '/found',
@@ -655,7 +686,7 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product asks for a description and typed category attributes; the drawing asks for a short title, colour/brand/model, a printed name and free text',
+    note: 'the drawing\u2019s own item name, description and brand/model/colour card',
   },
   'ReportFound--step-3': {
     route: '/found',
@@ -671,7 +702,7 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product assigns the drop-off agent itself (a nearby verified hub) and never offers an agent picker, so the drawing radio cards have no live counterpart',
+    note: 'the agent is assigned by the server, never chosen here; the "Where" step carries the matching notice',
   },
   'ReportFound--step-4': {
     route: '/found',
@@ -684,7 +715,7 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product requires an email address beside the M-Pesa number (it is how the private tracking link is delivered); the drawing asks for a name and a number',
+    note: 'M-Pesa phone and email are both required, as drawn, with the drawn help lines and the private-link note',
   },
   'ReportFound--step-5': {
     route: '/found',
@@ -700,7 +731,7 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product reviews four groups with an edit action each; the drawing draws four plain summary tiles',
+    note: 'four drawn summary tiles with one Edit each; the contact values are shown masked, as drawn',
   },
   'ReportFound--success': {
     route: '/found',
@@ -713,9 +744,10 @@ export default {
             id: 'R4M-9K2PQ',
             status: 'at_agent',
             assignedAgent: { business_name: 'Furusato Japanese Restaurant', location_address: 'Off General Mathenge Roundabout, Westlands', contact_phone: '+254 700 000 000' },
-            categoryProposalStatus: 'not_requested',
+            categoryProposalStatus: 'submitted',
           },
-          trackingUrl: '',
+          trackingUrl: 'https://return4me.co.ke/found/track?t=R4MTRACKEXAMPLE1',
+          trackingEmailStatus: 'sent',
         },
       }));
     },
@@ -725,11 +757,11 @@ export default {
       await fillFinderContact(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(350);
-      await page.getByRole('button', { name: 'Submit Report & Assign Agent', exact: true }).click();
+      await page.getByRole('button', { name: 'Submit found report', exact: true }).click();
       await page.waitForTimeout(900);
     },
     mask: [],
-    note: 'the product also prints the agent contact block and the "write this code down" warning; the drawing shows the code and two actions only',
+    note: 'the drawn dark board with the assigned agent, the drop-off code, the private link and the suggestion note; the agent phone is masked',
   },
   // ---------------------------------------------------------------------------
   // GROUP D — the public entry boards: Become an Agent and the Sign in / Register
