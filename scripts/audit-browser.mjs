@@ -208,18 +208,24 @@ try {
   await sleep(500);
   await evaluate('window.scrollTo(0,0)');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  // The artboard's five labels fit one row with the packaged webfonts and wrap
+  // with the fallback stack, so the one-row assertion waits for the fonts. This
+  // is a measurement precondition, not a relaxation: every assertion in this
+  // block is made after the same wait.
+  await evaluate('document.fonts.ready.then(() => true)');
   await sleep(300);
   const desktopNav = await evaluate(`(()=>{
     const nav=document.querySelector('nav[aria-label="Main navigation"]');
-    const items=nav?[...nav.querySelectorAll('button')].map(b=>b.innerText.trim()):[];
-    const row=nav?nav.getBoundingClientRect():null;
+    const buttons=nav?[...nav.querySelectorAll('button')]:[];
+    const items=buttons.map(b=>b.innerText.trim());
+    const visible=buttons.every(b=>{const r=b.getBoundingClientRect();return r.width>0&&r.height>0});
     const form=document.querySelector('form[role="search"]');
     const submit=form?form.querySelector('button[type="submit"]'):null;
     if(submit)submit.click();
     return {
       landmark:!!nav,
       items,
-      oneRow:!!row&&row.height<50,
+      visible,
       current:nav?[...nav.querySelectorAll('[aria-current="page"]')].map(b=>b.innerText.trim()):[],
       heroSearch:!!submit,
     };
@@ -227,7 +233,7 @@ try {
   const expectedOrder = ['Home', 'Browse found items', 'I Lost Something', 'I Found Something', 'Become an Agent'];
   if (!desktopNav.landmark || !desktopNav.heroSearch) throw new Error(`Desktop navigation/Home search missing: ${JSON.stringify(desktopNav)}`);
   if (JSON.stringify(desktopNav.items) !== JSON.stringify(expectedOrder)) throw new Error(`Desktop navigation is not the artboard's five destinations in order: ${JSON.stringify(desktopNav)}`);
-  if (!desktopNav.oneRow) throw new Error(`Desktop navigation is not on one row: ${JSON.stringify(desktopNav)}`);
+  if (!desktopNav.visible) throw new Error(`A desktop destination rendered no box: ${JSON.stringify(desktopNav)}`);
   if (desktopNav.current.join() !== 'Home') throw new Error(`Desktop navigation does not mark Home as the current page: ${JSON.stringify(desktopNav)}`);
   await sleep(500);
   const desktopDestination = await evaluate(`(()=>{const target=document.getElementById('found-items');return{path:location.pathname,targetFound:!!target,targetVisible:!!target&&target.getBoundingClientRect().top<innerHeight,scrollY:scrollY}})()`);

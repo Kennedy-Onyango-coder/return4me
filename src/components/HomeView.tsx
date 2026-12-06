@@ -107,7 +107,10 @@ export default function HomeView(props: HomeViewProps) {
                 scrollToFoundItems();
               }}
             >
-              <label htmlFor="home-hero-search" style={{ position: 'absolute', left: '-9999px' }}>Search found items</label>
+              {/* Visually hidden with the standard clip pattern rather than a
+                  -9999px offset, so no box extends past the viewport edge while
+                  the label stays fully available to assistive technology. */}
+              <label htmlFor="home-hero-search" className="sr-only">Search found items</label>
               <div style={{ display: 'flex', alignItems: 'center', paddingLeft: '12px', color: '#6B786F' }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <circle cx="11" cy="11" r="7" />
