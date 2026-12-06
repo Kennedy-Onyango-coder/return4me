@@ -1,7 +1,69 @@
 // Map every reference state to the live route. Fill in setup/after so the live page shows the same state
 // (mock APIs with page.route, set auth cookie, click the tab/step). Use small masks only.
+const mainDefaultItems = [
+  {
+    id: 'R4M-717H',
+    is_sensitive_document: false,
+    photo_url: null,
+    category_id: 'other',
+    category_label: 'Other \u00b7 Non-document',
+    item_name: 'Paper Punch',
+    description: 'Blue Kangaroo 520 paper punch',
+    location_description: 'Westgate Mall Reception',
+    administrative_unit_name: 'Westlands',
+    found_county: 'Nairobi City',
+    found_date: null,
+    created_at: '2026-12-01T16:58:00',
+    status: 'at_agent',
+  },
+  {
+    id: 'R4M-801Y',
+    is_sensitive_document: false,
+    photo_url: null,
+    category_id: 'other',
+    category_label: 'TV Remote',
+    item_name: 'TV Remote',
+    description: 'Black Vitron Remote',
+    location_description: 'Kiambiu',
+    administrative_unit_name: 'Kamukunji',
+    found_county: 'Nairobi City',
+    found_date: null,
+    created_at: '2026-10-09T23:42:00',
+    status: 'at_agent',
+  },
+  {
+    id: 'R4M-342K',
+    is_sensitive_document: true,
+    photo_url: null,
+    category_id: 'national-id',
+    category_label: 'National ID',
+    item_name: 'National ID Card',
+    description: '',
+    location_description: 'Kencom Stage',
+    administrative_unit_name: 'Starehe',
+    found_county: 'Nairobi City',
+    found_date: '2026-11-28T00:00:00',
+    created_at: '2026-11-28T09:14:00',
+    status: 'at_agent',
+  },
+];
+
 export default {
-  'Main--default': { route: '/', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
+  'Main--default': {
+    route: '/',
+    // The artboard's own sample data: three found items, one sensitive, so the
+    // live page renders the same card shells in the same order.
+    setup: async (page) => {
+      await page.route('**/api/items/search', (route) => route.fulfill({ json: mainDefaultItems }));
+      await page.route('**/api/categories', (route) => route.fulfill({ json: [
+        { id: 'national-id', name: 'National ID', label: 'National ID Card' },
+        { id: 'other', name: 'Other', label: 'Other \u00b7 Non-document' },
+      ] }));
+      await page.route('**/api/stats', (route) => route.fulfill({ json: { activeAgentsCount: 42 } }));
+      await page.route('**/api/customer/me', (route) => route.fulfill({ json: { signedIn: false } }));
+    },
+    mask: [],
+  },
   'Browse--default': { route: '/lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Browse--documents-chip': { route: '/lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Browse--no-results-report-lost': { route: '/lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },

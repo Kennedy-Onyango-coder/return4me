@@ -223,20 +223,34 @@ export default function HomeMarketplace({
 
   if (homepagePreview) {
     return (
-      <section id="found-items" aria-labelledby="found-items-heading" className="r4m-public-marketplace r4m-home-marketplace-preview">
-        <div className="r4m-home-section-inner">
-          <div className="r4m-home-marketplace-heading">
-            <div><p className="r4m-home-eyebrow">Recently found</p><h2 id="found-items-heading">Waiting for their owners</h2></div>
-            <Button variant="outline" size="sm" onClick={onBrowseAll}>Browse all found items <ChevronRight size={14}/></Button>
+      <section id="found-items" aria-labelledby="found-items-heading" className="wrap" style={{ paddingTop: '120px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '24px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="eyebrow">Recently found</div>
+            <h2 id="found-items-heading" className="d" style={{ margin: '0', fontSize: '52px', lineHeight: '1.02', fontWeight: '800' }}>Waiting for their owners</h2>
           </div>
+          <button type="button" className="btn btn-g" onClick={onBrowseAll}>
+            Browse all found items
+            <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
           {loading ? (
-            <div className="r4m-home-preview-grid" aria-label="Loading recently found items"><Skeleton/><Skeleton/><Skeleton/></div>
+            <div style={{ marginTop: '40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }} aria-label="Loading recently found items"><Skeleton/><Skeleton/><Skeleton/></div>
           ) : error ? (
-            <EmptyState icon={PackageSearch} title="Found items are temporarily unavailable" description="Please try again in a moment." action={onRetry ? <Button variant="outline" size="sm" onClick={onRetry}>Try Again</Button> : undefined}/>
+            <div role="alert" style={{ marginTop: '40px', padding: '32px', borderRadius: '24px', background: '#fff', border: '1px solid #E4DDCC', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '18px' }}>
+              <div>
+                <h3 className="d" style={{ margin: '0', fontSize: '24px', fontWeight: '700' }}>Found items are temporarily unavailable</h3>
+                <p style={{ margin: '6px 0 0', fontSize: '15px', color: '#56655C' }}>Please try again in a moment.</p>
+              </div>
+              {onRetry && <button type="button" className="btn btn-g" onClick={onRetry}>Try Again</button>}
+            </div>
           ) : filteredItems.length === 0 ? (
-            <EmptyState icon={PackageSearch} title="No found items to show yet" description="New items appear here after an approved agent has received and verified them."/>
+            <div style={{ marginTop: '40px', padding: '32px', borderRadius: '24px', background: '#fff', border: '1px solid #E4DDCC' }}>
+              <h3 className="d" style={{ margin: '0', fontSize: '24px', fontWeight: '700' }}>No found items to show yet</h3>
+              <p style={{ margin: '6px 0 0', fontSize: '15px', color: '#56655C' }}>New items appear here after an approved agent has received and verified them.</p>
+            </div>
           ) : (
-            <div className="r4m-home-preview-grid">
+            <div style={{ marginTop: '40px', display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '24px' }}>
               {filteredItems.slice(0, 3).map((item: any) => {
                 const isSensitive = item.is_sensitive_document !== false;
                 const hasPhoto = Boolean(item.photo_url) && !isSensitive;
@@ -245,29 +259,106 @@ export default function HomeMarketplace({
                 const location = [item.location_description, item.administrative_unit_name, resolveCountyName(item.found_county) || item.found_county].filter(Boolean).filter((value, index, values) => values.indexOf(value) === index).join(' · ');
                 const reference = String(item.id || '').substring(0, 8).toUpperCase();
                 return (
-                  <article className="r4m-home-preview-card" key={item.id}>
-                    <a href={`/item/${encodeURIComponent(item.id)}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onOpenItem(String(item.id)); }}>
-                      <div className={`r4m-home-preview-image ${isSensitive ? 'is-sensitive' : ''}`}>
-                        {hasPhoto ? <img src={item.photo_url} alt="" loading="lazy" decoding="async"/> : isSensitive ? <div className="r4m-home-preview-document"><Lock size={25}/><span>Photo hidden for privacy</span></div> : <div className="r4m-home-preview-generic"><PackageSearch size={38}/></div>}
-                        <span className="r4m-home-preview-status"><ShieldCheck size={11}/> With approved agent</span>
-                        {hasPhoto && <span className="r4m-home-preview-photo"><Lock size={10}/> Photo</span>}
+                  <a
+                    className="icard lift"
+                    key={item.id}
+                    href={`/item/${encodeURIComponent(item.id)}`}
+                    onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onOpenItem(String(item.id)); }}
+                  >
+                    <div className={isSensitive ? 'media sens' : 'media ph'} style={isSensitive ? { display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '14px' } : undefined}>
+                      {hasPhoto ? (
+                        <img className="obj" src={item.photo_url} alt="" loading="lazy" decoding="async" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                      ) : isSensitive ? (
+                        <svg viewBox="0 0 160 100" width="150" height="94" aria-hidden="true">
+                          <rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" strokeWidth="2.5" />
+                          <rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A" />
+                          <circle cx="34" cy="38" r="8" fill="#2C6E50" />
+                          <path d="M22 62c3-10 21-10 24 0" fill="#2C6E50" />
+                          <rect x="62" y="24" width="72" height="6" rx="3" fill="#2C6E50" />
+                          <rect x="62" y="38" width="56" height="6" rx="3" fill="#2C6E50" />
+                          <rect x="62" y="52" width="64" height="6" rx="3" fill="#2C6E50" />
+                          <rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44" />
+                        </svg>
+                      ) : (
+                        <svg className="obj" viewBox="0 0 200 140" width="100%" height="100%" aria-hidden="true">
+                          <ellipse cx="100" cy="118" rx="52" ry="8" fill="#000" opacity=".08" />
+                          <path d="M60 56h80a10 10 0 0 1 10 10v44a10 10 0 0 1-10 10H60a10 10 0 0 1-10-10V66a10 10 0 0 1 10-10z" fill="#C9BEA6" />
+                          <path d="M50 66h100v-6a10 10 0 0 0-10-10h-80a10 10 0 0 0-10 10z" fill="#DCD3C0" />
+                          <rect x="86" y="56" width="28" height="74" rx="4" fill="#B4A78C" opacity=".7" />
+                        </svg>
+                      )}
+                      {isSensitive ? (
+                        <span className="pill" style={{ background: 'rgba(245,162,92,.16)', color: '#F5B37A', border: '1px solid rgba(245,162,92,.35)' }}>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+                            <rect x="4" y="11" width="16" height="10" rx="2" />
+                            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                          </svg>
+                          Photo hidden for privacy
+                        </span>
+                      ) : null}
+                      <span className="pill" style={{ position: 'absolute', left: '14px', top: '14px', background: '#fff', color: '#0B3B26' }}>
+                        <span className="dot" />
+                        With approved agent
+                      </span>
+                      {hasPhoto && (
+                        <span className="pill" style={{ position: 'absolute', right: '14px', top: '14px', background: 'rgba(15,36,25,.75)', color: '#fff' }}>
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+                            <path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <circle cx="12" cy="13" r="3.5" />
+                          </svg>
+                          Photo
+                        </span>
+                      )}
+                    </div>
+                    <div className="ibody">
+                      <div style={{ fontSize: '12px', fontWeight: '700', color: '#B65410', textTransform: 'uppercase', letterSpacing: '.08em' }}>
+                        {isSensitive ? 'Sensitive document' : (item.category_label || 'Other \u00b7 Non-document')}
                       </div>
-                      <div className="r4m-home-preview-content">
-                        <p className="r4m-home-preview-kicker">{isSensitive ? 'Sensitive document' : item.category_label || 'Other · non-document'}</p>
-                        <h3>{title}</h3>
-                        <p className="r4m-home-preview-description">{isSensitive ? 'Details are kept private to protect document information.' : item.description || 'Found item held by an approved agent.'}</p>
-                        {location && <p className="r4m-home-preview-meta"><MapPin size={12}/>{location}</p>}
-                        <p className="r4m-home-preview-meta"><CalendarDays size={12}/>{item.found_date ? formatReportDate(item.found_date) : 'Date found not provided'}</p>
-                        <div className="r4m-home-preview-agent"><span className="r4m-home-preview-agent-mark">FJ</span><span><strong>Held by approved agent</strong><small>Secure collection after ownership checks</small></span></div>
-                        <div className="r4m-home-preview-link"><span>View item details</span><span>{reference} <ArrowRight size={13}/></span></div>
+                      <h3 className="d" style={{ margin: '0', fontSize: '24px', fontWeight: '700' }}>{title}</h3>
+                      <p className={isSensitive ? 'm' : undefined} style={isSensitive ? { margin: '0', fontSize: '13.5px', color: '#56655C' } : { margin: '0', fontSize: '14.5px', color: '#56655C' }}>
+                        {isSensitive ? 'Details are kept private to protect document information.' : (item.description || 'Found item held by an approved agent.')}
+                      </p>
+                      <ul className="facts">
+                        {location && (
+                          <li>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" />
+                              <circle cx="12" cy="9.5" r="2.5" />
+                            </svg>
+                            {location}
+                          </li>
+                        )}
+                        <li>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="16" rx="2" />
+                            <path d="M3 10h18M8 3v4M16 3v4" />
+                          </svg>
+                          {item.found_date ? `Found ${formatReportDate(item.found_date)}` : 'Date found not provided'}
+                          {item.created_at ? ` \u00b7 Reported ${formatReportDateTime(item.created_at)}` : ''}
+                        </li>
+                      </ul>
+                      <div className="agent">
+                        <div className="av">AG</div>
+                        <div style={{ minWidth: '0' }}>
+                          <div style={{ fontSize: '13.5px', fontWeight: '700' }}>Held by an approved agent</div>
+                          <div style={{ fontSize: '12.5px', color: '#56655C' }}>Secure collection after ownership checks</div>
+                        </div>
                       </div>
-                    </a>
-                  </article>
+                    </div>
+                    <div className="ifoot">
+                      <span>View item details</span>
+                      <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <span className="m" style={{ fontSize: '12.5px', color: '#56655C' }}>{reference}</span>
+                        <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                      </span>
+                    </div>
+                  </a>
                 );
               })}
             </div>
           )}
-        </div>
       </section>
     );
   }
