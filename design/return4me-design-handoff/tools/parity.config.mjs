@@ -731,10 +731,79 @@ export default {
     mask: [],
     note: 'the product also prints the agent contact block and the "write this code down" warning; the drawing shows the code and two actions only',
   },
-  'BecomeAgent--default': { route: '/become-an-agent', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Auth--sign-in': { route: '/sign-in', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Auth--sign-in-code': { route: '/sign-in', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Auth--register': { route: '/sign-in', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
+  // ---------------------------------------------------------------------------
+  // GROUP D — the public entry boards: Become an Agent and the Sign in / Register
+  // page. Both are read-only draws of a public page, so all each one needs is the
+  // chrome the navbar asks for — the same `mockPublicChrome` the browse and item
+  // states use (no customer session, the real category list, no test mode).
+  // Neither page fetches anything else (BecomeAgentView and SignInView make no
+  // network call at all), so there is nothing to walk: the drawing IS the page's
+  // default state, and no `after` step is invented to reach it.
+  //
+  // WHY THESE NOTES EXIST. Neither page matched its artboard in this slice, and
+  // the difference is STRUCTURE, not style. Each one is written down here so the
+  // next slice starts from the list instead of a fresh measurement:
+  //
+  //   BecomeAgent--default — the drawing is a marketing shell that ends in an
+  //   application: eyebrow "For shops, restaurants & receptions", the h1 "Turn
+  //   your counter into a return point.", a photographed side panel carrying a
+  //   "Verified Return4me Partner Point" badge, three "Why join" cards, a
+  //   four-step "From drop-off to handover" rail, a "What you'll need" checklist,
+  //   the SIX-field application (business name, contact person, county,
+  //   area/landmark, personal M-Pesa number, opening hours, two photo uploads,
+  //   the agreement checkbox, "Submit application") and a four-question FAQ. The
+  //   live page argues the same case in its own structure — why it matters, the
+  //   three responsibilities, the requirements, the three REAL approval stages,
+  //   the closing CTA — and carries NO application form on purpose: /agent_portal
+  //   already owns those fields, the uploads and the agreement. A second form
+  //   here would be a second registration path.
+  //
+  //   Auth--sign-in — the drawing is ONE page: a photographic half ("One account
+  //   to report, claim and track.") beside a form half that reads "Welcome back"
+  //   and holds Sign in / Register TABS, a phone field and a "Send sign-in code"
+  //   button. The live /sign-in is the two-account CHOOSER (Owner/Claimant vs
+  //   Agent) that hands off to the surface owning the credentials; the
+  //   phone-and-code form is drawn by that destination surface, not here.
+  //
+  //   Auth--sign-in-code / Auth--register — the drawing's second step and its
+  //   Register tab of that same page. The live route has no code step and no
+  //   registration form of its own, for the same reason: one sign-in path per
+  //   account type.
+  //
+  // The masks are empty on purpose. Nothing is obscured because the app cannot
+  // draw it; the whole page is compared and the number is reported as it is.
+  'BecomeAgent--default': {
+    route: '/become-an-agent',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+    },
+    mask: [],
+    note: 'the drawing ends in an application form with uploads and an agreement; the live page explains the role and hands registration to /agent_portal, which already owns those fields',
+  },
+  'Auth--sign-in': {
+    route: '/sign-in',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+    },
+    mask: [],
+    note: 'the drawing is the phone-and-code form with Sign in/Register tabs; the live route is the two-account chooser and the form lives on the surface each path opens',
+  },
+  'Auth--sign-in-code': {
+    route: '/sign-in',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+    },
+    mask: [],
+    note: 'the drawing draws the code step of the same page; the live route never asks for a code itself because the destination surface does',
+  },
+  'Auth--register': {
+    route: '/sign-in',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+    },
+    mask: [],
+    note: 'the drawing draws its Register tab on the same page; the live route has no registration form, because registration belongs to the account surface it opens',
+  },
   'Claimant--overview': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Claimant--claims': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Claimant--claims-paying': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
