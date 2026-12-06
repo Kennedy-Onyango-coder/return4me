@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: Main--default</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;color:#0B3B26;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .3s}
+.ib:hover{transform:rotate(-14deg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:0 20px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(234,122,28,.8)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.4)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+.lift{transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s,border-color .3s}
+.lift:hover{transform:translateY(-6px);box-shadow:0 28px 50px -26px rgba(11,59,38,.45);border-color:#CFC6B0}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.rv{animation:rise .9s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.28s}.d4{animation-delay:.38s}.d5{animation-delay:.5s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,160,90,.55)}70%{box-shadow:0 0 0 8px rgba(34,160,90,0)}100%{box-shadow:0 0 0 0 rgba(34,160,90,0)}}
+.dot{width:8px;height:8px;border-radius:50%;background:#22A05A;animation:pulse 2s infinite;flex:none}
+.in{width:100%;min-height:50px;padding:0 16px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+/* hero */
+@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+.heroimg{width:100%;height:100%;object-fit:cover;object-position:60% 60%;animation:kb 9s cubic-bezier(.2,.7,.2,1) both}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,33,21,.92) 0%,rgba(7,33,21,.72) 42%,rgba(7,33,21,.08) 75%)}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.bob{animation:bob 5s ease-in-out infinite}
+.bob2{animation:bob 6s ease-in-out 1.2s infinite}
+.search{display:flex;gap:8px;padding:8px;background:#fff;border-radius:18px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);flex-wrap:wrap}
+.search .in{border:0;flex:1 1 260px;min-width:0}
+.search .in:focus{box-shadow:none}
+/* marquee */
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.mq{display:flex;gap:0;width:max-content;animation:mq 40s linear infinite}
+.mqi{display:flex;align-items:center;gap:18px;padding:0 18px;font-weight:700;font-size:17px;color:#0B3B26;white-space:nowrap}
+.mqi i{width:7px;height:7px;border-radius:50%;background:#EA7A1C;display:block}
+/* steps */
+@keyframes dash{to{stroke-dashoffset:-40}}
+.dashline{stroke-dasharray:6 8;animation:dash 2.4s linear infinite}
+.step{position:relative;padding:32px;border-radius:24px;background:#fff;border:1px solid #E4DDCC}
+.num{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+.step ul{margin:18px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+.step li{display:flex;gap:10px;font-size:14.5px;line-height:1.5;color:#3D4D44}
+.step li svg{flex:none;margin-top:3px;color:#145236}
+/* item cards */
+.icard{display:flex;flex-direction:column;background:#fff;border:1px solid #E4DDCC;border-radius:24px;overflow:hidden;text-decoration:none;color:#0F2419}
+.icard:hover{color:#0F2419}
+.media{position:relative;height:210px;overflow:hidden}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.ph .obj{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.icard:hover .ph .obj{transform:scale(1.07) rotate(-2deg)}
+.sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ibody{padding:20px 22px 6px;display:flex;flex-direction:column;gap:6px;flex:1}
+.facts{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.facts li{display:flex;gap:10px;font-size:13.5px;color:#3D4D44;line-height:1.45}
+.facts svg{flex:none;margin-top:2px;color:#6B786F}
+.agent{display:flex;gap:12px;align-items:center;margin-top:14px;padding:12px;border-radius:14px;background:#F3EEE2}
+.av{width:40px;height:40px;border-radius:12px;background:#0B3B26;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none}
+.ifoot{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;margin-top:14px;border-top:1px solid #EFE9DB;font-weight:700;font-size:14px;color:#0B3B26}
+.ifoot .arr{transition:transform .3s}
+.icard:hover .ifoot .arr{transform:translateX(5px)}
+.zoom img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.zoom:hover img{transform:scale(1.04)}
+.foot a{color:#CFE3D6;text-decoration:none;font-size:14.5px}.foot a:hover{color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.scrim{background:rgba(7,33,21,.78)}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden">
+
+<header class="nav">
+<div class="wrap navin">
+<a href="/" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main">
+<a href="/" class="on">Home</a>
+<a href="/lost">Browse found items</a>
+<a href="/report-lost">I Lost Something</a>
+<a href="/found">I Found Something</a>
+<a href="/become-an-agent">Become an Agent</a>
+</nav>
+<div class="acts">
+<button class="ib" aria-label="Switch to dark appearance"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<a href="/sign-in" class="btn btn-g">Sign in</a>
+<a href="/sign-in" class="btn btn-p">Register</a>
+</div>
+</div>
+</header>
+
+<section class="wrap" style="padding-top: 28px">
+<div style="position: relative; border-radius: 32px; overflow: hidden; min-height: 640px; display: flex; align-items: center; background: #0B3B26">
+<img class="heroimg" src="/assets/return4me-hero-found-id-nairobi-1440w.webp" alt="A passer-by picking up a Kenyan national ID card from a Nairobi pavement" style="position: absolute; inset: 0">
+<div class="scrim"></div>
+<div style="position: relative; padding: 64px; max-width: 700px; display: flex; flex-direction: column; gap: 24px; color: #fff">
+<div class="rv" style="display: inline-flex; align-self: flex-start; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); font-size: 13px; font-weight: 700"><span class="dot"></span>Kenya's lost &amp; found coordination platform</div>
+<h1 class="d rv d1" style="margin: 0; font-size: 72px; line-height: .98; font-weight: 800">Lost something?<br><span style="color: #F5A25C">Find your way back.</span></h1>
+<p class="rv d2" style="margin: 0; font-size: 19px; line-height: 1.6; color: #DCEBE1; max-width: 560px">Report lost items, browse found items and collect yours from an approved agent near you. Document photos stay hidden and personal details stay masked.</p>
+<form class="search rv d3" action="Browse.dc.html" role="search">
+<label for="hq" style="position: absolute; left: -9999px">Search found items</label>
+<div style="display: flex; align-items: center; padding-left: 12px; color: #6B786F"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></div>
+<input id="hq" class="in" placeholder="Name, ID number, plate number or item details">
+<a href="/lost" class="btn btn-p" style="min-height: 50px">Search<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</form>
+<div class="rv d4" style="display: flex; gap: 12px; flex-wrap: wrap">
+<a href="/report-lost" class="btn btn-o">I lost something</a>
+<a href="/found" class="btn btn-l">I found something</a>
+</div>
+<p class="rv d5" style="margin: 0; font-size: 13px; color: #A9C4B3">Recovery is not guaranteed. Results are masked to protect privacy.</p>
+</div>
+<div class="bob" style="position: absolute; right: 48px; top: 64px; width: 290px; padding: 16px; border-radius: 18px; background: rgba(255,255,255,.96); box-shadow: 0 24px 50px -20px rgba(0,0,0,.5); display: flex; gap: 12px; align-items: center">
+<div style="width: 46px; height: 46px; border-radius: 12px; background: #E3EFE6; display: flex; align-items: center; justify-content: center; color: #0B3B26; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><path d="m3 9 2.5-5h13L21 9"></path><path d="M12 13v4"></path></svg></div>
+<div style="min-width: 0"><div style="font-size: 12px; font-weight: 700; color: #B65410">New found item</div><div style="font-weight: 800; font-size: 15px">Paper Punch</div><div style="font-size: 12.5px; color: #56655C">With approved agent · Westlands</div></div>
+</div>
+<div class="bob2" style="position: absolute; right: 120px; bottom: 56px; width: 270px; padding: 16px; border-radius: 18px; background: #0B3B26; color: #fff; border: 1px solid rgba(255,255,255,.18); box-shadow: 0 24px 50px -20px rgba(0,0,0,.6); display: flex; gap: 12px; align-items: center">
+<div style="width: 46px; height: 46px; border-radius: 12px; background: rgba(245,162,92,.18); display: flex; align-items: center; justify-content: center; color: #F5A25C; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+<div><div style="font-weight: 800; font-size: 15px">National ID Card</div><div class="m" style="font-size: 12.5px; color: #A9C4B3">J•••• W•••• · ••17</div><div style="font-size: 12px; color: #A9C4B3">Photo hidden for privacy</div></div>
+</div>
+</div>
+</section>
+
+<section aria-label="Items people report" style="margin-top: 36px; padding: 18px 0; border-top: 1px solid #E4DDCC; border-bottom: 1px solid #E4DDCC; overflow: hidden; background: #F1ECDF">
+<div class="mq">
+<div class="mqi">National ID Card<i></i>Kenya Driving Licence<i></i>Vehicle Logbook<i></i>Travelling Passport<i></i>KCSE Certificates<i></i>Smartphones<i></i>Wallets<i></i>Bunch of Keys<i></i>Number Plates<i></i>Laptops<i></i>ATM Cards<i></i>Title Deeds<i></i>Backpacks<i></i>AirPods<i></i></div>
+<div class="mqi" aria-hidden="true">National ID Card<i></i>Kenya Driving Licence<i></i>Vehicle Logbook<i></i>Travelling Passport<i></i>KCSE Certificates<i></i>Smartphones<i></i>Wallets<i></i>Bunch of Keys<i></i>Number Plates<i></i>Laptops<i></i>ATM Cards<i></i>Title Deeds<i></i>Backpacks<i></i>AirPods<i></i></div>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 110px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="max-width: 640px; display: flex; flex-direction: column; gap: 14px">
+<div class="eyebrow">How it works</div>
+<h2 class="d" style="margin: 0; font-size: 52px; line-height: 1.02; font-weight: 800">Three people. One safe handover.</h2>
+</div>
+<p style="margin: 0; max-width: 420px; font-size: 16.5px; line-height: 1.65; color: #3D4D44">Items never change hands between strangers. Every handover happens at an approved agent who checks the owner's ID against the item.</p>
+</div>
+<div style="position: relative; margin-top: 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
+<svg aria-hidden="true" width="100%" height="4" style="position: absolute; top: 58px; left: 0; z-index: 0"><line x1="8%" y1="2" x2="92%" y2="2" stroke="#D9CBAE" stroke-width="2" class="dashline"></line></svg>
+<article class="step lift" style="z-index: 1">
+<div class="num" style="background: #FCE9D6; color: #B65410">01</div>
+<h3 class="d" style="margin: 22px 0 0; font-size: 26px; font-weight: 700">The finder</h3>
+<p style="margin: 8px 0 0; color: #56655C; font-size: 15px; line-height: 1.55">Snaps a photo, reports it in under two minutes and drops it at an agent.</p>
+<ul>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Our system suggests the item type</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Gets a drop-off code for the agent</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Receives an M-Pesa reward on handover</li>
+</ul>
+</article>
+<article class="step lift" style="z-index: 1">
+<div class="num" style="background: #0B3B26; color: #fff">02</div>
+<h3 class="d" style="margin: 22px 0 0; font-size: 26px; font-weight: 700">The approved agent</h3>
+<p style="margin: 8px 0 0; color: #56655C; font-size: 15px; line-height: 1.55">A verified partner shop that receives, holds and hands items over.</p>
+<ul>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Confirms the finder's drop-off code</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Verifies and lists the item</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Matches the owner's ID before release</li>
+</ul>
+</article>
+<article class="step lift" style="z-index: 1">
+<div class="num" style="background: #E3EFE6; color: #0B3B26">03</div>
+<h3 class="d" style="margin: 22px 0 0; font-size: 26px; font-weight: 700">The owner</h3>
+<p style="margin: 8px 0 0; color: #56655C; font-size: 15px; line-height: 1.55">Searches or reports it lost, claims it and collects it in person.</p>
+<ul>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Gets alerted when a match appears</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Pays the recovery fee by M-Pesa</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Collects with a code and their ID</li>
+</ul>
+</article>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 120px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div class="eyebrow">Recently found</div>
+<h2 class="d" style="margin: 0; font-size: 52px; line-height: 1.02; font-weight: 800">Waiting for their owners</h2>
+</div>
+<a href="/lost" class="btn btn-g">Browse all found items<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+</div>
+<div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px">
+
+<a href="/item/R4M-717HER" class="icard lift">
+<div class="media ph">
+<svg class="obj" viewBox="0 0 200 140" width="100%" height="100%" aria-hidden="true"><ellipse cx="100" cy="118" rx="66" ry="8" fill="#000" opacity=".08"></ellipse><rect x="48" y="62" width="104" height="50" rx="10" fill="#1E5BB8"></rect><rect x="48" y="62" width="104" height="14" rx="7" fill="#2E72D6"></rect><path d="M62 62c0-18 76-18 76 0" fill="none" stroke="#1A3F7A" stroke-width="10" stroke-linecap="round"></path><circle cx="80" cy="96" r="5" fill="#0F2E5C"></circle><circle cx="120" cy="96" r="5" fill="#0F2E5C"></circle></svg>
+<span class="pill" style="position: absolute; left: 14px; top: 14px; background: #fff; color: #0B3B26"><span class="dot"></span>With approved agent</span>
+<span class="pill" style="position: absolute; right: 14px; top: 14px; background: rgba(15,36,25,.75); color: #fff"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Photo</span>
+</div>
+<div class="ibody">
+<div style="font-size: 12px; font-weight: 700; color: #B65410; text-transform: uppercase; letter-spacing: .08em">Other · Non-document</div>
+<h3 class="d" style="margin: 0; font-size: 24px; font-weight: 700">Paper Punch</h3>
+<p style="margin: 0; font-size: 14.5px; color: #56655C">Blue Kangaroo 520 paper punch</p>
+<ul class="facts">
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Westgate Mall Reception · Westlands · Nairobi City</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Date found not provided · Reported 1 Dec 2026, 16:58</li>
+</ul>
+<div class="agent"><div class="av">FJ</div><div style="min-width: 0"><div style="font-size: 13.5px; font-weight: 700">Held by Furusato Japanese Restaurant</div><div style="font-size: 12.5px; color: #56655C">Agent area: Off General Mathenge Roundabout</div></div></div>
+</div>
+<div class="ifoot"><span>View item details</span><span style="display: flex; align-items: center; gap: 10px"><span class="m" style="font-size: 12.5px; color: #56655C">R4M-717H</span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+</a>
+
+<a href="/item/R4M-717HER" class="icard lift">
+<div class="media ph">
+<svg class="obj" viewBox="0 0 200 140" width="100%" height="100%" aria-hidden="true"><ellipse cx="100" cy="122" rx="40" ry="6" fill="#000" opacity=".08"></ellipse><rect x="80" y="18" width="40" height="102" rx="14" fill="#1C1F1E" transform="rotate(-14 100 70)"></rect><g transform="rotate(-14 100 70)"><circle cx="100" cy="36" r="5" fill="#C9372C"></circle><circle cx="92" cy="56" r="3.2" fill="#555"></circle><circle cx="108" cy="56" r="3.2" fill="#555"></circle><circle cx="92" cy="68" r="3.2" fill="#555"></circle><circle cx="108" cy="68" r="3.2" fill="#555"></circle><circle cx="92" cy="80" r="3.2" fill="#555"></circle><circle cx="108" cy="80" r="3.2" fill="#555"></circle><rect x="91" y="94" width="18" height="10" rx="3" fill="#444"></rect></g></svg>
+<span class="pill" style="position: absolute; left: 14px; top: 14px; background: #fff; color: #0B3B26"><span class="dot"></span>With approved agent</span>
+<span class="pill" style="position: absolute; right: 14px; top: 14px; background: rgba(15,36,25,.75); color: #fff"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Photo</span>
+</div>
+<div class="ibody">
+<div style="font-size: 12px; font-weight: 700; color: #B65410; text-transform: uppercase; letter-spacing: .08em">TV Remote</div>
+<h3 class="d" style="margin: 0; font-size: 24px; font-weight: 700">TV Remote</h3>
+<p style="margin: 0; font-size: 14.5px; color: #56655C">Black Vitron Remote</p>
+<ul class="facts">
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Kiambiu · Kamukunji · Nairobi City</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Date found not provided · Reported 9 Oct 2026, 23:42</li>
+</ul>
+<div class="agent"><div class="av" style="background: #B65410">MI</div><div style="min-width: 0"><div style="font-size: 13.5px; font-weight: 700">Held by Mustafa innerwears</div><div style="font-size: 12.5px; color: #56655C">Agent area: Eastleigh Section 1</div></div></div>
+</div>
+<div class="ifoot"><span>View item details</span><span style="display: flex; align-items: center; gap: 10px"><span class="m" style="font-size: 12.5px; color: #56655C">R4M-801Y</span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+</a>
+
+<a href="/item/R4M-717HER" class="icard lift">
+<div class="media sens" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px">
+<svg viewBox="0 0 160 100" width="150" height="94" aria-hidden="true"><rect x="4" y="4" width="152" height="92" rx="12" fill="none" stroke="#7FB394" stroke-width="2.5"></rect><rect x="16" y="22" width="36" height="46" rx="6" fill="#16503A"></rect><circle cx="34" cy="38" r="8" fill="#2C6E50"></circle><path d="M22 62c3-10 21-10 24 0" fill="#2C6E50"></path><rect x="62" y="24" width="72" height="6" rx="3" fill="#2C6E50"></rect><rect x="62" y="38" width="56" height="6" rx="3" fill="#2C6E50"></rect><rect x="62" y="52" width="64" height="6" rx="3" fill="#2C6E50"></rect><rect x="16" y="78" width="118" height="6" rx="3" fill="#1E5E44"></rect></svg>
+<span class="pill" style="background: rgba(245,162,92,.16); color: #F5B37A; border: 1px solid rgba(245,162,92,.35)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Photo hidden for privacy</span>
+<span class="pill" style="position: absolute; left: 14px; top: 14px; background: #fff; color: #0B3B26"><span class="dot"></span>With approved agent</span>
+</div>
+<div class="ibody">
+<div style="font-size: 12px; font-weight: 700; color: #B65410; text-transform: uppercase; letter-spacing: .08em">Sensitive document</div>
+<h3 class="d" style="margin: 0; font-size: 24px; font-weight: 700">National ID Card</h3>
+<p class="m" style="margin: 0; font-size: 13.5px; color: #56655C">Name J•••• W•••• K•••• · ID ends ••17</p>
+<ul class="facts">
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>Kencom Stage · Starehe · Nairobi City</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Found 28 Nov 2026 · Reported 28 Nov 2026, 09:14</li>
+</ul>
+<div class="agent"><div class="av">FJ</div><div style="min-width: 0"><div style="font-size: 13.5px; font-weight: 700">Held by Furusato Japanese Restaurant</div><div style="font-size: 12.5px; color: #56655C">Agent area: Off General Mathenge Roundabout</div></div></div>
+</div>
+<div class="ifoot"><span>View item details</span><span style="display: flex; align-items: center; gap: 10px"><span class="m" style="font-size: 12.5px; color: #56655C">R4M-342K</span><svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+</a>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 120px">
+<div style="display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding: 56px; border-radius: 32px; background: #0B3B26; color: #fff">
+<div style="flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px">
+<div class="eyebrow" style="color: #F5A25C">Privacy by design</div>
+<h2 class="d" style="margin: 0; font-size: 48px; line-height: 1.04; font-weight: 800">Your documents stay private, even while they're listed.</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-top: 12px">
+<div style="padding: 20px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12)"><div style="font-weight: 800; font-size: 16px">Photos hidden</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #BFD6C7">IDs, passports, logbooks and certificates are never shown publicly.</p></div>
+<div style="padding: 20px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12)"><div style="font-weight: 800; font-size: 16px">Details masked</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #BFD6C7">Names and numbers show only a few characters, enough to recognise yours.</p></div>
+<div style="padding: 20px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12)"><div style="font-weight: 800; font-size: 16px">ID-checked release</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #BFD6C7">Agents match your national ID to the document before handing it over.</p></div>
+<div style="padding: 20px; border-radius: 18px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12)"><div style="font-weight: 800; font-size: 16px">Private lost reports</div><p style="margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: #BFD6C7">What you tell us to match your item is never published.</p></div>
+</div>
+</div>
+<div style="flex: 1 1 360px; display: flex; justify-content: center">
+<div style="position: relative; width: 100%; max-width: 420px; aspect-ratio: 1.58; border-radius: 22px; background: #F7F4EC; color: #0F2419; padding: 26px; box-shadow: 0 40px 80px -30px rgba(0,0,0,.6); transform: rotate(-4deg)">
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 13px; letter-spacing: .12em; color: #0B3B26">REPUBLIC OF KENYA</div><span class="pill" style="background: #0B3B26; color: #fff"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Masked</span></div>
+<div style="display: flex; gap: 18px; margin-top: 20px">
+<div style="width: 86px; height: 104px; border-radius: 12px; background: #DCD3C0; display: flex; align-items: center; justify-content: center; color: #8A7F69"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3l18 18"></path><path d="M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7a13 13 0 0 1-3 4.2M6.4 6.4C4.2 7.8 2.7 10 2 12c1 2.5 5 7 10 7a9.6 9.6 0 0 0 4.2-1"></path></svg></div>
+<div class="m" style="display: flex; flex-direction: column; gap: 9px; font-size: 14px"><div><span style="color: #6B786F; font-size: 11px">NAME</span><br>J•••• W•••• K••••</div><div><span style="color: #6B786F; font-size: 11px">ID NUMBER</span><br>••••••17</div><div><span style="color: #6B786F; font-size: 11px">DATE OF BIRTH</span><br>••.••.19••</div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 120px">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 24px">
+<div class="zoom" style="position: relative; border-radius: 28px; overflow: hidden; min-height: 520px; background: #0B3B26">
+<img src="/assets/return4me-agent-handover-1440w.webp" alt="A Return4me agent handing a wallet to its owner at a partner counter" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; padding: 24px; border-radius: 20px; background: rgba(255,255,255,.95); display: flex; flex-direction: column; gap: 10px">
+<div class="eyebrow">Approved agents</div>
+<h3 class="d" style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 800">Handovers happen at verified partner points.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #3D4D44">Shops, restaurants and receptions across Kenya receive found items, keep them safe and release them only to the verified owner.</p>
+<div><a href="/become-an-agent" class="btn btn-p" style="margin-top: 6px">Become an Agent<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+</div>
+</div>
+<div class="zoom" style="position: relative; border-radius: 28px; overflow: hidden; min-height: 520px; background: #F1ECDF">
+<img src="/assets/return4me-app-user-nairobi-1440w.webp" alt="A woman in a Nairobi café using the Return4me app on her phone" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%">
+<div style="position: absolute; left: 20px; right: 20px; bottom: 20px; padding: 24px; border-radius: 20px; background: rgba(11,59,38,.94); color: #fff; display: flex; flex-direction: column; gap: 10px">
+<div class="eyebrow" style="color: #F5A25C">On any phone</div>
+<h3 class="d" style="margin: 0; font-size: 30px; line-height: 1.08; font-weight: 800">Report, search and track from your pocket.</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #CFE3D6">Add Return4me to your home screen and get notified the moment a matching item is handed in.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px"><a href="/report-lost" class="btn btn-o">Report a lost item</a><a href="/account" class="btn btn-l">Track my claim</a></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="wrap" style="padding-top: 120px; padding-bottom: 120px">
+<div style="display: flex; flex-wrap: wrap; gap: 24px">
+<a href="/found" class="lift" style="flex: 1 1 380px; padding: 40px; border-radius: 28px; background: #EA7A1C; color: #1F1003; text-decoration: none; display: flex; flex-direction: column; gap: 14px; min-height: 260px; justify-content: space-between">
+<div class="d" style="font-size: 44px; line-height: 1; font-weight: 800">Found something?</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px"><p style="margin: 0; font-size: 16.5px; line-height: 1.55; max-width: 360px">Report it, drop it at an agent and get an M-Pesa reward when it's handed over.</p><span style="width: 56px; height: 56px; border-radius: 50%; background: #1F1003; color: #fff; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+</a>
+<a href="/report-lost" class="lift" style="flex: 1 1 380px; padding: 40px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC; color: #0F2419; text-decoration: none; display: flex; flex-direction: column; gap: 14px; min-height: 260px; justify-content: space-between">
+<div class="d" style="font-size: 44px; line-height: 1; font-weight: 800; color: #0B3B26">Lost something?</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px"><p style="margin: 0; font-size: 16.5px; line-height: 1.55; max-width: 360px; color: #3D4D44">Search what's been found, or file a private lost report and we'll alert you on a match.</p><span style="width: 56px; height: 56px; border-radius: 50%; background: #0B3B26; color: #fff; display: flex; align-items: center; justify-content: center; flex: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span></div>
+</a>
+</div>
+</section>
+
+<footer class="foot" style="background: #0B3B26; color: #fff">
+<div class="wrap" style="padding-top: 72px; padding-bottom: 40px">
+<div style="display: flex; flex-wrap: wrap; gap: 48px; justify-content: space-between">
+<div style="max-width: 360px; display: flex; flex-direction: column; gap: 16px">
+<div style="background: #fff; border-radius: 14px; padding: 10px 14px; align-self: flex-start"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 38px; width: auto"></div>
+<p style="margin: 0; color: #BFD6C7; font-size: 14.5px; line-height: 1.65">Return4me helps people in Kenya report lost items, browse found items and coordinate verified handovers through approved agents. Recovery is not guaranteed.</p>
+</div>
+<div style="display: flex; gap: 64px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="font-weight: 800; font-size: 13px; letter-spacing: .12em; color: #F5A25C">PLATFORM</div><a href="/lost">Browse found items</a><a href="/report-lost">I Lost Something</a><a href="/found">I Found Something</a><a href="/become-an-agent">Become an Agent</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="font-weight: 800; font-size: 13px; letter-spacing: .12em; color: #F5A25C">POLICIES</div><a href="#">Terms of Use</a><a href="#">Privacy Policy</a><a href="#">Claims and Handover</a><a href="#">Fees and Payouts</a><a href="#">Complaints</a></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><div style="font-weight: 800; font-size: 13px; letter-spacing: .12em; color: #F5A25C">ACCOUNT</div><a href="/sign-in">Sign in</a><a href="/account">My Account</a><a href="/agent_portal">Agent Portal</a><a href="#">Contact Support</a></div>
+</div>
+</div>
+<div style="margin-top: 56px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,.14); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: #A9C4B3"><span>© 2026 Return4me · return4me.co.ke</span><span>Payments and rewards via M-Pesa</span></div>
+</div>
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: ReportFound--step-1-photo-accepted</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:700;color:#56655C;text-align:center}
+.stp .c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #D9D1BE;background:#fff;transition:all .4s}
+.stp.done .c{background:#0B3B26;border-color:#0B3B26;color:#fff}
+.stp.cur .c{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.stp.cur{color:#0F2419}
+.bar{height:4px;border-radius:4px;background:#E4DDCC;overflow:hidden}
+.bar i{display:block;height:100%;background:#EA7A1C;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.drop{border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
+.drop:hover{border-color:#EA7A1C;background:#FDF6EC}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:scan 2.4s ease-in-out infinite}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.agentopt{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;text-align:left;font-family:inherit;color:#0F2419;transition:all .25s;width:100%}
+.agentopt:hover{border-color:#145236}
+.agentopt.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9B09A;flex:none;display:flex;align-items:center;justify-content:center}
+.agentopt.on .radio{border-color:#0B3B26}
+.agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
+.code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 90px">
+<header class="nav">
+<div class="wrap navin">
+<a href="/" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main">
+<a href="/">Home</a>
+<a href="/lost">Browse found items</a>
+<a href="/report-lost">I Lost Something</a>
+<a href="/found" class="on">I Found Something</a>
+<a href="/become-an-agent">Become an Agent</a>
+</nav>
+<div class="acts"><a href="/account" class="btn btn-g">My Account</a></div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+<div class="eyebrow">I found something</div>
+<h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+</div>
+
+<div class="wrap" style="max-width: 900px; margin-top: 36px">
+
+<div style="padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC; box-shadow: 0 30px 60px -44px rgba(11,59,38,.5)">
+<div style="display: flex; gap: 8px"><div class="stp cur"><span class="c">1</span><span class="t">What</span></div><div class="stp"><span class="c">2</span><span class="t">Identify</span></div><div class="stp"><span class="c">3</span><span class="t">Where</span></div><div class="stp"><span class="c">4</span><span class="t">Contact</span></div><div class="stp"><span class="c">5</span><span class="t">Review &amp; submit</span></div></div>
+<div class="bar" style="margin-top: 20px"><i style="width: 0%"></i></div>
+
+
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 22px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What did you find?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Take or upload a clear photo. You don't need to know the category; our system suggests an item type and an agent verifies it.</p></div>
+
+
+<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: stretch">
+<div class="ph" style="position: relative; flex: 0 0 220px; height: 180px; border-radius: 20px; overflow: hidden; display: flex; align-items: center; justify-content: center">
+<svg viewBox="0 0 200 140" width="90%" height="90%" aria-hidden="true"><rect x="48" y="62" width="104" height="50" rx="10" fill="#1E5BB8"></rect><rect x="48" y="62" width="104" height="14" rx="7" fill="#2E72D6"></rect><path d="M62 62c0-18 76-18 76 0" fill="none" stroke="#1A3F7A" stroke-width="10" stroke-linecap="round"></path></svg>
+
+</div>
+<div class="rv" style="flex: 1 1 260px; padding: 20px; border-radius: 20px; background: #F7F4EC; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 10px">
+<div class="eyebrow">Type confirmed</div>
+<div class="d" style="font-size: 24px; font-weight: 700">Paper Punch</div>
+<div class="help" style="font-size: 13.5px">Other (describe it) — Non-Document Item. An agent checks this at drop-off.</div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto"><button class="btn btn-p" style="min-height: 44px">Confirmed</button><button class="btn btn-g" style="min-height: 44px">Retake photo</button></div>
+</div>
+</div>
+
+<div style="padding: 22px; border-radius: 20px; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 16px">
+<div class="fld"><span class="eyebrow" style="color: #56655C">Item type</span><label class="lbl" for="ft">Choose or correct the item type</label><select id="ft" class="in" value=""><option value="">Select item type</option><option value="National ID Card">National ID Card</option><option value="Travelling Passport">Travelling Passport</option><option value="Work / Student / Staff ID">Work / Student / Staff ID</option><option value="Cash / Money Found">Cash / Money Found</option><option value="Kenya Driving Licence (Smart DL)">Kenya Driving Licence (Smart DL)</option><option value="ATM / Debit / Credit Cards (Single Card)">ATM / Debit / Credit Cards (Single Card)</option><option value="KRA PIN / NHIF (SHA) / NSSF Card">KRA PIN / NHIF (SHA) / NSSF Card</option><option value="Vehicle Logbook">Vehicle Logbook</option><option value="Number Plate (Single/Pair)">Number Plate (Single/Pair)</option><option value="Birth Certificate">Birth Certificate</option><option value="Job Portfolio / Academic Certificate">Job Portfolio / Academic Certificate</option><option value="Title Deed / Land Document">Title Deed / Land Document</option><option value="Wallet with Contents (cards/IDs inside)">Wallet with Contents (cards/IDs inside)</option><option value="Bag/Backpack (with documents inside)">Bag/Backpack (with documents inside)</option><option value="ID Lanyard &amp; Corporate Badge">ID Lanyard &amp; Corporate Badge</option><option value="Work Permit / Alien ID / Visa Document">Work Permit / Alien ID / Visa Document</option><option value="Insurance Document / Cover Note">Insurance Document / Cover Note</option><option value="Other (describe it) — Sensitive Document">Other (describe it) — Sensitive Document</option><option value="Budget / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)">Budget / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)</option><option value="Mulika Mwizi Phone">Mulika Mwizi Phone</option><option value="Tablet">Tablet</option><option value="Laptop">Laptop</option><option value="Watch / Smartwatch">Watch / Smartwatch</option><option value="Wireless Earphones / AirPods">Wireless Earphones / AirPods</option><option value="Headphones">Headphones</option><option value="USB Cable">USB Cable</option><option value="Smartphone Charger">Smartphone Charger</option><option value="Powerbank">Powerbank</option><option value="USB Flash Drive / External Hard Drive">USB Flash Drive / External Hard Drive</option><option value="Cameras, Lenses, Hard Drives, Flash Disks">Cameras, Lenses, Hard Drives, Flash Disks</option><option value="Gaming Console / Controller">Gaming Console / Controller</option><option value="Memory Card / SD Card">Memory Card / SD Card</option><option value="Empty Wallet">Empty Wallet</option><option value="Bunch of Keys">Bunch of Keys</option><option value="Single Key">Single Key</option><option value="Padlock">Padlock</option><option value="Optical Glasses &amp; Sunglasses">Optical Glasses &amp; Sunglasses</option><option value="Umbrella">Umbrella</option><option value="Jewelry (rings, necklaces, bracelets)">Jewelry (rings, necklaces, bracelets)</option><option value="Bicycle / Scooter">Bicycle / Scooter</option><option value="Bag (without documents)">Bag (without documents)</option><option value="Bible">Bible</option><option value="School Test Book / Exercise Book">School Test Book / Exercise Book</option><option value="Novel">Novel</option><option value="Notebook / Diary / Planner">Notebook / Diary / Planner</option><option value="Other (describe it) — Non-Document Item">Other (describe it) — Non-Document Item</option><option value="Empty Backpack">Empty Backpack</option><option value="Office / Building Access Card">Office / Building Access Card</option><option value="SIM Card / SIM Pack">SIM Card / SIM Pack</option><option value="TV Remote">TV Remote</option><option value="Academic Document">Academic Document</option><option value="Vehicle Keys / Remote Key Fob">Vehicle Keys / Remote Key Fob</option><option value="Refugee ID / Alien Card / Work Permit">Refugee ID / Alien Card / Work Permit</option><option value="Motorcycle / Bicycle Helmet">Motorcycle / Bicycle Helmet</option><option value="KCPE / KCSE Original Certificates">KCPE / KCSE Original Certificates</option><option value="Router / MiFi / Modem">Router / MiFi / Modem</option><option value="Computer Accessories / Adapter">Computer Accessories / Adapter</option><option value="Land Title Deed / Lease Certificate">Land Title Deed / Lease Certificate</option><option value="Business Registration / CR12 / Incorporation Cert">Business Registration / CR12 / Incorporation Cert</option><option value="Desktop Computer / Monitor">Desktop Computer / Monitor</option><option value="Cheque Books / Sacco Passbooks">Cheque Books / Sacco Passbooks</option><option value="Printer / Scanner">Printer / Scanner</option><option value="Clothing / Jacket / Uniform">Clothing / Jacket / Uniform</option><option value="Shoes / Footwear">Shoes / Footwear</option><option value="Sports / Recreational Equipment">Sports / Recreational Equipment</option><option value="Musical Instrument">Musical Instrument</option><option value="Tools / Tool Kit">Tools / Tool Kit</option><option value="Water Bottle / Flask / Lunchbox">Water Bottle / Flask / Lunchbox</option><option value="Suitcase / Travel Luggage">Suitcase / Travel Luggage</option></select><span class="help">The suggested type isn't final. You can change it at any time. Recovery fees are configured by Return4me and aren't shown during finder reporting.</span></div>
+<div class="fld"><label class="lbl" for="fs">Category not listed? Suggest one (optional)</label><input id="fs" class="in" placeholder="e.g. musical instrument, umbrella, bicycle"><span class="help">Your suggestion goes to Return4me review. It doesn't create a category or set a price, and you can submit without it.</span></div>
+</div>
+</div>
+
+
+
+
+
+
+
+
+
+
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+
+<span></span>
+<button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+</div>
+</div>
+
+
+
+</div>
+</div>
+</body>
+</html>

@@ -6,7 +6,9 @@ This folder is the source of truth for the Return4me redesign. It holds the real
 
 | Path | What it is |
 |---|---|
-| `CHATGPT_MASTER_PROMPT.md` | The prompt to paste into ChatGPT. Start every new ChatGPT chat with it. |
+| `CHATGPT_PROMPT_V2_EXACT_PORT.md` | **Use this prompt.** Paste-markup method with exact per-state React references and a pixel-parity check. (The older CHATGPT_MASTER_PROMPT.md is superseded.) |
+| `reference/` | Exact rendered markup (jsx and html) of all 43 screens/states, plus states.json. |
+| `tools/` | design-parity.mjs and parity.config.mjs. |
 | `IMPLEMENTATION_SPEC.md` | The full build spec: how to read the mockup files, the page-to-route-to-component map, shared components, motion list, conflicts where the real app wins, batch plan and acceptance checks. |
 | `DESIGN_TOKENS.md` | Colours, fonts, type sizes, radii, shadows, easing and durations, all copied from the mockup. |
 | `mockup-source/*.dc.html` | The 10 artboards exactly as designed. Image paths already point to the files in your repo's `public/assets/`. |

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: Admin--default</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:12px;font:700 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn-r{background:#B42318;color:#fff}.btn-r:hover{background:#912018;color:#fff}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.sw{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;transition:border-color .3s,background .3s}
+.sw.off{background:#FDF1EF;border-color:#F1C4BE}
+.tg{position:relative;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;flex:none;transition:background .3s}
+.tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.tg.on{background:#16834A}.tg.on i{transform:translateX(22px)}
+.tg.offb{background:#B42318}
+.side{background:#0B3B26;color:#fff;border-radius:24px;padding:18px 12px}
+.side .g{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#8FB7A0;padding:16px 12px 8px}
+.side a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#DCEBE1;text-decoration:none;font-weight:600;font-size:14.5px;transition:background .2s,color .2s}
+.side a:hover{background:rgba(255,255,255,.07);color:#fff}
+.side a.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 #EA7A1C}
+.side .bd{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#EA7A1C;color:#1F1003;font-weight:800}
+.att{padding:22px;border-radius:20px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.att:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(11,59,38,.45)}
+.att .k{font-size:12px;font-weight:800;letter-spacing:.1em;color:#56655C}
+.att .n{font-size:44px;font-weight:800}
+.att a{margin-top:auto;padding-top:10px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.att a svg{transition:transform .25s}.att a:hover svg{transform:translateX(4px)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}
+@keyframes ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.ringa{position:absolute;border-radius:50%;border:1.5px solid rgba(245,162,92,.5);animation:ring 3.2s ease-out infinite}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.08em;color:#56655C;padding:12px 16px;border-bottom:1px solid #E4DDCC;white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid #EFE9DB;white-space:nowrap}
+tr:hover td{background:#FBF8F1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 60px">
+<header style="background: #0B3B26; color: #fff">
+<div class="wrap" style="display: flex; align-items: center; gap: 16px; min-height: 76px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px">
+<a href="/" style="background: #fff; border-radius: 12px; padding: 7px 10px" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 30px; width: auto"></a>
+<span class="d" style="font-size: 20px; font-weight: 700">Admin Console</span>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<span class="pill" style="background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg>return4me_admin · role admin</span>
+<button aria-label="Switch appearance" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #0B3B26; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<a href="/" class="btn btn-l">View site</a>
+<a href="/sign-in" class="btn btn-l">Sign out</a>
+</div>
+</div>
+</header>
+
+<div class="wrap" style="padding-top: 24px; display: flex; flex-direction: column; gap: 14px">
+<div class="sw" style="padding: 16px 18px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B3B26" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1.5"></circle></svg>
+<span style="font-weight: 800; font-size: 16px">Social media publishing</span>
+<span class="pill" style="background: #E3EFE6; color: #16834A; border: 1px solid #8CC2A0">Active</span>
+<button class="btn btn-r" style="margin-left: auto; ">Pause all publishing</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+
+<div class="sw"><div style="flex: 1; min-width: 0"><div style="font-weight: 800; font-size: 14.5px">New reports</div><div style="font-size: 12.5px; font-weight: 700; color: #16834A">Active</div></div><button class="tg on" aria-label="Pause new reports" aria-pressed="true"><i></i></button></div>
+
+<div class="sw"><div style="flex: 1; min-width: 0"><div style="font-weight: 800; font-size: 14.5px">New claims</div><div style="font-size: 12.5px; font-weight: 700; color: #16834A">Active</div></div><button class="tg on" aria-label="Pause new claims" aria-pressed="true"><i></i></button></div>
+
+<div class="sw"><div style="flex: 1; min-width: 0"><div style="font-weight: 800; font-size: 14.5px">Payments</div><div style="font-size: 12.5px; font-weight: 700; color: #16834A">Active</div></div><button class="tg on" aria-label="Pause payments" aria-pressed="true"><i></i></button></div>
+
+<div class="sw"><div style="flex: 1; min-width: 0"><div style="font-weight: 800; font-size: 14.5px">Payouts</div><div style="font-size: 12.5px; font-weight: 700; color: #16834A">Active</div></div><button class="tg on" aria-label="Pause payouts" aria-pressed="true"><i></i></button></div>
+
+<div class="sw"><div style="flex: 1; min-width: 0"><div style="font-weight: 800; font-size: 14.5px">Handovers</div><div style="font-size: 12.5px; font-weight: 700; color: #16834A">Active</div></div><button class="tg on" aria-label="Pause handovers" aria-pressed="true"><i></i></button></div>
+
+</div>
+
+</div>
+
+<div class="wrap" style="padding-top: 22px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<nav class="side" aria-label="Admin sections" style="flex: 1 1 260px; max-width: 100%">
+<div class="g">OVERVIEW</div>
+<a href="#" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Overview</a>
+<div class="g">FINANCE &amp; PAYMENTS</div>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h4"></path></svg>Claims</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M15.5 9.5A6 6 0 1 1 9.5 15.5"></path></svg>Ledger</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"></path></svg>Disputes &amp; Refunds</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>Payout Integrity<span class="bd">12</span></a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"></path></svg>Payment Webhooks</a>
+<div class="g">RECOVERY OPERATIONS</div>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>Agent Hub</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"></path></svg>Found Items</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM12 9v4M12 16h.01"></path></svg>Stranded Items</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Lost Reports</a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 15l2 2 4-4"></path></svg>Manual Review<span class="bd">3</span></a>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>Notification Outbox</a>
+<div class="g">PUBLISHING</div>
+<a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"></path></svg>Publication Activity</a>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+<div style="padding: 14px 18px; border-radius: 18px; background: #fff; border: 1px solid #E4DDCC; display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+<span class="pill" style="background: #EFE9DB; color: #3D4D44; letter-spacing: .1em">ADMIN</span><span style="color: #B9B09A">/</span><span style="font-weight: 800">Overview</span>
+<span style="margin-left: auto; font-size: 13px; color: #56655C">Last updated 10:32:12 AM</span>
+<button class="btn btn-g"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate(0deg); transition: transform .8s cubic-bezier(.2,.7,.2,1)"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"></path></svg>Refresh overview</button>
+</div>
+
+<div class="rv">
+<h1 class="d" style="margin: 0; font-size: 46px; font-weight: 800; color: #0B3B26">Overview</h1>
+<p style="margin: 6px 0 0; color: #3D4D44">Monitor platform activity, recovery performance and operational health.</p>
+</div>
+
+<section class="rv d1" style="position: relative; overflow: hidden; padding: 34px; border-radius: 26px; background: #0B3B26; color: #fff; display: flex; flex-wrap: wrap; gap: 24px; align-items: center">
+<span class="ringa" style="right: -60px; bottom: -120px; width: 300px; height: 300px" aria-hidden="true"></span>
+<span class="ringa" style="right: -60px; bottom: -120px; width: 300px; height: 300px; animation-delay: 1.6s" aria-hidden="true"></span>
+<div style="flex: 1 1 360px; position: relative"><div style="font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #F5A25C">RETURN4ME OPERATIONS</div><h2 class="d" style="margin: 10px 0 0; font-size: 38px; line-height: 1.05; font-weight: 800">Your operational overview</h2><p style="margin: 10px 0 0; color: #CFE3D6; line-height: 1.6; max-width: 480px">Prioritise recovery work, monitor financial exposure and review the latest platform activity from one place.</p></div>
+<div style="position: relative; display: flex; gap: 10px; flex-wrap: wrap"><a href="#" class="btn btn-l">Review agents<svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a href="#" class="btn btn-l">Open claims<svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><a href="#" class="btn btn-l">View ledger<svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+</section>
+
+<div class="rv d2" style="padding: 18px 20px; border-radius: 18px; background: #fff; border: 1px solid #E4DDCC; display: flex; gap: 16px; align-items: center; flex-wrap: wrap"><div style="flex: 1; min-width: 240px"><div style="font-weight: 800">Publication activity</div><div style="font-size: 13.5px; color: #56655C">Review posts awaiting approval, platform outcomes and publication history. Each platform needs its own admin approval.</div></div><a href="#" class="btn btn-g">Open publication activity</a></div>
+
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 6px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B65410" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"></path><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg><span style="font-weight: 800; letter-spacing: .1em; font-size: 13px">NEEDS ATTENTION</span><span style="font-size: 13.5px; color: #56655C">Work waiting on an administrator right now.</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px">
+<div class="att rv"><span class="k">PENDING AGENT APPROVALS</span><span class="n d">0</span><span style="font-size: 13.5px; color: #56655C">Agent applications waiting for a decision.</span><a href="#">Review agents<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+<div class="att rv d1"><span class="k">SETTLEMENTS AWAITING ACTION</span><span class="n d">0</span><span style="font-size: 13.5px; color: #56655C">4 payout activity recorded · 2 need review</span><a href="#">Open settlements<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+<div class="att rv d2" style="border-color: #F0D3B4"><span class="k">ITEMS FLAGGED FOR REVIEW</span><span class="n d" style="color: #B65410">3</span><span style="font-size: 13.5px; color: #56655C">Listings with low-confidence or missing details waiting for a manual check.</span><a href="#">Open review queue<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+<div class="att rv d3"><span class="k">OPEN DISPUTES</span><span class="n d">0</span><span style="font-size: 13.5px; color: #56655C">Disputes with no recorded resolution yet.</span><a href="#">Review disputes<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+<div class="att rv d4" style="grid-column: span 2; background: #FBF3E8; border-color: #EA7A1C"><div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap"><span class="k" style="color: #8A3E0B">UNRESOLVED PAYOUTS</span><span class="pill" style="background: #fff; color: #8A3E0B; border: 1px solid #EA7A1C">Needs provider check</span></div><div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap"><span class="n d">12</span><span class="d" style="font-size: 24px; font-weight: 700; color: #8A3E0B">KES 660.00</span></div><span style="font-size: 13.5px; color: #5C2A06; line-height: 1.55">Neither confirmed paid nor safe to resend automatically. Verify each row with the provider before taking action.</span><a href="#" style="color: #8A3E0B">Open payout integrity<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div>
+</div>
+
+<section class="rv" style="border-radius: 22px; background: #fff; border: 1px solid #E4DDCC; overflow: hidden">
+<div style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><h2 class="d" style="margin: 0; font-size: 22px; font-weight: 700">Recent found items</h2><a href="/lost" class="btn btn-g">Open found items</a></div>
+<div style="overflow-x: auto">
+<table>
+<thead><tr><th>Code</th><th>Item</th><th>Location</th><th>Held by</th><th>Reported</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td class="m">R4M-717HER</td><td style="font-weight: 700">Paper Punch</td><td>Westgate Mall Reception · Westlands</td><td>Furusato Japanese Restaurant</td><td>1 Dec 2026, 16:58</td><td><span class="pill" style="background: #E3EFE6; color: #0B3B26">With approved agent</span></td></tr>
+<tr><td class="m">R4M-801YAI</td><td style="font-weight: 700">TV Remote</td><td>Kiambiu · Kamukunji</td><td>Mustafa innerwears</td><td>9 Oct 2026, 23:42</td><td><span class="pill" style="background: #E3EFE6; color: #0B3B26">With approved agent</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>

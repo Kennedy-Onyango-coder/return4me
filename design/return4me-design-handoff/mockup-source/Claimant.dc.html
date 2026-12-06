@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -100,13 +100,13 @@ img{display:block;max-width:100%}
 <div class="tlr"><span class="ln" style="background: #0B3B26"></span><span class="b done">✓</span><div><div style="font-weight: 800">Ownership verified</div><div style="font-size: 13px; color: #56655C">Your answers matched the agent's record</div></div></div>
 <div class="tlr"><span class="ln" style="{{ ln3 }}"></span><span class="{{ b3 }}">{{ m3 }}</span><div><div style="font-weight: 800">Pay recovery fee by M-Pesa</div><div style="font-size: 13px; color: #56655C">{{ payNote }}</div></div></div>
 <div class="tlr"><span class="ln" style="background: #E4DDCC"></span><span class="{{ b4 }}">4</span><div><div style="font-weight: 800">Collect at the agent</div><div style="font-size: 13px; color: #56655C">Bring your national ID and collection code</div></div></div>
-<div class="tlr"><span class="b todo">5</span><div><div style="font-weight: 800">Handed over</div><div style="font-size: 13px; color: #56655C">You'll get a receipt by SMS</div></div></div>
+<div class="tlr"><span class="b todo">5</span><div><div style="font-weight: 800">Handed over</div><div style="font-size: 13px; color: #56655C">You'll get a receipt by email</div></div></div>
 </div>
 <div style="flex: 1 1 320px; padding: 26px; background: #F7F4EC; display: flex; flex-direction: column; gap: 14px; justify-content: center">
 <sc-if value="{{ unpaid }}" hint-placeholder-val="{{ true }}">
 <div style="display: flex; flex-direction: column; gap: 14px">
 <div style="font-size: 12px; font-weight: 800; color: #56655C; letter-spacing: .1em">RECOVERY FEE</div>
-<div class="d" style="font-size: 38px; font-weight: 800">KES [FEE]</div>
+<div class="d" style="font-size: 38px; font-weight: 800">KES 300</div>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">M-Pesa number<input value="0712 345 678" style="min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #D9D1BE; font: 600 15px 'JetBrains Mono'; background: #fff; color: #0F2419"></label>
 <button class="btn btn-o" style="min-height: 52px" onClick="{{ pay }}">{{ payLabel }}</button>
 <div style="font-size: 12.5px; color: #56655C; line-height: 1.5">You'll get an M-Pesa prompt on your phone. Enter your PIN to confirm.</div>
@@ -146,10 +146,10 @@ img{display:block;max-width:100%}
 
 <sc-if value="{{ vProfile }}" hint-placeholder-val="{{ false }}">
 <section class="card rv" style="padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px">
-<h2 class="d" style="grid-column: 1 / -1; margin: 0; font-size: 26px; font-weight: 700">Profile & alerts</h2>
+<h2 class="d" style="grid-column: 1 / -1; margin: 0; font-size: 26px; font-weight: 700">Profile &amp; alerts</h2>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">Full name<input value="Jane Wanjiru" style="min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #D9D1BE; font: 500 15px 'Plus Jakarta Sans'"></label>
 <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">Phone<input value="0712 345 678" style="min-height: 50px; padding: 0 14px; border-radius: 12px; border: 1px solid #D9D1BE; font: 500 15px 'Plus Jakarta Sans'"></label>
-<label style="display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; min-height: 48px"><input type="checkbox" checked="" style="width: 20px; height: 20px; accent-color: #0B3B26">SMS match alerts</label>
+<label style="display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; min-height: 48px"><input type="checkbox" checked="" style="width: 20px; height: 20px; accent-color: #0B3B26">Email match alerts</label>
 <label style="display: flex; gap: 10px; align-items: center; font-weight: 700; font-size: 14px; min-height: 48px"><input type="checkbox" checked="" style="width: 20px; height: 20px; accent-color: #0B3B26">Email updates</label>
 <div style="grid-column: 1 / -1"><button class="btn btn-p">Save changes</button></div>
 </section>

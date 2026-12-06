@@ -1,0 +1,430 @@
+[
+  {
+    "id": "Main--default",
+    "board": "Main",
+    "state": "default",
+    "route": "/",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Browse--default",
+    "board": "Browse",
+    "state": "default",
+    "route": "/lost",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Browse--documents-chip",
+    "board": "Browse",
+    "state": "documents-chip",
+    "route": "/lost",
+    "props": {},
+    "stateOverrides": {
+      "chip": "docs"
+    }
+  },
+  {
+    "id": "Browse--no-results-report-lost",
+    "board": "Browse",
+    "state": "no-results-report-lost",
+    "route": "/lost",
+    "props": {},
+    "stateOverrides": {
+      "q": "laptop bag hp"
+    }
+  },
+  {
+    "id": "ItemDetail--ordinary",
+    "board": "ItemDetail",
+    "state": "ordinary",
+    "route": "/item/R4M-717HER",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "ItemDetail--ordinary-claiming",
+    "board": "ItemDetail",
+    "state": "ordinary-claiming",
+    "route": "/item/R4M-717HER",
+    "props": {},
+    "stateOverrides": {
+      "claiming": true
+    }
+  },
+  {
+    "id": "ItemDetail--sensitive",
+    "board": "ItemDetail",
+    "state": "sensitive",
+    "route": "/item/R4M-717HER",
+    "props": {
+      "sensitive": true
+    },
+    "stateOverrides": {}
+  },
+  {
+    "id": "ItemDetail--sensitive-claiming",
+    "board": "ItemDetail",
+    "state": "sensitive-claiming",
+    "route": "/item/R4M-717HER",
+    "props": {
+      "sensitive": true
+    },
+    "stateOverrides": {
+      "claiming": true
+    }
+  },
+  {
+    "id": "ReportLost--step-1",
+    "board": "ReportLost",
+    "state": "step-1",
+    "route": "/report-lost",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "ReportLost--step-2",
+    "board": "ReportLost",
+    "state": "step-2",
+    "route": "/report-lost",
+    "props": {},
+    "stateOverrides": {
+      "step": 2
+    }
+  },
+  {
+    "id": "ReportLost--step-3",
+    "board": "ReportLost",
+    "state": "step-3",
+    "route": "/report-lost",
+    "props": {},
+    "stateOverrides": {
+      "step": 3
+    }
+  },
+  {
+    "id": "ReportLost--step-4",
+    "board": "ReportLost",
+    "state": "step-4",
+    "route": "/report-lost",
+    "props": {},
+    "stateOverrides": {
+      "step": 4
+    }
+  },
+  {
+    "id": "ReportLost--success",
+    "board": "ReportLost",
+    "state": "success",
+    "route": "/report-lost",
+    "props": {},
+    "stateOverrides": {
+      "step": 5
+    }
+  },
+  {
+    "id": "ReportFound--step-1",
+    "board": "ReportFound",
+    "state": "step-1",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "ReportFound--step-1-photo-accepted",
+    "board": "ReportFound",
+    "state": "step-1-photo-accepted",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "ReportFound--step-2",
+    "board": "ReportFound",
+    "state": "step-2",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 2,
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "ReportFound--step-3",
+    "board": "ReportFound",
+    "state": "step-3",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 3,
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "ReportFound--step-4",
+    "board": "ReportFound",
+    "state": "step-4",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 4,
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "ReportFound--step-5",
+    "board": "ReportFound",
+    "state": "step-5",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 5,
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "ReportFound--success",
+    "board": "ReportFound",
+    "state": "success",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 6,
+      "photo": true,
+      "accepted": true
+    }
+  },
+  {
+    "id": "BecomeAgent--default",
+    "board": "BecomeAgent",
+    "state": "default",
+    "route": "/become-an-agent",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Auth--sign-in",
+    "board": "Auth",
+    "state": "sign-in",
+    "route": "/sign-in",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Auth--sign-in-code",
+    "board": "Auth",
+    "state": "sign-in-code",
+    "route": "/sign-in",
+    "props": {},
+    "stateOverrides": {
+      "sent": true
+    }
+  },
+  {
+    "id": "Auth--register",
+    "board": "Auth",
+    "state": "register",
+    "route": "/sign-in",
+    "props": {},
+    "stateOverrides": {
+      "tab": "reg"
+    }
+  },
+  {
+    "id": "Claimant--overview",
+    "board": "Claimant",
+    "state": "overview",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Claimant--claims",
+    "board": "Claimant",
+    "state": "claims",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "claims"
+    }
+  },
+  {
+    "id": "Claimant--claims-paying",
+    "board": "Claimant",
+    "state": "claims-paying",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "claims",
+      "paying": true
+    }
+  },
+  {
+    "id": "Claimant--claims-paid-code",
+    "board": "Claimant",
+    "state": "claims-paid-code",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "claims",
+      "paid": true,
+      "showCode": true
+    }
+  },
+  {
+    "id": "Claimant--lost",
+    "board": "Claimant",
+    "state": "lost",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "lost"
+    }
+  },
+  {
+    "id": "Claimant--found",
+    "board": "Claimant",
+    "state": "found",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "found"
+    }
+  },
+  {
+    "id": "Claimant--profile",
+    "board": "Claimant",
+    "state": "profile",
+    "route": "/account",
+    "props": {},
+    "stateOverrides": {
+      "tab": "profile"
+    }
+  },
+  {
+    "id": "Agent--queue",
+    "board": "Agent",
+    "state": "queue",
+    "route": "/agent_portal",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Agent--handovers",
+    "board": "Agent",
+    "state": "handovers",
+    "route": "/agent_portal",
+    "props": {},
+    "stateOverrides": {
+      "tab": "hand"
+    }
+  },
+  {
+    "id": "Agent--handovers-verified",
+    "board": "Agent",
+    "state": "handovers-verified",
+    "route": "/agent_portal",
+    "props": {},
+    "stateOverrides": {
+      "tab": "hand",
+      "code": "R4M-717HER",
+      "result": "ok",
+      "c1": true,
+      "c2": true
+    }
+  },
+  {
+    "id": "Agent--earnings",
+    "board": "Agent",
+    "state": "earnings",
+    "route": "/agent_portal",
+    "props": {},
+    "stateOverrides": {
+      "tab": "earn"
+    }
+  },
+  {
+    "id": "Agent--payout",
+    "board": "Agent",
+    "state": "payout",
+    "route": "/agent_portal",
+    "props": {},
+    "stateOverrides": {
+      "tab": "pay"
+    }
+  },
+  {
+    "id": "Admin--default",
+    "board": "Admin",
+    "state": "default",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "Admin--publishing-paused",
+    "board": "Admin",
+    "state": "publishing-paused",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "pub": false
+    }
+  },
+  {
+    "id": "SocialPosts--feed",
+    "board": "SocialPosts",
+    "state": "feed",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "SocialPosts--square",
+    "board": "SocialPosts",
+    "state": "square",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "fmt": "sq"
+    }
+  },
+  {
+    "id": "SocialPosts--story",
+    "board": "SocialPosts",
+    "state": "story",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "fmt": "st"
+    }
+  },
+  {
+    "id": "SocialPosts--feed-telegram",
+    "board": "SocialPosts",
+    "state": "feed-telegram",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "plat": "tg"
+    }
+  },
+  {
+    "id": "SocialPosts--feed-x",
+    "board": "SocialPosts",
+    "state": "feed-x",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "plat": "x"
+    }
+  }
+]
