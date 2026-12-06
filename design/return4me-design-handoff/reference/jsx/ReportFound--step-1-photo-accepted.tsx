@@ -44,7 +44,7 @@ export default function ReportFoundStep1PhotoAcceptedReference() {
           Report a found item
         </h1>
         <p style={{ margin: "0", maxWidth: "620px", fontSize: "17px", lineHeight: "1.6", color: "#3D4D44" }}>
-          Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.
+          Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.
         </p>
       </div>
       <div className="wrap" style={{ maxWidth: "900px", marginTop: "36px" }}>
@@ -366,7 +366,7 @@ export default function ReportFoundStep1PhotoAcceptedReference() {
               </div>
             </div>
           </div>
-          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <span />
             <button className="btn btn-p" /* onClick -> next */>
               {/* bind: nextLabel */}Continue

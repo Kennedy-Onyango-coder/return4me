@@ -44,7 +44,7 @@ export default function ReportFoundStep2Reference() {
           Report a found item
         </h1>
         <p style={{ margin: "0", maxWidth: "620px", fontSize: "17px", lineHeight: "1.6", color: "#3D4D44" }}>
-          Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.
+          Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.
         </p>
       </div>
       <div className="wrap" style={{ maxWidth: "900px", marginTop: "36px" }}>
@@ -103,37 +103,56 @@ export default function ReportFoundStep2Reference() {
                 Describe what people can see. For documents, the full name and number stay private.
               </p>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
-              <div className="fld">
-                <label className="lbl" htmlFor="i1">
-                  Short title
-                </label>
-                <input id="i1" className="in" defaultValue="Paper Punch" />
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="i2">
-                  Colour, brand or model
-                </label>
-                <input id="i2" className="in" defaultValue="Blue Kangaroo 520" />
-              </div>
-            </div>
             <div className="fld">
-              <label className="lbl" htmlFor="i3">
-                Name or number printed on it (if any)
+              <label className="lbl" htmlFor="i1">
+                {"Item name "}
+                <span style={{ color: "#B42318" }}>
+                  *
+                </span>
               </label>
-              <input id="i3" className="in" placeholder="Leave blank if none" />
+              <input id="i1" className="in" placeholder="e.g. Paper punch" defaultValue="Paper Punch" />
               <span className="help">
-                Shown publicly only in masked form, like J•••• W•••• · ••17.
+                What you would call it.
               </span>
             </div>
             <div className="fld">
               <label className="lbl" htmlFor="i4">
-                Anything else
+                Item description (optional)
               </label>
               <textarea id="i4" className="in" rows="3" style={{ padding: "12px 14px", minHeight: "90px", resize: "vertical" }} placeholder="Condition, what was with it…" />
             </div>
+            <div style={{ padding: "18px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC", display: "flex", flexDirection: "column", gap: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <div className="eyebrow" style={{ color: "#56655C" }}>
+                  {/* bind: detailsTitle */}Item details
+                </div>
+                <span className="pill" style={{ fontSize: "12px", fontWeight: "700", color: "#0B3B26", background: "#E3EFE6", padding: "5px 10px", borderRadius: "999px" }}>
+                  Read from your photo. Check it.
+                </span>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x4">
+                    Brand or manufacturer
+                  </label>
+                  <input id="x4" className="in" placeholder="e.g. Kangaroo" defaultValue="Kangaroo" />
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x5">
+                    Model
+                  </label>
+                  <input id="x5" className="in" placeholder="e.g. 520" defaultValue="520" />
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x6">
+                    Colour
+                  </label>
+                  <input id="x6" className="in" placeholder="e.g. Blue" defaultValue="Blue" />
+                </div>
+              </div>
+            </div>
           </div>
-          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <button className="btn btn-g" /* onClick -> back */>
               Back
             </button>

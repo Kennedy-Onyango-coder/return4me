@@ -56,6 +56,7 @@ img{display:block;max-width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -90,7 +91,7 @@ img{display:block;max-width:100%}
 
 <div style="margin-top: 28px; padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC">
 <div style="display: flex; gap: 8px">
-<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp done"><span class="c">✓</span><span class="t">Details</span></div><div class="stp cur"><span class="c">3</span><span class="t">Where &amp; when</span></div><div class="stp"><span class="c">4</span><span class="t">Contact &amp; review</span></div>
+<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp done"><span class="c">✓</span><span class="t">Describe</span></div><div class="stp cur"><span class="c">3</span><span class="t">Where &amp; when</span></div><div class="stp"><span class="c">4</span><span class="t">Review</span></div>
 </div>
 <div class="bar" style="margin-top: 20px"><i style="width: 66.66666666666666%"></i></div>
 
@@ -100,21 +101,23 @@ img{display:block;max-width:100%}
 
 
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where and when did you lose it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Your best guess is fine. We search nearby areas too.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where and when did you lose it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="w1">County</label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Machakos</option><option>Kajiado</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
-<div class="fld"><label class="lbl" for="w2">Sub-county</label><select id="w2" class="in"><option>Starehe</option><option>Westlands</option><option>Kamukunji</option><option>Roysambu</option><option>Lang'ata</option></select></div>
-<div class="fld"><label class="lbl" for="w3">Area, landmark or route</label><input id="w3" class="in" placeholder="e.g. Kencom stage, matatu to Rongai"></div>
-<div class="fld"><label class="lbl" for="w4">Date lost</label><input id="w4" class="in" type="date" value="2026-11-28"></div>
+<div class="fld"><label class="lbl" for="w1">County <span style="color:#B42318">*</span></label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Machakos</option><option>Kajiado</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
+<div class="fld"><label class="lbl" for="w2">Sub-county <span style="color:#B42318">*</span></label><select id="w2" class="in"><option>Starehe</option><option>Westlands</option><option>Kamukunji</option><option>Roysambu</option><option>Lang'ata</option></select></div>
 </div>
-<div class="fld"><span class="lbl">Roughly what time?</span>
-<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn-g" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">Morning</button><button class="btn-p" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">Afternoon</button><button class="btn-g" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">Evening</button><button class="btn-g" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">Night</button><button class="btn-g" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">Not sure</button></div></div>
+<div class="fld"><label class="lbl" for="w3">Area or neighbourhood <span style="color:#B42318">*</span></label><input id="w3" class="in" placeholder="e.g. Westlands, near Sarit Centre"></div>
+<div class="fld"><label class="lbl" for="w5">Public landmark (optional)</label><input id="w5" class="in" placeholder="e.g. Sarit Centre main entrance"></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="w4">Lost from <span style="color:#B42318">*</span></label><input id="w4" class="in" type="datetime-local" value="2026-11-28T14:00"><span class="help">The earliest time you could have lost it.</span></div>
+<div class="fld"><label class="lbl" for="w6">Lost until (optional)</label><input id="w6" class="in" type="datetime-local"><span class="help">The latest time. Leave empty if you are not sure.</span></div>
+</div>
 </div>
 
 
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

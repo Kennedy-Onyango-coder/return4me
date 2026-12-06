@@ -80,7 +80,7 @@ export default function ReportLostStep2Reference() {
                   {/* bind: s.mark */}2
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}Details
+                  {/* bind: s.label */}Describe
                 </span>
               </div>
               <div className="stp">
@@ -96,7 +96,7 @@ export default function ReportLostStep2Reference() {
                   {/* bind: s.mark */}4
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}{"Contact & review"}
+                  {/* bind: s.label */}Review
                 </span>
               </div>
             </div>
@@ -106,10 +106,10 @@ export default function ReportLostStep2Reference() {
             <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "20px" }}>
               <div>
                 <h2 className="d" style={{ margin: "0", fontSize: "26px", fontWeight: "700" }}>
-                  Details that prove it's yours
+                  Describe the item
                 </h2>
                 <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
-                  Used only to match and verify. Never shown to finders or the public.
+                  Everything here is optional. The more detail you give, the easier it is to tell your item apart from similar ones.
                 </p>
               </div>
               <div style={{ padding: "14px 16px", borderRadius: "14px", background: "#E3EFE6", display: "flex", gap: "10px", fontSize: "13.5px", color: "#0B3B26", fontWeight: "600" }}>
@@ -119,40 +119,105 @@ export default function ReportLostStep2Reference() {
                 </svg>
                 Private to you, the holding agent and Return4me reviewers.
               </div>
+              <fieldset style={{ margin: "0", padding: "18px 18px 20px", border: "1px solid #E4DDCC", borderRadius: "18px", display: "flex", flexDirection: "column", gap: "14px" }}>
+                <legend className="lbl" style={{ padding: "0 6px", fontSize: "15px" }}>
+                  Identifying number (optional)
+                </legend>
+                <p className="help" style={{ margin: "0", fontSize: "13.5px" }}>
+                  If your item has a number on it, we can match it exactly.
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+                  <div className="fld">
+                    <label className="lbl" htmlFor="k1">
+                      What kind of number is it?
+                    </label>
+                    <select id="k1" className="in">
+                      <option>
+                        Not sure / prefer not to say
+                      </option>
+                      <option>
+                        National ID number
+                      </option>
+                      <option>
+                        Passport number
+                      </option>
+                      <option>
+                        Driving licence number
+                      </option>
+                      <option>
+                        Student ID number
+                      </option>
+                      <option>
+                        KRA / SHA / NSSF number
+                      </option>
+                      <option>
+                        Card number
+                      </option>
+                      <option>
+                        Vehicle logbook number
+                      </option>
+                      <option>
+                        Number plate
+                      </option>
+                      <option>
+                        IMEI (phone)
+                      </option>
+                      <option>
+                        Serial number
+                      </option>
+                    </select>
+                  </div>
+                  <div className="fld">
+                    <label className="lbl" htmlFor="k2">
+                      The number
+                    </label>
+                    <input id="k2" className="in m" placeholder="e.g. 12345678" />
+                    <span className="help">
+                      Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.
+                    </span>
+                  </div>
+                </div>
+              </fieldset>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
                 <div className="fld">
                   <label className="lbl" htmlFor="d1">
-                    Name exactly as on the document
+                    Brand (optional)
                   </label>
-                  <input id="d1" className="in" placeholder="e.g. Jane Wanjiru Kamau" />
+                  <input id="d1" className="in" placeholder="e.g. Samsung" />
                 </div>
                 <div className="fld">
                   <label className="lbl" htmlFor="d2">
-                    Last 4 digits of the number
+                    Model (optional)
                   </label>
-                  <input id="d2" className="in m" placeholder="••••" inputMode="numeric" />
+                  <input id="d2" className="in" placeholder="e.g. Galaxy A54" />
                 </div>
                 <div className="fld">
                   <label className="lbl" htmlFor="d3">
-                    Colour, brand or model
+                    Colour (optional)
                   </label>
-                  <input id="d3" className="in" placeholder="e.g. Black Tecno Spark 20" />
+                  <input id="d3" className="in" placeholder="e.g. Black" />
                 </div>
                 <div className="fld">
                   <label className="lbl" htmlFor="d4">
-                    Distinguishing marks
+                    Material (optional)
                   </label>
-                  <input id="d4" className="in" placeholder="Stickers, scratches, case, keyring…" />
+                  <input id="d4" className="in" placeholder="e.g. Leather" />
                 </div>
               </div>
               <div className="fld">
                 <label className="lbl" htmlFor="d5">
-                  Anything else that would help
+                  Description (optional)
                 </label>
-                <textarea id="d5" className="in" rows="3" style={{ padding: "12px 14px", minHeight: "96px", resize: "vertical" }} placeholder="What was with it, what was inside, how it was folded…" />
+                <textarea id="d5" className="in" rows="3" style={{ padding: "12px 14px", minHeight: "96px", resize: "vertical" }} placeholder="e.g. Brown leather wallet, worn on one corner, contains a bank card" />
+              </div>
+              <div className="fld">
+                <label className="lbl" htmlFor="d6">
+                  Distinctive marks (optional)
+                </label>
+                <input id="d6" className="in" placeholder="e.g. A lion sticker on the front pocket" />
               </div>
             </div>
-            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <button className="btn btn-g" /* onClick -> back */>
                 Back
               </button>

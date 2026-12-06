@@ -132,6 +132,19 @@
     "stateOverrides": {}
   },
   {
+    "id": "ReportFound--step-2-document",
+    "board": "ReportFound",
+    "state": "step-2-document",
+    "route": "/found",
+    "props": {},
+    "stateOverrides": {
+      "step": 2,
+      "photo": true,
+      "accepted": true,
+      "cat": "National ID Card"
+    }
+  },
+  {
     "id": "ReportFound--step-1-photo-accepted",
     "board": "ReportFound",
     "state": "step-1-photo-accepted",
@@ -377,6 +390,69 @@
     "props": {},
     "stateOverrides": {
       "pub": false
+    }
+  },
+  {
+    "id": "AdminPublishing--queue-awaiting",
+    "board": "AdminPublishing",
+    "state": "queue-awaiting",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {}
+  },
+  {
+    "id": "AdminPublishing--document-selected",
+    "board": "AdminPublishing",
+    "state": "document-selected",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sel": "p2"
+    }
+  },
+  {
+    "id": "AdminPublishing--published",
+    "board": "AdminPublishing",
+    "state": "published",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "tab": "pub",
+      "sel": "p4"
+    }
+  },
+  {
+    "id": "AdminPublishing--failed",
+    "board": "AdminPublishing",
+    "state": "failed",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "tab": "fail",
+      "sel": "p5"
+    }
+  },
+  {
+    "id": "AdminPublishing--reject-dialog",
+    "board": "AdminPublishing",
+    "state": "reject-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "dlg": "reject"
+    }
+  },
+  {
+    "id": "AdminPublishing--takedown-dialog",
+    "board": "AdminPublishing",
+    "state": "takedown-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "tab": "pub",
+      "sel": "p4",
+      "dlg": "take",
+      "reason": "Item collected"
     }
   },
   {

@@ -59,6 +59,7 @@ img{display:block;max-width:100%}
 @keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
 .code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -81,7 +82,7 @@ img{display:block;max-width:100%}
 <div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
 <div class="eyebrow">I found something</div>
 <h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
-<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.</p>
 </div>
 
 <div class="wrap" style="max-width: 900px; margin-top: 36px">
@@ -99,18 +100,16 @@ img{display:block;max-width:100%}
 
 
 
-<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 18px">
-<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Review and submit</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">ITEM</div><div style="font-weight: 800; margin-top: 4px">Other · Non-document</div><div class="help">Paper Punch · Blue Kangaroo 520</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">FOUND AT</div><div style="font-weight: 800; margin-top: 4px">Westgate Mall Reception</div><div class="help">Westlands · Nairobi City</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">DROP-OFF AGENT</div><div style="font-weight: 800; margin-top: 4px">Furusato Japanese Restaurant</div><div class="help">Verified partner point</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">REWARD TO</div><div class="m" style="font-weight: 600; margin-top: 4px">2547•••••••</div><div class="help">Personal M-Pesa</div></div>
-</div>
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Review and submit</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">You can go back and change anything before submitting.</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">What you found</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Photo</dt><dd style="margin: 0; font-weight: 700">Attached</dd><dt style="color: #56655C">Item type</dt><dd style="margin: 0; font-weight: 700">Other · Non-document</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Identify</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Item name</dt><dd style="margin: 0; font-weight: 700">Paper Punch</dd><dt style="color: #56655C">Description</dt><dd style="margin: 0; font-weight: 700">Not provided</dd><dt style="color: #56655C">Brand · Model · Colour</dt><dd style="margin: 0; font-weight: 700">Kangaroo · 520 · Blue</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Where</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Place</dt><dd style="margin: 0; font-weight: 700">Westgate Mall Reception · Westlands · Nairobi City</dd><dt style="color: #56655C">Date found</dt><dd style="margin: 0; font-weight: 700">1 Dec 2026</dd><dt style="color: #56655C">Coordinates shared</dt><dd style="margin: 0; font-weight: 700">No</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Contact</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">M-Pesa phone</dt><dd style="margin: 0; font-weight: 700">0712 ••• 345</dd><dt style="color: #56655C">Email</dt><dd style="margin: 0; font-weight: 700">j••••@gmail.com</dd></dl></div>
 </div>
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Submit found report<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

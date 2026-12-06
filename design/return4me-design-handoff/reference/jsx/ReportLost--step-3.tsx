@@ -80,7 +80,7 @@ export default function ReportLostStep3Reference() {
                   {/* bind: s.mark */}✓
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}Details
+                  {/* bind: s.label */}Describe
                 </span>
               </div>
               <div className="stp cur">
@@ -96,7 +96,7 @@ export default function ReportLostStep3Reference() {
                   {/* bind: s.mark */}4
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}{"Contact & review"}
+                  {/* bind: s.label */}Review
                 </span>
               </div>
             </div>
@@ -109,13 +109,16 @@ export default function ReportLostStep3Reference() {
                   Where and when did you lose it?
                 </h2>
                 <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
-                  Your best guess is fine. We search nearby areas too.
+                  A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.
                 </p>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
                 <div className="fld">
                   <label className="lbl" htmlFor="w1">
-                    County
+                    {"County "}
+                    <span style={{ color: "#B42318" }}>
+                      *
+                    </span>
                   </label>
                   <select id="w1" className="in">
                     <option>
@@ -143,7 +146,10 @@ export default function ReportLostStep3Reference() {
                 </div>
                 <div className="fld">
                   <label className="lbl" htmlFor="w2">
-                    Sub-county
+                    {"Sub-county "}
+                    <span style={{ color: "#B42318" }}>
+                      *
+                    </span>
                   </label>
                   <select id="w2" className="in">
                     <option>
@@ -163,43 +169,47 @@ export default function ReportLostStep3Reference() {
                     </option>
                   </select>
                 </div>
-                <div className="fld">
-                  <label className="lbl" htmlFor="w3">
-                    Area, landmark or route
-                  </label>
-                  <input id="w3" className="in" placeholder="e.g. Kencom stage, matatu to Rongai" />
-                </div>
-                <div className="fld">
-                  <label className="lbl" htmlFor="w4">
-                    Date lost
-                  </label>
-                  <input id="w4" className="in" type="date" defaultValue="2026-11-28" />
-                </div>
               </div>
               <div className="fld">
-                <span className="lbl">
-                  Roughly what time?
-                </span>
-                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
-                  <button className="btn-g" style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", font: "700 13.5px 'Plus Jakarta Sans'", cursor: "pointer" }} /* onClick -> t.pick */>
-                    {/* bind: t.label */}Morning
-                  </button>
-                  <button className="btn-p" style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", font: "700 13.5px 'Plus Jakarta Sans'", cursor: "pointer" }} /* onClick -> t.pick */>
-                    {/* bind: t.label */}Afternoon
-                  </button>
-                  <button className="btn-g" style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", font: "700 13.5px 'Plus Jakarta Sans'", cursor: "pointer" }} /* onClick -> t.pick */>
-                    {/* bind: t.label */}Evening
-                  </button>
-                  <button className="btn-g" style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", font: "700 13.5px 'Plus Jakarta Sans'", cursor: "pointer" }} /* onClick -> t.pick */>
-                    {/* bind: t.label */}Night
-                  </button>
-                  <button className="btn-g" style={{ minHeight: "44px", padding: "0 16px", borderRadius: "999px", font: "700 13.5px 'Plus Jakarta Sans'", cursor: "pointer" }} /* onClick -> t.pick */>
-                    {/* bind: t.label */}Not sure
-                  </button>
+                <label className="lbl" htmlFor="w3">
+                  {"Area or neighbourhood "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
+                </label>
+                <input id="w3" className="in" placeholder="e.g. Westlands, near Sarit Centre" />
+              </div>
+              <div className="fld">
+                <label className="lbl" htmlFor="w5">
+                  Public landmark (optional)
+                </label>
+                <input id="w5" className="in" placeholder="e.g. Sarit Centre main entrance" />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+                <div className="fld">
+                  <label className="lbl" htmlFor="w4">
+                    {"Lost from "}
+                    <span style={{ color: "#B42318" }}>
+                      *
+                    </span>
+                  </label>
+                  <input id="w4" className="in" type="datetime-local" defaultValue="2026-11-28T14:00" />
+                  <span className="help">
+                    The earliest time you could have lost it.
+                  </span>
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="w6">
+                    Lost until (optional)
+                  </label>
+                  <input id="w6" className="in" type="datetime-local" />
+                  <span className="help">
+                    The latest time. Leave empty if you are not sure.
+                  </span>
                 </div>
               </div>
             </div>
-            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <button className="btn btn-g" /* onClick -> back */>
                 Back
               </button>

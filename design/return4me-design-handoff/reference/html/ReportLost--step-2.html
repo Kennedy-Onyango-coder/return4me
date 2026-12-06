@@ -56,6 +56,7 @@ img{display:block;max-width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -90,7 +91,7 @@ img{display:block;max-width:100%}
 
 <div style="margin-top: 28px; padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC">
 <div style="display: flex; gap: 8px">
-<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp cur"><span class="c">2</span><span class="t">Details</span></div><div class="stp"><span class="c">3</span><span class="t">Where &amp; when</span></div><div class="stp"><span class="c">4</span><span class="t">Contact &amp; review</span></div>
+<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp cur"><span class="c">2</span><span class="t">Describe</span></div><div class="stp"><span class="c">3</span><span class="t">Where &amp; when</span></div><div class="stp"><span class="c">4</span><span class="t">Review</span></div>
 </div>
 <div class="bar" style="margin-top: 20px"><i style="width: 33.33333333333333%"></i></div>
 
@@ -98,23 +99,23 @@ img{display:block;max-width:100%}
 
 
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Details that prove it's yours</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Used only to match and verify. Never shown to finders or the public.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Describe the item</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Everything here is optional. The more detail you give, the easier it is to tell your item apart from similar ones.</p></div>
 <div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; display: flex; gap: 10px; font-size: 13.5px; color: #0B3B26; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private to you, the holding agent and Return4me reviewers.</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="d1">Name exactly as on the document</label><input id="d1" class="in" placeholder="e.g. Jane Wanjiru Kamau"></div>
-<div class="fld"><label class="lbl" for="d2">Last 4 digits of the number</label><input id="d2" class="in m" placeholder="••••" inputmode="numeric"></div>
-<div class="fld"><label class="lbl" for="d3">Colour, brand or model</label><input id="d3" class="in" placeholder="e.g. Black Tecno Spark 20"></div>
-<div class="fld"><label class="lbl" for="d4">Distinguishing marks</label><input id="d4" class="in" placeholder="Stickers, scratches, case, keyring…"></div>
+<fieldset style="margin: 0; padding: 18px 18px 20px; border: 1px solid #E4DDCC; border-radius: 18px; display: flex; flex-direction: column; gap: 14px"><legend class="lbl" style="padding: 0 6px; font-size: 15px">Identifying number (optional)</legend>
+<p class="help" style="margin: 0; font-size: 13.5px">If your item has a number on it, we can match it exactly.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="k1">What kind of number is it?</label><select id="k1" class="in"><option>Not sure / prefer not to say</option><option>National ID number</option><option>Passport number</option><option>Driving licence number</option><option>Student ID number</option><option>KRA / SHA / NSSF number</option><option>Card number</option><option>Vehicle logbook number</option><option>Number plate</option><option>IMEI (phone)</option><option>Serial number</option></select></div>
+<div class="fld"><label class="lbl" for="k2">The number</label><input id="k2" class="in m" placeholder="e.g. 12345678"><span class="help">Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.</span></div></div></fieldset>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="d1">Brand (optional)</label><input id="d1" class="in" placeholder="e.g. Samsung"></div><div class="fld"><label class="lbl" for="d2">Model (optional)</label><input id="d2" class="in" placeholder="e.g. Galaxy A54"></div><div class="fld"><label class="lbl" for="d3">Colour (optional)</label><input id="d3" class="in" placeholder="e.g. Black"></div><div class="fld"><label class="lbl" for="d4">Material (optional)</label><input id="d4" class="in" placeholder="e.g. Leather"></div></div>
+<div class="fld"><label class="lbl" for="d5">Description (optional)</label><textarea id="d5" class="in" rows="3" style="padding: 12px 14px; min-height: 96px; resize: vertical" placeholder="e.g. Brown leather wallet, worn on one corner, contains a bank card"></textarea></div>
+<div class="fld"><label class="lbl" for="d6">Distinctive marks (optional)</label><input id="d6" class="in" placeholder="e.g. A lion sticker on the front pocket"></div>
 </div>
-<div class="fld"><label class="lbl" for="d5">Anything else that would help</label><textarea id="d5" class="in" rows="3" style="padding: 12px 14px; min-height: 96px; resize: vertical" placeholder="What was with it, what was inside, how it was folded…"></textarea></div>
-</div>
 
 
 
 
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

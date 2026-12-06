@@ -9,7 +9,7 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <style>
 body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
@@ -63,6 +63,7 @@ img{display:block;max-width:100%}
 @keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
 .code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </helmet>
@@ -84,7 +85,7 @@ img{display:block;max-width:100%}
 <div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
 <div class="eyebrow">I found something</div>
 <h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
-<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.</p>
 </div>
 
 <div class="wrap" style="max-width: 900px; margin-top: 36px">
@@ -128,55 +129,53 @@ img{display:block;max-width:100%}
 <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
 <div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Help us identify it</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Describe what people can see. For documents, the full name and number stay private.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="i1">Short title</label><input id="i1" class="in" value="Paper Punch"></div>
-<div class="fld"><label class="lbl" for="i2">Colour, brand or model</label><input id="i2" class="in" value="Blue Kangaroo 520"></div>
+<div class="fld"><label class="lbl" for="i1">Item name <span style="color:#B42318">*</span></label><input id="i1" class="in" placeholder="e.g. Paper punch" value="Paper Punch"><span class="help">What you would call it.</span></div>
+<div class="fld"><label class="lbl" for="i4">Item description (optional)</label><textarea id="i4" class="in" rows="3" style="padding: 12px 14px; min-height: 90px; resize: vertical" placeholder="Condition, what was with it…"></textarea></div>
+<div style="padding: 18px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><div class="eyebrow" style="color: #56655C">{{ detailsTitle }}</div><span class="pill" style="font-size: 12px; font-weight: 700; color: #0B3B26; background: #E3EFE6; padding: 5px 10px; border-radius: 999px">Read from your photo. Check it.</span></div>
+<sc-if value="{{ isDocCat }}" hint-placeholder-val="{{ false }}"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="x1">Document type</label><input id="x1" class="in" placeholder="" value="National ID Card"></div><div class="fld"><label class="lbl" for="x2">Name on document</label><input id="x2" class="in" placeholder="" value="Jane Wanjiru Kamau"><span class="help">Shown publicly only in masked form, like J•••• W•••• K••••.</span></div><div class="fld"><label class="lbl" for="x3">Document or reference number</label><input id="x3" class="in m" placeholder="" value="12345617"><span class="help">Shown publicly only as the last digits, like ••17.</span></div></div></sc-if>
+<sc-if value="{{ isItemCat }}" hint-placeholder-val="{{ true }}"><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="x4">Brand or manufacturer</label><input id="x4" class="in" placeholder="e.g. Kangaroo" value="Kangaroo"></div><div class="fld"><label class="lbl" for="x5">Model</label><input id="x5" class="in" placeholder="e.g. 520" value="520"></div><div class="fld"><label class="lbl" for="x6">Colour</label><input id="x6" class="in" placeholder="e.g. Blue" value="Blue"></div></div></sc-if>
 </div>
-<div class="fld"><label class="lbl" for="i3">Name or number printed on it (if any)</label><input id="i3" class="in" placeholder="Leave blank if none"><span class="help">Shown publicly only in masked form, like J•••• W•••• · ••17.</span></div>
-<div class="fld"><label class="lbl" for="i4">Anything else</label><textarea id="i4" class="in" rows="3" style="padding: 12px 14px; min-height: 90px; resize: vertical" placeholder="Condition, what was with it…"></textarea></div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where did you find it, and where will you drop it?</h2></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="w1">County</label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Mombasa</option></select></div>
-<div class="fld"><label class="lbl" for="w2">Sub-county</label><select id="w2" class="in"><option>Westlands</option><option>Starehe</option><option>Kamukunji</option></select></div>
-<div class="fld"><label class="lbl" for="w3">Area or exact spot</label><input id="w3" class="in" value="Westgate Mall Reception"></div>
-<div class="fld"><label class="lbl" for="w4">Date found</label><input id="w4" class="in" type="date"></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where did you find it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">The county is what your report is compared against. The exact place is your own description of where the item was found.</p></div>
+<div style="padding: 18px; border-radius: 18px; border: 1px solid #E4DDCC; display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="width: 44px; height: 44px; border-radius: 12px; background: #E3EFE6; color: #0B3B26; display: grid; place-items: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span><div style="flex: 1; min-width: 220px"><div style="font-weight: 800">Use my current location</div><div class="help" style="font-size: 13.5px">Optional. Your browser asks permission only when you press this. It helps match you to a nearby agent hub.</div></div><button type="button" class="btn btn-g" style="min-height: 44px">Use my location</button></div>
+<div style="display: flex; align-items: center; gap: 12px; color: #6B786F; font-size: 12px; font-weight: 800; letter-spacing: .14em"><span style="flex: 1; height: 1px; background: #E4DDCC"></span>OR ENTER MANUALLY<span style="flex: 1; height: 1px; background: #E4DDCC"></span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="w1">County where you found it <span style="color:#B42318">*</span></label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Mombasa</option><option>Nakuru</option><option>Kisumu</option></select></div>
+<div class="fld"><label class="lbl" for="w2">Sub-county where you found it <span style="color:#B42318">*</span></label><select id="w2" class="in"><option>Westlands</option><option>Starehe</option><option>Kamukunji</option><option>Roysambu</option></select></div>
 </div>
-<div class="fld"><span class="lbl">Choose a drop-off agent near you</span>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<sc-for list="{{ agents }}" as="a" hint-placeholder-count="2"><button class="{{ a.cls }}" onClick="{{ a.pick }}"><span class="radio"></span><span style="width: 44px; height: 44px; border-radius: 12px; background: {{ a.bg }}; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex: none">{{ a.ini }}</span><span style="flex: 1; min-width: 0"><span style="display: block; font-weight: 800; font-size: 15px">{{ a.name }}</span><span style="display: block; font-size: 13px; color: #56655C">{{ a.area }}</span></span><span class="pill" style="font-size: 12px; font-weight: 700; color: #0B3B26; background: #fff; border: 1px solid #CFE0D5; padding: 5px 10px; border-radius: 999px">Verified</span></button></sc-for>
-</div></div>
+<div class="fld"><label class="lbl" for="w3">Where exactly did you find it? <span style="color:#B42318">*</span></label><input id="w3" class="in" placeholder="e.g. Westgate Mall Reception" value="Westgate Mall Reception"><span class="help">Owners and agents search this description.</span></div>
+<div class="fld"><label class="lbl" for="w4">Date you found the item <span style="color:#B42318">*</span></label><input id="w4" class="in " type="date" placeholder="" value="2026-12-01"><span class="help">You can pick today or an earlier day.</span></div>
+<div style="padding: 16px; border-radius: 14px; background: #F1ECDF; font-size: 13.5px; color: #3D4D44; line-height: 1.55">After you submit, we match you to the nearest available approved agent. If none is available we say so, and an administrator assigns one.</div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where should we send your reward?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Paid by M-Pesa after the owner collects the item.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where should we send your reward?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Paid by M-Pesa after the owner collects the item. No account or registration is needed.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="p1">Your name</label><input id="p1" class="in" placeholder="First and last name"></div>
-<div class="fld"><label class="lbl" for="p2">Personal M-Pesa number</label><input id="p2" class="in" placeholder="07XX XXX XXX" inputmode="tel"></div>
+<div class="fld"><label class="lbl" for="p2">M-Pesa phone number <span style="color:#B42318">*</span></label><input id="p2" class="in" type="tel" placeholder="07XX XXX XXX"><span class="help">Personal M-Pesa numbers only.</span></div>
+<div class="fld"><label class="lbl" for="p3">Email address <span style="color:#B42318">*</span></label><input id="p3" class="in" type="email" placeholder="you@example.com"><span class="help">For your private progress link and drop-off updates.</span></div>
 </div>
-<div style="padding: 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55; font-weight: 600">Your number is never shown to the owner. Only Personal M-Pesa numbers can receive rewards.</div>
+<div style="padding: 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55; font-weight: 600">Your number is never shown to the owner. We email you a private link to follow your report.</div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
-<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 18px">
-<h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Review and submit</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">ITEM</div><div style="font-weight: 800; margin-top: 4px">{{ catShow }}</div><div class="help">Paper Punch · Blue Kangaroo 520</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">FOUND AT</div><div style="font-weight: 800; margin-top: 4px">Westgate Mall Reception</div><div class="help">Westlands · Nairobi City</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">DROP-OFF AGENT</div><div style="font-weight: 800; margin-top: 4px">{{ agentShow }}</div><div class="help">Verified partner point</div></div>
-<div style="padding: 16px; border-radius: 16px; background: #F7F4EC"><div class="help" style="font-weight: 800">REWARD TO</div><div class="m" style="font-weight: 600; margin-top: 4px">2547•••••••</div><div class="help">Personal M-Pesa</div></div>
-</div>
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Review and submit</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">You can go back and change anything before submitting.</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">What you found</div><button type="button" class="rvedit" onClick="{{ edit1 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Photo</dt><dd style="margin: 0; font-weight: 700">Attached</dd><dt style="color: #56655C">Item type</dt><dd style="margin: 0; font-weight: 700">{{ catShow }}</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Identify</div><button type="button" class="rvedit" onClick="{{ edit2 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Item name</dt><dd style="margin: 0; font-weight: 700">Paper Punch</dd><dt style="color: #56655C">Description</dt><dd style="margin: 0; font-weight: 700">Not provided</dd><dt style="color: #56655C">Brand · Model · Colour</dt><dd style="margin: 0; font-weight: 700">Kangaroo · 520 · Blue</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Where</div><button type="button" class="rvedit" onClick="{{ edit3 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Place</dt><dd style="margin: 0; font-weight: 700">Westgate Mall Reception · Westlands · Nairobi City</dd><dt style="color: #56655C">Date found</dt><dd style="margin: 0; font-weight: 700">1 Dec 2026</dd><dt style="color: #56655C">Coordinates shared</dt><dd style="margin: 0; font-weight: 700">No</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Contact</div><button type="button" class="rvedit" onClick="{{ edit4 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: minmax(96px, 160px) minmax(0, 1fr); overflow-wrap: anywhere; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">M-Pesa phone</dt><dd style="margin: 0; font-weight: 700">0712 ••• 345</dd><dt style="color: #56655C">Email</dt><dd style="margin: 0; font-weight: 700">j••••@gmail.com</dd></dl></div>
 </div>
 </sc-if>
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" onClick="{{ back }}">Back</button></sc-if>
 <span></span>
 <button class="btn btn-p" onClick="{{ next }}">{{ nextLabel }}<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
@@ -185,12 +184,18 @@ img{display:block;max-width:100%}
 </sc-if>
 
 <sc-if value="{{ done }}" hint-placeholder-val="{{ false }}">
-<div class="rv" style="padding: 48px 36px; border-radius: 28px; background: #0B3B26; color: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
+<div class="rv" style="display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 44px 36px; border-radius: 28px; background: #0B3B26; color: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px">
 <div class="pop" style="width: 80px; height: 80px; border-radius: 50%; background: #EA7A1C; color: #1F1003; display: flex; align-items: center; justify-content: center"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></div>
 <h2 class="d" style="margin: 0; font-size: 38px; font-weight: 800">Thank you. Now drop it off.</h2>
-<p style="margin: 0; max-width: 480px; color: #CFE3D6; line-height: 1.6">Take the item to <b style="color: #fff">{{ agentShow }}</b> and show this drop-off code. The agent confirms it and your reward is booked.</p>
-<div class="m code" style="margin-top: 6px; padding: 22px 30px; border-radius: 20px; background: #F7F4EC; color: #0B3B26; font-size: 44px; font-weight: 600; letter-spacing: .08em"><span>R</span><span style="animation-delay: .05s">4</span><span style="animation-delay: .1s">M</span><span style="animation-delay: .15s">-</span><span style="animation-delay: .2s">9</span><span style="animation-delay: .25s">K</span><span style="animation-delay: .3s">2</span><span style="animation-delay: .35s">P</span><span style="animation-delay: .4s">Q</span></div>
-<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 8px"><button class="btn btn-o">Copy code</button><a href="Claimant.dc.html" class="btn" style="background: rgba(255,255,255,.08); color: #fff; border-color: rgba(255,255,255,.35)">See my found reports</a></div>
+<p style="margin: 0; max-width: 480px; color: #CFE3D6; line-height: 1.6">Take the item to the agent below and show this drop-off code. The agent confirms it and your reward is booked.</p>
+<div style="width: 100%; max-width: 460px; padding: 18px 20px; border-radius: 18px; background: rgba(255,255,255,.07); text-align: left"><div style="font-size: 12px; font-weight: 800; letter-spacing: .12em; color: #F5A25C">ASSIGNED AGENT</div><div class="d" style="font-size: 22px; font-weight: 700; margin-top: 4px">Furusato Japanese Restaurant</div><div style="font-size: 14px; color: #CFE3D6; margin-top: 2px">Off General Mathenge Roundabout, Westlands</div><div style="font-size: 13px; color: #A9C4B3; margin-top: 2px">Phone: 0722 ••• 410</div></div>
+<div style="font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #A9C4B3">DROP-OFF CODE</div>
+<div class="m code" style="padding: 22px 30px; border-radius: 20px; background: #F7F4EC; color: #0B3B26; font-size: 44px; font-weight: 600; letter-spacing: .08em"><span>R</span><span style="animation-delay: .05s">4</span><span style="animation-delay: .1s">M</span><span style="animation-delay: .15s">-</span><span style="animation-delay: .2s">9</span><span style="animation-delay: .25s">K</span><span style="animation-delay: .3s">2</span><span style="animation-delay: .35s">P</span><span style="animation-delay: .4s">Q</span></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center"><button class="btn btn-o">Copy code</button></div>
+</div>
+<div style="padding: 22px; border-radius: 22px; background: #E3EFE6; border: 1px solid #B9D8C4; display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap"><div style="flex: 1; min-width: 240px"><div style="font-weight: 800; font-size: 16px; color: #0B3B26">Your private progress link</div><p style="margin: 4px 0 0; font-size: 14px; color: #0B3B26; line-height: 1.55">Save it now. Anyone with this link can see your report's progress, and it is shown only once.</p><div class="m" style="margin-top: 10px; font-size: 13px; color: #145236; word-break: break-all">return4me.co.ke/found/track?t=••••••••••••</div></div><div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn btn-p">Copy link</button><button class="btn btn-g">Email it to me</button></div></div>
+<div style="padding: 16px 18px; border-radius: 16px; background: #F1ECDF; font-size: 13.5px; color: #3D4D44; line-height: 1.55">Your category suggestion was sent to Return4me for review. It doesn't change the price.</div>
 </div>
 </sc-if>
 </div>
@@ -226,7 +231,10 @@ class Component extends DCLogic {
       agentShow: s.agent === 'fj' ? AG[0].name : AG[1].name,
       canBack: s.step > 1 && !done, nextLabel: s.step === 5 ? 'Submit found report' : 'Continue',
       next: () => this.setState({ step: s.step + 1 }),
-      back: () => this.setState({ step: Math.max(1, s.step - 1) })
+      back: () => this.setState({ step: Math.max(1, s.step - 1) }),
+      edit1: () => this.setState({ step: 1 }), edit2: () => this.setState({ step: 2 }), edit3: () => this.setState({ step: 3 }), edit4: () => this.setState({ step: 4 }),
+      isDocCat: /ID Card|Passport|Licence|Logbook|Certificate|Sensitive/.test(s.cat), isItemCat: !/ID Card|Passport|Licence|Logbook|Certificate|Sensitive/.test(s.cat),
+      detailsTitle: /ID Card|Passport|Licence|Logbook|Certificate|Sensitive/.test(s.cat) ? 'Document details' : 'Item details'
     };
   }
 }

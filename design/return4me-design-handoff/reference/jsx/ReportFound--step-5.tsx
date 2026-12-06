@@ -44,7 +44,7 @@ export default function ReportFoundStep5Reference() {
           Report a found item
         </h1>
         <p style={{ margin: "0", maxWidth: "620px", fontSize: "17px", lineHeight: "1.6", color: "#3D4D44" }}>
-          Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.
+          Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.
         </p>
       </div>
       <div className="wrap" style={{ maxWidth: "900px", marginTop: "36px" }}>
@@ -94,58 +94,125 @@ export default function ReportFoundStep5Reference() {
           <div className="bar" style={{ marginTop: "20px" }}>
             <i style={{ width: "100%" }} />
           </div>
-          <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "18px" }}>
-            <h2 className="d" style={{ margin: "0", fontSize: "26px", fontWeight: "700" }}>
-              Review and submit
-            </h2>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "12px" }}>
-              <div style={{ padding: "16px", borderRadius: "16px", background: "#F7F4EC" }}>
-                <div className="help" style={{ fontWeight: "800" }}>
-                  ITEM
+          <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "16px" }}>
+            <div>
+              <h2 className="d" style={{ margin: "0", fontSize: "26px", fontWeight: "700" }}>
+                Review and submit
+              </h2>
+              <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
+                You can go back and change anything before submitting.
+              </p>
+            </div>
+            <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                  What you found
                 </div>
-                <div style={{ fontWeight: "800", marginTop: "4px" }}>
+                <button type="button" className="rvedit" /* onClick -> edit1 */>
+                  Edit
+                </button>
+              </div>
+              <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "minmax(96px, 160px) minmax(0, 1fr)", overflowWrap: "anywhere", gap: "8px 16px", fontSize: "14px" }}>
+                <dt style={{ color: "#56655C" }}>
+                  Photo
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  Attached
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Item type
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
                   {/* bind: catShow */}Other · Non-document
+                </dd>
+              </dl>
+            </div>
+            <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                  Identify
                 </div>
-                <div className="help">
-                  Paper Punch · Blue Kangaroo 520
-                </div>
+                <button type="button" className="rvedit" /* onClick -> edit2 */>
+                  Edit
+                </button>
               </div>
-              <div style={{ padding: "16px", borderRadius: "16px", background: "#F7F4EC" }}>
-                <div className="help" style={{ fontWeight: "800" }}>
-                  FOUND AT
+              <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "minmax(96px, 160px) minmax(0, 1fr)", overflowWrap: "anywhere", gap: "8px 16px", fontSize: "14px" }}>
+                <dt style={{ color: "#56655C" }}>
+                  Item name
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  Paper Punch
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Description
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  Not provided
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Brand · Model · Colour
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  Kangaroo · 520 · Blue
+                </dd>
+              </dl>
+            </div>
+            <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                  Where
                 </div>
-                <div style={{ fontWeight: "800", marginTop: "4px" }}>
-                  Westgate Mall Reception
-                </div>
-                <div className="help">
-                  Westlands · Nairobi City
-                </div>
+                <button type="button" className="rvedit" /* onClick -> edit3 */>
+                  Edit
+                </button>
               </div>
-              <div style={{ padding: "16px", borderRadius: "16px", background: "#F7F4EC" }}>
-                <div className="help" style={{ fontWeight: "800" }}>
-                  DROP-OFF AGENT
+              <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "minmax(96px, 160px) minmax(0, 1fr)", overflowWrap: "anywhere", gap: "8px 16px", fontSize: "14px" }}>
+                <dt style={{ color: "#56655C" }}>
+                  Place
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  Westgate Mall Reception · Westlands · Nairobi City
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Date found
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  1 Dec 2026
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Coordinates shared
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  No
+                </dd>
+              </dl>
+            </div>
+            <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                  Contact
                 </div>
-                <div style={{ fontWeight: "800", marginTop: "4px" }}>
-                  {/* bind: agentShow */}Furusato Japanese Restaurant
-                </div>
-                <div className="help">
-                  Verified partner point
-                </div>
+                <button type="button" className="rvedit" /* onClick -> edit4 */>
+                  Edit
+                </button>
               </div>
-              <div style={{ padding: "16px", borderRadius: "16px", background: "#F7F4EC" }}>
-                <div className="help" style={{ fontWeight: "800" }}>
-                  REWARD TO
-                </div>
-                <div className="m" style={{ fontWeight: "600", marginTop: "4px" }}>
-                  2547•••••••
-                </div>
-                <div className="help">
-                  Personal M-Pesa
-                </div>
-              </div>
+              <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "minmax(96px, 160px) minmax(0, 1fr)", overflowWrap: "anywhere", gap: "8px 16px", fontSize: "14px" }}>
+                <dt style={{ color: "#56655C" }}>
+                  M-Pesa phone
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  0712 ••• 345
+                </dd>
+                <dt style={{ color: "#56655C" }}>
+                  Email
+                </dt>
+                <dd style={{ margin: "0", fontWeight: "700" }}>
+                  j••••@gmail.com
+                </dd>
+              </dl>
             </div>
           </div>
-          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <button className="btn btn-g" /* onClick -> back */>
               Back
             </button>
