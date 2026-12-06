@@ -11,19 +11,25 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:52px;line-height:1;font-weight:800;letter-spacing:-.025em;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading p{margin-top:12px;font-size:17px;line-height:1.6;color:#3D4D44;max-width:620px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{margin-top:28px;padding:32px;border:1px solid #E4DDCC;border-radius:28px;background:#fff}
-/* GROUP C — the drawing aligns the right-hand panels with the TOP of the main
-   column (the "Back to found items" line and the H1), not with the wizard card.
-   `padding-top:70px` pushed the whole panel stack 70px down, so at 1440px the
-   dark "How matching works" panel and the guarantee card sat 70px lower than the
-   drawing — a solid, full-panel pixel difference in every drawn state. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;padding-top:0}
+/* GROUP C — the drawing's own aside geometry: `flex:1 1 300px`, a 16px stack and
+   `padding-top:70px` (reference/jsx/ReportLost--step-1..4.tsx). An earlier pass
+   replaced that 70px with 0 on the theory that the panels should align with the
+   H1; the drawing does not do that, so the value is restored here verbatim. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;padding-top:70px;position:static}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside>section{padding:26px;border-radius:24px;background:#0B3B26;color:#fff}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside-eyebrow{color:#F5A25C;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside ol{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li{display:flex;gap:12px;font-size:14.5px;line-height:1.55;color:#DCEBE1}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li strong{color:#F5A25C;font-family:'JetBrains Mono',monospace}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-guarantee{padding:22px;border:1px solid #E4DDCC;border-radius:22px;background:#fff;color:#3D4D44;font-size:14px;line-height:1.6}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{padding:32px 0 90px}.r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{padding:20px}.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{padding-top:0}}
+/* GROUP C — the phone breakpoint carries EXACTLY ONE drawing rule: `.wrap`'s
+   `padding:0 16px`. The earlier pass also shrank this page's top padding
+   (48→32), the card's padding (32→20) and the H1 (52px → clamp(38,11vw,48)),
+   none of which the drawing does. Shrinking the card padding is what turned the
+   step-1 category tiles into two columns at 390px (the drawing's 32px padding
+   leaves 294px inside the card, so `minmax(150px,1fr)` resolves to ONE column)
+   and the smaller H1 is why the phone H1 stopped wrapping like the drawing. */
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{padding:0 16px}}
 @media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{animation:none}.r4m-ui[data-r4m-page="report-lost"],.r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before,.r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}}
 
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-signed-out{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
@@ -42,16 +48,13 @@
    three-selector scope here out-ranks `.r4m-mockup-app .r4m-lost-report-wizard`,
    so the wizard is stripped back to content without touching that legacy rule. */
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard>section.rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>div:first-child{display:none}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol{display:flex!important;align-items:flex-start}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child{width:auto;gap:8px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:first-child{width:38px;height:38px;border-width:2px;font-size:13px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{display:none}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard>section.rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both;margin-top:30px}
+/* The drawing's step heading and its one-line help: 26px Bricolage at 700 with
+   a 6px gap over a 14px #56655C line (reference/jsx/ReportLost--step-*.tsx,
+   `.d` + `.help` with an inline `fontSize:14px`). The live step heading was the
+   shared `text-heading` rung and its help was `text-body-large`. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:1.2;font-weight:700;color:#0F2419;letter-spacing:-.025em}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading+p{margin-top:6px;font-size:14px;line-height:1.6;color:#56655C}
 
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile{min-height:96px;padding:16px;border:1.5px solid #E4DDCC;border-radius:16px;background:#fff;color:#0F2419;text-align:left;font:700 14px 'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:all .25s}
@@ -60,7 +63,7 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on .ic{background:#0B3B26;color:#fff}
 
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:0;border:0;background:transparent;color:#0B3B26;font:700 13px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:44px;padding:0;border:0;background:transparent;color:#0B3B26;font:700 14px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back:hover{color:#B65410}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-back:focus-visible{outline:2px solid #145236;outline-offset:4px;border-radius:4px}
 
@@ -95,17 +98,9 @@
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{font-size:clamp(38px,11vw,48px)}.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:20px;border-radius:22px}}
 
-/* The handoff step rail is a full numbered rail on desktop and a compact
-   numbered rail on phones; retain the shared Stepper's accessible semantics. */
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>div:first-child{display:none}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol{display:flex!important;align-items:flex-start}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child{width:auto;gap:8px}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:first-child{width:38px;height:38px;border-width:2px;font-size:13px}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{display:none}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
+/* The handoff step rail is the drawing's `.stp` rail + `.bar`, rendered once by
+   the shared Stepper (ui/Stepper.tsx). The `>ol>li>div` overrides that used to
+   live here belonged to a Tailwind rail that no longer exists. */
 
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{min-height:180px;padding:40px 24px;border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone:hover{border-color:#EA7A1C;background:#FDF6EC}

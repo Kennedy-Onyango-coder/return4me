@@ -655,15 +655,6 @@ export default function LostReportWizard({
         label={'Report a lost item progress'}
         className="r4m-artboard-stepper"
       />
-      {/* GROUP C — the drawing carries the rail's progress bar (`.bar` > `i`)
-          directly under the four circles, at 0% / 33% / 67% / 100%, and the live
-          page had no bar at all. It is presentation only: the width is derived
-          from the same `step` the rail reads, so it can never describe a step the
-          wizard is not on. It carries no text, so assistive tech already gets
-          this from the rail's `aria-current` and the polite announcement below. */}
-      <div className="bar">
-        <i style={{ width: `${Math.round((step / (LOST_REPORT_WIZARD_STEPS.length - 1)) * 100)}%` }} />
-      </div>
 
       {/* One polite announcement per step change, for screen readers that do not
           track the progress rail's aria-current. */}
@@ -1168,34 +1159,39 @@ export default function LostReportWizard({
       )}
 
       {/* ---------------- NAVIGATION ---------------- */}
-      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[var(--appearance-border)] pt-5">
-        <Button type="button" variant="ghost" size="md" onClick={goBack} disabled={submitting}>
+      {/* The drawing's own footer: a 30px gap above a 22px-padded row separated
+          by a 1px #EFE9DB rule, Back on the left and the primary action on the
+          right, with the arrow that slides on hover. The reference draws no
+          Cancel on step 1; the live wizard still needs its exit (it is the only
+          control that clears the saved draft), so it keeps that slot and reads
+          "Cancel" there, "Back" on every later step — which is exactly the
+          drawing's own label from step 2 on. */}
+      <div style={{ marginTop: '30px', paddingTop: '22px', borderTop: '1px solid #EFE9DB', display: 'flex', justifyContent: 'space-between', gap: '12px' }}>
+        <button type="button" className="btn btn-g" onClick={goBack} disabled={submitting}>
           {step === 0 ? 'Cancel' : 'Back'}
-        </Button>
+        </button>
 
         {isLastStep ? (
-          <Button
+          <button
             type="submit"
-            variant="accent"
-            size="lg"
-            loading={submitting}
-            className="w-full sm:w-auto"
-          >
-            {submitting
-              ? 'Submitting…'
-              : 'Submit lost report'}
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            onClick={goNext}
+            className="btn btn-p"
             disabled={submitting}
-            className="w-full sm:w-auto"
+            aria-busy={submitting || undefined}
           >
+            {submitting ? 'Submitting…' : 'Submit lost report'}
+            {!submitting && (
+              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            )}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-p" onClick={goNext} disabled={submitting}>
             {'Continue'}
-          </Button>
+            <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
         )}
       </div>
     </form>

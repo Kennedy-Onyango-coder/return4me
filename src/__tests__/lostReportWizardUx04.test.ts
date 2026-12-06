@@ -80,13 +80,19 @@ const QUESTIONS = WIZARD.slice(
   WIZARD.indexOf(`title={${copy('What did you lose?')}}`),
   WIZARD.indexOf(`title={${copy('Check your report')}}`),
 );
-/* The review step: its heading to the navigation footer that follows it. */
+/* The footer itself (back / continue / submit). GROUP C moved the footer to the
+   drawing's own geometry — a 30px gap over a 22px-padded row behind a 1px
+   #EFE9DB rule — and its two actions are the drawing's `btn btn-g` / `btn btn-p`
+   markup instead of the shared <Button>, because the artboard specifies the
+   element, its classes and its arrow. The marker below is that row's border. */
+const FOOTER_MARKER = "borderTop: '1px solid #EFE9DB'";
 const REVIEW = WIZARD.slice(
   WIZARD.indexOf(`title={${copy('Check your report')}}`),
-  WIZARD.indexOf('flex flex-col-reverse sm:flex-row'),
+  WIZARD.indexOf(FOOTER_MARKER),
 );
-/* The footer itself (back / continue / submit). */
-const FOOTER = WIZARD.slice(WIZARD.indexOf('flex flex-col-reverse sm:flex-row'));
+const FOOTER = WIZARD.slice(WIZARD.indexOf(FOOTER_MARKER));
+/* Everything above the footer: the steps and their primitives. */
+const STEP_BODY = WIZARD.slice(0, WIZARD.indexOf(FOOTER_MARKER));
 /* The review's own primitives (ReviewGroup / SummaryRow) are declared BELOW the
    component in this file, so the footer separates them from the step markup. */
 const PRIMITIVES = WIZARD.slice(WIZARD.indexOf('function ReviewGroup'));
@@ -356,7 +362,11 @@ describe('UX-04 every identifier class has a plain, non-technical label', () => 
 describe('UX-04 one submit action, and nothing that can submit early', () => {
   it('keeps exactly one submit control in the whole component', () => {
     expect((WIZARD.match(/type="submit"/g) || []).length).toBe(1);
-    expect((WIZARD.match(/variant="accent"/g) || []).length).toBe(1);
+    // The one submit is the drawing's primary action (`btn` + `btn-p`), not the
+    // shared <Button>: the artboard names the element, its classes and its arrow.
+    // Both the submit and Continue carry `btn-p`; the back action carries `btn-g`.
+    expect((WIZARD.match(/className="btn btn-p"/g) || []).length).toBe(2);
+    expect((WIZARD.match(/className="btn btn-g"/g) || []).length).toBe(1);
     expect(FOOTER).toContain(copy('Submit lost report'));
     expect(FOOTER).toContain(copy('Submitting…'));
   });
@@ -379,9 +389,12 @@ describe('UX-04 one submit action, and nothing that can submit early', () => {
   });
 
   it('blocks the footer while a submission is in flight', () => {
-    expect((FOOTER.match(/disabled=\{submitting\}/g) || []).length).toBe(2);
-    expect(FOOTER).toContain('loading={submitting}');
-    expect((FOOTER.match(/w-full sm:w-auto/g) || []).length).toBe(2);
+    // Three actions live in the drawn footer row: Back/Cancel, Continue and the
+    // final Submit. Every one of them is disabled while a submission is in flight.
+    expect((FOOTER.match(/disabled=\{submitting\}/g) || []).length).toBe(3);
+    // The drawing's primary action has no spinner; it reports its busy state
+    // through `aria-busy` and the "Submitting…" label, and is disabled meanwhile.
+    expect(FOOTER).toContain('aria-busy={submitting || undefined}');
   });
 
   it('announces the step change politely as well as moving focus', () => {
@@ -527,14 +540,17 @@ describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
     expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(6);
     expect(WIZARD).not.toMatch(/size=\{\d+\}/);
     expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon|TileIcon)\b/g) || []).length).toBe(6);
-    // Seven now: the five journey icons plus the two decorative attributes of the
-    // category-tile chip (the chip itself and the glyph inside it).
-    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(7);
-    // Every control the journey itself owns clears the 44px floor: submit is lg
-    // (52px), Back/Continue and each review edit are md (44px). The compact size
-    // UX-04 removed from those is gone.
+    // Nine now: the five journey icons plus the two decorative attributes of the
+    // category-tile chip (the chip itself and the glyph inside it), plus the two
+    // arrow SVGs the drawn footer puts inside Continue and Submit.
+    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(9);
+    // Every control the journey itself owns clears the 44px floor. The buttons in
+    // the artboard footer are `btn` (48px minimum on this page) and the review's
+    // edit affordance is the shared <Button size="md"> (44px), so the only size
+    // prop left in the file is that one. The compact size UX-04 removed from
+    // those is gone.
     expect(WIZARD).not.toMatch(/size="xs"/);
-    expect((WIZARD.match(/size="(?:md|lg)"/g) || []).length).toBe(4);
+    expect((WIZARD.match(/size="(?:md|lg)"/g) || []).length).toBe(1);
     // Location detection is a single explicit action. The wizard no longer
     // asks for a second confirmation after the browser returns a usable area.
     expect((WIZARD.match(/size="sm"/g) || []).length).toBe(0);
@@ -594,8 +610,14 @@ describe('UX-04 the host contract and the shared primitives are unchanged', () =
     expect(WIZARD).toContain("import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';");
     // The progress rail keeps marking the current step for assistive tech.
     expect(STEPPER_TSX).toContain("aria-current={isCurrent ? 'step' : undefined}");
-    for (const raw of ['<button', '<input', '<select', '<textarea']) {
+    // Every FIELD still comes from a shared primitive. The only raw buttons are
+    // the drawing's own footer actions (`btn btn-g` / `btn btn-p`), which the
+    // artboard specifies element by element; nothing else in the journey is
+    // hand-built, and no raw input/select/textarea exists anywhere.
+    for (const raw of ['<input', '<select', '<textarea']) {
       expect(WIZARD, `raw ${raw} control in the wizard`).not.toContain(raw);
     }
+    expect(STEP_BODY, 'only the drawn footer may hand-build a button').not.toContain('<button');
+    expect((FOOTER.match(/<button/g) || []).length).toBe(3);
   });
 });

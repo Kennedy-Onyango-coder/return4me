@@ -47,8 +47,14 @@ describe('claim progress (Phase 8.2)', () => {
   });
 
   it('the Stepper honours the 12px text floor', () => {
+    // The rail is the artboard's own `.stp` markup (IMPLEMENTATION_SPEC §5), so
+    // its type comes from the `.r4m-ui` layer rather than from a Tailwind rung:
+    // `base.css` draws `.stp` at 13px and the step label at the same size, both
+    // above the 12px floor. No arbitrary px utility may creep back in, and the
+    // floor is asserted where it is actually set.
     expect(stepperTsx).not.toMatch(/text-\[\d+px\]/);
-    expect(stepperTsx).toContain('text-caption');
+    expect(stepperTsx).toContain('className="t"');
+    expect(read('src/styles/r4m-ui/base.css')).toContain('.r4m-ui .stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px');
   });
 
   it('the progress model invents no statuses and leaves the lifecycle vocabulary alone', () => {

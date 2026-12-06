@@ -20,6 +20,7 @@ const reportLostView = read('src/components/ReportLostView.tsx');
 const lostSection = read('src/components/customer/LostReportsSection.tsx');
 const lostWizard = read('src/components/customer/LostReportWizard.tsx');
 const finderView = read('src/components/FinderView.tsx');
+const stepperTsx = read('src/components/ui/Stepper.tsx');
 const reportingOverrides = read('src/styles/r4m-ui/r2-reporting-overrides.css');
 const parityConfig = read('design/return4me-design-handoff/tools/parity.config.mjs');
 const lostPresentation = read('src/config/lostReportPresentation.ts');
@@ -142,19 +143,19 @@ describe('GROUP C — the reporting artboards draw no site footer', () => {
 });
 
 describe('GROUP C — the reporting cards carry the drawing\'s progress bar', () => {
-  it('draws the rail\'s `.bar` under the lost wizard, derived from the step', () => {
+  it('draws the rail\'s `.bar` once, inside the shared Stepper, derived from the step', () => {
     // The ReportLost artboard carries a 4px `.bar` > `i` under the four circles
-    // at 0% / 33% / 67% / 100%; the page had no bar at all, so every drawn state
-    // differed on a full-width 4px band. The width is computed from the SAME
-    // `step` the rail reads — it cannot describe a step the wizard is not on.
-    expect(lostWizard).toContain('<div className="bar">');
-    expect(lostWizard).toContain('(step / (LOST_REPORT_WIZARD_STEPS.length - 1)) * 100');
-  });
-
-  it('draws the same bar under the found wizard, derived from the step', () => {
-    // ReportFound draws five circles at 0/25/50/75/100%.
-    expect(finderView).toContain('<div className="bar">');
-    expect(finderView).toContain('(step / (FINDER_STEPS.length - 1)) * 100');
+    // at 0% / 33.3333% / 66.6666% / 100%. GROUP C slice 1 first hand-rolled that
+    // bar in each wizard beside a `<ol>` rail that then had to be bent back into
+    // the drawing with stylesheet overrides. It now lives where
+    // IMPLEMENTATION_SPEC.md §5 puts it — inside the shared `Stepper` — so there
+    // is one rail, one bar and no override layer. This guard pins that ownership.
+    expect(stepperTsx).toContain("<div className=\"bar\" style={{ marginTop: '20px' }}>");
+    expect(stepperTsx).toContain('(safeIndex / (steps.length - 1)) * 100');
+    expect(stepperTsx).toContain("className={isCompleted ? 'stp done' : isCurrent ? 'stp cur' : 'stp'}");
+    for (const [name, source] of [['lost wizard', lostWizard], ['found wizard', finderView]] as const) {
+      expect(source, `${name} must not hand-roll a second progress bar`).not.toContain('<div className="bar"');
+    }
   });
 });
 
