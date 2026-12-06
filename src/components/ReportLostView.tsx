@@ -42,9 +42,11 @@ interface Props {
   onOpenItem: (itemId: string) => void;
   /** The "something of mine may already have been found" journey (/lost). */
   onBrowseFound: () => void;
+  /** Opens the customer's own account surface (/account). GROUP C. */
+  onOpenAccount: () => void;
 }
 
-export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: Props) {
+export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, onOpenAccount }: Props) {
 
 
 
@@ -52,6 +54,11 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
   // server says there is no session, or there is one. `hasSession` is null only
   // while the check is in flight.
   const [hasSession, setHasSession] = useState<boolean | null>(null);
+
+  // GROUP C — the artboard's success state. It is set by the report section once
+  // the server has answered with a reference, and until then this page renders
+  // the wizard exactly as before. Nothing about the submission lives here.
+  const [created, setCreated] = useState<{ reference: string; unclassified: boolean } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -89,23 +96,59 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
     return (
       <section className="r4m-public-report-page r4m-lost-report-layout w-full" aria-labelledby="report-lost-heading">
         <div className="r4m-lost-report-main">
-        <button type="button" className="r4m-lost-report-back" onClick={onBrowseFound}><span aria-hidden="true">←</span> Back to found items</button>
-        <div className="r4m-lost-report-heading mb-5">
-          <h2 id="report-lost-heading" className="text-xl sm:text-2xl font-bold text-brand-dark-text">
+        <button type="button" className="r4m-lost-report-back" onClick={onBrowseFound}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6" />
+          </svg>
+          Back to found items
+        </button>
+        <div className="r4m-lost-report-heading">
+          <h2 id="report-lost-heading">
             {'Report a lost item'}
           </h2>
-          <p className="mt-1 text-sm text-brand-muted-text leading-relaxed max-w-2xl">
-            {'Tell us what you lost and where. We compare your report with found items that are eligible to be claimed, and show you anything that looks similar.'}
+          <p>
+            {'Not in the found list yet? Tell us what you lost. Your report stays private, and we check every new found item against it.'}
           </p>
         </div>
 
-        <div className="r4m-lost-report-card-shell bg-white border border-brand-border rounded-2xl p-4 sm:p-5">
-          <LostReportsSection
-            startInWizard
-            onOpenItem={onOpenItem}
-            onSessionExpired={onSignIn}
-          />
-        </div>
+        {created ? (
+          /* GROUP C — the artboard's success state. The reference is the one the
+             server returned; nothing here is invented, and the alert wording is
+             the product's own email-only promise. */
+          <div className="r4m-lost-report-success rv">
+            <div className="pop" aria-hidden="true">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                <path className="draw" d="M20 6 9 17l-5-5" />
+              </svg>
+            </div>
+            <h3 className="r4m-lost-report-success-title">{'Your lost report is live'}</h3>
+            <p className="r4m-lost-report-success-copy">
+              {"We're checking it against every new found item. You'll get an email as soon as something looks like a match."}
+            </p>
+            <div className="r4m-lost-report-success-reference">
+              <span>{'REPORT REFERENCE'}</span>
+              <div className="m">{created.reference}</div>
+            </div>
+            <div className="r4m-lost-report-success-acts">
+              <button type="button" className="btn btn-p" onClick={onOpenAccount}>{'Go to My Account'}</button>
+              <button type="button" className="btn btn-g" onClick={onBrowseFound}>{'Keep searching found items'}</button>
+            </div>
+            {created.unclassified && (
+              <p className="r4m-lost-report-success-note">
+                {'This report is unclassified. Possible matches can be checked once an administrator assigns a category.'}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="r4m-lost-report-card-shell">
+            <LostReportsSection
+              startInWizard
+              onOpenItem={onOpenItem}
+              onSessionExpired={onSignIn}
+              onReportCreated={(reference, unclassified) => setCreated({ reference, unclassified })}
+            />
+          </div>
+        )}
         </div>
         <aside className="r4m-lost-report-aside" aria-label="How matching works">
           <section>
@@ -131,7 +174,7 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound }: 
  * report field, no report list and no identifier is rendered here — this is a
  * prompt, not a form.
  */
-function SignedOutCard({ onSignIn, onBrowseFound }: Omit<Props, 'onOpenItem'>) {
+function SignedOutCard({ onSignIn, onBrowseFound }: Pick<Props, 'onSignIn' | 'onBrowseFound'>) {
 
 
 

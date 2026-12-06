@@ -960,6 +960,10 @@ export default function App() {
                   onSignIn={() => navigate(reportLostSignInPath(), 'owner')}
                   onOpenItem={(itemId) => navigate(itemPath(itemId), 'owner')}
                   onBrowseFound={() => navigate('/lost', 'owner')}
+                  /* GROUP C — the artboard's success panel offers the customer's
+                     own account, the same destination the navbar's account link
+                     uses. No new route and no new state. */
+                  onOpenAccount={() => navigate('/account', 'owner')}
                 />
                 </div>
               </R4mPage>
@@ -1151,8 +1155,17 @@ export default function App() {
       {/* GROUP B — the item detail artboard draws NO footer: the page ends with
           the item's own small print and reserves 100px of breathing room, so the
           shared public footer is not rendered on /item/:id. Every other public
-          route keeps it. */}
-      {route.kind !== 'item' && (
+          route keeps it.
+          GROUP C — the same is true of the two reporting artboards: ReportLost
+          ends with the wizard card and its own footer row, and ReportFound ends
+          with the form card (or the drop-off panel). Both drawings reserve their
+          own bottom space and draw no site footer, so /report-lost and /found
+          follow /item/:id here. The reason, the mechanism and the disclosure cost
+          are identical — the Terms/Privacy links stay one nav step away on every
+          other public page. */}
+      {route.kind !== 'item'
+        && route.kind !== 'reportLost'
+        && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter
           /* GROUP B — the browse page draws its own compact artboard footer. */
           compact={currentView === 'owner'}

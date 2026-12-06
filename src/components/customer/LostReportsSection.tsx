@@ -57,6 +57,14 @@ interface Props {
    * No state, handler, service call or request is affected by this flag.
    */
   hideHeading?: boolean;
+  /**
+   * GROUP C — fired with the new report's reference once a report has been
+   * created, AFTER this section has refreshed its own list. The public
+   * /report-lost page uses it to swap its card for the artboard's success panel;
+   * the private account dashboard does not pass it and is unchanged. It adds no
+   * request and no second submit path — `onCreated` still does all the work.
+   */
+  onReportCreated?: (reference: string, unclassified: boolean) => void;
 }
 
 /**
@@ -99,7 +107,7 @@ export function lostReportSummary(report: LostReportView): string {
   return parts.join(' — ');
 }
 
-export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false }: Props) {
+export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, onReportCreated }: Props) {
 
 
 
@@ -116,7 +124,17 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   const [refreshing, setRefreshing] = useState(false);
 
   const mountedRef = useRef(true);
-  useEffect(() => () => { mountedRef.current = false; }, []);
+  // GROUP C — the ref is re-armed when the effect RUNS, not only when it is
+  // created. A mount -> cleanup -> re-run cycle (React's development remount
+  // check, and any parent that remounts this section) used to leave the ref
+  // false forever, so the category and report loads below resolved and were then
+  // thrown away: the wizard sat on "Loading categories…" and the list on its
+  // skeleton even though both requests had answered 200. FinderView has always
+  // re-armed its own mounted ref this way; this is the same two lines.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => { mountedRef.current = false; };
+  }, []);
 
   // The session-expiry callback is held in a ref rather than listed as a
   // dependency of the loaders below. Both loaders are dependencies of the
@@ -220,6 +238,10 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
     // created report is first in that list), so do not spend a second rate-limit
     // slot requesting the same report again here.
     await loadReports({ isRefresh: true });
+    // GROUP C — the public page's success panel, announced only after the list
+    // this section owns has been refreshed. Presentation only: the reference is
+    // the one the server returned and nothing else moves.
+    onReportCreated?.(reference, unclassified);
   };
 
   // ---------------- WIZARD MODE ----------------

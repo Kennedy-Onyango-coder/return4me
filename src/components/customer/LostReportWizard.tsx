@@ -721,46 +721,13 @@ export default function LostReportWizard({
           </Select>
 
 
-          {/* Revealed only once a category exists, because an identifier class is
-              only meaningful for a chosen kind of item. No new rule is added: the
-              whole cluster is optional on the server. */}
-          {form.categoryId && (
-            <fieldset className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5">
-              <legend className="px-1 text-body-large font-semibold text-[var(--appearance-text-primary)]">
-                {'Identifying number (optional)'}
-              </legend>
-              <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
-                {'If the item has a document, card or serial number, adding it makes an exact match far more likely.'}
-              </p>
-
-              <Select
-                label={'What kind of number is it?'}
-                value={form.documentType}
-                onChange={(e) => set('documentType', e.target.value)}
-                disabled={submitting}
-              >
-                <option value="">{'Not sure / prefer not to say'}</option>
-                {LOST_REPORT_IDENTIFIER_CLASSES.map((entry) => (
-                  <option key={entry.value} value={entry.value}>
-                    {entry.en}
-                  </option>
-                ))}
-              </Select>
-
-              <Input
-                label={'The number'}
-                type="text"
-                inputMode="text"
-                autoComplete="off"
-                maxLength={LOST_REPORT_FIELD_LIMITS.documentNumber}
-                value={form.documentNumber}
-                onChange={(e) => set('documentNumber', e.target.value)}
-                disabled={submitting}
-                placeholder={'e.g. 12345678'}
-                hint={'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.'}
-              />
-            </fieldset>
-          )}
+          {/* GROUP C — the identifying-number cluster moved to step 2, which is
+              where the ReportLost artboard asks for it ("Details that prove it's
+              yours": name as printed, last digits of the number). Nothing about
+              the fields, their ids, their handlers, the payload or the validation
+              changed — step 1 simply no longer carries a block the drawing does
+              not have on that step, and step 2 now carries the block the drawing
+              does have there. */}
         </section>
       )}
 
@@ -838,6 +805,50 @@ export default function LostReportWizard({
             placeholder={'e.g. A lion sticker on the front pocket'}
             hint={'Details most people would not notice help us avoid incorrect matches.'}
           />
+
+          {/* GROUP C — the identifying-number cluster, moved here from step 1 so
+              this step asks what the drawing's "Details that prove it's yours"
+              step asks. Revealed only once a category exists, because an
+              identifier class is only meaningful for a chosen kind of item; no
+              rule is added or removed — the whole cluster is optional on the
+              server. */}
+          {form.categoryId && (
+            <fieldset className="r4m-lost-identifier-cluster space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5">
+              <legend className="px-1 text-body-large font-semibold text-[var(--appearance-text-primary)]">
+                {'Identifying number (optional)'}
+              </legend>
+              <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
+                {'If the item has a document, card or serial number, adding it makes an exact match far more likely.'}
+              </p>
+
+              <Select
+                label={'What kind of number is it?'}
+                value={form.documentType}
+                onChange={(e) => set('documentType', e.target.value)}
+                disabled={submitting}
+              >
+                <option value="">{'Not sure / prefer not to say'}</option>
+                {LOST_REPORT_IDENTIFIER_CLASSES.map((entry) => (
+                  <option key={entry.value} value={entry.value}>
+                    {entry.en}
+                  </option>
+                ))}
+              </Select>
+
+              <Input
+                label={'The number'}
+                type="text"
+                inputMode="text"
+                autoComplete="off"
+                maxLength={LOST_REPORT_FIELD_LIMITS.documentNumber}
+                value={form.documentNumber}
+                onChange={(e) => set('documentNumber', e.target.value)}
+                disabled={submitting}
+                placeholder={'e.g. 12345678'}
+                hint={'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.'}
+              />
+            </fieldset>
+          )}
         </section>
       )}
 

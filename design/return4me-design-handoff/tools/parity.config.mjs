@@ -256,6 +256,129 @@ const itemDetailSensitiveItem = {
 
 
 
+// ---------------------------------------------------------------------------
+// GROUP C helpers — the reporting pages' own reads, and the two walks that
+// several states share. Nothing here invents a route or a field: each mock is a
+// request the live page really makes, and each step is a click a customer makes.
+// ---------------------------------------------------------------------------
+// The live category list, in the order the drawing's eight tiles print it. Ids
+// are the seeded ones; `is_sensitive_document` is the real flag for each kind.
+const reportCategories = [
+  { id: 'national-id', name_en: 'National ID Card', is_sensitive_document: true },
+  { id: 'kenya-driving-licence', name_en: 'Kenya Driving Licence (Smart DL)', is_sensitive_document: true },
+  { id: 'passport', name_en: 'Travelling Passport', is_sensitive_document: true },
+  { id: 'vehicle-logbook', name_en: 'Vehicle Logbook', is_sensitive_document: true },
+  { id: 'smartphone', name_en: 'Budget / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)', is_sensitive_document: false },
+  { id: 'wallet-with-contents', name_en: 'Wallet with Contents (cards/IDs inside)', is_sensitive_document: true },
+  { id: 'bunch-of-keys', name_en: 'Bunch of Keys', is_sensitive_document: false },
+  { id: 'laptop', name_en: 'Laptop', is_sensitive_document: false },
+  { id: 'other', name_en: 'Other (describe it) — Non-Document Item', is_sensitive_document: false },
+];
+
+// /report-lost first resolves the customer session (GET /api/customer/me), then
+// mounts the existing lost-report section, which reads the category list and the
+// customer's own reports. The session response carries the customer id, exactly
+// as the authenticated endpoint does, so the wizard knows whose draft it is.
+const mockLostReportSession = async (page) => {
+  await page.route('**/api/customer/me', (route) => route.fulfill({ json: { customer: { id: 'CUS-R4M-1' } } }));
+  await page.route('**/api/categories', (route) => route.fulfill({ json: reportCategories }));
+  await page.route('**/api/lost-reports', (route) => route.fulfill({ json: { lost_reports: [] } }));
+};
+
+// /found is public: no customer session, and the finder's own two reads are the
+// category list and the photo analysis the app performs on upload.
+const mockFoundReportPage = async (page) => {
+  await page.route('**/api/customer/me', (route) => route.fulfill({ status: 401, json: { error: 'Not signed in' } }));
+  await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+  await page.route('**/api/categories', (route) => route.fulfill({ json: reportCategories }));
+};
+
+// The two endpoints the photograph really hits: the OCR read and the category
+// suggestion. Both answer with an ordinary non-document item.
+const mockFoundAnalysis = async (page) => {
+  await page.route('**/api/items/analyze', (route) => route.fulfill({
+    json: { documentType: 'other', confidence: 0.92, documentNumber: null, fullName: null },
+  }));
+  await page.route('**/api/items/suggest-category', (route) => route.fulfill({ json: { categoryId: 'other' } }));
+};
+
+// A real 1×1 PNG, uploaded through the page's own file input. The camera is not
+// simulated: the drawing's "photo accepted" state is reached by uploading, which
+// is one of the two ways the product actually accepts a photograph.
+const FINDER_PHOTO_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+const uploadFinderPhoto = async (page) => {
+  await page.locator('input[type="file"]').first().setInputFiles({
+    name: 'found-item.png',
+    mimeType: 'image/png',
+    buffer: FINDER_PHOTO_PNG,
+  });
+  // The product prepares a protected preview of the photo locally before the
+  // stage will advance, so the walk waits for that promise, not just the upload.
+  await page.waitForTimeout(1200);
+};
+
+/**
+ * WHY THE "CONTINUE" STEPS ARE DISPATCHED, NOT CLICKED.
+ *
+ * Both wizards render the primary action in ONE Button slot: on the last step
+ * the same position holds the submit button instead of "Continue". A synthetic
+ * mouse click (down + up) can therefore land on the button that React swapped in
+ * between the two halves, which advanced the step AND submitted the form — the
+ * success mock answered, the page left the wizard, and the state under test was
+ * gone. Dispatching the click on the element the locator resolved keeps the
+ * interaction on "Continue" and nothing else; the submit states still use a real
+ * click, because the submit button is the thing being pressed.
+ */
+
+/** Stage 3's four required answers, typed the way the drawing shows them. */
+const fillFinderLocation = async (page) => {
+  await page.getByLabel('Date you found the item').fill('2026-11-28');
+  await page.getByRole('combobox', { name: 'County where you found it', exact: true }).selectOption({ label: 'Nairobi City' });
+  await page.getByRole('combobox', { name: 'Sub-county where you found it', exact: true }).selectOption({ index: 1 });
+  await page.getByLabel('Exact place').fill('Westgate Mall Reception');
+};
+
+/** Stage 4's two required answers. */
+const fillFinderContact = async (page) => {
+  await page.getByLabel('M-Pesa phone number').fill('0712345678');
+  await page.getByLabel('Email address').fill('finder@example.com');
+};
+
+/** Walk stages 1–3 so the page is showing stage 4 (Contact). */
+const walkFinderToContact = async (page) => {
+  await walkFinderToIdentify(page);
+  await page.getByLabel('Item name').fill('Paper Punch');
+  await page.getByLabel('Item description').fill('Blue Kangaroo 520 paper punch');
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+  await fillFinderLocation(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+};
+
+/** Stage 1 accepts the photograph and advances; stage 2 is "Identify". */
+const walkFinderToIdentify = async (page) => {
+  await uploadFinderPhoto(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(600);
+};
+
+/**
+ * The lost wizard's step-3 answers. The two selectors are asked for by ROLE,
+ * because their visible labels carry a required "*" that the accessible name
+ * does not (and "County" is a substring of "Sub-county").
+ */
+const fillLostLocation = async (page) => {
+  await page.getByRole('combobox', { name: 'County', exact: true }).selectOption({ label: 'Nairobi City' });
+  await page.getByRole('combobox', { name: 'Sub-county', exact: true }).selectOption({ index: 1 });
+  await page.getByLabel('Area or neighbourhood').fill('Kencom Stage');
+  await page.getByLabel('Lost from').fill('2026-11-28T09:00');
+};
+
 export default {
   'Main--default': {
     route: '/',
@@ -384,18 +507,219 @@ export default {
     route: '/item/R4M-342KID',
     skip: 'same reason as ItemDetail--ordinary-claiming: the claim questions belong to the claim journey',
   },
-  'ReportLost--step-1': { route: '/report-lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportLost--step-2': { route: '/report-lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportLost--step-3': { route: '/report-lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportLost--step-4': { route: '/report-lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportLost--success': { route: '/report-lost', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-1': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-1-photo-accepted': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-2': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-3': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-4': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--step-5': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'ReportFound--success': { route: '/found', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
+  // REPORT LOST — the five drawn states of /report-lost.
+  //
+  // These states are WALKED, not mocked into place: the artboard draws the same
+  // four-step wizard the product ships, so each state is reached by answering
+  // the live wizard the way the drawing shows it (pick the National ID tile, then
+  // Continue, and so on). Nothing here changes the form, its validation or the
+  // payload — the walk is what a customer would actually click.
+  'ReportLost--step-1': {
+    route: '/report-lost',
+    setup: async (page) => {
+      await mockLostReportSession(page);
+    },
+    // The drawing shows the first tile chosen and the "all categories" select
+    // reading that same choice, so the walk makes that one click.
+    after: async (page) => {
+      await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
+      await page.waitForTimeout(200);
+    },
+    // Mask: the identifying-number cluster the product reveals once a category is
+    // chosen. The drawing's step 1 has no such block, so it is masked rather than
+    // called a defect — the tiles, the select, the free-text field and the footer
+    // are NOT masked.
+    mask: ['.r4m-lost-identifier-cluster'],
+    note: 'the identifier cluster is product-only on this step; everything else is compared',
+  },
+  'ReportLost--step-2': {
+    route: '/report-lost',
+    setup: async (page) => {
+      await mockLostReportSession(page);
+    },
+    after: async (page) => {
+      await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
+      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(250);
+    },
+    mask: [],
+    note: 'the two steps ask for the same kind of detail with different words',
+  },
+  'ReportLost--step-3': {
+    route: '/report-lost',
+    setup: async (page) => {
+      await mockLostReportSession(page);
+    },
+    after: async (page) => {
+      await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
+      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(200);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(250);
+    },
+    mask: [],
+    note: 'the product asks for a lost-from/lost-until window and offers device location; the drawing asks for one date plus five time pills',
+  },
+  'ReportLost--step-4': {
+    route: '/report-lost',
+    setup: async (page) => {
+      await mockLostReportSession(page);
+    },
+    after: async (page) => {
+      await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
+      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(200);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(200);
+      await fillLostLocation(page);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(300);
+    },
+    mask: [],
+    note: 'the product reviews every group with an edit action; the drawing draws a four-row summary and a contact block',
+  },
+  'ReportLost--success': {
+    route: '/report-lost',
+    setup: async (page) => {
+      await mockLostReportSession(page);
+      await page.route('**/api/lost-reports', (route) => {
+        if (route.request().method() !== 'POST') return route.fulfill({ json: { lost_reports: [] } });
+        return route.fulfill({ json: { success: true, reference: 'R4M-L-4821', status: 'searching', created_at: '2026-11-28T09:14:00' } });
+      });
+    },
+    after: async (page) => {
+      await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
+      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(200);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(200);
+      await fillLostLocation(page);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(250);
+      await page.getByRole('button', { name: 'Submit lost report', exact: true }).click();
+      await page.waitForTimeout(700);
+    },
+    mask: [],
+    note: 'the reference in the drawing is a sample; the product prints the reference the server returned',
+  },
+  // REPORT FOUND — the seven drawn states of /found.
+  //
+  // Same rule: walk the live five-stage finder with the drawing's own answers.
+  // The photograph is supplied as a real PNG upload (never by mocking the
+  // camera), because the camera, the OCR read and the preview are the product's
+  // own logic and this port does not touch them.
+  'ReportFound--step-1': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+    },
+    mask: [],
+    note: 'the drawing paints its own drop-zone icon and sub-copy; the product prints the same invitation around its camera and upload controls',
+  },
+  'ReportFound--step-1-photo-accepted': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await uploadFinderPhoto(page);
+      await page.waitForTimeout(900);
+    },
+    mask: [],
+    note: 'the product confirms the type by pre-selecting it in the item-type card and reporting the read there; the drawing draws a separate confirmation card beside the photo',
+  },
+  'ReportFound--step-2': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await walkFinderToIdentify(page);
+      await page.waitForTimeout(350);
+    },
+    mask: [],
+    note: 'the product asks for a description and typed category attributes; the drawing asks for a short title, colour/brand/model, a printed name and free text',
+  },
+  'ReportFound--step-3': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await walkFinderToIdentify(page);
+      await page.getByLabel('Item name').fill('Paper Punch');
+      await page.getByLabel('Item description').fill('Blue Kangaroo 520 paper punch');
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(350);
+    },
+    mask: [],
+    note: 'the product assigns the drop-off agent itself (a nearby verified hub) and never offers an agent picker, so the drawing radio cards have no live counterpart',
+  },
+  'ReportFound--step-4': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await walkFinderToContact(page);
+      await page.waitForTimeout(350);
+    },
+    mask: [],
+    note: 'the product requires an email address beside the M-Pesa number (it is how the private tracking link is delivered); the drawing asks for a name and a number',
+  },
+  'ReportFound--step-5': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await walkFinderToContact(page);
+      await page.waitForTimeout(250);
+      await fillFinderContact(page);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(350);
+    },
+    mask: [],
+    note: 'the product reviews four groups with an edit action each; the drawing draws four plain summary tiles',
+  },
+  'ReportFound--success': {
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+      await page.route('**/api/items/report', (route) => route.fulfill({
+        json: {
+          item: {
+            id: 'R4M-9K2PQ',
+            status: 'at_agent',
+            assignedAgent: { business_name: 'Furusato Japanese Restaurant', location_address: 'Off General Mathenge Roundabout, Westlands', contact_phone: '+254 700 000 000' },
+            categoryProposalStatus: 'not_requested',
+          },
+          trackingUrl: '',
+        },
+      }));
+    },
+    after: async (page) => {
+      await walkFinderToContact(page);
+      await page.waitForTimeout(250);
+      await fillFinderContact(page);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(350);
+      await page.getByRole('button', { name: 'Submit Report & Assign Agent', exact: true }).click();
+      await page.waitForTimeout(900);
+    },
+    mask: [],
+    note: 'the product also prints the agent contact block and the "write this code down" warning; the drawing shows the code and two actions only',
+  },
   'BecomeAgent--default': { route: '/become-an-agent', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Auth--sign-in': { route: '/sign-in', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Auth--sign-in-code': { route: '/sign-in', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
