@@ -147,8 +147,13 @@ export const translations = {
     },
 
     // Finder Journey
-    finderTitle: 'Report a Found Item',
-    finderSubtitle: 'Your honesty reunites families with their documents. Handover happens safely through certified agents, and you receive an M-Pesa reward.',
+    finderTitle: 'Report a found item',
+    // GROUP C — the ReportFound artboard's own description line. The previous
+    // sentence ("reunites families with their documents ... certified agents")
+    // described a document-only scope the journey does not have (a finder can
+    // report keys, a phone, a bag) and named a status ("certified") the product
+    // does not use; the drawing's line is the approved wording.
+    finderSubtitle: 'Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.',
     capturePhoto: 'Capture/Upload Photo of Item',
     takeSnap: 'Take Photo',
     useCamera: 'Use Camera',

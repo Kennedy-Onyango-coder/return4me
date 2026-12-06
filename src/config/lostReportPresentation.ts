@@ -172,11 +172,15 @@ export function getMatchReasonText(reason: string): string {
 // WIZARD DEFINITION
 // ---------------------------------------------------------------------------
 /** Step labels for the shared <Stepper> (ui/Stepper.tsx). */
+// GROUP C — the ReportLost artboard's own rail labels: "What", "Details",
+// "Where & when", "Contact & review" (it draws four short labels above a
+// progress bar, not four sentences). Presentation only: the same four steps,
+// in the same order, with the same fields and validation behind them.
 export const LOST_REPORT_WIZARD_STEPS = [
-  { en: 'What was lost' },
-  { en: 'Describe it' },
-  { en: 'Where and when' },
-  { en: 'Review' },
+  { en: 'What' },
+  { en: 'Details' },
+  { en: 'Where & when' },
+  { en: 'Contact & review' },
 ] as const;
 
 export const LOST_REPORT_WIZARD_STEP_COUNT = LOST_REPORT_WIZARD_STEPS.length;
@@ -220,6 +224,67 @@ export type LostReportIdentifierClass = (typeof LOST_REPORT_IDENTIFIER_CLASSES)[
 export function identifierClassForCategory(categoryId: string): string | null {
   const match = LOST_REPORT_IDENTIFIER_CLASSES.find((entry) => entry.value === categoryId);
   return match ? match.value : null;
+}
+
+// ---------------------------------------------------------------------------
+// CATEGORY TILES (GROUP C — the ReportLost artboard's step 1)
+// ---------------------------------------------------------------------------
+// The drawing's first step is a grid of eight tiles, and each tile is an icon
+// chip above ONE OR TWO WORDS of label ("National ID", "Driving Licence",
+// "Passport", …). The live step renders the seeded taxonomy instead, whose names
+// are the full, legally-bounded ones ("Kenya Driving Licence (Smart DL)", "Budget
+// / Mid-Range Smartphone (Tecno, Infinix, Redmi, Samsung A-series)"), so the same
+// grid drew five very different tile heights and no icons at all.
+//
+// WHY A DESCRIPTOR MAP AND NOT A NAME TRANSFORM
+//   Truncating or title-casing "Kenya Driving Licence (Smart DL)" cannot produce
+//   the drawing's "Driving Licence" reliably, and a substring rule would happily
+//   shorten a category nobody has looked at. The mapping is therefore explicit,
+//   one entry per drawn tile, and anything NOT in this map falls through to the
+//   category's real name with no icon — so a newly seeded category renders its
+//   true name (never a guess) and simply looks like an extra tile.
+//
+// THE FULL NAME IS NOT LOST: the caller keeps it as the tile's accessible name
+// (aria-label) and its hover title, so the visible word is short while the
+// control still announces exactly which category it selects.
+export type LostReportCategoryIcon =
+  | 'document'
+  | 'licence'
+  | 'passport'
+  | 'logbook'
+  | 'phone'
+  | 'wallet'
+  | 'keys'
+  | 'laptop';
+
+const CATEGORY_TILE_MAP: Record<string, { label: string; icon: LostReportCategoryIcon }> = {
+  'national-id': { label: 'National ID', icon: 'document' },
+  'kenya-driving-licence': { label: 'Driving Licence', icon: 'licence' },
+  passport: { label: 'Passport', icon: 'passport' },
+  'vehicle-logbook': { label: 'Logbook', icon: 'logbook' },
+  smartphone: { label: 'Smartphone', icon: 'phone' },
+  'wallet-with-contents': { label: 'Wallet', icon: 'wallet' },
+  'bunch-of-keys': { label: 'Keys', icon: 'keys' },
+  laptop: { label: 'Laptop', icon: 'laptop' },
+};
+
+export interface LostReportCategoryTile {
+  /** The short word(s) the drawing prints inside the tile. */
+  label: string;
+  /** The drawing's icon chip, or null for a category the drawing does not draw. */
+  icon: LostReportCategoryIcon | null;
+  /** False when this category has no drawn tile and `label` is its real name. */
+  drawn: boolean;
+}
+
+/**
+ * Presentation for one category tile. `categoryName` is the live taxonomy name,
+ * used verbatim whenever the category is not one of the eight the drawing draws.
+ */
+export function getLostReportCategoryTile(categoryId: string, categoryName: string): LostReportCategoryTile {
+  const entry = CATEGORY_TILE_MAP[String(categoryId || '')];
+  if (!entry) return { label: categoryName, icon: null, drawn: false };
+  return { label: entry.label, icon: entry.icon, drawn: true };
 }
 
 // ---------------------------------------------------------------------------

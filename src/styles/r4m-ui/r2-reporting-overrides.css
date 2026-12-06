@@ -11,7 +11,12 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading h2{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:52px;line-height:1;font-weight:800;letter-spacing:-.025em;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-heading p{margin-top:12px;font-size:17px;line-height:1.6;color:#3D4D44;max-width:620px}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-card-shell{margin-top:28px;padding:32px;border:1px solid #E4DDCC;border-radius:28px;background:#fff}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;padding-top:70px}
+/* GROUP C — the drawing aligns the right-hand panels with the TOP of the main
+   column (the "Back to found items" line and the H1), not with the wizard card.
+   `padding-top:70px` pushed the whole panel stack 70px down, so at 1440px the
+   dark "How matching works" panel and the guarantee card sat 70px lower than the
+   drawing — a solid, full-panel pixel difference in every drawn state. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px;padding-top:0}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside>section{padding:26px;border-radius:24px;background:#0B3B26;color:#fff}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside-eyebrow{color:#F5A25C;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside ol{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}
@@ -29,7 +34,14 @@
 
 /* The LostReportWizard remains the sole source of report state and validation.
    Widen its existing form to the artboard card and bind the approved step rail. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:24px}
+/* GROUP C — ONE CARD, NOT TWO. The ReportLost artboard draws a single white card
+   (the page's `.r4m-lost-report-card-shell`); the wizard inside it is plain
+   content. `mockup-fidelity.css` still gives `.r4m-lost-report-wizard` its own
+   border, radius and shadow for the legacy shell, which drew a card inside the
+   card — a doubled frame and 56px of invented padding in every drawn state. The
+   three-selector scope here out-ranks `.r4m-mockup-app .r4m-lost-report-wizard`,
+   so the wizard is stripped back to content without touching that legacy rule. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard>section.rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>div:first-child{display:none}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol{display:flex!important;align-items:flex-start}
@@ -38,7 +50,7 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{display:none}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
 
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -92,7 +104,7 @@
 .r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
 .r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{font-size:13px;font-weight:700;color:#56655C}
 .r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span[aria-current="step"]+span{color:#0F2419}
-.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{height:2px;margin-top:18px;background:#E4DDCC}
+.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>span[aria-hidden="true"]{display:none}
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-artboard-stepper>ol>li>div:first-child>span:last-child{display:none}}
 
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{min-height:180px;padding:40px 24px;border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}

@@ -115,7 +115,7 @@ CREATE TABLE items (
     photo_url TEXT NOT NULL, -- Secure bucket path
     -- Legacy plaintext columns retained for compatibility; all new writes are NULL.
     ocr_extracted_number VARCHAR(100),
-    ocr_extracted_name VARCHAR(150)
+    ocr_extracted_name VARCHAR(150),
     document_number_hash VARCHAR(64),  -- Salted SHA-256 for secure privacy-masked matching
     document_name_fuzzy VARCHAR(150),  -- Limited fuzzy searchable representation
     location_description TEXT NOT NULL,

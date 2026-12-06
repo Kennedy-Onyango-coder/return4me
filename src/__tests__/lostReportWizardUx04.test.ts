@@ -518,11 +518,18 @@ describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
     expect(WIZARD).toContain('rounded-standard');
     expect(WIZARD).toContain('rounded-panel');
     expect(WIZARD).not.toMatch(/\brounded-(?:sm|md|lg|xl|2xl|3xl|full|none)\b/);
-    // Five icons, all sized from the shared ladder, all decorative.
-    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(5);
+    // GROUP C — six icon sites now: the five the journey itself draws, plus the
+    // category-tile glyph, which is rendered ONCE from the tile map (one
+    // `size={ICON_SIZE.emphasis}` in the JSX, one decorative `<svg>` per tile).
+    // The chip is the drawing's (`.tile .ic`); the size is still the shared
+    // ladder and the glyph is still decorative, so nothing about this guard is
+    // relaxed — only the count it pins.
+    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(6);
     expect(WIZARD).not.toMatch(/size=\{\d+\}/);
-    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon)\b/g) || []).length).toBe(5);
-    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(5);
+    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon|TileIcon)\b/g) || []).length).toBe(6);
+    // Seven now: the five journey icons plus the two decorative attributes of the
+    // category-tile chip (the chip itself and the glyph inside it).
+    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(7);
     // Every control the journey itself owns clears the 44px floor: submit is lg
     // (52px), Back/Continue and each review edit are md (44px). The compact size
     // UX-04 removed from those is gone.

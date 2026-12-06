@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, Check, MapPin, Package, Pencil, type LucideIcon } from 'lucide-react';
+import { AlertCircle, BookOpen, Car, Check, FileText, IdCard, KeyRound, Laptop, MapPin, Package, Pencil, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
 import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';
 import { ICON_SIZE } from '../ui/iconSize';
 import { countiesByUxGroup, resolveCountyName } from '../../config/kenyaCounties';
@@ -16,7 +16,9 @@ import {
   LOST_REPORT_IDENTIFIER_CLASSES,
   LOST_REPORT_MAX_WINDOW_DAYS,
   LOST_REPORT_WIZARD_STEPS,
+  getLostReportCategoryTile,
   identifierClassForCategory,
+  type LostReportCategoryIcon,
 } from '../../config/lostReportPresentation';
 import {
   createLostReport,
@@ -131,6 +133,27 @@ const EMPTY_FORM: FormState = {
 // Only low-sensitivity item basics are retained in this tab for up to four hours.
 // Free-text notes, document numbers, exact place/landmark, time window and GPS
 // are deliberately excluded from browser storage.
+// ---------------------------------------------------------------------------
+// CATEGORY TILES — the drawing's icon chip
+// ---------------------------------------------------------------------------
+// config/lostReportPresentation.ts decides WHICH icon a category draws (a
+// React-free descriptor, so the mapping is unit-testable and the fallback for an
+// undrawn category is covered); this map is the only React-specific half — the
+// token to the lucide component. The drawings paint a single 18px outline glyph
+// inside a 36px cream chip, which is what `.tile .ic` in the reporting overrides
+// already draws, and that chip was empty because the live tiles never rendered
+// one at all.
+const CATEGORY_TILE_ICONS: Record<LostReportCategoryIcon, LucideIcon> = {
+  document: IdCard,
+  licence: Car,
+  passport: BookOpen,
+  logbook: FileText,
+  phone: Smartphone,
+  wallet: Wallet,
+  keys: KeyRound,
+  laptop: Laptop,
+};
+
 const LEGACY_LOST_REPORT_DRAFT_KEY = 'return4me:lost-report-draft:v1';
 const LOST_REPORT_DRAFT_KEY_PREFIX = 'return4me:lost-report-draft:v2:';
 const LOST_REPORT_DRAFT_TTL_MS = 4 * 60 * 60 * 1000;
@@ -632,6 +655,15 @@ export default function LostReportWizard({
         label={'Report a lost item progress'}
         className="r4m-artboard-stepper"
       />
+      {/* GROUP C — the drawing carries the rail's progress bar (`.bar` > `i`)
+          directly under the four circles, at 0% / 33% / 67% / 100%, and the live
+          page had no bar at all. It is presentation only: the width is derived
+          from the same `step` the rail reads, so it can never describe a step the
+          wizard is not on. It carries no text, so assistive tech already gets
+          this from the rail's `aria-current` and the polite announcement below. */}
+      <div className="bar">
+        <i style={{ width: `${Math.round((step / (LOST_REPORT_WIZARD_STEPS.length - 1)) * 100)}%` }} />
+      </div>
 
       {/* One polite announcement per step change, for screen readers that do not
           track the progress rail's aria-current. */}
@@ -684,16 +716,30 @@ export default function LostReportWizard({
               const categoryId = String(category.id);
               const categoryName = String(category.name_en || category.name || category.id);
               const selected = form.categoryId === categoryId;
+              // GROUP C — the drawing's tile is an icon chip over a one-or-two-word
+              // label. The visible word comes from the presentation descriptor and
+              // the FULL category name stays on the control as its accessible name
+              // and title, so shortening what is printed never shortens what a
+              // screen reader announces or what the parity walk clicks.
+              const tile = getLostReportCategoryTile(categoryId, categoryName);
+              const TileIcon = tile.icon ? CATEGORY_TILE_ICONS[tile.icon] : null;
               return (
                 <Button
                   key={categoryId}
                   variant={selected ? 'secondary' : 'outline'}
                   className={selected ? 'tile on' : 'tile'}
                   aria-pressed={selected}
+                  aria-label={categoryName}
+                  title={categoryName}
                   onClick={() => handleCategoryChange(categoryId)}
                   disabled={submitting}
                 >
-                  <span>{categoryName}</span>
+                  {TileIcon && (
+                    <span className="ic" aria-hidden="true">
+                      <TileIcon size={ICON_SIZE.emphasis} aria-hidden="true" />
+                    </span>
+                  )}
+                  <span>{tile.label}</span>
                 </Button>
               );
             })}
