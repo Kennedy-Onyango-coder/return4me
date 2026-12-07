@@ -33,6 +33,7 @@ import { isPayoutSubmittable } from '../../config/payoutOutcomes';
 const repoRoot = path.resolve(__dirname, '../../..');
 const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8');
 const SERVER_TS = read('src/server.ts');
+const AUTOMATIC_SETTLEMENT_TS = read('src/services/automaticSettlementExecutor.ts');
 const AGENT_OPS_TS = read('src/routes/agentOps.ts');
 const DATABASE_TS = read('src/db/database.ts');
 
@@ -474,31 +475,30 @@ describe('TEST 6 — settlement execution is idempotent', () => {
 // ===========================================================================
 // SWEEP VERIFICATION A–I — what the sweep itself guarantees
 // ===========================================================================
-// The sweep (releaseDueSettlements) and its executor (executeClaimSettlement) live
-// in server.ts, which boots the HTTP listener at import time and therefore cannot
-// be mounted. The behavioural halves are asserted above against the REAL database
-// functions the sweep calls; the wiring is pinned here, exactly as the repo already
-// does for other inline code in server.ts.
+// The scheduled sweep orchestration lives in automaticSettlementExecutor.ts and
+// is exercised directly by automaticSettlementExecutor.test.ts. This file pins
+// the database query/CAS wiring and the real payout executor boundary.
 describe('the settlement sweep and its executor keep their safety guarantees (E3A reviewed them)', () => {
   it('B — the sweep automatically approves eligible due claims before guarded initiation', () => {
-    const sweep = SERVER_TS.slice(
-      SERVER_TS.indexOf('async function releaseDueSettlements()'),
-      SERVER_TS.indexOf('// Social-media emergency stop'),
+    const sweep = AUTOMATIC_SETTLEMENT_TS.slice(
+      AUTOMATIC_SETTLEMENT_TS.indexOf('export async function runAutomaticSettlementSweep('),
+      AUTOMATIC_SETTLEMENT_TS.lastIndexOf('\\n}'),
     );
-    expect(sweep).toContain('const due = await db.getClaimsDueForSettlement();');
+    expect(SERVER_TS).toContain('getDueClaims: () => db.getClaimsDueForSettlement()');
+    expect(sweep).toContain('const due = await ports.getDueClaims();');
     expect(sweep).toContain('isAutomaticSettlementCandidate(eligibleClaim, Date.now())');
-    expect(sweep).toContain('db.attemptSettlementRelease(claim.id)');
-    expect(sweep).toContain("executeClaimSettlement(claim.id, 'SYSTEM')");
-    expect(sweep.indexOf('db.attemptSettlementRelease(claim.id)'))
-      .toBeLessThan(sweep.indexOf("executeClaimSettlement(claim.id, 'SYSTEM')"));
+    expect(sweep).toContain('ports.attemptSettlementRelease(claim.id)');
+    expect(sweep).toContain("ports.executeClaimSettlement(claim.id, 'SYSTEM')");
+    expect(sweep.indexOf('ports.attemptSettlementRelease(claim.id)'))
+      .toBeLessThan(sweep.indexOf("ports.executeClaimSettlement(claim.id, 'SYSTEM')"));
     expect(sweep).toContain('payoutRows.length !== 2');
     expect(sweep).toContain("row.payout_outcome !== 'not_submitted'");
     expect(sweep).toContain('no automatic resubmission was attempted');
     expect(sweep).not.toContain('PaymentService.triggerIntasendPayout');
     expect(sweep).toContain('preApprovalReadiness');
-    expect(sweep).toContain('db.approveSettlement(');
+    expect(sweep).toContain('ports.approveSettlement(');
     expect(sweep).toContain("'SYSTEM_AUTO_REVIEW_WINDOW'");
-    expect(sweep).toContain("claim.status === 'releasing'");
+    expect(SERVER_TS).toContain("claim.status === 'releasing'");
   });
 
   it('A — the due-settlement query is the ONLY place settle_at is applied, and it is a read-only SELECT', () => {
