@@ -33,7 +33,7 @@ describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
   });
 
   it('keeps agent operational and payout routes behind authenticated active-agent middleware', () => {
-    const routeLines = [...agentRoutes.matchAll(/app\\.(?:get|post|put|patch|delete)\\(\\s*['\x22\x27]\\/api\\/agents\\/[^'\x22\x27]+['\x22\x27]([^\\n]*)/g)]
+    const routeLines = [...agentRoutes.matchAll(/app\.(?:get|post|put|patch|delete)\(\s*['"]\/api\/agents\/[^'"]+['"]([^\n]*)/g)]
       .map((match) => match[1]);
     expect(routeLines.length).toBeGreaterThan(0);
     for (const middleware of routeLines) {
