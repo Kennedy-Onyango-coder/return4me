@@ -3,8 +3,8 @@
 Last updated: 2026-12-07  
 Repository: https://github.com/Kennedy-Onyango-coder/return4me  
 Production branch: `main`  
-Working branch: `security/phase-3-2-reconciliation-hardening`  
-Current main SHA: `9f0cf635ffea4d2ef608852136361dfeddb85e6e`
+Working branch: `security/phase-3-3-provider-acceptance-prep`  
+Current main SHA: `d36f5f366c3c6be72e9080720d444460e02b05a4`
 
 ## Operating rules
 
@@ -40,7 +40,7 @@ Current main SHA: `9f0cf635ffea4d2ef608852136361dfeddb85e6e`
 
 ### A. Settlement policy and execution
 
-Status: IMPLEMENTED IN MAIN; documentation alignment in progress.
+Status: IMPLEMENTED IN MAIN; approved policy and documentation alignment complete.
 
 - PR #69 implemented automatic approval and automatic payout initiation after the configured review window.
 - `releaseDueSettlements()` runs at startup and every 60 seconds.
@@ -115,16 +115,23 @@ Status: COMPLETE — corrections merged in PR #103.
 - [x] Review payout status parsing and strict transaction-to-ledger evidence matching (`payoutStatusClassification`, `payoutReconciliation`, `batch1PayoutWebhookHttp`).
 - [x] Add stubbed-fetch tests for the real IntaSend payout-status adapter: exact request contract, evidence-field mapping, secret-safe logging, missing credentials, HTTP/transport/JSON failures, mismatched batch identity and malformed response shape.
 - [x] Review no-automatic-resubmission safeguards for unknown/accepted/submitting/rejected/legacy-null outcomes (`payoutStatusClassification`, `automaticSettlementExecutor`, `payoutReconciliation`, payout repair eligibility tests).
-- [ ] Run focused adapter tests and full Vitest, typecheck, build, browser audit, responsive audit, dependency audit and secret guard on the exact Batch 3.2 PR head.
+- [x] Run exact-head PR #104 CI #1273: both `Lint, test, build` and `Dependency and secret security` passed; PR #104 merged by squash as `d36f5f366c3c6be72e9080720d444460e02b05a4`.
 
-### Batch 3.3 — provider acceptance (blocked pending owner/provider action)
+### Batch 3.3 — provider acceptance preparation and controlled verification
 
-- [ ] Obtain sandbox B2C wallet with `can_disburse=true` and usable security credentials, or a separately authorized controlled production test plan.
-- [ ] Verify payout initiation, per-transaction idempotency and authoritative status lookup.
-- [ ] Verify TS100 plus receipt reference, account, amount, currency and narrative mapping.
-- [ ] Verify webhook delivery/retry semantics and duplicate replay.
-- [ ] Record actual provider fees, limits, settlement timing and working-wallet float requirements.
-- [ ] Do not enable collection wallet selection without written confirmation and a controlled test.
+Status: PREPARATION IN PROGRESS; live/account acceptance BLOCKED pending owner/provider action.
+
+- [x] Re-review payout initiation contract tests: exact `POST /send-money/initiate/` path, per-leg idempotency keys, stable retry identity, `requires_approval:"NO"`, BP103 unresolved handling, exact transaction binding and no success inferred from HTTP 2xx.
+- [x] Re-review payout status adapter tests added in PR #104: exact `POST /send-money/status/` request, tracking-ID identity, evidence-field mapping and fail-closed provider/transport/response handling.
+- [x] Re-review optional STK collection-wallet selector: default four-field payload, production-only valid fifth `wallet_id`, placeholder refusal, no sandbox leakage and secret-safe logging.
+- [x] Correct stale documentation/source comments that incorrectly said the STK request could never carry `wallet_id`; provider acceptance remains explicitly unverified.
+- [ ] Obtain a sandbox B2C working wallet with `can_disburse=true` and usable security credentials, or an owner-approved controlled production-test plan.
+- [ ] Verify payout initiation, per-transaction idempotency and authoritative status lookup against the merchant account; retain masked batch/transaction evidence.
+- [ ] Verify TS100 plus receipt reference, account, amount, currency and narrative mapping against provider-returned evidence.
+- [ ] Verify webhook authentication, delivery/retry semantics, ordering and duplicate replay.
+- [ ] Obtain written answers for actual provider fees, limits, settlement timing, transfer idempotency and working-wallet float requirements.
+- [ ] Keep `INTASEND_COLLECTION_WALLET_ID` unset until written provider confirmation and a separately authorized controlled collection test.
+- [ ] No live provider call, collection, payout, transfer or production configuration change is included in this preparation batch.
 
 ### Later phases
 
@@ -134,15 +141,11 @@ Status: COMPLETE — corrections merged in PR #103.
 
 ## Current checkpoint
 
-- [x] Confirmed correct production repository and main baseline.
-- [x] Confirmed PRs #101, #102 and #103 merged; Phase 3 CI #1269 passed.
-- [x] Inspected settlement policy, readiness, executor, database CAS, payout reconciliation, provider adapters and related tests read-only.
-- [x] Created isolated branch `security/phase-3-financial-integrity` from exact main SHA and merged PR #103.
-- [x] Created Batch 3.2 branch `security/phase-3-2-reconciliation-hardening` from merged main SHA.
-- [x] Reviewed existing collection, late-payment, missed-webhook, duplicate-session, payout reconciliation and no-blind-retry test coverage.
-- [x] Added isolated provider-adapter tests using stubbed fetch only; no external provider call is made.
-- [ ] Run focused adapter tests and exact-head CI; fix any failures.
-- [x] Corrected the four roadmap/readiness/provider documents in Batch 3.1.
-- [x] Correct stale source comments and add direct worker behavioural tests.
-- [ ] Run focused adapter tests and exact-head Batch 3.2 CI; fix any failures.
-- [ ] Open review PR after all exact-head checks pass; no merge or deployment without separate approval.
+- [x] Confirmed exact production repository `Kennedy-Onyango-coder/return4me`; no `return4me_final` work.
+- [x] PRs #101, #102 and #103 merged; PR #104 Batch 3.2 merged after exact-head CI #1273 passed both jobs.
+- [x] PR #104 merge commit and Batch 3.3 preparation base: `d36f5f366c3c6be72e9080720d444460e02b05a4`.
+- [x] Created isolated branch `security/phase-3-3-provider-acceptance-prep` from that exact merge commit.
+- [x] Re-reviewed initiation/idempotency/BP103 and status-lookup tests; all are stubbed and make no provider call.
+- [x] Re-reviewed STK collection wallet selection tests and corrected stale contradictory documentation/source comments.
+- [ ] Finish documentation/roadmap review, run focused tests and full exact-head CI for Batch 3.3 preparation.
+- [ ] Obtain owner/provider prerequisites before any account-level acceptance; no live test or production action is authorized by this roadmap update.
