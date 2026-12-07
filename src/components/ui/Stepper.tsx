@@ -22,13 +22,48 @@ interface StepperProps {
 }
 
 /**
+ * The rail's COLOURS are the appearance tokens, declared here, because a shared
+ * primitive that paints itself with light-theme literals is unreadable once the
+ * appearance preference is dark: the caption's `#56655C` sits at 2.2:1 on the
+ * dark canvas, the todo circle's `#fff` glows, and the completed circle's
+ * `#0B3B26` disappears into it. Geometry, type and the state classes stay in
+ * `src/styles/r4m-ui/base.css` (`.stp`, `.stp .c`, `.stp.done`, `.stp.cur`,
+ * `.bar`, `.bar i`) — only the colours are named here.
+ */
+const RAIL_LABEL: Record<'todo' | 'current' | 'done', string> = {
+  todo: 'var(--appearance-text-muted)',
+  current: 'var(--appearance-text-primary)',
+  done: 'var(--appearance-text-primary)',
+};
+const RAIL_CIRCLE: Record<'todo' | 'current' | 'done', React.CSSProperties> = {
+  todo: {
+    background: 'var(--appearance-surface)',
+    borderColor: 'var(--appearance-border)',
+  },
+  current: {
+    background: 'var(--appearance-surface)',
+    borderColor: 'var(--appearance-accent)',
+    color: 'var(--appearance-accent)',
+  },
+  done: {
+    background: 'var(--appearance-primary)',
+    borderColor: 'var(--appearance-primary)',
+    color: 'var(--appearance-primary-foreground)',
+  },
+};
+/** The description line is the only other text the rail draws. The `.bar` and its
+ *  fill keep the artboard's own accent from base.css, which reads on both
+ *  canvases. */
+const RAIL_DESCRIPTION = 'var(--appearance-text-muted)';
+
+/**
  * Shared multi-step progress indicator for every long flow (found-item report,
  * lost-item report, owner claim, agent registration, agent approval).
  *
  * MARKUP IS THE ARTBOARD'S (IMPLEMENTATION_SPEC.md §5): four `.stp` columns
  * (done / current / todo) over one `.bar` whose `i` width animates. The values
- * live in `src/styles/r4m-ui/base.css` (`.stp`, `.stp .c`, `.stp.done`,
- * `.stp.cur`, `.bar`, `.bar i`) and are not restyled here.
+ * live in `src/styles/r4m-ui/base.css` and are not restyled here; only the
+ * colours come from this component, through the appearance tokens above.
  *
  * WHY THE PREVIOUS VERSION WAS REPLACED
  *   It rendered a `<ol>` of Tailwind-shaped rails plus a phone-only bar, and two
@@ -57,18 +92,20 @@ export default function Stepper({ steps, currentStep, label = 'Progress', classN
         {steps.map((step, i) => {
           const isCompleted = i < safeIndex;
           const isCurrent = i === safeIndex;
+          const state = isCompleted ? 'done' : isCurrent ? 'current' : 'todo';
           return (
             <div
               key={step.label}
               className={isCompleted ? 'stp done' : isCurrent ? 'stp cur' : 'stp'}
               aria-current={isCurrent ? 'step' : undefined}
+              style={{ color: RAIL_LABEL[state] }}
             >
-              <span className="c" aria-hidden="true">
+              <span className="c" aria-hidden="true" style={RAIL_CIRCLE[state]}>
                 {isCompleted ? '✓' : i + 1}
               </span>
               {isCompleted && <span className="sr-only">Completed</span>}
               <span className="t">{step.label}</span>
-              {step.description && <span className="help">{step.description}</span>}
+              {step.description && <span className="help" style={{ color: RAIL_DESCRIPTION }}>{step.description}</span>}
             </div>
           );
         })}
