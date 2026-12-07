@@ -189,10 +189,10 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     // the item name became required on stage 1.
     expect(FINDER).toContain('if (!photoBase64) {');
     expect(FINDER).toContain('if (!itemName.trim()) {');
-    expect(FINDER).toContain('if (!isSensitive && !description) {');
+    expect(FINDER).toContain('if (!isSensitive && !description.trim()) {');
     expect(FINDER).toContain('if (!foundCounty) {');
     expect(FINDER).toContain('if (!foundAdministrativeUnit) {');
-    expect(FINDER).toContain('if (!locationDescription) {');
+    expect(FINDER).toContain('if (!locationDescription.trim()) {');
     expect(FINDER).toContain('if (!finderPhone.trim()) {');
     expect(FINDER).toContain('if (!finderEmail.trim()) {');
     expect(FINDER).toContain('No account is needed.');
@@ -297,7 +297,7 @@ describe('UX-05 the report data path is untouched', () => {
       // PHASE 16.1 (BATCH 1) — the finder's own name for the item, trimmed.
       'itemName: itemName.trim(),',
       'photoBase64,',
-      'locationDescription,',
+      'locationDescription: locationDescription.trim(),',
       'foundCounty,',
       'administrativeUnitId: foundAdministrativeUnit,',
       'finderPhone,',
