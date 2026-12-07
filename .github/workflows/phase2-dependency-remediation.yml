@@ -29,8 +29,11 @@ jobs:
       - name: Upgrade Sharp to the patched compatible API line
         run: npm pkg set dependencies.sharp="^0.35.6"
 
-      - name: Apply non-major compatible lockfile security updates
-        run: npm audit fix --package-lock-only --ignore-scripts || true
+      - name: Reconcile the lockfile with the patched Sharp range
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Update transitive packages within declared semver ranges
+        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Commit dependency remediation and dispatch exact-head CI
         env:
