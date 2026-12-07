@@ -10,7 +10,6 @@ type DueClaim = {
   status?: string | null;
   settle_at?: Date | string | null;
   settlement_approved_at?: Date | string | null;
-  [key: string]: unknown;
 };
 
 type WalletRouting = { ok: boolean; code: string | null };
