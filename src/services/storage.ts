@@ -61,25 +61,32 @@ export async function uploadBase64Image(base64Data: string, prefix: string): Pro
   }
 
   let cleanBase64 = base64Data;
+  let declaredMime: string | null = null;
 
-  // Detect data-uri pattern
-  if (base64Data.startsWith('data:')) {
-    const parts = base64Data.split(';base64,');
-    if (parts.length === 2) {
-      cleanBase64 = parts[1];
-    }
+  // Accept only a bounded, canonical base64 payload. Reject malformed data
+  // URLs and declared-MIME/magic-byte disagreement before allocating the
+  // decoded buffer.
+  if (/^data:/i.test(base64Data)) {
+    const match = base64Data.match(/^data:(image\/(?:jpeg|png|gif|webp));base64,([A-Za-z0-9+/]*={0,2})$/i);
+    if (!match) throw new Error('Invalid image data URL.');
+    declaredMime = match[1].toLowerCase();
+    cleanBase64 = match[2];
   }
 
-  const buffer = Buffer.from(cleanBase64, 'base64');
-
-  // Enforce decoded size limit (8MB)
-  if (buffer.length > 8 * 1024 * 1024) {
+  if (!cleanBase64 || !/^[A-Za-z0-9+/]*={0,2}$/.test(cleanBase64) || cleanBase64.length % 4 === 1) {
+    throw new Error('Invalid base64 image data.');
+  }
+  const padding = cleanBase64.endsWith('==') ? 2 : cleanBase64.endsWith('=') ? 1 : 0;
+  const estimatedBytes = Math.floor(cleanBase64.length * 3 / 4) - padding;
+  if (estimatedBytes > 8 * 1024 * 1024) {
     throw new Error('Image size exceeds the 8MB limit.');
   }
+  if (estimatedBytes < 4) throw new Error('Invalid or empty file.');
 
-  if (buffer.length < 4) {
-    throw new Error('Invalid or empty file.');
-  }
+  const buffer = Buffer.from(cleanBase64, 'base64');
+  if (buffer.length !== estimatedBytes) throw new Error('Invalid base64 image data.');
+  if (buffer.length > 8 * 1024 * 1024) throw new Error('Image size exceeds the 8MB limit.');
+  if (buffer.length < 4) throw new Error('Invalid or empty file.');
 
   // Verify magic bytes
   const hex = buffer.subarray(0, 4).toString('hex').toUpperCase();
@@ -87,9 +94,9 @@ export async function uploadBase64Image(base64Data: string, prefix: string): Pro
 
   if (hex.startsWith('FFD8FF')) {
     verifiedMime = 'image/jpeg';
-  } else if (hex === '89504E47') {
+  } else if (buffer.length >= 8 && buffer.subarray(0, 8).toString('hex').toUpperCase() === '89504E470D0A1A0A') {
     verifiedMime = 'image/png';
-  } else if (hex === '47494638') {
+  } else if (buffer.length >= 6 && ['GIF87A', 'GIF89A'].includes(buffer.subarray(0, 6).toString('ascii'))) {
     verifiedMime = 'image/gif';
   } else if (hex === '52494646') {
     if (buffer.length >= 12 && buffer.subarray(8, 12).toString('ascii') === 'WEBP') {
@@ -99,6 +106,9 @@ export async function uploadBase64Image(base64Data: string, prefix: string): Pro
 
   if (!verifiedMime) {
     throw new Error('Unsupported file type. Please upload a JPG, PNG, GIF, or WEBP image only.');
+  }
+  if (declaredMime && declaredMime !== verifiedMime) {
+    throw new Error('Declared image type does not match the uploaded file contents.');
   }
 
   // Every stored upload is normalized to WebP in one server-side choke point.
