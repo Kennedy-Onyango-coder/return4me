@@ -267,9 +267,16 @@ describe('FJ-02B — tracking page credential handling', () => {
 
   it('shows the private link after report save and distinguishes provider acceptance from delivery', () => {
     expect(finderForm).toContain("trackingUrl: typeof data.trackingUrl === 'string'");
-    expect(finderForm).toContain('Open private tracking page');
+    // GROUP C v2 — the drawn success card prints the link itself (the progress
+    // URL, clickable, `no-referrer`) under its own heading instead of opening a
+    // separate page. Same guarantee: after the save the Finder is shown the
+    // private link and can copy or email it.
+    expect(finderForm).toContain('Your private progress link');
     expect(finderForm).toContain('trackingEmailStatus');
-    expect(finderForm).toContain('attempting to send a copy');
+    // GROUP C v2 — the drawn note says what the provider accepted ("we are also
+    // attempting to email a copy") separately from what delivery could not
+    // confirm, so acceptance and delivery still cannot be read as one claim.
+    expect(finderForm).toContain('We are also attempting to email a copy to the address you supplied.');
     expect(finderForm).toContain('Email delivery could not be confirmed');
     expect(finderForm).toContain('referrerPolicy="no-referrer"');
   });

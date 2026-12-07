@@ -60,6 +60,7 @@ img{display:block;max-width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </helmet>
@@ -99,69 +100,59 @@ img{display:block;max-width:100%}
 
 <sc-if value="{{ s1 }}" hint-placeholder-val="{{ true }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 22px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What did you lose?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Pick the closest match. You can change it later.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">What did you lose?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Name the item, then choose the closest category if you know it. The category helps us compare your report with found items of the same kind.</p></div>
+<div class="fld"><label class="lbl" for="ln">Item name <span style="color:#B42318">*</span></label><input id="ln" class="in" placeholder="e.g. Brown leather wallet"><span class="help">What you would call it: the kind of thing it is, not who owns it.</span></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px">
-<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8"><button class="{{ t.cls }}" onClick="{{ t.pick }}"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></span>{{ t.label }}</button></sc-for>
+<sc-for list="{{ tiles }}" as="t" hint-placeholder-count="8"><button type="button" class="{{ t.cls }}" onClick="{{ t.pick }}"><span class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ t.icon }}"></path></svg></span>{{ t.label }}</button></sc-for>
 </div>
-<div class="fld"><label class="lbl" for="lc">Or choose from all categories</label><select id="lc" class="in" value="{{ cat }}" onChange="{{ setCat }}"><option value="">Select item type</option><sc-for list="{{ categories }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select></div>
-<div class="fld"><label class="lbl" for="ln">Not listed? Describe it in a few words</label><input id="ln" class="in" placeholder="e.g. musical instrument, umbrella, school blazer"><span class="help">Your suggestion goes to Return4me for review. You can submit without it.</span></div>
+<div class="fld"><label class="lbl" for="lc">Item category (optional)</label><select id="lc" class="in" value="{{ cat }}" onChange="{{ setCat }}"><option value="">Not sure / let an administrator classify it</option><sc-for list="{{ categories }}" as="o" hint-placeholder-count="4"><option value="{{ o }}">{{ o }}</option></sc-for></select><span class="help">Optional. If you skip it, an administrator will classify the report. Possible matches are checked after classification.</span></div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Details that prove it's yours</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Used only to match and verify. Never shown to finders or the public.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Describe the item</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Everything here is optional. The more detail you give, the easier it is to tell your item apart from similar ones.</p></div>
 <div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; display: flex; gap: 10px; font-size: 13.5px; color: #0B3B26; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Private to you, the holding agent and Return4me reviewers.</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="d1">Name exactly as on the document</label><input id="d1" class="in" placeholder="e.g. Jane Wanjiru Kamau"></div>
-<div class="fld"><label class="lbl" for="d2">Last 4 digits of the number</label><input id="d2" class="in m" placeholder="••••" inputmode="numeric"></div>
-<div class="fld"><label class="lbl" for="d3">Colour, brand or model</label><input id="d3" class="in" placeholder="e.g. Black Tecno Spark 20"></div>
-<div class="fld"><label class="lbl" for="d4">Distinguishing marks</label><input id="d4" class="in" placeholder="Stickers, scratches, case, keyring…"></div>
-</div>
-<div class="fld"><label class="lbl" for="d5">Anything else that would help</label><textarea id="d5" class="in" rows="3" style="padding: 12px 14px; min-height: 96px; resize: vertical" placeholder="What was with it, what was inside, how it was folded…"></textarea></div>
+<fieldset style="margin: 0; padding: 18px 18px 20px; border: 1px solid #E4DDCC; border-radius: 18px; display: flex; flex-direction: column; gap: 14px"><legend class="lbl" style="padding: 0 6px; font-size: 15px">Identifying number (optional)</legend>
+<p class="help" style="margin: 0; font-size: 13.5px">If your item has a number on it, we can match it exactly.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="k1">What kind of number is it?</label><select id="k1" class="in"><option>Not sure / prefer not to say</option><option>National ID number</option><option>Passport number</option><option>Driving licence number</option><option>Student ID number</option><option>KRA / SHA / NSSF number</option><option>Card number</option><option>Vehicle logbook number</option><option>Number plate</option><option>IMEI (phone)</option><option>Serial number</option></select></div>
+<div class="fld"><label class="lbl" for="k2">The number</label><input id="k2" class="in m" placeholder="e.g. 12345678"><span class="help">Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.</span></div></div></fieldset>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="d1">Brand (optional)</label><input id="d1" class="in" placeholder="e.g. Samsung"></div><div class="fld"><label class="lbl" for="d2">Model (optional)</label><input id="d2" class="in" placeholder="e.g. Galaxy A54"></div><div class="fld"><label class="lbl" for="d3">Colour (optional)</label><input id="d3" class="in" placeholder="e.g. Black"></div><div class="fld"><label class="lbl" for="d4">Material (optional)</label><input id="d4" class="in" placeholder="e.g. Leather"></div></div>
+<div class="fld"><label class="lbl" for="d5">Description (optional)</label><textarea id="d5" class="in" rows="3" style="padding: 12px 14px; min-height: 96px; resize: vertical" placeholder="e.g. Brown leather wallet, worn on one corner, contains a bank card"></textarea></div>
+<div class="fld"><label class="lbl" for="d6">Distinctive marks (optional)</label><input id="d6" class="in" placeholder="e.g. A lion sticker on the front pocket"></div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where and when did you lose it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Your best guess is fine. We search nearby areas too.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where and when did you lose it?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.</p></div>
+<div style="padding: 18px; border-radius: 18px; border: 1px solid #E4DDCC; display: flex; gap: 14px; align-items: center; flex-wrap: wrap"><span style="width: 44px; height: 44px; border-radius: 12px; background: #E3EFE6; color: #0B3B26; display: grid; place-items: center; flex: none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span><div style="flex: 1; min-width: 220px"><div style="font-weight: 800">Use my current location</div><div class="help" style="font-size: 13.5px">Optional. Your browser asks permission only when you press this. It fills in the county and area for you.</div></div><button type="button" class="btn btn-g" style="min-height: 44px">Use my location</button></div>
+<div style="display: flex; align-items: center; gap: 12px; color: #6B786F; font-size: 12px; font-weight: 800; letter-spacing: .14em"><span style="flex: 1; height: 1px; background: #E4DDCC"></span>OR ENTER MANUALLY<span style="flex: 1; height: 1px; background: #E4DDCC"></span></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="w1">County</label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Machakos</option><option>Kajiado</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
-<div class="fld"><label class="lbl" for="w2">Sub-county</label><select id="w2" class="in"><option>Starehe</option><option>Westlands</option><option>Kamukunji</option><option>Roysambu</option><option>Lang'ata</option></select></div>
-<div class="fld"><label class="lbl" for="w3">Area, landmark or route</label><input id="w3" class="in" placeholder="e.g. Kencom stage, matatu to Rongai"></div>
-<div class="fld"><label class="lbl" for="w4">Date lost</label><input id="w4" class="in" type="date" value="2026-11-28"></div>
+<div class="fld"><label class="lbl" for="w1">County <span style="color:#B42318">*</span></label><select id="w1" class="in"><option>Nairobi City</option><option>Kiambu</option><option>Machakos</option><option>Kajiado</option><option>Mombasa</option><option>Kisumu</option><option>Nakuru</option></select></div>
+<div class="fld"><label class="lbl" for="w2">Sub-county <span style="color:#B42318">*</span></label><select id="w2" class="in"><option>Starehe</option><option>Westlands</option><option>Kamukunji</option><option>Roysambu</option><option>Lang'ata</option></select></div>
 </div>
-<div class="fld"><span class="lbl">Roughly what time?</span>
-<div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ times }}" as="t" hint-placeholder-count="4"><button class="{{ t.cls }}" onClick="{{ t.pick }}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; font: 700 13.5px 'Plus Jakarta Sans'; cursor: pointer">{{ t.label }}</button></sc-for></div></div>
+<div class="fld"><label class="lbl" for="w3">Area or neighbourhood <span style="color:#B42318">*</span></label><input id="w3" class="in" placeholder="e.g. Westlands, near Sarit Centre"></div>
+<div class="fld"><label class="lbl" for="w5">Public landmark (optional)</label><input id="w5" class="in" placeholder="e.g. Sarit Centre main entrance"></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
+<div class="fld"><label class="lbl" for="w4">Lost from <span style="color:#B42318">*</span></label><input id="w4" class="in" type="datetime-local" value="2026-11-28T14:00"><span class="help">The earliest time you could have lost it.</span></div>
+<div class="fld"><label class="lbl" for="w6">Lost until (optional)</label><input id="w6" class="in" type="datetime-local"><span class="help">The latest time. Leave empty if you are not sure.</span></div>
+</div>
 </div>
 </sc-if>
 
 <sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
-<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">How should we reach you?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">We'll alert you the moment a similar item is handed in.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="c1">Phone number</label><input id="c1" class="in" placeholder="07XX XXX XXX" inputmode="tel"></div>
-<div class="fld"><label class="lbl" for="c2">Email (optional)</label><input id="c2" class="in" placeholder="you@example.com"></div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
-<label class="chk"><input type="checkbox" checked="">Email alerts</label>
-<label class="chk"><input type="checkbox" checked="">Email alerts</label>
-<label class="chk"><input type="checkbox">Weekly summary</label>
-</div>
-<div style="padding: 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC">
-<div style="font-weight: 800; font-size: 15px">Review</div>
-<dl style="margin: 12px 0 0; display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; font-size: 14px">
-<dt style="color: #56655C">Item</dt><dd style="margin: 0; font-weight: 700">{{ catShow }}</dd>
-<dt style="color: #56655C">Where</dt><dd style="margin: 0; font-weight: 700">Starehe · Nairobi City</dd>
-<dt style="color: #56655C">When</dt><dd style="margin: 0; font-weight: 700">28 Nov 2026 · {{ timeShow }}</dd>
-<dt style="color: #56655C">Visibility</dt><dd style="margin: 0; font-weight: 700">Private, used for matching only</dd>
-</dl>
-</div>
-<label class="chk" style="font-weight: 600"><input type="checkbox">I confirm this item belongs to me and the details are true.</label>
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Check your report</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">You can go back and change anything before submitting.</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">What you lost</div><button type="button" class="rvedit" onClick="{{ edit1 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Item name</dt><dd style="margin: 0; font-weight: 700">Brown leather wallet</dd><dt style="color: #56655C">Item category</dt><dd style="margin: 0; font-weight: 700">{{ catShow }}</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Identifying details</div><button type="button" class="rvedit" onClick="{{ edit2 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Classification</dt><dd style="margin: 0; font-weight: 700">National ID number</dd><dt style="color: #56655C">Identifying number</dt><dd style="margin: 0; font-weight: 700">Saved privately (never shown)</dd><dt style="color: #56655C">Brand, model, colour</dt><dd style="margin: 0; font-weight: 700">Not provided</dd><dt style="color: #56655C">Distinctive marks</dt><dd style="margin: 0; font-weight: 700">A lion sticker on the front pocket</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Where you lost it</div><button type="button" class="rvedit" onClick="{{ edit3 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Place</dt><dd style="margin: 0; font-weight: 700">Westlands, near Sarit Centre · Westlands · Nairobi City</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">When you lost it</div><button type="button" class="rvedit" onClick="{{ edit3 }}">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Time window</dt><dd style="margin: 0; font-weight: 700">28 Nov 2026, 2:00 pm until not sure</dd></dl></div>
+<p style="margin: 0; font-size: 13.5px; color: #56655C; line-height: 1.55">Your report is linked to your signed-in account. We never ask for contact details here, and you'll get an email as soon as something looks like a match.</p>
 </div>
 </sc-if>
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <sc-if value="{{ canBack }}" hint-placeholder-val="{{ false }}"><button class="btn btn-g" onClick="{{ back }}">Back</button></sc-if>
 <span></span>
 <button class="btn btn-p" onClick="{{ next }}">{{ nextLabel }}<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
@@ -208,21 +199,21 @@ class Component extends DCLogic {
       ['Bunch of Keys', 'Keys', 'M8 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8M11 11l9 9M17 17l2-2'], ['Laptop', 'Laptop', 'M4 5h16v11H4zM2 19h20']
     ];
     const tiles = T.map(([v, l, icon]) => ({ label: l, icon, cls: 'tile' + (s.cat === v ? ' on' : ''), pick: () => this.setState({ cat: v }) }));
-    const L = ['What', 'Details', 'Where & when', 'Contact & review'];
+    const L = ['What', 'Describe', 'Where & when', 'Review'];
     const steps = L.map((l, i) => { const n = i + 1; return { label: l, mark: n < s.step ? '✓' : String(n), cls: 'stp' + (n < s.step ? ' done' : n === s.step ? ' cur' : '') }; });
-    const times = ['Morning', 'Afternoon', 'Evening', 'Night', 'Not sure'].map((t) => ({ label: t, cls: s.time === t ? 'on' : '', pick: () => this.setState({ time: t }) })).map((t) => ({ ...t, cls: t.cls ? 'btn-p' : 'btn-g' }));
-    const done = s.step > 4;
+        const done = s.step > 4;
     return {
-      steps, tiles, times, categories: CATS, cat: s.cat,
+      steps, tiles, categories: CATS, cat: s.cat,
       s1: s.step === 1, s2: s.step === 2, s3: s.step === 3, s4: s.step === 4, done, notDone: !done,
       pct: Math.min(100, ((s.step - 1) / 3) * 100) + '%',
       canBack: s.step > 1 && !done, nextLabel: s.step === 4 ? 'Submit lost report' : 'Continue',
-      catShow: (s.cat || 'Not chosen').split(' (')[0], timeShow: s.time,
+      catShow: (s.cat || 'Not chosen').split(' (')[0],
       carryLabel: s.carry ? 'Clear' : 'Cleared',
       clearCarry: () => this.setState({ carry: false }),
       setCat: (e) => this.setState({ cat: e.target.value }),
       next: () => this.setState({ step: s.step + 1 }),
-      back: () => this.setState({ step: Math.max(1, s.step - 1) })
+      back: () => this.setState({ step: Math.max(1, s.step - 1) }),
+      edit1: () => this.setState({ step: 1 }), edit2: () => this.setState({ step: 2 }), edit3: () => this.setState({ step: 3 })
     };
   }
 }

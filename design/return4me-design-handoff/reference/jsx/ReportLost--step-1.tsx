@@ -80,7 +80,7 @@ export default function ReportLostStep1Reference() {
                   {/* bind: s.mark */}2
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}Details
+                  {/* bind: s.label */}Describe
                 </span>
               </div>
               <div className="stp">
@@ -96,7 +96,7 @@ export default function ReportLostStep1Reference() {
                   {/* bind: s.mark */}4
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}{"Contact & review"}
+                  {/* bind: s.label */}Review
                 </span>
               </div>
             </div>
@@ -109,11 +109,23 @@ export default function ReportLostStep1Reference() {
                   What did you lose?
                 </h2>
                 <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
-                  Pick the closest match. You can change it later.
+                  Name the item, then choose the closest category if you know it. The category helps us compare your report with found items of the same kind.
                 </p>
               </div>
+              <div className="fld">
+                <label className="lbl" htmlFor="ln">
+                  {"Item name "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
+                </label>
+                <input id="ln" className="in" placeholder="e.g. Brown leather wallet" />
+                <span className="help">
+                  What you would call it: the kind of thing it is, not who owns it.
+                </span>
+              </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))", gap: "10px" }}>
-                <button className="tile on" /* onClick -> t.pick */>
+                <button type="button" className="tile on" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 6h18v12H3zM7 10h4M7 14h6" />
@@ -121,7 +133,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}National ID
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 6h18v12H3zM7 10h4M7 14h6" />
@@ -129,7 +141,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Driving Licence
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M6 3h12v18H6zM12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 17h6" />
@@ -137,7 +149,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Passport
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M5 3h11l3 3v15H5zM9 9h6M9 13h6M9 17h4" />
@@ -145,7 +157,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Logbook
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M7 2h10v20H7zM11 18h2" />
@@ -153,7 +165,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Smartphone
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M3 7h18v12H3zM16 13h2M3 7l12-4v4" />
@@ -161,7 +173,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Wallet
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M8 14a4 4 0 1 1 0-8 4 4 0 0 1 0 8M11 11l9 9M17 17l2-2" />
@@ -169,7 +181,7 @@ export default function ReportLostStep1Reference() {
                   </span>
                   {/* bind: t.label */}Keys
                 </button>
-                <button className="tile" /* onClick -> t.pick */>
+                <button type="button" className="tile" /* onClick -> t.pick */>
                   <span className="ic">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4 5h16v11H4zM2 19h20" />
@@ -180,11 +192,11 @@ export default function ReportLostStep1Reference() {
               </div>
               <div className="fld">
                 <label className="lbl" htmlFor="lc">
-                  Or choose from all categories
+                  Item category (optional)
                 </label>
                 <select id="lc" className="in" defaultValue="National ID Card" /* onChange -> setCat */>
                   <option value="">
-                    Select item type
+                    Not sure / let an administrator classify it
                   </option>
                   <option value="National ID Card">
                     {/* bind: o */}National ID Card
@@ -394,18 +406,12 @@ export default function ReportLostStep1Reference() {
                     {/* bind: o */}Suitcase / Travel Luggage
                   </option>
                 </select>
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="ln">
-                  Not listed? Describe it in a few words
-                </label>
-                <input id="ln" className="in" placeholder="e.g. musical instrument, umbrella, school blazer" />
                 <span className="help">
-                  Your suggestion goes to Return4me for review. You can submit without it.
+                  Optional. If you skip it, an administrator will classify the report. Possible matches are checked after classification.
                 </span>
               </div>
             </div>
-            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <span />
               <button className="btn btn-p" /* onClick -> next */>
                 {/* bind: nextLabel */}Continue

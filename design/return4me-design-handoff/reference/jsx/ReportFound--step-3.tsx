@@ -44,7 +44,7 @@ export default function ReportFoundStep3Reference() {
           Report a found item
         </h1>
         <p style={{ margin: "0", maxWidth: "620px", fontSize: "17px", lineHeight: "1.6", color: "#3D4D44" }}>
-          Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.
+          Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.
         </p>
       </div>
       <div className="wrap" style={{ maxWidth: "900px", marginTop: "36px" }}>
@@ -97,13 +97,43 @@ export default function ReportFoundStep3Reference() {
           <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "20px" }}>
             <div>
               <h2 className="d" style={{ margin: "0", fontSize: "26px", fontWeight: "700" }}>
-                Where did you find it, and where will you drop it?
+                Where did you find it?
               </h2>
+              <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
+                The county is what your report is compared against. The exact place is your own description of where the item was found.
+              </p>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "16px" }}>
+            <div style={{ padding: "18px", borderRadius: "18px", border: "1px solid #E4DDCC", display: "flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
+              <span style={{ width: "44px", height: "44px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "grid", placeItems: "center", flex: "none" }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                  <circle cx="12" cy="10" r="2.5" />
+                </svg>
+              </span>
+              <div style={{ flex: "1", minWidth: "220px" }}>
+                <div style={{ fontWeight: "800" }}>
+                  Use my current location
+                </div>
+                <div className="help" style={{ fontSize: "13.5px" }}>
+                  Optional. Your browser asks permission only when you press this. It helps match you to a nearby agent hub.
+                </div>
+              </div>
+              <button type="button" className="btn btn-g" style={{ minHeight: "44px" }}>
+                Use my location
+              </button>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: "12px", color: "#6B786F", fontSize: "12px", fontWeight: "800", letterSpacing: ".14em" }}>
+              <span style={{ flex: "1", height: "1px", background: "#E4DDCC" }} />
+              OR ENTER MANUALLY
+              <span style={{ flex: "1", height: "1px", background: "#E4DDCC" }} />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
               <div className="fld">
                 <label className="lbl" htmlFor="w1">
-                  County
+                  {"County where you found it "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
                 </label>
                 <select id="w1" className="in">
                   <option>
@@ -115,11 +145,20 @@ export default function ReportFoundStep3Reference() {
                   <option>
                     Mombasa
                   </option>
+                  <option>
+                    Nakuru
+                  </option>
+                  <option>
+                    Kisumu
+                  </option>
                 </select>
               </div>
               <div className="fld">
                 <label className="lbl" htmlFor="w2">
-                  Sub-county
+                  {"Sub-county where you found it "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
                 </label>
                 <select id="w2" className="in">
                   <option>
@@ -131,64 +170,41 @@ export default function ReportFoundStep3Reference() {
                   <option>
                     Kamukunji
                   </option>
+                  <option>
+                    Roysambu
+                  </option>
                 </select>
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="w3">
-                  Area or exact spot
-                </label>
-                <input id="w3" className="in" defaultValue="Westgate Mall Reception" />
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="w4">
-                  Date found
-                </label>
-                <input id="w4" className="in" type="date" />
               </div>
             </div>
             <div className="fld">
-              <span className="lbl">
-                Choose a drop-off agent near you
+              <label className="lbl" htmlFor="w3">
+                {"Where exactly did you find it? "}
+                <span style={{ color: "#B42318" }}>
+                  *
+                </span>
+              </label>
+              <input id="w3" className="in" placeholder="e.g. Westgate Mall Reception" defaultValue="Westgate Mall Reception" />
+              <span className="help">
+                Owners and agents search this description.
               </span>
-              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <button className="agentopt on" /* onClick -> a.pick */>
-                  <span className="radio" />
-                  <span style={{ width: "44px", height: "44px", borderRadius: "12px", background: "#0B3B26", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "800", flex: "none" }}>
-                    {/* bind: a.ini */}FJ
-                  </span>
-                  <span style={{ flex: "1", minWidth: "0" }}>
-                    <span style={{ display: "block", fontWeight: "800", fontSize: "15px" }}>
-                      {/* bind: a.name */}Furusato Japanese Restaurant
-                    </span>
-                    <span style={{ display: "block", fontSize: "13px", color: "#56655C" }}>
-                      {/* bind: a.area */}Off General Mathenge Roundabout · Westlands
-                    </span>
-                  </span>
-                  <span className="pill" style={{ fontSize: "12px", fontWeight: "700", color: "#0B3B26", background: "#fff", border: "1px solid #CFE0D5", padding: "5px 10px", borderRadius: "999px" }}>
-                    Verified
-                  </span>
-                </button>
-                <button className="agentopt" /* onClick -> a.pick */>
-                  <span className="radio" />
-                  <span style={{ width: "44px", height: "44px", borderRadius: "12px", background: "#B65410", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: "800", flex: "none" }}>
-                    {/* bind: a.ini */}MI
-                  </span>
-                  <span style={{ flex: "1", minWidth: "0" }}>
-                    <span style={{ display: "block", fontWeight: "800", fontSize: "15px" }}>
-                      {/* bind: a.name */}Mustafa innerwears
-                    </span>
-                    <span style={{ display: "block", fontSize: "13px", color: "#56655C" }}>
-                      {/* bind: a.area */}Eastleigh Section 1 · Kamukunji
-                    </span>
-                  </span>
-                  <span className="pill" style={{ fontSize: "12px", fontWeight: "700", color: "#0B3B26", background: "#fff", border: "1px solid #CFE0D5", padding: "5px 10px", borderRadius: "999px" }}>
-                    Verified
-                  </span>
-                </button>
-              </div>
+            </div>
+            <div className="fld">
+              <label className="lbl" htmlFor="w4">
+                {"Date you found the item "}
+                <span style={{ color: "#B42318" }}>
+                  *
+                </span>
+              </label>
+              <input id="w4" className="in " type="date" placeholder="" defaultValue="2026-12-01" />
+              <span className="help">
+                You can pick today or an earlier day.
+              </span>
+            </div>
+            <div style={{ padding: "16px", borderRadius: "14px", background: "#F1ECDF", fontSize: "13.5px", color: "#3D4D44", lineHeight: "1.55" }}>
+              After you submit, we match you to the nearest available approved agent. If none is available we say so, and an administrator assigns one.
             </div>
           </div>
-          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <button className="btn btn-g" /* onClick -> back */>
               Back
             </button>

@@ -50,6 +50,33 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, on
 
 
 
+  // GROUP C v2 — THE DRAWING'S CARRY-OVER BANNER.
+  // Every drawn ReportLost state opens with "Carried over from your search:
+  // “…” · County" and a Clear action, so the page reads the two values the
+  // Browse journey already promises to carry ("We'll carry over your search and
+  // filters…"). They arrive as ordinary URL parameters on this page — nothing is
+  // posted, nothing is stored, and the report itself is unchanged: the banner is
+  // a reminder of what the visitor was looking at, not a prefill of their
+  // private report fields.
+  //
+  // `readCarryOver` is deliberately tolerant: a missing/garbage value simply
+  // means no banner, which is also the state a visitor who did not come from a
+  // search sees.
+  const [carry, setCarry] = useState<{ query: string; county: string } | null>(() => readCarryOver());
+
+  const clearCarry = () => {
+    setCarry(null);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('q');
+      url.searchParams.delete('county');
+      window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+    } catch {
+      // A browser that refuses the URL update keeps the banner dismissed in
+      // memory; nothing about the report depends on the address bar.
+    }
+  };
+
   // Same three-state model the account surface uses: we do not know yet, the
   // server says there is no session, or there is one. `hasSession` is null only
   // while the check is in flight.
@@ -111,6 +138,25 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, on
           </p>
         </div>
 
+        {carry && !created && (
+          /* The drawing's carried-over reminder: the magnifier, the two carried
+             values and the Clear action, on the 14px #FCE9D6 band. */
+          <div className="r4m-lost-report-carry">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <span>
+              {/* The drawing closes the bold run at the colon and spaces after
+                  it (`</b> “national id”`). Keeping the space inside `<b>` made
+                  the bold 3px wider and pushed the carried-over text right. */}
+              <b>Carried over from your search:</b>{' '}
+              {[carry.query ? `“${carry.query}”` : '', carry.county].filter(Boolean).join(' · ')}
+            </span>
+            <button type="button" onClick={clearCarry}>{'Clear'}</button>
+          </div>
+        )}
+
         {created ? (
           /* GROUP C — the artboard's success state. The reference is the one the
              server returned; nothing here is invented, and the alert wording is
@@ -159,13 +205,43 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, on
               <li><strong>03</strong><span>You get an alert, review the masked listing and claim it.</span></li>
             </ol>
           </section>
-          <p className="r4m-lost-report-guarantee">Recovery is not guaranteed. Many items are never handed in. Reporting early gives you the best chance.</p>
+          {/* GROUP C — the drawing bolds the first sentence in the darker ink
+              (`<b style="color:#0F2419">`); the body sentence stays #3D4D44. */}
+          <p className="r4m-lost-report-guarantee"><b>Recovery is not guaranteed.</b> Many items are never handed in. Reporting early gives you the best chance.</p>
         </aside>
       </section>
     );
   }
 
   return <SignedOutCard onSignIn={onSignIn} onBrowseFound={onBrowseFound} />;
+}
+
+/**
+ * GROUP C v2 — the two values the drawing carries over, read from the URL.
+ * `q` is what the visitor searched for and `county` the area filter they had
+ * applied on Browse. Both are trimmed, stripped of control characters and
+ * length-capped before they are rendered as text; a missing pair simply means
+ * the visitor did not arrive from a search, and no banner is drawn.
+ */
+const CARRY_VALUE_MAX = 80;
+
+function readCarryOver(): { query: string; county: string } | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const clean = (value: string | null) =>
+      (value || '')
+        // eslint-disable-next-line no-control-regex
+        .replace(/[\u0000-\u001F\u007F]/g, ' ')
+        .trim()
+        .slice(0, CARRY_VALUE_MAX);
+    const query = clean(params.get('q'));
+    const county = clean(params.get('county'));
+    if (!query && !county) return null;
+    return { query, county };
+  } catch {
+    return null;
+  }
 }
 
 /**

@@ -44,7 +44,7 @@ export default function ReportFoundStep4Reference() {
           Report a found item
         </h1>
         <p style={{ margin: "0", maxWidth: "620px", fontSize: "17px", lineHeight: "1.6", color: "#3D4D44" }}>
-          Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.
+          Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.
         </p>
       </div>
       <div className="wrap" style={{ maxWidth: "900px", marginTop: "36px" }}>
@@ -100,28 +100,40 @@ export default function ReportFoundStep4Reference() {
                 Where should we send your reward?
               </h2>
               <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
-                Paid by M-Pesa after the owner collects the item.
+                Paid by M-Pesa after the owner collects the item. No account or registration is needed.
               </p>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
               <div className="fld">
-                <label className="lbl" htmlFor="p1">
-                  Your name
+                <label className="lbl" htmlFor="p2">
+                  {"M-Pesa phone number "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
                 </label>
-                <input id="p1" className="in" placeholder="First and last name" />
+                <input id="p2" className="in" type="tel" placeholder="07XX XXX XXX" />
+                <span className="help">
+                  Personal M-Pesa numbers only.
+                </span>
               </div>
               <div className="fld">
-                <label className="lbl" htmlFor="p2">
-                  Personal M-Pesa number
+                <label className="lbl" htmlFor="p3">
+                  {"Email address "}
+                  <span style={{ color: "#B42318" }}>
+                    *
+                  </span>
                 </label>
-                <input id="p2" className="in" placeholder="07XX XXX XXX" inputMode="tel" />
+                <input id="p3" className="in" type="email" placeholder="you@example.com" />
+                <span className="help">
+                  For your private progress link and drop-off updates.
+                </span>
               </div>
             </div>
             <div style={{ padding: "16px", borderRadius: "14px", background: "#E3EFE6", fontSize: "13.5px", color: "#0B3B26", lineHeight: "1.55", fontWeight: "600" }}>
-              Your number is never shown to the owner. Only Personal M-Pesa numbers can receive rewards.
+              Your number is never shown to the owner. We email you a private link to follow your report.
             </div>
           </div>
-          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+          <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <button className="btn btn-g" /* onClick -> back */>
               Back
             </button>

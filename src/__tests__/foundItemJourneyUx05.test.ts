@@ -69,33 +69,51 @@ const copy = (en: string) => `'${en}'`;
 /* The four data-entry stages as ONE slice, cut on RENDERED anchors rather than
    on comment markers (comment stripping removes those): from the first stage
    heading to the review heading. A rule asserted here can therefore never be
-   satisfied by markup belonging to the review stage or the footer. */
+   satisfied by markup belonging to the review stage or the footer.
+   GROUP C v2 — the review's drawn heading is "Review and submit" (the artboard's
+   own words), so the stage slice ends there. */
 const STAGES = FINDER.slice(
   FINDER.indexOf("title={'What did you find?'}"),
-  FINDER.indexOf("title={'Check your report'}"),
+  FINDER.indexOf("title={'Review and submit'}"),
 );
-/* The review stage: its heading to the navigation footer that follows it. */
+/* The drawing's navigation footer: a 30px gap above a 22px-padded row behind a
+   1px #EFE9DB rule. Its border is the anchor, so the review slice ends exactly
+   where the footer begins and the footer slice starts there. */
+const FOOTER_MARKER = "borderTop: '1px solid #EFE9DB'";
+/* The review stage: the section it renders in, through to the footer that
+   follows it. GROUP C v2 — the slice starts at the drawn `<section>` rather than
+   at the heading's title prop, because the stage's own `.rv` panel class is on
+   that element (above the heading), and the panel class is one of the things the
+   visual-system test pins. The heading is still inside the slice, so every
+   heading-to-footer assertion below is unchanged. */
 const REVIEW = FINDER.slice(
-  FINDER.indexOf("title={'Check your report'}"),
-  FINDER.indexOf('flex flex-col-reverse sm:flex-row'),
+  FINDER.indexOf('<section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_16}>'),
+  FINDER.indexOf(FOOTER_MARKER),
 );
-/* The footer itself (back / continue), plus the submit block below it. */
-const FOOTER = FINDER.slice(FINDER.indexOf('flex flex-col-reverse sm:flex-row'));
-/* The review's own primitives (StepIntro / ReviewGroup / SummaryRow) are
-   declared BELOW the component in this file. */
-const PRIMITIVES = FINDER.slice(FINDER.indexOf('function StepIntro'));
+/* The footer itself (back / continue / submit). */
+const FOOTER = FINDER.slice(FINDER.indexOf(FOOTER_MARKER));
+/* The review's own primitives (StepHeading / FinderField / ReviewCard /
+   ReviewRow) are declared BELOW the component in this file; the success panel
+   below them is a separate surface, so the slice stops before it. */
+const PRIMITIVES = FINDER.slice(
+  FINDER.indexOf('function StepHeading'),
+  FINDER.indexOf('function FinderSuccess'),
+);
 /* Everything UX-05 authored that carries no previously-pinned legacy markup. */
 const AUTHORED = REVIEW + PRIMITIVES;
-/* The report request itself, sliced from its own URL. */
+/* The report request itself, sliced from its own URL to the setter call that
+   follows it. The FIRST match of the setter is its useState declaration, which
+   sits above the request, so the end anchor is searched forward from the URL. */
 const PAYLOAD = FINDER.slice(
   FINDER.indexOf("fetch('/api/items/report'"),
-  FINDER.indexOf('setDropoffResult('),
+  FINDER.indexOf('setDropoffResult({', FINDER.indexOf("fetch('/api/items/report'")),
 );
 
-/* The two legacy stone-* shades publicExperience pins as evidence that
-   meaningful dark-surface colour was not flattened. Nothing else may use the
-   raw stone palette, and these two must survive until UX-16 migrates them. */
-const LEGACY_STONE_LITERALS = ['bg-stone-800 text-white'];
+/* The drawn dark surface FinderSuccess paints (the artboard's deep green). It
+   replaced the last raw stone-* shade when the success panel moved onto the
+   drawing's palette, and it is pinned so a meaningful dark surface cannot be
+   flattened back to a default body colour. */
+const LEGACY_STONE_LITERALS = ["background: '#0B3B26'"];
 
 describe('UX-05 the slices this suite asserts against are real', () => {
   it('cuts every slice on a rendered anchor, in order and non-empty', () => {
@@ -113,7 +131,10 @@ describe('UX-05 the found-item report is a five-stage machine', () => {
     expect(FINDER).toContain('const FINDER_STEPS: { en: string }[] = [');
     expect((FINDER.match(/\{\s*en: '[^']+'\s*\}/g) || []).length).toBe(5);
     const declared = FINDER.slice(FINDER.indexOf('const FINDER_STEPS'), FINDER.indexOf('const STEP_HEADING_ID'));
-    for (const label of ['What', 'Identify', 'Where', 'Contact', 'Review & Submit']) {
+    // GROUP C v2 — the artboard's own label is sentence case ("Review & submit";
+    // reference/jsx/ReportFound--step-*.tsx line 90), which is what the rail and
+    // the polite announcement now print.
+    for (const label of ['What', 'Identify', 'Where', 'Contact', 'Review & submit']) {
       expect(declared, `stage ${label} is missing`).toContain(`en: '${label}'`);
     }
     // ONE label per stage, declared once: the rail and the polite announcement
@@ -131,7 +152,10 @@ describe('UX-05 the found-item report is a five-stage machine', () => {
     // review can never drift apart. Its own action block is gated the same way.
     expect(FINDER).toContain('const totalSteps = FINDER_STEPS.length;');
     expect(FINDER).toContain('const isLastStep = step === totalSteps - 1;');
-    expect((FINDER.match(/\{isLastStep && \(/g) || []).length).toBe(2);
+    // The review section is gated on the last index, and the footer swaps its
+    // primary action on exactly the same condition — one stage gate, one switch.
+    expect((FINDER.match(/\{isLastStep && \(/g) || []).length).toBe(1);
+    expect(FINDER).toContain('{isLastStep ? (');
   });
 
   it('drives the shared Stepper from the stage list', () => {
@@ -195,8 +219,13 @@ describe('UX-05 the workflow enforces exactly the rules it always enforced', () 
     expect(FINDER).toContain('if (!locationDescription.trim()) {');
     expect(FINDER).toContain('if (!finderPhone.trim()) {');
     expect(FINDER).toContain('if (!finderEmail.trim()) {');
-    expect(FINDER).toContain('No account is needed.');
-    expect(FINDER).toContain('private progress-tracking link');
+    // The drawn contact promise (ReportFound--step-4.tsx line 103).
+    expect(FINDER).toContain('No account or registration is needed.');
+    // GROUP C v2 — the drawn stage help and note name the private link the server
+    // mints where the Finder reads them: the email field's one help line and the
+    // contact note under the pair.
+    expect(FINDER).toContain('For your private progress link and drop-off updates.');
+    expect(FINDER).toContain('We email you a private link to follow your report.');
     expect(FINDER).toContain('Please enter your email address so we can send progress updates.');
     expect(FINDER).toContain('Please enter a valid Kenyan mobile number.');
     expect(FINDER).toContain('if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(finderEmail.trim())) {');
@@ -250,10 +279,19 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain("fetch('/api/items/suggest-category'");
     expect(FINDER).toContain('Choose or correct the item type');
     expect(FINDER).toContain('Document details');
-    expect(FINDER).toContain('I have checked these details and corrected anything that was wrong.');
+    // The drawn pill replaces the old acknowledgement sentence, and it is a real
+    // toggle over the same gate: pressing it is how the Finder confirms the
+    // scanned values (or says they are not right yet).
+    expect(FINDER).toContain("'Read from your photo. Check it.'");
+    expect(FINDER).toContain('aria-pressed={documentDetailsReviewed}');
     expect(FINDER).not.toContain('Use suggested category');
     expect(FINDER).toContain("analysisStage === 'failed'");
-    expect(FINDER).toContain("analysisStage === 'empty' && analysisStatus");
+    // GROUP C v2 — the drawn recovery note names the failure, then renders the
+    // analysis message it holds (falling back to the drawn manual-entry line) beside
+    // the retry action, so a failed read is recoverable and never silent.
+    expect(FINDER).toContain("{'We could not read the photo automatically.'}");
+    expect(FINDER).toContain("{analysisError || 'Please enter the details manually. Your photo is still attached.'}");
+    expect(FINDER).toContain("{'Try reading again'}");
     expect(FINDER).toContain('onClick={retryAnalysis}');
     // Finder no longer chooses a category or runs document OCR. The report
     // endpoint classifies the required photograph against active categories;
@@ -268,27 +306,33 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('shouldRunDocumentOcr()');
     expect(FINDER).toContain('setCategoryManuallySet(false);');
     // The pre-fill stays a suggestion the Finder reviews, never a verification.
-    expect(FINDER_TSX).toContain('correct anything the scan got wrong');
+    // GROUP C v2 — the drawn prompt says it on the control itself: the item-type
+    // select is labelled "Choose or correct the item type".
+    expect(FINDER_TSX).toContain('Choose or correct the item type');
   });
 
   it('keeps the location handling, the explicit null GPS check and the canonical sources', () => {
     expect(FINDER).toContain('latitude === null || longitude === null');
     expect(FINDER).toContain('const getCoordinates = async () => {');
-    expect(FINDER).toContain("actionLabel={'Use my current location'}");
+    // The drawn card's own title, and the manual route beside it.
+    expect(FINDER).toContain("{'Use my current location'}");
     expect(FINDER).toContain('setFoundCounty(result.location.county)');
     expect(FINDER).toContain('setFoundAdministrativeUnit(result.location.subCountyId ?? \'\')');
     expect(FINDER).not.toContain('const useDetectedLocation = () => {');
-    expect(FINDER).toContain("{'Use manual location'}");
+    expect(FINDER).toContain("{'OR ENTER MANUALLY'}");
     expect(FINDER).toContain('setLatitude(null);');
     expect(FINDER).toContain('setLongitude(null);');
     expect(FINDER).toContain('COUNTY_GROUPS.map((group) => (');
     expect(FINDER).toContain('administrativeUnitsForCounty(foundCounty)');
-    // The exact place is still the Finder's own words, required and free text.
+    // The exact place is still the Finder's own words, required and free text —
+    // now in the drawing's own field with the canonical `finder-location` id and
+    // its own hint line, which the control names with a static aria-describedby.
     expect(FINDER).toContain('id="finder-location"');
     expect(FINDER).toContain('value={locationDescription}');
     expect(FINDER).toContain("onChange={(e) => setLocationDescription(e.target.value)}");
     expect(FINDER).toContain('aria-describedby="finder-location-hint"');
-    expect(FINDER).toContain('id="finder-location-hint"');
+    expect(FINDER).toContain('<span className="help" id="finder-location-hint">');
+    expect(FINDER).toContain("{'Owners and agents search this description.'}");
   });
 
   it('sends the same payload keys, in the same shape', () => {
@@ -318,15 +362,17 @@ describe('UX-05 the report data path is untouched', () => {
 
 describe('UX-05 the review stage recaps the report and promises nothing', () => {
   it('groups the recap and gives every group one edit affordance back to its stage', () => {
-    expect((REVIEW.match(/<ReviewGroup/g) || []).length).toBe(4);
+    // GROUP C v2 — the drawn review is four cards (ReviewCard), the artboard's
+    // own grouping: what you found, identify, where, contact.
+    expect((REVIEW.match(/<ReviewCard/g) || []).length).toBe(4);
     for (const target of [0, 1, 2, 3]) {
       expect(REVIEW, `no edit affordance for stage ${target}`).toContain(`onEdit={() => goToStep(${target})}`);
     }
     for (const title of [
       copy('What you found'),
-      copy('Identifying details'),
-      copy('Where you found it'),
-      copy('How we reach you'),
+      copy('Identify'),
+      copy('Where'),
+      copy('Contact'),
     ]) {
       expect(REVIEW, `missing review group ${title}`).toContain(title);
     }
@@ -342,27 +388,40 @@ describe('UX-05 the review stage recaps the report and promises nothing', () => 
       'foundAdministrativeUnitName',
       'foundCounty',
       'latitude === null || longitude === null',
-      'finderPhone.trim() ||',
-      'finderEmail.trim() ||',
+      'finderPhone.trim() ? maskPhone(finderPhone)',
+      'finderEmail.trim() ? maskEmail(finderEmail)',
     ]) {
       expect(REVIEW, `the recap no longer reads ${live}`).toContain(live);
     }
     // Finder does not select or classify the category. The recap makes that
     // boundary explicit and does not expose category sensitivity or pricing.
-    expect(FINDER).toContain("value={'Confirmed by the assigned Agent after inspection'}");
+    // GROUP C v2 — the drawn note under the suggested type says who decides
+    // ("An agent checks this at drop-off."), and the un-chosen variant says the
+    // same, so the suggestion is never presented as the final category.
+    expect(FINDER).toContain('An agent checks this at drop-off.');
+    expect(FINDER).toContain('Pick the closest type. An agent checks it at drop-off.');
     expect(FINDER).not.toContain('selectedCategoryLabel');
     expect(FINDER).not.toContain('id="finder-category"');
-    expect(REVIEW).not.toContain('isSensitiveCategory');
-    expect(REVIEW).not.toContain('isSelectedCategorySensitive');
+    // The document variant names the VARIANT, never the category: the drawn photo
+    // row says "Not shown for a document", and the masked identifiers are the
+    // drawn rows. Neither the category name nor its sensitivity leaks a value.
+    expect(REVIEW).toContain("'Not shown for a document'");
+    expect(REVIEW).not.toContain('is_sensitive_document');
     expect(REVIEW).not.toMatch(/(?:recovery_fee|total_fee|finder_share|agent_share|platform_share)/i);
   });
 
   it('states what happens next with only what the backend actually does', () => {
-    expect(REVIEW).toContain(copy('What happens next'));
-    expect(REVIEW).toContain('Your report is saved with a drop-off code');
-    expect(REVIEW).toContain('the coordinates are used to look for a real active Return4me Agent near you');
-    expect(REVIEW).toContain('our team will assign one for you.');
-    expect(REVIEW).toContain('Your phone number is used for your M-Pesa payout and is never shown to claimants.');
+    // GROUP C v2 — the drawn review closes with the consent + notice panel
+    // (ReportFound--step-5.tsx) instead of a "What happens next" card. The panel
+    // is the promise the Finder is asked to accept before submitting, and the
+    // three notices are still linked.
+    expect(REVIEW).toContain('By submitting this report, you confirm that the details are true and that you found this item.');
+    expect(REVIEW).toContain('Finder Privacy Notice');
+    expect(REVIEW).toContain('How we use your information');
+    expect(REVIEW).toContain('Public Listing and Image Disclosure Notice');
+    // The contact rows are the drawn MASKED values, not the typed ones.
+    expect(REVIEW).toContain('maskPhone(finderPhone)');
+    expect(REVIEW).toContain('maskEmail(finderEmail)');
     // No claim the code cannot keep.
     for (const claim of ['guarantee', 'verified', 'AI-', 'automatically', 'faster', 'closest', 'instantly']) {
       expect(REVIEW, `overclaim in the recap: ${claim}`).not.toContain(claim);
@@ -382,7 +441,9 @@ describe('UX-05 focus moves once per stage change and nowhere else', () => {
 
   it('focuses a heading that exists once, is script-reachable and names its stage', () => {
     expect(FINDER).toContain("const STEP_HEADING_ID = 'finder-step-heading';");
-    expect((PRIMITIVES.match(/<h3/g) || []).length).toBe(1);
+    // GROUP C v2 — the drawn stage heading is an <h2> (the artboard's own level,
+    // one below the page's h1), and it is still the only heading primitive.
+    expect((PRIMITIVES.match(/<h2/g) || []).length).toBe(1);
     expect(PRIMITIVES).toContain('id={STEP_HEADING_ID}');
     expect(PRIMITIVES).toContain('tabIndex={-1}');
     expect(PRIMITIVES).toContain('ref={headingRef}');
@@ -413,18 +474,18 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
   it('names every authored heading and action in the shipped English copy', () => {
     for (const literal of [
       "title={'What did you find?'}",
-      "title={'Identify the item'}",
+      "title={'Help us identify it'}",
       "title={'Where did you find it?'}",
-      "title={'How can we reach you?'}",
+      "title={'Where should we send your reward?'}",
     ]) {
       expect(STAGES, `missing stage copy ${literal}`).toContain(literal);
     }
     for (const literal of [
-      "title={'Check your report'}",
+      "title={'Review and submit'}",
       "title={'What you found'}",
-      "title={'Identifying details'}",
-      "title={'Where you found it'}",
-      "title={'How we reach you'}",
+      "title={'Identify'}",
+      "title={'Where'}",
+      "title={'Contact'}",
       "editLabel={'Edit'}",
     ]) {
       expect(REVIEW, `missing review copy ${literal}`).toContain(literal);
@@ -440,32 +501,36 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
 
   it('names every stage, group, row, value and action in the shipped English copy', () => {
     const strings = [
-      // Stage headings.
+      // Stage headings (the artboard's own words).
       'What did you find?',
-      'Identify the item',
+      'Help us identify it',
       'Where did you find it?',
-      'How can we reach you?',
-      'Check your report',
+      'Where should we send your reward?',
+      'Review and submit',
       // Progress rail and the polite announcement.
       'Report a found item progress',
       'Step',
       'of',
       // Review groups, rows and their values.
       'What you found',
-      'Identifying details',
-      'Where you found it',
-      'How we reach you',
-      'Photograph attached',
-      'No photograph yet',
+      'Identify',
+      'Where',
+      'Contact',
+      'Photo',
+      'Item type',
+      'Attached',
+      'Not attached',
+      'Not shown for a document',
       'Item name',
       'Description',
       'Not provided',
       'Place',
+      'Date found',
       'Coordinates shared',
       'No',
       'Yes',
+      'M-Pesa phone',
       'Email',
-      'What happens next',
       // Actions.
       'Continue',
       'Back',
@@ -475,37 +540,62 @@ describe('UX-05 the copy is ONE language, pinned by its own literal', () => {
     for (const literal of strings) {
       expect(FINDER, `missing copy: ${literal}`).toContain(copy(literal));
     }
+    // The three notices are the drawing's own links, so their copy is a JSX text
+    // node inside an anchor rather than a quoted literal. They are pinned with the
+    // anchor that renders them, so the words and the destination both hold.
+    for (const [hash, notice] of [
+      ['finder', 'Finder Privacy Notice'],
+      ['privacy', 'How we use your information'],
+      ['listings', 'Public Listing and Image Disclosure Notice'],
+    ]) {
+      expect(FINDER, `missing notice: ${notice}`).toContain(
+        `<a href="/legal/index.html#${hash}">${notice}</a>`,
+      );
+    }
   });
 });
 
 describe('UX-05 the chrome sits on the UX-01 ladders and the shared primitives', () => {
   it('builds on the shared foundation instead of forking new controls', () => {
-    expect(FINDER).toContain("import { Button, ICON_SIZE, Input, Select, Stepper, LocationFirstField } from './ui';");
-    for (const primitive of ['<Stepper', '<Input', '<Select', '<Button']) {
+    // GROUP C v2 — the journey keeps the shared rail and Button and paints its
+    // fields and cards with the reporting pages' own drawn classes (`.fld`,
+    // `.lbl`, `.in`), so the Select/Input/LocationFirstField primitives are no
+    // longer imported here. The shared primitives are still the foundation.
+    expect(FINDER).toContain("import { Button, ICON_SIZE, Stepper } from './ui';");
+    for (const primitive of ['<Stepper', '<Button']) {
       expect(FINDER, `missing ${primitive}`).toContain(primitive);
     }
     // The review recap reads as a description list.
-    expect(PRIMITIVES).toContain('<dl className="divide-y divide-[var(--appearance-border)]">{children}</dl>');
-    // Icons are decorative and sized from the shared ladder.
-    expect(PRIMITIVES).toContain('size={ICON_SIZE.metadata}');
+    expect(PRIMITIVES).toContain('<dl style={{ margin: \'10px 0 0\', display: \'grid\', gridTemplateColumns: \'minmax(96px, 160px) minmax(0, 1fr)\', overflowWrap: \'anywhere\', gap: \'8px 16px\', fontSize: \'14px\' }}>');
+    // Icons are decorative and sized from the shared ladder. GROUP C v2 — the only
+    // lucide glyph left in the journey is the retry icon inside stage 1, so the pin
+    // follows it into the stage slice (the primitives below the component paint the
+    // drawing's own SVGs).
+    expect(STAGES).toContain('size={ICON_SIZE.ui}');
     expect(PRIMITIVES).toContain('aria-hidden="true"');
   });
 
-  it('uses the type, radius and appearance ladders', () => {
-    expect(AUTHORED).toContain('text-heading font-extrabold tracking-tight');
-    expect(AUTHORED).toContain('text-body-large font-semibold');
-    expect(AUTHORED).toContain('text-caption font-bold');
-    expect(AUTHORED).toContain('text-body text-[var(--appearance-text-primary)]');
-    expect(AUTHORED).toContain('text-small text-[var(--appearance-text-muted)]');
-    expect(AUTHORED).toContain('rounded-panel');
-    for (const token of [
-      '--appearance-text-primary',
-      '--appearance-text-muted',
-      '--appearance-surface',
-      '--appearance-surface-muted',
-      '--appearance-border',
-    ]) {
-      expect(AUTHORED, `missing appearance token ${token}`).toContain(token);
+  it('uses the drawing\'s own type, panel and control classes', () => {
+    // GROUP C v2 — the reporting pages moved off the Tailwind type ladder and onto
+    // the artboard's own stylesheet (`.d` display type, `.help` support copy,
+    // `.rv` stage panel, `.rvedit` review action, `.btn` actions), which the
+    // drawing's HTML and the live pages now share class for class.
+    expect(AUTHORED).toContain('className="d"');
+    expect(AUTHORED).toContain('className="help"');
+    expect(AUTHORED).toContain('className="rv"');
+    expect(AUTHORED).toContain('className="rvedit"');
+    // The actions themselves are the footer's, so the `.btn` classes are pinned on
+    // the footer slice rather than on the review/primitives above it.
+    expect(FOOTER).toContain('className="btn btn-p"');
+    expect(FOOTER).toContain('className="btn btn-g"');
+    // The drawn palette carries the same job the appearance tokens did on this
+    // page: ink, support ink, rule, panel and note. GROUP C v2 — the ink (#0B3B26)
+    // is declared with the drawn style constants that sit ABOVE the primitives, so
+    // it is pinned on the component itself, while the support ink, the rule, the
+    // panel and the note are pinned on the authored slices that paint them.
+    expect(FINDER).toContain('#0B3B26');
+    for (const token of ['#3D4D44', '#E4DDCC', '#F7F4EC', '#F1ECDF']) {
+      expect(AUTHORED, `missing drawn colour ${token}`).toContain(token);
     }
   });
 
@@ -523,27 +613,78 @@ describe('UX-05 the chrome sits on the UX-01 ladders and the shared primitives',
   });
 
   it('every control the Finder presses clears the 44px target floor', () => {
-    // Continue / Back and the review edits use the shared Button ladder…
-    expect(FOOTER).toContain('size="lg"');
-    expect(FOOTER).toContain('size="md"');
-    expect(PRIMITIVES).toContain('size="md"');
-    expect(FOOTER).not.toContain('size="sm"');
-    expect(PRIMITIVES).not.toContain('size="sm"');
-    // …whose md and lg heights are 44px and 52px, measured by the primitive.
+    // GROUP C v2 — the drawn footer and review actions are the reporting pages'
+    // `.btn` controls (44px minimum height, set by .btn and spelled out on the
+    // location card) rather than the shared Button ladder.
+    expect(FOOTER).toContain('className="btn btn-p"');
+    expect(FOOTER).toContain('className="btn btn-g"');
+    expect(PRIMITIVES).toContain('className="rvedit"');
+    expect(FINDER).toContain("style={{ minHeight: '44px' }}");
+    // The shared Button the journey still uses keeps its md and lg heights, so
+    // the ladder it ships to every other control is unchanged.
     expect(BUTTON_TSX).toContain("md: 'h-11 px-5 text-body rounded-standard'");
     expect(BUTTON_TSX).toContain("lg: 'h-13 px-6 text-body-large rounded-standard'");
   });
 
-  it('keeps the remaining documented legacy shade pinned by publicExperience', () => {
+  it('keeps the meaningful dark surface the success panel paints', () => {
     for (const literal of LEGACY_STONE_LITERALS) {
-      expect(FINDER, `pinned shade ${literal} disappeared`).toContain(literal);
+      expect(FINDER, `pinned surface ${literal} disappeared`).toContain(literal);
     }
-    // The photograph group heading and its icon-only upload control stay as
-    // publicExperience pins them, so the photo stage was moved, not restyled.
-    expect(FINDER_TSX).toContain('<p className="block text-sm font-extrabold text-primary-green">{t.capturePhoto} *</p>');
-    expect(FINDER_TSX).toContain("aria-label={'Upload a photo'}");
+    // The photograph requirement is still announced as mandatory, in the drawn
+    // drop zone, and the upload control still carries its own accessible name.
+    expect(FINDER_TSX).toContain("{'Take a photo or upload a file '}");
+    expect(FINDER_TSX).toContain("aria-label={'Upload image file'}");
   });
 });
+// -----------------------------------------------------------------------------
+// GROUP C v2 — THE CONFIRMED TYPE, THE PHOTO CARD AND ITS DRAWN TWO-BUTTON ROW
+// -----------------------------------------------------------------------------
+
+describe('GROUP C v2 the confirmed type drives the card and the review tile', () => {
+  it('resolves sensitivity from the confirmed type, not from a manual choice alone', () => {
+    // `categoryId` is only set when the Finder picks a type; a type the PHOTO
+    // suggested lives in `suggestedCategoryId`. Reading only the former made every
+    // suggested non-document item fail closed to sensitive, which replaced the
+    // accepted photograph with the lock panel — the drawing's accept state could
+    // never render at all.
+    const resolved = FINDER.match(
+      /const effectiveCategoryId = categoryManuallySet \? categoryId : suggestedCategoryId;/g,
+    ) || [];
+    expect(resolved.length).toBe(2); // the tile and the OCR gate agree
+    expect(FINDER).toContain('const selectedCat = categories.find((c: any) => c.id === effectiveCategoryId);');
+    // …and still fails closed when nothing is chosen.
+    expect(FINDER).toContain('return selectedCat ? (selectedCat.is_sensitive_document !== false) : true;');
+  });
+
+  it('announces the category suggestion instead of painting a line the drawing lacks', () => {
+    // The drawn card already names the confirmed type and the select already shows
+    // it; the 12.5px "Possible item type…" line was a visible duplicate that cost
+    // the accept state 56px at 390px. It stays in the live region, so a screen
+    // reader still hears it.
+    expect(FINDER).toContain("categorySuggestionStatus.startsWith('Possible item type:') ? 'help sr-only' : 'help'");
+    expect(FINDER).toContain('role="status"');
+    expect(FINDER).toContain('aria-live="polite"');
+    // The notices the Finder has to SEE keep full size.
+    expect(FINDER).toContain("'We could not identify the item type. You can choose it below.'");
+    expect(FINDER).toContain("'Item identification is unavailable. You can choose the item type below.'");
+  });
+
+  it('keeps `Remove photo` off the drawn two-button row', () => {
+    // The control survives — it is the live's own affordance, pinned by
+    // dashboardCrossSurfaceBatch8 — but the drawing's card ends with `Confirmed`
+    // and `Retake photo`, and a third button wrapped onto a 26px row of its own at
+    // 390px. It sits on the card's header line instead.
+    expect(FINDER).toContain('onClick={removePhoto}');
+    const row = FINDER.slice(
+      FINDER.indexOf("onClick={goNext}>{'Confirmed'}"),
+      FINDER.indexOf('</div>', FINDER.indexOf("onClick={startCamera}>{'Retake photo'}")),
+    );
+    expect(row).toContain("{'Retake photo'}");
+    expect(row).not.toContain('removePhoto');
+    expect(row).not.toContain("{'Remove photo'}");
+  });
+});
+
 
 
 
@@ -562,7 +703,8 @@ describe('UX-05 the chrome sits on the UX-01 ladders and the shared primitives',
 describe('16.1 Batch 1: the Finder collects an item name and makes the category optional', () => {
   it('collects the item name in its own field, with the server 200-character ceiling', () => {
     expect(FINDER).toContain('const [itemName, setItemName] = useState(');
-    expect(FINDER).toContain('id="finder-item-name-field"');
+    // The drawing's own field id for the item name.
+    expect(FINDER).toContain('id="i1"');
     expect(FINDER).toContain("label={'Item name'}");
     expect(FINDER).toContain('value={itemName}');
     expect(FINDER).toContain('maxLength={200}');
@@ -582,7 +724,8 @@ describe('16.1 Batch 1: the Finder collects an item name and makes the category 
     // browser cannot block a submission the product allows.
     expect(FINDER).not.toContain('id="finder-category"');
     expect(FINDER_TSX).toContain('Category not listed? Suggest one (optional)');
-    expect(FINDER_TSX).toContain('you can submit your report without suggesting one');
+    // The drawn sentence, same promise: the suggestion is optional.
+    expect(FINDER_TSX).toContain('and you can submit without it.');
   });
 
   it('shows the item name in the review recap', () => {
@@ -591,7 +734,8 @@ describe('16.1 Batch 1: the Finder collects an item name and makes the category 
   });
 
   it('still shows the photo requirement as mandatory', () => {
-    expect(FINDER_TSX).toContain('{t.capturePhoto} *');
+    expect(FINDER_TSX).toContain("{'Take a photo or upload a file '}");
+    expect(FINDER_TSX).toContain("<span style={{ color: '#B65410' }} aria-hidden=\"true\">*</span>");
   });
 });
 

@@ -59,6 +59,7 @@ img{display:block;max-width:100%}
 @keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
 .code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -81,7 +82,7 @@ img{display:block;max-width:100%}
 <div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
 <div class="eyebrow">I found something</div>
 <h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
-<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.</p>
 </div>
 
 <div class="wrap" style="max-width: 900px; margin-top: 36px">
@@ -98,18 +99,18 @@ img{display:block;max-width:100%}
 
 
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where should we send your reward?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Paid by M-Pesa after the owner collects the item.</p></div>
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Where should we send your reward?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Paid by M-Pesa after the owner collects the item. No account or registration is needed.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="p1">Your name</label><input id="p1" class="in" placeholder="First and last name"></div>
-<div class="fld"><label class="lbl" for="p2">Personal M-Pesa number</label><input id="p2" class="in" placeholder="07XX XXX XXX" inputmode="tel"></div>
+<div class="fld"><label class="lbl" for="p2">M-Pesa phone number <span style="color:#B42318">*</span></label><input id="p2" class="in" type="tel" placeholder="07XX XXX XXX"><span class="help">Personal M-Pesa numbers only.</span></div>
+<div class="fld"><label class="lbl" for="p3">Email address <span style="color:#B42318">*</span></label><input id="p3" class="in" type="email" placeholder="you@example.com"><span class="help">For your private progress link and drop-off updates.</span></div>
 </div>
-<div style="padding: 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55; font-weight: 600">Your number is never shown to the owner. Only Personal M-Pesa numbers can receive rewards.</div>
+<div style="padding: 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55; font-weight: 600">Your number is never shown to the owner. We email you a private link to follow your report.</div>
 </div>
 
 
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

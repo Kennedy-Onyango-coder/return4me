@@ -80,7 +80,7 @@ export default function ReportLostStep4Reference() {
                   {/* bind: s.mark */}✓
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}Details
+                  {/* bind: s.label */}Describe
                 </span>
               </div>
               <div className="stp done">
@@ -96,87 +96,123 @@ export default function ReportLostStep4Reference() {
                   {/* bind: s.mark */}4
                 </span>
                 <span className="t">
-                  {/* bind: s.label */}{"Contact & review"}
+                  {/* bind: s.label */}Review
                 </span>
               </div>
             </div>
             <div className="bar" style={{ marginTop: "20px" }}>
               <i style={{ width: "100%" }} />
             </div>
-            <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "20px" }}>
+            <div className="rv" style={{ marginTop: "30px", display: "flex", flexDirection: "column", gap: "16px" }}>
               <div>
                 <h2 className="d" style={{ margin: "0", fontSize: "26px", fontWeight: "700" }}>
-                  How should we reach you?
+                  Check your report
                 </h2>
                 <p className="help" style={{ margin: "6px 0 0", fontSize: "14px" }}>
-                  We'll alert you the moment a similar item is handed in.
+                  You can go back and change anything before submitting.
                 </p>
               </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
-                <div className="fld">
-                  <label className="lbl" htmlFor="c1">
-                    Phone number
-                  </label>
-                  <input id="c1" className="in" placeholder="07XX XXX XXX" inputMode="tel" />
+              <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                    What you lost
+                  </div>
+                  <button type="button" className="rvedit" /* onClick -> edit1 */>
+                    Edit
+                  </button>
                 </div>
-                <div className="fld">
-                  <label className="lbl" htmlFor="c2">
-                    Email (optional)
-                  </label>
-                  <input id="c2" className="in" placeholder="you@example.com" />
-                </div>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px" }}>
-                <label className="chk">
-                  <input type="checkbox" defaultChecked />
-                  Email alerts
-                </label>
-                <label className="chk">
-                  <input type="checkbox" defaultChecked />
-                  Email alerts
-                </label>
-                <label className="chk">
-                  <input type="checkbox" />
-                  Weekly summary
-                </label>
-              </div>
-              <div style={{ padding: "20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
-                <div style={{ fontWeight: "800", fontSize: "15px" }}>
-                  Review
-                </div>
-                <dl style={{ margin: "12px 0 0", display: "grid", gridTemplateColumns: "140px 1fr", gap: "10px 16px", fontSize: "14px" }}>
+                <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "150px 1fr", gap: "8px 16px", fontSize: "14px" }}>
                   <dt style={{ color: "#56655C" }}>
-                    Item
+                    Item name
+                  </dt>
+                  <dd style={{ margin: "0", fontWeight: "700" }}>
+                    Brown leather wallet
+                  </dd>
+                  <dt style={{ color: "#56655C" }}>
+                    Item category
                   </dt>
                   <dd style={{ margin: "0", fontWeight: "700" }}>
                     {/* bind: catShow */}National ID Card
                   </dd>
+                </dl>
+              </div>
+              <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                    Identifying details
+                  </div>
+                  <button type="button" className="rvedit" /* onClick -> edit2 */>
+                    Edit
+                  </button>
+                </div>
+                <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "150px 1fr", gap: "8px 16px", fontSize: "14px" }}>
                   <dt style={{ color: "#56655C" }}>
-                    Where
+                    Classification
                   </dt>
                   <dd style={{ margin: "0", fontWeight: "700" }}>
-                    Starehe · Nairobi City
+                    National ID number
                   </dd>
                   <dt style={{ color: "#56655C" }}>
-                    When
+                    Identifying number
                   </dt>
                   <dd style={{ margin: "0", fontWeight: "700" }}>
-                    {/* bind: 28 Nov 2026 · {{ timeShow }} */}28 Nov 2026 · Afternoon
+                    Saved privately (never shown)
                   </dd>
                   <dt style={{ color: "#56655C" }}>
-                    Visibility
+                    Brand, model, colour
                   </dt>
                   <dd style={{ margin: "0", fontWeight: "700" }}>
-                    Private, used for matching only
+                    Not provided
+                  </dd>
+                  <dt style={{ color: "#56655C" }}>
+                    Distinctive marks
+                  </dt>
+                  <dd style={{ margin: "0", fontWeight: "700" }}>
+                    A lion sticker on the front pocket
                   </dd>
                 </dl>
               </div>
-              <label className="chk" style={{ fontWeight: "600" }}>
-                <input type="checkbox" />
-                I confirm this item belongs to me and the details are true.
-              </label>
+              <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                    Where you lost it
+                  </div>
+                  <button type="button" className="rvedit" /* onClick -> edit3 */>
+                    Edit
+                  </button>
+                </div>
+                <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "150px 1fr", gap: "8px 16px", fontSize: "14px" }}>
+                  <dt style={{ color: "#56655C" }}>
+                    Place
+                  </dt>
+                  <dd style={{ margin: "0", fontWeight: "700" }}>
+                    Westlands, near Sarit Centre · Westlands · Nairobi City
+                  </dd>
+                </dl>
+              </div>
+              <div style={{ padding: "18px 20px", borderRadius: "18px", background: "#F7F4EC", border: "1px solid #E4DDCC" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ fontWeight: "800", fontSize: "15px" }}>
+                    When you lost it
+                  </div>
+                  <button type="button" className="rvedit" /* onClick -> edit3 */>
+                    Edit
+                  </button>
+                </div>
+                <dl style={{ margin: "10px 0 0", display: "grid", gridTemplateColumns: "150px 1fr", gap: "8px 16px", fontSize: "14px" }}>
+                  <dt style={{ color: "#56655C" }}>
+                    Time window
+                  </dt>
+                  <dd style={{ margin: "0", fontWeight: "700" }}>
+                    28 Nov 2026, 2:00 pm until not sure
+                  </dd>
+                </dl>
+              </div>
+              <p style={{ margin: "0", fontSize: "13.5px", color: "#56655C", lineHeight: "1.55" }}>
+                Your report is linked to your signed-in account. We never ask for contact details here, and you'll get an email as soon as something looks like a match.
+              </p>
             </div>
-            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px" }}>
+            <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
               <button className="btn btn-g" /* onClick -> back */>
                 Back
               </button>

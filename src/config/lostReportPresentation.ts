@@ -172,15 +172,16 @@ export function getMatchReasonText(reason: string): string {
 // WIZARD DEFINITION
 // ---------------------------------------------------------------------------
 /** Step labels for the shared <Stepper> (ui/Stepper.tsx). */
-// GROUP C — the ReportLost artboard's own rail labels: "What", "Details",
-// "Where & when", "Contact & review" (it draws four short labels above a
-// progress bar, not four sentences). Presentation only: the same four steps,
-// in the same order, with the same fields and validation behind them.
+// GROUP C v2 — the ReportLost artboard's own rail labels, copied from
+// reference/jsx/ReportLost--step-*.tsx: "What", "Describe", "Where & when",
+// "Review" (it draws four short labels above a progress bar). Presentation
+// only: the same four steps, in the same order, with the same fields and
+// validation behind them.
 export const LOST_REPORT_WIZARD_STEPS = [
   { en: 'What' },
-  { en: 'Details' },
+  { en: 'Describe' },
   { en: 'Where & when' },
-  { en: 'Contact & review' },
+  { en: 'Review' },
 ] as const;
 
 export const LOST_REPORT_WIZARD_STEP_COUNT = LOST_REPORT_WIZARD_STEPS.length;

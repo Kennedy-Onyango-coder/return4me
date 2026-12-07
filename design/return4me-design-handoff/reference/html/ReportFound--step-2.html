@@ -59,6 +59,7 @@ img{display:block;max-width:100%}
 @keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
 .code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -81,7 +82,7 @@ img{display:block;max-width:100%}
 <div class="wrap" style="padding-top: 52px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
 <div class="eyebrow">I found something</div>
 <h1 class="d" style="margin: 0; font-size: 56px; line-height: 1; font-weight: 800; color: #0B3B26">Report a found item</h1>
-<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.</p>
+<p style="margin: 0; max-width: 620px; font-size: 17px; line-height: 1.6; color: #3D4D44">Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.</p>
 </div>
 
 <div class="wrap" style="max-width: 900px; margin-top: 36px">
@@ -95,12 +96,13 @@ img{display:block;max-width:100%}
 
 <div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
 <div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Help us identify it</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">Describe what people can see. For documents, the full name and number stay private.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="i1">Short title</label><input id="i1" class="in" value="Paper Punch"></div>
-<div class="fld"><label class="lbl" for="i2">Colour, brand or model</label><input id="i2" class="in" value="Blue Kangaroo 520"></div>
+<div class="fld"><label class="lbl" for="i1">Item name <span style="color:#B42318">*</span></label><input id="i1" class="in" placeholder="e.g. Paper punch" value="Paper Punch"><span class="help">What you would call it.</span></div>
+<div class="fld"><label class="lbl" for="i4">Item description (optional)</label><textarea id="i4" class="in" rows="3" style="padding: 12px 14px; min-height: 90px; resize: vertical" placeholder="Condition, what was with it…"></textarea></div>
+<div style="padding: 18px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap"><div class="eyebrow" style="color: #56655C">Item details</div><span class="pill" style="font-size: 12px; font-weight: 700; color: #0B3B26; background: #E3EFE6; padding: 5px 10px; border-radius: 999px">Read from your photo. Check it.</span></div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px"><div class="fld"><label class="lbl" for="x4">Brand or manufacturer</label><input id="x4" class="in" placeholder="e.g. Kangaroo" value="Kangaroo"></div><div class="fld"><label class="lbl" for="x5">Model</label><input id="x5" class="in" placeholder="e.g. 520" value="520"></div><div class="fld"><label class="lbl" for="x6">Colour</label><input id="x6" class="in" placeholder="e.g. Blue" value="Blue"></div></div>
 </div>
-<div class="fld"><label class="lbl" for="i3">Name or number printed on it (if any)</label><input id="i3" class="in" placeholder="Leave blank if none"><span class="help">Shown publicly only in masked form, like J•••• W•••• · ••17.</span></div>
-<div class="fld"><label class="lbl" for="i4">Anything else</label><textarea id="i4" class="in" rows="3" style="padding: 12px 14px; min-height: 90px; resize: vertical" placeholder="Condition, what was with it…"></textarea></div>
 </div>
 
 
@@ -110,7 +112,7 @@ img{display:block;max-width:100%}
 
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Continue<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

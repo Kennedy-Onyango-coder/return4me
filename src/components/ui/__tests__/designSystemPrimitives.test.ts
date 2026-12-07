@@ -23,6 +23,14 @@ const stripComments = (source: string) =>
 
 const NO_ICON = new Set(['Skeleton', 'OTPInput', 'SectionHeading']); // render no lucide icons
 const NO_TEXT = new Set(['Skeleton', 'Spinner']);                   // render no visible text
+// The stepper rail is artboard markup, not a Tailwind control (IMPLEMENTATION_SPEC
+// §5: "`.stp` circles (done/current/todo) + `.bar` progress whose width animates").
+// Its type and geometry come from `src/styles/r4m-ui/base.css` (`.stp`, `.stp .c`,
+// `.stp .t`, `.bar`), and its completed-state mark is an inline SVG tick in that
+// circle rather than a ladder-sized icon — so the primitive ladder assertions
+// below (named text step, ladder-sized icon) do not apply to it. Everything else
+// in the foundation still has to use the ladder.
+const ARTBOARD_MARKUP = new Set(['Stepper']);                       // drawn markup only
 const PRIMITIVES = [
   'Badge', 'Banner', 'Button', 'EmptyState', 'Input', 'Modal',
   'OTPInput', 'SectionHeading', 'Select', 'Skeleton', 'Spinner',
@@ -46,7 +54,7 @@ describe('UX-01 icon ladder', () => {
 
   it('is the only source of icon sizes in the foundation', () => {
     for (const [name, source] of PRIMITIVES) {
-      if (NO_ICON.has(name)) continue;
+      if (NO_ICON.has(name) || ARTBOARD_MARKUP.has(name)) continue;
       // No hard-coded numeric icon size may survive in a shared primitive; the
       // size must come from ICON_SIZE (or, for Spinner, from the caller's prop).
       expect(source, `${name} must not hard-code an icon size`).not.toMatch(/size=\{\d+\}/);
@@ -55,7 +63,7 @@ describe('UX-01 icon ladder', () => {
 
   it('is actually consumed by every primitive that renders an icon', () => {
     for (const [name, source] of PRIMITIVES) {
-      if (NO_ICON.has(name)) continue;
+      if (NO_ICON.has(name) || ARTBOARD_MARKUP.has(name)) continue;
       expect(source, `${name} must render icons at a ladder size`).toMatch(
         /ICON_SIZE\.|size=\{size\}/,
       );
@@ -74,7 +82,7 @@ describe('UX-01 typography floor inside the foundation', () => {
 
   it('speaks the named ladder instead of raw sizes', () => {
     for (const [name, source] of PRIMITIVES) {
-      if (NO_TEXT.has(name)) continue;
+      if (NO_TEXT.has(name) || ARTBOARD_MARKUP.has(name)) continue;
       const usesLadder = LADDER_TEXT_CLASSES.some((cls) => source.includes(cls));
       expect(usesLadder, `${name} must use a named typography step`).toBe(true);
     }

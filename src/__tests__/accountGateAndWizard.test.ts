@@ -129,10 +129,16 @@ describe('15-B4: the wizard still submits once, through the existing service', (
   });
 
   it('labels every field and keeps the existing step contract', () => {
-    const fields = (wizardCode.match(/<(Input|Select|Textarea)\b/g) || []).length;
-    const labels = (wizardCode.match(/\n\s+label=\{/g) || []).length;
+    // GROUP C v2 — the wizard is now drawn with the artboard's own markup: every
+    // answer is a `LostField` (one `.lbl` label, the caller's control, then one
+    // `help` line that doubles as the field's error channel), not the shared
+    // Input/Select/Textarea primitives. The tripwire therefore counts the drawn
+    // pairs instead of the primitives: every native control is a labelled answer,
+    // one-to-one, and there are still more than eight of them.
+    const fields = (wizardCode.match(/^\s*<(?:input|select|textarea)\b/gm) || []).length;
+    const labels = (wizardCode.match(/<LostField\b/g) || []).length;
     expect(fields).toBeGreaterThan(8);
-    expect(labels).toBeGreaterThanOrEqual(fields);
+    expect(labels).toBe(fields);
     expect(wizardCode).toContain('<Stepper');
     expect(wizardCode).toContain('LOST_REPORT_WIZARD_STEPS.map');
     expect(wizardCode).not.toMatch(/<h1/);

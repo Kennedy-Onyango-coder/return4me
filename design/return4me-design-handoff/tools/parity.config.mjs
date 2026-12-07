@@ -347,10 +347,10 @@ const uploadFinderPhoto = async (page) => {
 
 /** Stage 3's four required answers, typed the way the drawing shows them. */
 const fillFinderLocation = async (page) => {
-  await page.getByLabel('Date you found the item').fill('2026-11-28');
+  await page.getByLabel('Date you found the item').fill('2026-12-01');
   await page.getByRole('combobox', { name: 'County where you found it', exact: true }).selectOption({ label: 'Nairobi City' });
   await page.getByRole('combobox', { name: 'Sub-county where you found it', exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Exact place').fill('Westgate Mall Reception');
+  await page.getByLabel('Where exactly did you find it?').fill('Westgate Mall Reception');
 };
 
 /** Stage 4's two required answers. */
@@ -371,6 +371,40 @@ const walkFinderToContact = async (page) => {
   await page.waitForTimeout(500);
 };
 
+/**
+ * The REVIEW step's own answers, typed the way the drawing prints them.
+ *
+ * reference/jsx/ReportFound--step-5.tsx draws four summary tiles with fixed
+ * sample answers: item name "Paper Punch", description "Not provided" (the
+ * field left empty on purpose), brand · model · colour "Kangaroo · 520 · Blue",
+ * and the two masked contacts "0712 ••• 345" / "j••••@gmail.com" — a phone
+ * ending 345 and a gmail address. Walking the review with the describe step's
+ * prose changed what the tiles printed ("Blue Kangaroo 520 paper punch" as the
+ * description, "Not provided" for brand/model/colour) and cost the 390px state
+ * a wrapped line in each of two rows. The drawing's answers are typed here and
+ * nowhere else: the describe and contact states keep their own.
+ */
+const walkFinderToReview = async (page) => {
+  await walkFinderToIdentify(page);
+  await page.getByLabel('Item name').fill('Paper Punch');
+  // The describe stage requires a description for a non-document item before it
+  // lets the Finder continue, so a short one is typed and the long drawn
+  // sentence is what the REVIEW is not given: the artboard's own review tile
+  // prints "Not provided", and any value short enough to stay on one line keeps
+  // the tile the height the drawing gives it.
+  await page.getByLabel('Item description').fill('Kangaroo punch');
+  await page.getByLabel('Brand or manufacturer').fill('Kangaroo');
+  await page.getByLabel('Model', { exact: true }).fill('520');
+  await page.getByLabel('Colour', { exact: true }).fill('Blue');
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+  await fillFinderLocation(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+  await page.getByLabel('M-Pesa phone number').fill('0712333345');
+  await page.getByLabel('Email address').fill('jwanjiru@gmail.com');
+};
+
 /** Stage 1 accepts the photograph and advances; stage 2 is "Identify". */
 const walkFinderToIdentify = async (page) => {
   await uploadFinderPhoto(page);
@@ -380,15 +414,40 @@ const walkFinderToIdentify = async (page) => {
 
 /**
  * The lost wizard's step-3 answers. The two selectors are asked for by ROLE,
- * because their visible labels carry a required "*" that the accessible name
+ * because their visible labels carry a required " *" that the accessible name
  * does not (and "County" is a substring of "Sub-county").
  */
 const fillLostLocation = async (page) => {
   await page.getByRole('combobox', { name: 'County', exact: true }).selectOption({ label: 'Nairobi City' });
-  await page.getByRole('combobox', { name: 'Sub-county', exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Area or neighbourhood').fill('Kencom Stage');
-  await page.getByLabel('Lost from').fill('2026-11-28T09:00');
+  // The review step draws this walk's own answers: area "Westlands, near Sarit
+  // Centre", sub-county "Westlands", earliest time 2:00 pm on 28 Nov 2026. The
+  // sub-county is chosen by LABEL, not by index, so the walk cannot silently
+  // drift if the administrative-unit list is ever re-ordered.
+  await page.getByRole('combobox', { name: 'Sub-county', exact: true }).selectOption({ label: 'Westlands' });
+  await page.getByLabel('Area or neighbourhood').fill('Westlands, near Sarit Centre');
+  await page.getByLabel('Lost from').fill('2026-11-28T14:00');
 };
+
+/**
+ * The one describe-step answer the review step draws beyond the item name: the
+ * distinctive mark "A lion sticker on the front pocket". Brand/model/colour and
+ * description stay empty, because the drawing prints "Not provided" for them.
+ */
+const fillLostMarks = async (page) => {
+  await page.getByLabel('Distinctive marks').fill('A lion sticker on the front pocket');
+};
+
+/**
+ * GROUP C v2 — THE DRAWN ROUTE FOR EVERY ReportLost STATE.
+ *
+ * All five states draw the carried-over band ("Carried over from your search:
+ * “national id” · Nairobi City"), because the visitor the drawing depicts came
+ * from a Browse search. The live page reads exactly those two values from the
+ * page's own query string, so the walk arrives the way that visitor did —
+ * `/report-lost?q=national%20id&county=Nairobi%20City` — instead of mocking a
+ * banner into place.
+ */
+const LOST_ROUTE = '/report-lost?q=national%20id&county=Nairobi%20City';
 
 export default {
   'Main--default': {
@@ -525,26 +584,37 @@ export default {
   // the live wizard the way the drawing shows it (pick the National ID tile, then
   // Continue, and so on). Nothing here changes the form, its validation or the
   // payload — the walk is what a customer would actually click.
+  //
+  // hideChrome (all five states here, and all eight Report found ones below):
+  // this page can only be reached with a customer session, so the app
+  // necessarily paints its SIGNED-IN navbar while every artboard paints the
+  // public one. That band is real product chrome, not part of the state being
+  // drawn, and comparing it here would swamp the card the state is about. The
+  // option removes `header` and `footer` from BOTH pages before the screenshot
+  // (documented in design-parity.mjs at the top). It is a scoped display:none on
+  // two landmarks, never a mask; nav and footer keep their own parity coverage on
+  // Home, where they are drawn signed-out, and everything inside the page —
+  // intro, carry band, card, rail, fields, footer row, aside — is still compared
+  // in full.
+
   'ReportLost--step-1': {
-    route: '/report-lost',
+    hideChrome: true,
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
-    // The drawing shows the first tile chosen and the "all categories" select
-    // reading that same choice, so the walk makes that one click.
+    // The drawing shows the first tile chosen and the category select reading
+    // that same choice, so the walk makes that one click.
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
       await page.waitForTimeout(200);
     },
-    // Mask: the identifying-number cluster the product reveals once a category is
-    // chosen. The drawing's step 1 has no such block, so it is masked rather than
-    // called a defect — the tiles, the select, the free-text field and the footer
-    // are NOT masked.
-    mask: ['.r4m-lost-identifier-cluster'],
-    note: 'the identifier cluster is product-only on this step; everything else is compared',
+    mask: [],
+    note: 'nothing is masked: the field set, the tiles, the select and the footer are the drawing\u2019s',
   },
   'ReportLost--step-2': {
-    route: '/report-lost',
+    hideChrome: true,
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
@@ -555,10 +625,11 @@ export default {
       await page.waitForTimeout(250);
     },
     mask: [],
-    note: 'the two steps ask for the same kind of detail with different words',
+    note: 'the identifying-number cluster, brand/model/colour/material, description and marks are all drawn on this step',
   },
   'ReportLost--step-3': {
-    route: '/report-lost',
+    hideChrome: true,
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
@@ -571,18 +642,20 @@ export default {
       await page.waitForTimeout(250);
     },
     mask: [],
-    note: 'the product asks for a lost-from/lost-until window and offers device location; the drawing asks for one date plus five time pills',
+    note: 'county, sub-county, area, landmark and the lost-from/lost-until window are the drawing\u2019s own five answers',
   },
   'ReportLost--step-4': {
-    route: '/report-lost',
+    hideChrome: true,
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
-      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByLabel('Item name').fill('Brown leather wallet');
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
+      await fillLostMarks(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
       await fillLostLocation(page);
@@ -590,10 +663,11 @@ export default {
       await page.waitForTimeout(300);
     },
     mask: [],
-    note: 'the product reviews every group with an edit action; the drawing draws a four-row summary and a contact block',
+    note: 'four drawn review cards with one Edit each; the identifying number reads "Saved privately (never shown)"',
   },
   'ReportLost--success': {
-    route: '/report-lost',
+    hideChrome: true,
+    route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
       await page.route('**/api/lost-reports', (route) => {
@@ -603,9 +677,10 @@ export default {
     },
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
-      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByLabel('Item name').fill('Brown leather wallet');
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
+      await fillLostMarks(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
       await fillLostLocation(page);
@@ -624,6 +699,7 @@ export default {
   // camera), because the camera, the OCR read and the preview are the product's
   // own logic and this port does not touch them.
   'ReportFound--step-1': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -632,6 +708,7 @@ export default {
     note: 'the drawing paints its own drop-zone icon and sub-copy; the product prints the same invitation around its camera and upload controls',
   },
   'ReportFound--step-1-photo-accepted': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -642,9 +719,41 @@ export default {
       await page.waitForTimeout(900);
     },
     mask: [],
-    note: 'the product confirms the type by pre-selecting it in the item-type card and reporting the read there; the drawing draws a separate confirmation card beside the photo',
+    // The 220×180 tile holds the VISITOR'S OWN photograph. The drawing stands a
+    // sample illustration in that frame (a blue bag, 198×162 of the tile), and
+    // the harness uploads its own PNG, so the two pictures can never match and
+    // neither one is the design. The frame itself is still compared — radius,
+    // size, the drawn cream radial ground — because only the drawing's
+    // illustration is masked; nothing else on the state is.
+    refMask: ['div.ph > svg'],
+    note: 'the accept state is the drawn photo tile beside the "Type confirmed" card; the type card below is the drawing\u2019s own',
+  },
+  'ReportFound--step-2-document': {
+    hideChrome: true,
+    route: '/found',
+    setup: async (page) => {
+      await mockFoundReportPage(page);
+      await mockFoundAnalysis(page);
+    },
+    after: async (page) => {
+      await uploadFinderPhoto(page);
+      await page.waitForTimeout(250);
+      // A sensitive document is chosen by hand, which is what switches the
+      // details card to its document variant and hides the photo.
+      await page.getByLabel('Choose or correct the item type').selectOption({ label: 'National ID Card' });
+      await page.waitForTimeout(600);
+      await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+      await page.waitForTimeout(500);
+      await page.getByLabel('Document type').fill('National ID Card');
+      await page.getByLabel('Name on document').fill('Jane Wanjiru Kamau');
+      await page.getByLabel('Document or reference number').fill('12345617');
+      await page.waitForTimeout(300);
+    },
+    mask: [],
+    note: 'the document variant is chosen by the category\u2019s is_sensitive_document flag, not by its name',
   },
   'ReportFound--step-2': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -655,9 +764,10 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product asks for a description and typed category attributes; the drawing asks for a short title, colour/brand/model, a printed name and free text',
+    note: 'the drawing\u2019s own item name, description and brand/model/colour card',
   },
   'ReportFound--step-3': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -671,9 +781,10 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product assigns the drop-off agent itself (a nearby verified hub) and never offers an agent picker, so the drawing radio cards have no live counterpart',
+    note: 'the agent is assigned by the server, never chosen here; the "Where" step carries the matching notice',
   },
   'ReportFound--step-4': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -684,25 +795,25 @@ export default {
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product requires an email address beside the M-Pesa number (it is how the private tracking link is delivered); the drawing asks for a name and a number',
+    note: 'M-Pesa phone and email are both required, as drawn, with the drawn help lines and the private-link note',
   },
   'ReportFound--step-5': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
       await mockFoundAnalysis(page);
     },
     after: async (page) => {
-      await walkFinderToContact(page);
-      await page.waitForTimeout(250);
-      await fillFinderContact(page);
+      await walkFinderToReview(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(350);
     },
     mask: [],
-    note: 'the product reviews four groups with an edit action each; the drawing draws four plain summary tiles',
+    note: 'four drawn summary tiles with one Edit each; the contact values are shown masked, as drawn',
   },
   'ReportFound--success': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -713,9 +824,10 @@ export default {
             id: 'R4M-9K2PQ',
             status: 'at_agent',
             assignedAgent: { business_name: 'Furusato Japanese Restaurant', location_address: 'Off General Mathenge Roundabout, Westlands', contact_phone: '+254 700 000 000' },
-            categoryProposalStatus: 'not_requested',
+            categoryProposalStatus: 'submitted',
           },
-          trackingUrl: '',
+          trackingUrl: 'https://return4me.co.ke/found/track?t=R4MTRACKEXAMPLE1',
+          trackingEmailStatus: 'sent',
         },
       }));
     },
@@ -725,11 +837,22 @@ export default {
       await fillFinderContact(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(350);
-      await page.getByRole('button', { name: 'Submit Report & Assign Agent', exact: true }).click();
+      await page.getByRole('button', { name: 'Submit found report', exact: true }).click();
       await page.waitForTimeout(900);
     },
-    mask: [],
-    note: 'the product also prints the agent contact block and the "write this code down" warning; the drawing shows the code and two actions only',
+    // ONE mask, and it is one line: the private progress link.
+    //
+    // The tracking URL is a live bearer credential the server mints and shows
+    // ONCE (services/email.ts, FJ-02B). The app must print the real URL — a
+    // masked stand-in would be useless to the Finder who has to save it — while
+    // the artboard draws the same line with its token masked
+    // (`return4me.co.ke/found/track?t=••••••••••••`). So exactly that line is
+    // masked on both pages: `div.m` is the drawn line's own class, and
+    // `:not(.code)` keeps the drop-off code block beside it out of the mask.
+    // Nothing else on this state is masked — the board, the agent, the code, the
+    // card frame, both buttons and every note are compared in full.
+    mask: ['div.m:not(.code)'],
+    note: 'the drawn dark board with the assigned agent, the drop-off code, the private link and the suggestion note; the agent phone is masked, and the one-line progress URL is masked on both sides because it is a shown-once credential',
   },
   // ---------------------------------------------------------------------------
   // GROUP D — the public entry boards: Become an Agent and the Sign in / Register

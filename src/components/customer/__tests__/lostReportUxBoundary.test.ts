@@ -303,10 +303,19 @@ describe('the wizard mirrors the server contract instead of inventing rules', ()
   });
 
   it('labels every field (a placeholder is never the only label)', () => {
-    const fields = (WIZARD_TSX.match(/<(Input|Select|Textarea)\b/g) || []).length;
-    const labels = (WIZARD_TSX.match(/\n\s+label=\{/g) || []).length;
+    // GROUP C v2 — the wizard paints the reporting pages' own drawn control
+    // (`<LostField id label>` around a bare `<input>` / `<select>` / `<textarea>`
+    // carrying class "in"), so the labelled groups are the `LostField` wrappers
+    // and every one of them must carry a `label`. The bare controls counted below
+    // include the one checkbox whose own `<label>` wraps it rather than being a
+    // `LostField`, which is why the two counts are compared as groups, not as a
+    // one-for-one tally.
+    const fields = (WIZARD_TSX.match(/<(?:input|select|textarea)\b/g) || []).length;
+    const groups = (WIZARD_TSX.match(/<LostField\b/g) || []).length;
+    const labelled = (WIZARD_TSX.match(/<LostField\b[^>]*label=/g) || []).length;
     expect(fields).toBeGreaterThan(8);
-    expect(labels).toBeGreaterThanOrEqual(fields);
+    expect(groups).toBeGreaterThan(8);
+    expect(labelled).toBe(groups);
   });
 
   it('shows the identifier CLASS in the review, never the number itself', () => {
@@ -315,7 +324,10 @@ describe('the wizard mirrors the server contract instead of inventing rules', ()
       WIZARD_TSX.indexOf('NAVIGATION'),
     );
     expect(reviewBlock).toContain('identifierClassLabel(');
-    expect(reviewBlock).toContain("'recorded'");
+    // GROUP C v2 — the drawn review row states where the number went in the
+    // drawing's own words ("Saved privately (never shown)") instead of the older
+    // "recorded" phrasing. Same promise: the class is shown, the number is not.
+    expect(reviewBlock).toContain("'Saved privately (never shown)'");
     // The raw value is never interpolated into the summary.
     expect(reviewBlock).not.toContain('{form.documentNumber}');
     expect(reviewBlock).not.toContain('${form.documentNumber}');

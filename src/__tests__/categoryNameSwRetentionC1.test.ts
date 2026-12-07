@@ -152,7 +152,13 @@ const category = (over: Partial<SocialCategory> = {}): SocialCategory => ({
     expect(finder).toContain('Choose or correct the item type');
     expect(finder).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
     expect(finder).toContain('Category not listed? Suggest one (optional)');
-    expect(finder).toContain('Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.');
+    // GROUP C v2 — re-pinned to the artboard's own words. The drawn help line
+    // under the item-type select is "The suggested type isn't final. You can
+    // change it at any time. Recovery fees are configured by Return4me and aren't
+    // shown during finder reporting." (reference/html/ReportFound--step-1-photo-
+    // accepted.html). The guarantee this assertion protects is unchanged: the
+    // Finder says the recovery fee is not shown to it while it reports.
+    expect(finder).toContain("The suggested type isn't final. You can change it at any time. Recovery fees are configured by Return4me and aren't shown during finder reporting.");
   });
 
 describe('C1-B — buildCategoryLabel always publishes the English category name', () => {

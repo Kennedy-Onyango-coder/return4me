@@ -1,8 +1,18 @@
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const camera = fs.readFileSync(new URL('../components/customer/FoundItemCamera.tsx', import.meta.url), 'utf8');
-const finder = fs.readFileSync(new URL('../components/FinderView.tsx', import.meta.url), 'utf8');
+// Line endings are normalised at the read: this checkout hands the files over
+// with CRLF, while every multi-line pin below is written with '\n'. Without this
+// the assertions that quote two or three consecutive lines (the capture
+// acceptance, the `finally` that clears the loading flag, the effect cleanup)
+// report a missing snippet that is in fact present, so the tripwire stops
+// guarding anything on Windows. Normalising cannot weaken a pin — it only makes
+// the literal compare against the same bytes on every platform.
+const readSource = (relative: string) =>
+  fs.readFileSync(new URL(relative, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+
+const camera = readSource('../components/customer/FoundItemCamera.tsx');
+const finder = readSource('../components/FinderView.tsx');
 
 describe('FJ-02C — Finder camera keyboard and focus lifecycle', () => {
   it('moves focus into the camera dialog and restores the opener on close', () => {
@@ -51,8 +61,12 @@ describe('FJ-02C — Finder GPS failure recovery', () => {
   });
 
   it('keeps GPS opt-in and preserves the exact place field independently', () => {
-    expect(finder).toContain("actionLabel={'Use my current location'}");
-    expect(finder).toContain('onDetect={getCoordinates}');
+    // GROUP C v2 — the drawn card replaces the shared LocationFirstField on this
+    // page (the artboard names the element, its icon tile and its two labels), so
+    // the pin follows the same two guarantees in their drawn form: the card's own
+    // title, and ONE handler bound to ONE explicit click.
+    expect(finder).toContain("{'Use my current location'}");
+    expect(finder).toContain('onClick={getCoordinates}');
     expect(finder).toContain('setFoundCounty(result.location.county)');
     expect(finder).toContain('setFoundAdministrativeUnit(result.location.subCountyId ?? \'\')');
     expect(finder).toContain('onChange={(e) => setLocationDescription(e.target.value)}');

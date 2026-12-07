@@ -52,7 +52,9 @@
    dropped silently, which is exactly how `balance` was still winning. */
 .r4m-ui[data-r4m-page="home"],
 .r4m-ui[data-r4m-page="browse"],
-.r4m-ui[data-r4m-page="item"]{line-height:normal}
+.r4m-ui[data-r4m-page="item"],
+.r4m-ui[data-r4m-page="report-lost"],
+.r4m-ui[data-r4m-page="report-found"]{line-height:normal}
 /* The artboards inherit the browser's 16px default for any text that does not
    state its own size; index.css sets `body` to the app's body step instead, so
    an unstyled artboard paragraph rendered smaller and wrapped into fewer lines.
@@ -61,10 +63,14 @@
 .r4m-ui[data-r4m-page="item"]{font-size:16px}
 .r4m-ui[data-r4m-page="home"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
 .r4m-ui[data-r4m-page="browse"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
-.r4m-ui[data-r4m-page="item"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m){text-wrap:wrap;line-height:normal}
+.r4m-ui[data-r4m-page="item"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
+.r4m-ui[data-r4m-page="report-lost"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m),
+.r4m-ui[data-r4m-page="report-found"] :where(h1,h2,h3,h4,h5,h6,.d,.eyebrow,.m){text-wrap:wrap;line-height:normal}
 .r4m-ui[data-r4m-page="home"] :where(p,li,span,div),
 .r4m-ui[data-r4m-page="browse"] :where(p,li,span,div),
-.r4m-ui[data-r4m-page="item"] :where(p,li,span,div){text-wrap:wrap}
+.r4m-ui[data-r4m-page="item"] :where(p,li,span,div),
+.r4m-ui[data-r4m-page="report-lost"] :where(p,li,span,div),
+.r4m-ui[data-r4m-page="report-found"] :where(p,li,span,div){text-wrap:wrap}
 
 /* The public chrome lives on the shell page, not inside the ported page, so
    the same restoration has to be stated for it: index.css's reading

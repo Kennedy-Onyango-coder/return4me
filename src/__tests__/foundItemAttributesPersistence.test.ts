@@ -27,7 +27,14 @@ describe('smart Finder item detail persistence boundaries', () => {
     expect(finder).not.toContain('extractedName: extractedName');
     expect(finder).not.toContain('extractedNumber: extractedNumber');
     expect(finder).toContain('confirmedDocumentNumber: documentDetailsReviewed ? extractedNumber.trim() || undefined : undefined');
-    expect(finder).toContain('id="finder-document-type"');
+    // GROUP C v2 — the document-details card now carries the ARTBOARD's own
+    // field ids (x1/x2/x3 in reference/jsx/ReportFound--step-2-document.tsx),
+    // so the pin names the drawn id together with the drawn label it belongs to
+    // rather than the retired `finder-document-type` id. What it guards is
+    // unchanged: the `Document type` input is rendered with its own id, so the
+    // drawn `<label htmlFor>` still points at a real control.
+    expect(finder).toContain("<FinderField id=\"x1\" label={'Document type'}>");
+    expect(finder).toContain('value={extractedDocumentType}');
     expect(finder).toContain('reportedDocumentType: documentDetailsReviewed ? extractedDocumentType.trim() || undefined : undefined');
     expect(finder).toContain('if (isSensitive && (extractedDocumentType || extractedName || extractedNumber) && !documentDetailsReviewed)');
     expect(route).toContain('req.body.documentDetailsReviewed === true');

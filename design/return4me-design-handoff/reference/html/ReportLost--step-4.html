@@ -56,6 +56,7 @@ img{display:block;max-width:100%}
 @keyframes draw{to{stroke-dashoffset:0}}
 .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
 </style>
 </head>
@@ -90,7 +91,7 @@ img{display:block;max-width:100%}
 
 <div style="margin-top: 28px; padding: 32px; border-radius: 28px; background: #fff; border: 1px solid #E4DDCC">
 <div style="display: flex; gap: 8px">
-<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp done"><span class="c">✓</span><span class="t">Details</span></div><div class="stp done"><span class="c">✓</span><span class="t">Where &amp; when</span></div><div class="stp cur"><span class="c">4</span><span class="t">Contact &amp; review</span></div>
+<div class="stp done"><span class="c">✓</span><span class="t">What</span></div><div class="stp done"><span class="c">✓</span><span class="t">Describe</span></div><div class="stp done"><span class="c">✓</span><span class="t">Where &amp; when</span></div><div class="stp cur"><span class="c">4</span><span class="t">Review</span></div>
 </div>
 <div class="bar" style="margin-top: 20px"><i style="width: 100%"></i></div>
 
@@ -101,31 +102,17 @@ img{display:block;max-width:100%}
 
 
 
-<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 20px">
-<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">How should we reach you?</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">We'll alert you the moment a similar item is handed in.</p></div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-<div class="fld"><label class="lbl" for="c1">Phone number</label><input id="c1" class="in" placeholder="07XX XXX XXX" inputmode="tel"></div>
-<div class="fld"><label class="lbl" for="c2">Email (optional)</label><input id="c2" class="in" placeholder="you@example.com"></div>
-</div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
-<label class="chk"><input type="checkbox" checked="">Email alerts</label>
-<label class="chk"><input type="checkbox" checked="">Email alerts</label>
-<label class="chk"><input type="checkbox">Weekly summary</label>
-</div>
-<div style="padding: 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC">
-<div style="font-weight: 800; font-size: 15px">Review</div>
-<dl style="margin: 12px 0 0; display: grid; grid-template-columns: 140px 1fr; gap: 10px 16px; font-size: 14px">
-<dt style="color: #56655C">Item</dt><dd style="margin: 0; font-weight: 700">National ID Card</dd>
-<dt style="color: #56655C">Where</dt><dd style="margin: 0; font-weight: 700">Starehe · Nairobi City</dd>
-<dt style="color: #56655C">When</dt><dd style="margin: 0; font-weight: 700">28 Nov 2026 · Afternoon</dd>
-<dt style="color: #56655C">Visibility</dt><dd style="margin: 0; font-weight: 700">Private, used for matching only</dd>
-</dl>
-</div>
-<label class="chk" style="font-weight: 600"><input type="checkbox">I confirm this item belongs to me and the details are true.</label>
+<div class="rv" style="margin-top: 30px; display: flex; flex-direction: column; gap: 16px">
+<div><h2 class="d" style="margin: 0; font-size: 26px; font-weight: 700">Check your report</h2><p class="help" style="margin: 6px 0 0; font-size: 14px">You can go back and change anything before submitting.</p></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">What you lost</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Item name</dt><dd style="margin: 0; font-weight: 700">Brown leather wallet</dd><dt style="color: #56655C">Item category</dt><dd style="margin: 0; font-weight: 700">National ID Card</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Identifying details</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Classification</dt><dd style="margin: 0; font-weight: 700">National ID number</dd><dt style="color: #56655C">Identifying number</dt><dd style="margin: 0; font-weight: 700">Saved privately (never shown)</dd><dt style="color: #56655C">Brand, model, colour</dt><dd style="margin: 0; font-weight: 700">Not provided</dd><dt style="color: #56655C">Distinctive marks</dt><dd style="margin: 0; font-weight: 700">A lion sticker on the front pocket</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">Where you lost it</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Place</dt><dd style="margin: 0; font-weight: 700">Westlands, near Sarit Centre · Westlands · Nairobi City</dd></dl></div>
+<div style="padding: 18px 20px; border-radius: 18px; background: #F7F4EC; border: 1px solid #E4DDCC"><div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 800; font-size: 15px">When you lost it</div><button type="button" class="rvedit">Edit</button></div><dl style="margin: 10px 0 0; display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Time window</dt><dd style="margin: 0; font-weight: 700">28 Nov 2026, 2:00 pm until not sure</dd></dl></div>
+<p style="margin: 0; font-size: 13.5px; color: #56655C; line-height: 1.55">Your report is linked to your signed-in account. We never ask for contact details here, and you'll get an email as soon as something looks like a match.</p>
 </div>
 
 
-<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px">
+<div style="margin-top: 30px; padding-top: 22px; border-top: 1px solid #EFE9DB; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap">
 <button class="btn btn-g">Back</button>
 <span></span>
 <button class="btn btn-p">Submit lost report<svg class="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>

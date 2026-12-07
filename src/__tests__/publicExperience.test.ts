@@ -47,8 +47,14 @@ describe('claim progress (Phase 8.2)', () => {
   });
 
   it('the Stepper honours the 12px text floor', () => {
+    // The rail is the artboard's own `.stp` markup (IMPLEMENTATION_SPEC §5), so
+    // its type comes from the `.r4m-ui` layer rather than from a Tailwind rung:
+    // `base.css` draws `.stp` at 13px and the step label at the same size, both
+    // above the 12px floor. No arbitrary px utility may creep back in, and the
+    // floor is asserted where it is actually set.
     expect(stepperTsx).not.toMatch(/text-\[\d+px\]/);
-    expect(stepperTsx).toContain('text-caption');
+    expect(stepperTsx).toContain('className="t"');
+    expect(read('src/styles/r4m-ui/base.css')).toContain('.r4m-ui .stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px');
   });
 
   it('the progress model invents no statuses and leaves the lifecycle vocabulary alone', () => {
@@ -215,12 +221,19 @@ describe('public discovery surfaces (Phase 8.4)', () => {
     }
   });
 
-  it('the finder report surfaces use the semantic tokens', () => {
-    expect(finderViewTsx).toContain('text-ink-muted');
-    expect(finderViewTsx).toContain('border-line-subtle');
-    // Shades that carry meaning on dark surfaces are not flattened.
-    expect(finderViewTsx).toContain('bg-stone-800 text-white');
-    expect(finderViewTsx).toContain('disabled:text-stone-400');
+  it('the finder report surfaces keep the drawn ink and surface ladder', () => {
+    // GROUP C v2 — the finder's report flow is the ReportFound artboard now, so
+    // its surfaces take the drawing's own classes (`.help`) and the reporting
+    // palette instead of the Tailwind token ladder. The INTENT is unchanged:
+    // supporting copy stays on the muted ink rung, rules stay on the drawn rule
+    // colour, and the shades that carry meaning on the dark success board are not
+    // flattened into one.
+    expect(finderViewTsx).toContain('className="help"');
+    expect(finderViewTsx).toContain("color: '#56655C'");
+    expect(finderViewTsx).toContain("'1px solid #E4DDCC'");
+    // The dark success board's two supporting shades (body copy, micro label).
+    expect(finderViewTsx).toContain("color: '#CFE3D6'");
+    expect(finderViewTsx).toContain("color: '#A9C4B3'");
   });
 
   it('a failed report submit never renders raw exception text', () => {
@@ -237,10 +250,12 @@ describe('public discovery surfaces (Phase 8.4)', () => {
   it('the finder report flow names every one of its actions in the shipped copy', () => {
     // The application ships ONE language, so these are pinned as the literals
     // the component actually renders, not as translated two-language ternaries.
-    expect(finderViewTsx).toContain("{'Report Another Item'}");
-    expect(finderViewTsx).toContain("{'Take a photo or upload file'}");
-    // The payout phone field is driven by the dictionary, not by a bare node.
-    expect(finderViewTsx).toContain('label={t.phonePayout}');
+    // GROUP C v2 — the success action and the photo prompt are the drawn strings
+    // ("Report another item", "Take a photo or upload a file") and the payout phone
+    // field is labelled by the drawn copy rather than by a dictionary key.
+    expect(finderViewTsx).toContain("{'Report another item'}");
+    expect(finderViewTsx).toContain("{'Take a photo or upload a file '}");
+    expect(finderViewTsx).toContain("label={'M-Pesa phone number'}");
   });
 });
 
@@ -342,9 +357,12 @@ describe('finder report flow (Phase 8.5)', () => {
     expect(foundItemCameraTsx).toContain('<span>Capture</span>');
     expect(foundItemCameraTsx).toContain('<span>Cancel</span>');
     // Finder reporting is anonymous and account-free; no registration or terms gate.
-    expect(finderViewTsx).toContain('No account is needed.');
-    expect(finderViewTsx).toContain('id="finder-phone"');
-    expect(finderViewTsx).toContain('id="finder-email"');
+    // GROUP C v2 — the wording is the artboard's ("Paid by M-Pesa after the owner
+    // collects the item. No account or registration is needed.") and the two contact
+    // controls carry the drawing's own ids (`p2` phone, `p3` email).
+    expect(finderViewTsx).toContain('No account or registration is needed.');
+    expect(finderViewTsx).toContain('id="p2"');
+    expect(finderViewTsx).toContain('id="p3"');
     expect(finderViewTsx).not.toMatch(/Finder Account|Create an account|Terms of Service|Privacy Policy/);
     expect(finderViewTsx).not.toMatch(/SMS updates|text message updates/i);
     // No bare English text nodes survive as JSX children.
@@ -361,7 +379,12 @@ describe('finder report flow (Phase 8.5)', () => {
     const copy = withoutComments(finderViewTsx);
     expect(copy).not.toMatch(/encrypted in the ledger/i);
     expect(copy).not.toMatch(/\bB2C\b/);
-    expect(copy).toMatch(/Your phone number is used for your M-Pesa payout and is never shown to claimants\./);
+    // GROUP C v2 — the shipped claim is the drawn one, and it is still exactly the
+    // claim the implementation supports: the number is not shown to the owner, and
+    // the contact channel is the emailed private link. The payout-methods line
+    // keeps the personal-number restriction the payout pipeline enforces.
+    expect(copy).toMatch(/Your number is never shown to the owner\. We email you a private link to follow your report\./);
+    expect(copy).toContain('Personal M-Pesa numbers only.');
   });
 
   it('never implies the scan verified identity, ownership or authenticity', () => {
@@ -370,7 +393,11 @@ describe('finder report flow (Phase 8.5)', () => {
       expect(copy, `must not claim: ${claim}`).not.toMatch(new RegExp(claim, 'i'));
     }
     // The scan result is presented as a suggestion the finder must review.
-    expect(copy).toMatch(/correct anything the scan got wrong/);
+    // GROUP C v2 — the drawn framing says it in two places: the stage description
+    // ("our system suggests an item type and an agent verifies it") and the select's
+    // own label ("Choose or correct the item type"). Neither claims verification.
+    expect(copy).toMatch(/suggests an item type and an agent verifies it/);
+    expect(copy).toContain('Choose or correct the item type');
   });
 
   it('announces analysis, submission, failure and success state changes', () => {
@@ -390,8 +417,10 @@ describe('finder report flow (Phase 8.5)', () => {
   });
 
   it('declares mobile input semantics on the payout phone and email', () => {
-    expect(finderViewTsx).toMatch(/id="finder-phone"\s*\r?\n\s*type="tel"\s*\r?\n\s*inputMode="tel"\s*\r?\n\s*autoComplete="tel"/);
-    expect(finderViewTsx).toMatch(/id="finder-email"\s*\r?\n\s*type="email"\s*\r?\n\s*inputMode="email"\s*\r?\n\s*autoComplete="email"/);
+    // GROUP C v2 — the two contact controls are the drawing's own fields, so their
+    // ids are `p2` (phone) and `p3` (email); the semantics are unchanged.
+    expect(finderViewTsx).toMatch(/id="p2"\s*\r?\n\s*className="in"\s*\r?\n\s*type="tel"\s*\r?\n\s*inputMode="tel"\s*\r?\n\s*autoComplete="tel"/);
+    expect(finderViewTsx).toMatch(/id="p3"\s*\r?\n\s*className="in"\s*\r?\n\s*type="email"\s*\r?\n\s*inputMode="email"\s*\r?\n\s*autoComplete="email"/);
   });
 
   it('cannot fire a duplicate report while one is in flight', () => {
@@ -400,14 +429,21 @@ describe('finder report flow (Phase 8.5)', () => {
   });
 
   it('labels the photo controls and the preview image meaningfully', () => {
-    // A <label> with no associated control was replaced by a group heading.
+    // A <label> with no associated control was replaced by a group heading; GROUP C
+    // v2 draws that heading as the drop panel's 16px line with the drawn asterisk,
+    // and the upload control is a real <label> wrapping its own file input.
     expect(finderViewTsx).not.toMatch(/<label className="block text-sm font-extrabold text-primary-green">\{t\.capturePhoto\}/);
-    expect(finderViewTsx).toMatch(/<p className="block text-sm font-extrabold text-primary-green">\{t\.capturePhoto\} \*<\/p>/);
+    expect(finderViewTsx).toContain("{'Take a photo or upload a file '}");
+    expect(finderViewTsx).toContain('<span style={{ color: \'#B65410\' }} aria-hidden="true">*</span>');
     // The icon-only upload control names its file input, and the preview alt is
     // item-typed instead of the hard-coded "Found item document".
-    expect(finderViewTsx).toContain("aria-label={'Upload a photo'}");
+    expect(finderViewTsx).toContain("aria-label={'Upload image file'}");
     expect(finderViewTsx).not.toContain('alt="Found item document"');
-    expect(finderViewTsx).toMatch(/Photo of the \$\{categories\.find/);
+    // GROUP C v2 — the alt names the CONFIRMED type (the Finder's own choice, else
+    // the type the photo suggested), which is the name the card beside the tile
+    // prints. Reading only `categoryId` named a suggested item "found item" and, at
+    // the accepted state, the taxonomy name was the card's note instead.
+    expect(finderViewTsx).toMatch(/Photo of the \$\{confirmedCategory\?\.name_en \|\| 'found item'\}/);
   });
 
   it('renders no raw exception text anywhere in the file', () => {
@@ -432,11 +468,16 @@ describe('finder report flow (Phase 8.5)', () => {
     // and a FASTER payout ("securing your payout faster"). services/agent.ts only
     // ever considers agents whose status is 'active', and returns
     // { method: 'manual_required' } when none are available, so the strongest
-    // honest claim is a NEARBY AVAILABLE hub — plus the manual fallback, which
-    // the old copy never mentioned. Both languages must say so.
+    // honest claim is a NEARBY hub plus the manual fallback, which the old copy
+    // never mentioned. GROUP C v2 split that promise across the drawn location card
+    // ("It helps match you to a nearby agent hub.") and the drawn note under the
+    // manual fields ("we match you to the nearest available approved agent. If none
+    // is available we say so, and an administrator assigns one."). Both are pinned
+    // where they are now written; the overpromises stay forbidden.
     const gpsCopy = withoutComments(finderViewTsx);
-    expect(gpsCopy).toMatch(/nearby available Return4me Agent hub/);
-    expect(gpsCopy).toMatch(/If no Agent can be matched, our team will assign one for you\./);
+    expect(gpsCopy).toMatch(/It helps match you to a nearby agent hub\./);
+    expect(gpsCopy).toMatch(/we match you to the nearest available approved agent\./);
+    expect(gpsCopy).toMatch(/If none is available we say so, and an administrator assigns one\./);
     expect(gpsCopy).not.toMatch(/closest Return4me Agent hub/);
     expect(gpsCopy).not.toMatch(/securing your payout faster/);
     expect(gpsCopy).not.toMatch(/Precise Agent Match Enabled/);
@@ -445,16 +486,17 @@ describe('finder report flow (Phase 8.5)', () => {
     // The copy must never present it as the item's found location, and the
     // captured state must name its purpose instead of implying a location was
     // captured or verified. The county, sub-county and exact place describe where the item was found.
-    expect(gpsCopy).toContain('Agent Matching Location Captured');
+    // GROUP C v2 — the card states it is optional and only asks the browser when
+    // pressed; the captured block is headed "Suggested area" and can be dismissed.
+    expect(gpsCopy).toContain('Suggested area');
+    expect(gpsCopy).toContain('Dismiss location details');
+    expect(gpsCopy).toContain('Optional. Your browser asks permission only when you press this.');
     expect(gpsCopy).not.toContain("'Location Captured'");
     expect(gpsCopy).not.toContain('Mahali Pamehifadhiwa');
-    expect(gpsCopy).toContain('not necessarily where you found the item');
-    expect(gpsCopy).toContain('describe where you found it');
-    // The second half of the LocationFirstField copy is a tuple member that is
-    // still rendered (sr-only, and as the loading label), so it is pinned by the
-    // words it actually ships rather than by a wording that never did.
-    expect(gpsCopy).toContain('it may not be where you found the item');
-    expect(gpsCopy).toContain('what describe where you found it');
+    // The three fields that actually say where the item was found are the drawn ones.
+    expect(gpsCopy).toContain('County where you found it');
+    expect(gpsCopy).toContain('Sub-county where you found it');
+    expect(gpsCopy).toContain('Where exactly did you find it?');
   });
 });
 

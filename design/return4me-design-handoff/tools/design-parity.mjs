@@ -12,10 +12,18 @@
 // before navigation (mock API responses with page.route, set auth cookies), after(page) run
 // after load (click to the right tab or step), and mask / refMask: selectors whose content may
 // differ (QR codes, live timestamps). Masks must be small; never mask a whole section.
+//
+// hideChrome: true (per state, opt-in) removes `header` and `footer` from BOTH the reference
+// page and the live page before the screenshot, on that state only. It exists for the surfaces
+// that can only be reached while signed in (Report lost, Report found): the artboard paints the
+// PUBLIC navbar, while the app has to paint its signed-in one, so the band would otherwise be
+// compared as content and swamp the measurement of the card the state is actually about. It is
+// a scoped display:none on two landmarks, not a mask: nothing inside the page is obscured, the
+// nav and the footer keep their own parity coverage on Home, and every other state keeps its
+// chrome. Use it only where the page is signed-in-only, and never to hide a content section.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
-import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
 
@@ -33,6 +41,7 @@ const states = JSON.parse(fs.readFileSync(path.join(PACK, 'reference', 'states.j
 const config = (await import(pathToFileURL(path.join(HERE, 'parity.config.mjs')).href)).default;
 
 // 1. Static server for the reference pages (/assets comes from the repo's public/ folder).
+// It steps past a port an earlier run left held rather than dying on EADDRINUSE.
 const types = { '.html': 'text/html', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.css': 'text/css', '.js': 'text/javascript' };
 const refServer = http.createServer((req, res) => {
   const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -40,19 +49,58 @@ const refServer = http.createServer((req, res) => {
   if (!file.startsWith(ROOT) || !fs.existsSync(file)) { res.writeHead(404); return res.end(); }
   res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
   fs.createReadStream(file).pipe(res);
-}).listen(4291);
+});
+const REF = `http://127.0.0.1:${await new Promise((resolve, reject) => {
+  let port = 4291;
+  const attempt = () => {
+    refServer.once('error', (err) => {
+      if (err.code === 'EADDRINUSE' && port < 4291 + 40) { port += 1; setTimeout(attempt, 0); }
+      else reject(err);
+    });
+    refServer.listen(port, '127.0.0.1', () => resolve(port));
+  };
+  attempt();
+})}`;
 
-// 2. The live app (vite preview of the production build) unless PARITY_BASE_URL is given.
-let preview;
-const LIVE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:4292';
+// 2. The live app: the production build out of dist/, served in-process with an
+// SPA fallback, unless PARITY_BASE_URL is given. Serving dist/ directly (the
+// same way artifacts/dumpbox.mjs does) means a parity run never depends on a
+// `vite preview` child process coming up, being reachable, or exiting: the
+// server lives and dies with this script.
+const DIST = path.join(ROOT, 'dist');
+let liveServer;
+let LIVE = process.env.PARITY_BASE_URL || '';
 if (!process.env.PARITY_BASE_URL) {
-  // Windows needs the .cmd shim: `spawn('npx', …)` fails with ENOENT there.
-  const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-  preview = spawn(npx, ['vite', 'preview', '--port', '4292', '--strictPort', '--host', '127.0.0.1'], { stdio: 'ignore', shell: process.platform === 'win32' });
-  for (let i = 0; i < 60; i++) { try { await fetch(LIVE); break; } catch { await new Promise(r => setTimeout(r, 500)); } }
+  liveServer = http.createServer((req, res) => {
+    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let file = path.join(DIST, p);
+    if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(DIST, 'index.html');
+    if (!fs.existsSync(file)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
+    fs.createReadStream(file).pipe(res);
+  });
+  // Step past a port a previous run left held, instead of dying on EADDRINUSE —
+  // and follow the port that was actually bound. Navigating to the hard-coded
+  // 4292 after stepping to 4293 asked a closed port for every live page and
+  // reported sixteen states as failures ("net::ERR_CONNECTION_REFUSED") that
+  // were really one stale listener.
+  const boundPort = await new Promise((resolve, reject) => {
+    let port = 4292;
+    const attempt = () => {
+      liveServer.once('error', (err) => {
+        if (err.code === 'EADDRINUSE' && port < 4292 + 40) { port += 1; setTimeout(attempt, 0); }
+        else reject(err);
+      });
+      liveServer.listen(port, '127.0.0.1', () => resolve(liveServer.address().port));
+    };
+    attempt();
+  });
+  LIVE = `http://127.0.0.1:${boundPort}`;
 }
 
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}';
+// The documented `hideChrome` option: two landmarks, mode-scoped to the state that asked for it.
+const HIDE_CHROME = 'header,footer{display:none!important}';
 const browser = await chromium.launch();
 const results = [];
 
@@ -62,6 +110,14 @@ async function shot(url, width, cfg = {}) {
   if (cfg.setup) await cfg.setup(page, { width });
   await page.goto(url, { waitUntil: 'networkidle' });
   if (cfg.after) await cfg.after(page, { width });
+  // A hook that clicks leaves the pointer on a tile, and the live page's
+  // `.tile:hover{transform:translateY(-2px)}` then lifts that one card 2px while
+  // the drawing stays put — a hover nobody is looking at. Park the pointer in
+  // the corner before measuring.
+  await page.mouse.move(0, 0);
+  // Before the freeze and before the scroll walk, so the layout the screenshot
+  // sees is the layout a visitor scrolling the page would see.
+  if (cfg.hideChrome) await page.addStyleTag({ content: HIDE_CHROME });
   await page.addStyleTag({ content: FREEZE });
   await page.evaluate(() => document.fonts.ready);
   // Walk the whole page before capturing. The artboard ships every image
@@ -96,18 +152,30 @@ async function diff(a, b) {
     const da = get(ia), db = get(ib);
     const out = new OffscreenCanvas(w, h), ox = out.getContext('2d'), od = ox.createImageData(w, h);
     let bad = 0;
+    // Where the mismatch sits, not only how much of it there is: a ratio alone
+    // sends you hunting a whole 2500px page for a 40px cause.
+    const rowBad = new Uint32Array(h);
     for (let i = 0; i < da.length; i += 4) {
       const masked = (da[i] === 255 && da[i + 1] === 0 && da[i + 2] === 255) || (db[i] === 255 && db[i + 1] === 0 && db[i + 2] === 255);
       const d = Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
       const off = !masked && d > 48;
-      if (off) bad++;
+      if (off) { bad++; rowBad[i / 4 / w | 0]++; }
       const g = (da[i] + da[i + 1] + da[i + 2]) / 3;
       od.data[i] = off ? 255 : g * 0.3 + 178; od.data[i + 1] = off ? 0 : g * 0.3 + 178; od.data[i + 2] = off ? 60 : g * 0.3 + 178; od.data[i + 3] = 255;
     }
+    // 60px bands: tall enough to hold a line of text, short enough to point at one.
+    const BAND = 60, bands = [];
+    for (let y0 = 0; y0 < h; y0 += BAND) {
+      const y1 = Math.min(h, y0 + BAND);
+      let sum = 0;
+      for (let y = y0; y < y1; y++) sum += rowBad[y];
+      bands.push({ y0, y1, pct: (sum / (w * (y1 - y0))) * 100 });
+    }
+    bands.sort((a, b) => b.pct - a.pct);
     ox.putImageData(od, 0, 0);
     const blob = await out.convertToBlob({ type: 'image/png' });
     const png = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
-    return { ratio: bad / (w * h), heightA: ia.height, heightB: ib.height, png };
+    return { ratio: bad / (w * h), heightA: ia.height, heightB: ib.height, bands: bands.slice(0, 3).map(b => `y=${b.y0}-${b.y1} ${b.pct.toFixed(1)}%`), png };
   }, ['data:image/png;base64,' + a.toString('base64'), 'data:image/png;base64,' + b.toString('base64')]);
   await page.close();
   return r;
@@ -118,7 +186,7 @@ for (const s of states) {
   if (!c) { results.push({ id: s.id, status: 'NOT MAPPED', note: 'add this state to parity.config.mjs' }); continue; }
   if (c.skip) { results.push({ id: s.id, status: 'SKIPPED', note: c.skip }); continue; }
   for (const width of [1440, 390]) {
-    const ref = await shot(`http://127.0.0.1:4291/${s.id}.html`, width, { mask: c.refMask || c.mask });
+    const ref = await shot(`${REF}/${s.id}.html`, width, { mask: c.refMask || c.mask, hideChrome: c.hideChrome });
     const live = await shot(LIVE + c.route, width, c);
     const d = await diff(ref, live);
     const tag = `${s.id}@${width}`;
@@ -126,15 +194,18 @@ for (const s of states) {
     fs.writeFileSync(path.join(OUT, tag + '.live.png'), live);
     fs.writeFileSync(path.join(OUT, tag + '.diff.png'), Buffer.from(d.png.split(',')[1], 'base64'));
     const status = d.ratio <= MAX && Math.abs(d.heightA - d.heightB) <= 8 ? 'PASS' : 'FAIL';
-    // A failed state keeps the reason the config recorded for it, so the report
-    // explains WHAT is different instead of only that something is.
-    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note: status === 'FAIL' ? c.note : undefined });
+    // A failed state keeps the reason the config recorded for it, and gains the
+    // three worst 60px bands, so the report says WHAT is off and WHERE it is.
+    const note = status === 'FAIL' ? [c.note, `worst bands ${d.bands.join(' · ')}`].filter(Boolean).join(' — ') : undefined;
+    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note });
   }
 }
 
 await browser.close();
 refServer.close();
-preview?.kill();
+liveServer?.close();
+refServer.closeAllConnections?.();
+liveServer?.closeAllConnections?.();
 
 const rows = results.map(r => `<tr class="${r.status}"><td>${r.id}</td><td>${r.status}</td><td>${r.diff || ''}</td><td>${r.height || r.note || ''}${r.note && r.height ? `<br><span class="note">${r.note}</span>` : ''}</td><td>${r.diff ? `<a href="${r.id}.ref.png">mockup</a> · <a href="${r.id}.live.png">live</a> · <a href="${r.id}.diff.png">diff</a>` : ''}</td></tr>`).join('');
 fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html><meta charset=utf-8><title>Design parity</title><style>body{font:14px system-ui;margin:24px}td,th{padding:6px 10px;border-bottom:1px solid #ddd}.FAIL td:nth-child(2){color:#B42318;font-weight:700}.PASS td:nth-child(2){color:#16834A;font-weight:700}.note{color:#56655C;font-size:12.5px}</style><h1>Design parity (max ${(MAX * 100).toFixed(1)}% pixels)</h1><table><tr><th>State</th><th>Result</th><th>Pixels off</th><th>Height / why</th><th>Images</th></tr>${rows}</table>`);

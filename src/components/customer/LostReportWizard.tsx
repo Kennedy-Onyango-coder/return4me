@@ -1,15 +1,42 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertCircle, BookOpen, Car, Check, FileText, IdCard, KeyRound, Laptop, MapPin, Package, Pencil, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
-import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';
+import { BookOpen, Car, FileText, IdCard, KeyRound, Laptop, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
+import { Banner, Button, Stepper } from '../ui';
 import { ICON_SIZE } from '../ui/iconSize';
-import { countiesByUxGroup, resolveCountyName } from '../../config/kenyaCounties';
+import LocationFirstField from '../ui/LocationFirstField';
+import { countiesByUxGroup } from '../../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../../config/kenyaAdministrativeUnits';
-// LOCATION-FIRST (Phase 2) — the same shared GPS/reverse-geocoding contract
-// the Finder and Agent forms use, so the lost-report form can offer a location
-// suggestion before the County/Sub-county selectors. Detection is advisory and
-// confirm-before-use: it never silently assigns a county, and manual entry
-// remains a fully functional alternative.
-import { detectBrowserLocation, type DetectedLocation } from '../../services/browserLocation';
+// GROUP C v2 — THE DRAWING'S FIELD KIT.
+// The ReportLost artboard (reference/jsx/ReportLost--step-*.tsx) prints each
+// answer as a `.fld` > `.lbl` + `.in` + `.help` block, and every one of those
+// classes already exists in src/styles/r4m-ui/base.css. The steps are therefore
+// written in the drawing's own markup rather than through the Tailwind-shaped
+// Input/Select/Textarea primitives: those render a 48px control with a 16px
+// body face and a `space-y` wrapper, which is a different control from the
+// drawing's 50px `.in` at 15px inside an 8px `.fld`.
+//
+// NOTHING BEHAVIOURAL MOVED WITH IT. Every control keeps the same id, the same
+// value/onChange pair, the same `maxLength`, the same server-mirroring
+// validation and the same per-field error channel — `aria-invalid`, an
+// `aria-describedby` pointing at the error line, and `role="alert"` on that
+// line. The focus contract (step change -> step heading, validation failure ->
+// the field that failed) is unchanged, because the same refs are attached.
+//
+// LOCATION CONTROL, RESTORED (owner decision on the v2 port): the new artboard
+// does not paint a "Use my current location" card on the lost report, but the
+// product already ships one on Report found step 3 and the lost journey had it
+// before this port, so it is back — THROUGH THE SHARED PRIMITIVE
+// (`ui/LocationFirstField`, the same shell the Finder and Agent forms use), not
+// as a second copy of the drawn card. This page therefore owns no new pattern,
+// no new CSS, no new button and no second way of asking for permission: the
+// action, its explanation, its live status line and the "Or enter manually"
+// divider all come from the primitive, and the county / sub-county selectors
+// are passed to it as children. What it does is what it does on the Finder:
+// permission is requested only when the customer presses it, and a precise
+// reading fills those two selectors, which remain the authoritative answer and
+// stay editable. A lost report carries no coordinates on the wire
+// (services/lostReportsApi.ts has no such field and this port adds none), so the
+// reading is used for exactly what the drawing asks for: the area. This is the
+// one block that makes step 3 taller than its artboard.
 import {
   LOST_REPORT_FIELD_LIMITS,
   LOST_REPORT_FIELD_MINIMUMS,
@@ -26,6 +53,7 @@ import {
   type LostReportsApiErrorKind,
 } from '../../services/lostReportsApi';
 import { getAuthenticatedCustomerId } from '../../services/customerSessionApi';
+import { detectBrowserLocation } from '../../services/browserLocation';
 
 // ===========================================================================
 // LOST-REPORT WIZARD (Phase 9C · UX-04 presentation pass)
@@ -409,14 +437,11 @@ export default function LostReportWizard({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // LOCATION-FIRST (Phase 2) — advisory location detection for the "where you
-  // lost it" step. It is a SUGGESTION only: detection captures the reading and
-  // offers it, and only an explicit "Use this location" applies it (see
-  // applyDetectedLocation). It never auto-submits, never silently assigns a
-  // county, and manual entry is always available.
-  const [detectedLocation, setDetectedLocation] = useState<DetectedLocation | null>(null);
-  const [locationMessage, setLocationMessage] = useState('');
-  const [locationLoading, setLocationLoading] = useState(false);
+  // GROUP C v2 — the drawn device-location action, restored (see the note at the
+  // top of this file). It reports progress, never blocks the manual answer, and
+  // forgets the reading when the customer asks it to.
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsMessage, setGpsMessage] = useState('');
 
   // Drafts are scoped to the authenticated customer id returned by the server.
   // The id is never accepted from form input or persisted in the draft itself.
@@ -484,45 +509,6 @@ export default function LostReportWizard({
   // has identified the authenticated account; this prevents cross-account reuse.
   useEffect(() => { persistSafeLostReportDraft(form, draftCustomerId); }, [form, draftCustomerId]);
 
-  const detectLocation = async () => {
-    setLocationLoading(true);
-    setLocationMessage('');
-    const result = await detectBrowserLocation();
-    if (result.status === 'error') {
-      setLocationMessage(result.message);
-      setLocationLoading(false);
-      return;
-    }
-
-    setDetectedLocation(result.location);
-    const detectedCounty = result.location.county ? resolveCountyName(result.location.county) : null;
-    if (!detectedCounty) {
-      setLocationMessage('Your location was detected, but we could not reliably determine a recognised county and sub-county. Please choose them manually.');
-    } else {
-      const units = administrativeUnitsForCounty(detectedCounty);
-      const suggestedUnit = result.location.subCountyId && units.some((unit) => unit.id === result.location.subCountyId)
-        ? result.location.subCountyId
-        : '';
-      const countyConflict = Boolean(form.county && form.county !== detectedCounty);
-      setForm((prev) => {
-        if (prev.county && prev.county !== detectedCounty) return prev;
-        return {
-          ...prev,
-          county: detectedCounty,
-          // Do not overwrite a sub-county the customer already selected.
-          administrativeUnitId: prev.administrativeUnitId || suggestedUnit,
-        };
-      });
-      setLocationMessage(countyConflict
-        ? 'Your manually selected county was kept because it differs from the detected area. You can change it below if needed.'
-        : suggestedUnit
-          ? 'County and sub-county filled from your current location. Please review them; both fields remain editable.'
-          : 'County filled from your current location. Please select the sub-county manually.');
-    }
-    setLocationLoading(false);
-  };
-
-
   /**
    * Focus contract (UX-04): a step change moves focus to the new step heading,
    * a validation failure moves focus to the field that failed. Both are
@@ -551,6 +537,46 @@ export default function LostReportWizard({
     setForm((prev) => ({ ...prev, [key]: value }));
 
   const countyGroups = useMemo(() => countiesByUxGroup(), []);
+
+  /**
+   * The drawn "Use my current location" action. Permission is asked for only
+   * here, on the customer's press. A reading precise enough to trust fills the
+   * county (and the sub-county when the reverse geocoder named one); an imprecise
+   * one fills nothing and says so. Every sentence keeps the manual answer in
+   * charge, because the selectors are what the report is actually filed against.
+   */
+  const getCoordinates = async () => {
+    setGpsLoading(true);
+    setGpsMessage('');
+    try {
+      const result = await detectBrowserLocation();
+      if (result.status === 'error') {
+        setGpsMessage(result.message);
+        return;
+      }
+      const reliable = result.location.accuracyTier === 'strong' || result.location.accuracyTier === 'usable';
+      if (result.location.county && reliable) {
+        setForm((prev) => ({
+          ...prev,
+          county: result.location.county as string,
+          administrativeUnitId: result.location.subCountyId ?? '',
+        }));
+      }
+      setGpsMessage(
+        result.location.county && result.location.subCountyId && reliable
+          ? 'Current location applied to county and sub-county. Check the area below and adjust it if you lost the item somewhere else.'
+          : result.location.county && reliable
+            ? 'County applied. We could not reliably determine the sub-county, so please choose it below.'
+            : result.location.county
+              ? 'Your reading is not precise enough to fill the area. Choose the county and sub-county below.'
+              : 'We could not determine the county from your location. Enter it below.',
+      );
+    } catch {
+      setGpsMessage('We could not detect your current location. You can continue by choosing the county and sub-county below.');
+    } finally {
+      setGpsLoading(false);
+    }
+  };
 
   /**
    * Choosing a category also preselects the matching identifier class when the
@@ -641,11 +667,13 @@ export default function LostReportWizard({
   const administrativeUnits = administrativeUnitsForCounty(form.county);
   const isLastStep = step === LOST_REPORT_WIZARD_STEPS.length - 1;
   const currentStepLabel = stepperSteps[Math.max(0, Math.min(step, stepperSteps.length - 1))].label;
+  const selectedUnitName = administrativeUnits.find((unit) => unit.id === form.administrativeUnitId)?.name ?? '';
+  const categoryLabel = form.categoryId ? (categoryName(categories, form.categoryId) || form.categoryId) : 'Unclassified';
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="r4m-lost-report-wizard mx-auto w-full max-w-2xl space-y-6" aria-busy={submitting}>
+    <form onSubmit={handleSubmit} noValidate className="r4m-lost-report-wizard" aria-busy={submitting}>
       {!draftCustomerId && (
-        <p className="text-small text-[var(--appearance-text-muted)]" role="status">
+        <p className="help" role="status">
           {'Your report details will not be saved in this browser until your account session is confirmed.'}
         </p>
       )}
@@ -655,15 +683,6 @@ export default function LostReportWizard({
         label={'Report a lost item progress'}
         className="r4m-artboard-stepper"
       />
-      {/* GROUP C — the drawing carries the rail's progress bar (`.bar` > `i`)
-          directly under the four circles, at 0% / 33% / 67% / 100%, and the live
-          page had no bar at all. It is presentation only: the width is derived
-          from the same `step` the rail reads, so it can never describe a step the
-          wizard is not on. It carries no text, so assistive tech already gets
-          this from the rail's `aria-current` and the polite announcement below. */}
-      <div className="bar">
-        <i style={{ width: `${Math.round((step / (LOST_REPORT_WIZARD_STEPS.length - 1)) * 100)}%` }} />
-      </div>
 
       {/* One polite announcement per step change, for screen readers that do not
           track the progress rail's aria-current. */}
@@ -675,53 +694,45 @@ export default function LostReportWizard({
 
       {/* ---------------- STEP 1 — WHAT WAS LOST ---------------- */}
       {step === 0 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
-          <StepIntro
+        <section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_22}>
+          <StepHeading
             headingRef={stepHeadingRef}
             title={'What did you lose?'}
             description={'Name the item, then choose the closest category if you know it. The category helps us compare your report with found items of the same kind.'}
           />
-          <p className="text-caption text-[var(--appearance-text-muted)] leading-relaxed" role="note">
-            {'Your basic item details are saved temporarily in this tab for up to four hours. Private notes, document numbers, exact location and time details are not saved in browser storage.'}
-          </p>
 
-          {/* PHASE 16.1 (BATCH 1) — THE ITEM NAME FIRST, because it is now the
-              one required field on this step. The 200-character ceiling mirrors
-              the server's limit, so the customer cannot type a name the server
-              would refuse; the server still re-validates everything. */}
-          <Input
+          <LostField
+            id="ln"
             label={'Item name'}
             required
-            ref={setFieldRef<HTMLInputElement>('itemName')}
-            value={form.itemName}
-            onChange={(e) => set('itemName', e.target.value)}
-            maxLength={LOST_REPORT_FIELD_LIMITS.itemName}
-            placeholder={'e.g. Brown leather wallet'}
-            hint={'What you would call it — the kind of thing it is, not who owns it.'}
+            help={'What you would call it: the kind of thing it is, not who owns it.'}
             error={fieldError('itemName')}
-            disabled={submitting}
-          />
+          >
+            <input
+              id="ln"
+              className="in"
+              ref={setFieldRef<HTMLInputElement>('itemName')}
+              value={form.itemName}
+              onChange={(e) => set('itemName', e.target.value)}
+              maxLength={LOST_REPORT_FIELD_LIMITS.itemName}
+              placeholder={'e.g. Brown leather wallet'}
+              disabled={submitting}
+              aria-invalid={fieldError('itemName') ? true : undefined}
+              aria-describedby={describedBy('ln', Boolean(fieldError('itemName')), true)}
+            />
+          </LostField>
 
-          {/* PHASE 16.1 (BATCH 1) — THE CATEGORY IS OPTIONAL.
-              A customer who lost something and does not know which category fits
-              can submit anyway; the report is stored as UNCLASSIFIED and an
-              administrator classifies it later. `required` is therefore gone.
-
-              The `error` slot is kept even though no validation currently assigns
-              a category error: it keeps this field's inline-error and focus
-              contract identical to every other field on the step, and renders
-              nothing while there is no error. */}
-          <div className="r4m-lost-category-grid">
+          <div style={TILE_GRID}>
             {(categories || []).slice(0, 8).map((category: any) => {
               const categoryId = String(category.id);
-              const categoryName = String(category.name_en || category.name || category.id);
+              const categoryNameText = String(category.name_en || category.name || category.id);
               const selected = form.categoryId === categoryId;
               // GROUP C — the drawing's tile is an icon chip over a one-or-two-word
               // label. The visible word comes from the presentation descriptor and
               // the FULL category name stays on the control as its accessible name
               // and title, so shortening what is printed never shortens what a
               // screen reader announces or what the parity walk clicks.
-              const tile = getLostReportCategoryTile(categoryId, categoryName);
+              const tile = getLostReportCategoryTile(categoryId, categoryNameText);
               const TileIcon = tile.icon ? CATEGORY_TILE_ICONS[tile.icon] : null;
               return (
                 <Button
@@ -729,8 +740,8 @@ export default function LostReportWizard({
                   variant={selected ? 'secondary' : 'outline'}
                   className={selected ? 'tile on' : 'tile'}
                   aria-pressed={selected}
-                  aria-label={categoryName}
-                  title={categoryName}
+                  aria-label={categoryNameText}
+                  title={categoryNameText}
                   onClick={() => handleCategoryChange(categoryId)}
                   disabled={submitting}
                 >
@@ -745,471 +756,383 @@ export default function LostReportWizard({
             })}
           </div>
 
-          <Select
-            label={'Item category'}
-            value={form.categoryId}
-            onChange={(e) => handleCategoryChange(e.target.value)}
-            disabled={categoriesLoading || submitting}
-            hint={'Optional — if you skip it, an administrator will classify the report. Possible matches can be checked after classification.'}
+          <LostField
+            id="lc"
+            label={'Item category (optional)'}
+            help={'Optional. If you skip it, an administrator will classify the report. Possible matches are checked after classification.'}
             error={fieldError('categoryId')}
-            ref={setFieldRef<HTMLSelectElement>('categoryId')}
           >
-            <option value="">
-              {categoriesLoading
-                ? 'Loading categories…'
-                : 'Select a category'}
-            </option>
-            {(categories || []).map((c: any) => (
-              <option key={c.id} value={c.id}>
-                {(c.name_en) || c.name_en || c.id}
+            <select
+              id="lc"
+              className="in"
+              value={form.categoryId}
+              onChange={(e) => handleCategoryChange(e.target.value)}
+              disabled={categoriesLoading || submitting}
+              ref={setFieldRef<HTMLSelectElement>('categoryId')}
+              aria-invalid={fieldError('categoryId') ? true : undefined}
+              aria-describedby={describedBy('lc', Boolean(fieldError('categoryId')), true)}
+            >
+              <option value="">
+                {categoriesLoading ? 'Loading categories…' : 'Not sure / let an administrator classify it'}
               </option>
-            ))}
-          </Select>
-
-
-          {/* GROUP C — the identifying-number cluster moved to step 2, which is
-              where the ReportLost artboard asks for it ("Details that prove it's
-              yours": name as printed, last digits of the number). Nothing about
-              the fields, their ids, their handlers, the payload or the validation
-              changed — step 1 simply no longer carries a block the drawing does
-              not have on that step, and step 2 now carries the block the drawing
-              does have there. */}
+              {(categories || []).map((c: any) => (
+                <option key={c.id} value={c.id}>
+                  {(c.name_en) || c.name_en || c.id}
+                </option>
+              ))}
+            </select>
+          </LostField>
         </section>
       )}
-
       {/* ---------------- STEP 2 — DESCRIBE IT ---------------- */}
       {step === 1 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
-          <StepIntro
+        <section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_20}>
+          <StepHeading
             headingRef={stepHeadingRef}
             title={'Describe the item'}
             description={'Everything here is optional. The more detail you give, the easier it is to tell your item apart from similar ones.'}
           />
 
-          {/* Named clusters so the step reads as groups of related questions.
-              The fields, their order, their labels and their validation are
-              unchanged — only the grouping labels are new. */}
-          <h4 className="text-body-large font-semibold text-[var(--appearance-text-primary)]">
-            {'Item details'}
-          </h4>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label={'Brand (optional)'}
-              value={form.brand}
-              onChange={(e) => set('brand', e.target.value)}
-              maxLength={LOST_REPORT_FIELD_LIMITS.brand}
-              disabled={submitting}
-              placeholder={'e.g. Samsung'}
-            />
-            <Input
-              label={'Model (optional)'}
-              value={form.model}
-              onChange={(e) => set('model', e.target.value)}
-              maxLength={LOST_REPORT_FIELD_LIMITS.model}
-              disabled={submitting}
-              placeholder={'e.g. Galaxy A54'}
-            />
-            <Input
-              label={'Colour (optional)'}
-              value={form.colour}
-              onChange={(e) => set('colour', e.target.value)}
-              maxLength={LOST_REPORT_FIELD_LIMITS.colour}
-              disabled={submitting}
-              placeholder={'e.g. Black'}
-            />
-            <Input
-              label={'Material (optional)'}
-              value={form.material}
-              onChange={(e) => set('material', e.target.value)}
-              maxLength={LOST_REPORT_FIELD_LIMITS.material}
-              disabled={submitting}
-              placeholder={'e.g. Leather'}
-            />
+          <div style={{ padding: '14px 16px', borderRadius: '14px', background: '#E3EFE6', display: 'flex', gap: '10px', fontSize: '13.5px', color: '#0B3B26', fontWeight: 600 }}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ flex: 'none' }}>
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            {'Private to you, the holding agent and Return4me reviewers.'}
           </div>
 
-          <h4 className="text-body-large font-semibold text-[var(--appearance-text-primary)]">
-            {'Notes'}
-          </h4>
-
-          <Textarea
-            label={'Description (optional)'}
-            value={form.description}
-            onChange={(e) => set('description', e.target.value)}
-            maxLength={LOST_REPORT_FIELD_LIMITS.description}
-            disabled={submitting}
-            placeholder={'e.g. Brown leather wallet, worn on one corner, contains a bank card'}
-            hint={'You do not need to include passwords, PINs or account numbers.'}
-          />
-
-          <Textarea
-            label={'Distinctive marks (optional)'}
-            value={form.distinctiveMarks}
-            onChange={(e) => set('distinctiveMarks', e.target.value)}
-            maxLength={LOST_REPORT_FIELD_LIMITS.distinctiveMarks}
-            disabled={submitting}
-            placeholder={'e.g. A lion sticker on the front pocket'}
-            hint={'Details most people would not notice help us avoid incorrect matches.'}
-          />
-
-          {/* GROUP C — the identifying-number cluster, moved here from step 1 so
-              this step asks what the drawing's "Details that prove it's yours"
-              step asks. Revealed only once a category exists, because an
-              identifier class is only meaningful for a chosen kind of item; no
-              rule is added or removed — the whole cluster is optional on the
-              server. */}
-          {form.categoryId && (
-            <fieldset className="r4m-lost-identifier-cluster space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5">
-              <legend className="px-1 text-body-large font-semibold text-[var(--appearance-text-primary)]">
-                {'Identifying number (optional)'}
-              </legend>
-              <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
-                {'If the item has a document, card or serial number, adding it makes an exact match far more likely.'}
-              </p>
-
-              <Select
-                label={'What kind of number is it?'}
-                value={form.documentType}
-                onChange={(e) => set('documentType', e.target.value)}
-                disabled={submitting}
-              >
-                <option value="">{'Not sure / prefer not to say'}</option>
-                {LOST_REPORT_IDENTIFIER_CLASSES.map((entry) => (
-                  <option key={entry.value} value={entry.value}>
-                    {entry.en}
-                  </option>
-                ))}
-              </Select>
-
-              <Input
+          {/* The identifying number is a real server field (`documentType` +
+              `documentNumber`), still optional, still stored as a one-way
+              fingerprint, and still never echoed back. The drawing asks for it
+              on every report rather than only after a category is chosen, so the
+              cluster is no longer gated on `form.categoryId`. */}
+          <fieldset style={IDENTIFIER_FIELDSET}>
+            <legend className="lbl" style={{ padding: '0 6px', fontSize: '15px' }}>
+              {'Identifying number (optional)'}
+            </legend>
+            <p className="help" style={{ margin: 0, fontSize: '13.5px' }}>
+              {'If your item has a number on it, we can match it exactly.'}
+            </p>
+            <div style={GRID_AUTO_240}>
+              <LostField id="k1" label={'What kind of number is it?'}>
+                <select
+                  id="k1"
+                  className="in"
+                  value={form.documentType}
+                  onChange={(e) => set('documentType', e.target.value)}
+                  disabled={submitting}
+                >
+                  <option value="">{'Not sure / prefer not to say'}</option>
+                  {LOST_REPORT_IDENTIFIER_CLASSES.map((entry) => (
+                    <option key={entry.value} value={entry.value}>
+                      {entry.en}
+                    </option>
+                  ))}
+                </select>
+              </LostField>
+              <LostField
+                id="k2"
                 label={'The number'}
-                type="text"
-                inputMode="text"
-                autoComplete="off"
-                maxLength={LOST_REPORT_FIELD_LIMITS.documentNumber}
-                value={form.documentNumber}
-                onChange={(e) => set('documentNumber', e.target.value)}
-                disabled={submitting}
-                placeholder={'e.g. 12345678'}
-                hint={'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.'}
-              />
-            </fieldset>
-          )}
+                help={'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.'}
+              >
+                <input
+                  id="k2"
+                  className="in m"
+                  type="text"
+                  inputMode="text"
+                  autoComplete="off"
+                  maxLength={LOST_REPORT_FIELD_LIMITS.documentNumber}
+                  value={form.documentNumber}
+                  onChange={(e) => set('documentNumber', e.target.value)}
+                  disabled={submitting}
+                  placeholder={'e.g. 12345678'}
+                  aria-describedby="k2-hint"
+                />
+              </LostField>
+            </div>
+          </fieldset>
+          <div style={GRID_AUTO_240}>
+            <LostField id="d1" label={'Brand (optional)'}>
+              <input id="d1" className="in" value={form.brand} onChange={(e) => set('brand', e.target.value)} maxLength={LOST_REPORT_FIELD_LIMITS.brand} disabled={submitting} placeholder={'e.g. Samsung'} />
+            </LostField>
+            <LostField id="d2" label={'Model (optional)'}>
+              <input id="d2" className="in" value={form.model} onChange={(e) => set('model', e.target.value)} maxLength={LOST_REPORT_FIELD_LIMITS.model} disabled={submitting} placeholder={'e.g. Galaxy A54'} />
+            </LostField>
+            <LostField id="d3" label={'Colour (optional)'}>
+              <input id="d3" className="in" value={form.colour} onChange={(e) => set('colour', e.target.value)} maxLength={LOST_REPORT_FIELD_LIMITS.colour} disabled={submitting} placeholder={'e.g. Black'} />
+            </LostField>
+            <LostField id="d4" label={'Material (optional)'}>
+              <input id="d4" className="in" value={form.material} onChange={(e) => set('material', e.target.value)} maxLength={LOST_REPORT_FIELD_LIMITS.material} disabled={submitting} placeholder={'e.g. Leather'} />
+            </LostField>
+          </div>
+
+          <LostField id="d5" label={'Description (optional)'}>
+            <textarea
+              id="d5"
+              className="in"
+              rows={3}
+              style={{ padding: '12px 14px', minHeight: '96px', resize: 'vertical' }}
+              value={form.description}
+              onChange={(e) => set('description', e.target.value)}
+              maxLength={LOST_REPORT_FIELD_LIMITS.description}
+              disabled={submitting}
+              placeholder={'e.g. Brown leather wallet, worn on one corner, contains a bank card'}
+            />
+          </LostField>
+
+          <LostField id="d6" label={'Distinctive marks (optional)'}>
+            <input
+              id="d6"
+              className="in"
+              value={form.distinctiveMarks}
+              onChange={(e) => set('distinctiveMarks', e.target.value)}
+              maxLength={LOST_REPORT_FIELD_LIMITS.distinctiveMarks}
+              disabled={submitting}
+              placeholder={'e.g. A lion sticker on the front pocket'}
+            />
+          </LostField>
         </section>
       )}
-
       {/* ---------------- STEP 3 — WHERE AND WHEN ---------------- */}
       {step === 2 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
-          <StepIntro
+        <section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_20}>
+          <StepHeading
             headingRef={stepHeadingRef}
             title={'Where and when did you lose it?'}
             description={'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.'}
           />
 
-          {/* The two halves of this step are named as two groups, so the customer
-              reads them as "where" and "when" rather than as one long form. */}
-          <h4 className="text-body-large font-semibold text-[var(--appearance-text-primary)]">
-            {'Where you lost it'}
-          </h4>
-
-          {/* LOCATION-FIRST ORDER (Phase 2): the location action and the reason
-              we ask for permission now come BEFORE the County and Sub-county
-              selectors, with an "OR ENTER MANUALLY" divider between them. The
-              two selectors keep their exact fields, refs, error wiring and
-              county/sub-county dependence — only their position changed. */}
+          {/* The drawn location action, rendered by the shared primitive. Both
+              report artboards paint this block; the county / sub-county pair
+              below is passed to it as children, so the manual answer stays in
+              charge. The card's title and its button are two different strings
+              in the drawing ("Use my current location" / "Use my location"). */}
           <LocationFirstField
-            id="lost-report-location-first"
+            id="lost-location-first"
             actionLabel={'Use my current location'}
-            explanation={'Tap once to use your current location and fill the county and sub-county where they can be reliably identified. You can review or change either field, or enter them manually below.'}
-            statusMessage={locationMessage}
-            loading={locationLoading}
-            detected={detectedLocation !== null}
-            onDetect={detectLocation}
+            buttonLabel={'Use my location'}
+            explanation={'Optional. Your browser asks permission only when you press this. It fills in the county and area for you.'}
+            statusMessage={gpsMessage || undefined}
+            loading={gpsLoading}
+            detected={Boolean(form.county)}
+            onDetect={getCoordinates}
           >
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Select
-                label={'County'}
-                required
-                value={form.county}
-                onChange={(e) => {
-                  set('county', e.target.value);
-                  set('administrativeUnitId', '');
-                }}
-                disabled={submitting || locationLoading}
-                error={fieldError('county')}
-                ref={setFieldRef<HTMLSelectElement>('county')}
-              >
-                <option value="">{'Select a county'}</option>
-                {countyGroups.map((group) => (
-                  <optgroup key={group.group} label={group.group}>
-                    {group.counties.map((county) => (
-                      <option key={county.code} value={county.name}>
-                        {county.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </Select>
-
-              <Select
-                label={'Sub-county'}
-                required
-                value={form.administrativeUnitId}
-                onChange={(e) => set('administrativeUnitId', e.target.value)}
-                disabled={submitting || locationLoading || !form.county}
-                hint={'Select county first, then choose its sub-county.'}
-                error={fieldError('administrativeUnitId')}
-                ref={setFieldRef<HTMLSelectElement>('administrativeUnitId')}
-              >
-                <option value="">{form.county ? 'Select a sub-county' : 'Select county first'}</option>
-                {administrativeUnits.map((unit) => (
-                  <option key={unit.id} value={unit.id}>{unit.name}</option>
-                ))}
-              </Select>
+            <div style={GRID_AUTO_240}>
+              <LostField id="w1" label={'County'} required error={fieldError('county')}>
+                <select
+                  id="w1"
+                  className="in"
+                  value={form.county}
+                  onChange={(e) => {
+                    set('county', e.target.value);
+                    set('administrativeUnitId', '');
+                  }}
+                  disabled={submitting}
+                  ref={setFieldRef<HTMLSelectElement>('county')}
+                  aria-invalid={fieldError('county') ? true : undefined}
+                  aria-describedby={describedBy('w1', Boolean(fieldError('county')), false)}
+                >
+                  <option value="">{'Select a county'}</option>
+                  {countyGroups.map((group) => (
+                    <optgroup key={group.group} label={group.group}>
+                      {group.counties.map((county) => (
+                        <option key={county.code} value={county.name}>
+                          {county.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </LostField>
+              <LostField id="w2" label={'Sub-county'} required error={fieldError('administrativeUnitId')}>
+                <select
+                  id="w2"
+                  className="in"
+                  value={form.administrativeUnitId}
+                  onChange={(e) => set('administrativeUnitId', e.target.value)}
+                  disabled={submitting || !form.county}
+                  ref={setFieldRef<HTMLSelectElement>('administrativeUnitId')}
+                  aria-invalid={fieldError('administrativeUnitId') ? true : undefined}
+                  aria-describedby={describedBy('w2', Boolean(fieldError('administrativeUnitId')), false)}
+                >
+                  <option value="">{form.county ? 'Select a sub-county' : 'Select county first'}</option>
+                  {administrativeUnits.map((unit) => (
+                    <option key={unit.id} value={unit.id}>{unit.name}</option>
+                  ))}
+                </select>
+              </LostField>
             </div>
           </LocationFirstField>
 
-          {/* A broad public area is enough; never request a home or unit address. */}
-          <Input
-            label={'Area or neighbourhood'}
-            required
-            value={form.locationArea}
-            onChange={(e) => set('locationArea', e.target.value)}
-            maxLength={LOST_REPORT_FIELD_LIMITS.locationArea}
-            disabled={submitting}
-            error={fieldError('locationArea')}
-            ref={setFieldRef<HTMLInputElement>('locationArea')}
-            placeholder={'e.g. Westlands, near Sarit Centre'}
-            hint={'Use a general area or neighbourhood. Do not enter a home address, apartment or unit number.'}
-          />
-
-          <Input
-            label={'Public landmark (optional)'}
-            value={form.locationLandmark}
-            onChange={(e) => set('locationLandmark', e.target.value)}
-            maxLength={LOST_REPORT_FIELD_LIMITS.locationLandmark}
-            disabled={submitting}
-            placeholder={'e.g. Sarit Centre main entrance'}
-          />
-
-          <h4 className="pt-1 text-body-large font-semibold text-[var(--appearance-text-primary)]">
-            {'When you lost it'}
-          </h4>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <Input
-              label={'Lost from'}
-              required
-              type="datetime-local"
-              value={form.lostAtFrom}
-              min={minLocal}
-              max={nowLocal}
-              onChange={(e) => set('lostAtFrom', e.target.value)}
+          <LostField id="w3" label={'Area or neighbourhood'} required error={fieldError('locationArea')}>
+            <input
+              id="w3"
+              className="in"
+              value={form.locationArea}
+              onChange={(e) => set('locationArea', e.target.value)}
+              maxLength={LOST_REPORT_FIELD_LIMITS.locationArea}
               disabled={submitting}
-              error={fieldError('lostAtFrom')}
-              ref={setFieldRef<HTMLInputElement>('lostAtFrom')}
-              hint={'Roughly when you last had it.'}
+              ref={setFieldRef<HTMLInputElement>('locationArea')}
+              placeholder={'e.g. Westlands, near Sarit Centre'}
+              aria-invalid={fieldError('locationArea') ? true : undefined}
+              aria-describedby={describedBy('w3', Boolean(fieldError('locationArea')), false)}
             />
-            <Input
-              label={'Lost until (optional)'}
-              type="datetime-local"
-              value={form.lostAtTo}
-              min={form.lostAtFrom || minLocal}
-              max={nowLocal}
-              onChange={(e) => set('lostAtTo', e.target.value)}
+          </LostField>
+
+          <LostField id="w5" label={'Public landmark (optional)'}>
+            <input
+              id="w5"
+              className="in"
+              value={form.locationLandmark}
+              onChange={(e) => set('locationLandmark', e.target.value)}
+              maxLength={LOST_REPORT_FIELD_LIMITS.locationLandmark}
               disabled={submitting}
-              error={fieldError('lostAtTo')}
-              ref={setFieldRef<HTMLInputElement>('lostAtTo')}
-              hint={'Leave blank if you are not sure.'}
+              placeholder={'e.g. Sarit Centre main entrance'}
             />
+          </LostField>
+
+          <div style={GRID_AUTO_240}>
+            <LostField id="w4" label={'Lost from'} required help={'The earliest time you could have lost it.'} error={fieldError('lostAtFrom')}>
+              <input
+                id="w4"
+                className="in"
+                type="datetime-local"
+                value={form.lostAtFrom}
+                min={minLocal}
+                max={nowLocal}
+                onChange={(e) => set('lostAtFrom', e.target.value)}
+                disabled={submitting}
+                ref={setFieldRef<HTMLInputElement>('lostAtFrom')}
+                aria-invalid={fieldError('lostAtFrom') ? true : undefined}
+                aria-describedby={describedBy('w4', Boolean(fieldError('lostAtFrom')), true)}
+              />
+            </LostField>
+            <LostField id="w6" label={'Lost until (optional)'} help={'The latest time. Leave empty if you are not sure.'} error={fieldError('lostAtTo')}>
+              <input
+                id="w6"
+                className="in"
+                type="datetime-local"
+                value={form.lostAtTo}
+                min={form.lostAtFrom || minLocal}
+                max={nowLocal}
+                onChange={(e) => set('lostAtTo', e.target.value)}
+                disabled={submitting}
+                ref={setFieldRef<HTMLInputElement>('lostAtTo')}
+                aria-invalid={fieldError('lostAtTo') ? true : undefined}
+                aria-describedby={describedBy('w6', Boolean(fieldError('lostAtTo')), true)}
+              />
+            </LostField>
           </div>
-
-          <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
-            {'Example: if you lost it sometime between 2pm and 5pm, put 2pm as "Lost from" and 5pm as "Lost until".'}
-          </p>
         </section>
       )}
-
       {/* ---------------- STEP 4 — REVIEW ---------------- */}
       {step === 3 && (
-        <section aria-labelledby={STEP_HEADING_ID} className="space-y-5 rv">
-          <StepIntro
+        <section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_16}>
+          <StepHeading
             headingRef={stepHeadingRef}
             title={'Check your report'}
             description={'You can go back and change anything before submitting.'}
           />
 
-          {/* Grouped, not one flat list: each group names the part of the journey
-              it came from and offers an edit affordance that jumps straight back
-              to that step, so nothing requires restarting the report. */}
-          <ReviewGroup
-            title={'What you lost'}
-            editLabel={'Edit'}
-            onEdit={() => goToStep(0)}
-          >
-            <SummaryRow
-              icon={Package}
-              label={'Item name'}
-              value={form.itemName.trim()}
-            />
-            <SummaryRow
-              label={'Item category'}
-              // PHASE 16.1 (BATCH 1) — an empty selection is shown as the
-              // product's own word for it. A blank cell would read as a rendering
-              // bug; "Unclassified" is a state the customer can understand and
-              // that an administrator will act on.
-              value={
-                form.categoryId
-                  ? (categoryName(categories, form.categoryId) || form.categoryId)
-                  : 'Unclassified'
-              }
-            />
-            {!form.categoryId && (
-              <SummaryRow
-                label={'Classification'}
-                value={'Not chosen yet. Submit anyway and it will be classified for you; matching starts once a category is set.'}
-              />
-            )}
-            {form.documentType && (
-              <SummaryRow
-                label={'Identifying number'}
-                // The CLASS is shown; the number itself is never echoed back —
-                // not even here — so it cannot end up in a screenshot.
-                value={`${identifierClassLabel(form.documentType)}${
-                  form.documentNumber.trim() ? ` · ${'recorded'}` : ''
-                }`}
-              />
-            )}
-          </ReviewGroup>
+          <ReviewCard title={'What you lost'} editLabel={'Edit'} onEdit={() => goToStep(0)}>
+            <ReviewRow label={'Item name'} value={form.itemName.trim() || 'Not provided'} />
+            <ReviewRow label={'Item category'} value={categoryLabel} />
+          </ReviewCard>
 
-          {[form.brand, form.model, form.colour, form.material, form.description, form.distinctiveMarks].some((v) => v.trim()) && (
-            <ReviewGroup
-              title={'Identifying details'}
-              editLabel={'Edit'}
-              onEdit={() => goToStep(1)}
-            >
-              {[form.brand, form.model, form.colour, form.material].some((v) => v.trim()) && (
-                <SummaryRow
-                  label={'Brand, model, colour, material'}
-                  value={[form.brand, form.model, form.colour, form.material]
-                    .map((v) => v.trim())
-                    .filter(Boolean)
-                    .join(' · ')}
-                />
-              )}
-              {form.description.trim() && (
-                <SummaryRow label={'Description'} value={form.description.trim()} />
-              )}
-              {form.distinctiveMarks.trim() && (
-                <SummaryRow
-                  label={'Distinctive marks'}
-                  value={form.distinctiveMarks.trim()}
-                />
-              )}
-            </ReviewGroup>
-          )}
+          <ReviewCard title={'Identifying details'} editLabel={'Edit'} onEdit={() => goToStep(1)}>
+            <ReviewRow label={'Classification'} value={form.documentType ? identifierClassLabel(form.documentType) : 'Not chosen'} />
+            {/* The number itself is never echoed back — not even here — so it
+                cannot end up in a screenshot. */}
+            <ReviewRow label={'Identifying number'} value={'Saved privately (never shown)'} />
+            <ReviewRow
+              label={'Brand, model, colour'}
+              value={[form.brand, form.model, form.colour].map((v) => v.trim()).filter(Boolean).join(' · ') || 'Not provided'}
+            />
+            <ReviewRow label={'Distinctive marks'} value={form.distinctiveMarks.trim() || 'Not provided'} />
+          </ReviewCard>
 
-          <ReviewGroup
-            title={'Where you lost it'}
-            editLabel={'Edit'}
-            onEdit={() => goToStep(2)}
-          >
-            <SummaryRow
-              icon={MapPin}
+          <ReviewCard title={'Where you lost it'} editLabel={'Edit'} onEdit={() => goToStep(2)}>
+            <ReviewRow
               label={'Place'}
-              value={[form.locationArea.trim(), form.locationLandmark.trim(), administrativeUnits.find((unit) => unit.id === form.administrativeUnitId)?.name, form.county]
-                .filter(Boolean)
-                .join(', ')}
+              value={[form.locationArea.trim(), form.locationLandmark.trim(), selectedUnitName, form.county].filter(Boolean).join(' · ')}
             />
-          </ReviewGroup>
+          </ReviewCard>
 
-          <ReviewGroup
-            title={'When you lost it'}
-            editLabel={'Edit'}
-            onEdit={() => goToStep(2)}
-          >
-            <SummaryRow
-              label={'Time window'}
-              value={formatWindow(form.lostAtFrom, form.lostAtTo)}
-            />
-          </ReviewGroup>
+          <ReviewCard title={'When you lost it'} editLabel={'Edit'} onEdit={() => goToStep(2)}>
+            <ReviewRow label={'Time window'} value={formatWindow(form.lostAtFrom, form.lostAtTo)} />
+          </ReviewCard>
 
-          <div className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 sm:p-5 space-y-2">
-            <h4 className="text-body-large font-semibold text-[var(--appearance-text-primary)]">
-              {'What happens next'}
-            </h4>
-            <ul className="space-y-1.5 text-small text-[var(--appearance-text-muted)] leading-relaxed">
-              {!form.categoryId && (
-                <li className="flex items-start gap-2">
-                  <AlertCircle size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-warning)]" />
-                  <span>{'This report will be saved as unclassified. Possible matches cannot be checked until an administrator assigns a category.'}</span>
-                </li>
-              )}
-              {[
-                'We will use these details to look for found items that may correspond to what you described.',
-                'Submitting a report does not guarantee that your item will be recovered.',
-                'Your details stay private. A finder is never given your contact information, and you are never given theirs.',
-              ].map((line) => (
-                <li key={line} className="flex items-start gap-2">
-                  <Check size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-success)]" />
-                  <span>{line}</span>
-                </li>
-              ))}
-              <li className="flex items-start gap-2">
-                <AlertCircle size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-warning)]" />
-                <span>
-                  {'A possible match is not proof of ownership. Claiming something still requires the normal verification.'}
-                </span>
-              </li>
-            </ul>
-          </div>
+          <p style={{ margin: 0, fontSize: '13.5px', color: '#56655C', lineHeight: 1.55 }}>
+            {"Your report is linked to your signed-in account. We never ask for contact details here, and you'll get an email as soon as something looks like a match."}
+            {!form.categoryId && (
+              <>
+                {' '}
+                {'This report will be saved as unclassified, so possible matches cannot be checked until an administrator assigns a category.'}
+              </>
+            )}
+          </p>
         </section>
       )}
 
       {/* ---------------- NAVIGATION ---------------- */}
-      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[var(--appearance-border)] pt-5">
-        <Button type="button" variant="ghost" size="md" onClick={goBack} disabled={submitting}>
+      {/* The drawing's own footer: a 30px gap above a 22px-padded row separated
+          by a 1px #EFE9DB rule, Back on the left and the primary action on the
+          right, with the arrow that slides on hover. The reference draws no
+          Cancel on step 1; the live wizard still needs its exit (it is the only
+          control that clears the saved draft), so it keeps that slot and reads
+          "Cancel" there, "Back" on every later step — which is exactly the
+          drawing's own label from step 2 on. */}
+      <div style={{ marginTop: '30px', paddingTop: '22px', borderTop: '1px solid #EFE9DB', display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-g" onClick={goBack} disabled={submitting}>
           {step === 0 ? 'Cancel' : 'Back'}
-        </Button>
+        </button>
 
         {isLastStep ? (
-          <Button
-            type="submit"
-            variant="accent"
-            size="lg"
-            loading={submitting}
-            className="w-full sm:w-auto"
-          >
-            {submitting
-              ? 'Submitting…'
-              : 'Submit lost report'}
-          </Button>
+          <button type="submit" className="btn btn-p" disabled={submitting} aria-busy={submitting || undefined}>
+            {submitting ? 'Submitting…' : 'Submit lost report'}
+            {!submitting && (
+              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            )}
+          </button>
         ) : (
-          <Button
-            type="button"
-            variant="primary"
-            size="lg"
-            onClick={goNext}
-            disabled={submitting}
-            className="w-full sm:w-auto"
-          >
+          <button type="button" className="btn btn-p" onClick={goNext} disabled={submitting}>
             {'Continue'}
-          </Button>
+            <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </button>
         )}
       </div>
     </form>
   );
 }
 
+// ---------------------------------------------------------------------------
+// THE DRAWING'S OWN VALUES
+// ---------------------------------------------------------------------------
+// Every number and colour below is copied from reference/jsx/ReportLost--*.tsx.
+// They are inline because the drawing states them inline; nothing here is a new
+// design decision.
+const STACK_22: React.CSSProperties = { marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '22px' };
+const STACK_20: React.CSSProperties = { marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '20px' };
+const STACK_16: React.CSSProperties = { marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '16px' };
+const TILE_GRID: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px' };
+const GRID_AUTO_240: React.CSSProperties = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '16px' };
+const IDENTIFIER_FIELDSET: React.CSSProperties = {
+  margin: 0, padding: '18px 18px 20px', border: '1px solid #E4DDCC', borderRadius: '18px',
+  display: 'flex', flexDirection: 'column', gap: '14px',
+};
+
 /**
- * The single question a step asks, plus its one-line explanation. The heading is
- * the focus target for a step change, so it must exist once per render and be
- * reachable by script (tabIndex -1) while staying out of the tab order. The
- * global :focus-visible rule in src/index.css supplies the only focus
- * indicator; nothing is suppressed here.
+ * The single question a step asks, plus its one-line explanation, exactly as the
+ * drawing prints them: 26px Bricolage at weight 700 with a 6px gap over a 14px
+ * #56655C line. The heading is the focus target for a step change, so it must
+ * exist once per render and be reachable by script (tabIndex -1) while staying
+ * out of the tab order.
  */
-function StepIntro({
+function StepHeading({
   headingRef,
   title,
   description,
@@ -1220,26 +1143,67 @@ function StepIntro({
 }) {
   return (
     <div>
-      <h3
+      <h2
         id={STEP_HEADING_ID}
         ref={headingRef}
         tabIndex={-1}
-        className="text-heading font-extrabold tracking-tight text-[var(--appearance-text-primary)]"
+        className="d"
+        style={{ margin: 0, fontSize: '26px', fontWeight: 700 }}
       >
         {title}
-      </h3>
-      <p className="mt-1.5 text-body-large text-[var(--appearance-text-muted)] leading-relaxed">{description}</p>
+      </h2>
+      <p className="help" style={{ margin: '6px 0 0', fontSize: '14px' }}>{description}</p>
     </div>
   );
 }
 
 /**
- * One review group: a named part of the journey, its recorded values, and a
- * single edit affordance that returns to the step those values came from. The
- * edit control is a plain button (never a submit), so the form still has exactly
- * one submit action.
+ * One drawn answer: `.lbl`, the control the caller supplies, then a single
+ * `help` line — which doubles as the field's error channel, so a validation
+ * failure is still announced AT THE FIELD it belongs to (`role="alert"`) and is
+ * still what `aria-describedby` points at.
  */
-function ReviewGroup({
+function LostField({
+  id,
+  label,
+  required = false,
+  help,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  help?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="fld">
+      <label className="lbl" htmlFor={id}>
+        {label}
+        {required && <span style={{ color: '#B42318' }} aria-hidden="true"> *</span>}
+      </label>
+      {children}
+      {error ? (
+        <span className="help" id={`${id}-error`} role="alert" style={{ color: '#B42318', fontWeight: 700 }}>
+          {error}
+        </span>
+      ) : help ? (
+        <span className="help" id={`${id}-hint`}>{help}</span>
+      ) : null}
+    </div>
+  );
+}
+
+/** `aria-describedby` for a control: its error line, else its help line. */
+function describedBy(id: string, hasError: boolean, hasHint: boolean): string | undefined {
+  if (hasError) return `${id}-error`;
+  return hasHint ? `${id}-hint` : undefined;
+}
+
+/** One review card: the drawn title, its single edit action, and its rows. */
+function ReviewCard({
   title,
   editLabel,
   onEdit,
@@ -1251,66 +1215,62 @@ function ReviewGroup({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)]">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-2.5">
-        <h4 className="text-body-large font-semibold text-[var(--appearance-text-primary)]">{title}</h4>
-        <Button
-          type="button"
-          variant="ghost"
-          size="md"
-          onClick={onEdit}
-          /* The visible label is one word and repeats per group, so the
-             accessible name says WHICH group this edit returns to. WCAG 2.5.3
-             still holds: the visible label is the first word of the name. */
-          aria-label={`${editLabel}: ${title}`}
-          className="shrink-0"
-        >
-          <Pencil size={ICON_SIZE.metadata} aria-hidden="true" />
+    <div style={{ padding: '18px 20px', borderRadius: '18px', background: '#F7F4EC', border: '1px solid #E4DDCC' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ fontWeight: 800, fontSize: '15px' }}>{title}</div>
+        {/* The visible label is one word and repeats per card, so the accessible
+            name says WHICH card this edit returns to. WCAG 2.5.3 still holds:
+            the visible label is the first word of the name. */}
+        <button type="button" className="rvedit" onClick={onEdit} aria-label={`${editLabel}: ${title}`}>
           {editLabel}
-        </Button>
+        </button>
       </div>
-      <dl className="divide-y divide-[var(--appearance-border)]">{children}</dl>
-    </section>
-  );
-}
-
-function SummaryRow({ icon: Icon, label, value }: { icon?: LucideIcon; label: string; value: string }) {
-  return (
-    <div className="flex flex-col sm:flex-row sm:items-start gap-1 sm:gap-3 px-4 py-3">
-      {Icon && <Icon size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-text-muted)]" />}
-      <dt className="w-40 shrink-0 text-caption font-bold text-[var(--appearance-text-muted)]">{label}</dt>
-      <dd className="min-w-0 flex-1 text-body text-[var(--appearance-text-primary)] leading-relaxed break-words whitespace-pre-wrap">
-        {value}
-      </dd>
+      <dl style={{ margin: '10px 0 0', display: 'grid', gridTemplateColumns: '150px 1fr', gap: '8px 16px', fontSize: '14px' }}>
+        {children}
+      </dl>
     </div>
   );
 }
 
-/** Category name from the live list (bilingual), or '' when it is not loaded. */
+function ReviewRow({ label, value }: { label: string; value: string }) {
+  return (
+    <>
+      <dt style={{ color: '#56655C' }}>{label}</dt>
+      <dd style={{ margin: 0, fontWeight: 700 }}>{value}</dd>
+    </>
+  );
+}
+
+/** Category name from the live list, or '' when it is not loaded. */
 export function categoryName(categories: any[], categoryId: string): string {
   const match = (categories || []).find((c: any) => c && c.id === categoryId);
   if (!match) return '';
   return (match.name_en) || match.name_en || '';
 }
 
-/** Bilingual label for one identifier class. */
+/** Label for one identifier class. */
 export function identifierClassLabel(value: string): string {
   const entry = LOST_REPORT_IDENTIFIER_CLASSES.find((candidate) => candidate.value === value);
   if (!entry) return value;
   return entry.en;
 }
 
-/** Human-readable window for the review step, e.g. "16 Sep, 14:00 — 16 Sep, 17:00". */
+/**
+ * The drawing's own time-window sentence, e.g. "28 Nov 2026, 2:00 pm until not
+ * sure" — a single 12-hour stamp for the start, then the end stamp or the word
+ * the drawing uses when the customer left it empty.
+ */
 function formatWindow(fromLocal: string, toLocal: string): string {
   const fmt = (value: string) => {
     const d = new Date(value);
     if (isNaN(d.getTime())) return '';
     return d.toLocaleString('en-GB', {
-      day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit',
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: 'numeric', minute: '2-digit', hour12: true,
     });
   };
   const from = fmt(fromLocal);
-  const to = fmt(toLocal);
   if (!from) return '';
-  return to ? `${from} — ${to}` : from;
+  const to = fmt(toLocal);
+  return to ? `${from} until ${to}` : `${from} until not sure`;
 }

@@ -41,6 +41,10 @@ Thumbs.db
 # Vite
 .vite/
 
+# Local verification working output: parity reports, per-run logs, screenshots and
+# session scratch (including PR.md). Reproduced from the harness, never source.
+artifacts/
+
 # Database
 *.sqlite
 *.sqlite3
