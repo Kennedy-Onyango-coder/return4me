@@ -932,7 +932,6 @@ export default {
   'Claimant--claims-paying': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Claimant--claims-paid-code': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Claimant--lost': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--found': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Claimant--profile': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Agent--queue': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
   'Agent--handovers': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
