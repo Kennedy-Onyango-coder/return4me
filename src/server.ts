@@ -8338,16 +8338,15 @@ async function expireStaleClaims() {
  * IntaSend split disbursement, then finalizes the ledger/claim on success,
  * or reverts the lock on failure so an explicitly-approved retry can try again.
  *
- * D-2B-B-E — this is the ONLY function that submits a settlement payout, and it
- * is reached only after attemptSettlementRelease() has proven, in the database,
- * that a durable administrator approval exists and the review window has
- * elapsed. It is called by the two admin routes (the supported
- * POST /api/admin/claims/:id/settlement/initiate and the legacy
- * POST /api/admin/claims/:id/release-settlement, which delegates to the same
- * rule); the periodic releaseDueSettlements sweep no longer calls it at all.
- * It re-checks the claim's approval and lock state, and the item's hold state,
- * from the database immediately before the provider call.
- */
+ * D-2B-B-E — this is the ONLY function that submits a settlement payout.
+ * It is reached only after attemptSettlementRelease() has proven in the database
+ * that a durable approval exists (administrator approval or
+ * SYSTEM_AUTO_REVIEW_WINDOW approval) AND the stored review deadline has elapsed.
+ * It is called by the two guarded Admin routes and by the periodic
+ * releaseDueSettlements worker. The worker records system approval only after
+ * the same fail-closed readiness checks pass; it does not bypass this executor.
+ * The executor re-checks the claim's approval and lock state, and the item's
+ * hold state, from the database immediately before the provider call. */
 async function executeClaimSettlement(
   claimId: string,
   initiatedBy: string = 'SYSTEM',
