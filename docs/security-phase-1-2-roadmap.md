@@ -108,8 +108,18 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - [x] Add a PostgreSQL-backed atomic rate-limit store with namespaced HMAC keys; apply to all 13 express-rate-limit instances in production only. Local/test environments retain MemoryStore.
 - [x] Add idempotent startup DDL and Drizzle/SQL schema definitions for hashed shared counters.
 - [x] Harden upload parsing: strict base64/data-URL validation, pre-allocation 8MB ceiling, full PNG/GIF signatures and declared MIME/magic-byte agreement.
-- [x] Add independent CI dependency-audit and secret-guard job.
+- [x] Add independent CI dependency-audit and secret-guard job; initial scan found 17 advisories, all remediated with compatible dependency updates; final npm audit reported 0 vulnerabilities.
 - [x] Add store, upload and auth regression tests: atomic upsert, namespace HMAC privacy, parallel increment contract, expired buckets, skip-success decrement, store failure, malformed base64, MIME/magic mismatch, size ceiling, JWT algorithm/expiry/token-version and agent/admin live-session predicates.
-- [ ] Confirm existing webhook/payment regression coverage from the complete test run and add any missing cases with provider mocks only.
-- [ ] Run lint, full Vitest, build, browser/responsive audits and all CI jobs; fix failures on exact head.
+- [x] Confirm existing webhook/payment regression coverage: existing mocked tests cover challenge verification, collection failure/acknowledgement, delivery instrumentation, provider verification failures, refund outcome classification and dispute/idempotency boundaries. No live provider calls.
+- [ ] Rerun full Vitest after updating four stale source-level assertions to the new shared limiter factory; then complete build, browser/responsive audits and all CI jobs on final head.
 - [ ] Open review PR; no merge/deploy without separate authorization.
+
+
+## Phase 2 dependency remediation evidence
+
+- Initial full npm audit found 17 vulnerabilities (1 critical, 11 high, 5 moderate) across the committed lockfile.
+- Updated compatible dependency resolutions; Express `4.22.3`, Sharp `0.35.6`, Vitest/`@vitest/mocker` `4.1.12`, `proxy-addr` `2.0.8`, `qs` `6.16.2`, plus the other affected transitive packages.
+- Removed unused `africastalking` SDK because the platform's supported notifications are email-only and no source import was found.
+- Final remediation workflow output: `found 0 vulnerabilities`; independent CI dependency audit and committed-secret guard passed.
+- The temporary branch-specific remediation workflow was removed from the final release candidate; only the standard CI workflow remains.
+- First full run on upgraded dependencies: typecheck passed; 435 test files passed; 4 source-level tests failed because they asserted the old direct `rateLimit(...)` syntax. These tests are being updated to assert the named factory while preserving route and 20/15-minute policy contracts. No runtime payment/claim tests failed.
