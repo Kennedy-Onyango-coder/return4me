@@ -517,11 +517,11 @@ try {
       ];
       const sectionResults = [];
       for (const [label, expectedHeading] of adminSections) {
-        const selectedExpr = "(()=>{const nav=document.querySelector('nav[aria-label=\\\"Admin sections\\\"]');const button=nav&&[...nav.querySelectorAll('button')].find(b=>b.innerText.trim()===" + JSON.stringify(label) + ");if(!button)return false;button.click();return true})()";
+        const selectedExpr = "(()=>{const nav=document.querySelector('nav[aria-label='Admin sections']');const button=nav&&[...nav.querySelectorAll('button')].find(b=>b.innerText.trim()===" + JSON.stringify(label) + ");if(!button)return false;button.click();return true})()";
         const selected = await evaluate(selectedExpr);
         if (!selected) throw new Error('Admin navigation item not found: ' + label);
         await sleep(180);
-        const state = await evaluate("(()=>{const nav=document.querySelector('nav[aria-label=\\\"Admin sections\\\"]');const active=nav?.querySelector('button[aria-current=\\\"page\\\"]');return {heading:document.querySelector('.r4m-admin-page-heading h1')?.innerText.trim()||'',active:active?.innerText.trim()||'',width:innerWidth,scrollWidth:document.documentElement.scrollWidth}})()");
+        const state = await evaluate("(()=>{const nav=document.querySelector('nav[aria-label='Admin sections']');const active=nav?.querySelector('button[aria-current='page']');return {heading:document.querySelector('.r4m-admin-page-heading h1')?.innerText.trim()||'',active:active?.innerText.trim()||'',width:innerWidth,scrollWidth:document.documentElement.scrollWidth}})()");
         if (state.heading !== expectedHeading || state.active !== label || state.scrollWidth > state.width) {
           throw new Error('Admin section acceptance failed for ' + label + ': ' + JSON.stringify(state));
         }
