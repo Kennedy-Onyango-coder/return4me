@@ -31,7 +31,7 @@
 // identity fields, never a document hash, never the finder's contact details,
 // never the item's GPS coordinates, and never the photo/description of a
 // sensitive document.
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from '../services/createRateLimiter';
 import { db } from '../db/database.ts';
 import { toE164Kenyan } from '../services/auth.ts';
 import { toPublicItemView } from '../services/publicItemView.ts';
@@ -75,7 +75,7 @@ const MESSAGES = {
 // for them and useless for enumeration. Relaxed under test, exactly like
 // claimLinkLimiter in routes/customerClaims.ts, so the integration suite is not
 // throttled by its own fixtures.
-const pickupDetailsLimiter = rateLimit({
+const pickupDetailsLimiter = createRateLimiter('pickup-details', {
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 20 : 1000,
   standardHeaders: true,
