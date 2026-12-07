@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from './services/createRateLimiter';
 import { createServer as createViteServer } from 'vite';
 import { db, FoundItem, Claim, Agent, Dispute, LedgerEntry, ProvisionAdminError, ItemAssignmentRefusedError, ItemAssignmentOutcome } from './db/database';
 import { pool, ensureSchemaUpToDate, isDatabaseConnectionError } from './db/index';
@@ -812,8 +812,8 @@ if (serverPortResolution.source === 'env') {
 // captured in each claim's settle_at deadline; existing claims are unchanged.
 const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;
 
-// Rate Limiters Configuration
-const generalLimiter = rateLimit({
+// Rate Limiters Configuration — every production limiter uses the shared PostgreSQL store.
+const generalLimiter = createRateLimiter('general', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: process.env.NODE_ENV === 'production' ? 1000 : 10000, // 1000 in prod, 10000 in dev/testing
   standardHeaders: true,
@@ -822,7 +822,7 @@ const generalLimiter = rateLimit({
   message: { error: 'Too many requests, please try again later.' }
 });
 
-const adminLoginLimiter = rateLimit({
+const adminLoginLimiter = createRateLimiter('admin-login', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5, // 5 attempts per 15 minutes per IP
   standardHeaders: true,
@@ -838,7 +838,7 @@ const adminLoginLimiter = rateLimit({
 // Same express-rate-limit approach as the existing admin login limiter. The
 // login-time second factor (verify-2fa, both TOTP and recovery code) reuses
 // adminLoginLimiter above rather than duplicating a bucket.
-const adminTwoFactorLimiter = rateLimit({
+const adminTwoFactorLimiter = createRateLimiter('admin-two-factor', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10, // 10 attempts per 15 minutes per IP
   standardHeaders: true,
@@ -873,7 +873,7 @@ const adminTwoFactorLimiter = rateLimit({
 // of payout confirmations cannot consume the 2FA-management budget.
 const SETTLEMENT_PAYOUT_MAX_PASSWORD_LENGTH = 200;
 
-const adminSettlementPayoutLimiter = rateLimit({
+const adminSettlementPayoutLimiter = createRateLimiter('admin-settlement-payout', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10, // 10 WRONG PASSWORD confirmations per administrator per 15 minutes
   standardHeaders: true,
@@ -968,7 +968,7 @@ function settlementRouteReasonCode(reason: string): SettlementRefusalCode {
   return 'internal_error';
 }
 
-const otpIpLimiter = rateLimit({
+const otpIpLimiter = createRateLimiter('otp-ip', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 5,
   standardHeaders: true,
@@ -987,7 +987,7 @@ const otpIpLimiter = rateLimit({
 // money (an email dispatch) and can be aimed at any address the platform holds,
 // not just the attacker's own, this global cap ensures there is still a hard
 // ceiling on total OTP sends platform-wide even if the per-IP limiter is bypassed.
-const otpGlobalLimiter = rateLimit({
+const otpGlobalLimiter = createRateLimiter('otp-global', {
   windowMs: 60 * 1000, // 1 minute
   max: process.env.NODE_ENV === 'production' ? 60 : 1000,
   standardHeaders: true,
@@ -997,7 +997,7 @@ const otpGlobalLimiter = rateLimit({
   message: { error: 'The system is currently receiving too many OTP requests. Please try again in a few minutes.' }
 });
 
-const otpPhoneLimiter = rateLimit({
+const otpPhoneLimiter = createRateLimiter('otp-phone', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 3,
   standardHeaders: true,
@@ -1021,7 +1021,7 @@ const otpPhoneLimiter = rateLimit({
 // attacker who simply rotates IPs. Keyed on the claim ID itself (from the
 // URL param, always present) rather than IP, so the limit follows the
 // target claim regardless of how many different IPs an attacker uses.
-const otpClaimLimiter = rateLimit({
+const otpClaimLimiter = createRateLimiter('otp-claim', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 3,
   standardHeaders: true,
@@ -1031,7 +1031,7 @@ const otpClaimLimiter = rateLimit({
   message: { error: 'This claim has reached its OTP request limit recently. Please wait a few minutes.' }
 });
 
-const reportLimiter = rateLimit({
+const reportLimiter = createRateLimiter('report', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   standardHeaders: true,
@@ -1048,7 +1048,7 @@ const reportLimiter = rateLimit({
 // external API: an attacker (or one spread across a handful of IPs) could
 // burn through the OCR budget for free with zero friction. Capped to match
 // reportLimiter's rate.
-const ocrAnalyzeLimiter = rateLimit({
+const ocrAnalyzeLimiter = createRateLimiter('ocr-analyze', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   standardHeaders: true,
@@ -1057,7 +1057,7 @@ const ocrAnalyzeLimiter = rateLimit({
   message: { error: 'Too many image analysis attempts. Please wait before trying again.' }
 });
 
-const otpVerifyLimiter = rateLimit({
+const otpVerifyLimiter = createRateLimiter('otp-verify', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 5, // 5 attempts per 5 minutes per phone/claim/IP
   standardHeaders: true,
@@ -1080,7 +1080,7 @@ const otpVerifyLimiter = rateLimit({
 // ownership at all (see the SECURITY comment on that route). Keyed by IP so
 // it doesn't block the legitimate owner retrying their own claim, and kept
 // tight since a real owner only ever needs a handful of calls per claim.
-const claimGuessLimiter = rateLimit({
+const claimGuessLimiter = createRateLimiter('claim-guess', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 20,
   standardHeaders: true,
@@ -1097,7 +1097,7 @@ const claimGuessLimiter = rateLimit({
 // (/api/claims/:id/request-otp) already uses, so a per-IP bypass cannot turn
 // this into an unbounded email-cost/abuse vector. The verify endpoints reuse
 // the existing tighter otpVerifyLimiter below.
-const customerAuthLimiter = rateLimit({
+const customerAuthLimiter = createRateLimiter('customer-auth', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: process.env.NODE_ENV === 'production' ? 10 : 1000,
   standardHeaders: true,

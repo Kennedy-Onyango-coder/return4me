@@ -19,7 +19,7 @@
 //    challenge the Track Claim flow uses) AND the claim's stored security
 //    answers.
 import crypto from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from '../services/createRateLimiter';
 import { db } from '../db/database.ts';
 import { toE164Kenyan, hashCode, timingSafeEqualHex } from '../services/auth.ts';
 import {
@@ -151,7 +151,7 @@ const MESSAGES = {
 // attacker cannot sidestep it by rotating source addresses. Paired with the
 // per-claim cooldown inside the handler and the IP-independent global ceiling
 // below, so neither a per-IP limit alone nor a client-side button is relied on.
-const pickupCodeResendLimiter = rateLimit({
+const pickupCodeResendLimiter = createRateLimiter('pickup-code-resend', {
   windowMs: 15 * 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 5 : 1000,
   standardHeaders: true,
@@ -164,7 +164,7 @@ const pickupCodeResendLimiter = rateLimit({
 // Every regeneration costs a real email dispatch, so — exactly as with the
 // claim-link OTP above — there is a hard platform-wide ceiling that does not
 // depend on IP.
-const pickupCodeResendGlobalLimiter = rateLimit({
+const pickupCodeResendGlobalLimiter = createRateLimiter('pickup-code-resend-global', {
   windowMs: 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 30 : 1000,
   standardHeaders: true,
@@ -175,7 +175,7 @@ const pickupCodeResendGlobalLimiter = rateLimit({
 });
 
 // Per-connection cap on the two linking endpoints.
-const claimLinkLimiter = rateLimit({
+const claimLinkLimiter = createRateLimiter('claim-link', {
   windowMs: 5 * 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 10 : 1000,
   standardHeaders: true,
@@ -188,7 +188,7 @@ const claimLinkLimiter = rateLimit({
 // otpGlobalLimiter in server.ts: every send costs a real email dispatch and a
 // per-IP limiter alone is bypassable on a deployment where `trust proxy` does not
 // match the real hop count, so the hard ceiling must not depend on IP.
-const claimLinkGlobalOtpLimiter = rateLimit({
+const claimLinkGlobalOtpLimiter = createRateLimiter('claim-link-global-otp', {
   windowMs: 60 * 1000,
   max: process.env.NODE_ENV === 'production' ? 60 : 1000,
   standardHeaders: true,
@@ -200,7 +200,7 @@ const claimLinkGlobalOtpLimiter = rateLimit({
 
 // Verification attempts bounded per CLAIM (the thing being attacked), so the
 // limit follows the target rather than the caller's IP.
-const claimLinkVerifyLimiter = rateLimit({
+const claimLinkVerifyLimiter = createRateLimiter('claim-link-verify', {
   windowMs: 5 * 60 * 1000,
   max: 10,
   standardHeaders: true,

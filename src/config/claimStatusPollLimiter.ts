@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from '../services/createRateLimiter';
 
 // DEDICATED RATE-LIMIT POLICY FOR THE POLLED CLAIM-STATUS ENDPOINT (Phase 7B.2)
 // =============================================================================
@@ -62,11 +62,11 @@ export const CLAIM_STATUS_POLL_MAX = 600;
  * small threshold; production always uses the default instance below.
  */
 export function createClaimStatusPollLimiter(
-  overrides?: { windowMs?: number; max?: number }
+  overrides?: { windowMs?: number; max?: number; namespace?: string }
 ): any {
   const windowMs = overrides?.windowMs ?? CLAIM_STATUS_POLL_WINDOW_MS;
   const max = overrides?.max ?? CLAIM_STATUS_POLL_MAX;
-  return rateLimit({
+  return createRateLimiter(overrides?.namespace ?? 'claim-status-poll', {
     windowMs,
     max,
     standardHeaders: true,
@@ -80,7 +80,7 @@ export function createClaimStatusPollLimiter(
 }
 
 /** The limiter actually mounted on GET /api/claims/:id/status in server.ts. */
-export const claimStatusPollLimiter = createClaimStatusPollLimiter();
+export const claimStatusPollLimiter = createClaimStatusPollLimiter({ namespace: 'claim-status-poll' });
 
 /**
  * The limiter for the OTHER polled claim route (Phase 12):
@@ -102,4 +102,4 @@ export const claimStatusPollLimiter = createClaimStatusPollLimiter();
  * non-OK response's `error` text, so a 429 here degrades to a visible message
  * rather than a silent failure.
  */
-export const paymentSessionStatusLimiter = createClaimStatusPollLimiter();
+export const paymentSessionStatusLimiter = createClaimStatusPollLimiter({ namespace: 'payment-session-status-poll' });

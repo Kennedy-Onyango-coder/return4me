@@ -186,7 +186,7 @@ describe('pickup-code recovery — abuse resistance', () => {
   });
 
   it('enforces a rate limit bound to the CLAIM, not only to the caller IP', () => {
-    expect(routeTs).toMatch(/const pickupCodeResendLimiter = rateLimit\(/);
+    expect(routeTs).toMatch(/const pickupCodeResendLimiter = createRateLimiter\('pickup-code-resend',\s*\{/);
     // Keyed on the claim id so rotating source addresses cannot bypass it.
     const limStart = routeTs.indexOf('const pickupCodeResendLimiter');
     const limBody = routeTs.slice(limStart, limStart + 700);

@@ -24,6 +24,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # Cancel superseded runs on the same branch/PR so pushing a fix doesn't
 # leave a stale, already-outdated run occupying a runner.
@@ -111,5 +112,24 @@ jobs:
       # build output.
       # The dedicated scanner distinguishes literal credentials from variable
       # references, and keeps test fixtures explicit without disabling scans.
+      - name: Guard against committed secrets
+        run: python3 scripts/guard-committed-secrets.py
+
+  security-scan:
+    name: Dependency and secret security
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      # Independent of the quality job so test/build failures cannot skip the
+      # secret check. npm audit evaluates the committed lockfile, including
+      # development/build tooling that participates in the release chain.
+      - name: Audit locked dependencies
+        run: npm audit --audit-level=low
+
       - name: Guard against committed secrets
         run: python3 scripts/guard-committed-secrets.py

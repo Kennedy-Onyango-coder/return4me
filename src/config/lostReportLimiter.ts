@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from '../services/createRateLimiter';
 
 // DEDICATED RATE-LIMIT POLICY FOR LOST-REPORT CREATION (Phase 9A)
 // ===============================================================
@@ -29,7 +29,7 @@ export const LOST_REPORT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 export const LOST_REPORT_IP_MAX = process.env.NODE_ENV === 'production' ? 12 : 1000;
 export const LOST_REPORT_CUSTOMER_MAX = process.env.NODE_ENV === 'production' ? 8 : 1000;
 
-function buildLimiter(max: number, windowMs: number, keyGenerator: any, message: string, perCustomer: boolean): any {
+function buildLimiter(namespace: string, max: number, windowMs: number, keyGenerator: any, message: string, perCustomer: boolean): any {
   const config: any = {
     windowMs,
     max,
@@ -39,13 +39,14 @@ function buildLimiter(max: number, windowMs: number, keyGenerator: any, message:
     message: { error: message },
   };
   if (perCustomer) config.keyGenerator = keyGenerator;
-  return rateLimit(config);
+  return createRateLimiter(namespace, config);
 }
 
 export function createLostReportIpLimiter(
   overrides?: { windowMs?: number; max?: number }
 ): any {
   return buildLimiter(
+    'lost-report-ip',
     overrides?.max ?? LOST_REPORT_IP_MAX,
     overrides?.windowMs ?? LOST_REPORT_WINDOW_MS,
     undefined,
@@ -58,6 +59,7 @@ export function createLostReportCustomerLimiter(
   overrides?: { windowMs?: number; max?: number }
 ): any {
   return buildLimiter(
+    'lost-report-customer',
     overrides?.max ?? LOST_REPORT_CUSTOMER_MAX,
     overrides?.windowMs ?? LOST_REPORT_WINDOW_MS,
     // req.customer is set by requireCustomerAuth, which is mounted immediately
@@ -96,6 +98,7 @@ export function createLostReportMatchIpLimiter(
   overrides?: { windowMs?: number; max?: number }
 ): any {
   return buildLimiter(
+    'lost-report-match-ip',
     overrides?.max ?? LOST_REPORT_MATCH_IP_MAX,
     overrides?.windowMs ?? LOST_REPORT_MATCH_WINDOW_MS,
     undefined,
@@ -108,6 +111,7 @@ export function createLostReportMatchCustomerLimiter(
   overrides?: { windowMs?: number; max?: number }
 ): any {
   return buildLimiter(
+    'lost-report-match-customer',
     overrides?.max ?? LOST_REPORT_MATCH_CUSTOMER_MAX,
     overrides?.windowMs ?? LOST_REPORT_MATCH_WINDOW_MS,
     // req.customer is set by requireCustomerAuth, mounted immediately before

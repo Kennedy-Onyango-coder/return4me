@@ -3,8 +3,11 @@
 Last updated: 2026-12-07
 Repository: https://github.com/Kennedy-Onyango-coder/return4me
 Production branch: `main`
-Working branch: `security/phase-1-2-hardening`
+Working branch: `security/phase-2-hardening`
 Baseline commit: `42273fb982687697ba3dd684b36c631ad7ffec83` (2026-12-06)
+
+Phase 1 merge: `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0` (PR #101, 2026-12-07)
+Phase 1 final CI: [#1238](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47785446006) — passed all gates on exact PR head `069e3d39712e1edf2ea64fd6a1e493f23b49fbfb`.
 Baseline CI run: [#1233](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47683216350) — failed in test step before build/browser/responsive/secret checks.
 
 ## Operating rules (carry forward between chats)
@@ -24,7 +27,7 @@ Baseline CI run: [#1233](https://github.com/Kennedy-Onyango-coder/return4me/acti
 
 ## Phase 1 — CI baseline stabilization
 
-Status: IN PROGRESS
+Status: COMPLETED — merged to main
 
 ### Baseline evidence
 
@@ -53,7 +56,7 @@ Failure groups recorded from run #1233:
 
 ## Phase 2 — Security hardening
 
-Status: NOT STARTED (after Phase 1 baseline repair)
+Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user approval to merge.
 
 ### Scope
 
@@ -86,8 +89,92 @@ Status: NOT STARTED (after Phase 1 baseline repair)
 - [x] Confirm exact repository and main baseline.
 - [x] Record open PRs and preserve them.
 - [x] Create isolated branch from exact main SHA.
-- [ ] Repair all baseline CI failures without weakening behaviour/security contracts.
-- [ ] Run all Phase 1 gates to green.
-- [ ] Implement Phase 2 hardening and regression tests.
-- [ ] Run all Phase 1 + 2 gates to green on exact PR head.
-- [ ] Open review PR with evidence; do not merge or deploy without separate approval.
+- [x] Repair all baseline CI failures without weakening behaviour/security contracts.
+- [x] Run all Phase 1 gates to green (CI #1238, all steps passed).
+- [x] Implement Phase 2 core hardening and regression tests (distributed rate limiting, upload parsing, auth/session contracts, independent CI security job).
+- [x] Run all Phase 1 + 2 gates to green on exact PR head (CI #1261).
+- [x] Open review PR #102 with test, security and responsive evidence.
+- [ ] Merge PR #102 only after explicit user authorization; no deployment without separate authorization.
+
+
+## Phase 1 completion evidence
+
+- PR #101 merged by squash as `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
+- Final CI run #1238 passed: dependency installation, TypeScript typecheck, all 435 test files, production build, keyboard/focus browser acceptance, responsive/route acceptance, audit artifact upload and committed-secret guard.
+- No production payment, payout, database records, Render environment variables or Backblaze settings were touched by the Phase 1 branch.
+
+## Phase 2 implementation checkpoint (2026-12-07)
+
+- [x] Create isolated branch `security/phase-2-hardening` from the Phase 1 merge commit.
+- [x] Add a PostgreSQL-backed atomic rate-limit store with namespaced HMAC keys; apply to all 26 production express-rate-limit instances only. Local/test environments retain MemoryStore.
+- [x] Add idempotent startup DDL and Drizzle/SQL schema definitions for hashed shared counters.
+- [x] Harden upload parsing: strict base64/data-URL validation, pre-allocation 8MB ceiling, full PNG/GIF signatures and declared MIME/magic-byte agreement.
+- [x] Add independent CI dependency-audit and secret-guard job; initial scan found 17 advisories, all remediated with compatible dependency updates; final npm audit reported 0 vulnerabilities.
+- [x] Add store, upload and auth regression tests: atomic upsert, namespace HMAC privacy, parallel increment contract, expired buckets, skip-success decrement, store failure, malformed base64, MIME/magic mismatch, size ceiling, JWT algorithm/expiry/token-version and agent/admin live-session predicates.
+- [x] Confirm existing webhook/payment regression coverage: existing mocked tests cover challenge verification, collection failure/acknowledgement, delivery instrumentation, provider verification failures, refund outcome classification and dispute/idempotency boundaries. No live provider calls.
+- [x] Rerun full Vitest after updating stale source-level assertions to the shared limiter factory; complete build, browser/responsive audits and all CI jobs on final head.
+- [x] Open review PR #102; no merge/deploy without separate authorization.
+
+
+## Phase 2 dependency remediation evidence
+
+- Initial full npm audit found 17 vulnerabilities (1 critical, 11 high, 5 moderate) across the committed lockfile.
+- Updated compatible dependency resolutions; Express `4.22.3`, Sharp `0.35.6`, Vitest/`@vitest/mocker` `4.1.12`, `proxy-addr` `2.0.8`, `qs` `6.16.2`, plus the other affected transitive packages.
+- Removed unused `africastalking` SDK because the platform's supported notifications are email-only and no source import was found.
+- Final remediation workflow output: `found 0 vulnerabilities`; independent CI dependency audit and committed-secret guard passed.
+- The temporary branch-specific remediation workflow was removed from the final release candidate; only the standard CI workflow remains.
+- First full run on upgraded dependencies: typecheck passed; 435 test files passed; 4 source-level tests failed because they asserted the old direct `rateLimit(...)` syntax. These tests are being updated to assert the named factory while preserving route and 20/15-minute policy contracts. No runtime payment/claim tests failed.
+
+
+## Expanded limiter coverage review
+
+A repository-tree and source review found 13 additional limiter instances outside `server.ts`. All are now routed through the shared production factory with distinct namespaces, preserving each existing threshold and keyGenerator:
+- Customer claims: 5 (pickup-code resend, global resend, claim link, global claim-link OTP, claim-link verify)
+- Lost reports: 4 (create IP/customer and match IP/customer)
+- Claim polling: 2 (claim status and payment-session status; separate buckets)
+- Public pickup details: 1
+- Finder tracking: 1
+
+Together with the 13 server-level limiters, the shared production store now covers 26 instances. The durable SMS/email identity-change budgets already use their own database-backed rolling-window primitive and remain independent.
+
+
+## Phase 2 final acceptance evidence (2026-12-07)
+
+- PR: [#102 — Phase 2 security hardening](https://github.com/Kennedy-Onyango-coder/return4me/pull/102)
+- Exact final PR head: `62b3d02eb6efc78a91cdce275f0916a65b719713`
+- Final CI: [run #1261](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47806667430) — both jobs and every step completed successfully.
+- Vitest: **440 test files passed; 7,259 tests passed; 10 skipped**.
+- TypeScript typecheck: passed.
+- Production frontend/server build: passed.
+- Browser keyboard/focus acceptance: passed.
+- Responsive/route acceptance: completed; synthetic API harness integrity clean; evidence artifact uploaded.
+- Dependency scan: **0 vulnerabilities** at audit level low.
+- Committed-secret guard: passed; no committed credential literals found for known secret variables.
+- Production rate-limit coverage: all 26 identified Express limiters now use one shared factory in production, each with a distinct namespace; tests/local previews retain MemoryStore. Existing SMS/email identity-change rolling-window limits remain database-backed and independent.
+- Upload checks: strict data URL/base64 parsing, 8MB decoded-size check before buffer allocation, magic-byte validation, MIME agreement, and existing image re-encoding path.
+- No real IntaSend calls, M-Pesa prompts, payout initiation, settlement, live customer records, production DB migration, Render env changes or Backblaze changes were performed.
+
+### Responsive findings to carry into Phase 4
+
+The responsive audit passed its harness/route acceptance but reported observations that should be fixed in the full UI/accessibility phase. Counts are aggregated across screens and viewport combinations, not unique DOM elements:
+- 0 horizontal page overflow across tested widths (320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px).
+- 50 element-beyond-viewport observations.
+- 33 content-clipped/no-scroll observations.
+- 435 text-under-12px observations.
+- 580 tap-target-under-44px recommended observations.
+- 2 image-overflow observations.
+- Worst repeated observations: homepage at small phone widths; Admin Categories and Found Items on mobile; Overview/Agents on mobile.
+These are not a clean UI sign-off. Phase 4 must deduplicate the findings by component, prioritize mobile homepage and Admin Categories/Found Items, then rerun the same responsive evidence suite.
+
+### Residual operational risks (not verified by CI)
+
+- Production Render/Neon/Backblaze settings remain unverified from this branch. The shared limiter table is created by the repository's idempotent startup DDL on deployment; production schema creation has not been executed here.
+- The shared limiter fails closed when PostgreSQL cannot enforce a limit. This protects abuse boundaries but can make limited endpoints return errors during a Neon outage; production monitoring/alerting must cover this.
+- `RATE_LIMIT_KEY_SECRET` is optional; the store falls back to `JWT_SECRET`. A dedicated stable 32+ character secret is recommended in Render before deployment, but no new required environment variable was added or configured.
+- Trust-proxy hop count, live TLS/HSTS/CSP/CORS headers, Neon least-privilege role, Backblaze private-bucket policy/encryption/lifecycle/access logs, backups and email delivery are still Phase 5 verification items.
+- No dedicated malware scanner was added; strict image-only allowlisting, size limits, magic-byte validation, Sharp decoding/re-encoding and pixel limits remain the current controls. Dedicated scanning/quarantine remains a residual risk to evaluate without assuming a paid service.
+- No live penetration test or destructive attack simulation was performed; the next security assessment must use a controlled staging target and synthetic accounts.
+
+### Next phase gate
+
+Phase 3 (financial integrity and payment/settlement reconciliation) may begin after PR #102 is reviewed and merged with the user's explicit approval. Payment-provider calls and real money movement remain prohibited during tests; preserve the documented Finder 33% / Agent 25% / Platform 42% split, admin-authorized payout initiation and dispute holds.
