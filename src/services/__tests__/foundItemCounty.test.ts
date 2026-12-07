@@ -285,7 +285,7 @@ describe('the found-item report route is wired to the canonical county rule', ()
 
   it('reads the county from the request body and keeps the free-text field separate', () => {
     expect(reportSource).toContain('foundCounty,');
-    expect(reportSource).toContain('location_description: locationDescription,');
+    expect(reportSource).toContain('location_description: normalizedLocationDescription,');
   });
 
   it('validates the county BEFORE the paid image/analysis path and before agent matching', () => {
