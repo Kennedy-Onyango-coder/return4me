@@ -17,10 +17,21 @@ const source = fs.readFileSync(path.join(root, 'src/db/database.ts'), 'utf8');
 const seed = source.slice(source.indexOf('const list = ['), source.indexOf('// Derives Recovery Fee Engine inputs'));
 const categories = [...seed.matchAll(/id: "([^"]+)",[\s\S]*?name_en: "([^"]+)",[\s\S]*?name_sw: "([^"]+)",[\s\S]*?total_fee: (\d+),[\s\S]*?is_sensitive_document: (true|false)/g)]
   .map((m) => ({ id: m[1], name_en: m[2], name_sw: m[3], total_fee: +m[4], is_sensitive_document: m[5] === 'true' }));
+let syntheticAgentQueueMode = 'success';
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/__audit/agent-queue-mode') {
+    syntheticAgentQueueMode = url.searchParams.get('mode') === 'error' ? 'error' : 'success';
+    res.writeHead(204).end();
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
+    if (url.pathname === '/api/agents/queue' && syntheticAgentQueueMode === 'error') {
+      res.statusCode = 503;
+      res.end(JSON.stringify({ error: 'Synthetic Agent queue unavailable' }));
+      return;
+    }
     const responses = {
       '/api/categories': categories,
       '/api/stats': { activeAgentsCount: 0 }, '/api/items/search': [],
@@ -396,6 +407,36 @@ try {
     }
     results.surfaces.push({ authenticated: true, view: 'agent', ...agentAuthenticated });
     screenshots.push(await captureFullPage(`agent-authenticated-${width}`));
+
+    // Exercise the authenticated queue's failure and recovery path once at
+    // desktop width. The server-side mode switch is a local synthetic route;
+    // it never reaches the production API or changes application data.
+    if (width === 1366) {
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=error')");
+      await evaluate("window.setView('admin')"); await sleep(500);
+      await evaluate("window.setView('agent')"); await sleep(900);
+      const queueFailure = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: document.querySelector('[role="alert"]')?.innerText || '',
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (queueFailure.hasProfile || !queueFailure.alert || queueFailure.scrollWidth > queueFailure.width) {
+        throw new Error(`Authenticated Agent queue error state failed: ${JSON.stringify(queueFailure)}`);
+      }
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=success')");
+      const retryClicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Retry');if(!b)return false;b.click();return true})()`);
+      if (!retryClicked) throw new Error('Authenticated Agent queue Retry action was not found');
+      await sleep(900);
+      const queueRecovered = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: !!document.querySelector('[role="alert"]'),
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (!queueRecovered.hasProfile || queueRecovered.alert || queueRecovered.scrollWidth > queueRecovered.width) {
+        throw new Error(`Authenticated Agent queue retry did not recover: ${JSON.stringify(queueRecovered)}`);
+      }
+      results.surfaces.push({ authenticated: true, view: 'agent', state: 'queue-retry', queueFailure, queueRecovered });
+    }
 
     await evaluate("window.setView('admin')"); await sleep(1200);
     const adminAuthenticated = await evaluate(`({
