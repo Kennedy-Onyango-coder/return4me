@@ -103,16 +103,16 @@ Status: IN PROGRESS — corrections committed in this branch.
 - [x] Correct the Batch 4–6 settlement policy document to reflect automatic system approval, early Admin approval, and no routine Admin dependency.
 - [x] Refresh payment launch readiness evidence with current CI and Phase 2 shared limiter implementation.
 - [x] Record owner-supplied wallet observations without exposing IDs or credentials.
-- [ ] Correct stale source comments in settlement executor/database code without changing runtime behaviour.
+- [x] Correct stale source comments in settlement executor/database code without changing runtime behaviour.
 - [ ] Run focused financial tests and full CI on exact branch head.
 
 ### Batch 3.2 — automatic settlement and payment reconciliation test hardening
 
-- [ ] Add direct behavioural coverage for the background automatic settlement worker (preflight blockers, system approval, early Admin approval, deadline, CAS race, pause, holds and provider uncertainty).
+- [x] Add direct behavioural coverage for the background automatic settlement worker (preflight blockers, system approval, early Admin approval, deadline, CAS race, pause, holds and provider uncertainty).
 - [ ] Reconfirm collection callback, missed-webhook recovery, late-payment recovery and duplicate-session CAS behaviour.
 - [ ] Reconfirm payout status parsing and strict transaction-to-ledger evidence matching.
 - [ ] Reconfirm no automatic resubmission for unknown/accepted/submitting/rejected/legacy-null outcomes.
-- [ ] Full Vitest, typecheck, build, browser audit, responsive audit, dependency audit and secret guard must pass.
+- [ ] Full Vitest, typecheck, build, browser audit, responsive audit, dependency audit and secret guard must pass on the exact branch head.
 
 ### Batch 3.3 — provider acceptance (blocked pending owner/provider action)
 
@@ -136,5 +136,6 @@ Status: IN PROGRESS — corrections committed in this branch.
 - [x] Inspected settlement policy, readiness, executor, database CAS, payout reconciliation, provider adapters and related tests read-only.
 - [x] Created isolated branch `security/phase-3-financial-integrity` from exact main SHA.
 - [x] Corrected the four roadmap/readiness/provider documents in Batch 3.1.
-- [ ] Correct stale source comments and add direct worker behavioural tests.
+- [x] Correct stale source comments and add direct worker behavioural tests.
+- [ ] Run full exact-head CI and fix any failures.
 - [ ] Open review PR after all exact-head checks pass; no merge or deployment without separate approval.
