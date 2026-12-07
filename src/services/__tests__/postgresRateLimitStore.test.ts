@@ -24,6 +24,21 @@ describe('PostgresRateLimitStore', () => {
     expect(values?.[1]).toBe(300_000);
   });
 
+  it('issues concurrent hits as independent atomic database increments', async () => {
+    let total = 0;
+    const query = vi.fn(async () => {
+      total += 1;
+      return { rows: [{ total_hits: total, reset_at: new Date(Date.now() + 60_000) }] };
+    });
+    const store = new PostgresRateLimitStore({ query }, 'concurrent-login', SECRET);
+    const results = await Promise.all(Array.from({ length: 64 }, () => store.increment('shared-client')));
+
+    expect(query).toHaveBeenCalledTimes(64);
+    expect(results.map((result) => result.totalHits).sort((a, b) => a - b))
+      .toEqual(Array.from({ length: 64 }, (_, index) => index + 1));
+    expect(query.mock.calls.every(([sql]) => String(sql).includes('ON CONFLICT (key_hash) DO UPDATE'))).toBe(true);
+  });
+
   it('isolates equal client keys across limiter namespaces', async () => {
     const queryA = vi.fn(async () => ({ rows: [{ total_hits: 1, reset_at: new Date(Date.now() + 1000) }] }));
     const queryB = vi.fn(async () => ({ rows: [{ total_hits: 1, reset_at: new Date(Date.now() + 1000) }] }));
