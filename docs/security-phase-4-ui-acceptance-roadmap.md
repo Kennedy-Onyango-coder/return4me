@@ -164,3 +164,11 @@ The user approved combining the remaining public/Finder/claimant acceptance (4.1
 - Claim/rejection lifecycle and Owner-only category correction are separate policy gaps; do not invent or silently change them during UI acceptance.
 - Finder/Agent/Platform split remains 33%/25%/42%; Platform bears IntaSend disbursement fees.
 - Automatic settlement remains subject to the configured 30-minute review deadline and every existing hold/eligibility/reconciliation safeguard; disputes pause payout; no blind retry; all-or-nothing submission remains in force.
+
+
+### CI runner startup incident — PR #110 attempt 1
+
+- Workflow run #1293 / ID `47900379166` targeted exact head `bf2fa3aa114676d45e565766e8b1f6bd710a3371` and ended with GitHub Actions conclusion `startup_failure`.
+- GitHub returned zero jobs for the run and zero check runs for the commit. This means no repository workflow step, test, build or browser audit executed; it is not evidence of an application-code test failure.
+- GitHub rejected the failed-job retry endpoint because the run cannot be retried. A new commit is therefore being used to request a fresh PR workflow run without altering application behavior.
+- Do not mark any acceptance checks complete or merge until a new exact-head run executes and passes.
