@@ -1,0 +1,93 @@
+# Return4me — Phase 1 + Phase 2 Engineering Roadmap
+
+Last updated: 2026-12-07
+Repository: https://github.com/Kennedy-Onyango-coder/return4me
+Production branch: `main`
+Working branch: `security/phase-1-2-hardening`
+Baseline commit: `42273fb982687697ba3dd684b36c631ad7ffec83` (2026-12-06)
+Baseline CI run: [#1233](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47683216350) — failed in test step before build/browser/responsive/secret checks.
+
+## Operating rules (carry forward between chats)
+
+- Work only in the exact repository above; never substitute `return4me_final`.
+- GitHub-first: inspect the target branch, HEAD, open PRs and CI before every batch. Make code changes directly in GitHub on an isolated feature branch.
+- Preserve every existing branch, open PR, commit, file and staged/ongoing change. Current open PRs observed at kickoff: #100, #89 and draft #13. Do not rewrite, retarget, merge or close them as part of this work.
+- Do not merge to `main`, deploy, change Render settings/environment variables, run production migrations, call live payment providers, initiate payouts, move money, force-release funds, or delete production data without a separate explicit authorization.
+- Never weaken/remove a security assertion merely to obtain a green workflow. Repair real defects or update obsolete tests to assert the current intended behaviour at equal or stronger strength.
+- Preserve existing APIs, user journeys, financial controls, permissions, email-only notifications, original Return4me branding and responsive/low-bandwidth requirements.
+- Payment invariants: Finder 33%, Agent 25%, Platform 42%; disputes pause settlement; payout initiation remains manual/admin-authorized. IntaSend fees remain platform responsibility. Audits/tests must use mocks/synthetic fixtures only.
+- Sensitive identity documents remain private. Public views fail closed: sensitive photos, names, numbers and private descriptions must not leak. Finder found-item photo is mandatory; lost-item photo optional; no account required to submit a found report.
+- No SMS, public Agent Portal, customer-facing AI labels, robot imagery, escrow marketing language or emojis in customer-facing UI.
+- For every batch: inspect exact baseline; preserve unrelated changes; implement; run focused tests, full test suite, typecheck, production build, browser/responsive audits and all GitHub Actions; fix failures until exact-head CI is green. Report actual evidence, never infer success.
+- Merge and deployment are separate approval gates. A passing PR is not authorization to merge.
+- Keep this roadmap updated with completed/current/pending/blocked work and acceptance evidence.
+
+## Phase 1 — CI baseline stabilization
+
+Status: IN PROGRESS
+
+### Baseline evidence
+
+Latest main commit: `42273fb982687697ba3dd684b36c631ad7ffec83`.
+
+Latest workflow: 429 test files passed, 6 failed; 7,223 tests passed, 15 failed, 10 skipped. Typecheck passed. Build, browser audit, responsive audit and committed-secret guard were skipped because the test step failed.
+
+Failure groups recorded from run #1233:
+1. `categoryNameSwRetentionC1.test.ts` — 3 selector-predicate tests; test extracts a TypeScript-annotated callback and compiles it with JavaScript `new Function`.
+2. `claimEntryAuthContract.test.ts` — 1 assertion expects an obsolete direct sign-in gate in Browse; current intended flow opens the public item detail route, whose claim action performs the session check.
+3. `countyAwareSearchAndSurfacing.test.ts` — 3 source contracts expect the pre-Group-B `handleSearch` signature and pre-artboard county markup; verify real county/area parameters and canonical county options remain wired.
+4. `customerDashboardUx09.test.ts` — 6 source contracts pin obsolete handler signatures, transition counts, Button counts and old presentation token counts; re-baseline against current OwnerView source without relaxing journey invariants.
+5. `r1DiscoveryArtboards.test.ts` — 1 assertion expects old inline media props; current Browse uses an inline card and sensitive-media predicate. Strengthen assertion to verify the actual fail-closed branch and no sensitive URL reaches an image element.
+6. `r4mFoundation.test.ts` — 1 assertion detects a mobile-only sensitive-panel override appended to the copied artboard stylesheet. Keep the handoff stylesheet byte-identical and move the responsive override to a separate scoped override file.
+
+### Acceptance gates
+
+- All 435+ Vitest test files pass; zero failing tests.
+- `npm run lint` passes.
+- `npm run build` passes.
+- `npm run audit:browser` passes with synthetic data.
+- `npm run audit:responsive` passes in strict mode with synthetic data.
+- Committed-secret guard passes.
+- Every GitHub Actions job for the exact PR head passes.
+- Existing payment, claim, auth, privacy, agent and admin behaviours remain covered by regression tests.
+
+## Phase 2 — Security hardening
+
+Status: NOT STARTED (after Phase 1 baseline repair)
+
+### Scope
+
+1. Distributed abuse controls: audit all `express-rate-limit` instances, trusted proxy assumptions, identity keying, shared-instance behaviour and fail-closed handling. Implement a durable shared store only with an idempotent schema path and tests for concurrent increments, expiry, skip-success decrement and database failure. Never store raw phone numbers or IP addresses as limiter keys.
+2. Authentication/session: regression-test JWT algorithm restrictions, admin pending-2FA isolation, token-version revocation, agent active-status checks, customer session expiry/revocation, OTP expiry/attempt invalidation and safe return paths.
+3. Authorization/access control: test unauthenticated, wrong-role, suspended-agent, stale-admin-token and cross-customer object access on sensitive routes.
+4. Sensitive media and uploads: test malformed base64, MIME/magic-byte mismatch, oversized and decompression-bomb images, unsupported formats, Sharp re-encoding, private object keys, presigned URL expiry and fail-closed production storage configuration. Do not claim image re-encoding is equivalent to malware scanning.
+5. Webhooks/payments: test signature/challenge validation, event idempotency, invoice/session/amount reconciliation, duplicate callbacks, failed/pending/confirmed transitions, payout destination checks and dispute holds using provider mocks only. No live IntaSend calls or money movement.
+6. Security headers and request parsing: validate CSP, HSTS, frame protections, CORS allowlist, body-size controls and reverse-proxy IP derivation against the real frontend asset/API requirements before tightening any policy.
+7. Supply chain/CI: run dependency vulnerability analysis, secret scanning independently of tests, add practical SAST/dependency gates, pin third-party GitHub Actions to immutable SHAs where feasible, and document release provenance/branch-protection checks.
+8. Logging/privacy: verify redaction of OTPs, credentials, document numbers, phone numbers and payment references; review retention of historical audit data and ensure operational logs do not disclose private evidence.
+
+### Phase 2 acceptance
+
+- New regression tests cover each changed security boundary and fail against the vulnerable behaviour.
+- No payment/provider calls; provider adapters are mocked.
+- No production DB, Render or Backblaze changes are made from this branch.
+- Full Phase 1 gates remain green after hardening.
+- Security scan results are reported with severity, reachability, fix and residual risk; no vulnerability is declared fixed without evidence.
+
+## Later phases (do not start until Phase 1 + 2 are complete and accepted)
+
+- Phase 3: financial integrity and end-to-end payment/settlement reconciliation.
+- Phase 4: complete public, Finder, claimant, Agent Hub and Admin UI/functional/accessibility acceptance.
+- Phase 5: Render, Neon, Backblaze, email, backups, monitoring and deployment configuration verification.
+- Phase 6: independent final acceptance and controlled penetration test.
+
+## Current execution checkpoint
+
+- [x] Confirm exact repository and main baseline.
+- [x] Record open PRs and preserve them.
+- [x] Create isolated branch from exact main SHA.
+- [ ] Repair all baseline CI failures without weakening behaviour/security contracts.
+- [ ] Run all Phase 1 gates to green.
+- [ ] Implement Phase 2 hardening and regression tests.
+- [ ] Run all Phase 1 + 2 gates to green on exact PR head.
+- [ ] Open review PR with evidence; do not merge or deploy without separate approval.
