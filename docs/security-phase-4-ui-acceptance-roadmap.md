@@ -3,8 +3,8 @@
 Last updated: 2026-12-07
 Repository: https://github.com/Kennedy-Onyango-coder/return4me
 Production branch: `main`
-Working branch: `security/phase-4-1-public-finder-claimant-audit`
-Phase 4 baseline: `f4ea3a9f21fcfb1b6d4910ffa9c82bc181b37bd6` (PR #106 merge)
+Working branch: `security/phase-4-2-4-3-agent-admin-audit`
+Phase 4 baseline: `0fd972fc14a845c97939944e37e50b8776943046` (PR #107 merge)
 
 ## Operating rules
 
@@ -53,6 +53,21 @@ Phase 4 validates the real end-to-end experience across public, Finder, claimant
 - [ ] Trace Finder → Agent → Admin → claimant → backend → notification/social paths end to end with synthetic data.
 - [ ] Verify shared status/copy consistency, privacy boundaries, accessibility, route restoration, slow-network behaviour and no horizontal overflow.
 - [ ] Publish exact test/browser evidence and unresolved blockers; update the production-readiness decision without claiming live provider acceptance.
+
+
+## Phase 4.1 merge checkpoint
+
+- Initial Finder required-field validation repair merged through PR #107.
+- Merge commit: `0fd972fc14a845c97939944e37e50b8776943046`.
+- Exact-head PR validation run #1281 / run ID `47831730864`: both `Lint, test, build` and `Dependency and secret security` completed successfully.
+- The initial validation repair closes the whitespace-only found-location and non-sensitive description defects. It does NOT by itself mark every public/Finder/claimant acceptance item in Batch 4.1 complete; the broader public/Finder/claimant checklist remains open for cross-surface acceptance.
+
+## Combined implementation batch — 4.2 + 4.3
+
+Working branch: `security/phase-4-2-4-3-agent-admin-audit`.
+Base: PR #107 merge commit `0fd972fc14a845c97939944e37e50b8776943046`.
+
+The user approved combining the Agent Hub audit (Batch 4.2) and Admin console/governance audit (Batch 4.3) into one isolated implementation batch. Keep the existing 4.2 and 4.3 requirements above as the acceptance checklist. Inspect actual routes, component behaviour, permissions and tests before changing code. Preserve the flat existing admin-role policy; do not invent Owner/admin privilege tiers or change the separately unresolved Owner-only category correction policy. No live provider calls, payment actions, production data, migrations, infrastructure changes or deployment.
 
 ## Baseline observations at Phase 4 start
 

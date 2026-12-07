@@ -17,10 +17,21 @@ const source = fs.readFileSync(path.join(root, 'src/db/database.ts'), 'utf8');
 const seed = source.slice(source.indexOf('const list = ['), source.indexOf('// Derives Recovery Fee Engine inputs'));
 const categories = [...seed.matchAll(/id: "([^"]+)",[\s\S]*?name_en: "([^"]+)",[\s\S]*?name_sw: "([^"]+)",[\s\S]*?total_fee: (\d+),[\s\S]*?is_sensitive_document: (true|false)/g)]
   .map((m) => ({ id: m[1], name_en: m[2], name_sw: m[3], total_fee: +m[4], is_sensitive_document: m[5] === 'true' }));
+let syntheticAgentQueueMode = 'success';
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/__audit/agent-queue-mode') {
+    syntheticAgentQueueMode = url.searchParams.get('mode') === 'error' ? 'error' : 'success';
+    res.writeHead(204).end();
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
+    if (url.pathname === '/api/agents/queue' && syntheticAgentQueueMode === 'error') {
+      res.statusCode = 503;
+      res.end(JSON.stringify({ error: 'Synthetic Agent queue unavailable' }));
+      return;
+    }
     const responses = {
       '/api/categories': categories,
       '/api/stats': { activeAgentsCount: 0 }, '/api/items/search': [],
@@ -37,6 +48,54 @@ const server = http.createServer((req, res) => {
           status: 'active', created_at: null, updated_at: null,
         },
       },
+      // PHASE 4.2 — synthetic authenticated Agent Hub read model. This token is
+      // local to the isolated browser profile and is never sent to a real API.
+      '/api/agents/queue': {
+        agent: {
+          business_name: 'Synthetic Audit Agent',
+          location_address: 'Central Business District, Nairobi',
+          payout_method_type: 'Personal M-Pesa',
+          mpesa_till_or_paybill: '2547******78',
+          shop_photo_url: null,
+          has_shop_photo: true,
+          has_id_document: true,
+        },
+        earnings: {
+          totalEarned: 0, completedPayoutsCount: 0,
+          pendingSettlementEarnings: 0, pendingSettlementsCount: 0,
+          disputedSettlementEarnings: 0, disputedSettlementsCount: 0,
+          reviewRequiredEarnings: 0, reviewRequiredCount: 0,
+        },
+        pendingDropoffs: [],
+        holdingItems: [],
+      },
+      '/api/agents/payout-settings': {
+        payout: {
+          method: 'Personal M-Pesa', masked_destination: '••••••••5678',
+          eligible: true, risk_class: 'low', format_check_only: true,
+          phone_ownership_verified: false, phone_ownership_verified_at: null,
+          admin_call_attested: false, admin_call_attested_at: null,
+        },
+        verification: {
+          verification_available: false, channel: 'none', configured_channel: 'none',
+          reason: 'no_delivery_channel_configured',
+          message: 'Synthetic audit: no verification code was sent.',
+        },
+        pending_request: null,
+        latest_request: null,
+      },
+      '/api/admin/dashboard': {
+        stats: {
+          pendingAgentsCount: 0, itemsAtAgentCount: 0,
+          escrowHeldAmount: 0, escrowHeldCount: 0, totalRevenue: 0,
+        },
+        agents: [], disputes: [], items: [], ledger: [], pendingSettlements: [],
+        auditLogs: [], currentAdminTotpEnabled: false, socialPublishingPaused: false,
+      },
+      '/api/admin/settings/pause-status': {
+        statuses: { reports: false, claims: false, payments: false, payouts: false, handovers: false },
+      },
+      '/api/admin/categories': categories,
     };
     if (url.pathname === '/api/claims/lookup') {
       let body = ''; req.on('data', chunk => body += chunk);
@@ -323,6 +382,78 @@ try {
       results.modal.push(snapshot);
     }
   }
+  // PHASE 4.2 + 4.3 — authenticated dashboard acceptance with synthetic
+  // localStorage tokens and synthetic API responses. The existing anonymous
+  // Agent/Admin checks above remain intact; this second pass exercises the real
+  // authenticated branches instead of mistaking the sign-in screen for a
+  // dashboard acceptance result. The synthetic tokens never leave this local
+  // server/browser profile and the server blocks external network access.
+  const syntheticAgentToken = 'synthetic-agent-token-for-browser-audit-only';
+  const syntheticAdminToken = 'eyJhbGciOiJub25lIn0.eyJyb2xlIjoiYWRtaW4iLCJ1c2VybmFtZSI6ImF1ZGl0LWFkbWluIiwidXNlcklkIjoiYXVkaXQtYWRtaW4ifQ.synthetic';
+  await evaluate(`localStorage.setItem('agent_token', ${JSON.stringify(syntheticAgentToken)}); localStorage.setItem('admin_token', ${JSON.stringify(syntheticAdminToken)});`);
+  await call('Page.reload'); await sleep(1400);
+  for (const width of [390, 1366]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
+    await evaluate("window.setView('agent')"); await sleep(1100);
+    const agentAuthenticated = await evaluate(`({
+      width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      heading: document.querySelector('h1,h2')?.innerText || '',
+      hasSyntheticProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+      hasAgentQueue: /agent queue/i.test(document.body.innerText),
+      hasSignInGate: /sign in to your agent account/i.test(document.body.innerText),
+    })`);
+    if (!agentAuthenticated.hasSyntheticProfile || agentAuthenticated.hasSignInGate || agentAuthenticated.scrollWidth > agentAuthenticated.width) {
+      throw new Error(`Authenticated Agent Hub acceptance failed: ${JSON.stringify(agentAuthenticated)}`);
+    }
+    results.surfaces.push({ authenticated: true, view: 'agent', ...agentAuthenticated });
+    screenshots.push(await captureFullPage(`agent-authenticated-${width}`));
+
+    // Exercise the authenticated queue's failure and recovery path once at
+    // desktop width. The server-side mode switch is a local synthetic route;
+    // it never reaches the production API or changes application data.
+    if (width === 1366) {
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=error')");
+      await evaluate("window.setView('admin')"); await sleep(500);
+      await evaluate("window.setView('agent')"); await sleep(900);
+      const queueFailure = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: document.querySelector('[role="alert"]')?.innerText || '',
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (queueFailure.hasProfile || !queueFailure.alert || queueFailure.scrollWidth > queueFailure.width) {
+        throw new Error(`Authenticated Agent queue error state failed: ${JSON.stringify(queueFailure)}`);
+      }
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=success')");
+      const retryClicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Try again');if(!b)return false;b.click();return true})()`);
+      if (!retryClicked) throw new Error('Authenticated Agent queue Retry action was not found');
+      await sleep(900);
+      const queueRecovered = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: !!document.querySelector('[role="alert"]'),
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (!queueRecovered.hasProfile || queueRecovered.alert || queueRecovered.scrollWidth > queueRecovered.width) {
+        throw new Error(`Authenticated Agent queue retry did not recover: ${JSON.stringify(queueRecovered)}`);
+      }
+      results.surfaces.push({ authenticated: true, view: 'agent', state: 'queue-retry', queueFailure, queueRecovered });
+    }
+
+    await evaluate("window.setView('admin')"); await sleep(1200);
+    const adminAuthenticated = await evaluate(`({
+      width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      headings: [...document.querySelectorAll('h1,h2')].map(e => e.innerText.trim()).filter(Boolean).slice(0, 12),
+      hasOverview: /overview/i.test(document.body.innerText),
+      hasAdminSignInGate: /administrator sign in|admin sign in|enter your administrator password/i.test(document.body.innerText),
+    })`);
+    if (!adminAuthenticated.hasOverview || adminAuthenticated.hasAdminSignInGate || adminAuthenticated.scrollWidth > adminAuthenticated.width) {
+      throw new Error(`Authenticated Admin console acceptance failed: ${JSON.stringify(adminAuthenticated)}`);
+    }
+    results.surfaces.push({ authenticated: true, view: 'admin', ...adminAuthenticated });
+    screenshots.push(await captureFullPage(`admin-authenticated-${width}`));
+  }
+  // Remove synthetic credentials before the isolated browser is closed.
+  await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
+
   if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
   const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
     ? path.resolve(process.env.R4M_BROWSER_AUDIT_OUTPUT)
