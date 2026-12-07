@@ -112,6 +112,30 @@ export default function ReportLostStep3Reference() {
                   A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.
                 </p>
               </div>
+              <div style={{ padding: "18px", borderRadius: "18px", border: "1px solid #E4DDCC", display: "flex", gap: "14px", alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ width: "44px", height: "44px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "grid", placeItems: "center", flex: "none" }}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                </span>
+                <div style={{ flex: "1", minWidth: "220px" }}>
+                  <div style={{ fontWeight: "800" }}>
+                    Use my current location
+                  </div>
+                  <div className="help" style={{ fontSize: "13.5px" }}>
+                    Optional. Your browser asks permission only when you press this. It fills in the county and area for you.
+                  </div>
+                </div>
+                <button type="button" className="btn btn-g" style={{ minHeight: "44px" }}>
+                  Use my location
+                </button>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", color: "#6B786F", fontSize: "12px", fontWeight: "800", letterSpacing: ".14em" }}>
+                <span style={{ flex: "1", height: "1px", background: "#E4DDCC" }} />
+                OR ENTER MANUALLY
+                <span style={{ flex: "1", height: "1px", background: "#E4DDCC" }} />
+              </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
                 <div className="fld">
                   <label className="lbl" htmlFor="w1">

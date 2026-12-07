@@ -156,6 +156,29 @@ export default function ReportFoundStep2DocumentReference() {
                   </span>
                 </div>
               </div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "16px" }}>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x7">
+                    Institution (academic documents)
+                  </label>
+                  <input id="x7" className="in" placeholder="e.g. University of Nairobi" />
+                  <span className="help">
+                    Only for a certificate or transcript. Visible to the owner only after verification.
+                  </span>
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x8">
+                    Qualification
+                  </label>
+                  <input id="x8" className="in" placeholder="e.g. BSc Computer Science" />
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="x9">
+                    Year of issue
+                  </label>
+                  <input id="x9" className="in m" placeholder="e.g. 2021" />
+                </div>
+              </div>
             </div>
           </div>
           <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>

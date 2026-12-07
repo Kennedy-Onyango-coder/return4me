@@ -211,6 +211,12 @@ export default function ReportFoundStep5Reference() {
                 </dd>
               </dl>
             </div>
+            <div style={{ padding: "16px 18px", borderRadius: "16px", background: "#F1ECDF", fontSize: "12.5px", color: "#3D4D44", lineHeight: "1.6" }}>
+              {"By submitting this report, you confirm that the details are true and that you found this item. "}
+              <span style={{ display: "block", marginTop: "8px", fontWeight: "700", color: "#145236" }}>
+                Finder Privacy Notice · How we use your information · Public Listing and Image Disclosure Notice
+              </span>
+            </div>
           </div>
           <div style={{ marginTop: "30px", paddingTop: "22px", borderTop: "1px solid #EFE9DB", display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap" }}>
             <button className="btn btn-g" /* onClick -> back */>

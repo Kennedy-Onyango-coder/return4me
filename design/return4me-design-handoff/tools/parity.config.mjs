@@ -371,6 +371,40 @@ const walkFinderToContact = async (page) => {
   await page.waitForTimeout(500);
 };
 
+/**
+ * The REVIEW step's own answers, typed the way the drawing prints them.
+ *
+ * reference/jsx/ReportFound--step-5.tsx draws four summary tiles with fixed
+ * sample answers: item name "Paper Punch", description "Not provided" (the
+ * field left empty on purpose), brand · model · colour "Kangaroo · 520 · Blue",
+ * and the two masked contacts "0712 ••• 345" / "j••••@gmail.com" — a phone
+ * ending 345 and a gmail address. Walking the review with the describe step's
+ * prose changed what the tiles printed ("Blue Kangaroo 520 paper punch" as the
+ * description, "Not provided" for brand/model/colour) and cost the 390px state
+ * a wrapped line in each of two rows. The drawing's answers are typed here and
+ * nowhere else: the describe and contact states keep their own.
+ */
+const walkFinderToReview = async (page) => {
+  await walkFinderToIdentify(page);
+  await page.getByLabel('Item name').fill('Paper Punch');
+  // The describe stage requires a description for a non-document item before it
+  // lets the Finder continue, so a short one is typed and the long drawn
+  // sentence is what the REVIEW is not given: the artboard's own review tile
+  // prints "Not provided", and any value short enough to stay on one line keeps
+  // the tile the height the drawing gives it.
+  await page.getByLabel('Item description').fill('Kangaroo punch');
+  await page.getByLabel('Brand or manufacturer').fill('Kangaroo');
+  await page.getByLabel('Model', { exact: true }).fill('520');
+  await page.getByLabel('Colour', { exact: true }).fill('Blue');
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+  await fillFinderLocation(page);
+  await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
+  await page.waitForTimeout(500);
+  await page.getByLabel('M-Pesa phone number').fill('0712333345');
+  await page.getByLabel('Email address').fill('jwanjiru@gmail.com');
+};
+
 /** Stage 1 accepts the photograph and advances; stage 2 is "Identify". */
 const walkFinderToIdentify = async (page) => {
   await uploadFinderPhoto(page);
@@ -685,6 +719,13 @@ export default {
       await page.waitForTimeout(900);
     },
     mask: [],
+    // The 220×180 tile holds the VISITOR'S OWN photograph. The drawing stands a
+    // sample illustration in that frame (a blue bag, 198×162 of the tile), and
+    // the harness uploads its own PNG, so the two pictures can never match and
+    // neither one is the design. The frame itself is still compared — radius,
+    // size, the drawn cream radial ground — because only the drawing's
+    // illustration is masked; nothing else on the state is.
+    refMask: ['div.ph > svg'],
     note: 'the accept state is the drawn photo tile beside the "Type confirmed" card; the type card below is the drawing\u2019s own',
   },
   'ReportFound--step-2-document': {
@@ -764,9 +805,7 @@ export default {
       await mockFoundAnalysis(page);
     },
     after: async (page) => {
-      await walkFinderToContact(page);
-      await page.waitForTimeout(250);
-      await fillFinderContact(page);
+      await walkFinderToReview(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(350);
     },
@@ -801,8 +840,19 @@ export default {
       await page.getByRole('button', { name: 'Submit found report', exact: true }).click();
       await page.waitForTimeout(900);
     },
-    mask: [],
-    note: 'the drawn dark board with the assigned agent, the drop-off code, the private link and the suggestion note; the agent phone is masked',
+    // ONE mask, and it is one line: the private progress link.
+    //
+    // The tracking URL is a live bearer credential the server mints and shows
+    // ONCE (services/email.ts, FJ-02B). The app must print the real URL — a
+    // masked stand-in would be useless to the Finder who has to save it — while
+    // the artboard draws the same line with its token masked
+    // (`return4me.co.ke/found/track?t=••••••••••••`). So exactly that line is
+    // masked on both pages: `div.m` is the drawn line's own class, and
+    // `:not(.code)` keeps the drop-off code block beside it out of the mask.
+    // Nothing else on this state is masked — the board, the agent, the code, the
+    // card frame, both buttons and every note are compared in full.
+    mask: ['div.m:not(.code)'],
+    note: 'the drawn dark board with the assigned agent, the drop-off code, the private link and the suggestion note; the agent phone is masked, and the one-line progress URL is masked on both sides because it is a shown-once credential',
   },
   // ---------------------------------------------------------------------------
   // GROUP D — the public entry boards: Become an Agent and the Sign in / Register

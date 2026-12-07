@@ -69,7 +69,7 @@ const REF = `http://127.0.0.1:${await new Promise((resolve, reject) => {
 // server lives and dies with this script.
 const DIST = path.join(ROOT, 'dist');
 let liveServer;
-const LIVE = process.env.PARITY_BASE_URL || 'http://127.0.0.1:4292';
+let LIVE = process.env.PARITY_BASE_URL || '';
 if (!process.env.PARITY_BASE_URL) {
   liveServer = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -79,18 +79,23 @@ if (!process.env.PARITY_BASE_URL) {
     res.writeHead(200, { 'content-type': types[path.extname(file)] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
   });
-  await new Promise((resolve, reject) => {
-    // Step past a port a previous run left held, instead of dying on EADDRINUSE.
+  // Step past a port a previous run left held, instead of dying on EADDRINUSE —
+  // and follow the port that was actually bound. Navigating to the hard-coded
+  // 4292 after stepping to 4293 asked a closed port for every live page and
+  // reported sixteen states as failures ("net::ERR_CONNECTION_REFUSED") that
+  // were really one stale listener.
+  const boundPort = await new Promise((resolve, reject) => {
     let port = 4292;
     const attempt = () => {
       liveServer.once('error', (err) => {
         if (err.code === 'EADDRINUSE' && port < 4292 + 40) { port += 1; setTimeout(attempt, 0); }
         else reject(err);
       });
-      liveServer.listen(port, '127.0.0.1', resolve);
+      liveServer.listen(port, '127.0.0.1', () => resolve(liveServer.address().port));
     };
     attempt();
   });
+  LIVE = `http://127.0.0.1:${boundPort}`;
 }
 
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}';

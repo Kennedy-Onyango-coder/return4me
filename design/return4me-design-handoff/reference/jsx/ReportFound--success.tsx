@@ -107,6 +107,9 @@ export default function ReportFoundSuccessReference() {
                 Q
               </span>
             </div>
+            <p style={{ margin: "0", fontSize: "13px", color: "#CFE3D6", maxWidth: "440px", lineHeight: "1.55" }}>
+              Write this code down or screenshot it now. The agent needs it to confirm your drop-off.
+            </p>
             <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", justifyContent: "center" }}>
               <button className="btn btn-o">
                 Copy code
@@ -133,6 +136,14 @@ export default function ReportFoundSuccessReference() {
                 Email it to me
               </button>
             </div>
+          </div>
+          <div style={{ padding: "16px 18px", borderRadius: "16px", background: "#F1ECDF", fontSize: "13.5px", color: "#3D4D44", lineHeight: "1.55" }}>
+            Email delivery could not be confirmed, so keep this page or copy your link now.
+          </div>
+          <div style={{ display: "flex", justifyContent: "center" }}>
+            <button className="btn btn-g">
+              Report another item
+            </button>
           </div>
           <div style={{ padding: "16px 18px", borderRadius: "16px", background: "#F1ECDF", fontSize: "13.5px", color: "#3D4D44", lineHeight: "1.55" }}>
             Your category suggestion was sent to Return4me for review. It doesn't change the price.
