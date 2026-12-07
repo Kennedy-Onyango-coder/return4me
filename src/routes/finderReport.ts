@@ -244,6 +244,9 @@ export function registerFinderReportRoutes(
       if (finderSelectedCategoryId && !finderSelectedCategory) {
         return res.status(400).json({ error: 'Please choose an available item type.' });
       }
+      if (finderSelectedCategory?.is_sensitive_document === false && !normalizedDescription) {
+        return res.status(400).json({ error: 'Please provide a description for this item.' });
+      }
 
       // -----------------------------------------------------------------------
       // PHASE 12 (P12-F1): the category is validated BEFORE any side effect.
@@ -416,9 +419,9 @@ export function registerFinderReportRoutes(
         document_name_fuzzy: fuzzyMaskedName,
         location_description: normalizedLocationDescription,
         // PHASE 9D: the Finder's explicit, canonical, server-validated county.
-        // `locationDescription` above is stored UNCHANGED — the user's own
-        // wording is never replaced, normalized in place, or overwritten by any
-        // provider result (see §8 of the Phase 9D brief).
+        // Only surrounding whitespace is trimmed; the Finder's own place
+        // wording is never replaced, geocoded into a different label, or
+        // overwritten by any provider result (see §8 of the Phase 9D brief).
         found_county: canonicalFoundCounty,
         administrative_unit_id: canonicalFoundAdministrativeUnit,
         // GEO-D+ — the county/sub-county above was explicitly chosen by the
