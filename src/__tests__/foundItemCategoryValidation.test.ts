@@ -27,7 +27,8 @@ function reportHandler(): string {
 describe('photo-first Finder reporting keeps category choice optional', () => {
   it('requires a real photo and item name while keeping category selection optional and editable', () => {
     const handler = reportHandler();
-    expect(handler).toContain("if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail)");
+    expect(handler).toContain("const normalizedLocationDescription = typeof locationDescription === 'string' ? locationDescription.trim() : '';");
+    expect(handler).toContain("if (!photoBase64 || !normalizedLocationDescription || !finderPhone || !finderEmail)");
     expect(handler).toContain("typeof req.body.itemName === 'string' ? req.body.itemName.trim() : ''");
     expect(handler).toContain("return res.status(400).json({ error: 'Please enter the item name.' });");
     expect(handler).not.toContain('resolveCategoryId(');
@@ -35,6 +36,12 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(finderView).toContain('Choose or correct the item type');
     expect(finderView).toContain('value={categoryManuallySet ? categoryId : suggestedCategoryId}');
     expect(finderView).toContain('setCategoryManuallySet(true)');
+  });
+
+  it('rejects whitespace-only descriptions for explicitly selected non-sensitive categories', () => {
+    const handler = reportHandler();
+    expect(handler).toContain("const normalizedDescription = typeof description === 'string' ? description.trim() : '';");
+    expect(handler).toContain("if (documentCategory && documentCategory.is_sensitive_document === false && !normalizedDescription)");
   });
 
   it('stores the model output only as a suggestion and always leaves the reported category unassigned', () => {
