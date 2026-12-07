@@ -91,7 +91,7 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - [x] Create isolated branch from exact main SHA.
 - [x] Repair all baseline CI failures without weakening behaviour/security contracts.
 - [x] Run all Phase 1 gates to green (CI #1238, all steps passed).
-- [ ] Implement Phase 2 hardening and regression tests.
+- [x] Implement Phase 2 core hardening and regression tests (distributed rate limiting, upload parsing, auth/session contracts, independent CI security job).
 - [ ] Run all Phase 1 + 2 gates to green on exact PR head.
 - [ ] Open review PR with evidence; do not merge or deploy without separate approval.
 
@@ -109,6 +109,7 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - [x] Add idempotent startup DDL and Drizzle/SQL schema definitions for hashed shared counters.
 - [x] Harden upload parsing: strict base64/data-URL validation, pre-allocation 8MB ceiling, full PNG/GIF signatures and declared MIME/magic-byte agreement.
 - [x] Add independent CI dependency-audit and secret-guard job.
-- [ ] Add/complete store, upload and auth regression tests; verify webhook/payment test coverage.
+- [x] Add store, upload and auth regression tests: atomic upsert, namespace HMAC privacy, parallel increment contract, expired buckets, skip-success decrement, store failure, malformed base64, MIME/magic mismatch, size ceiling, JWT algorithm/expiry/token-version and agent/admin live-session predicates.
+- [ ] Confirm existing webhook/payment regression coverage from the complete test run and add any missing cases with provider mocks only.
 - [ ] Run lint, full Vitest, build, browser/responsive audits and all CI jobs; fix failures on exact head.
 - [ ] Open review PR; no merge/deploy without separate authorization.
