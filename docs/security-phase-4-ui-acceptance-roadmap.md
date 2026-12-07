@@ -65,7 +65,7 @@ Phase 4 validates the real end-to-end experience across public, Finder, claimant
 ## Combined implementation batch — 4.2 + 4.3
 
 Working branch: `security/phase-4-2-4-3-agent-admin-audit`.
-Base: PR #107 merge commit `0fd972fc14a845c97939944e37e50b8776943046`.
+Base: PR #110 merge commit `aa04109d6b22fc3ea58de92f71836ceb9df0f335`.
 
 The user approved combining the Agent Hub audit (Batch 4.2) and Admin console/governance audit (Batch 4.3) into one isolated implementation batch. Keep the existing 4.2 and 4.3 requirements above as the acceptance checklist. Inspect actual routes, component behaviour, permissions and tests before changing code. Preserve the flat existing admin-role policy; do not invent Owner/admin privilege tiers or change the separately unresolved Owner-only category correction policy. No live provider calls, payment actions, production data, migrations, infrastructure changes or deployment.
 
@@ -130,7 +130,7 @@ No provider call, payment, payout, production data change, migration, infrastruc
 
 ## Combined implementation batch — 4.1 + 4.4
 
-Working branch: `security/phase-4-1-4-4-cross-surface-acceptance`.
+Working branch: `security/phase-4-2-4-3-agent-admin-acceptance`.
 Base: PR #109 merge commit `d8dd80349885417cc3b1b90c176dbaf4e9e66366`.
 
 The user approved combining the remaining public/Finder/claimant acceptance (4.1) with cross-surface regression and acceptance (4.4). Preserve the 4.1 and 4.4 checklists above. The existing HTTP lifecycle suite already exercises the synthetic found-item → public discovery → claimant claim/OTP → assigned Agent → email notification/payment/settlement boundaries; expand only where a verified gap remains. The browser audit already covers synthetic public routes and authenticated Agent/Admin read-only states; do not mistake those fixtures for production provider acceptance.
@@ -181,3 +181,28 @@ The user approved combining the remaining public/Finder/claimant acceptance (4.1
 - Root cause: the audit first mounted `/found/track` without a fragment to capture the safe invalid-link state, then navigated to the same document URL with only a fragment token. Fragment-only navigation does not remount the React component, while the tracking component intentionally reads its bearer fragment once on initial mount. The component therefore correctly retained the invalid-link state; the synthetic 503 retry scenario had not actually initialized.
 - Repair commit `d9b6152e38a0cf60b243a7463ae9eed958553662`: await confirmation that the synthetic 503 mode endpoint returned HTTP 204, then force a full document reload after setting the synthetic fragment so the browser audit exercises the actual first-mount behavior. No production component behavior or security boundary was weakened.
 - Pending: rerun full CI on the repaired exact head, inspect all jobs and browser/responsive evidence, then update this checkpoint with exact results. PR #110 remains open and must not be merged without explicit approval.
+
+
+## PR #110 — Phase 4.1 + 4.4 merge checkpoint
+
+- PR #110 merged to `main` as `aa04109d6b22fc3ea58de92f71836ceb9df0f335`.
+- Exact-head PR workflow #1295 / run ID `47904977944` passed both jobs: typecheck, full Vitest, production build, browser keyboard/focus acceptance, responsive/route acceptance, dependency audit and secret guard.
+- Post-merge main push workflow #1296 / run ID `47908444908` was still running when the next batch was started; dependency/secret security passed, while the lint/test/build job was still in progress. Record its final result only after completion.
+
+## Combined implementation batch — 4.2 + 4.3 (refreshed after PR #110)
+
+Working branch: `security/phase-4-2-4-3-agent-admin-acceptance`.
+Base: exact main merge commit `aa04109d6b22fc3ea58de92f71836ceb9df0f335`.
+
+- [x] Confirmed production repository, exact main SHA, and preserved open PRs #100, #89 and draft #13.
+- [x] Created this isolated branch from the PR #110 merge commit.
+- [x] Inspected current Agent Hub, payout settings, Agent document routes, Admin navigation registry, Admin console action-state model, Audit Log panel and existing security/acceptance tests.
+- [x] Confirmed existing tests already cover Agent document privacy, active-agent route ownership, payout settings integrity, Agent queue reliability, Admin route authorization, destructive-action in-flight state, payout confirmation and payout-integrity read models.
+- [x] Extended the synthetic browser audit to verify that the authenticated Agent Hub displays only the masked payout destination and never the synthetic unmasked destination.
+- [x] Extended the synthetic browser audit to visit all 17 registered Admin sections and assert the page heading, active navigation marker and absence of horizontal overflow at desktop width. The audit invokes no mutation actions and uses only synthetic zero-value data.
+- [ ] Validate the expanded browser audit syntax and behavior in exact-head CI; repair any fixture or navigation failures.
+- [ ] Complete the detailed Agent lifecycle and Admin governance audit against actual backend routes and permissions; add focused tests only for confirmed gaps.
+- [ ] Run focused tests, full Vitest, lint/typecheck, production build, browser keyboard/focus, responsive/route, dependency and secret checks on the exact PR head.
+- [ ] Keep all unverified lifecycle and governance acceptance items open; do not infer completion from navigation smoke tests.
+- [ ] Obtain explicit merge approval after all exact-head checks pass.
+
