@@ -15,6 +15,7 @@ export interface RateLimitQueryable {
  */
 export class PostgresRateLimitStore {
   private windowMs = 60_000;
+  private incrementCount = 0;
 
   constructor(
     private readonly pool: RateLimitQueryable,
@@ -62,6 +63,24 @@ export class PostgresRateLimitStore {
     if (!row) throw new Error('Rate-limit counter update returned no row.');
     const resetTime = new Date(row.reset_at as string | number | Date);
     if (!Number.isFinite(resetTime.getTime())) throw new Error('Rate-limit counter returned an invalid expiry.');
+
+    // Bound table growth without putting cleanup on the hot path. Every
+    // thousand increments per store instance removes at most 500 rows whose
+    // windows expired more than a day ago; cleanup failure never changes
+    // the admission decision above.
+    this.incrementCount += 1;
+    if (this.incrementCount % 1000 === 0) {
+      try {
+        await this.pool.query(`DELETE FROM api_rate_limit_counters
+          WHERE key_hash IN (
+            SELECT key_hash FROM api_rate_limit_counters
+            WHERE reset_at < now() - interval '24 hours'
+            ORDER BY reset_at LIMIT 500
+          )`);
+      } catch {
+        // Expired-row cleanup is best-effort; counter admission remains authoritative.
+      }
+    }
     return { totalHits: Number(row.total_hits), resetTime };
   }
 
