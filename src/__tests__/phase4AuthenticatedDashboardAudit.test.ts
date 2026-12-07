@@ -40,7 +40,7 @@ describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
       expect(middleware).toContain('authenticateJWT');
       expect(middleware).toContain('requireActiveAgent');
     }
-    const payoutAgentRoutes = [...agentPayoutRoutes.matchAll(/app\.(?:get|post)\(\s*['"]\/api\/agents\/[^'"]+['"]([^\n]*)/g)]
+    const payoutAgentRoutes = [...agentPayoutRoutes.matchAll(/app\.(?:get|post)\(\s*['"]\/api\/agents\/[^'"]+['"]([\s\S]{0,160}?)(?:async\s*\()/g)]
       .map((match) => match[1]);
     expect(payoutAgentRoutes.length).toBeGreaterThan(0);
     for (const middleware of payoutAgentRoutes) {
