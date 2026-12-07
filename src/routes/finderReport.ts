@@ -132,6 +132,8 @@ export function registerFinderReportRoutes(
       description,
       finderEmail,
     } = req.body;
+    const normalizedLocationDescription = typeof locationDescription === 'string' ? locationDescription.trim() : '';
+    const normalizedDescription = typeof description === 'string' ? description.trim() : '';
 
     if (await isPlatformOperationPaused(pauseSettingKey('reports'))) {
       return res.status(503).json({ error: PAUSED_MESSAGES.reports });
@@ -140,7 +142,7 @@ export function registerFinderReportRoutes(
     // PHASE 16.1 (BATCH 1) — the FOUND photo stays MANDATORY (a found item must
     // be photographable evidence), while the CATEGORY becomes optional: a finder
     // may hand in something without knowing which category it belongs to.
-    if (!photoBase64 || !locationDescription || !finderPhone || !finderEmail) {
+    if (!photoBase64 || !normalizedLocationDescription || !finderPhone || !finderEmail) {
       return res.status(400).json({ error: 'Please provide the photo, exact found location, M-Pesa phone number and email address.' });
     }
     const normalizedFinderPhone = toE164Kenyan(String(finderPhone).trim());
@@ -289,6 +291,9 @@ export function registerFinderReportRoutes(
       // number is never written to a row, audit entry, notification or log.
       const documentCategory = finderSelectedCategory || suggestedCategory;
       const isDocumentCategory = Boolean(documentCategory && documentCategory.is_sensitive_document !== false);
+      if (documentCategory && documentCategory.is_sensitive_document === false && !normalizedDescription) {
+        return res.status(400).json({ error: 'Please provide a description for this item.' });
+      }
       const documentDetailsReviewed = req.body.documentDetailsReviewed === true;
       const confirmedDocumentNumber = typeof req.body.confirmedDocumentNumber === 'string'
         ? req.body.confirmedDocumentNumber.trim()
@@ -327,7 +332,7 @@ export function registerFinderReportRoutes(
       const numericLat = coordinates ? coordinates.latitude : null;
       const numericLon = coordinates ? coordinates.longitude : null;
 
-      const matchingResult = await AgentMatchingService.assignNearestAgent(numericLat, numericLon, locationDescription, canonicalFoundCounty, canonicalFoundAdministrativeUnit);
+      const matchingResult = await AgentMatchingService.assignNearestAgent(numericLat, numericLon, normalizedLocationDescription, canonicalFoundCounty, canonicalFoundAdministrativeUnit);
       const assignedAgent = matchingResult.agent;
 
       // Upload found-item photo to S3 storage
@@ -409,7 +414,7 @@ export function registerFinderReportRoutes(
         ocr_extracted_name: null,
         document_number_hash: saltedHash,
         document_name_fuzzy: fuzzyMaskedName,
-        location_description: locationDescription,
+        location_description: normalizedLocationDescription,
         // PHASE 9D: the Finder's explicit, canonical, server-validated county.
         // `locationDescription` above is stored UNCHANGED — the user's own
         // wording is never replaced, normalized in place, or overwritten by any
@@ -436,7 +441,7 @@ export function registerFinderReportRoutes(
         flaggedForReview: isFlagged,
         isDescriptionOnly: false,
         // Private report context until the Agent confirms item sensitivity.
-        description: typeof description === 'string' ? description.trim().slice(0, 2000) || null : null,
+        description: normalizedDescription.slice(0, 2000) || null,
         is_sensitive_document: true,
         rejection_reason: null,
         locked_total_fee: null,
@@ -467,7 +472,7 @@ export function registerFinderReportRoutes(
           try {
             const proposal = await db.createCategoryProposal({
               name: normalizedCategoryProposal,
-              description: typeof description === 'string' ? description.trim().slice(0, 500) || null : null,
+              description: normalizedDescription.slice(0, 500) || null,
               sourceItemId: newItem.id,
               sourceRole: 'finder',
             });
@@ -522,7 +527,7 @@ export function registerFinderReportRoutes(
           render: () =>
             renderSendAdminNewReassignmentRequestEmail(
               newItem.id,
-              locationDescription,
+              locationDescription: normalizedLocationDescription,
               normalizedFinderPhone
             ),
         }).catch(err => console.error('[EMAIL NOTIFICATION ERROR] Admin reassignment email failed:', err));
