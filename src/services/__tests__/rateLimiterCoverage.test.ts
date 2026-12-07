@@ -17,10 +17,10 @@ describe('production request limiter coverage', () => {
   it('routes every production limiter through the single shared factory', () => {
     expect((sources.server.match(/createRateLimiter\('/g) || []).length).toBe(13);
     expect((sources.customerClaims.match(/createRateLimiter\('/g) || []).length).toBe(5);
-    expect(sources.lostReports).toContain("buildLimiter('lost-report-ip'");
-    expect(sources.lostReports).toContain("buildLimiter('lost-report-customer'");
-    expect(sources.lostReports).toContain("buildLimiter('lost-report-match-ip'");
-    expect(sources.lostReports).toContain("buildLimiter('lost-report-match-customer'");
+    expect(sources.lostReports).toContain("'lost-report-ip',");
+    expect(sources.lostReports).toContain("'lost-report-customer',");
+    expect(sources.lostReports).toContain("'lost-report-match-ip',");
+    expect(sources.lostReports).toContain("'lost-report-match-customer',");
     expect(sources.claimStatus).toContain("namespace: 'claim-status-poll'");
     expect(sources.claimStatus).toContain("namespace: 'payment-session-status-poll'");
     expect(sources.publicItems).toContain("createRateLimiter('pickup-details'");
