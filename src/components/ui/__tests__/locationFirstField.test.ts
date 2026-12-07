@@ -84,6 +84,19 @@ describe('Phase 2: the location action appears before County and Sub-county', ()
     expect(dividerIndex).toBeLessThan(countyIndex);
   });
 
+  it('places the card, the divider and the selectors 20px apart, as drawn', () => {
+    // GROUP C v2 — both report artboards lay this block out as a
+    // `flexDirection: column` with `gap: "20px"`
+    // (reference/jsx/ReportLost--step-3.tsx and ReportFound--step-3.tsx). The 12px
+    // Tailwind stack this replaces left the lost report's step 3 exactly 16px
+    // shorter than its artboard at BOTH widths — two gaps, 8px each.
+    const html = render();
+    expect(html).toContain('display:flex');
+    expect(html).toContain('flex-direction:column');
+    expect(html).toContain('gap:20px');
+    expect(html).not.toContain('class="space-y-3" data-testid="location-first-field"');
+  });
+
   it('renders the location action and explanation in English only', () => {
     const html = render();
     expect(html).toContain('Use my location');

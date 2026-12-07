@@ -1,7 +1,4 @@
 import React from 'react';
-import { MapPin, Loader2 } from 'lucide-react';
-import { ICON_SIZE } from './iconSize';
-import Button from './Button';
 
 // LOCATION-FIRST FIELD (Phase 2 — location-first ordering on every applicable
 // form). The shared shell that guarantees the required interaction order on
@@ -21,10 +18,73 @@ import Button from './Button';
 // and presents what the caller already owns, so the shared GPS contract in
 // services/browserLocation.ts and each form's county/sub-county logic are
 // untouched. It is fully localisable: every string is a bilingual pair.
+//
+// GROUP C v2 — THE DRAWN CARD. Both report artboards paint this block the same
+// way (reference/jsx/ReportLost--step-3.tsx and ReportFound--step-3.tsx): a
+// 44px icon tile, a bold title, one 13.5px explanation, a `.btn.btn-g` action
+// and the "OR ENTER MANUALLY" rule. The block used to be a generic Tailwind
+// stack (12px bold title, a full-width accent button repeating the title), so
+// the lost report's step 3 was 166px taller than its artboard on content the
+// drawing DID paint. The values below are copied from the drawing, one for
+// one; the `.btn` classes are the reporting pages' own button system, which is
+// what FinderView's identical card already ships. Nothing about the ordering,
+// the permission-on-press rule or the county/sub-county ownership changes.
+
+/** The drawn card frame. */
+const CARD: React.CSSProperties = {
+  padding: '18px',
+  borderRadius: '18px',
+  border: '1px solid #E4DDCC',
+  display: 'flex',
+  gap: '14px',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+};
+/** The drawn icon tile (44px, the recording green). */
+const ICON_TILE: React.CSSProperties = {
+  width: '44px',
+  height: '44px',
+  borderRadius: '12px',
+  background: '#E3EFE6',
+  color: '#0B3B26',
+  display: 'grid',
+  placeItems: 'center',
+  flex: 'none',
+};
+/**
+ * The drawn column. Both report artboards place the card, the divider and the
+ * manual selectors 20px apart — the stage is a `flexDirection: column` with
+ * `gap: "20px"` (reference/jsx/ReportLost--step-3.tsx and
+ * ReportFound--step-3.tsx). The 12px Tailwind stack this replaces left the lost
+ * report's step 3 exactly 16px shorter than its artboard at BOTH widths: two
+ * gaps, 8px each. The spacing is the drawing's, not a preference.
+ */
+const STACK: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+};
+/** The drawn "OR ENTER MANUALLY" rule. */
+const OR_DIVIDER: React.CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: '12px',
+  color: '#6B786F',
+  fontSize: '12px',
+  fontWeight: 800,
+  letterSpacing: '.14em',
+};
 
 export interface LocationFirstFieldProps {
-  /** English label for the location action. */
+  /** English label for the location action — the card's TITLE. */
   actionLabel: string;
+  /**
+   * Optional short label for the action BUTTON. The drawings title the card
+   * "Use my current location" and label the button "Use my location", so the
+   * two are separate strings; omitted, the button repeats `actionLabel`
+   * (which is what every non-report form did before this prop existed).
+   */
+  buttonLabel?: string;
   /** Why permission is requested, shown as the explanation above the action. */
   explanation: string;
   /** Live status line (loading text, success, denial, unavailable…). Optional. */
@@ -43,6 +103,7 @@ export interface LocationFirstFieldProps {
 
 export default function LocationFirstField({
   actionLabel,
+  buttonLabel,
   explanation,
   statusMessage,
   loading = false,
@@ -52,56 +113,57 @@ export default function LocationFirstField({
   id,
 }: LocationFirstFieldProps) {
   return (
-    <div id={id} className="space-y-3" data-testid="location-first-field">
-      {/* 1–3. The location action, its explanation, and its live status — all
-          BEFORE the manual selectors, both visually and in the DOM. */}
-      <div className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4 space-y-3">
-        <div className="flex gap-2.5">
-          <MapPin size={ICON_SIZE.emphasis} aria-hidden="true" className="text-[var(--appearance-accent)] shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <h4 className="text-caption font-bold text-[var(--appearance-text-primary)] leading-none">
-              {actionLabel}
-            </h4>
-            <p className="text-caption text-[var(--appearance-text-muted)] leading-normal">
-              {explanation}
-            </p>
-          </div>
+    <div id={id} style={STACK} data-testid="location-first-field">
+      {/* 1–2. The location action and its explanation, in the drawn card, BEFORE
+          the manual selectors both visually and in the DOM. */}
+      <div style={CARD}>
+        <span style={ICON_TILE} aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+        </span>
+        <div style={{ flex: 1, minWidth: 220 }}>
+          {/* The drawing sets the weight and lets the line inherit the page's
+              16px; the product's 14px base made this line 3px short, so the size
+              is spelled out. */}
+          <div style={{ fontWeight: 800, fontSize: '16px' }}>{actionLabel}</div>
+          <div className="help" style={{ fontSize: '13.5px' }}>{explanation}</div>
         </div>
-
-        <Button
+        {/* The action is the ONLY thing that requests permission: onDetect is
+            bound to this click and nowhere else. `aria-busy` carries the loading
+            state without unmounting the label; the word is the one FinderView's
+            identical card already ships. */}
+        <button
           type="button"
-          variant="accent"
-          size="md"
-          className="w-full"
+          className="btn btn-g"
+          style={{ minHeight: '44px' }}
           onClick={onDetect}
-          loading={loading}
-          loadingLabel={actionLabel}
+          disabled={loading}
+          aria-busy={loading || undefined}
           data-testid="location-action"
         >
-          {loading ? null : <MapPin size={ICON_SIZE.ui} aria-hidden="true" />}
-          <span>{actionLabel}</span>
-        </Button>
-
-        {/* 3. Concise, honest status. `detected` flips the tone to success. */}
-        {statusMessage ? (
-          <p
-            role="status"
-            aria-live="polite"
-            data-testid="location-status"
-            className={`text-caption leading-normal ${detected ? 'text-[var(--appearance-text-primary)]' : 'text-[var(--appearance-text-muted)]'}`}
-          >
-            {statusMessage}
-          </p>
-        ) : null}
+          {loading ? 'Locating…' : (buttonLabel ?? actionLabel)}
+        </button>
       </div>
 
-      {/* 4. The manual-entry divider. */}
-      <div className="flex items-center gap-3" aria-hidden="true">
-        <span className="h-px flex-1 bg-[var(--appearance-border)]" />
-        <span className="text-caption font-bold uppercase tracking-wider text-[var(--appearance-text-muted)]">
-          Or enter manually
-        </span>
-        <span className="h-px flex-1 bg-[var(--appearance-border)]" />
+      {/* 3. Concise, honest status. `detected` flips the tone to success. */}
+      {statusMessage ? (
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="location-status"
+          className={`help ${detected ? 'text-[var(--appearance-text-primary)]' : 'text-[var(--appearance-text-muted)]'}`}
+        >
+          {statusMessage}
+        </p>
+      ) : null}
+
+      {/* 4. The manual-entry divider, exactly as drawn. */}
+      <div style={OR_DIVIDER} aria-hidden="true">
+        <span style={{ flex: 1, height: '1px', background: '#E4DDCC' }} />
+        {'OR ENTER MANUALLY'}
+        <span style={{ flex: 1, height: '1px', background: '#E4DDCC' }} />
       </div>
 
       {/* 5–6. County and Sub-county, supplied by the caller. */}

@@ -902,14 +902,16 @@ export default function LostReportWizard({
             description={'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.'}
           />
 
-          {/* The restored location action, drawn by the shared primitive. The
-              updated artboard does not paint this block; the journey does, and
-              so does Report found step 3. The county / sub-county pair below is
-              passed to it as children, so the manual answer stays in charge. */}
+          {/* The drawn location action, rendered by the shared primitive. Both
+              report artboards paint this block; the county / sub-county pair
+              below is passed to it as children, so the manual answer stays in
+              charge. The card's title and its button are two different strings
+              in the drawing ("Use my current location" / "Use my location"). */}
           <LocationFirstField
             id="lost-location-first"
             actionLabel={'Use my current location'}
-            explanation={'Optional. Your browser asks permission only when you press this. It fills the county and sub-county you can edit below.'}
+            buttonLabel={'Use my location'}
+            explanation={'Optional. Your browser asks permission only when you press this. It fills in the county and area for you.'}
             statusMessage={gpsMessage || undefined}
             loading={gpsLoading}
             detected={Boolean(form.county)}

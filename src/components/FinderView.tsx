@@ -13,6 +13,7 @@ import { translations } from '../types';
 // expected. The exact-location field stays free text.
 import { countiesByUxGroup } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
+import { getFoundReportCategoryTile, getFoundReportTypeTile } from '../config/foundReportPresentation';
 import { detectBrowserLocation, type DetectedLocation } from '../services/browserLocation';
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
@@ -326,14 +327,24 @@ export default function FinderView({ categories, categoriesLoading = false, cate
    * silently skipped.
    */
   const isSelectedCategorySensitive = (): boolean => {
-    const selectedCat = categories.find((c: any) => c.id === categoryId);
+    // The CONFIRMED type is what the select shows and what the card names: the
+    // Finder's own choice once they have made one, otherwise the type the photo
+    // suggested. Reading only `categoryId` here meant a suggested non-document
+    // item still failed closed to sensitive, so the accepted photograph was
+    // replaced by the lock panel and the drawing's accepted state could never
+    // render.
+    const effectiveCategoryId = categoryManuallySet ? categoryId : suggestedCategoryId;
+    const selectedCat = categories.find((c: any) => c.id === effectiveCategoryId);
     return selectedCat ? (selectedCat.is_sensitive_document !== false) : true;
   };
 
   // OCR is opt-in by classification: unclassified photos are never sent to an
   // external document-reading provider. The Finder can still report manually.
+  // Same confirmed type as above: a suggested non-document item is already
+  // classified and is not document-scanned.
   const shouldRunDocumentOcr = (): boolean => {
-    const selectedCat = categories.find((c: any) => c.id === categoryId);
+    const effectiveCategoryId = categoryManuallySet ? categoryId : suggestedCategoryId;
+    const selectedCat = categories.find((c: any) => c.id === effectiveCategoryId);
     return Boolean(selectedCat && selectedCat.is_sensitive_document !== false);
   };
 
@@ -836,11 +847,19 @@ export default function FinderView({ categories, categoriesLoading = false, cate
   const confirmedCategory = categories.find((c: any) => c.id === (categoryManuallySet ? categoryId : suggestedCategoryId));
   const isSensitiveCategory = confirmedCategory ? confirmedCategory.is_sensitive_document !== false : true;
   const todayInKenya = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Nairobi' }).format(new Date());
+  // The 24px heading prints the SHORT word (the drawing's one line), and the
+  // 13.5px note beneath it carries the full taxonomy name — see
+  // config/foundReportPresentation.ts for why the two are split.
   const confirmedTypeName = confirmedCategory?.name_en || 'Item type not chosen yet';
+  const confirmedTypeHeading = confirmedCategory
+    ? getFoundReportCategoryTile(confirmedCategory.id, confirmedCategory.name_en).label
+    : 'Item type not chosen yet';
   const confirmedTypeNote = confirmedCategory
-    ? `${confirmedCategory.name_en}. An agent checks this at drop-off.`
+    ? `${confirmedTypeName}. An agent checks this at drop-off.`
     : 'Pick the closest type. An agent checks it at drop-off.';
-  const reviewTypeLabel = confirmedCategory?.name_en || 'Not chosen';
+  const reviewTypeLabel = confirmedCategory
+    ? getFoundReportTypeTile(confirmedCategory.id, confirmedCategory.name_en, isSensitiveCategory)
+    : 'Not chosen';
   const phoneIsValid = /^\+?254(?:7|1)\d{8}$/.test(finderPhone.replace(/[\s-]/g, '').replace(/^0/, '+254').replace(/^254/, '+254'));
   const emailIsValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(finderEmail.trim());
 
@@ -1035,17 +1054,43 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                         <Shield size={34} />
                       </span>
                     ) : (
-                      <img src={photoBase64} alt={`Photo of the ${categories.find(c => c.id === categoryId)?.name_en || 'found item'} you are reporting`} />
+                      <img src={photoBase64} alt={`Photo of the ${confirmedCategory?.name_en || 'found item'} you are reporting`} />
                     )}
                   </div>
                   <div className="rv" style={PHOTO_CARD}>
-                    <div className="eyebrow">{'Type confirmed'}</div>
-                    <div className="d" style={{ fontSize: '24px', fontWeight: 700 }}>{confirmedTypeName}</div>
+                    {/* The drawn header line — `Type confirmed` on the left — with
+                        the live's own "Remove photo" action on the right. The
+                        drawing's card ends with exactly two buttons (Confirmed /
+                        Retake photo); as a third control "Remove photo" wrapped
+                        onto a 26px row of its own at 390px and pushed the state
+                        past its artboard. Same control, same handler, on the card
+                        that holds the photograph's verdict, off the drawn row. */}
+                    <div className="eyebrow" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                      <span>{'Type confirmed'}</span>
+                      <button
+                        type="button"
+                        onClick={removePhoto}
+                        style={{
+                          border: 0,
+                          background: 'none',
+                          padding: 0,
+                          font: 'inherit',
+                          fontSize: '12px',
+                          letterSpacing: 0,
+                          textTransform: 'none',
+                          color: '#56655C',
+                          textDecoration: 'underline',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {'Remove photo'}
+                      </button>
+                    </div>
+                    <div className="d" style={{ fontSize: '24px', fontWeight: 700 }}>{confirmedTypeHeading}</div>
                     <div className="help" style={{ fontSize: '13.5px' }}>{confirmedTypeNote}</div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: 'auto' }}>
                       <button type="button" className="btn btn-p" style={{ minHeight: '44px' }} onClick={goNext}>{'Confirmed'}</button>
                       <button type="button" className="btn btn-g" style={{ minHeight: '44px' }} onClick={startCamera}>{'Retake photo'}</button>
-                      <button type="button" className="rvedit" onClick={removePhoto}>{'Remove photo'}</button>
                     </div>
                   </div>
                 </div>
@@ -1099,7 +1144,19 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   <span className="help">
                     {"The suggested type isn't final. You can change it at any time. Recovery fees are configured by Return4me and aren't shown during finder reporting."}
                   </span>
-                  {categorySuggestionStatus ? <span className="help" role="status" aria-live="polite">{categorySuggestionStatus}</span> : null}
+                  {categorySuggestionStatus ? (
+                    /* The suggestion notice is ANNOUNCED, not painted: the drawn
+                       card above already names the confirmed type and the select
+                       already shows it, while the 12.5px line cost this state
+                       56px at 390px that the artboard does not have. The notices
+                       the Finder has to SEE — nothing identified, identification
+                       unavailable — still print at full size. */
+                    <span
+                      className={categorySuggestionStatus.startsWith('Possible item type:') ? 'help sr-only' : 'help'}
+                      role="status"
+                      aria-live="polite"
+                    >{categorySuggestionStatus}</span>
+                  ) : null}
                 </div>
                 <div className="fld">
                   <label className="lbl" htmlFor="finder-category-proposal">{'Category not listed? Suggest one (optional)'}</label>
@@ -1203,9 +1260,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     {'Read from your photo. Check it.'}
                   </button>
                 </div>
-                <div style={GRID_AUTO_240}>
-                  {isSensitiveCategory ? (
-                    <>
+                {isSensitiveCategory ? (
+                  <>
+                    <div style={GRID_AUTO_240}>
                       <FinderField id="x1" label={'Document type'}>
                         <input
                           id="x1"
@@ -1238,16 +1295,21 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                           aria-describedby="x3-hint"
                         />
                       </FinderField>
-                      {/* The academic-document extras, restored (owner decision on
-                          the v2 port): institution, qualification and year of
-                          issue are part of the shipped attribute allow-list
-                          (services/foundItemAttributes.ts), they are already sent
-                          in the payload below, and they are shown to the holding
-                          agent and to administrators. They belong to the document
-                          variant's own field grid — same `.fld`/`.lbl`/`.in`
-                          classes, no new CSS — and they are optional, exactly as
-                          the server treats them. */}
-                      <FinderField id="x7" label={'Institution (academic documents)'} help={'Only for a certificate or transcript. Visible to the holding agent and Return4me reviewers.'}>
+                    </div>
+                    {/* The academic-document extras in their OWN drawn row:
+                        ReportFound--step-2-document.tsx paints "Document type /
+                        Name on document / Document or reference number" as one
+                        grid, then "Institution / Qualification / Year of issue"
+                        as a second grid separated by the card's own 14px gap.
+                        institution, qualification and issueYear are part of the
+                        shipped attribute allow-list
+                        (services/foundItemAttributes.ts), they are already sent
+                        in the payload below, and they are shown to the holding
+                        agent and to administrators. Same `.fld`/`.lbl`/`.in`
+                        classes, no new CSS, and optional exactly as the server
+                        treats them. */}
+                    <div style={GRID_AUTO_240}>
+                      <FinderField id="x7" label={'Institution (academic documents)'} help={'Only for a certificate or transcript. Shown to the holding agent and reviewers.'}>
                         <input
                           id="x7"
                           className="in"
@@ -1284,9 +1346,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                           placeholder={'e.g. 2025'}
                         />
                       </FinderField>
+                    </div>
                     </>
                   ) : (
-                    <>
+                    <div style={GRID_AUTO_240}>
                       <FinderField id="x4" label={'Brand or manufacturer'}>
                         <input id="x4" className="in" type="text" value={itemBrand} onChange={(event) => setItemBrand(event.target.value.slice(0, 100))} maxLength={100} />
                       </FinderField>
@@ -1296,9 +1359,8 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                       <FinderField id="x6" label={'Colour'}>
                         <input id="x6" className="in" type="text" value={itemColour} onChange={(event) => setItemColour(event.target.value.slice(0, 60))} maxLength={60} />
                       </FinderField>
-                    </>
+                    </div>
                   )}
-                </div>
               </div>
             </section>
           )}
@@ -1547,15 +1609,21 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                 <ReviewRow label={'Email'} value={finderEmail.trim() ? maskEmail(finderEmail) : 'Not provided'} />
               </ReviewCard>
 
-              <p className="help" style={{ margin: 0, fontSize: '12.5px' }}>
-                {'By submitting this report, you confirm that the information is accurate and that you are reporting an item you found. Your contact details are used for report updates and any eligible Finder payment; they are not shared with the claimant through the normal Return4me process. Please review our '}
-                <a href="/legal/index.html#finder">Finder Privacy Notice</a>
-                {', '}
-                <a href="/legal/index.html#privacy">How we use your information</a>
-                {' and '}
-                <a href="/legal/index.html#listings">Public Listing and Image Disclosure Notice</a>
-                {'.'}
-              </p>
+              {/* The drawn consent and notice block (ReportFound--step-5.tsx):
+                  the panel is #F1ECDF at 12.5px, and the three notices sit on
+                  their own bold line. The notices stay real links — the drawing
+                  prints them as one line, and an anchor keeps them operable and
+                  announced. */}
+              <div style={{ padding: '16px 18px', borderRadius: '16px', background: '#F1ECDF', fontSize: '12.5px', color: '#3D4D44', lineHeight: 1.6 }}>
+                {'By submitting this report, you confirm that the details are true and that you found this item.'}
+                <span style={{ display: 'block', marginTop: '8px', fontWeight: 700, color: '#145236' }}>
+                  <a href="/legal/index.html#finder">Finder Privacy Notice</a>
+                  {' · '}
+                  <a href="/legal/index.html#privacy">How we use your information</a>
+                  {' · '}
+                  <a href="/legal/index.html#listings">Public Listing and Image Disclosure Notice</a>
+                </span>
+              </div>
             </section>
           )}
 
@@ -1807,12 +1875,14 @@ function FinderSuccess({ result, onReset }: { result: any; onReset: () => void }
             <span key={`${character}-${index}`} style={{ animationDelay: `${(index * 0.05).toFixed(2)}s` }}>{character}</span>
           ))}
         </div>
+        {/* The drawn order is code block → "write this down" → Copy code, and the
+            line stays the live region for the copy confirmation. */}
+        <p role="status" aria-live="polite" style={{ margin: 0, fontSize: '13px', color: '#CFE3D6', maxWidth: '440px', lineHeight: 1.55 }}>
+          {copied === 'code' ? 'Code copied.' : 'Write this code down or screenshot it now. The agent needs it to confirm your drop-off.'}
+        </p>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
           <button type="button" className="btn btn-o" onClick={() => copy(code, 'code')}>{'Copy code'}</button>
         </div>
-        <p className="help" role="status" aria-live="polite" style={{ color: '#A9C4B3', minHeight: '1.5em' }}>
-          {copied === 'code' ? 'Code copied.' : 'Write this code down or screenshot it now: the agent asks for it at drop-off.'}
-        </p>
       </div>
 
       {trackingUrl ? (
@@ -1835,15 +1905,29 @@ function FinderSuccess({ result, onReset }: { result: any; onReset: () => void }
               {'Email it to me'}
             </a>
           </div>
-          <p className="help" role="status" aria-live="polite" style={{ flexBasis: '100%', color: '#145236' }}>
-            {copied === 'link'
-              ? 'Link copied.'
-              : result?.trackingEmailStatus === 'sending'
-                ? 'We are also attempting to email a copy to the address you supplied.'
-                : 'Email delivery could not be confirmed, so keep this link somewhere safe.'}
-          </p>
         </div>
       ) : null}
+
+      {/* The delivery note is its own drawn panel below the link card
+          (ReportFound--success.tsx), not a line inside it, and it is still the
+          polite live region for the copy confirmation. */}
+      {trackingUrl ? (
+        <div
+          role="status"
+          aria-live="polite"
+          style={{ padding: '16px 18px', borderRadius: '16px', background: '#F1ECDF', fontSize: '13.5px', color: '#3D4D44', lineHeight: 1.55 }}
+        >
+          {copied === 'link'
+            ? 'Link copied.'
+            : result?.trackingEmailStatus === 'sending'
+              ? 'We are also attempting to email a copy to the address you supplied.'
+              : 'Email delivery could not be confirmed, so keep this page or copy your link now.'}
+        </div>
+      ) : null}
+
+      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '4px' }}>
+        <button type="button" className="btn btn-g" onClick={onReset}>{'Report another item'}</button>
+      </div>
 
       {result?.categoryProposalStatus && result.categoryProposalStatus !== 'not_requested' ? (
         <div style={{ padding: '16px 18px', borderRadius: '16px', background: '#F1ECDF', fontSize: '13.5px', color: '#3D4D44', lineHeight: 1.55 }} role="status">
@@ -1856,10 +1940,6 @@ function FinderSuccess({ result, onReset }: { result: any; onReset: () => void }
                 : "Your category suggestion was sent to Return4me for review. It doesn't change the price."}
         </div>
       ) : null}
-
-      <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '4px' }}>
-        <button type="button" className="btn btn-g" onClick={onReset}>{'Report another item'}</button>
-      </div>
     </div>
   );
 }

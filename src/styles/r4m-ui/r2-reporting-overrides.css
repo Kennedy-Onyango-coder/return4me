@@ -202,10 +202,14 @@
 @media(max-width:760px){.r4m-ui[data-r4m-page="report-found"] .r4m-finder-dropzone{padding:28px 16px}}
 
 /* GROUP C v2 — the drawn stage furniture that has no `.r4m-` prefix in the
-   reference: the accept-state photo tile (220×180, 20px radius), its document
-   lock panel, and the 60px drop-zone icon. Values are copied from
-   reference/jsx/ReportFound--step-1*.tsx. */
-.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile{position:relative;flex:0 0 220px;height:180px;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+   reference: the accept-state photo tile (220×180, 20px radius, on the drawn
+   cream radial ground), its document lock panel, and the 60px drop-zone icon.
+   Values are copied from reference/jsx/ReportFound--step-1*.tsx and from the
+   artboard's own `.ph` rule in styles/r4m-ui.base.css
+   (`.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}`),
+   which the tile was missing — a transparent tile reads as a white rectangle
+   wherever the drawing shows its cream ground. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile{position:relative;flex:0 0 220px;height:180px;border-radius:20px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile>img{width:100%;height:100%;object-fit:cover}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-lock{display:grid;place-items:center;width:100%;height:100%;color:#0B3B26}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-drop-icon{width:60px;height:60px;border-radius:50%;background:#E3EFE6;color:#0B3B26;display:flex;align-items:center;justify-content:center}
