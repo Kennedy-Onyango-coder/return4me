@@ -344,8 +344,14 @@ try {
   screenshots.push(await captureFullPage('finder-tracking-1440'));
   // Phase 4.1 regression: a transient tracking outage must expose a retry
   // action; the same synthetic URL then recovers without revealing its token.
-  await evaluate("fetch('/__audit/finder-tracking-mode?mode=error')");
+  const trackingModeStatus = await evaluate("fetch('/__audit/finder-tracking-mode?mode=error').then(response => response.status)");
+  if (trackingModeStatus !== 204) throw new Error(`Finder tracking synthetic failure mode could not be enabled: HTTP ${trackingModeStatus}`);
   await r2Navigate('/found/track#' + 'A'.repeat(43));
+  // Changing only a URL fragment is a same-document navigation. The tracking
+  // component intentionally reads its bearer fragment once on mount, so force
+  // a document reload to exercise the real initial-load path with the token.
+  await call('Page.reload');
+  await sleep(1100);
   const trackingRetryState = await evaluate(`({
     heading: document.querySelector('h1')?.innerText || '',
     alert: document.querySelector('[role="alert"]')?.innerText || '',
