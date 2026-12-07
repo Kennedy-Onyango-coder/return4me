@@ -3,7 +3,13 @@ import fs from 'fs';
 import path from 'path';
 
 const root = path.resolve(__dirname, '..');
-const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8');
+// Line endings are normalised at the read: this checkout hands the files over
+// with CRLF, while every multi-line pin below is written with '\n'. Without this
+// a two-line pin (an `if` and the statement under it) reports a missing snippet
+// that is in fact present, so the tripwire stops guarding anything on Windows.
+// Normalising cannot weaken a pin — it only makes the literal compare against
+// the same bytes on every platform.
+const read = (file: string) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
 
 const finderReport = read('routes/finderReport.ts');
 const finderView = read('components/FinderView.tsx');
@@ -70,7 +76,7 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     expect(handler).toContain('locked_finder_share: null');
     expect(handler).toContain('locked_agent_share: null');
     expect(handler).toContain('locked_platform_share: null');
-    expect(finderView).toContain('Recovery fees are configured by Admin/Owner and are not shown during Finder reporting.');
+    expect(finderView).toContain('Recovery fees are configured by Return4me and aren\'t shown during finder reporting.');
     expect(finderView).not.toContain('total_fee');
     expect(finderView).not.toContain('locked_total_fee');
     expect(publicCategoryView).not.toContain('total_fee:');
@@ -82,7 +88,9 @@ describe('missing categories can be suggested without blocking a found-item repo
   it('offers an optional Finder proposal field, not a mandatory category dropdown', () => {
     expect(finderView).toContain('Category not listed? Suggest one (optional)');
     expect(finderView).toContain('proposedCategoryName: proposedCategoryName.trim() || undefined');
-    expect(finderView).toContain('you can submit your report without suggesting one');
+    // The drawn sentence, which keeps the same promise: the suggestion is
+    // optional and submitting without it is allowed.
+    expect(finderView).toContain('and you can submit without it.');
   });
 
   it('persists the report before attempting the optional proposal and deduplicates through the database service', () => {

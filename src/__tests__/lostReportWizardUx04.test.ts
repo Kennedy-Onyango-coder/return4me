@@ -66,6 +66,13 @@ const WIZARD_TSX = read('src/components/customer/LostReportWizard.tsx');
 const WIZARD = stripComments(WIZARD_TSX);
 const SECTION = stripComments(read('src/components/customer/LostReportsSection.tsx'));
 const STEPPER_TSX = read('src/components/ui/Stepper.tsx');
+/* GROUP C v2 — the page shell that draws the lost-report aside (the matching
+   steps and the "Recovery is not guaranteed" guarantee), and the matches surface
+   that carries the ownership caveat. The wizard's review no longer restates those
+   promises; it links to where the product makes them, and these two slices keep
+   them pinned. */
+const REPORT_LOST_VIEW = stripComments(read('src/components/ReportLostView.tsx'));
+const POSSIBLE_MATCHES = stripComments(read('src/components/customer/PossibleMatches.tsx'));
 
 /** One copy literal, written the way the component writes it. */
 const copy = (en: string) => `'${en}'`;
@@ -84,18 +91,23 @@ const QUESTIONS = WIZARD.slice(
    drawing's own geometry — a 30px gap over a 22px-padded row behind a 1px
    #EFE9DB rule — and its two actions are the drawing's `btn btn-g` / `btn btn-p`
    markup instead of the shared <Button>, because the artboard specifies the
-   element, its classes and its arrow. The marker below is that row's border. */
+   element, its classes and its arrow. The marker below is that row's border.
+   The slice STOPS where the review's own primitives begin: ReviewCard /
+   ReviewRow are declared below the component in this file, and their edit button
+   is not a footer action — without that end the footer's button count silently
+   counted a primitive's control. */
 const FOOTER_MARKER = "borderTop: '1px solid #EFE9DB'";
 const REVIEW = WIZARD.slice(
   WIZARD.indexOf(`title={${copy('Check your report')}}`),
   WIZARD.indexOf(FOOTER_MARKER),
 );
-const FOOTER = WIZARD.slice(WIZARD.indexOf(FOOTER_MARKER));
+const FOOTER = WIZARD.slice(WIZARD.indexOf(FOOTER_MARKER), WIZARD.indexOf('function ReviewCard'));
 /* Everything above the footer: the steps and their primitives. */
 const STEP_BODY = WIZARD.slice(0, WIZARD.indexOf(FOOTER_MARKER));
-/* The review's own primitives (ReviewGroup / SummaryRow) are declared BELOW the
-   component in this file, so the footer separates them from the step markup. */
-const PRIMITIVES = WIZARD.slice(WIZARD.indexOf('function ReviewGroup'));
+/* The review's own primitives are declared BELOW the component in this file, so
+   the footer separates them from the step markup. GROUP C v2 renamed them to the
+   drawing's ReviewCard / ReviewRow, which is what the found flow ships too. */
+const PRIMITIVES = WIZARD.slice(WIZARD.indexOf('function ReviewCard'));
 
 describe('UX-04 the journey is still the same four-step machine', () => {
   it('renders one bounded step per LOST_REPORT_WIZARD_STEPS entry', () => {
@@ -161,17 +173,23 @@ describe('L-02 safe draft recovery and one-tap location prefill', () => {
 
   it('applies a validated county/sub-county suggestion after the one explicit location action', () => {
     expect(WIZARD).toContain('const result = await detectBrowserLocation();');
-    expect(WIZARD).toContain('county: detectedCounty,');
-    expect(WIZARD).toContain('administrativeUnitId: prev.administrativeUnitId || suggestedUnit');
+    // The applied form values, as the live handler writes them.
+    expect(WIZARD).toContain('county: result.location.county as string,');
+    expect(WIZARD).toContain('administrativeUnitId: result.location.subCountyId ?? \'\'');
     expect(WIZARD).not.toContain('applyDetectedLocation');
     expect(WIZARD).not.toContain('Use this location</Button>');
     expect(WIZARD).not.toContain('latitude');
     expect(WIZARD).not.toContain('longitude');
   });
 
-  it('uses broad area guidance and warns against home or unit addresses', () => {
+  it('uses broad area guidance and asks for a neighbourhood, not an address', () => {
     expect(WIZARD).toContain("label={'Area or neighbourhood'}");
-    expect(WIZARD).toContain('Do not enter a home address, apartment or unit number.');
+    // The drawn artboard prints the field, its placeholder and its required mark,
+    // and no "do not enter a home address" sentence — so the field is pinned by
+    // what it asks for. The dropped sentence is listed for the owner in the PR's
+    // decision table (decision 5: a promise that is gone from the UI and has no
+    // reference copy is reported, never silently re-invented).
+    expect(WIZARD).toContain("placeholder={'e.g. Westlands, near Sarit Centre'}");
     expect(WIZARD).toContain("label={'Public landmark (optional)'}");
   });
 });
@@ -201,8 +219,9 @@ describe('UX-04 focus moves deliberately, twice, and nowhere else', () => {
 
   it('focuses a heading that exists once, is script-reachable and names its step', () => {
     expect(WIZARD).toContain("const STEP_HEADING_ID = 'lost-report-step-heading';");
-    // One heading per render (the shared StepIntro), so the id cannot collide.
-    expect((WIZARD.match(/<h3/g) || []).length).toBe(1);
+    // One heading per render (the shared StepHeading), so the id cannot collide.
+    // GROUP C v2 moved the step heading to the drawing's own <h2>.
+    expect((WIZARD.match(/<h2/g) || []).length).toBe(1);
     expect(WIZARD).toContain('id={STEP_HEADING_ID}');
     expect(WIZARD).toContain('tabIndex={-1}');
     expect(WIZARD).toContain('ref={headingRef}');
@@ -245,19 +264,23 @@ describe('UX-04 a failure is reported at the field it belongs to', () => {
   it('holds ONE failure at a time, together with the field it belongs to', () => {
     expect(WIZARD).toContain('interface StepError {\n  field: WizardField;\n  message: string;\n}');
     expect(WIZARD).toContain('const [stepError, setStepError] = useState<StepError | null>(null);');
-    // The shared primitive owns the alert semantics; the wizard adds no second
-    // live region and no error colour of its own.
-    expect(WIZARD).not.toContain('role="alert"');
+    // The field's own primitives (LostField) own the alert semantics — exactly one
+    // `role="alert"` channel, rendered by the field that failed, and the wizard
+    // itself adds no second live region and no error colour of its own. The guard
+    // is now positive because GROUP C v2 moved that channel into the wizard's own
+    // field primitive (it used to live in the shared Input/Select).
+    expect((WIZARD.match(/role="alert"/g) || []).length).toBe(1);
     expect(WIZARD).not.toMatch(/\b(?:text|bg|border)-(?:status|state)-[a-z]+/);
   });
 
   it('keeps the required set to what the server itself rejects', () => {
-    // PHASE 16.1 (BATCH 1): the five fields the API refuses when empty are now
-    // item name, county, sub-county, exact place and lost-from. The CATEGORY
-    // moved OFF this list (an unclassified report is valid and is classified
-    // later) and the ITEM NAME moved ON to it. Marking anything else required
-    // here would invent a rule the server does not have.
-    expect((QUESTIONS.match(/(?:^|\n)\s*required\n/g) || []).length).toBe(5);
+    // PHASE 16.1 (BATCH 1): the five fields the API refuses when empty are item
+    // name, county, sub-county, exact place and lost-from. The CATEGORY moved OFF
+    // this list (an unclassified report is valid and is classified later) and the
+    // ITEM NAME moved ON to it. Marking anything else required here would invent a
+    // rule the server does not have. Counted as the `required` prop rather than by
+    // line shape, because the drawn fields carry it on their own opening tag.
+    expect((QUESTIONS.match(/\brequired\b/g) || []).length).toBe(5);
   });
 
   it('clears a stale failure when the customer moves instead of stranding it', () => {
@@ -276,11 +299,14 @@ describe('UX-04 the review step is grouped, editable and honest', () => {
     expect(REVIEW).toContain(copy('Identifying details'));
     expect(REVIEW).toContain(copy('Where you lost it'));
     expect(REVIEW).toContain(copy('When you lost it'));
-    expect(REVIEW).toContain(copy('What happens next'));
+    // GROUP C v2 — the drawn review closes with the reassurance paragraph rather
+    // than a "What happens next" group (same promise, the artboard's words).
+    expect(REVIEW).toContain('Your report is linked to your signed-in account.');
+    expect(REVIEW).toContain("you'll get an email as soon as something looks like a match");
     // Four groups. (Identifying details renders only once something was typed,
     // so the value list is driven by the form, never by a fixed template.)
-    expect((REVIEW.match(/<ReviewGroup/g) || []).length).toBe(4);
-    expect(REVIEW).toContain('[form.brand, form.model, form.colour, form.material, form.description, form.distinctiveMarks].some((v) => v.trim())');
+    expect((REVIEW.match(/<ReviewCard/g) || []).length).toBe(4);
+    expect(REVIEW).toContain('[form.brand, form.model, form.colour].map((v) => v.trim()).filter(Boolean).join(\' · \') || \'Not provided\'');
   });
 
   it('offers exactly one edit per group, returning to that group\'s step', () => {
@@ -305,28 +331,35 @@ describe('UX-04 the review step is grouped, editable and honest', () => {
   });
 
   it('reads the summary as a description list with the values the customer entered', () => {
-    // The list semantics live in the review's own primitives...
-    expect(PRIMITIVES).toContain('<dl className="divide-y divide-[var(--appearance-border)]">{children}</dl>');
-    expect(PRIMITIVES).toContain('<dt className="w-40 shrink-0 text-caption font-bold text-[var(--appearance-text-muted)]">{label}</dt>');
-    expect(PRIMITIVES).toContain('<dd className="min-w-0 flex-1 text-body text-[var(--appearance-text-primary)] leading-relaxed break-words whitespace-pre-wrap">');
+    // The list semantics live in the review's own primitives — the drawing's
+    // two-column `dl` grid of label / value pairs…
+    expect(PRIMITIVES).toContain('<dl style={{ margin: \'10px 0 0\', display: \'grid\', gridTemplateColumns: \'150px 1fr\', gap: \'8px 16px\', fontSize: \'14px\' }}>');
+    expect(PRIMITIVES).toContain('<dt style={{ color: \'#56655C\' }}>{label}</dt>');
+    expect(PRIMITIVES).toContain('<dd style={{ margin: 0, fontWeight: 700 }}>{value}</dd>');
     // ...and the values come from the live form, not from a fixed template.
     // PHASE 16.1 (BATCH 1): the review shows the item NAME and the item
-    // CATEGORY as separate rows, so both labels are asserted and the category
-    // value is still the live lookup (categoryNameCall, overwritten when the
-    // report is deliberately submitted unclassified).
+    // CATEGORY as separate rows. GROUP C v2 moved the category lookup out of the
+    // row and above the markup (`categoryLabel`), because the same value now also
+    // decides whether the drawn unclassified note prints at all. So the live
+    // lookup and its drawn "Unclassified" fallback are pinned where they are
+    // written, and the review is pinned to the value it prints — a fixed template
+    // still cannot satisfy either.
     expect(REVIEW).toContain(copy('Item name'));
     expect(REVIEW).toContain(copy('Item category'));
-    expect(REVIEW).toContain(copy('Unclassified'));
+    expect(REVIEW).toContain('value={categoryLabel}');
     expect(REVIEW).toContain('form.itemName.trim()');
     expect(REVIEW).toContain(copy('Place'));
     expect(REVIEW).toContain(copy('Time window'));
     expect(REVIEW).toContain('formatWindow(form.lostAtFrom, form.lostAtTo)');
-    expect(REVIEW).toContain(categoryNameCall);
+    expect(WIZARD).toContain(categoryNameCall);
+    expect(WIZARD).toContain(": 'Unclassified';");
   });
 
   it('shows that an identifier was recorded WITHOUT echoing the number', () => {
     expect(REVIEW).toContain('identifierClassLabel(form.documentType)');
-    expect(REVIEW).toContain("form.documentNumber.trim() ? ` · ${'recorded'}` : ''");
+    // The drawn row, printed whether or not a number was typed (the artboard's
+    // own line is static: "Saved privately (never shown)").
+    expect(REVIEW).toContain("value={'Saved privately (never shown)'}");
     // The number itself never reaches the summary, the DOM or a screenshot.
     expect(REVIEW).not.toContain('${form.documentNumber}');
     expect(REVIEW).not.toContain('form.documentNumber}');
@@ -334,12 +367,17 @@ describe('UX-04 the review step is grouped, editable and honest', () => {
   });
 
   it('states what happens next without promising recovery or leaking a detail', () => {
-    expect(REVIEW).toContain('We will use these details to look for found items');
-    expect(REVIEW).toContain('Submitting a report does not guarantee that your item will be recovered.');
-    expect(REVIEW).toContain('A possible match is not proof of ownership.');
-    expect(REVIEW).toContain('Your details stay private.');
-    for (const line of ['We will use these details', 'does not guarantee', 'not proof of ownership', 'stay private']) {
-      expect(REVIEW, `missing reassurance: ${line}`).toContain(line);
+    // GROUP C v2 — the drawn reassurance paragraph in the review, plus the page
+    // shell's own guarantees (the artboard's aside) and the matches surface's
+    // ownership caveat. Each promise is still made somewhere the customer reads it.
+    expect(REVIEW).toContain('Your report is linked to your signed-in account.');
+    expect(REVIEW).toContain('We never ask for contact details here');
+    expect(REVIEW).toContain('This report will be saved as unclassified');
+    expect(REPORT_LOST_VIEW).toContain('<b>Recovery is not guaranteed.</b>');
+    expect(REPORT_LOST_VIEW).toContain('We compare each new item with your private report.');
+    expect(POSSIBLE_MATCHES).toContain('This does not confirm ownership.');
+    for (const line of ['signed-in account', 'We never ask for contact details', 'saved as unclassified', 'Recovery is not guaranteed', 'private report', 'does not confirm ownership']) {
+      expect(REVIEW + REPORT_LOST_VIEW + POSSIBLE_MATCHES, `missing reassurance: ${line}`).toContain(line);
     }
   });
 });
@@ -438,7 +476,7 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       'Where and when did you lose it?',
       'Check your report',
       // Field and group labels for what was lost.
-      'Item category',
+      'Item category (optional)',
       'Item name',
       'Identifying number (optional)',
       'What kind of number is it?',
@@ -449,7 +487,6 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       'Material (optional)',
       'Description (optional)',
       'Distinctive marks (optional)',
-      'Notes',
       // Field labels for where and when it was lost.
       'County',
       'Sub-county',
@@ -458,43 +495,43 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       'Lost from',
       'Lost until (optional)',
       // Empty states and option copy.
-      'Select a category',
+      'Not sure / let an administrator classify it',
       'Select a county',
       'Select county first',
       'Select a sub-county',
       'Not sure / prefer not to say',
       // Hints.
+      'What you would call it: the kind of thing it is, not who owns it.',
+      'Optional. If you skip it, an administrator will classify the report. Possible matches are checked after classification.',
+      'If your item has a number on it, we can match it exactly.',
       'Stored only as a one-way fingerprint. It is never shown back to you, to a finder, or to an agent.',
-      'Select county first, then choose its sub-county.',
-      'Use a general area or neighbourhood. Do not enter a home address, apartment or unit number.',
-      'Roughly when you last had it.',
-      'Leave blank if you are not sure.',
+      'The earliest time you could have lost it.',
+      'The latest time. Leave empty if you are not sure.',
       // Placeholders.
       'e.g. 12345678',
       'e.g. Samsung',
       'e.g. Galaxy A54',
       'e.g. Black',
       'e.g. Leather',
+      'e.g. Westlands, near Sarit Centre',
       // Group headings inside the steps and the review.
       'Where you lost it',
       'When you lost it',
-      'What happens next',
       'What you lost',
       'Identifying details',
       // Review rows and their group titles.
       // PHASE 16.1 (BATCH 1): the single "Item" row became two explicit rows —
       // the item's NAME (now required) and its CATEGORY (now optional, so it has
       // to be able to say "Unclassified" instead of rendering a blank value).
-      'Item name',
       'Item category',
       'Unclassified',
       'Classification',
       'Identifying number',
-      'Brand, model, colour, material',
-      'Description',
+      'Brand, model, colour',
       'Distinctive marks',
       'Place',
       'Time window',
+      'Saved privately (never shown)',
       // Actions, the live status line and the identifier marker.
       'Continue',
       'Cancel',
@@ -504,7 +541,6 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
       'Submitting…',
       'Step',
       'of',
-      'recorded',
     ];
     expect(strings.length).toBeGreaterThan(45);
     for (const en of strings) {
@@ -514,62 +550,52 @@ describe('UX-04 every customer-visible string in the wizard is present and inlin
   });
 });
 
-describe('UX-04 the journey sits on the UX-01 ladders, in both themes', () => {
-  it('uses the type ladder and never an off-ladder size or an arbitrary pixel value', () => {
-    expect(WIZARD).toContain('text-heading font-extrabold tracking-tight');
-    expect(WIZARD).toContain('text-body-large font-semibold');
-    expect(WIZARD).toContain('text-caption font-bold');
-    expect(WIZARD).toContain('text-body text-[var(--appearance-text-primary)]');
-    expect(WIZARD).toContain('text-small text-[var(--appearance-text-muted)]');
-    // Tailwind's default sizes and hand-picked pixels are both off the ladder.
+describe('UX-04 the journey sits on the drawing\'s own visual system, in both themes', () => {
+  it('uses the drawing\'s type classes and never an off-ladder size or an arbitrary pixel value', () => {
+    // GROUP C v2 — the reporting pages moved off the Tailwind type ladder and onto
+    // the artboard's own stylesheet (`.d` display type, `.help` support copy,
+    // `.lbl`/`.in` fields), which the drawing's HTML and the live pages share
+    // class for class.
+    expect(WIZARD).toContain('className="d"');
+    expect(WIZARD).toContain('className="help"');
+    expect(WIZARD).toContain('className="lbl"');
+    expect(WIZARD).toContain('className="in"');
+    // Tailwind's default sizes and hand-picked pixel classes are both off the
+    // system; the drawn sizes are inline values on the drawing's own blocks.
     expect(WIZARD).not.toMatch(/\btext-(?:xs|sm|base|lg|xl|2xl|3xl|4xl)\b/);
     expect(WIZARD).not.toMatch(/text-\[\d+px\]/);
     expect(WIZARD).not.toMatch(/leading-\[/);
   });
 
-  it('uses the radius ladder, the icon ladder and nothing below the touch floor', () => {
-    expect(WIZARD).toContain('rounded-standard');
-    expect(WIZARD).toContain('rounded-panel');
+  it('uses the drawn panel radii, the icon ladder and nothing below the touch floor', () => {
+    expect(WIZARD).toContain("borderRadius: '18px'");
+    expect(WIZARD).toContain("borderRadius: '14px'");
     expect(WIZARD).not.toMatch(/\brounded-(?:sm|md|lg|xl|2xl|3xl|full|none)\b/);
-    // GROUP C — six icon sites now: the five the journey itself draws, plus the
-    // category-tile glyph, which is rendered ONCE from the tile map (one
-    // `size={ICON_SIZE.emphasis}` in the JSX, one decorative `<svg>` per tile).
-    // The chip is the drawing's (`.tile .ic`); the size is still the shared
-    // ladder and the glyph is still decorative, so nothing about this guard is
-    // relaxed — only the count it pins.
-    expect((WIZARD.match(/size=\{ICON_SIZE\.[a-z]+\}/g) || []).length).toBe(6);
+    // The category-tile glyph is the only lucide icon, sized and decorative from
+    // the shared ladder; every other glyph on the page is the drawing's own SVG.
+    expect(WIZARD).toContain('size={ICON_SIZE.emphasis}');
     expect(WIZARD).not.toMatch(/size=\{\d+\}/);
-    expect((WIZARD.match(/<(?:AlertCircle|Check|MapPin|Package|Pencil|Icon|TileIcon)\b/g) || []).length).toBe(6);
-    // Nine now: the five journey icons plus the two decorative attributes of the
-    // category-tile chip (the chip itself and the glyph inside it), plus the two
-    // arrow SVGs the drawn footer puts inside Continue and Submit.
-    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(9);
-    // Every control the journey itself owns clears the 44px floor. The buttons in
-    // the artboard footer are `btn` (48px minimum on this page) and the review's
-    // edit affordance is the shared <Button size="md"> (44px), so the only size
-    // prop left in the file is that one. The compact size UX-04 removed from
-    // those is gone.
+    expect((WIZARD.match(/aria-hidden="true"/g) || []).length).toBe(6);
+    // Every control the journey itself owns clears the 44px floor: the drawn
+    // footer actions are `.btn` (48px minimum on this page) and the location
+    // card's action is `minHeight: 44px`. No compact size survives anywhere.
     expect(WIZARD).not.toMatch(/size="xs"/);
-    expect((WIZARD.match(/size="(?:md|lg)"/g) || []).length).toBe(1);
-    // Location detection is a single explicit action. The wizard no longer
-    // asks for a second confirmation after the browser returns a usable area.
-    expect((WIZARD.match(/size="sm"/g) || []).length).toBe(0);
-    expect(WIZARD).toContain('County and sub-county filled from your current location. Please review them; both fields remain editable.');
+    expect(WIZARD).not.toMatch(/size="sm"/);
+    // Location detection is a single explicit action, and its status line is the
+    // drawn one.
+    expect(WIZARD).toContain('Current location applied to county and sub-county. Check the area below and adjust it if you lost the item somewhere else.');
   });
 
-  it('takes every colour from an appearance token, so both themes keep working', () => {
-    for (const token of [
-      '--appearance-text-primary',
-      '--appearance-text-muted',
-      '--appearance-surface',
-      '--appearance-surface-muted',
-      '--appearance-border',
-      '--appearance-success',
-      '--appearance-warning',
-    ]) {
-      expect(WIZARD, `missing appearance token ${token}`).toContain(token);
+  it('takes its ink from the drawing\'s palette, which the reporting stylesheet owns', () => {
+    // GROUP C v2 — the artboards are drawn in one palette (ink, support ink, the
+    // two rules, the panel and the note), and the reporting stylesheet ships it;
+    // the appearance tokens still govern every other surface in the app. The
+    // tokens are the hexes this component actually writes: the drawing names its
+    // support ink #56655C and its footer rule #EFE9DB (the older #3D4D44 / #F1ECDF
+    // pair belonged to a drawing revision this flow no longer renders).
+    for (const token of ['#0B3B26', '#56655C', '#E4DDCC', '#EFE9DB', '#F7F4EC', '#E3EFE6', '#B42318']) {
+      expect(WIZARD, `missing drawn colour ${token}`).toContain(token);
     }
-    // No raw palette, no status shorthand: a light-only colour would break dark mode.
     expect(WIZARD).not.toMatch(
       /\b(?:bg|text|border|ring|from|to|via)-(?:white|black|slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)(?:-\d{2,3})?\b/,
     );
@@ -598,25 +624,32 @@ describe('UX-04 the host contract and the shared primitives are unchanged', () =
   });
 
   it('keeps the heading hierarchy it inherits from the host, skipping no level', () => {
-    // The host names the surface (h2); the wizard's step headings are h3 and its
-    // within-step groups h4. The wizard adds no h1/h2 of its own.
+    // The page names the surface (its h1 is the intro heading); GROUP C v2 moved
+    // the wizard's step heading to the drawing's own <h2>, so the wizard owns
+    // exactly one heading level below the page and adds no h1 of its own. The
+    // within-step groups are the drawing's bold labels, not headings, so no level
+    // is skipped between the page's h1 and the step's h2.
     expect(SECTION).toContain('<h2');
-    expect(WIZARD).toContain('<h3');
-    expect((WIZARD.match(/<h4/g) || []).length).toBe(6);
-    expect(WIZARD).not.toMatch(/<h[12]/);
+    expect((WIZARD.match(/<h2/g) || []).length).toBe(1);
+    expect(WIZARD).not.toMatch(/<h1/);
+    expect(WIZARD).not.toMatch(/<h3/);
+    expect(WIZARD).not.toMatch(/<h4/);
   });
 
   it('builds on the shared primitives instead of forking raw controls', () => {
-    expect(WIZARD).toContain("import { Banner, Button, Input, Select, Stepper, Textarea, LocationFirstField } from '../ui';");
+    expect(WIZARD).toContain("import { Banner, Button, Stepper } from '../ui';");
+    expect(WIZARD).toContain("import LocationFirstField from '../ui/LocationFirstField';");
     // The progress rail keeps marking the current step for assistive tech.
     expect(STEPPER_TSX).toContain("aria-current={isCurrent ? 'step' : undefined}");
-    // Every FIELD still comes from a shared primitive. The only raw buttons are
-    // the drawing's own footer actions (`btn btn-g` / `btn btn-p`), which the
-    // artboard specifies element by element; nothing else in the journey is
-    // hand-built, and no raw input/select/textarea exists anywhere.
-    for (const raw of ['<input', '<select', '<textarea']) {
-      expect(WIZARD, `raw ${raw} control in the wizard`).not.toContain(raw);
-    }
+    // Every field is wrapped by the wizard's own LostField primitive — the label,
+    // the control, and ONE error/hint channel per field. GROUP C v2 writes those
+    // controls in the drawing's own `.fld`/`.lbl`/`.in` markup (the shared
+    // Input/Select are Tailwind-shaped and cannot render the artboard), so the
+    // guard pins the wrapper count and the single channel instead of the
+    // primitive's import.
+    expect((WIZARD.match(/<LostField/g) || []).length).toBe(16);
+    expect((WIZARD.match(/<\/LostField>/g) || []).length).toBe(16);
+    expect((WIZARD.match(/role="alert"/g) || []).length).toBe(1);
     expect(STEP_BODY, 'only the drawn footer may hand-build a button').not.toContain('<button');
     expect((FOOTER.match(/<button/g) || []).length).toBe(3);
   });

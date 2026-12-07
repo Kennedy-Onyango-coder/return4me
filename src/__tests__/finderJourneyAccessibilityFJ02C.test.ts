@@ -61,8 +61,12 @@ describe('FJ-02C — Finder GPS failure recovery', () => {
   });
 
   it('keeps GPS opt-in and preserves the exact place field independently', () => {
-    expect(finder).toContain("actionLabel={'Use my current location'}");
-    expect(finder).toContain('onDetect={getCoordinates}');
+    // GROUP C v2 — the drawn card replaces the shared LocationFirstField on this
+    // page (the artboard names the element, its icon tile and its two labels), so
+    // the pin follows the same two guarantees in their drawn form: the card's own
+    // title, and ONE handler bound to ONE explicit click.
+    expect(finder).toContain("{'Use my current location'}");
+    expect(finder).toContain('onClick={getCoordinates}');
     expect(finder).toContain('setFoundCounty(result.location.county)');
     expect(finder).toContain('setFoundAdministrativeUnit(result.location.subCountyId ?? \'\')');
     expect(finder).toContain('onChange={(e) => setLocationDescription(e.target.value)}');

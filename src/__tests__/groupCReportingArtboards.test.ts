@@ -29,6 +29,8 @@ const lostPresentation = read('src/config/lostReportPresentation.ts');
 // short drawn label, and the fall-through for a category the drawing does not
 // draw) is what the two source assertions below are checking the wizard honours.
 import { getLostReportCategoryTile } from '../config/lostReportPresentation';
+// GROUP C v2 — the found journey's drawn type tile is exercised, not restated.
+import { getFoundReportTypeTile } from '../config/foundReportPresentation';
 
 describe('GROUP C — the lost-report page survives a remount', () => {
   it('re-arms its mounted ref when the effect runs, like FinderView does', () => {
@@ -73,13 +75,17 @@ describe('GROUP C — the lost-report category tiles are the drawing\'s tiles', 
   it('renders the chip and keeps the full category name as the accessible name', () => {
     expect(lostPresentation).toContain('export function getLostReportCategoryTile');
     expect(lostWizard).toContain('CATEGORY_TILE_ICONS');
-    expect(lostWizard).toContain('getLostReportCategoryTile(categoryId, categoryName)');
+    // The descriptor is called with the live category and its live name; the
+    // second argument is the wizard's own `categoryNameText` local.
+    expect(lostWizard).toContain('getLostReportCategoryTile(categoryId, categoryNameText)');
     // The chip: `.ic` is the class the reporting overrides already style at 36px,
     // and the glyph inside it is decorative (the label carries the meaning).
     expect(lostWizard).toContain('<span className="ic" aria-hidden="true">');
-    // Neither the announced name nor the hover title is shortened.
-    expect(lostWizard).toContain('aria-label={categoryName}');
-    expect(lostWizard).toContain('title={categoryName}');
+    // Neither the announced name nor the hover title is shortened. Both read the
+    // wizard's own `categoryNameText` local — the same value handed to the
+    // descriptor above — so the accessible name is the live taxonomy name.
+    expect(lostWizard).toContain('aria-label={categoryNameText}');
+    expect(lostWizard).toContain('title={categoryNameText}');
     // The visible text is the descriptor's word, never the raw taxonomy name.
     expect(lostWizard).toContain('<span>{tile.label}</span>');
   });
@@ -118,7 +124,10 @@ describe('GROUP C — the identifier cluster asks where the drawing asks', () =>
   it('lives on step 2, not on step 1', () => {
     const stepTwo = lostWizard.indexOf('STEP 2 — DESCRIBE IT');
     const stepThree = lostWizard.indexOf('STEP 3 — WHERE AND WHEN');
-    const cluster = lostWizard.indexOf('r4m-lost-identifier-cluster');
+    // GROUP C v2 — the cluster is the drawn `<fieldset>` (its style lives in the
+    // module's own IDENTIFIER_FIELDSET constant) rather than the old
+    // `r4m-lost-identifier-cluster` wrapper class. Same block, same position.
+    const cluster = lostWizard.indexOf('<fieldset style={IDENTIFIER_FIELDSET}>');
     expect(stepTwo).toBeGreaterThan(-1);
     expect(stepThree).toBeGreaterThan(stepTwo);
     expect(cluster).toBeGreaterThan(stepTwo);
@@ -211,5 +220,59 @@ describe('GROUP C — the parity harness covers all twelve drawn states', () => 
     // The two pages' own reads are mocked; the camera and the OCR are not.
     expect(parityConfig).toContain("await page.route('**/api/items/analyze'");
     expect(parityConfig).toContain('const FINDER_PHOTO_PNG');
+  });
+});
+
+describe('GROUP C v2 — the drawn type tile, the cream photo tile and the review walk', () => {
+  it('prints the drawing\'s own review tile: short word, dot, document kind', () => {
+    // reference/jsx/ReportFound--step-5.tsx binds the `Item type` value to
+    // `catShow` and draws "Other · Non-document". The seeded taxonomy name is the
+    // same fact in a sentence ("Other (describe it) — Non-Document Item"), and
+    // printing it there wrapped onto a second line at 390px.
+    expect(getFoundReportTypeTile('other-item', 'Other (describe it) — Non-Document Item', false)).toBe('Other · Non-document');
+    expect(getFoundReportTypeTile('other-document', 'Other (describe it) — Sensitive Document', true)).toBe('Other document · Document');
+    expect(getFoundReportTypeTile('national-id', 'National ID Card', true)).toBe('National ID · Document');
+    // A category the map does not draw falls through to the real name, the same
+    // honest fall-through the heading and the lost flow's tiles use.
+    expect(getFoundReportTypeTile('mystery-thing', 'Mystery Thing', false)).toBe('Mystery Thing · Non-document');
+    // The journey reads it from the confirmed category, not from an id alone.
+    expect(finderView).toContain('getFoundReportTypeTile(confirmedCategory.id, confirmedCategory.name_en, isSensitiveCategory)');
+  });
+
+  it('paints the accept-state tile on the drawing\'s cream radial ground', () => {
+    // The artboard's `.ph` rule (styles/r4m-ui.base.css) gives the 220×180 tile a
+    // radial cream ground. Without it the live tile was a transparent rectangle
+    // wherever the drawing shows that ground.
+    const rule = reportingOverrides.slice(
+      reportingOverrides.indexOf('.r4m-ui[data-r4m-page="report-found"] .r4m-finder-photo-tile{'),
+    );
+    const declarations = rule.slice(0, rule.indexOf('}'));
+    expect(declarations).toContain('flex:0 0 220px');
+    expect(declarations).toContain('height:180px');
+    expect(declarations).toContain('background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)');
+  });
+
+  it('walks the review with the answers the drawing prints', () => {
+    // The review tiles draw "Not provided" for the description and
+    // "Kangaroo · 520 · Blue" for brand/model/colour, and the masked contacts
+    // "0712 ••• 345" / "j••••@gmail.com". Typing the describe stage's long prose
+    // instead cost the 390px state a wrapped line in two different rows.
+    expect(parityConfig).toContain('const walkFinderToReview = async (page) => {');
+    expect(parityConfig).toContain("await page.getByLabel('M-Pesa phone number').fill('0712333345');");
+    expect(parityConfig).toContain("await page.getByLabel('Email address').fill('jwanjiru@gmail.com');");
+    expect(parityConfig).toContain("await page.getByLabel('Colour', { exact: true }).fill('Blue');");
+    expect(parityConfig).toContain("await page.getByLabel('Model', { exact: true }).fill('520');");
+    // The review state uses it, and only the review state does.
+    expect(parityConfig.match(/await walkFinderToReview\(page\);/g)?.length).toBe(1);
+  });
+
+  it('masks the drawing\'s own photograph, and nothing else, on the accept state', () => {
+    // The 220×180 frame holds the visitor's photograph. The drawing stands a
+    // sample illustration in it, which can never match an upload, so only that
+    // illustration is masked — the tile's size, radius and ground stay compared.
+    expect(parityConfig).toContain("refMask: ['div.ph > svg']");
+    // The mask is the REFERENCE's, so the live photograph is still painted,
+    // screenshotted and diffed; it is the drawing's sample that is excluded.
+    expect(parityConfig).not.toContain("mask: ['div.ph > svg']");
   });
 });
