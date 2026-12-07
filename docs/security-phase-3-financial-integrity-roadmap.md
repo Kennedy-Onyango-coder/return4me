@@ -135,7 +135,7 @@ Status: COMPLETE — corrections merged in PR #103.
 ## Current checkpoint
 
 - [x] Confirmed correct production repository and main baseline.
-- [x] Confirmed PRs #101 and #102 merged; main CI #1263 passed.
+- [x] Confirmed PRs #101, #102 and #103 merged; Phase 3 CI #1269 passed.
 - [x] Inspected settlement policy, readiness, executor, database CAS, payout reconciliation, provider adapters and related tests read-only.
 - [x] Created isolated branch `security/phase-3-financial-integrity` from exact main SHA and merged PR #103.
 - [x] Created Batch 3.2 branch `security/phase-3-2-reconciliation-hardening` from merged main SHA.
@@ -144,5 +144,5 @@ Status: COMPLETE — corrections merged in PR #103.
 - [ ] Run focused adapter tests and exact-head CI; fix any failures.
 - [x] Corrected the four roadmap/readiness/provider documents in Batch 3.1.
 - [x] Correct stale source comments and add direct worker behavioural tests.
-- [ ] Run full exact-head CI and fix any failures.
+- [ ] Run focused adapter tests and exact-head Batch 3.2 CI; fix any failures.
 - [ ] Open review PR after all exact-head checks pass; no merge or deployment without separate approval.
