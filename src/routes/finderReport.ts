@@ -530,7 +530,7 @@ export function registerFinderReportRoutes(
           render: () =>
             renderSendAdminNewReassignmentRequestEmail(
               newItem.id,
-              locationDescription: normalizedLocationDescription,
+              normalizedLocationDescription,
               normalizedFinderPhone
             ),
         }).catch(err => console.error('[EMAIL NOTIFICATION ERROR] Admin reassignment email failed:', err));
