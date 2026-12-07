@@ -12,15 +12,4 @@
 .r4m-ui[data-r4m-page="report-found"] .radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9B09A;flex:none;display:flex;align-items:center;justify-content:center}
 .r4m-ui[data-r4m-page="report-found"] .agentopt.on .radio{border-color:#0B3B26}
 .r4m-ui[data-r4m-page="report-found"] .agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
-/* GROUP C v2 — the drawing's review-card Edit action (reference/html/
-   ReportFound--step-5.html, `.rvedit{min-height:44px;padding:0 10px;border:0;
-   background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans'}`). The
-   class was carried into the markup but no rule existed for this page, so the
-   button fell back to the UA's inline text box (18px tall) and each of the four
-   review cards ran 25px shorter than the artboard — 100px over the step. Scoped
-   to the drawn card, because the two live-only link actions that reuse the class
-   ("Remove photo", "Dismiss location details") are not in any artboard and keep
-   their compact inline size. */
-.r4m-ui[data-r4m-page="report-found"] .r4m-finder-review-card .rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.r4m-ui[data-r4m-page="report-found"] .r4m-finder-review-card .rvedit:hover{color:#0B3B26;text-decoration:underline}
 @media (max-width:760px){.r4m-ui[data-r4m-page="report-found"] .wrap{padding:0 16px}.r4m-ui[data-r4m-page="report-found"] .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.r4m-ui[data-r4m-page="report-found"] .stp span.t{display:none}}

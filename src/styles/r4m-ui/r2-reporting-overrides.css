@@ -225,3 +225,42 @@
    severe than red. Both render only when their condition is true, so no drawn
    state gains a line. */
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-warn{margin:0;padding:12px 14px;border:1px solid #EFCFA9;border-radius:12px;background:#FCE9D6;color:#5C2A06;font-size:13.5px;line-height:1.5;font-weight:600}
+
+/* GROUP C v2 — drawn-value corrections that may not live in the copied artboard
+   pages. `src/components/r4m/__tests__/r4mFoundation.test.ts` compares every
+   `src/styles/r4m-ui/pages/*.css` to `design/return4me-design-handoff/styles/
+   pages/*.css` byte for byte, so the five rules below (four on ReportLost, one
+   on ReportFound) move here out of those two copies. Selectors, values and the
+   cascade result are unchanged: this layer is imported after every page
+   stylesheet, so a rule written at the page's own specificity still wins. */
+
+/* The scoped `.btn` in the ReportLost artboard copy out-ranks the shared
+   `.r4m-ui .btn-g` (three simple selectors vs two), so its
+   `border:1px solid transparent` shorthand reset the drawing's
+   `.btn-g{border-color:#D9D1BE}` (reference/html/ReportLost--step-4.html) and the
+   Back action lost its 1px #D9D1BE edge. The drawing's pair is restated here. */
+.r4m-ui[data-r4m-page="report-lost"] .btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}
+.r4m-ui[data-r4m-page="report-lost"] .btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+/* The drawings' review-card Edit action (reference/html/ReportLost--step-4.html
+   and ReportFound--step-5.html, `.rvedit{min-height:44px;padding:0 10px;border:0;
+   background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans'}`). The class
+   is carried in the markup but the artboard copies state no rule for it, so the
+   button fell back to the UA's inline text box (18px tall) and each of the four
+   review cards ran 25px shorter than the drawing — 100px over the step.
+   ReportFound is scoped to the drawn card, because the two live-only link
+   actions that reuse the class ("Remove photo", "Dismiss location details") are
+   in no artboard and keep their compact inline size. */
+.r4m-ui[data-r4m-page="report-lost"] .rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.r4m-ui[data-r4m-page="report-lost"] .rvedit:hover{color:#0B3B26;text-decoration:underline}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-review-card .rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-review-card .rvedit:hover{color:#0B3B26;text-decoration:underline}
+/* `height:auto` on the category tile. The drawing's `.tile` states no height at
+   all (reference/html/ReportLost--step-1.html, `.tile{...min-height:96px}`), so
+   each tile is content-sized: 36px icon chip + 10px gap + a 17px label + 32px
+   padding + the 1.5px used border = 98px, which is the artboard's tile height.
+   The shared `<Button>` (ui/Button) bakes in Tailwind `h-11` (44px), and a
+   definite height survives `min-height:96px` — the used height pinned at 96px and
+   the flex column squeezed the icon chip to 34px instead of growing the tile,
+   which is 2px short of the drawing on every row. Every other declaration is the
+   artboard's own, so only the two named properties are corrections. */
+.r4m-ui[data-r4m-page="report-lost"] .tile{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #E4DDCC;background:#fff;box-shadow:none;cursor:pointer;font:700 14px 'Plus Jakarta Sans';color:#0F2419;text-align:left;min-height:96px;transition:all .25s}

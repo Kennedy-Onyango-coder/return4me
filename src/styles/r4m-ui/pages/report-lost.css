@@ -1,31 +1,8 @@
 /* ReportLost artboard: rules whose values differ from r4m-ui.base.css. Load after the base file. Root: .r4m-ui[data-r4m-page="report-lost"] */
 .r4m-ui[data-r4m-page="report-lost"] .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
-/* GROUP C v2 — the scoped `.btn` above out-ranks the shared `.r4m-ui .btn-g`
-   (three simple selectors vs two), so its `border:1px solid transparent`
-   shorthand reset the drawing's `.btn-g{border-color:#D9D1BE}`
-   (reference/html/ReportLost--step-4.html) and the Back action lost its 1px
-   #D9D1BE edge. Restate the drawing's pair at this page's specificity. */
-.r4m-ui[data-r4m-page="report-lost"] .btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}
-.r4m-ui[data-r4m-page="report-lost"] .btn-g:hover{border-color:#0B3B26;color:#0B3B26}
-/* GROUP C v2 — the drawing's review-card Edit action (reference/html/
-   ReportLost--step-4.html, `.rvedit{min-height:44px;padding:0 10px;border:0;
-   background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans'}`). Without
-   the rule the button fell back to the UA's inline text box (18px tall), so each
-   of the four review cards ran 25px shorter than the artboard — 100px over the
-   step. */
-.r4m-ui[data-r4m-page="report-lost"] .rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans',sans-serif;cursor:pointer}
-.r4m-ui[data-r4m-page="report-lost"] .rvedit:hover{color:#0B3B26;text-decoration:underline}
 @keyframes r4m-report-lost-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 .r4m-ui[data-r4m-page="report-lost"] .rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both}
-/* GROUP C v2 — `height:auto` on the tile. The drawing's `.tile` states no height
-   at all (reference/html/ReportLost--step-1.html, `.tile{...min-height:96px}`), so
-   each tile is content-sized: 36px icon chip + 10px gap + a 17px label + 32px
-   padding + the 1.5px used border = 98px, which is the artboard's tile height.
-   The shared `<Button>` (ui/Button) bakes in Tailwind `h-11` (44px), and a
-   definite height survives `min-height:96px` — the used height pinned at 96px and
-   the flex column squeezed the icon chip to 34px instead of growing the tile,
-   which is 2px short of the drawing on every row. */
-.r4m-ui[data-r4m-page="report-lost"] .tile{height:auto;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #E4DDCC;background:#fff;box-shadow:none;cursor:pointer;font:700 14px 'Plus Jakarta Sans';color:#0F2419;text-align:left;min-height:96px;transition:all .25s}
+.r4m-ui[data-r4m-page="report-lost"] .tile{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;font:700 14px 'Plus Jakarta Sans';color:#0F2419;text-align:left;min-height:96px;transition:all .25s}
 .r4m-ui[data-r4m-page="report-lost"] .tile:hover{border-color:#145236;transform:translateY(-2px)}
 .r4m-ui[data-r4m-page="report-lost"] .tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
 .r4m-ui[data-r4m-page="report-lost"] .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
@@ -34,6 +11,3 @@
 .r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:r4m-report-lost-draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"], .r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before, .r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dashoffset:0}}
 @media (max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .wrap{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.r4m-ui[data-r4m-page="report-lost"] .stp span.t{display:none}}
-/* The success panel's rules moved to report-lost-success-overrides.css in
-   main's 28515c3 (a pure extraction out of this copy of the artboard styles).
-   This branch's drawn-value corrections travel with them there. */
