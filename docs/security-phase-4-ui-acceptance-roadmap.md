@@ -137,8 +137,8 @@ The user approved combining the remaining public/Finder/claimant acceptance (4.1
 
 ### Confirmed defect under repair
 
-- The Finder private tracking page displayed “Check your connection and try again” after a transient initial request failure, and displayed a wait-and-retry message after HTTP 429, but the unavailable state had no retry control.
-- Repair: expose a retry button only for retryable network/429 failures while the in-memory fragment token remains available. Invalid, expired or revoked links remain non-retryable and continue to use the generic unavailable message. Keep the token out of state, storage, page copy and audit output.
+- The Finder private tracking page displayed “Check your connection and try again” after a transient initial request failure, HTTP 5xx response or HTTP 429, but the unavailable state had no retry control. The failure message was also not exposed through an alert live region.
+- Repair: expose a retry button only for retryable network/5xx/429 failures while the in-memory fragment token remains available. Invalid, expired or revoked links remain non-retryable and continue to use the generic unavailable message. Mark the unavailable-state error as an alert. Keep the token out of state, storage, page copy and audit output.
 - Add component contract coverage and a synthetic browser check that begins with a 503, retries successfully, and verifies that the token is not rendered.
 
 ### Current batch checkpoint
