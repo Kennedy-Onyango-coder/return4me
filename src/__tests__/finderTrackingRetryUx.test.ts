@@ -22,6 +22,7 @@ describe('Finder private tracking transient recovery', () => {
 
   it('offers retry after rate limiting but not for an invalid, expired or revoked link', () => {
     expect(source).toContain('if (response.status === 429) {\n        setRetryable(true);');
+    expect(source).toContain('if (response.status >= 500) {\n        setRetryable(true);');
     expect(source).toContain('if (!response.ok || !data?.tracking) {\n        setRetryable(false);');
     expect(source).toContain("setError(INVALID_LINK_MESSAGE)");
   });
