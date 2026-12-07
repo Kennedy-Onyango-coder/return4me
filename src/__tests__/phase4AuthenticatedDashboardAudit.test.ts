@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const root = path.resolve(import.meta.dirname, '../..');
+const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
+
+describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
+  const browserAudit = read('scripts/audit-browser.mjs');
+  const agentRoutes = read('src/routes/agentOps.ts');
+  const agentPayoutRoutes = read('src/routes/agentPayoutSettings.ts');
+  const agentView = read('src/components/AgentView.tsx');
+  const adminRoutes = read('src/server.ts');
+  const adminView = read('src/components/AdminView.tsx');
+
+  it('uses isolated synthetic Agent and Admin sessions, never live credentials', () => {
+    expect(browserAudit).toContain('synthetic-agent-token-for-browser-audit-only');
+    expect(browserAudit).toContain('syntheticAdminToken');
+    expect(browserAudit).toContain('localStorage.removeItem(\'agent_token\')');
+    expect(browserAudit).toContain('localStorage.removeItem(\'admin_token\')');
+    expect(browserAudit).toContain("Network.setBlockedURLs");
+    expect(browserAudit).toContain("urls: ['https://*', 'http://*.com/*']");
+  });
+
+  it('provides the authenticated Agent Hub with a synthetic, non-sensitive queue and masked payout view', () => {
+    expect(browserAudit).toContain("'/api/agents/queue'");
+    expect(browserAudit).toContain("'Synthetic Audit Agent'");
+    expect(browserAudit).toContain("'/api/agents/payout-settings'");
+    expect(browserAudit).toContain("'••••••••5678'");
+    expect(browserAudit).toContain('Authenticated Agent Hub acceptance failed');
+    expect(agentView).toContain("agentStatus === 'active' && agentProfile");
+    expect(agentRoutes).toContain("app.get('/api/agents/queue', authenticateJWT, requireActiveAgent");
+  });
+
+  it('keeps agent operational and payout routes behind authenticated active-agent middleware', () => {
+    const routeLines = [...agentRoutes.matchAll(/app\\.(?:get|post|put|patch|delete)\\(\\s*['\x22\x27]\\/api\\/agents\\/[^'\x22\x27]+['\x22\x27]([^\\n]*)/g)]
+      .map((match) => match[1]);
+    expect(routeLines.length).toBeGreaterThan(0);
+    for (const middleware of routeLines) {
+      expect(middleware).toContain('authenticateJWT');
+      expect(middleware).toContain('requireActiveAgent');
+    }
+    const payoutAgentRoutes = agentPayoutRoutes.split('app.get(\'/api/admin/');
+    expect(payoutAgentRoutes[0]).toContain('authenticateJWT');
+    expect(payoutAgentRoutes[0]).toContain('requireActiveAgent');
+  });
+
+  it('loads the authenticated Admin console from synthetic, zero-value read-only data', () => {
+    expect(browserAudit).toContain("'/api/admin/dashboard'");
+    expect(browserAudit).toContain('pendingAgentsCount: 0');
+    expect(browserAudit).toContain('pendingSettlements: []');
+    expect(browserAudit).toContain('Authenticated Admin console acceptance failed');
+    expect(adminView).toContain("fetch('/api/admin/dashboard'");
+    expect(adminView).toContain('response.status === 401 || response.status === 403');
+    expect(adminRoutes).toContain("app.get('/api/admin/dashboard', authenticateJWT, requireCurrentAdminSession");
+  });
+});
