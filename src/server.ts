@@ -6,8 +6,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import rateLimit from 'express-rate-limit';
-import { createPostgresRateLimitStore } from './services/postgresRateLimitStore';
+import { createRateLimiter } from './services/createRateLimiter';
 import { createServer as createViteServer } from 'vite';
 import { db, FoundItem, Claim, Agent, Dispute, LedgerEntry, ProvisionAdminError, ItemAssignmentRefusedError, ItemAssignmentOutcome } from './db/database';
 import { pool, ensureSchemaUpToDate, isDatabaseConnectionError } from './db/index';
@@ -813,18 +812,7 @@ if (serverPortResolution.source === 'env') {
 // captured in each claim's settle_at deadline; existing claims are unchanged.
 const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;
 
-// Rate Limiters Configuration
-const createRateLimiter = (namespace: string, options: any) => rateLimit({
-  ...options,
-  // In production every limiter shares atomic PostgreSQL counters across
-  // Render instances. Non-production keeps the package MemoryStore so unit
-  // tests and local previews do not require a database.
-  ...(process.env.NODE_ENV === 'production'
-    ? { store: createPostgresRateLimitStore(pool, namespace) }
-    : {}),
-  // A store outage must not silently turn off abuse controls.
-  passOnStoreError: false,
-});
+// Rate Limiters Configuration — every production limiter uses the shared PostgreSQL store.
 const generalLimiter = createRateLimiter('general', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: process.env.NODE_ENV === 'production' ? 1000 : 10000, // 1000 in prod, 10000 in dev/testing
