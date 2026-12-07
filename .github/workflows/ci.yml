@@ -129,7 +129,7 @@ jobs:
       # secret check. npm audit evaluates the committed lockfile, including
       # development/build tooling that participates in the release chain.
       - name: Audit locked dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
 
       - name: Guard against committed secrets
         run: python3 scripts/guard-committed-secrets.py
