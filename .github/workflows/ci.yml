@@ -24,6 +24,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 # Cancel superseded runs on the same branch/PR so pushing a fix doesn't
 # leave a stale, already-outdated run occupying a runner.
