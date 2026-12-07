@@ -46,7 +46,7 @@ function routeBody(method: 'get' | 'post', route: string): string {
 
 describe('claim OTP request route is rate-limited per claim ID, not just per IP', () => {
   it('defines a claim-ID-keyed OTP limiter, separate from the IP-based ones', () => {
-    expect(serverTs).toMatch(/const otpClaimLimiter = rateLimit\(/);
+    expect(serverTs).toMatch(/const otpClaimLimiter = createRateLimiter\('otp-claim',\s*\{/);
   });
 
   it('the claim limiter is keyed on the claim ID URL param, not on IP', () => {
