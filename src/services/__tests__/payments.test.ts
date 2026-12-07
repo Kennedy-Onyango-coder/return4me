@@ -240,6 +240,128 @@ describe('E3A — payout provider failure classification (stubbed fetch, no netw
 });
 
 // ===========================================================================
+// PHASE 3.2 — AUTHORITATIVE INTASEND PAYOUT STATUS ADAPTER.
+// ===========================================================================
+// Drive the real adapter through stubbed fetch: no network, credentials, or
+// wallet are used. These tests pin the request and fail-closed response boundary.
+// ===========================================================================
+describe('authoritative IntaSend payout status lookup (stubbed fetch, no network)', () => {
+  const ORIGINAL_ENV = { ...process.env };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    process.env = { ...ORIGINAL_ENV };
+  });
+
+  const providerEntry = {
+    transaction_id: 'INTA-TXN-1',
+    status: 'Successful',
+    status_code: 'TS100',
+    provider_reference: 'MPESA-RECEIPT-1',
+    account: '254712345678',
+    amount: '100.00',
+    currency: 'KES',
+    narrative: 'R4M-FINDER-CLAIM-1',
+  };
+
+  it('posts the trimmed tracking id and returns the exact provider evidence fields', async () => {
+    process.env.NODE_ENV = 'development';
+    process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_PAYOUT_STATUS_KEY';
+    const fetchSpy = vi.fn(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        tracking_id: 'BATCH-1',
+        currency: 'KES',
+        transactions: [providerEntry],
+      }),
+    }));
+    vi.stubGlobal('fetch', fetchSpy);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    const result = await PaymentService.fetchIntasendPayoutBatchStatus('  BATCH-1  ');
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, request] = fetchSpy.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://sandbox.intasend.com/api/v1/send-money/status/');
+    expect(request.method).toBe('POST');
+    expect((request.headers as Record<string, string>).Authorization)
+      .toBe('Bearer MY_TEST_ONLY_PAYOUT_STATUS_KEY');
+    expect(JSON.parse(String(request.body))).toEqual({ tracking_id: 'BATCH-1' });
+    expect(result).toMatchObject({
+      verified: true,
+      reason: 'provider_status_retrieved',
+      providerTrackingId: 'BATCH-1',
+      transactions: [{
+        transactionId: 'INTA-TXN-1',
+        statusCode: 'TS100',
+        providerReference: 'MPESA-RECEIPT-1',
+        account: '254712345678',
+        amount: '100.00',
+        currency: 'KES',
+        narrative: 'R4M-FINDER-CLAIM-1',
+        verdict: 'completed',
+      }],
+    });
+    const safeLog = JSON.stringify(warn.mock.calls);
+    expect(safeLog).not.toContain('254712345678');
+    expect(safeLog).not.toContain('MY_TEST_ONLY_PAYOUT_STATUS_KEY');
+    expect(safeLog).not.toContain('MPESA-RECEIPT-1');
+  });
+
+  it('refuses missing tracking ids and placeholder credentials without making a request', async () => {
+    process.env.NODE_ENV = 'development';
+    process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_PAYOUT_STATUS_KEY';
+    const fetchSpy = vi.fn();
+    vi.stubGlobal('fetch', fetchSpy);
+
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('  '))
+      .resolves.toMatchObject({ verified: false, reason: 'missing_tracking_id' });
+    process.env.INTASEND_SECRET_KEY = 'REPLACE_WITH_INTASEND_SECRET_KEY';
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_credentials_unavailable' });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it('fails closed on provider HTTP errors, transport errors and malformed JSON', async () => {
+    process.env.NODE_ENV = 'development';
+    process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_PAYOUT_STATUS_KEY';
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503 })));
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_http_503' });
+
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('simulated transport outage'); }));
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_request_failed' });
+
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, status: 200, json: async () => { throw new Error('malformed JSON'); },
+    })));
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_request_failed' });
+  });
+
+  it('refuses a mismatched batch identity or a response without a transaction array', async () => {
+    process.env.NODE_ENV = 'development';
+    process.env.INTASEND_SECRET_KEY = 'MY_TEST_ONLY_PAYOUT_STATUS_KEY';
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, status: 200,
+      json: async () => ({ tracking_id: 'A-DIFFERENT-BATCH', transactions: [providerEntry] }),
+    })));
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_tracking_identity_mismatch' });
+
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, status: 200,
+      json: async () => ({ tracking_id: 'BATCH-1', transactions: { transaction_id: 'INTA-TXN-1' } }),
+    })));
+    await expect(PaymentService.fetchIntasendPayoutBatchStatus('BATCH-1'))
+      .resolves.toMatchObject({ verified: false, reason: 'provider_response_unrecognised' });
+  });
+});
+
+// ===========================================================================
 // PHASE 5 — OPTIONAL COLLECTION-WALLET SELECTOR (REAL STK BODY).
 // ===========================================================================
 // These tests drive the real HTTP branch of triggerMpesaStkPush with a stubbed
