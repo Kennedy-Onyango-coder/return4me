@@ -424,7 +424,7 @@ try {
         throw new Error(`Authenticated Agent queue error state failed: ${JSON.stringify(queueFailure)}`);
       }
       await evaluate("fetch('/__audit/agent-queue-mode?mode=success')");
-      const retryClicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Retry');if(!b)return false;b.click();return true})()`);
+      const retryClicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Try again');if(!b)return false;b.click();return true})()`);
       if (!retryClicked) throw new Error('Authenticated Agent queue Retry action was not found');
       await sleep(900);
       const queueRecovered = await evaluate(`({
