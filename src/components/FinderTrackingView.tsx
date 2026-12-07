@@ -72,6 +72,12 @@ export default function FinderTrackingView() {
         return;
       }
       const data = await response.json().catch(() => null);
+      if (response.status >= 500) {
+        setRetryable(true);
+        setTracking(null);
+        setError('We could not load progress. Check your connection and try again.');
+        return;
+      }
       if (!response.ok || !data?.tracking) {
         setRetryable(false);
         setTracking(null);
