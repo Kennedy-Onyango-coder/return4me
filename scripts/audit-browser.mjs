@@ -118,38 +118,34 @@ stage('starting synthetic server');
 await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
+const debugPort = Number(process.env.R4M_BROWSER_DEBUG_PORT || 9222);
+let browserStderr = '';
 const edge = spawn(EDGE, [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${debugPort}`,
   ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profile}`, 'about:blank',
-], { stdio: 'ignore' });
-edge.on('error', error => console.error(`[audit] Edge launch failed: ${error.message}`));
-stage('Edge launched');
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+edge.stderr.setEncoding('utf8');
+edge.stderr.on('data', chunk => { browserStderr = (browserStderr + chunk).slice(-8000); });
+edge.on('error', error => console.error(`[audit] Browser launch failed: ${error.message}`));
+stage(`Chromium launched (debug port ${debugPort})`);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
 try {
-  // Chromium chooses an available debugging port and publishes it atomically
-  // in this isolated profile. This avoids fixed-port collisions on shared CI
-  // runners and works with both Edge (local Windows) and Chrome (Linux CI).
-  const activePortFile = path.join(profile, 'DevToolsActivePort');
-  let debugPort = null;
-  for (let i = 0; i < 100; i++) {
-    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode})`);
-    try {
-      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\r?\n/)[0];
-      if (/^\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
-    } catch { /* Chromium has not published its debugging port yet. */ }
-    await sleep(300);
-  }
-  if (!debugPort) throw new Error('Chromium DevToolsActivePort was not created');
+  // Use a loopback-only debugging port and verify the HTTP endpoint directly.
+  // This avoids relying on DevToolsActivePort file publication, which can fail
+  // on hosted Linux Chrome even when the browser process remains alive. The
+  // port can be overridden for runners with a local collision.
   let pages;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 100; i++) {
+    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode}). ${browserStderr}`);
     try {
       const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
       if (response.ok) { pages = await response.json(); break; }
     } catch { /* DevTools HTTP endpoint is still starting. */ }
     await sleep(300);
   }
+  if (!pages) throw new Error(`Chromium DevTools HTTP endpoint was not ready on port ${debugPort}. ${browserStderr}`);
   if (!pages?.some(page => page.type === 'page')) throw new Error('Chromium DevTools page endpoint unavailable');
   stage('DevTools endpoint available');
   ws = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
