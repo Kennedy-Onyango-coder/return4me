@@ -482,7 +482,7 @@ describe('the settlement sweep and its executor keep their safety guarantees (E3
   it('B — the sweep automatically approves eligible due claims before guarded initiation', () => {
     const sweep = AUTOMATIC_SETTLEMENT_TS.slice(
       AUTOMATIC_SETTLEMENT_TS.indexOf('export async function runAutomaticSettlementSweep('),
-      AUTOMATIC_SETTLEMENT_TS.lastIndexOf('\\n}'),
+      AUTOMATIC_SETTLEMENT_TS.lastIndexOf('\n}'),
     );
     expect(SERVER_TS).toContain('getDueClaims: () => db.getClaimsDueForSettlement()');
     expect(sweep).toContain('const due = await ports.getDueClaims();');
