@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   runAutomaticSettlementSweep,
   type AutomaticSettlementSweepPorts,
-} from '../services/automaticSettlementExecutor';
+} from '../automaticSettlementExecutor';
 
 const makeClaim = () => ({
   id: 'CLM-AUTO-1',
