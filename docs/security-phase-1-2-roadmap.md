@@ -3,7 +3,7 @@
 Last updated: 2026-12-07
 Repository: https://github.com/Kennedy-Onyango-coder/return4me
 Production branch: `main`
-Working branch: `security/phase-2-hardening`
+Working branch: `security/phase-3-financial-integrity`
 Baseline commit: `42273fb982687697ba3dd684b36c631ad7ffec83` (2026-12-06)
 
 Phase 1 merge: `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0` (PR #101, 2026-12-07)
@@ -56,7 +56,7 @@ Failure groups recorded from run #1233:
 
 ## Phase 2 — Security hardening
 
-Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user approval to merge.
+Status: COMPLETE — PR #102 merged to main; all Phase 1 + 2 CI gates passed.
 
 ### Scope
 
@@ -94,7 +94,7 @@ Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user a
 - [x] Implement Phase 2 core hardening and regression tests (distributed rate limiting, upload parsing, auth/session contracts, independent CI security job).
 - [x] Run all Phase 1 + 2 gates to green on exact PR head (CI #1261).
 - [x] Open review PR #102 with test, security and responsive evidence.
-- [ ] Merge PR #102 only after explicit user authorization; no deployment without separate authorization.
+- [x] PR #102 merged after explicit user authorization; deployment remains a separate approval gate.
 
 
 ## Phase 1 completion evidence
@@ -177,4 +177,14 @@ These are not a clean UI sign-off. Phase 4 must deduplicate the findings by comp
 
 ### Next phase gate
 
-Phase 3 (financial integrity and payment/settlement reconciliation) may begin after PR #102 is reviewed and merged with the user's explicit approval. Payment-provider calls and real money movement remain prohibited during tests; preserve the documented Finder 33% / Agent 25% / Platform 42% split, admin-authorized payout initiation and dispute holds.
+Phase 3 (financial integrity and payment/settlement reconciliation) is now active on branch `security/phase-3-financial-integrity`, based on main `5c187ef3f311aecc4e528539156d40f5348f0d05`. See `docs/security-phase-3-financial-integrity-roadmap.md` for the audit findings, verified account observations, unresolved provider gates and implementation plan. Preserve Finder 33% / Agent 25% / Platform 42%, the approved automatic 30-minute settlement policy, early Admin authorization, dispute/hold protections and no-blind-retry rules. No live provider calls or money movement are permitted during code tests.
+
+
+## Phase 3 handoff checkpoint (2026-12-07)
+
+- Phase 1 PR #101 merged as `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
+- Phase 2 PR #102 merged as `5c187ef3f311aecc4e528539156d40f5348f0d05`.
+- Post-merge main CI #1263 passed both jobs and every step: 440 test files, 7,259 tests passed, 10 skipped; typecheck, build, browser and responsive audits, dependency audit and secret guard passed.
+- Existing PRs #100, #89 and draft #13 were observed open and left untouched.
+- Phase 3 starts with a read-only financial integrity audit. No live IntaSend request, payout, refund, migration, Render/Neon/Backblaze change or deployment is authorized by this checkpoint.
+- Independent Finder/Agent payout submission remains undecided; preserve the shipped all-or-nothing submission policy until the user explicitly approves a change.

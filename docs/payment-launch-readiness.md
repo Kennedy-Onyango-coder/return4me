@@ -4,11 +4,36 @@ This document records what has actually been verified about the collection and
 payout lifecycle after Batches 1.1, 2 and 3, and what has not. It is written for
 an operator deciding whether the money path may be declared operational.
 
-**No production money movement was performed to produce this document.** No real
-payout, refund, wallet transfer or settlement was initiated, no production data was
-mutated and no production configuration was changed. Everything below is either an
-automated test, a static inspection of this repository, or an explicitly labelled
-gap.
+**This review did not initiate a provider request, payout, refund, wallet transfer or
+settlement, and did not mutate production data or configuration.** The account owner
+has separately supplied the production observations recorded below: a KES 368
+settlement-to-working-wallet transfer and a test STK collection. These are owner-
+supplied dashboard observations, not operations performed by this review or proof
+that B2C payouts have completed.
+
+## Owner-supplied production account observations (2026-10-19)
+
+These observations were supplied by the account owner in an earlier conversation.
+They are not a claim that this code review contacted IntaSend or performed the
+operations.
+
+- The live settlement wallet showed `can_disburse=false`.
+- The live **Return4me Payouts** working wallet showed `can_disburse=true`.
+- The owner confirmed the Render disbursement-wallet ID matched the working wallet
+  and that the deployed `NODE_ENV` was `production`.
+- The owner reported moving **KES 368** from the settlement wallet to the working
+  wallet through IntaSend intra-wallet transfers, with no fee observed on that
+  transfer. This single observation does not establish a universal fee schedule.
+- A live test STK collection appeared in the settlement wallet. The application’s
+  default STK request omitted `wallet_id`, so this is consistent with the current
+  request shape; collection-wallet selection remains unverified.
+- No successful live B2C payout, transaction ID, TS100 status, M-Pesa receipt
+  reference, payout charge, or authoritative payout-status lookup was supplied.
+- Earlier sandbox B2C testing was blocked because the sandbox wallet had
+  `can_disburse=false` and account security credentials restricted full testing.
+- An earlier wallet-list API attempt returned `authentication_failed` /
+  “Invalid token header. No credentials provided”; that failure is not evidence
+  that the live wallet itself is unavailable.
 
 ## The five categories
 
@@ -16,7 +41,7 @@ gap.
 | --- | --- |
 | **Automated test** | An executable assertion in this repository passed on the exact committed bytes. |
 | **Static inspection** | The behaviour was read in the source and is pinned by a source-contract test; no runtime exercised it. |
-| **Sandbox** | Verified against an IntaSend sandbox account. **Nothing in this repository has been** — see below. |
+| **Sandbox** | Verified against an IntaSend sandbox account. A complete B2C payout has not been verified; sandbox disbursement capability/security restrictions blocked it. |
 | **Production configuration only** | The code's handling of configuration was inspected; the live deployment's values were not read by this work. |
 | **Unverified / blocked** | Needs provider support, credentials, a dashboard action or a production observation. |
 
@@ -49,43 +74,19 @@ gap.
   (`settlementAuthorizationEnforcement`, `schemaSyncIdempotency`).
 
 
-### Full-suite result (the strongest available run)
+### Current merged-main CI result (2026-12-07)
 
-`node node_modules/vitest/vitest.mjs run` — **286 files: 250 passed / 36 failed;
-5,480 tests: 5,310 passed / 170 failed**, exit 1.
+The strongest current result is main CI [run #1263](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47810320316), after PRs #101 and #102 were merged:
 
-- **None of the 170 failures is in a payment, payout, wallet or settlement suite.**
-  Every `FAIL` line was matched against `settlement|wallet|payout|payment` and
-  produced no matches.
-- All failing files are outside the files this queue changed: `git diff --name-only
-  6857bc3..HEAD` lists only the queue's own files (gate, tests, docs, schema and
-  two console components), and none of them is a failing suite.
-- The failures are concentrated in unrelated Admin Console copy/2FA, public
-  recognition/masking and navigation/accessibility suites — the area with a
-  documented history of pre-existing copy failures in this repository.
-- **Honest limit:** the full suite was not baselined before that queue, so this
-  report does not claim those 170 failures pre-date it. It claims only what is
-  evidenced: they are in files those commits did not touch and outside the audited
-  money lifecycle. The money-path suites listed above were run directly and pass.
-  The full run was also taken just before the two console-copy edits at the end of
-  Batch 4; those components' rendering suite plus the new gate-ordering test were
-  run afterwards against the final bytes (6 files, 83 tests, exit 0).
-- **What has since been established about those 170 failures** (details, per-file
-  counts and evidence in [`test-failure-matrix.md`](test-failure-matrix.md)):
-  - The 170/36 figures were re-derived from the run's own `FAIL` blocks and are
-    exact: 36 files, 170 failures, summing to the recorded total.
-  - **5 files / 22 failures** were reproduced **at `12a3c20` and at HEAD** with an
-    identical file list and identical totals (`22 failed | 182 passed (204)`), so
-    those are baseline-attributed.
-  - **1 file** (`claimsPresentation`) is documented pre-existing by a
-    string-absence check, not by a test run; **1 file** (`logMasking`) is
-    pre-existing by source invariance — the assertion slices a refund function the
-    change set never touched, and the masking call it protects is present.
-  - **30 files / 147 failures remain unclassified in origin.** No baseline run ever
-    covered them, and the full suite has never been run at HEAD. That is a gap, not
-    a clean bill of health.
-  - No failing suite imports the changed money-path modules, and the two suites that
-    read changed files assert regions the change set did not modify.
+- **440/440 Vitest files passed; 7,259 tests passed; 10 skipped.**
+- TypeScript typecheck passed.
+- Production frontend/server build passed.
+- Browser keyboard/focus acceptance passed.
+- Responsive/route acceptance passed; the synthetic API harness integrity check was clean and evidence artifacts were uploaded.
+- Independent dependency audit and committed-secret guard passed.
+- Phase 2's final dependency audit reported **0 vulnerabilities** at audit level low.
+
+The older 286-file / 170-failure result below was a historical run from an earlier code baseline. It is superseded by the exact-main CI evidence above and must not be presented as the current test status.
 
 ## 2. Verified by static inspection
 
@@ -140,7 +141,7 @@ against a stubbed `fetch` (mocked tests), not against the provider.
 | Settlement→working-wallet transfer | Documented but never executed against this account; no documented idempotency key | A sandbox `intra_transfer` with balance checks before and after |
 | Wallet balances and statements | The application never reads them | An authenticated wallet list/statement read |
 | Webhook delivery semantics under provider retry | Modelled and tested locally; provider retry behaviour is not observed | A sandbox webhook replay |
-| Rate limiting across instances | `express-rate-limit`'s default store is process-local | A shared store or a deployment-level control |
+| Rate limiting across instances | **Closed in Phase 2 code:** all 26 identified production Express rate-limit instances use the shared PostgreSQL-backed store with distinct namespaces; local/test environments retain MemoryStore. Production schema creation and live Neon behaviour remain deployment-verification items. | Phase 5 production verification of the idempotent startup DDL, Neon availability and fail-closed monitoring |
 | Approval-time destination snapshot | Destinations are bound via the immutable ledger row, not copied onto `claims` | Accepted design; no further verification needed |
 | Admin Console display of the approved total | **Closed in the Gates 1–6 queue.** The console now shows the PERSISTED `settlement_authorized_total` and the exact `role:id` rows the approval covered, each annotated with the amount booked on its ledger row. A legacy, half-written or unreadable snapshot is named as unavailable — it is never replaced by the claim fee or a fresh sum. Display only: the refusal is still `compareSettlementAuthorization()` | Nothing further for display; the remaining unverified item is the provider contract above |
 

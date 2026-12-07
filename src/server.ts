@@ -74,7 +74,7 @@ import {
   type SettlementRefusalCode,
 } from './config/settlementRefusal';
 import { evaluateSettlementReadiness } from './config/settlementReadiness';
-import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS, SETTLEMENT_DISPUTE_WINDOW_LABEL, isAutomaticSettlementCandidate } from './config/settlementPolicy';
+import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS } from './config/settlementPolicy';
 // BATCH 3 — the pure rule that compares WHAT was approved with WHAT is about to
 // be paid (total + payout ledger rows).
 import {
@@ -192,6 +192,7 @@ import {
 // boot this file.
 import { reconcilePayoutBatchStatus } from './services/payoutReconciliation';
 import { PayoutReconciliationScheduler } from './services/payoutReconciliationScheduler';
+import { runAutomaticSettlementSweep } from './services/automaticSettlementExecutor';
 import { toOwnerSafeAgentView, toOwnerSafeClaimView, toOwnerSafeItemView } from './services/ownerSafeViews';
 // Phase 7B: the shared public (unauthenticated) item read model. getRoughArea
 // moved here from this file so the public search route and the new public
@@ -6734,15 +6735,15 @@ async function createApp() {
   // This route used to call attemptSettlementRelease(claimId, /*force*/ true),
   // a documented admin override that skipped the settle_at deadline. That made
   // it a second payout entry point that contradicted the product rule "no new
-  // payout may be submitted without durable administrator approval" — and, for
+  // payout may be submitted without durable settlement approval" — and, for
   // a claim with no settle_at at all, it released money with no review window
   // whatsoever.
   //
   // It can no longer bypass anything. The `force` parameter no longer exists in
   // the data layer, so this route follows exactly the same path as the
   // supported workflow:
-  //   * a durable settlement_approved_at is required (recorded through
-  //     POST /api/admin/claims/:id/settlement/approve);
+  //   * a durable settlement_approved_at is required (recorded by the Admin
+  //     approval route or the guarded SYSTEM_AUTO_REVIEW_WINDOW worker);
   //   * the settle_at review window must have elapsed;
   //   * the claim must still be 'pending_settlement';
   //   * payout pause, item legal-hold/suspected-stolen and every per-row payout
@@ -6773,7 +6774,7 @@ async function createApp() {
       const won = await db.attemptSettlementRelease(claimId);
       if (!won) {
         return res.status(409).json({
-          error: 'This claim cannot be released: settlement requires a durable administrator approval and an elapsed settle_at review window. Record the approval first, then initiate the payout.',
+          error: 'This claim cannot be released: settlement requires a durable Admin or system approval and an elapsed settle_at review window. Record an Admin approval or allow the guarded automatic worker to approve after the deadline, then initiate the payout.',
           ...settlementRefusalBody('release_lock_lost'),
           next: {
             approve: `/api/admin/claims/${claimId}/settlement/approve`,
@@ -8338,16 +8339,15 @@ async function expireStaleClaims() {
  * IntaSend split disbursement, then finalizes the ledger/claim on success,
  * or reverts the lock on failure so an explicitly-approved retry can try again.
  *
- * D-2B-B-E — this is the ONLY function that submits a settlement payout, and it
- * is reached only after attemptSettlementRelease() has proven, in the database,
- * that a durable administrator approval exists and the review window has
- * elapsed. It is called by the two admin routes (the supported
- * POST /api/admin/claims/:id/settlement/initiate and the legacy
- * POST /api/admin/claims/:id/release-settlement, which delegates to the same
- * rule); the periodic releaseDueSettlements sweep no longer calls it at all.
- * It re-checks the claim's approval and lock state, and the item's hold state,
- * from the database immediately before the provider call.
- */
+ * D-2B-B-E — this is the ONLY function that submits a settlement payout.
+ * It is reached only after attemptSettlementRelease() has proven in the database
+ * that a durable approval exists (administrator approval or
+ * SYSTEM_AUTO_REVIEW_WINDOW approval) AND the stored review deadline has elapsed.
+ * It is called by the two guarded Admin routes and by the periodic
+ * releaseDueSettlements worker. The worker records system approval only after
+ * the same fail-closed readiness checks pass; it does not bypass this executor.
+ * The executor re-checks the claim's approval and lock state, and the item's
+ * hold state, from the database immediately before the provider call. */
 async function executeClaimSettlement(
   claimId: string,
   initiatedBy: string = 'SYSTEM',
@@ -8509,7 +8509,7 @@ async function executeClaimSettlement(
     // trusted from the earlier values:
     //   * the claim is still in the transient 'releasing' lock this attempt took
     //     (a released, disputed, frozen or reverted claim must not be paid), and
-    //     it still carries the durable administrator approval that authorized it
+    //     it still carries the durable settlement approval (Admin or SYSTEM_AUTO_REVIEW_WINDOW) that authorized it
     //     — a missing approval is a hard stop, never an inference;
     //   * the item it belongs to is not under 'suspected_stolen'/'legal_hold'
     //     review (items.status). A hold is a legal/operational stop, not a UI
@@ -8529,7 +8529,7 @@ async function executeClaimSettlement(
     }
     if (preSubmitClaim.settlement_approved_at == null) {
       return await abandonRelease(
-        'the durable administrator approval required to submit a payout is missing.',
+        'the durable settlement approval required to submit a payout is missing.',
         'durable_approval_missing',
       );
     }
@@ -8989,7 +8989,7 @@ async function executeClaimSettlement(
   // initiation or a legacy release that finds the claim already released returns
   // early and never notifies twice. This is the single choke point every payout
   // path reaches the claim through: the supported initiate route and the legacy
-  // release route (the periodic sweep no longer executes settlement at all).
+  // release route and the automatic SYSTEM worker.
   // BATCH 1 (E) — CONFIRMED, and confirmed by a RE-READ of the ledger rather than
   // by the fact that a request was sent: finalizeSettlement() only succeeds when
   // every required leg is 'completed'. Attributed to the authorizing operator.
@@ -9009,144 +9009,31 @@ async function executeClaimSettlement(
 // the release lock are separate database compare-and-swap operations: a dispute,
 // hold or status change between them prevents payout initiation.
 async function releaseDueSettlements() {
-  try {
-    const due = await db.getClaimsDueForSettlement();
-    const approved: any[] = [];
-    let autoApproved = 0;
-    let approvalBlocked = 0;
-
-    for (const claim of due) {
-      let eligibleClaim: any = claim;
-      if (eligibleClaim.settlement_approved_at == null) {
-        // Automatic approval is not a shortcut around the payout preflight.
-        // Run the same read-only checks used by the Admin readiness screen,
-        // excluding only the approval that this transaction is about to create.
-        const item = await db.getItem(claim.item_id);
-        const agent = item?.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : null;
-        const category = item?.category_id ? await db.getCategory(item.category_id) : null;
-        const ledgerRows = await db.getLedgerEntriesForClaim(claim.id);
-        const approvalPayoutRows = ledgerRows.filter(
-          (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
-        );
-        if (
-          approvalPayoutRows.length !== 2 ||
-          approvalPayoutRows.some(
-            (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
-          )
-        ) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval requires exactly two untouched payout legs; provider or ledger reconciliation is required first.`,
-          );
-          continue;
-        }
-        const payoutsPaused = await isPlatformOperationPaused(pauseSettingKey('payouts'));
-        const routing = resolveConfiguredPayoutWalletRouting();
-        const preApprovalReadiness = evaluateSettlementReadiness({
-          claim,
-          item: item ?? null,
-          agent: agent ?? null,
-          category: category ?? null,
-          ledgerRows,
-          payoutsPaused,
-          simulation: {
-            required: isPayoutSimulationRequired(),
-            permitted: isPaymentSimulationEnvironment(process.env.NODE_ENV),
-          },
-          wallet: {
-            disbursementConfigured:
-              process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
-            routingOk: routing.ok,
-            routingCode: routing.code,
-          },
-          automaticApprovalPending: true,
-          now: new Date(),
-        });
-        if (!preApprovalReadiness.ready) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval held by preflight condition(s) [${preApprovalReadiness.blockers.join(', ')}]; no payout was initiated.`,
-          );
-          continue;
-        }
-
-        const approval = await db.approveSettlement(
-          claim.id,
-          'SYSTEM_AUTO_REVIEW_WINDOW',
-          `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed and all local payout preflight checks passed.`,
-        );
-        if (!approval.ok && !approval.alreadyApproved) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval was not recorded (${approval.code}); no payout was initiated.`,
-          );
-          continue;
-        }
-        eligibleClaim = approval.claim ?? await db.getClaim(claim.id);
-        if (approval.ok) {
-          autoApproved++;
-          console.log(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval recorded after the ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review period.`,
-          );
-        }
-      }
-
-      if (eligibleClaim && isAutomaticSettlementCandidate(eligibleClaim, Date.now())) {
-        approved.push(eligibleClaim);
-      }
-    }
-
-    if (due.length > 0) {
-      console.log(
-        `[SETTLEMENT SWEEP] ${due.length} due claim(s): ${autoApproved} automatically approved, ${approved.length} eligible for payout initiation, ${approvalBlocked} approval(s) blocked.`,
-      );
-    }
-
-    for (const claim of approved) {
-      // A pause is an operational stop, not a reason to create more release
-      // locks. Keep the durable approval and let the next unpaused sweep resume.
-      if (await isPlatformOperationPaused(pauseSettingKey('payouts'))) {
-        console.warn(`[SETTLEMENT SWEEP] Payouts are paused; claim ${claim.id} remains approved and queued.`);
-        continue;
-      }
-
-      const payoutRows = (await db.getLedgerEntriesForClaim(claim.id)).filter(
-        (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
-      );
-      if (payoutRows.length !== 2 || payoutRows.some(
-        (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
-      )) {
-        console.warn(`[SETTLEMENT SWEEP] Claim ${claim.id} requires payout reconciliation; no automatic resubmission was attempted.`);
-        continue;
-      }
-
-      // Atomic status + durable approval + elapsed-deadline CAS. Only one server
-      // instance can win, and a dispute/hold/status change makes the update miss.
-      const won = await db.attemptSettlementRelease(claim.id);
-      if (!won) continue;
-      await db.logAudit(
-        'SYSTEM',
-        'CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED',
-        `Claim ${claim.id}: the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review window elapsed and automatic approval was present. The automatic payout executor acquired the release lock; provider submission and outcome are recorded separately.`,
-      );
-      const result = await executeClaimSettlement(claim.id, 'SYSTEM');
-      if (result.success) {
-        console.log(`[SETTLEMENT SWEEP] Claim ${claim.id}: automatic payout submission completed; ledger confirmation remains authoritative.`);
-      } else {
-        console.warn(`[SETTLEMENT SWEEP] Claim ${claim.id}: automatic payout was not confirmed (${result.reason_code || 'internal_error'}). ${result.message}`);
-      }
-    }
-
-    const stranded = (await db.getClaims()).filter((claim) => claim.status === 'releasing');
-    if (stranded.length > 0) {
-      console.warn(
-        `[SETTLEMENT SWEEP] ${stranded.length} claim(s) remain in 'releasing' and need reconciliation: ` +
-        `${stranded.map((claim) => claim.id).join(', ')}`,
-      );
-    }
-  } catch (err) {
-    console.error('Error in automatic settlement sweep:', err);
-  }
+  await runAutomaticSettlementSweep({
+    getDueClaims: () => db.getClaimsDueForSettlement(),
+    getItem: (itemId) => db.getItem(itemId),
+    getAgent: (agentId) => db.getAgent(agentId),
+    getCategory: (categoryId) => db.getCategory(categoryId),
+    getLedgerEntriesForClaim: (claimId) => db.getLedgerEntriesForClaim(claimId),
+    getClaim: (claimId) => db.getClaim(claimId),
+    getPayoutsPaused: () => isPlatformOperationPaused(pauseSettingKey('payouts')),
+    getWalletRouting: () => resolveConfiguredPayoutWalletRouting(),
+    isPayoutSimulationRequired: () => isPayoutSimulationRequired(),
+    isPayoutSimulationPermitted: () => isPaymentSimulationEnvironment(process.env.NODE_ENV),
+    isDisbursementWalletConfigured: () =>
+      process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
+    approveSettlement: (claimId, actor, reason) => db.approveSettlement(claimId, actor, reason),
+    attemptSettlementRelease: (claimId) => db.attemptSettlementRelease(claimId),
+    logAudit: (actor, action, details) => db.logAudit(actor, action, details),
+    executeClaimSettlement,
+    getReleasingClaims: async () =>
+      (await db.getClaims())
+        .filter((claim) => claim.status === 'releasing')
+        .map((claim) => ({ id: claim.id })),
+    logInfo: (message) => console.log(message),
+    logWarn: (message) => console.warn(message),
+    logError: (message, error) => console.error(message, error),
+  });
 }
 
 // Social-media emergency stop: fails SAFE. If the setting can't be read at

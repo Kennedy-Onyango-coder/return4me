@@ -11,6 +11,7 @@ const social = read('src/services/social.ts');
 const claimStatus = read('src/components/claimStatus.ts');
 const agentHub = read('src/components/agent/AgentHub.tsx');
 const policy = read('src/config/settlementPolicy.ts');
+const executor = read('src/services/automaticSettlementExecutor.ts');
 
 const between = (source: string, start: string, end: string) => {
   const a = source.indexOf(start);
@@ -18,7 +19,7 @@ const between = (source: string, start: string, end: string) => {
   return a < 0 || b < 0 ? '' : source.slice(a, b);
 };
 const approval = between(database, 'public async approveSettlement(', 'public async getClaimsEligibleForSettlementReview(');
-const sweep = between(server, 'async function releaseDueSettlements()', '// Social-media emergency stop:');
+const sweep = between(executor, 'export async function runAutomaticSettlementSweep(', '\n}\n');
 const dashboardRows = between(admin, 'dashboardData.pendingSettlements.map(', 'Recent ledger transactions');
 const reunited = between(social, 'async broadcastItemReunited(', '\n};');
 
@@ -41,7 +42,7 @@ describe('30-minute automatic settlement approval and payout', () => {
   });
 
   it('automatically approves due claims before selecting payout candidates', () => {
-    expect(sweep).toContain('db.approveSettlement(');
+    expect(sweep).toContain('ports.approveSettlement(');
     expect(sweep).toContain("'SYSTEM_AUTO_REVIEW_WINDOW'");
     expect(sweep).toContain('isAutomaticSettlementCandidate(eligibleClaim, Date.now())');
     expect(sweep).toContain('no payout was initiated');
@@ -49,9 +50,9 @@ describe('30-minute automatic settlement approval and payout', () => {
   });
 
   it('acquires the existing database release CAS before the guarded executor', () => {
-    expect(sweep).toContain('db.attemptSettlementRelease(claim.id)');
-    expect(sweep).toContain("executeClaimSettlement(claim.id, 'SYSTEM')");
-    expect(sweep.indexOf('db.attemptSettlementRelease(claim.id)'))
+    expect(sweep).toContain('ports.attemptSettlementRelease(claim.id)');
+    expect(sweep).toContain("ports.executeClaimSettlement(claim.id, 'SYSTEM')");
+    expect(sweep.indexOf('ports.attemptSettlementRelease(claim.id)'))
       .toBeLessThan(sweep.indexOf("executeClaimSettlement(claim.id, 'SYSTEM')"));
   });
 

@@ -1085,9 +1085,11 @@ export const PaymentService = {
     //     call is made from the dashboard/API.
     //
     // The intended approval gate for a Return4me payout is the platform's OWN
-    // durable administrator settlement approval (server.ts executeClaimSettlement
-    // re-checks `settlement_approved_at` and the 'releasing' lock immediately
-    // before this request). That internal gate is NOT bypassed or relaxed here.
+    // durable settlement approval: an authenticated Admin may authorize early,
+    // or the guarded SYSTEM_AUTO_REVIEW_WINDOW worker may authorize after the
+    // review deadline. server.ts executeClaimSettlement re-checks
+    // settlement_approved_at and the 'releasing' lock immediately before this
+    // request. That internal gate is NOT bypassed or relaxed here.
     // `requires_approval: "NO"` therefore tells the PROVIDER "do not add a second,
     // human-in-the-loop approval on top of the one we already made" — without
     // which the batch silently parks in BP103 and no money ever moves.
