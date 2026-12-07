@@ -105,7 +105,7 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 ## Phase 2 implementation checkpoint (2026-12-07)
 
 - [x] Create isolated branch `security/phase-2-hardening` from the Phase 1 merge commit.
-- [x] Add a PostgreSQL-backed atomic rate-limit store with namespaced HMAC keys; apply to all 13 express-rate-limit instances in production only. Local/test environments retain MemoryStore.
+- [x] Add a PostgreSQL-backed atomic rate-limit store with namespaced HMAC keys; apply to all 26 production express-rate-limit instances only. Local/test environments retain MemoryStore.
 - [x] Add idempotent startup DDL and Drizzle/SQL schema definitions for hashed shared counters.
 - [x] Harden upload parsing: strict base64/data-URL validation, pre-allocation 8MB ceiling, full PNG/GIF signatures and declared MIME/magic-byte agreement.
 - [x] Add independent CI dependency-audit and secret-guard job; initial scan found 17 advisories, all remediated with compatible dependency updates; final npm audit reported 0 vulnerabilities.
@@ -123,3 +123,15 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - Final remediation workflow output: `found 0 vulnerabilities`; independent CI dependency audit and committed-secret guard passed.
 - The temporary branch-specific remediation workflow was removed from the final release candidate; only the standard CI workflow remains.
 - First full run on upgraded dependencies: typecheck passed; 435 test files passed; 4 source-level tests failed because they asserted the old direct `rateLimit(...)` syntax. These tests are being updated to assert the named factory while preserving route and 20/15-minute policy contracts. No runtime payment/claim tests failed.
+
+
+## Expanded limiter coverage review
+
+A repository-tree and source review found 13 additional limiter instances outside `server.ts`. All are now routed through the shared production factory with distinct namespaces, preserving each existing threshold and keyGenerator:
+- Customer claims: 5 (pickup-code resend, global resend, claim link, global claim-link OTP, claim-link verify)
+- Lost reports: 4 (create IP/customer and match IP/customer)
+- Claim polling: 2 (claim status and payment-session status; separate buckets)
+- Public pickup details: 1
+- Finder tracking: 1
+
+Together with the 13 server-level limiters, the shared production store now covers 26 instances. The durable SMS/email identity-change budgets already use their own database-backed rolling-window primitive and remain independent.
