@@ -56,7 +56,7 @@ Failure groups recorded from run #1233:
 
 ## Phase 2 — Security hardening
 
-Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user approval to merge.
+Status: COMPLETE — merged to main as `5c187ef3f311aecc4e528539156d40f5348f0d05` (PR #102). PR CI #1262 passed all jobs; post-merge main CI #1263 is running its final build/browser/responsive checks.
 
 ### Scope
 
@@ -77,9 +77,11 @@ Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user a
 - Full Phase 1 gates remain green after hardening.
 - Security scan results are reported with severity, reachability, fix and residual risk; no vulnerability is declared fixed without evidence.
 
-## Later phases (do not start until Phase 1 + 2 are complete and accepted)
+## Later phases
 
-- Phase 3: financial integrity and end-to-end payment/settlement reconciliation.
+Phase 1 + 2 have been accepted and merged. Continue with the following phases on isolated branches; preserve the same approval and no-production-mutation gates.
+
+- Phase 3: financial integrity and end-to-end payment/settlement reconciliation — IN PROGRESS on `audit/phase-3-financial-integrity`.
 - Phase 4: complete public, Finder, claimant, Agent Hub and Admin UI/functional/accessibility acceptance.
 - Phase 5: Render, Neon, Backblaze, email, backups, monitoring and deployment configuration verification.
 - Phase 6: independent final acceptance and controlled penetration test.
@@ -94,7 +96,7 @@ Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user a
 - [x] Implement Phase 2 core hardening and regression tests (distributed rate limiting, upload parsing, auth/session contracts, independent CI security job).
 - [x] Run all Phase 1 + 2 gates to green on exact PR head (CI #1261).
 - [x] Open review PR #102 with test, security and responsive evidence.
-- [ ] Merge PR #102 only after explicit user authorization; no deployment without separate authorization.
+- [x] Merge PR #102 after explicit user authorization; squash merge `5c187ef3f311aecc4e528539156d40f5348f0d05`. No deployment authorization was given.
 
 
 ## Phase 1 completion evidence
@@ -113,7 +115,7 @@ Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user a
 - [x] Add store, upload and auth regression tests: atomic upsert, namespace HMAC privacy, parallel increment contract, expired buckets, skip-success decrement, store failure, malformed base64, MIME/magic mismatch, size ceiling, JWT algorithm/expiry/token-version and agent/admin live-session predicates.
 - [x] Confirm existing webhook/payment regression coverage: existing mocked tests cover challenge verification, collection failure/acknowledgement, delivery instrumentation, provider verification failures, refund outcome classification and dispute/idempotency boundaries. No live provider calls.
 - [x] Rerun full Vitest after updating stale source-level assertions to the shared limiter factory; complete build, browser/responsive audits and all CI jobs on final head.
-- [x] Open review PR #102; no merge/deploy without separate authorization.
+- [x] Open review PR #102; merged only after explicit user authorization; no deployment without separate authorization.
 
 
 ## Phase 2 dependency remediation evidence
@@ -178,3 +180,45 @@ These are not a clean UI sign-off. Phase 4 must deduplicate the findings by comp
 ### Next phase gate
 
 Phase 3 (financial integrity and payment/settlement reconciliation) may begin after PR #102 is reviewed and merged with the user's explicit approval. Payment-provider calls and real money movement remain prohibited during tests; preserve the documented Finder 33% / Agent 25% / Platform 42% split, admin-authorized payout initiation and dispute holds.
+
+
+## Phase 2 merge and post-merge evidence (2026-12-07)
+
+- PR #102: https://github.com/Kennedy-Onyango-coder/return4me/pull/102
+- Merged by squash to main: `5c187ef3f311aecc4e528539156d40f5348f0d05`.
+- PR CI #1262 passed: install, typecheck, complete test suite, production build, Chromium keyboard/focus acceptance, responsive/route acceptance, audit artifact upload, dependency audit and committed-secret guard.
+- Dependency audit result: 0 vulnerabilities; committed-secret guard passed.
+- Post-merge main CI #1263 was running build/browser/responsive verification at the time Phase 3 started; do not treat the main run as complete until all steps report success.
+- Phase 3 audit branch created from the merged main SHA: `audit/phase-3-financial-integrity`.
+- Existing open PRs #100, #89 and draft #13 were preserved; none was modified by this phase transition.
+
+## Phase 3 — financial integrity and end-to-end payment/settlement reconciliation
+
+Status: IN PROGRESS — read-only source and test audit on `audit/phase-3-financial-integrity`; no payment code or production data changed yet.
+
+Audit work:
+- [x] Verify canonical 33% Finder / 25% Agent / 42% Platform allocation uses integer cents and residual reconciliation.
+- [x] Trace category create/update and item-level locked payout shares.
+- [x] Trace collection attempt -> pending ledger receipt -> authenticated provider confirmation -> amount/session reconciliation -> escrow transition.
+- [x] Trace durable settlement approval, 30-minute review window, payout initiation gates, per-leg idempotency, provider status reconciliation and settlement finalization.
+- [x] Confirm no provider calls, money movement, production DB changes or Render/Neon/Backblaze configuration changes were made.
+- [ ] Reconcile automatic 30-minute approval requirement with current code: current path requires an explicit admin approval and a separate authenticated initiation. Resolve the approved product policy before implementing any automatic action.
+- [ ] Add/extend end-to-end synthetic tests across category fee -> payment -> ledger -> settlement -> payout status, including duplicates, race conditions, partial/unknown provider outcomes, disputes, destination drift, category-price edits and stale/legacy data.
+- [ ] Verify payout percentages and booked amounts across all category creation/update, item verification, claim, handover, ledger and Admin/Agent/claimant displays.
+- [ ] Verify settlement timing and auto-approval/auto-initiation behaviour against the user's confirmed policy; keep dispute/legal holds and payout pause fail-closed.
+- [ ] Validate manual payout reconciliation and recovery without resubmitting an unknown/accepted provider transaction.
+- [ ] Update financial runbooks and launch readiness with exact CI/test evidence and explicitly unverified merchant-account items.
+- [ ] Run focused money-path tests, full Vitest, typecheck, build, browser/responsive audits and all CI on the exact PR head.
+- [ ] Open review PR; merge only after the user authorizes; no production deployment, migration, provider call or money movement without separate authorization.
+
+### Initial Phase 3 audit findings
+
+1. **Allocation calculation:** `calculateCategoryPayoutSplit()` uses integer cents; Finder and Agent are rounded and Platform receives the residual. The canonical percentages are 33/25/42. Category create/update routes call the canonical calculator; database policy repair also normalizes category rows to those percentages.
+2. **Locked shares and ledger binding:** settlement uses item-locked shares when present. The payout integrity gate compares the planned amount and destination to the immutable payout ledger rows and refuses drift rather than silently recalculating a historical obligation. Legacy items without complete locks need explicit edge-case regression coverage.
+3. **Collection truth:** an STK request books a pending `payment_received` row; simulation is restricted to explicit development/test environments; only the authoritative, amount/session-bound confirmation path can transition a claim to `escrow_held`. A prompt accepted/sent is not treated as collected funds.
+4. **Payout truth:** provider batch acceptance remains pending, not paid. Per-leg idempotency and status reconciliation are separate; provider status lookup is authoritative, identity-bound and followed by a database compare-and-swap. Unknown outcomes are not automatically retried.
+5. **Settlement controls:** current code requires a durable administrator approval with reason, an elapsed `settle_at`, current admin session/permissions and password re-authentication before initiation. It also enforces wallet routing, payout pause, dispute/legal holds, approval snapshots and payout-row integrity.
+6. **Policy discrepancy requiring owner decision:** current code's 30-minute window makes a claim eligible for review; it does NOT automatically create the approval. `isAutomaticSettlementCandidate()` itself requires `settlement_approved_at`, and the approval route requires an authenticated admin plus reason. Confirm whether the approved policy is (A) auto-approve at 30 minutes but keep payout initiation admin-authorized, or (B) auto-approve and automatically initiate the payout after 30 minutes when all safety gates pass. Do not infer this from the timer.
+7. **Merchant-account boundary:** the code and mocked tests do not verify Return4me's actual IntaSend merchant account, wallet IDs, KES currency/capabilities, payout endpoint behaviour, BP103 approval, settlement-to-working-wallet transfer, fees/limits, or webhook retry semantics. These remain account-owner/provider verification tasks. No live call is authorized by this audit.
+8. **Operational boundary:** the settlement snapshot migration runbook is documented as NOT executed; live database schema state and Render environment values remain unverified. No migration or deployment has been performed.
+
