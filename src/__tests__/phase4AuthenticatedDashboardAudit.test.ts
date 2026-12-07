@@ -45,6 +45,18 @@ describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
     expect(payoutAgentRoutes[0]).toContain('requireActiveAgent');
   });
 
+  it('keeps combined settlement approval and payout behind both named permissions and re-authentication', () => {
+    const routeStart = adminRoutes.indexOf("app.post('/api/admin/claims/:id/settlement/approve-and-pay'");
+    expect(routeStart).toBeGreaterThan(-1);
+    const route = adminRoutes.slice(routeStart, routeStart + 1800);
+    expect(route).toContain('authenticateJWT');
+    expect(route).toContain('requireCurrentAdminSession');
+    expect(route).toContain('requireAdminPermission(ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_APPROVE)');
+    expect(route).toContain('requireAdminPermission(ADMIN_PERMISSIONS.CLAIMS_SETTLEMENT_INITIATE)');
+    expect(route).toContain('adminSettlementPayoutLimiter');
+    expect(route).toContain('checkAdminPayoutReauthentication(req, password)');
+  });
+
   it('loads the authenticated Admin console from synthetic, zero-value read-only data', () => {
     expect(browserAudit).toContain("'/api/admin/dashboard'");
     expect(browserAudit).toContain('pendingAgentsCount: 0');
