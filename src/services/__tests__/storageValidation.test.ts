@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const optimizeImageBuffer = vi.fn(async () => Buffer.from('optimized-webp'));
+const { optimizeImageBuffer } = vi.hoisted(() => ({ optimizeImageBuffer: vi.fn(async () => Buffer.from('optimized-webp')) }));
 vi.mock('../imageOptimization', () => ({ optimizeImageBuffer }));
 
 import { uploadBase64Image } from '../storage';
