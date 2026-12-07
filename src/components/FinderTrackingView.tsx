@@ -53,10 +53,12 @@ export default function FinderTrackingView() {
   const [confirmingRevoke, setConfirmingRevoke] = useState(false);
   const [revoked, setRevoked] = useState(false);
   const [error, setError] = useState('');
+  const [retryable, setRetryable] = useState(false);
 
   const loadTracking = async (token: string, signal?: AbortSignal) => {
     setLoading(true);
     setError('');
+    setRetryable(false);
     try {
       const response = await fetch('/api/finder/tracking', {
         method: 'GET',
@@ -65,18 +67,23 @@ export default function FinderTrackingView() {
         signal,
       });
       if (response.status === 429) {
+        setRetryable(true);
         setError('Too many attempts. Please wait a little before trying this link again.');
         return;
       }
       const data = await response.json().catch(() => null);
       if (!response.ok || !data?.tracking) {
+        setRetryable(false);
         setTracking(null);
         setError(INVALID_LINK_MESSAGE);
         return;
       }
       setTracking(data.tracking as FinderTrackingData);
     } catch {
-      if (!signal?.aborted) setError('We could not load progress. Check your connection and try again.');
+      if (!signal?.aborted) {
+        setRetryable(true);
+        setError('We could not load progress. Check your connection and try again.');
+      }
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
@@ -162,6 +169,11 @@ export default function FinderTrackingView() {
           <h1 id="finder-tracking-title" className="text-2xl font-extrabold text-primary-green">Private tracking unavailable</h1>
           <p className="text-ink-muted">{error || INVALID_LINK_MESSAGE}</p>
           <p className="text-sm text-ink-muted">If you still have the original email, open its private link. Never share that link with anyone.</p>
+          {retryable && tokenRef.current && (
+            <button type="button" onClick={refresh} className="min-h-11 rounded-xl border border-line-subtle px-5 py-2.5 text-sm font-semibold text-primary-green hover:bg-brand-beige focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+              Try again
+            </button>
+          )}
         </div>
       </section>
     );
