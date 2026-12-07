@@ -42,6 +42,8 @@ describe('photo-first Finder reporting keeps category choice optional', () => {
     const handler = reportHandler();
     expect(handler).toContain("const normalizedDescription = typeof description === 'string' ? description.trim() : '';");
     expect(handler).toContain("if (documentCategory && documentCategory.is_sensitive_document === false && !normalizedDescription)");
+    expect(handler.indexOf('if (finderSelectedCategory?.is_sensitive_document === false && !normalizedDescription)')).toBeLessThan(handler.indexOf('photoSuggestion = await suggestItemCategory('));
+    expect(handler).toContain('location_description: normalizedLocationDescription,');
   });
 
   it('stores the model output only as a suggestion and always leaves the reported category unassigned', () => {
