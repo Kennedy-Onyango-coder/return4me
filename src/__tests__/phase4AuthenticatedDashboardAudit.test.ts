@@ -28,6 +28,9 @@ describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
     expect(browserAudit).toContain("'/api/agents/payout-settings'");
     expect(browserAudit).toContain("'••••••••5678'");
     expect(browserAudit).toContain('Authenticated Agent Hub acceptance failed');
+    expect(browserAudit).toContain('/__audit/agent-queue-mode?mode=error');
+    expect(browserAudit).toContain('Authenticated Agent queue error state failed');
+    expect(browserAudit).toContain('Authenticated Agent queue retry did not recover');
     expect(agentView).toContain("agentStatus === 'active' && agentProfile");
     expect(agentRoutes).toContain("app.get('/api/agents/queue', authenticateJWT, requireActiveAgent");
   });
