@@ -34,35 +34,6 @@
 .r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dasharray:40;stroke-dashoffset:40;animation:r4m-report-lost-draw .6s .35s ease forwards}
 @media (prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"], .r4m-ui[data-r4m-page="report-lost"] *, .r4m-ui[data-r4m-page="report-lost"] *::before, .r4m-ui[data-r4m-page="report-lost"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-lost"] .draw{stroke-dashoffset:0}}
 @media (max-width:760px){.r4m-ui[data-r4m-page="report-lost"] .wrap{padding:0 16px}.r4m-ui[data-r4m-page="report-lost"] .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.r4m-ui[data-r4m-page="report-lost"] .stp span.t{display:none}}
-
-/* GROUP C — the ReportLost success artboard. The panel replaces the wizard card
-   once the server has returned a reference, so it is the only content of that
-   state and it copies the drawing's geometry: 48px/36px padding, an 84px check
-   disc, the 36px heading, the mono reference plaque and the two actions. */
-@keyframes r4m-lost-report-pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success{margin-top:28px;padding:48px 36px;border-radius:28px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success .pop{width:84px;height:84px;border-radius:50%;background:#0B3B26;display:flex;align-items:center;justify-content:center;animation:r4m-lost-report-pop .7s cubic-bezier(.2,.7,.2,1) both}
-/* GROUP C v2 — the drawing leaves this heading's line-height alone, so it takes
-   `normal` from `body` (reference/html/ReportLost--success.html:
-   `<h2 class="d" style="font-size:36px;font-weight:800">`; `.d` carries only the
-   face and the -0.025em tracking). At 36px `normal` is 43px a line and the drawn
-   panel wraps to two, 86px in all. The invented `1.1` gave 39.6px a line, which
-   pulled the copy, the plaque and both actions 7px up the phone card (9px once
-   the plaque is counted) and held the page 9px short of the artboard. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-title{margin:0;font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:36px;line-height:normal;letter-spacing:-.025em;font-weight:800;color:#0B3B26}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-copy{margin:0;max-width:460px;color:#3D4D44;line-height:1.6;font-size:16px}
-/* GROUP C v2 — the plaque inherits the drawing's 16px body size, while this
-   app's page inherits 14px from the shell. The caption's 12px text is set by the
-   child, but the line box around it is not: `normal` gives 22px at 16px and 19px
-   at 14px, which left the plaque 81px against the artboard's 84px. Restating the
-   inherited size is the whole fix; both children still set their own. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-reference{padding:14px 22px;border-radius:14px;background:#F3EEE2;font-size:16px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-reference>span{font-size:12px;font-weight:800;color:#56655C;letter-spacing:.1em}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-reference>div{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:24px;font-weight:600;margin-top:4px;color:#0F2419}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success-note{margin:4px 0 0;font-size:13px;line-height:1.5;color:#56655C;max-width:460px}
-/* GROUP C v2 — the drawing's phone breakpoint carries ONE rule for this page
-   (`.wrap{padding:0 16px}`), so the success panel keeps its 48px/36px frame and
-   its 36px heading at 390px exactly as it does at 1440px. The earlier 32px/20px
-   shrink and 28px heading were invented and have been removed. */
-@media (prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-success .pop{animation:none}}
+/* The success panel's rules moved to report-lost-success-overrides.css in
+   main's 28515c3 (a pure extraction out of this copy of the artboard styles).
+   This branch's drawn-value corrections travel with them there. */

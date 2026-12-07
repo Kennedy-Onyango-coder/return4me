@@ -6,6 +6,16 @@
 -- Enable pgcrypto extension for UUIDs and secure hashing
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
+-- PHASE 2 — shared atomic request counters. Persist only a namespaced HMAC key.
+CREATE TABLE IF NOT EXISTS api_rate_limit_counters (
+    key_hash VARCHAR(64) PRIMARY KEY,
+    total_hits INTEGER NOT NULL DEFAULT 0 CHECK (total_hits >= 0),
+    reset_at TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_api_rate_limit_counters_reset_at
+    ON api_rate_limit_counters(reset_at);
+
 -- 1. CONFIGURABLE ITEM CATEGORIES
 CREATE TABLE categories (
     id VARCHAR(50) PRIMARY KEY,

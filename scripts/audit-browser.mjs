@@ -17,10 +17,40 @@ const source = fs.readFileSync(path.join(root, 'src/db/database.ts'), 'utf8');
 const seed = source.slice(source.indexOf('const list = ['), source.indexOf('// Derives Recovery Fee Engine inputs'));
 const categories = [...seed.matchAll(/id: "([^"]+)",[\s\S]*?name_en: "([^"]+)",[\s\S]*?name_sw: "([^"]+)",[\s\S]*?total_fee: (\d+),[\s\S]*?is_sensitive_document: (true|false)/g)]
   .map((m) => ({ id: m[1], name_en: m[2], name_sw: m[3], total_fee: +m[4], is_sensitive_document: m[5] === 'true' }));
+let syntheticAgentQueueMode = 'success';
+let syntheticFinderTrackingMode = 'error';
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
+  if (url.pathname === '/__audit/agent-queue-mode') {
+    syntheticAgentQueueMode = url.searchParams.get('mode') === 'error' ? 'error' : 'success';
+    res.writeHead(204).end();
+    return;
+  }
+  if (url.pathname === '/__audit/finder-tracking-mode') {
+    syntheticFinderTrackingMode = url.searchParams.get('mode') === 'error' ? 'error' : 'success';
+    res.writeHead(204).end();
+    return;
+  }
   if (url.pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
+    if (url.pathname === '/api/finder/tracking') {
+      if (syntheticFinderTrackingMode === 'error') {
+        res.statusCode = 503;
+        res.end(JSON.stringify({ error: 'Synthetic temporary tracking failure' }));
+        return;
+      }
+      res.end(JSON.stringify({ tracking: {
+        item_reference: 'AUDIT-FOUND-01', item_name: 'Synthetic found item',
+        status_label: 'Report received', expires_at: '2030-01-01T00:00:00.000Z',
+        milestones: [{ key: 'received', label: 'Report received', completed: true, occurred_at: '2026-12-07T09:00:00.000Z' }],
+      } }));
+      return;
+    }
+    if (url.pathname === '/api/agents/queue' && syntheticAgentQueueMode === 'error') {
+      res.statusCode = 503;
+      res.end(JSON.stringify({ error: 'Synthetic Agent queue unavailable' }));
+      return;
+    }
     const responses = {
       '/api/categories': categories,
       '/api/stats': { activeAgentsCount: 0 }, '/api/items/search': [],
@@ -37,6 +67,54 @@ const server = http.createServer((req, res) => {
           status: 'active', created_at: null, updated_at: null,
         },
       },
+      // PHASE 4.2 — synthetic authenticated Agent Hub read model. This token is
+      // local to the isolated browser profile and is never sent to a real API.
+      '/api/agents/queue': {
+        agent: {
+          business_name: 'Synthetic Audit Agent',
+          location_address: 'Central Business District, Nairobi',
+          payout_method_type: 'Personal M-Pesa',
+          mpesa_till_or_paybill: '2547******78',
+          shop_photo_url: null,
+          has_shop_photo: true,
+          has_id_document: true,
+        },
+        earnings: {
+          totalEarned: 0, completedPayoutsCount: 0,
+          pendingSettlementEarnings: 0, pendingSettlementsCount: 0,
+          disputedSettlementEarnings: 0, disputedSettlementsCount: 0,
+          reviewRequiredEarnings: 0, reviewRequiredCount: 0,
+        },
+        pendingDropoffs: [],
+        holdingItems: [],
+      },
+      '/api/agents/payout-settings': {
+        payout: {
+          method: 'Personal M-Pesa', masked_destination: '••••••••5678',
+          eligible: true, risk_class: 'low', format_check_only: true,
+          phone_ownership_verified: false, phone_ownership_verified_at: null,
+          admin_call_attested: false, admin_call_attested_at: null,
+        },
+        verification: {
+          verification_available: false, channel: 'none', configured_channel: 'none',
+          reason: 'no_delivery_channel_configured',
+          message: 'Synthetic audit: no verification code was sent.',
+        },
+        pending_request: null,
+        latest_request: null,
+      },
+      '/api/admin/dashboard': {
+        stats: {
+          pendingAgentsCount: 0, itemsAtAgentCount: 0,
+          escrowHeldAmount: 0, escrowHeldCount: 0, totalRevenue: 0,
+        },
+        agents: [], disputes: [], items: [], ledger: [], pendingSettlements: [],
+        auditLogs: [], currentAdminTotpEnabled: false, socialPublishingPaused: false,
+      },
+      '/api/admin/settings/pause-status': {
+        statuses: { reports: false, claims: false, payments: false, payouts: false, handovers: false },
+      },
+      '/api/admin/categories': categories,
     };
     if (url.pathname === '/api/claims/lookup') {
       let body = ''; req.on('data', chunk => body += chunk);
@@ -59,38 +137,34 @@ stage('starting synthetic server');
 await new Promise(resolve => server.listen(HTTP_PORT, '127.0.0.1', resolve));
 stage('synthetic server listening');
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'return4me-audit-'));
+const debugPort = Number(process.env.R4M_BROWSER_DEBUG_PORT || 9222);
+let browserStderr = '';
 const edge = spawn(EDGE, [
-  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0',
+  '--headless=new', '--disable-gpu', '--no-first-run', '--remote-debugging-address=127.0.0.1', `--remote-debugging-port=${debugPort}`,
   ...(process.env.CI === 'true' ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
   `--user-data-dir=${profile}`, 'about:blank',
-], { stdio: 'ignore' });
-edge.on('error', error => console.error(`[audit] Edge launch failed: ${error.message}`));
-stage('Edge launched');
+], { stdio: ['ignore', 'ignore', 'pipe'] });
+edge.stderr.setEncoding('utf8');
+edge.stderr.on('data', chunk => { browserStderr = (browserStderr + chunk).slice(-8000); });
+edge.on('error', error => console.error(`[audit] Browser launch failed: ${error.message}`));
+stage(`Chromium launched (debug port ${debugPort})`);
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 let ws;
 try {
-  // Chromium chooses an available debugging port and publishes it atomically
-  // in this isolated profile. This avoids fixed-port collisions on shared CI
-  // runners and works with both Edge (local Windows) and Chrome (Linux CI).
-  const activePortFile = path.join(profile, 'DevToolsActivePort');
-  let debugPort = null;
-  for (let i = 0; i < 100; i++) {
-    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode})`);
-    try {
-      const activePort = fs.readFileSync(activePortFile, 'utf8').trim().split(/\r?\n/)[0];
-      if (/^\d+$/.test(activePort)) { debugPort = Number(activePort); break; }
-    } catch { /* Chromium has not published its debugging port yet. */ }
-    await sleep(300);
-  }
-  if (!debugPort) throw new Error('Chromium DevToolsActivePort was not created');
+  // Use a loopback-only debugging port and verify the HTTP endpoint directly.
+  // This avoids relying on DevToolsActivePort file publication, which can fail
+  // on hosted Linux Chrome even when the browser process remains alive. The
+  // port can be overridden for runners with a local collision.
   let pages;
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 100; i++) {
+    if (edge.exitCode !== null) throw new Error(`Browser exited before DevTools was ready (code ${edge.exitCode}). ${browserStderr}`);
     try {
       const response = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
       if (response.ok) { pages = await response.json(); break; }
     } catch { /* DevTools HTTP endpoint is still starting. */ }
     await sleep(300);
   }
+  if (!pages) throw new Error(`Chromium DevTools HTTP endpoint was not ready on port ${debugPort}. ${browserStderr}`);
   if (!pages?.some(page => page.type === 'page')) throw new Error('Chromium DevTools page endpoint unavailable');
   stage('DevTools endpoint available');
   ws = new WebSocket(pages.find(p => p.type === 'page').webSocketDebuggerUrl);
@@ -268,6 +342,38 @@ try {
   const trackingDesktop = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||''})`);
   if (trackingDesktop.path !== '/found/track' || !trackingDesktop.heading.toLowerCase().includes('private tracking unavailable')) throw new Error(`Private Finder Tracking unavailable state did not mount safely: ${JSON.stringify(trackingDesktop)}`);
   screenshots.push(await captureFullPage('finder-tracking-1440'));
+  // Phase 4.1 regression: a transient tracking outage must expose a retry
+  // action; the same synthetic URL then recovers without revealing its token.
+  const trackingModeStatus = await evaluate("fetch('/__audit/finder-tracking-mode?mode=error').then(response => response.status)");
+  if (trackingModeStatus !== 204) throw new Error(`Finder tracking synthetic failure mode could not be enabled: HTTP ${trackingModeStatus}`);
+  await r2Navigate('/found/track#' + 'A'.repeat(43));
+  // Changing only a URL fragment is a same-document navigation. The tracking
+  // component intentionally reads its bearer fragment once on mount, so force
+  // a document reload to exercise the real initial-load path with the token.
+  await call('Page.reload');
+  await sleep(1100);
+  const trackingRetryState = await evaluate(`({
+    heading: document.querySelector('h1')?.innerText || '',
+    alert: document.querySelector('[role="alert"]')?.innerText || '',
+    retryVisible: [...document.querySelectorAll('button')].some(button => button.innerText.trim() === 'Try again'),
+    tokenVisible: document.body.innerText.includes('AAAAAAAAAAAAAAAA'),
+  })`);
+  if (!trackingRetryState.retryVisible || !trackingRetryState.alert.includes('Check your connection') || trackingRetryState.tokenVisible) {
+    throw new Error(`Finder tracking transient failure did not expose a safe retry: ${JSON.stringify(trackingRetryState)}`);
+  }
+  await evaluate("fetch('/__audit/finder-tracking-mode?mode=success')");
+  const trackingRetryClicked = await evaluate(`(()=>{const button=[...document.querySelectorAll('button')].find(item=>item.innerText.trim()==='Try again');if(!button)return false;button.click();return true})()`);
+  if (!trackingRetryClicked) throw new Error('Finder tracking retry action was not clickable');
+  await sleep(900);
+  const trackingRecovered = await evaluate(`({
+    heading: document.querySelector('h1')?.innerText || '',
+    itemVisible: document.body.innerText.includes('Synthetic found item'),
+    retryGone: ![...document.querySelectorAll('button')].some(button => button.innerText.trim() === 'Try again'),
+    tokenVisible: document.body.innerText.includes('AAAAAAAAAAAAAAAA'),
+  })`);
+  if (!trackingRecovered.itemVisible || !trackingRecovered.retryGone || trackingRecovered.tokenVisible) {
+    throw new Error(`Finder tracking did not recover safely after retry: ${JSON.stringify(trackingRecovered)}`);
+  }
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await r2Navigate('/found');
   const foundMobile = await evaluate(`({path:location.pathname,heading:document.querySelector('h1')?.innerText||'',scrollWidth:document.documentElement.scrollWidth,innerWidth})`);
@@ -279,7 +385,7 @@ try {
   screenshots.push(await captureFullPage('finder-tracking-390'));
   await r2Navigate('/');
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  results.navigation.push({ r2: { foundDesktop, trackingDesktop, foundMobile, trackingMobile } });
+  results.navigation.push({ r2: { foundDesktop, trackingDesktop, foundMobile, trackingMobile, trackingRetryState, trackingRecovered } });
   for (const width of [320, 360, 375, 390, 414, 768, 1024, 1280, 1366, 1440, 1920]) {
     await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
     for (const view of ['home', 'owner', 'finder', 'agent', 'admin']) {
@@ -323,6 +429,78 @@ try {
       results.modal.push(snapshot);
     }
   }
+  // PHASE 4.2 + 4.3 — authenticated dashboard acceptance with synthetic
+  // localStorage tokens and synthetic API responses. The existing anonymous
+  // Agent/Admin checks above remain intact; this second pass exercises the real
+  // authenticated branches instead of mistaking the sign-in screen for a
+  // dashboard acceptance result. The synthetic tokens never leave this local
+  // server/browser profile and the server blocks external network access.
+  const syntheticAgentToken = 'synthetic-agent-token-for-browser-audit-only';
+  const syntheticAdminToken = 'eyJhbGciOiJub25lIn0.eyJyb2xlIjoiYWRtaW4iLCJ1c2VybmFtZSI6ImF1ZGl0LWFkbWluIiwidXNlcklkIjoiYXVkaXQtYWRtaW4ifQ.synthetic';
+  await evaluate(`localStorage.setItem('agent_token', ${JSON.stringify(syntheticAgentToken)}); localStorage.setItem('admin_token', ${JSON.stringify(syntheticAdminToken)});`);
+  await call('Page.reload'); await sleep(1400);
+  for (const width of [390, 1366]) {
+    await call('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 768 });
+    await evaluate("window.setView('agent')"); await sleep(1100);
+    const agentAuthenticated = await evaluate(`({
+      width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      heading: document.querySelector('h1,h2')?.innerText || '',
+      hasSyntheticProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+      hasAgentQueue: /agent queue/i.test(document.body.innerText),
+      hasSignInGate: /sign in to your agent account/i.test(document.body.innerText),
+    })`);
+    if (!agentAuthenticated.hasSyntheticProfile || agentAuthenticated.hasSignInGate || agentAuthenticated.scrollWidth > agentAuthenticated.width) {
+      throw new Error(`Authenticated Agent Hub acceptance failed: ${JSON.stringify(agentAuthenticated)}`);
+    }
+    results.surfaces.push({ authenticated: true, view: 'agent', ...agentAuthenticated });
+    screenshots.push(await captureFullPage(`agent-authenticated-${width}`));
+
+    // Exercise the authenticated queue's failure and recovery path once at
+    // desktop width. The server-side mode switch is a local synthetic route;
+    // it never reaches the production API or changes application data.
+    if (width === 1366) {
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=error')");
+      await evaluate("window.setView('admin')"); await sleep(500);
+      await evaluate("window.setView('agent')"); await sleep(900);
+      const queueFailure = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: document.querySelector('[role="alert"]')?.innerText || '',
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (queueFailure.hasProfile || !queueFailure.alert || queueFailure.scrollWidth > queueFailure.width) {
+        throw new Error(`Authenticated Agent queue error state failed: ${JSON.stringify(queueFailure)}`);
+      }
+      await evaluate("fetch('/__audit/agent-queue-mode?mode=success')");
+      const retryClicked = await evaluate(`(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.innerText.trim()==='Try again');if(!b)return false;b.click();return true})()`);
+      if (!retryClicked) throw new Error('Authenticated Agent queue Retry action was not found');
+      await sleep(900);
+      const queueRecovered = await evaluate(`({
+        hasProfile: document.body.innerText.includes('Synthetic Audit Agent'),
+        alert: !!document.querySelector('[role="alert"]'),
+        width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      })`);
+      if (!queueRecovered.hasProfile || queueRecovered.alert || queueRecovered.scrollWidth > queueRecovered.width) {
+        throw new Error(`Authenticated Agent queue retry did not recover: ${JSON.stringify(queueRecovered)}`);
+      }
+      results.surfaces.push({ authenticated: true, view: 'agent', state: 'queue-retry', queueFailure, queueRecovered });
+    }
+
+    await evaluate("window.setView('admin')"); await sleep(1200);
+    const adminAuthenticated = await evaluate(`({
+      width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+      headings: [...document.querySelectorAll('h1,h2')].map(e => e.innerText.trim()).filter(Boolean).slice(0, 12),
+      hasOverview: /overview/i.test(document.body.innerText),
+      hasAdminSignInGate: /administrator sign in|admin sign in|enter your administrator password/i.test(document.body.innerText),
+    })`);
+    if (!adminAuthenticated.hasOverview || adminAuthenticated.hasAdminSignInGate || adminAuthenticated.scrollWidth > adminAuthenticated.width) {
+      throw new Error(`Authenticated Admin console acceptance failed: ${JSON.stringify(adminAuthenticated)}`);
+    }
+    results.surfaces.push({ authenticated: true, view: 'admin', ...adminAuthenticated });
+    screenshots.push(await captureFullPage(`admin-authenticated-${width}`));
+  }
+  // Remove synthetic credentials before the isolated browser is closed.
+  await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
+
   if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
   const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
     ? path.resolve(process.env.R4M_BROWSER_AUDIT_OUTPUT)

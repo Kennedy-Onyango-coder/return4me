@@ -1438,7 +1438,7 @@ export default function OwnerView({ categories, categoriesLoading = false, categ
                     {categoriesLoading ? <option value="">{'Loading categories…'}</option>
                       : categoriesError ? <option value="">{'Categories unavailable — please refresh'}</option>
                         : [<option key="all-categories" value="">{'All categories'}</option>,
-                          ...categories.filter((cat: any) => cat.name_en).map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name_en}</option>)]}
+                          ...categories.filter((cat) => cat.name_en).map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name_en}</option>)]}
                   </select>
                 </div>
 

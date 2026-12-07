@@ -47,11 +47,20 @@ let getClaimsSpy: ReturnType<typeof vi.spyOn>;
 
 async function listen(trackingRateLimiter?: any) {
   const app = express();
+  // This HTTP harness always injects a process-local limiter. Some cases
+  // deliberately stub NODE_ENV=production to test response headers; they must
+  // not connect to the production PostgreSQL store or touch a database.
   registerFinderTrackingRoutes(app, {
     sendServerError: (_res: any, error: any) => {
       throw error;
     },
-    trackingRateLimiter,
+    trackingRateLimiter: trackingRateLimiter ?? rateLimit({
+      windowMs: 15 * 60 * 1000,
+      limit: 20,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: { error: 'Too many tracking attempts. Please try again later.' },
+    }),
   });
   await new Promise<void>((resolve) => {
     server = app.listen(0, '127.0.0.1', () => resolve());

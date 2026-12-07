@@ -226,7 +226,7 @@ describe('wiring: the failure mode cannot silently return (source-level tripwire
   });
 
   it('the discrete limiter keeps its original 20/15min policy and its five routes', () => {
-    const start = serverTs.indexOf('const claimGuessLimiter = rateLimit({');
+    const start = serverTs.indexOf("const claimGuessLimiter = createRateLimiter('claim-guess', {");
     expect(start).toBeGreaterThan(-1);
     const body = serverTs.slice(start, start + 400);
     expect(body).toMatch(/max:\s*20(,|\s)/);

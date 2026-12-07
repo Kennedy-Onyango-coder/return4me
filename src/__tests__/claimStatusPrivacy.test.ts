@@ -78,7 +78,7 @@ describe('GET /api/claims/:id/status is a minimal, public-safe status DTO', () =
     for (const route of discreteRoutes) {
       expect(CLAIM_PAYMENTS_TS, `discrete limit removed from ${route}`).toContain(route);
     }
-    const limiterStart = serverTs.indexOf('const claimGuessLimiter = rateLimit({');
+    const limiterStart = serverTs.indexOf("const claimGuessLimiter = createRateLimiter('claim-guess', {");
     expect(limiterStart).toBeGreaterThan(-1);
     const limiterBody = serverTs.slice(limiterStart, limiterStart + 400);
     expect(limiterBody).toMatch(/windowMs:\s*15 \* 60 \* 1000/);

@@ -5,17 +5,37 @@ Return4me's money path depends on. It records **what is documented, what this
 repository proves, and what is still unverified** — and it is deliberately not a
 claim that the provider has been verified.
 
-**Nothing in this review contacted IntaSend.** No API request was made, no balance
-was read, no transfer, payout, refund or collection was initiated, no sandbox
-credentials were exercised and no production configuration was read or changed.
-The evidence below is static inspection of this repository plus the provider
-contract already recorded in [`operations.md`](operations.md) (retrieved from
-IntaSend's published OpenAPI document). Retrieving the provider's documentation
-online returned empty results during this work; that is recorded as a **gap**, not
-as verification.
+**This review did not contact IntaSend or initiate any provider operation.** The
+account owner has supplied the production dashboard observations below from
+2026-10-19. They are distinguished from code tests and from provider behaviour
+that remains unverified. No successful B2C payout, TS100 status, payout receipt or
+authoritative payout-status lookup has been supplied.
 
 Credential values, full wallet identifiers and customer data are never reproduced
 here. Wallet IDs appear only as masked forms, as in the application's own logs.
+
+## 0. Owner-supplied production account evidence (2026-10-19)
+
+The following facts were supplied by the account owner and supersede earlier
+statements that no wallet-dashboard observations existed. No credential values or
+full wallet identifiers are reproduced.
+
+- The production settlement wallet showed `can_disburse=false`.
+- The **Return4me Payouts** working wallet showed `can_disburse=true`.
+- The owner confirmed the Render `INTASEND_DISBURSEMENT_WALLET_ID` matched the
+  working wallet and `NODE_ENV=production`.
+- The owner reported an intra-wallet transfer of **KES 368** from settlement to
+  working wallet. No fee was observed on that transfer; fees for other amounts,
+  routes or future transfers remain unverified.
+- A live test STK collection appeared in the settlement wallet. The default
+  application STK payload omits `wallet_id`, so the application does not currently
+  direct collections to the working wallet.
+- No successful B2C payout, transaction ID, TS100, M-Pesa receipt reference,
+  payout charge or authoritative status lookup has been supplied.
+- Earlier sandbox B2C testing was blocked by `can_disburse=false` and account
+  security credential restrictions. A wallet-list API attempt also returned
+  `authentication_failed` / “Invalid token header. No credentials provided”.
+  Neither observation proves a successful or failed production payout.
 
 ## Evidence vocabulary
 
@@ -32,14 +52,14 @@ here. Wallet IDs appear only as masked forms, as in the application's own logs.
 
 | # | Checklist item | Status | Evidence | Next action |
 | --- | --- | --- | --- | --- |
-| 1 | Merchant account and production wallet identity | **Blocked / operator action** | No account read was performed. The code never verifies a wallet's existence, currency or capability; it only refuses a missing/placeholder/duplicate ID (`src/config/walletRouting.ts`, `walletRoutingEnforcement.test.ts`). | Account owner confirms the merchant entity and the KES settlement + working wallets in the IntaSend dashboard. |
-| 2 | Can collections select the working wallet? | **Unverified (selector coded, provider acceptance unconfirmed)** | By default the STK request body is exactly `public_key`, `phone_number`, `amount`, `api_ref` (`src/services/payments.ts`, `triggerMpesaStkPush`). The optional, default-off `INTASEND_COLLECTION_WALLET_ID` appends a fifth `wallet_id` field only when `NODE_ENV` is exactly `production` and the value is real; a placeholder refuses the collection before any provider call (`src/config/walletRouting.ts`, `resolveCollectionWalletRouting`). Whether IntaSend honours `wallet_id` on this endpoint for this merchant account is unknown. | Support question Q2/Q3, then a controlled collection before enabling the variable. |
+| 1 | Merchant account and production wallet identity | **Partially account-confirmed** | Owner reports a production settlement wallet with `can_disburse=false`, a Return4me Payouts working wallet with `can_disburse=true`, Render ID matching the working wallet and `NODE_ENV=production`. Full wallet IDs/currency metadata were not independently read by this review. | Owner retains masked wallet evidence and confirms the current deployed values without sharing secrets. |
+| 2 | Can collections select the working wallet? | **Default behaviour account-observed; explicit selector unverified** | Owner reports a live test STK collection appeared in the settlement wallet. The default application request omits `wallet_id`; the optional, default-off `INTASEND_COLLECTION_WALLET_ID` adds it only in production when configured with a real value. Provider acceptance of that selector remains unknown. | Keep the selector disabled until IntaSend confirms support for this merchant account and a controlled test verifies the destination. |
 | 3 | Settlement / working-wallet capabilities and balance visibility | **Documented (capabilities) + unverified (account)** | `wallets/?currency=KES&wallet_type=…` returns `WalletSer` with `wallet_type`, `can_disburse`, `current_balance`, `available_balance` (`docs/operations.md`). The application performs **no** balance or wallet-list read anywhere in `src/` (pinned by `walletRoutingEnforcement.test.ts`). | Operator reads balances during the sandbox rehearsal; record masked IDs only. |
-| 4 | Settlement→working-wallet transfer mechanism | **Documented + unverified** | `POST {base}/wallets/{id}/intra_transfer/`, `{id}` = **source (debited)**, body `wallet_id` = **destination (credited)**, body also needs `amount`, `narrative` (`docs/operations.md`). Never executed against this account; the field names read backwards and a reversed pair still returns 200. | Sandbox rehearsal with a deliberately small amount and before/after balance reads. |
+| 4 | Settlement→working-wallet transfer mechanism | **Account-observed once; full contract unverified** | Owner reports a KES 368 settlement-to-working intra-wallet transfer and no fee observed on that transfer. This does not verify all limits, fees, settlement times, idempotency or error behaviour. | Retain the provider receipt and obtain written limits/fee/idempotency details before relying on repeated transfers. |
 | 5 | Transfer fees, limits, processing times, transaction references | **Blocked** | Not documented in this repository and not retrievable during this review (web fetch returned empty). | Support questions Q7–Q9. **Do not assume zero fees or instant settlement.** |
 | 6 | Payout initiation, idempotency, status lookup, finality | **Documented + in-repo proven (client side); account-unverified** | `POST /send-money/initiate/` with per-transaction `idempotency_key` documented as "a repeat request with the same key is rejected"; status via `POST /send-money/status/` with `tracking_id`; `BP103` = "Preview and approve" means the batch pays nothing until approved out of band. Client behaviour pinned by `payoutInitiationContract`, `payoutGateOrdering`. | Sandbox payout to a controlled number; observe duplicate-key rejection and a `BP103` batch. |
 | 7 | Webhook signatures, retries, duplicates, ambiguous outcomes | **In-repo proven (receiver) + unverified (provider)** | The collection route authenticates a **challenge** value, not an HMAC signature (`src/routes/webhooks.ts`, `challengeMatches`); `INTASEND_WEBHOOK_SECRET` is deprecated and unread. Duplicate/out-of-order delivery is safe locally (amount reconciliation + compare-and-swap, `paymentConfirmationOrdering`, `webhookAmountReconciliation`). The payout webhook is treated as a hint and re-read from the API. Provider retry schedule/signing is unknown. | Support questions Q14–Q15; sandbox replay of a webhook. |
-| 8 | Sandbox credentials and required capabilities | **Blocked** | No sandbox account was used. A local `.env` exists containing `INTASEND_PUBLISHABLE_KEY`, `INTASEND_SECRET_KEY` and the deprecated `INTASEND_WEBHOOK_SECRET` **names**; values were not read, printed or used, and whether they are sandbox keys is unknown. `INTASEND_WEBHOOK_CHALLENGE` and `INTASEND_DISBURSEMENT_WALLET_ID` are absent from that local file. | Account owner supplies a sandbox merchant account with a funded KES working wallet, `can_disburse: true`, and an approved test recipient. |
+| 8 | Sandbox credentials and required capabilities | **Blocked for full B2C acceptance** | Earlier owner-supplied sandbox evidence showed `can_disburse=false` and security credential restrictions preventing a complete B2C payout. No TS100 or M-Pesa receipt was verified. | IntaSend enables a sandbox working wallet with `can_disburse: true` and usable B2C credentials, or supplies an approved controlled production-test procedure. |
 | 9 | Evidence to retain before production activation | **Operator action** | Checklist below. | Collect and store each item before go-live. |
 | 10 | Questions for IntaSend support | **Ready to send** | Questionnaire below. | Submit; attach the answers to the release record. |
 
@@ -71,21 +91,30 @@ provider-side facts and are checked only when a request is made.
 
 ## 2. Can the collection integration select the working wallet?
 
-The application sends `POST {base}/payment/mpesa-stk-push/` with exactly
-`public_key`, `phone_number`, `amount`, `api_ref`. There is **no** wallet field, so
-the application cannot route a collection regardless of how the account is
-configured. Consequences:
+The application sends `POST {base}/payment/mpesa-stk-push/` with a four-field
+body by default: `public_key`, `phone_number`, `amount`, and `api_ref`. The
+separate, optional `INTASEND_COLLECTION_WALLET_ID` selector appends a fifth
+`wallet_id` field **only** when `NODE_ENV=production` and the value is a real,
+non-blank, non-placeholder ID. Outside production, a configured selector is
+never sent. In production, a placeholder-shaped value refuses before any
+provider request; an unset/blank value preserves the four-field provider-default
+request. These branches are pinned by the real STK request-path tests in
+`src/services/__tests__/payments.test.ts`.
 
-- collections land wherever IntaSend puts them (documented as the KES settlement
-  wallet);
-- moving funds into the working wallet is an out-of-band operator step
-  (`docs/operations.md`), not an application behaviour;
-- if the provider supports a dashboard-level "settle into working wallet"
-  setting, the application neither knows nor depends on it — but the operator's
-  float procedure does.
+The selector's code path is proven; **IntaSend's acceptance of `wallet_id` on
+this STK endpoint for this merchant account is not**. The owner reported that a
+live test collection using the default request appeared in the settlement wallet.
+That observation does not verify the optional selector.
 
-**Status: unverified.** The code-side fact (no selector) is proven; the
-provider-side configurability is not.
+- Keep `INTASEND_COLLECTION_WALLET_ID` unset/blank unless IntaSend confirms in
+  writing that the field is supported for this account and a separately
+  authorized controlled test verifies the destination.
+- Moving collected funds into the working wallet remains an out-of-band
+  operator procedure (`docs/operations.md`); the application performs no
+  wallet transfer or balance read.
+
+**Status: optional selector in-repo proven; provider/account acceptance
+unverified.**
 
 ## 3. Settlement and working-wallet capabilities, and balance visibility
 

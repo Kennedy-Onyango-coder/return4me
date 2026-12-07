@@ -7440,9 +7440,9 @@ class DatabaseEngine {
    * codebase — categories are created via the admin category management
    * routes, which enforce (via chk_fee_shares_sum) only that the three
    * shares sum to total_fee, not any particular percentage split. The
-   * current documented standard is Finder 25% / Agent 35% / Platform 40%,
-   * but that's a business convention admins are expected to follow when
-   * creating categories, not something this function assumes or enforces.
+   * current documented standard is Finder 33% / Agent 25% / Platform 42%,
+   * but category-specific stored shares remain authoritative for each claim;
+   * this function does not recompute or overwrite a locked claim snapshot.
    */
   // Atomically transitions a claim from 'escrow_held' to a transient
   // 'releasing' state, and only proceeds if THIS call is the one that
@@ -7971,32 +7971,16 @@ class DatabaseEngine {
 
   /**
    * STAGE 2 of settlement, part A: atomically claims the exclusive right to
-   * actually disburse a claim's payout.
+   * submit a claim's payout. The conditional UPDATE is the database source of
+   * truth and requires: pending_settlement status, a durable Admin or
+   * SYSTEM_AUTO_REVIEW_WINDOW approval, an existing settle_at deadline that
+   * has elapsed, and an item that is not under legal/suspected-stolen hold.
    *
-   * D-2B-B-E — THE STATUS, THE DURABLE APPROVAL AND THE DEADLINE ARE DECIDED BY
-   * ONE CONDITIONAL UPDATE, AND ADMINISTRATOR APPROVAL IS UNCONDITIONAL.
-   *
-   * There is deliberately no `force` parameter any more. The previous
-   * `force: boolean` let a caller (the legacy POST .../release-settlement route)
-   * skip the settle_at deadline — and would also have released a claim whose
-   * settle_at had never been set at all — so "no money moves outside the review
-   * window" was bypassable from the HTTP surface. Removing the parameter
-   * removes that bypass by construction; removing it rather than defaulting it
-   * means a stale two-argument call is a COMPILE error instead of a silent
-   * behaviour change.
-   *
-   * The WHERE clause is the single source of truth, evaluated by the database at
-   * write time (not read-then-write by a caller):
-   *   * the claim exists and is still 'pending_settlement' — so a disputed,
-   *     frozen, already-released or never-handed-over claim can never be moved;
-   *   * `settlement_approved_at IS NOT NULL` — a durable, human, queryable
-   *     approval is on file. It is never inferred from a timer, a UI action or a
-   *     caller's judgement;
-   *   * `settle_at` IS set AND has elapsed — the review window has genuinely
-   *     closed as of THIS write, so a claim that enters the window's edge
-   *     between a caller's read and this update still cannot be released.
-   * Because it is a single statement, two concurrent initiations cannot both
-   * win, and an unapproved claim can never be released by any caller.
+   * Early Admin authorization is permitted, but it cannot bypass settle_at.
+   * The automatic worker records system approval only after the deadline and
+   * the full read-only readiness preflight. Because the decision is a single
+   * write-time CAS, concurrent workers/Admin requests cannot both acquire the
+   * release lock.
    *
    * Returns true ONLY if this call performed the transition.
    */
@@ -8049,37 +8033,35 @@ class DatabaseEngine {
     }
   }
 
-  /** D-2B-B — record a durable, queryable, CAS-guarded administrator approval
-   *  for a claim that is in the review window (pending_settlement with
-   *  settle_at <= now). Approval never changes claim status and never touches
-   *  the provider: it is purely the human sign-off that the payout may be
-   *  *initiated* on a separate, explicitly-authorized action.
+  /** D-2B-B — record a durable, queryable, CAS-guarded settlement approval.
+   *  An authenticated Admin may approve a valid pending_settlement claim as soon
+   *  as its handover deadline (settle_at) has been recorded; this is the approved
+   *  early-authorization path. The automatic SYSTEM_AUTO_REVIEW_WINDOW approval
+   *  is narrower: it may be written only after settle_at has elapsed. Neither
+   *  approval changes claim status or calls the provider. The separate release
+   *  CAS still requires the review deadline to have elapsed.
    *
    *  D-2B-B-E — THE WRITE IS THE DECISION. Every precondition lives in ONE
    *  conditional UPDATE's WHERE clause, so it is enforced by the database at
    *  write time rather than read-then-written by this method:
-   *    * the claim exists;
-   *    * it is still 'pending_settlement' (not disputed, released or frozen);
-   *    * `settlement_approved_at IS NULL` — no approval on file yet. This is
-   *      `isNull()`, which compiles to `IS NULL`. The previous
-   *      `eq(claimsTable.settlement_approved_at, null)` compiled to `= NULL`,
-   *      which is UNKNOWN in SQL and therefore matches NOTHING in Postgres:
-   *      a second concurrent approver could not be stopped by the database at
-   *      all, and the method then reported success unconditionally;
-   *    * `settle_at` IS set AND has elapsed — the review window is checked as of
-   *      the write, so a claim that leaves the window between the caller's read
-   *      and this update cannot be approved.
+   *    * the claim exists and is still 'pending_settlement';
+   *    * settlement_approved_at IS NULL — no approval is on file;
+   *    * settle_at IS NOT NULL for every approval; for system approval only,
+   *      settle_at <= approvedAt is additionally required.
    *
-   *  `.returning()` is required: ok:true is returned ONLY when a row was
-   *  genuinely updated, and the CLAIM_SETTLEMENT_APPROVED audit record (which
-   *  carries the required reason) is written in the SAME transaction — so no
-   *  false success response and no success audit row can ever exist for an
-   *  approval that was not persisted. Two concurrent approvals therefore
-   *  produce exactly one ok:true; the loser reports alreadyApproved.
+   *  The NULL predicate uses isNull(), which compiles to IS NULL. The previous
+   *  eq(..., null) compiled to = NULL (SQL UNKNOWN) and could not enforce the
+   *  concurrent-approval guard in Postgres.
    *
-   *  The approval is written into the two nullable columns; reading them
-   *  (e.g. getClaimsEligibleForSettlementReview) returns them exactly, so an
-   *  admin can see who approved and when, without treating NULL as obsolete.
+   *  .returning() is required: ok:true is returned ONLY when a row was genuinely
+   *  updated, and the approval audit record (including its reason) is written in
+   *  the SAME transaction. The same transaction snapshots the exact payout total
+   *  and ledger rows. Two concurrent approvals therefore produce exactly one
+   *  winner.
+   *
+   *  The durable columns preserve who approved and when. The approver is either
+   *  the authenticated Admin or the explicit SYSTEM_AUTO_REVIEW_WINDOW actor;
+   *  routine eligible claims do not require an Admin to be online.
    */
   public async approveSettlement(
     claimId: string,
@@ -8218,26 +8200,20 @@ class DatabaseEngine {
   }
 
   /**
-   * D-2B-B — the review window that the manual initiation action is scoped to.
-   * Returns every claim that is still pending human approval and still inside
-   * its settle_at review window (pending_settlement, settle_at set and already
-   * elapsed, no approval on file). Approval is per-claim and does NOT change
-   * claim status; it is a separate, queryable fact stored in
-   * `settlement_approved_at`/`settlement_approved_by`.
+   * Returns pending_settlement claims with a recorded handover deadline and no
+   * durable approval. This projection supports Admin visibility and early
+   * authorization; it is not the sole settlement work queue.
    *
-   * D-2B-B-E — the NULL test is `isNull()`. It used to be
-   * `eq(claimsTable.settlement_approved_at, null)`, which compiles to `= NULL`:
-   * UNKNOWN in SQL, so this queue returned NO rows in PostgreSQL at all (a
-   * silently empty review queue) — and, because the in-memory test double
-   * coerced both sides with String(), the same predicate matched NULL rows there
-   * and looked correct. isNull() is the only correct predicate for both.
+   * The independent releaseDueSettlements worker also reads due claims. Once
+   * settle_at elapses, it performs the same fail-closed readiness checks,
+   * records SYSTEM_AUTO_REVIEW_WINDOW approval when appropriate, and attempts
+   * the guarded release CAS. Eligible routine claims therefore do not require
+   * an Admin action. This query itself is read-only and does not authorize or
+   * initiate a payout.
    *
-   * There is no `recoverSettlementState` and no timer-driven recovery here: the
-   * settlement sweep (releaseDueSettlements in src/server.ts) submits no payout
-   * and writes no claim state at all — it reports the review-queue counts and
-   * flags claims stuck in 'releasing' for manual reconciliation. Nothing about
-   * a payout is ever decided by a clock; only attemptSettlementRelease(), which
-   * requires a durable approval, moves a claim out of this queue.
+   * D-2B-B-E — isNull() compiles to IS NULL. The prior eq(..., null) compiled
+   * to = NULL (SQL UNKNOWN) and silently emptied this queue in PostgreSQL even
+   * though the in-memory test double appeared correct.
    */
   public async getClaimsEligibleForSettlementReview(): Promise<Claim[]> {
     try {
@@ -8255,11 +8231,11 @@ class DatabaseEngine {
     }
   }
 
-  // Rolls a claim back from 'releasing' to 'pending_settlement' if the real
-  // M-Pesa disbursement attempt failed, so a later, explicitly-approved
-  // administrator initiation can safely try again with the same booked
-  // pending ledger rows. (The settlement sweep no longer pays anything, so
-  // there is no timer-driven retry: retry is an operator decision.)
+  // Releases the transient 'releasing' lock when a payout attempt cannot
+  // complete. A later automatic sweep may retry only if every required payout
+  // row is still positively not_submitted and all readiness checks pass. Rows
+  // with submitting/accepted/unknown/rejected history are not auto-resubmitted;
+  // they remain in the reconciliation queue for operator evidence and recovery.
   public async revertSettlementRelease(claimId: string): Promise<void> {
     this.assertClaimTransitionAllowed('releasing', 'pending_settlement');
     try {

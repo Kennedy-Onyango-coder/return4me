@@ -36,7 +36,7 @@ const CLAIM_PAYMENTS_TS = fs.readFileSync(path.resolve(__dirname, '../routes/cla
 
 describe('claim-ID-guessable routes are rate limited beyond the general IP cap', () => {
   it('defines a dedicated limiter for claim-guessing routes', () => {
-    expect(serverTs).toMatch(/const claimGuessLimiter = rateLimit\(/);
+    expect(serverTs).toMatch(/const claimGuessLimiter = createRateLimiter\('claim-guess',\s*\{/);
   });
 
   it('applies claimGuessLimiter to POST /api/claims/:id/pay', () => {

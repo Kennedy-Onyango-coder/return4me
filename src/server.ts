@@ -6,7 +6,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import type { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from './services/createRateLimiter';
 import { createServer as createViteServer } from 'vite';
 import { db, FoundItem, Claim, Agent, Dispute, LedgerEntry, ProvisionAdminError, ItemAssignmentRefusedError, ItemAssignmentOutcome } from './db/database';
 import { pool, ensureSchemaUpToDate, isDatabaseConnectionError } from './db/index';
@@ -74,7 +74,7 @@ import {
   type SettlementRefusalCode,
 } from './config/settlementRefusal';
 import { evaluateSettlementReadiness } from './config/settlementReadiness';
-import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS, SETTLEMENT_DISPUTE_WINDOW_LABEL, isAutomaticSettlementCandidate } from './config/settlementPolicy';
+import { SETTLEMENT_DISPUTE_WINDOW_MS, SETTLEMENT_SWEEP_INTERVAL_MS } from './config/settlementPolicy';
 // BATCH 3 — the pure rule that compares WHAT was approved with WHAT is about to
 // be paid (total + payout ledger rows).
 import {
@@ -192,6 +192,7 @@ import {
 // boot this file.
 import { reconcilePayoutBatchStatus } from './services/payoutReconciliation';
 import { PayoutReconciliationScheduler } from './services/payoutReconciliationScheduler';
+import { runAutomaticSettlementSweep } from './services/automaticSettlementExecutor';
 import { toOwnerSafeAgentView, toOwnerSafeClaimView, toOwnerSafeItemView } from './services/ownerSafeViews';
 // Phase 7B: the shared public (unauthenticated) item read model. getRoughArea
 // moved here from this file so the public search route and the new public
@@ -812,8 +813,8 @@ if (serverPortResolution.source === 'env') {
 // captured in each claim's settle_at deadline; existing claims are unchanged.
 const DISPUTE_WINDOW_MS = SETTLEMENT_DISPUTE_WINDOW_MS;
 
-// Rate Limiters Configuration
-const generalLimiter = rateLimit({
+// Rate Limiters Configuration — every production limiter uses the shared PostgreSQL store.
+const generalLimiter = createRateLimiter('general', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: process.env.NODE_ENV === 'production' ? 1000 : 10000, // 1000 in prod, 10000 in dev/testing
   standardHeaders: true,
@@ -822,7 +823,7 @@ const generalLimiter = rateLimit({
   message: { error: 'Too many requests, please try again later.' }
 });
 
-const adminLoginLimiter = rateLimit({
+const adminLoginLimiter = createRateLimiter('admin-login', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 5, // 5 attempts per 15 minutes per IP
   standardHeaders: true,
@@ -838,7 +839,7 @@ const adminLoginLimiter = rateLimit({
 // Same express-rate-limit approach as the existing admin login limiter. The
 // login-time second factor (verify-2fa, both TOTP and recovery code) reuses
 // adminLoginLimiter above rather than duplicating a bucket.
-const adminTwoFactorLimiter = rateLimit({
+const adminTwoFactorLimiter = createRateLimiter('admin-two-factor', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10, // 10 attempts per 15 minutes per IP
   standardHeaders: true,
@@ -873,7 +874,7 @@ const adminTwoFactorLimiter = rateLimit({
 // of payout confirmations cannot consume the 2FA-management budget.
 const SETTLEMENT_PAYOUT_MAX_PASSWORD_LENGTH = 200;
 
-const adminSettlementPayoutLimiter = rateLimit({
+const adminSettlementPayoutLimiter = createRateLimiter('admin-settlement-payout', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10, // 10 WRONG PASSWORD confirmations per administrator per 15 minutes
   standardHeaders: true,
@@ -968,7 +969,7 @@ function settlementRouteReasonCode(reason: string): SettlementRefusalCode {
   return 'internal_error';
 }
 
-const otpIpLimiter = rateLimit({
+const otpIpLimiter = createRateLimiter('otp-ip', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 5,
   standardHeaders: true,
@@ -987,7 +988,7 @@ const otpIpLimiter = rateLimit({
 // money (an email dispatch) and can be aimed at any address the platform holds,
 // not just the attacker's own, this global cap ensures there is still a hard
 // ceiling on total OTP sends platform-wide even if the per-IP limiter is bypassed.
-const otpGlobalLimiter = rateLimit({
+const otpGlobalLimiter = createRateLimiter('otp-global', {
   windowMs: 60 * 1000, // 1 minute
   max: process.env.NODE_ENV === 'production' ? 60 : 1000,
   standardHeaders: true,
@@ -997,7 +998,7 @@ const otpGlobalLimiter = rateLimit({
   message: { error: 'The system is currently receiving too many OTP requests. Please try again in a few minutes.' }
 });
 
-const otpPhoneLimiter = rateLimit({
+const otpPhoneLimiter = createRateLimiter('otp-phone', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 3,
   standardHeaders: true,
@@ -1021,7 +1022,7 @@ const otpPhoneLimiter = rateLimit({
 // attacker who simply rotates IPs. Keyed on the claim ID itself (from the
 // URL param, always present) rather than IP, so the limit follows the
 // target claim regardless of how many different IPs an attacker uses.
-const otpClaimLimiter = rateLimit({
+const otpClaimLimiter = createRateLimiter('otp-claim', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 3,
   standardHeaders: true,
@@ -1031,7 +1032,7 @@ const otpClaimLimiter = rateLimit({
   message: { error: 'This claim has reached its OTP request limit recently. Please wait a few minutes.' }
 });
 
-const reportLimiter = rateLimit({
+const reportLimiter = createRateLimiter('report', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   standardHeaders: true,
@@ -1048,7 +1049,7 @@ const reportLimiter = rateLimit({
 // external API: an attacker (or one spread across a handful of IPs) could
 // burn through the OCR budget for free with zero friction. Capped to match
 // reportLimiter's rate.
-const ocrAnalyzeLimiter = rateLimit({
+const ocrAnalyzeLimiter = createRateLimiter('ocr-analyze', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 10,
   standardHeaders: true,
@@ -1057,7 +1058,7 @@ const ocrAnalyzeLimiter = rateLimit({
   message: { error: 'Too many image analysis attempts. Please wait before trying again.' }
 });
 
-const otpVerifyLimiter = rateLimit({
+const otpVerifyLimiter = createRateLimiter('otp-verify', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: 5, // 5 attempts per 5 minutes per phone/claim/IP
   standardHeaders: true,
@@ -1080,7 +1081,7 @@ const otpVerifyLimiter = rateLimit({
 // ownership at all (see the SECURITY comment on that route). Keyed by IP so
 // it doesn't block the legitimate owner retrying their own claim, and kept
 // tight since a real owner only ever needs a handful of calls per claim.
-const claimGuessLimiter = rateLimit({
+const claimGuessLimiter = createRateLimiter('claim-guess', {
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 20,
   standardHeaders: true,
@@ -1097,7 +1098,7 @@ const claimGuessLimiter = rateLimit({
 // (/api/claims/:id/request-otp) already uses, so a per-IP bypass cannot turn
 // this into an unbounded email-cost/abuse vector. The verify endpoints reuse
 // the existing tighter otpVerifyLimiter below.
-const customerAuthLimiter = rateLimit({
+const customerAuthLimiter = createRateLimiter('customer-auth', {
   windowMs: 5 * 60 * 1000, // 5 minutes
   max: process.env.NODE_ENV === 'production' ? 10 : 1000,
   standardHeaders: true,
@@ -6734,15 +6735,15 @@ async function createApp() {
   // This route used to call attemptSettlementRelease(claimId, /*force*/ true),
   // a documented admin override that skipped the settle_at deadline. That made
   // it a second payout entry point that contradicted the product rule "no new
-  // payout may be submitted without durable administrator approval" — and, for
+  // payout may be submitted without durable settlement approval" — and, for
   // a claim with no settle_at at all, it released money with no review window
   // whatsoever.
   //
   // It can no longer bypass anything. The `force` parameter no longer exists in
   // the data layer, so this route follows exactly the same path as the
   // supported workflow:
-  //   * a durable settlement_approved_at is required (recorded through
-  //     POST /api/admin/claims/:id/settlement/approve);
+  //   * a durable settlement_approved_at is required (recorded by the Admin
+  //     approval route or the guarded SYSTEM_AUTO_REVIEW_WINDOW worker);
   //   * the settle_at review window must have elapsed;
   //   * the claim must still be 'pending_settlement';
   //   * payout pause, item legal-hold/suspected-stolen and every per-row payout
@@ -6773,7 +6774,7 @@ async function createApp() {
       const won = await db.attemptSettlementRelease(claimId);
       if (!won) {
         return res.status(409).json({
-          error: 'This claim cannot be released: settlement requires a durable administrator approval and an elapsed settle_at review window. Record the approval first, then initiate the payout.',
+          error: 'This claim cannot be released: settlement requires a durable Admin or system approval and an elapsed settle_at review window. Record an Admin approval or allow the guarded automatic worker to approve after the deadline, then initiate the payout.',
           ...settlementRefusalBody('release_lock_lost'),
           next: {
             approve: `/api/admin/claims/${claimId}/settlement/approve`,
@@ -8338,16 +8339,15 @@ async function expireStaleClaims() {
  * IntaSend split disbursement, then finalizes the ledger/claim on success,
  * or reverts the lock on failure so an explicitly-approved retry can try again.
  *
- * D-2B-B-E — this is the ONLY function that submits a settlement payout, and it
- * is reached only after attemptSettlementRelease() has proven, in the database,
- * that a durable administrator approval exists and the review window has
- * elapsed. It is called by the two admin routes (the supported
- * POST /api/admin/claims/:id/settlement/initiate and the legacy
- * POST /api/admin/claims/:id/release-settlement, which delegates to the same
- * rule); the periodic releaseDueSettlements sweep no longer calls it at all.
- * It re-checks the claim's approval and lock state, and the item's hold state,
- * from the database immediately before the provider call.
- */
+ * D-2B-B-E — this is the ONLY function that submits a settlement payout.
+ * It is reached only after attemptSettlementRelease() has proven in the database
+ * that a durable approval exists (administrator approval or
+ * SYSTEM_AUTO_REVIEW_WINDOW approval) AND the stored review deadline has elapsed.
+ * It is called by the two guarded Admin routes and by the periodic
+ * releaseDueSettlements worker. The worker records system approval only after
+ * the same fail-closed readiness checks pass; it does not bypass this executor.
+ * The executor re-checks the claim's approval and lock state, and the item's
+ * hold state, from the database immediately before the provider call. */
 async function executeClaimSettlement(
   claimId: string,
   initiatedBy: string = 'SYSTEM',
@@ -8509,7 +8509,7 @@ async function executeClaimSettlement(
     // trusted from the earlier values:
     //   * the claim is still in the transient 'releasing' lock this attempt took
     //     (a released, disputed, frozen or reverted claim must not be paid), and
-    //     it still carries the durable administrator approval that authorized it
+    //     it still carries the durable settlement approval (Admin or SYSTEM_AUTO_REVIEW_WINDOW) that authorized it
     //     — a missing approval is a hard stop, never an inference;
     //   * the item it belongs to is not under 'suspected_stolen'/'legal_hold'
     //     review (items.status). A hold is a legal/operational stop, not a UI
@@ -8529,7 +8529,7 @@ async function executeClaimSettlement(
     }
     if (preSubmitClaim.settlement_approved_at == null) {
       return await abandonRelease(
-        'the durable administrator approval required to submit a payout is missing.',
+        'the durable settlement approval required to submit a payout is missing.',
         'durable_approval_missing',
       );
     }
@@ -8989,7 +8989,7 @@ async function executeClaimSettlement(
   // initiation or a legacy release that finds the claim already released returns
   // early and never notifies twice. This is the single choke point every payout
   // path reaches the claim through: the supported initiate route and the legacy
-  // release route (the periodic sweep no longer executes settlement at all).
+  // release route and the automatic SYSTEM worker.
   // BATCH 1 (E) — CONFIRMED, and confirmed by a RE-READ of the ledger rather than
   // by the fact that a request was sent: finalizeSettlement() only succeeds when
   // every required leg is 'completed'. Attributed to the authorizing operator.
@@ -9009,144 +9009,31 @@ async function executeClaimSettlement(
 // the release lock are separate database compare-and-swap operations: a dispute,
 // hold or status change between them prevents payout initiation.
 async function releaseDueSettlements() {
-  try {
-    const due = await db.getClaimsDueForSettlement();
-    const approved: any[] = [];
-    let autoApproved = 0;
-    let approvalBlocked = 0;
-
-    for (const claim of due) {
-      let eligibleClaim: any = claim;
-      if (eligibleClaim.settlement_approved_at == null) {
-        // Automatic approval is not a shortcut around the payout preflight.
-        // Run the same read-only checks used by the Admin readiness screen,
-        // excluding only the approval that this transaction is about to create.
-        const item = await db.getItem(claim.item_id);
-        const agent = item?.assigned_agent_id ? await db.getAgent(item.assigned_agent_id) : null;
-        const category = item?.category_id ? await db.getCategory(item.category_id) : null;
-        const ledgerRows = await db.getLedgerEntriesForClaim(claim.id);
-        const approvalPayoutRows = ledgerRows.filter(
-          (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
-        );
-        if (
-          approvalPayoutRows.length !== 2 ||
-          approvalPayoutRows.some(
-            (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
-          )
-        ) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval requires exactly two untouched payout legs; provider or ledger reconciliation is required first.`,
-          );
-          continue;
-        }
-        const payoutsPaused = await isPlatformOperationPaused(pauseSettingKey('payouts'));
-        const routing = resolveConfiguredPayoutWalletRouting();
-        const preApprovalReadiness = evaluateSettlementReadiness({
-          claim,
-          item: item ?? null,
-          agent: agent ?? null,
-          category: category ?? null,
-          ledgerRows,
-          payoutsPaused,
-          simulation: {
-            required: isPayoutSimulationRequired(),
-            permitted: isPaymentSimulationEnvironment(process.env.NODE_ENV),
-          },
-          wallet: {
-            disbursementConfigured:
-              process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
-            routingOk: routing.ok,
-            routingCode: routing.code,
-          },
-          automaticApprovalPending: true,
-          now: new Date(),
-        });
-        if (!preApprovalReadiness.ready) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval held by preflight condition(s) [${preApprovalReadiness.blockers.join(', ')}]; no payout was initiated.`,
-          );
-          continue;
-        }
-
-        const approval = await db.approveSettlement(
-          claim.id,
-          'SYSTEM_AUTO_REVIEW_WINDOW',
-          `Automatic approval after the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} handover review period elapsed and all local payout preflight checks passed.`,
-        );
-        if (!approval.ok && !approval.alreadyApproved) {
-          approvalBlocked++;
-          console.warn(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval was not recorded (${approval.code}); no payout was initiated.`,
-          );
-          continue;
-        }
-        eligibleClaim = approval.claim ?? await db.getClaim(claim.id);
-        if (approval.ok) {
-          autoApproved++;
-          console.log(
-            `[SETTLEMENT SWEEP] Claim ${claim.id}: automatic approval recorded after the ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review period.`,
-          );
-        }
-      }
-
-      if (eligibleClaim && isAutomaticSettlementCandidate(eligibleClaim, Date.now())) {
-        approved.push(eligibleClaim);
-      }
-    }
-
-    if (due.length > 0) {
-      console.log(
-        `[SETTLEMENT SWEEP] ${due.length} due claim(s): ${autoApproved} automatically approved, ${approved.length} eligible for payout initiation, ${approvalBlocked} approval(s) blocked.`,
-      );
-    }
-
-    for (const claim of approved) {
-      // A pause is an operational stop, not a reason to create more release
-      // locks. Keep the durable approval and let the next unpaused sweep resume.
-      if (await isPlatformOperationPaused(pauseSettingKey('payouts'))) {
-        console.warn(`[SETTLEMENT SWEEP] Payouts are paused; claim ${claim.id} remains approved and queued.`);
-        continue;
-      }
-
-      const payoutRows = (await db.getLedgerEntriesForClaim(claim.id)).filter(
-        (row) => row.type === 'finder_payout' || row.type === 'agent_payout',
-      );
-      if (payoutRows.length !== 2 || payoutRows.some(
-        (row) => row.status !== 'pending' || row.payout_outcome !== 'not_submitted',
-      )) {
-        console.warn(`[SETTLEMENT SWEEP] Claim ${claim.id} requires payout reconciliation; no automatic resubmission was attempted.`);
-        continue;
-      }
-
-      // Atomic status + durable approval + elapsed-deadline CAS. Only one server
-      // instance can win, and a dispute/hold/status change makes the update miss.
-      const won = await db.attemptSettlementRelease(claim.id);
-      if (!won) continue;
-      await db.logAudit(
-        'SYSTEM',
-        'CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED',
-        `Claim ${claim.id}: the configured ${SETTLEMENT_DISPUTE_WINDOW_LABEL} review window elapsed and automatic approval was present. The automatic payout executor acquired the release lock; provider submission and outcome are recorded separately.`,
-      );
-      const result = await executeClaimSettlement(claim.id, 'SYSTEM');
-      if (result.success) {
-        console.log(`[SETTLEMENT SWEEP] Claim ${claim.id}: automatic payout submission completed; ledger confirmation remains authoritative.`);
-      } else {
-        console.warn(`[SETTLEMENT SWEEP] Claim ${claim.id}: automatic payout was not confirmed (${result.reason_code || 'internal_error'}). ${result.message}`);
-      }
-    }
-
-    const stranded = (await db.getClaims()).filter((claim) => claim.status === 'releasing');
-    if (stranded.length > 0) {
-      console.warn(
-        `[SETTLEMENT SWEEP] ${stranded.length} claim(s) remain in 'releasing' and need reconciliation: ` +
-        `${stranded.map((claim) => claim.id).join(', ')}`,
-      );
-    }
-  } catch (err) {
-    console.error('Error in automatic settlement sweep:', err);
-  }
+  await runAutomaticSettlementSweep({
+    getDueClaims: () => db.getClaimsDueForSettlement(),
+    getItem: (itemId) => db.getItem(itemId),
+    getAgent: (agentId) => db.getAgent(agentId),
+    getCategory: (categoryId) => db.getCategory(categoryId),
+    getLedgerEntriesForClaim: (claimId) => db.getLedgerEntriesForClaim(claimId),
+    getClaim: (claimId) => db.getClaim(claimId),
+    getPayoutsPaused: () => isPlatformOperationPaused(pauseSettingKey('payouts')),
+    getWalletRouting: () => resolveConfiguredPayoutWalletRouting(),
+    isPayoutSimulationRequired: () => isPayoutSimulationRequired(),
+    isPayoutSimulationPermitted: () => isPaymentSimulationEnvironment(process.env.NODE_ENV),
+    isDisbursementWalletConfigured: () =>
+      process.env.NODE_ENV !== 'production' || isDisbursementWalletConfigured(),
+    approveSettlement: (claimId, actor, reason) => db.approveSettlement(claimId, actor, reason),
+    attemptSettlementRelease: (claimId) => db.attemptSettlementRelease(claimId),
+    logAudit: (actor, action, details) => db.logAudit(actor, action, details),
+    executeClaimSettlement,
+    getReleasingClaims: async () =>
+      (await db.getClaims())
+        .filter((claim) => claim.status === 'releasing')
+        .map((claim) => ({ id: claim.id })),
+    logInfo: (message) => console.log(message),
+    logWarn: (message) => console.warn(message),
+    logError: (message, error) => console.error(message, error),
+  });
 }
 
 // Social-media emergency stop: fails SAFE. If the setting can't be read at

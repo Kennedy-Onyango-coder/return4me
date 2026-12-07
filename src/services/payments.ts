@@ -125,13 +125,15 @@ export function isDisbursementWalletConfigured(): boolean {
 
 // BATCH 2 — THE OPTIONAL SETTLEMENT-WALLET IDENTITY.
 //
-// The wallet IntaSend takes collections into. This application CANNOT select a
-// collection destination (the STK request it sends carries no wallet field), so
-// this value routes nothing: it is read ONLY so the payout path can prove the
-// wallet it debits is not the wallet that receives collections. Absent, blank or
-// placeholder-shaped means "undeclared" — payouts are unchanged and the identity
-// check is reported as unavailable rather than guessed. It is never sent to the
-// provider and never logged unmasked.
+// This is an identity-only declaration of the wallet that receives the account's
+// default collections. It does NOT select or route a collection: that separate,
+// optional production-only selector is INTASEND_COLLECTION_WALLET_ID and is
+// resolved by resolveConfiguredCollectionWalletRouting() at the STK request
+// seam. This value is read ONLY so the payout path can detect when the configured
+// disbursement wallet is the same wallet as the declared settlement wallet.
+// Absent, blank or placeholder-shaped means "undeclared" — the identity check is
+// unavailable rather than guessed. It is never sent to the provider and never
+// logged unmasked.
 export function getSettlementWalletId(): string | null {
   const raw = process.env.INTASEND_SETTLEMENT_WALLET_ID;
   if (!raw) return null;
@@ -1085,9 +1087,11 @@ export const PaymentService = {
     //     call is made from the dashboard/API.
     //
     // The intended approval gate for a Return4me payout is the platform's OWN
-    // durable administrator settlement approval (server.ts executeClaimSettlement
-    // re-checks `settlement_approved_at` and the 'releasing' lock immediately
-    // before this request). That internal gate is NOT bypassed or relaxed here.
+    // durable settlement approval: an authenticated Admin may authorize early,
+    // or the guarded SYSTEM_AUTO_REVIEW_WINDOW worker may authorize after the
+    // review deadline. server.ts executeClaimSettlement re-checks
+    // settlement_approved_at and the 'releasing' lock immediately before this
+    // request. That internal gate is NOT bypassed or relaxed here.
     // `requires_approval: "NO"` therefore tells the PROVIDER "do not add a second,
     // human-in-the-loop approval on top of the one we already made" — without
     // which the batch silently parks in BP103 and no money ever moves.

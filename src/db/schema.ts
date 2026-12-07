@@ -2091,6 +2091,17 @@ export const sms_rate_limit_buckets = pgTable("sms_rate_limit_buckets", {
   updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 });
 
+// PHASE 2 — shared counters for express-rate-limit. The key is a namespaced
+// HMAC digest, not a user identifier or network address.
+export const api_rate_limit_counters = pgTable("api_rate_limit_counters", {
+  key_hash: varchar("key_hash", { length: 64 }).primaryKey(),
+  total_hits: integer("total_hits").default(0).notNull(),
+  reset_at: timestamp("reset_at", { withTimezone: true }).notNull(),
+  updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => ({
+  resetAtIdx: index("idx_api_rate_limit_counters_reset_at").on(table.reset_at),
+}));
+
 // 9A. LOST-ITEM REPORTS (Phase 9A)
 // ================================
 // The complement of a found item: a person reports something THEY lost. This is

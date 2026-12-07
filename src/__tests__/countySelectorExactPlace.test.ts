@@ -214,7 +214,7 @@ describe('P14C-3A — API validation and payload compatibility are unchanged', (
 
   it('a Finder still posts the same two location fields', () => {
     expect(FINDER).toMatch(/foundCounty,/);
-    expect(FINDER).toMatch(/locationDescription,/);
+    expect(FINDER).toContain('locationDescription: locationDescription.trim(),');
   });
 
   it('behaviour: a canonical county is accepted, an arbitrary string is rejected', () => {

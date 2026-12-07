@@ -44,8 +44,16 @@ describe('R1 public discovery artboard integration', () => {
   it('fails closed for sensitive media in Browse and Item Detail', () => {
     const browse = read('src/components/OwnerView.tsx');
     const detail = read('src/components/PublicItemView.tsx');
-    expect(browse).toContain('sensitive={item.is_sensitive_document !== false}');
-    expect(browse).toContain('photoUrl={item.is_sensitive_document === false ? item.photo_url : null}');
+    // Browse uses an inline artboard card. Its photo guard must be computed
+    // from the public DTO with a fail-closed default, and the image may render
+    // only when that guard has excluded sensitive categories.
+    expect(browse).toContain('const isSensitive = item.is_sensitive_document !== false;');
+    expect(browse).toContain('const hasPhoto = Boolean(item.photo_url) && !isSensitive;');
+    const photoBranch = browse.slice(browse.indexOf('const isSensitive ='), browse.indexOf('const categoryTitle ='));
+    expect(photoBranch).toContain('const hasPhoto = Boolean(item.photo_url) && !isSensitive;');
+    expect(browse).toContain('{hasPhoto ? (');
+    expect(browse).toContain('<img className="obj" src={item.photo_url}');
+    expect(browse).toContain(') : isSensitive ? (');
     expect(detail).toContain('const itemIsSensitive = item?.is_sensitive_document !== false;');
     expect(detail).toContain("const safePhotoUrl = !itemIsSensitive && typeof item?.photo_url === 'string' ? item.photo_url : null;");
     expect(detail).toContain('src={safePhotoUrl}');

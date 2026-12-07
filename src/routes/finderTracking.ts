@@ -1,4 +1,4 @@
-import rateLimit from 'express-rate-limit';
+import { createRateLimiter } from '../services/createRateLimiter';
 import { db } from '../db/database.ts';
 import { hashFinderTrackingToken } from '../services/finderTrackingToken.ts';
 import { toFinderSafeTrackingView } from '../services/finderTrackingView.ts';
@@ -22,7 +22,7 @@ export function registerFinderTrackingRoutes(app: any, deps: {
   /** Injectable only so the HTTP integration suite can exercise the real limiter at a small threshold. */
   trackingRateLimiter?: any;
 }) {
-  const trackingLimiter = deps.trackingRateLimiter ?? rateLimit({
+  const trackingLimiter = deps.trackingRateLimiter ?? createRateLimiter('finder-tracking', {
     windowMs: 15 * 60 * 1000,
     limit: 20,
     standardHeaders: true,

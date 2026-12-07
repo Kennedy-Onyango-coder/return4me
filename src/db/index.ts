@@ -68,6 +68,8 @@ const mockDatabaseState: Record<string, any[]> = {
   lost_reports: [],
   account_activation_tokens: [],
   notification_events: [],
+  // PHASE 2 — shared hashed API rate-limit counters.
+  api_rate_limit_counters: [],
   // AGENT DASHBOARD BATCH 2 — the payout destination change slot. Auto-created
   // on first insert by executeMockQuery(), but listed here with the other
   // tables so the in-memory shape is explicit.
@@ -137,6 +139,7 @@ const MOCK_UNIQUE_INDEXES: Record<string, string[][]> = {
   // test would pass while the limit did nothing. Registering it makes the
   // insert-or-23505 path the code actually relies on reachable in tests.
   sms_rate_limit_buckets: [['bucket_key']],
+  api_rate_limit_counters: [['key_hash']],
   // AGENT DASHBOARD BATCH 2 — `live_key` is the PARTIAL unique index that gives
   // an agent exactly ONE live payout destination change. The null-check in the
   // enforcement loop below means terminal rows (live_key NULL) never collide,
@@ -1079,6 +1082,15 @@ export async function ensureSchemaUpToDate(pool: Pool) {
       slot_3_at TIMESTAMPTZ,
       updated_at TIMESTAMPTZ DEFAULT now()
     )`,
+    // PHASE 2 — shared, atomic express-rate-limit counters. Keys are HMACs,
+    // never raw IPs, phone numbers, account IDs or claim references.
+    `CREATE TABLE IF NOT EXISTS api_rate_limit_counters (
+      key_hash VARCHAR(64) PRIMARY KEY,
+      total_hits INTEGER NOT NULL DEFAULT 0 CHECK (total_hits >= 0),
+      reset_at TIMESTAMPTZ NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    )`,
+    `CREATE INDEX IF NOT EXISTS idx_api_rate_limit_counters_reset_at ON api_rate_limit_counters (reset_at)`,
     `ALTER TABLE agents ADD COLUMN IF NOT EXISTS shop_photo_url TEXT`,
     `ALTER TABLE agents ADD COLUMN IF NOT EXISTS id_document_photo_url TEXT`,
     `ALTER TABLE agents ADD COLUMN IF NOT EXISTS warning_count INTEGER NOT NULL DEFAULT 0`,

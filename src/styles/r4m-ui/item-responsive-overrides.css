@@ -1,0 +1,6 @@
+/* Responsive refinements kept separate so approved artboard source files remain byte-identical. */
+@media (max-width:760px){
+  /* The sensitive item-detail copy must not be clipped by the artboard's
+     inline 4:3 ratio on narrow screens. */
+  .r4m-ui[data-r4m-page="item"] .sens{aspect-ratio:auto !important}
+}
