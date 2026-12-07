@@ -226,18 +226,18 @@ describe('GEO-16-01 — the Owner search offers the canonical counties, not an a
   it('builds its county options from the ONE canonical dataset', () => {
     expect(OWNER).toContain("import { countiesByUxGroup } from '../config/kenyaCounties'");
     expect(OWNER).toContain('const COUNTY_GROUPS = countiesByUxGroup()');
-    expect(OWNER).toContain('COUNTY_GROUPS.map(group => <optgroup');
+    expect(OWNER).toMatch(/COUNTY_GROUPS\.map\(\(group(?:: any)?\)\s*=>\s*\(/);
     expect(OWNER).toMatch(/<optgroup key=\{group\.group\} label=\{group\.group\}>/);
     expect(OWNER).toMatch(/value=\{county\.name\}/);
   });
 
   it('sends the selected county as a STRUCTURED county parameter', () => {
-    expect(OWNER).toMatch(/if \(selectedCounty\) params\.append\('county', selectedCounty\)/);
+    expect(OWNER).toMatch(/if \(county\) params\.append\('county', county\)/);
     // Exactly one county selector. Broad item search and exact-place text are
     // independent query parameters and neither is treated as a county.
     expect(OWNER.match(/value=\{selectedCounty\}/g)?.length).toBe(1);
-    expect(OWNER).toMatch(/if \(searchQuery\) params\.append\('q', searchQuery\)/);
-    expect(OWNER).toMatch(/if \(selectedArea\) params\.append\('area', selectedArea\)/);
+    expect(OWNER).toMatch(/if \(query\) params\.append\('q', query\)/);
+    expect(OWNER).toMatch(/if \(area\) params\.append\('area', area\)/);
   });
 
   it('no longer consumes the retired /api/regions area vocabulary', () => {
@@ -247,8 +247,9 @@ describe('GEO-16-01 — the Owner search offers the canonical counties, not an a
   });
 
   it('uses the exact-place `area` parameter independently, not as a county vocabulary', () => {
-    expect(OWNER).toMatch(/if \(selectedArea\) params\.append\('area', selectedArea\)/);
-    expect(OWNER).toContain("aria-label={'Exact place or area'}");
+    expect(OWNER).toMatch(/if \(area\) params\.append\('area', area\)/);
+    expect(OWNER).toContain('htmlFor="browse-area"');
+    expect(OWNER).toContain('id="browse-area"');
   });
 });
 
