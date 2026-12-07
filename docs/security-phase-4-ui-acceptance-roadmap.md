@@ -172,3 +172,12 @@ The user approved combining the remaining public/Finder/claimant acceptance (4.1
 - GitHub returned zero jobs for the run and zero check runs for the commit. This means no repository workflow step, test, build or browser audit executed; it is not evidence of an application-code test failure.
 - GitHub rejected the failed-job retry endpoint because the run cannot be retried. A new commit is therefore being used to request a fresh PR workflow run without altering application behavior.
 - Do not mark any acceptance checks complete or merge until a new exact-head run executes and passes.
+
+
+### Browser audit failure diagnosis and repair — PR #110 run #1294
+
+- Fresh workflow run #1294 / ID `47903494544` executed on exact head `135e05db1cea746d455a8582bfc0af9fc5a02412`.
+- Dependency audit and secret guard passed. Typecheck, the full Vitest suite and production build passed. The browser audit failed at the new Finder tracking retry assertion; responsive/route audit was skipped because the browser step failed.
+- Root cause: the audit first mounted `/found/track` without a fragment to capture the safe invalid-link state, then navigated to the same document URL with only a fragment token. Fragment-only navigation does not remount the React component, while the tracking component intentionally reads its bearer fragment once on initial mount. The component therefore correctly retained the invalid-link state; the synthetic 503 retry scenario had not actually initialized.
+- Repair commit `d9b6152e38a0cf60b243a7463ae9eed958553662`: await confirmation that the synthetic 503 mode endpoint returned HTTP 204, then force a full document reload after setting the synthetic fragment so the browser audit exercises the actual first-mount behavior. No production component behavior or security boundary was weakened.
+- Pending: rerun full CI on the repaired exact head, inspect all jobs and browser/responsive evidence, then update this checkpoint with exact results. PR #110 remains open and must not be merged without explicit approval.
