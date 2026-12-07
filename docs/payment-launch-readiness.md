@@ -137,7 +137,7 @@ against a stubbed `fetch` (mocked tests), not against the provider.
 | Item | Why it is unverified | What would verify it |
 | --- | --- | --- |
 | `POST /send-money/initiate/` against this merchant account | The path is documented, but no request has ever been made with real credentials | A sandbox payout to a controlled number, then a production observation |
-| Whether collections can settle into a chosen wallet | The default STK request has no wallet field. The optional, default-off `INTASEND_COLLECTION_WALLET_ID` appends `wallet_id` in production only, but provider support on this endpoint is unconfirmed | IntaSend's written confirmation, then a controlled collection directed to the chosen wallet |
+| Whether collections can settle into a chosen wallet | The default STK body omits `wallet_id`; a valid `INTASEND_COLLECTION_WALLET_ID` appends it only in production, while a placeholder refuses before the request. This request-path behaviour is covered by stubbed-fetch tests; IntaSend acceptance for this merchant account remains unverified | Keep the selector unset until written provider confirmation and a separately authorized controlled test verify the destination |
 | Settlement→working-wallet transfer | Documented but never executed against this account; no documented idempotency key | A sandbox `intra_transfer` with balance checks before and after |
 | Wallet balances and statements | The application never reads them | An authenticated wallet list/statement read |
 | Webhook delivery semantics under provider retry | Modelled and tested locally; provider retry behaviour is not observed | A sandbox webhook replay |
