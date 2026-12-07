@@ -26,14 +26,16 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Upgrade Sharp to the patched compatible API line
-        run: npm pkg set dependencies.sharp="^0.35.6"
+      - name: Use the current npm resolver supported by the project dependencies
+        run: npm install --global npm@11.12.1
 
-      - name: Reconcile the lockfile with the patched Sharp range
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Remove unused SMS SDK and select patched Sharp line
+        run: |
+          npm pkg delete dependencies.africastalking
+          npm pkg set dependencies.sharp="^0.35.6"
 
-      - name: Update transitive packages within declared semver ranges
-        run: npm update --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Apply compatible dependency security updates
+        run: npm audit fix --package-lock-only --ignore-scripts
 
       - name: Commit dependency remediation and dispatch exact-head CI
         env:
