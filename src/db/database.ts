@@ -7441,8 +7441,8 @@ class DatabaseEngine {
    * routes, which enforce (via chk_fee_shares_sum) only that the three
    * shares sum to total_fee, not any particular percentage split. The
    * current documented standard is Finder 33% / Agent 25% / Platform 42%,
-    * but category-specific stored shares remain authoritative for each claim;
-    * this function does not recompute or overwrite a locked claim snapshot.
+   * but category-specific stored shares remain authoritative for each claim;
+   * this function does not recompute or overwrite a locked claim snapshot.
    */
   // Atomically transitions a claim from 'escrow_held' to a transient
   // 'releasing' state, and only proceeds if THIS call is the one that
