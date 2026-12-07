@@ -447,9 +447,13 @@ try {
       heading: document.querySelector('h1,h2')?.innerText || '',
       hasSyntheticProfile: document.body.innerText.includes('Synthetic Audit Agent'),
       hasAgentQueue: /agent queue/i.test(document.body.innerText),
+      hasMaskedPayoutDestination: document.body.innerText.includes('••••••••5678'),
+      exposesUnmaskedPayoutDestination: document.body.innerText.includes('254712345678'),
       hasSignInGate: /sign in to your agent account/i.test(document.body.innerText),
     })`);
-    if (!agentAuthenticated.hasSyntheticProfile || agentAuthenticated.hasSignInGate || agentAuthenticated.scrollWidth > agentAuthenticated.width) {
+    if (!agentAuthenticated.hasSyntheticProfile || !agentAuthenticated.hasMaskedPayoutDestination ||
+        agentAuthenticated.exposesUnmaskedPayoutDestination || agentAuthenticated.hasSignInGate ||
+        agentAuthenticated.scrollWidth > agentAuthenticated.width) {
       throw new Error(`Authenticated Agent Hub acceptance failed: ${JSON.stringify(agentAuthenticated)}`);
     }
     results.surfaces.push({ authenticated: true, view: 'agent', ...agentAuthenticated });
@@ -497,6 +501,34 @@ try {
     }
     results.surfaces.push({ authenticated: true, view: 'admin', ...adminAuthenticated });
     screenshots.push(await captureFullPage(`admin-authenticated-${width}`));
+
+    // Phase 4.3 — exercise every Admin navigation destination, not merely Overview.
+    // Synthetic API fixtures are zero-value/read-only; no mutation control is invoked.
+    if (width === 1366) {
+      const adminSections = [
+        ['Overview', 'Overview'], ['Claims', 'Claims'], ['Ledger', 'Ledger'],
+        ['Disputes & Refunds', 'Disputes'], ['Payout Integrity', 'Payout Integrity'],
+        ['Payment Webhooks', 'Payment Webhook Deliveries'], ['Agent Hub', 'Agent Hub'],
+        ['Found Items', 'Found Items'], ['Stranded Items', 'Stranded Items'],
+        ['Lost Reports', 'Lost Reports'], ['Manual Review', 'Manual Review'],
+        ['Notification Outbox', 'Notification Outbox'], ['Publication Activity', 'Publication Activity'],
+        ['Categories & Fees', 'Categories & Fees'], ['Payment Strikes', 'Payment Strikes'],
+        ['Account Security', 'Security & Access'], ['Audit Log', 'Audit Log'],
+      ];
+      const sectionResults = [];
+      for (const [label, expectedHeading] of adminSections) {
+        const selectedExpr = "(()=>{const nav=document.querySelector('nav[aria-label=\\\"Admin sections\\\"]');const button=nav&&[...nav.querySelectorAll('button')].find(b=>b.innerText.trim()===" + JSON.stringify(label) + ");if(!button)return false;button.click();return true})()";
+        const selected = await evaluate(selectedExpr);
+        if (!selected) throw new Error('Admin navigation item not found: ' + label);
+        await sleep(180);
+        const state = await evaluate("(()=>{const nav=document.querySelector('nav[aria-label=\\\"Admin sections\\\"]');const active=nav?.querySelector('button[aria-current=\\\"page\\\"]');return {heading:document.querySelector('.r4m-admin-page-heading h1')?.innerText.trim()||'',active:active?.innerText.trim()||'',width:innerWidth,scrollWidth:document.documentElement.scrollWidth}})()");
+        if (state.heading !== expectedHeading || state.active !== label || state.scrollWidth > state.width) {
+          throw new Error('Admin section acceptance failed for ' + label + ': ' + JSON.stringify(state));
+        }
+        sectionResults.push({ label, ...state });
+      }
+      results.surfaces.push({ authenticated: true, view: 'admin', state: 'all-sections-navigation', sections: sectionResults });
+    }
   }
   // Remove synthetic credentials before the isolated browser is closed.
   await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
