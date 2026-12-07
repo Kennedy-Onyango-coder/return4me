@@ -23,15 +23,17 @@ describe('PI-1 A — claim entry points share one auth boundary', () => {
     expect(source).toContain('onContinueClaim(item)');
   });
 
-  it('the OwnerView search-result "Claim" button cannot skip the gate', () => {
-    const source = read('src/components/OwnerView.tsx');
-    // The previously-ungated direct jump into confidence_gate must now be
-    // preceded by an isSignedIn branch that routes to the gated item page.
-    const claimButton = source.split('\n').filter((l) => /onClick=\{\(\) => \{/.test(l));
-    // The claim button's handler checks the session before entering the gate.
-    expect(source).toMatch(/if \(!isSignedIn\)\s*\{\s*onOpenItem\?\.\(item\.id\);\s*return;\s*\}/);
-    expect(source).toContain("setVerificationStep('confidence_gate')");
-  });
+  it('Browse opens the public item detail route; only that page can enter the claim journey', () => {
+    const browse = read('src/components/OwnerView.tsx');
+    const detail = read('src/components/PublicItemView.tsx');
+    expect(browse).toContain('href={`/item/${encodeURIComponent(item.id)}`}');
+    expect(browse).toContain('event.preventDefault();');
+    expect(browse).toContain('onOpenItem?.(item.id)');
+    expect(detail).toContain("fetch('/api/customer/me'");
+    expect(detail).toContain('onContinueClaim(item)');
+    expect(detail).toContain('onRequireAuth();');
+    expect(detail).toContain('onClick={handleClaimClick}');
+  });;
 
   it('the return after sign-in is an internal allowlisted path, not a raw URL', () => {
     const source = read('src/App.tsx');
