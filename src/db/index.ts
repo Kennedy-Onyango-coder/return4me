@@ -68,6 +68,8 @@ const mockDatabaseState: Record<string, any[]> = {
   lost_reports: [],
   account_activation_tokens: [],
   notification_events: [],
+  // PHASE 2 — shared hashed API rate-limit counters.
+  api_rate_limit_counters: [],
   // AGENT DASHBOARD BATCH 2 — the payout destination change slot. Auto-created
   // on first insert by executeMockQuery(), but listed here with the other
   // tables so the in-memory shape is explicit.
@@ -137,6 +139,7 @@ const MOCK_UNIQUE_INDEXES: Record<string, string[][]> = {
   // test would pass while the limit did nothing. Registering it makes the
   // insert-or-23505 path the code actually relies on reachable in tests.
   sms_rate_limit_buckets: [['bucket_key']],
+  api_rate_limit_counters: [['key_hash']],
   // AGENT DASHBOARD BATCH 2 — `live_key` is the PARTIAL unique index that gives
   // an agent exactly ONE live payout destination change. The null-check in the
   // enforcement loop below means terminal rows (live_key NULL) never collide,
