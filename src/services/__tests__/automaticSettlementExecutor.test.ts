@@ -116,7 +116,7 @@ describe('runAutomaticSettlementSweep — behavioural safety', () => {
     expect(fixture.ports.logAudit).toHaveBeenCalledWith(
       'SYSTEM',
       'CLAIM_SETTLEMENT_AUTO_INITIATION_STARTED',
-      expect.stringContaining('30-minute'),
+      expect.stringContaining('30 minutes'),
     );
   });
 
