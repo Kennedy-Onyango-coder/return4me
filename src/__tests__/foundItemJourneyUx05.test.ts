@@ -325,12 +325,14 @@ describe('UX-05 the report data path is untouched', () => {
     expect(FINDER).toContain('COUNTY_GROUPS.map((group) => (');
     expect(FINDER).toContain('administrativeUnitsForCounty(foundCounty)');
     // The exact place is still the Finder's own words, required and free text —
-    // now in the drawing's own field (`w3`) with its own hint line.
-    expect(FINDER).toContain('id="w3"');
+    // now in the drawing's own field with the canonical `finder-location` id and
+    // its own hint line, which the control names with a static aria-describedby.
+    expect(FINDER).toContain('id="finder-location"');
     expect(FINDER).toContain('value={locationDescription}');
     expect(FINDER).toContain("onChange={(e) => setLocationDescription(e.target.value)}");
-    expect(FINDER).toContain("aria-describedby={describedBy('w3', Boolean(exactPlaceError), true)}");
-    expect(FINDER).toContain("help={'Owners and agents search this description.'}");
+    expect(FINDER).toContain('aria-describedby="finder-location-hint"');
+    expect(FINDER).toContain('<span className="help" id="finder-location-hint">');
+    expect(FINDER).toContain("{'Owners and agents search this description.'}");
   });
 
   it('sends the same payload keys, in the same shape', () => {

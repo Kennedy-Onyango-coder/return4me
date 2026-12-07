@@ -1405,9 +1405,9 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               </div>
 
               <div style={GRID_AUTO_240}>
-                <FinderField id="w1" label={'County where you found it'} required error={countyError}>
+                <FinderField id="finder-county" label={'County where you found it'} required error={countyError}>
                   <select
-                    id="w1"
+                    id="finder-county"
                     className="in"
                     value={foundCounty}
                     onChange={(e) => {
@@ -1416,7 +1416,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                     }}
                     disabled={isSubmitting}
                     aria-invalid={countyError ? true : undefined}
-                    aria-describedby={countyError ? 'w1-error' : undefined}
+                    aria-describedby={countyError ? 'finder-county-error' : undefined}
                   >
                     <option value="">{'Select a county'}</option>
                     {COUNTY_GROUPS.map((group) => (
@@ -1447,14 +1447,13 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               </div>
 
               <FinderField
-                id="w3"
+                id="finder-location"
                 label={'Where exactly did you find it?'}
                 required
-                help={'Owners and agents search this description.'}
                 error={exactPlaceError}
               >
                 <input
-                  id="w3"
+                  id="finder-location"
                   className="in"
                   type="text"
                   value={locationDescription}
@@ -1462,8 +1461,16 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   placeholder={'e.g. Westgate Mall Reception'}
                   disabled={isSubmitting}
                   aria-invalid={exactPlaceError ? true : undefined}
-                  aria-describedby={describedBy('w3', Boolean(exactPlaceError), true)}
+                  aria-describedby="finder-location-hint"
                 />
+                {/* The hint line is written here rather than through FinderField's
+                    `help` prop so its id is the literal `finder-location-hint` the
+                    control's static aria-describedby names. It occupies exactly the
+                    slot `help` used to: shown alone, and replaced by the field's own
+                    role="alert" error line when validation fails. */}
+                {!exactPlaceError && (
+                  <span className="help" id="finder-location-hint">{'Owners and agents search this description.'}</span>
+                )}
               </FinderField>
 
               <FinderField
