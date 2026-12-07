@@ -76,12 +76,15 @@ const COUNTY_GROUPS = countiesByUxGroup();
 //   * the photograph controls (camera, upload, retake, remove) and the two GPS
 //     boxes keep their existing markup, because their exact bilingual strings
 //     and assistive wiring are pinned by that same suite.
+// The rail's last label is the drawing's own: ReportFound step 1 draws
+// `Review &amp; submit` — lower-case "submit" — and the rail is compared as text, so
+// the label follows the drawing rather than the title case the app used before.
 const FINDER_STEPS: { en: string }[] = [
   { en: 'What' },
   { en: 'Identify' },
   { en: 'Where' },
   { en: 'Contact' },
-  { en: 'Review & Submit' },
+  { en: 'Review & submit' },
 ];
 
 /**
@@ -1070,6 +1073,51 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               )}
               <canvas ref={canvasRef} className="hidden" />
               {sensitivePreviewError && <p role="alert" className="help" style={{ color: '#B42318' }}>{sensitivePreviewError}</p>}
+
+              {/* The drawing's item-type card: the eyebrow, the label, the select,
+                  the one help line, then the optional category suggestion. It sits
+                  INSIDE this stage's `.rv` column, because the artboard draws it as
+                  the second child of that column: the column's 22px gap is what
+                  separates it from the photograph block. Rendered as a sibling of
+                  the section instead it collapsed to the wrap's block flow and sat
+                  22px too high, which is why "Item type" and everything under it
+                  measured -14px (=-22 + the header's +8) at 1440. */}
+              <div style={ITEM_TYPE_CARD}>
+                <div className="fld">
+                  <span className="eyebrow" style={{ color: '#56655C' }}>{'Item type'}</span>
+                  <label className="lbl" htmlFor="finder-category-choice">{'Choose or correct the item type'}</label>
+                  <select
+                    id="finder-category-choice"
+                    className="in"
+                    value={categoryManuallySet ? categoryId : suggestedCategoryId}
+                    onChange={(event) => selectCategory(event.target.value)}
+                    disabled={isSubmitting || categoriesLoading}
+                  >
+                    <option value="">{'Select item type'}</option>
+                    {categories.map((category: any) => <option key={category.id} value={category.id}>{category.name_en}</option>)}
+                  </select>
+                  <span className="help">
+                    {"The suggested type isn't final. You can change it at any time. Recovery fees are configured by Return4me and aren't shown during finder reporting."}
+                  </span>
+                  {categorySuggestionStatus ? <span className="help" role="status" aria-live="polite">{categorySuggestionStatus}</span> : null}
+                </div>
+                <div className="fld">
+                  <label className="lbl" htmlFor="finder-category-proposal">{'Category not listed? Suggest one (optional)'}</label>
+                  <input
+                    id="finder-category-proposal"
+                    className="in"
+                    type="text"
+                    value={proposedCategoryName}
+                    onChange={(event) => setProposedCategoryName(event.target.value.slice(0, 100))}
+                    maxLength={100}
+                    placeholder={'e.g. musical instrument, umbrella, bicycle'}
+                    disabled={isSubmitting}
+                  />
+                  <span className="help">
+                    {"Your suggestion goes to Return4me review. It doesn't create a category or set a price, and you can submit without it."}
+                  </span>
+                </div>
+              </div>
             </section>
           )}
 
@@ -1084,46 +1132,6 @@ export default function FinderView({ categories, categoriesLoading = false, cate
             </div>
           )}
 
-          {/* The drawing's item-type card: the eyebrow, the label, the select,
-              the one help line, then the optional category suggestion. */}
-          {step === 0 && (
-            <div style={ITEM_TYPE_CARD}>
-              <div className="fld">
-                <span className="eyebrow" style={{ color: '#56655C' }}>{'Item type'}</span>
-                <label className="lbl" htmlFor="finder-category-choice">{'Choose or correct the item type'}</label>
-                <select
-                  id="finder-category-choice"
-                  className="in"
-                  value={categoryManuallySet ? categoryId : suggestedCategoryId}
-                  onChange={(event) => selectCategory(event.target.value)}
-                  disabled={isSubmitting || categoriesLoading}
-                >
-                  <option value="">{'Select item type'}</option>
-                  {categories.map((category: any) => <option key={category.id} value={category.id}>{category.name_en}</option>)}
-                </select>
-                <span className="help">
-                  {"The suggested type isn't final. You can change it at any time. Recovery fees are configured by Return4me and aren't shown during finder reporting."}
-                </span>
-                {categorySuggestionStatus ? <span className="help" role="status" aria-live="polite">{categorySuggestionStatus}</span> : null}
-              </div>
-              <div className="fld">
-                <label className="lbl" htmlFor="finder-category-proposal">{'Category not listed? Suggest one (optional)'}</label>
-                <input
-                  id="finder-category-proposal"
-                  className="in"
-                  type="text"
-                  value={proposedCategoryName}
-                  onChange={(event) => setProposedCategoryName(event.target.value.slice(0, 100))}
-                  maxLength={100}
-                  placeholder={'e.g. musical instrument, umbrella, bicycle'}
-                  disabled={isSubmitting}
-                />
-                <span className="help">
-                  {"Your suggestion goes to Return4me review. It doesn't create a category or set a price, and you can submit without it."}
-                </span>
-              </div>
-            </div>
-          )}
           {/* ---------------- STAGE 2 — IDENTIFY IT ---------------- */}
           {step === 1 && (
             <section aria-labelledby={STEP_HEADING_ID} className="rv" style={STACK_20}>
@@ -1230,6 +1238,52 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                           aria-describedby="x3-hint"
                         />
                       </FinderField>
+                      {/* The academic-document extras, restored (owner decision on
+                          the v2 port): institution, qualification and year of
+                          issue are part of the shipped attribute allow-list
+                          (services/foundItemAttributes.ts), they are already sent
+                          in the payload below, and they are shown to the holding
+                          agent and to administrators. They belong to the document
+                          variant's own field grid — same `.fld`/`.lbl`/`.in`
+                          classes, no new CSS — and they are optional, exactly as
+                          the server treats them. */}
+                      <FinderField id="x7" label={'Institution (academic documents)'} help={'Only for a certificate or transcript. Visible to the holding agent and Return4me reviewers.'}>
+                        <input
+                          id="x7"
+                          className="in"
+                          type="text"
+                          value={documentInstitution}
+                          onChange={(event) => setDocumentInstitution(event.target.value.slice(0, 160))}
+                          maxLength={160}
+                          disabled={isSubmitting}
+                          aria-describedby="x7-hint"
+                        />
+                      </FinderField>
+                      <FinderField id="x8" label={'Qualification'}>
+                        <input
+                          id="x8"
+                          className="in"
+                          type="text"
+                          value={documentQualification}
+                          onChange={(event) => setDocumentQualification(event.target.value.slice(0, 160))}
+                          maxLength={160}
+                          disabled={isSubmitting}
+                        />
+                      </FinderField>
+                      <FinderField id="x9" label={'Year of issue'}>
+                        <input
+                          id="x9"
+                          className="in"
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          value={documentIssueYear}
+                          onChange={(event) => setDocumentIssueYear(event.target.value.slice(0, 4))}
+                          maxLength={4}
+                          disabled={isSubmitting}
+                          placeholder={'e.g. 2025'}
+                        />
+                      </FinderField>
                     </>
                   ) : (
                     <>
@@ -1268,7 +1322,10 @@ export default function FinderView({ categories, categoriesLoading = false, cate
                   </svg>
                 </span>
                 <div style={{ flex: 1, minWidth: 220 }}>
-                  <div style={{ fontWeight: 800 }}>{'Use my current location'}</div>
+                  {/* The drawing sets only the weight and lets the line inherit
+                      the page's 16px, so the size is spelled out here: the
+                      product's 14px base made this line 3px short. */}
+                  <div style={{ fontWeight: 800, fontSize: '16px' }}>{'Use my current location'}</div>
                   <div className="help" style={{ fontSize: '13.5px' }}>
                     {'Optional. Your browser asks permission only when you press this. It helps match you to a nearby agent hub.'}
                   </div>
@@ -1636,7 +1693,7 @@ function ReviewCard({
   children: React.ReactNode;
 }) {
   return (
-    <div style={{ padding: '18px 20px', borderRadius: '18px', background: '#F7F4EC', border: '1px solid #E4DDCC' }}>
+    <div className="r4m-finder-review-card" style={{ padding: '18px 20px', borderRadius: '18px', background: '#F7F4EC', border: '1px solid #E4DDCC' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div style={{ fontWeight: 800, fontSize: '15px' }}>{title}</div>
         <button type="button" className="rvedit" onClick={onEdit} aria-label={`${editLabel}: ${title}`}>{editLabel}</button>
@@ -1725,7 +1782,7 @@ function FinderSuccess({ result, onReset }: { result: any; onReset: () => void }
           </svg>
         </div>
         <h2 className="d" style={{ margin: 0, fontSize: '38px', fontWeight: 800 }} role="status">{'Thank you. Now drop it off.'}</h2>
-        <p style={{ margin: 0, maxWidth: '480px', color: '#CFE3D6', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, maxWidth: '480px', color: '#CFE3D6', lineHeight: 1.6, fontSize: '16px' }}>
           {'Take the item to the agent below and show this drop-off code. The agent confirms it and your reward is booked.'}
         </p>
 

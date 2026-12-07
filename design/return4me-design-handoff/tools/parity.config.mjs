@@ -385,9 +385,22 @@ const walkFinderToIdentify = async (page) => {
  */
 const fillLostLocation = async (page) => {
   await page.getByRole('combobox', { name: 'County', exact: true }).selectOption({ label: 'Nairobi City' });
-  await page.getByRole('combobox', { name: 'Sub-county', exact: true }).selectOption({ index: 1 });
-  await page.getByLabel('Area or neighbourhood').fill('Kencom Stage');
-  await page.getByLabel('Lost from').fill('2026-11-28T09:00');
+  // The review step draws this walk's own answers: area "Westlands, near Sarit
+  // Centre", sub-county "Westlands", earliest time 2:00 pm on 28 Nov 2026. The
+  // sub-county is chosen by LABEL, not by index, so the walk cannot silently
+  // drift if the administrative-unit list is ever re-ordered.
+  await page.getByRole('combobox', { name: 'Sub-county', exact: true }).selectOption({ label: 'Westlands' });
+  await page.getByLabel('Area or neighbourhood').fill('Westlands, near Sarit Centre');
+  await page.getByLabel('Lost from').fill('2026-11-28T14:00');
+};
+
+/**
+ * The one describe-step answer the review step draws beyond the item name: the
+ * distinctive mark "A lion sticker on the front pocket". Brand/model/colour and
+ * description stay empty, because the drawing prints "Not provided" for them.
+ */
+const fillLostMarks = async (page) => {
+  await page.getByLabel('Distinctive marks').fill('A lion sticker on the front pocket');
 };
 
 /**
@@ -537,7 +550,21 @@ export default {
   // the live wizard the way the drawing shows it (pick the National ID tile, then
   // Continue, and so on). Nothing here changes the form, its validation or the
   // payload — the walk is what a customer would actually click.
+  //
+  // hideChrome (all five states here, and all eight Report found ones below):
+  // this page can only be reached with a customer session, so the app
+  // necessarily paints its SIGNED-IN navbar while every artboard paints the
+  // public one. That band is real product chrome, not part of the state being
+  // drawn, and comparing it here would swamp the card the state is about. The
+  // option removes `header` and `footer` from BOTH pages before the screenshot
+  // (documented in design-parity.mjs at the top). It is a scoped display:none on
+  // two landmarks, never a mask; nav and footer keep their own parity coverage on
+  // Home, where they are drawn signed-out, and everything inside the page —
+  // intro, carry band, card, rail, fields, footer row, aside — is still compared
+  // in full.
+
   'ReportLost--step-1': {
+    hideChrome: true,
     route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
@@ -552,6 +579,7 @@ export default {
     note: 'nothing is masked: the field set, the tiles, the select and the footer are the drawing\u2019s',
   },
   'ReportLost--step-2': {
+    hideChrome: true,
     route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
@@ -566,6 +594,7 @@ export default {
     note: 'the identifying-number cluster, brand/model/colour/material, description and marks are all drawn on this step',
   },
   'ReportLost--step-3': {
+    hideChrome: true,
     route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
@@ -582,15 +611,17 @@ export default {
     note: 'county, sub-county, area, landmark and the lost-from/lost-until window are the drawing\u2019s own five answers',
   },
   'ReportLost--step-4': {
+    hideChrome: true,
     route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
     },
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
-      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByLabel('Item name').fill('Brown leather wallet');
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
+      await fillLostMarks(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
       await fillLostLocation(page);
@@ -601,6 +632,7 @@ export default {
     note: 'four drawn review cards with one Edit each; the identifying number reads "Saved privately (never shown)"',
   },
   'ReportLost--success': {
+    hideChrome: true,
     route: LOST_ROUTE,
     setup: async (page) => {
       await mockLostReportSession(page);
@@ -611,9 +643,10 @@ export default {
     },
     after: async (page) => {
       await page.getByRole('button', { name: 'National ID Card', exact: true }).click();
-      await page.getByLabel('Item name').fill('National ID Card');
+      await page.getByLabel('Item name').fill('Brown leather wallet');
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
+      await fillLostMarks(page);
       await page.getByRole('button', { name: 'Continue', exact: true }).dispatchEvent('click');
       await page.waitForTimeout(200);
       await fillLostLocation(page);
@@ -632,6 +665,7 @@ export default {
   // camera), because the camera, the OCR read and the preview are the product's
   // own logic and this port does not touch them.
   'ReportFound--step-1': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -640,6 +674,7 @@ export default {
     note: 'the drawing paints its own drop-zone icon and sub-copy; the product prints the same invitation around its camera and upload controls',
   },
   'ReportFound--step-1-photo-accepted': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -653,6 +688,7 @@ export default {
     note: 'the accept state is the drawn photo tile beside the "Type confirmed" card; the type card below is the drawing\u2019s own',
   },
   'ReportFound--step-2-document': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -676,6 +712,7 @@ export default {
     note: 'the document variant is chosen by the category\u2019s is_sensitive_document flag, not by its name',
   },
   'ReportFound--step-2': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -689,6 +726,7 @@ export default {
     note: 'the drawing\u2019s own item name, description and brand/model/colour card',
   },
   'ReportFound--step-3': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -705,6 +743,7 @@ export default {
     note: 'the agent is assigned by the server, never chosen here; the "Where" step carries the matching notice',
   },
   'ReportFound--step-4': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -718,6 +757,7 @@ export default {
     note: 'M-Pesa phone and email are both required, as drawn, with the drawn help lines and the private-link note',
   },
   'ReportFound--step-5': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);
@@ -734,6 +774,7 @@ export default {
     note: 'four drawn summary tiles with one Edit each; the contact values are shown masked, as drawn',
   },
   'ReportFound--success': {
+    hideChrome: true,
     route: '/found',
     setup: async (page) => {
       await mockFoundReportPage(page);

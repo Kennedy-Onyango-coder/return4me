@@ -725,8 +725,16 @@ export default function App() {
   // public <main> must not frame them in the bordered `max-w-7xl` column the
   // artboards do not draw, and must not keep the mobile tab bar's bottom padding
   // under an artboard footer.
+  //
+  // GROUP C v2 adds the found-item report (/found, `currentView === 'finder'`):
+  // the ReportFound artboards are also full-bleed — their card sits in a plain
+  // `.wrap` at the viewport's centre, with no 1px frame and no `shadow-sm` column
+  // edge — and the two 1px `border-x` edges were what shifted the whole page 0.5px
+  // at 1440 and pushed the mobile card 1px inside the drawing's gutter. This is a
+  // FRAME change only: the page still paints its own background, `max-width` and
+  // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (currentView === 'home' || currentView === 'owner' || route.kind === 'item');
+    && (currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only

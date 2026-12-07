@@ -113,7 +113,10 @@ describe('UX-05 the found-item report is a five-stage machine', () => {
     expect(FINDER).toContain('const FINDER_STEPS: { en: string }[] = [');
     expect((FINDER.match(/\{\s*en: '[^']+'\s*\}/g) || []).length).toBe(5);
     const declared = FINDER.slice(FINDER.indexOf('const FINDER_STEPS'), FINDER.indexOf('const STEP_HEADING_ID'));
-    for (const label of ['What', 'Identify', 'Where', 'Contact', 'Review & Submit']) {
+    // GROUP C v2 — the artboard's own label is sentence case ("Review & submit";
+    // reference/jsx/ReportFound--step-*.tsx line 90), which is what the rail and
+    // the polite announcement now print.
+    for (const label of ['What', 'Identify', 'Where', 'Contact', 'Review & submit']) {
       expect(declared, `stage ${label} is missing`).toContain(`en: '${label}'`);
     }
     // ONE label per stage, declared once: the rail and the polite announcement

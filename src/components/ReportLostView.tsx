@@ -147,7 +147,10 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, on
               <path d="m20 20-3.5-3.5" />
             </svg>
             <span>
-              <b>Carried over from your search: </b>
+              {/* The drawing closes the bold run at the colon and spaces after
+                  it (`</b> “national id”`). Keeping the space inside `<b>` made
+                  the bold 3px wider and pushed the carried-over text right. */}
+              <b>Carried over from your search:</b>{' '}
               {[carry.query ? `“${carry.query}”` : '', carry.county].filter(Boolean).join(' · ')}
             </span>
             <button type="button" onClick={clearCarry}>{'Clear'}</button>
@@ -202,7 +205,9 @@ export default function ReportLostView({ onSignIn, onOpenItem, onBrowseFound, on
               <li><strong>03</strong><span>You get an alert, review the masked listing and claim it.</span></li>
             </ol>
           </section>
-          <p className="r4m-lost-report-guarantee">Recovery is not guaranteed. Many items are never handed in. Reporting early gives you the best chance.</p>
+          {/* GROUP C — the drawing bolds the first sentence in the darker ink
+              (`<b style="color:#0F2419">`); the body sentence stays #3D4D44. */}
+          <p className="r4m-lost-report-guarantee"><b>Recovery is not guaranteed.</b> Many items are never handed in. Reporting early gives you the best chance.</p>
         </aside>
       </section>
     );

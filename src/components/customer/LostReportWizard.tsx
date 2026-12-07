@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, Car, FileText, IdCard, KeyRound, Laptop, Smartphone, Wallet, type LucideIcon } from 'lucide-react';
 import { Banner, Button, Stepper } from '../ui';
 import { ICON_SIZE } from '../ui/iconSize';
+import LocationFirstField from '../ui/LocationFirstField';
 import { countiesByUxGroup } from '../../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../../config/kenyaAdministrativeUnits';
 // GROUP C v2 — THE DRAWING'S FIELD KIT.
@@ -20,12 +21,22 @@ import { administrativeUnitsForCounty } from '../../config/kenyaAdministrativeUn
 // line. The focus contract (step change -> step heading, validation failure ->
 // the field that failed) is unchanged, because the same refs are attached.
 //
-// LOCATION-FIRST, REMOVED FROM THIS PAGE BY THE DRAWING: the new artboard has
-// no "Use my current location" action on the lost report — its "Where & when"
-// step is the county/sub-county pair plus free text and a time window. The
-// location-first shell and its detection pipeline remain in the Finder and
-// Agent forms (services/browserLocation.ts is untouched); this page no longer
-// offers device location, which is a product decision recorded with the port.
+// LOCATION CONTROL, RESTORED (owner decision on the v2 port): the new artboard
+// does not paint a "Use my current location" card on the lost report, but the
+// product already ships one on Report found step 3 and the lost journey had it
+// before this port, so it is back — THROUGH THE SHARED PRIMITIVE
+// (`ui/LocationFirstField`, the same shell the Finder and Agent forms use), not
+// as a second copy of the drawn card. This page therefore owns no new pattern,
+// no new CSS, no new button and no second way of asking for permission: the
+// action, its explanation, its live status line and the "Or enter manually"
+// divider all come from the primitive, and the county / sub-county selectors
+// are passed to it as children. What it does is what it does on the Finder:
+// permission is requested only when the customer presses it, and a precise
+// reading fills those two selectors, which remain the authoritative answer and
+// stay editable. A lost report carries no coordinates on the wire
+// (services/lostReportsApi.ts has no such field and this port adds none), so the
+// reading is used for exactly what the drawing asks for: the area. This is the
+// one block that makes step 3 taller than its artboard.
 import {
   LOST_REPORT_FIELD_LIMITS,
   LOST_REPORT_FIELD_MINIMUMS,
@@ -42,6 +53,7 @@ import {
   type LostReportsApiErrorKind,
 } from '../../services/lostReportsApi';
 import { getAuthenticatedCustomerId } from '../../services/customerSessionApi';
+import { detectBrowserLocation } from '../../services/browserLocation';
 
 // ===========================================================================
 // LOST-REPORT WIZARD (Phase 9C · UX-04 presentation pass)
@@ -425,11 +437,11 @@ export default function LostReportWizard({
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // GROUP C v2 — the drawing asks for the place in words (county, sub-county,
-  // area, landmark) and does not draw a device-location action, so the
-  // detection state that only that action used is gone with it. The County and
-  // Sub-county selectors below are the complete, manual answer the drawing asks
-  // for, and the server still canonicalises the county it is given.
+  // GROUP C v2 — the drawn device-location action, restored (see the note at the
+  // top of this file). It reports progress, never blocks the manual answer, and
+  // forgets the reading when the customer asks it to.
+  const [gpsLoading, setGpsLoading] = useState(false);
+  const [gpsMessage, setGpsMessage] = useState('');
 
   // Drafts are scoped to the authenticated customer id returned by the server.
   // The id is never accepted from form input or persisted in the draft itself.
@@ -525,6 +537,46 @@ export default function LostReportWizard({
     setForm((prev) => ({ ...prev, [key]: value }));
 
   const countyGroups = useMemo(() => countiesByUxGroup(), []);
+
+  /**
+   * The drawn "Use my current location" action. Permission is asked for only
+   * here, on the customer's press. A reading precise enough to trust fills the
+   * county (and the sub-county when the reverse geocoder named one); an imprecise
+   * one fills nothing and says so. Every sentence keeps the manual answer in
+   * charge, because the selectors are what the report is actually filed against.
+   */
+  const getCoordinates = async () => {
+    setGpsLoading(true);
+    setGpsMessage('');
+    try {
+      const result = await detectBrowserLocation();
+      if (result.status === 'error') {
+        setGpsMessage(result.message);
+        return;
+      }
+      const reliable = result.location.accuracyTier === 'strong' || result.location.accuracyTier === 'usable';
+      if (result.location.county && reliable) {
+        setForm((prev) => ({
+          ...prev,
+          county: result.location.county as string,
+          administrativeUnitId: result.location.subCountyId ?? '',
+        }));
+      }
+      setGpsMessage(
+        result.location.county && result.location.subCountyId && reliable
+          ? 'Current location applied to county and sub-county. Check the area below and adjust it if you lost the item somewhere else.'
+          : result.location.county && reliable
+            ? 'County applied. We could not reliably determine the sub-county, so please choose it below.'
+            : result.location.county
+              ? 'Your reading is not precise enough to fill the area. Choose the county and sub-county below.'
+              : 'We could not determine the county from your location. Enter it below.',
+      );
+    } catch {
+      setGpsMessage('We could not detect your current location. You can continue by choosing the county and sub-county below.');
+    } finally {
+      setGpsLoading(false);
+    }
+  };
 
   /**
    * Choosing a category also preselects the matching identifier class when the
@@ -850,51 +902,65 @@ export default function LostReportWizard({
             description={'A rough answer is fine. This is used to compare your report with items found in the same area and around the same time.'}
           />
 
-          <div style={GRID_AUTO_240}>
-            <LostField id="w1" label={'County'} required error={fieldError('county')}>
-              <select
-                id="w1"
-                className="in"
-                value={form.county}
-                onChange={(e) => {
-                  set('county', e.target.value);
-                  set('administrativeUnitId', '');
-                }}
-                disabled={submitting}
-                ref={setFieldRef<HTMLSelectElement>('county')}
-                aria-invalid={fieldError('county') ? true : undefined}
-                aria-describedby={describedBy('w1', Boolean(fieldError('county')), false)}
-              >
-                <option value="">{'Select a county'}</option>
-                {countyGroups.map((group) => (
-                  <optgroup key={group.group} label={group.group}>
-                    {group.counties.map((county) => (
-                      <option key={county.code} value={county.name}>
-                        {county.name}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </LostField>
-            <LostField id="w2" label={'Sub-county'} required error={fieldError('administrativeUnitId')}>
-              <select
-                id="w2"
-                className="in"
-                value={form.administrativeUnitId}
-                onChange={(e) => set('administrativeUnitId', e.target.value)}
-                disabled={submitting || !form.county}
-                ref={setFieldRef<HTMLSelectElement>('administrativeUnitId')}
-                aria-invalid={fieldError('administrativeUnitId') ? true : undefined}
-                aria-describedby={describedBy('w2', Boolean(fieldError('administrativeUnitId')), false)}
-              >
-                <option value="">{form.county ? 'Select a sub-county' : 'Select county first'}</option>
-                {administrativeUnits.map((unit) => (
-                  <option key={unit.id} value={unit.id}>{unit.name}</option>
-                ))}
-              </select>
-            </LostField>
-          </div>
+          {/* The restored location action, drawn by the shared primitive. The
+              updated artboard does not paint this block; the journey does, and
+              so does Report found step 3. The county / sub-county pair below is
+              passed to it as children, so the manual answer stays in charge. */}
+          <LocationFirstField
+            id="lost-location-first"
+            actionLabel={'Use my current location'}
+            explanation={'Optional. Your browser asks permission only when you press this. It fills the county and sub-county you can edit below.'}
+            statusMessage={gpsMessage || undefined}
+            loading={gpsLoading}
+            detected={Boolean(form.county)}
+            onDetect={getCoordinates}
+          >
+            <div style={GRID_AUTO_240}>
+              <LostField id="w1" label={'County'} required error={fieldError('county')}>
+                <select
+                  id="w1"
+                  className="in"
+                  value={form.county}
+                  onChange={(e) => {
+                    set('county', e.target.value);
+                    set('administrativeUnitId', '');
+                  }}
+                  disabled={submitting}
+                  ref={setFieldRef<HTMLSelectElement>('county')}
+                  aria-invalid={fieldError('county') ? true : undefined}
+                  aria-describedby={describedBy('w1', Boolean(fieldError('county')), false)}
+                >
+                  <option value="">{'Select a county'}</option>
+                  {countyGroups.map((group) => (
+                    <optgroup key={group.group} label={group.group}>
+                      {group.counties.map((county) => (
+                        <option key={county.code} value={county.name}>
+                          {county.name}
+                        </option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
+              </LostField>
+              <LostField id="w2" label={'Sub-county'} required error={fieldError('administrativeUnitId')}>
+                <select
+                  id="w2"
+                  className="in"
+                  value={form.administrativeUnitId}
+                  onChange={(e) => set('administrativeUnitId', e.target.value)}
+                  disabled={submitting || !form.county}
+                  ref={setFieldRef<HTMLSelectElement>('administrativeUnitId')}
+                  aria-invalid={fieldError('administrativeUnitId') ? true : undefined}
+                  aria-describedby={describedBy('w2', Boolean(fieldError('administrativeUnitId')), false)}
+                >
+                  <option value="">{form.county ? 'Select a sub-county' : 'Select county first'}</option>
+                  {administrativeUnits.map((unit) => (
+                    <option key={unit.id} value={unit.id}>{unit.name}</option>
+                  ))}
+                </select>
+              </LostField>
+            </div>
+          </LocationFirstField>
 
           <LostField id="w3" label={'Area or neighbourhood'} required error={fieldError('locationArea')}>
             <input

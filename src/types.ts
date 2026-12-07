@@ -148,14 +148,16 @@ export const translations = {
 
     // Finder Journey
     finderTitle: 'Report a found item',
-    // GROUP C — the ReportFound artboard's own description line. The previous
-    // sentence ("reunites families with their documents ... certified agents")
-    // described a document-only scope the journey does not have (a finder can
-    // report keys, a phone, a bag) and named a status ("certified") the product
-    // does not use; the drawing's line is the approved wording.
-    finderSubtitle: 'Your honesty reunites people with their things. Handover happens safely through approved agents, and you receive an M-Pesa reward.',
+    // GROUP C — the ReportFound artboard's own description line, verbatim. The
+    // earlier sentence ("reunites families with their documents ... certified
+    // agents") described a document-only scope the journey does not have (a finder
+    // can report keys, a phone, a bag) and named a status ("certified") the product
+    // does not use; the middle revision kept the shape but not the words. The
+    // drawing's line is the approved wording, so it is copied exactly — the two
+    // sentences have different break points at 390px, and a paraphrase moves text.
+    finderSubtitle: "Your honesty reunites people with their things. You're matched to a nearby approved agent for a safe handover, and you receive an M-Pesa reward.",
     capturePhoto: 'Capture/Upload Photo of Item',
-    takeSnap: 'Take Photo',
+    takeSnap: 'Take photo',
     useCamera: 'Use Camera',
     uploadFile: 'Upload Image File',
     analyzing: 'Return4me is scanning your item...',

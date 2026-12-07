@@ -3,7 +3,16 @@
 /* R2 full-page artboard surface. Entrance motion belongs to the page wrapper,
    so heading, form, progress rail and matching sidebar enter together. */
 @keyframes r4m-report-lost-page-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.r4m-ui[data-r4m-page="report-lost"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* GROUP C v2 — LINE-HEIGHT `normal`, exactly like the drawing's `body`. The
+   artboard sets no line-height at all (reference/html/ReportLost--step-*.html,
+   `body{margin:0;background:#F7F4EC;...}`), so every element that does not
+   state its own line-height inherits `normal`: `.lbl` (17px), the rail's
+   `span.t` (16px), the category tile label, the eyebrow and the carried-over
+   band. The app's prose default (1.65) was leaking into all of them and made
+   this page ~15px taller than the drawing (1281 vs 1266 at 1440). Rules that DO
+   state a line-height keep it (`.help` 1.5, headings, the aside list 1.55,
+   the guarantee 1.6), because they are the drawing's own values. */
+.r4m-ui[data-r4m-page="report-lost"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;line-height:normal;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .r4m-ui[data-r4m-page="report-lost"].r4m-report-lost-page{width:100%;min-height:calc(100vh - 76px);padding:48px 0 90px;animation:r4m-report-lost-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-public-report-page{width:100%;max-width:1280px;margin:0 auto;padding:0 32px;display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-main{flex:999 1 640px;min-width:0}
@@ -19,9 +28,25 @@
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside>section{padding:26px;border-radius:24px;background:#0B3B26;color:#fff}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside-eyebrow{color:#F5A25C;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside ol{margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:16px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li{display:flex;gap:12px;font-size:14.5px;line-height:1.55;color:#DCEBE1}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li strong{color:#F5A25C;font-family:'JetBrains Mono',monospace}
+/* GROUP C v2 — the drawing's list values, value for value: the `<li>` itself
+   runs at the page's 16px (so the mono "01" is 16px/600 and 19.2px wide), and
+   only the sentence span carries the inline `font-size:14.5px;line-height:1.55`
+   (reference/html/ReportLost--step-1.html). Our earlier single 14.5px on the `li`
+   shrank the number to 17.4px and shifted the aside's line boxes.
+
+   The 16px/`normal` pair is stated explicitly rather than inherited: the legacy
+   `mockup-fidelity.css` still ships `.r4m-lost-report-aside li{...11px;1.5}`, and
+   because this rule leaves `font-size`/`line-height` undeclared the numeral fell
+   back to 11px/16.5px (13.2px wide, sentence pushed 6px left) even though the
+   `display`/`gap`/`color` half of that legacy block was already overridden. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li{display:flex;gap:12px;color:#DCEBE1;font-size:16px;line-height:normal}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li>span{font-size:14.5px;line-height:1.55}
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-aside li strong{color:#F5A25C;font-family:'JetBrains Mono',monospace;font-weight:600}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-guarantee{padding:22px;border:1px solid #E4DDCC;border-radius:22px;background:#fff;color:#3D4D44;font-size:14px;line-height:1.6}
+/* GROUP C — the drawing's `<b style="color:#0F2419">Recovery is not guaranteed.</b>`:
+   the first sentence takes the darker ink, the rest stays #3D4D44. Without this
+   the whole plaque rendered at body weight and the opening line broke differently. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-guarantee b{color:#0F2419}
 /* GROUP C — the phone breakpoint carries EXACTLY ONE drawing rule: `.wrap`'s
    `padding:0 16px`. The earlier pass also shrank this page's top padding
    (48→32), the card's padding (32→20) and the H1 (52px → clamp(38,11vw,48)),
@@ -52,17 +77,46 @@
    card — a doubled frame and 56px of invented padding in every drawn state. The
    three-selector scope here out-ranks `.r4m-mockup-app .r4m-lost-report-wizard`,
    so the wizard is stripped back to content without touching that legacy rule. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:24px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+/* GROUP C v2 — NO FLEX GAP. The reference card is plain flow: the rail, its
+   `.bar` (margin-top 20), the step body (`margin-top:30px`) and the footer row
+   (`margin-top:30px;padding-top:22px;border-top`) each carry their own margin, and
+   nothing else separates them. The live wizard kept `gap:24px` from the legacy
+   card AND the body's own `margin-top:30px`, and the visually-hidden step
+   announcement is a flex child too, so every state sat ~24px lower than the
+   drawing above the step body and one gap taller per extra child. `gap:0` makes
+   the form plain flow, which is exactly what the drawing is. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard{width:100%;max-width:none;margin:0;gap:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard>section.rv{animation:r4m-report-lost-rise .6s cubic-bezier(.2,.7,.2,1) both;margin-top:30px}
 /* The drawing's step heading and its one-line help: 26px Bricolage at 700 with
    a 6px gap over a 14px #56655C line (reference/jsx/ReportLost--step-*.tsx,
    `.d` + `.help` with an inline `fontSize:14px`). The live step heading was the
-   shared `text-heading` rung and its help was `text-body-large`. */
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:1.2;font-weight:700;color:#0F2419;letter-spacing:-.025em}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading+p{margin-top:6px;font-size:14px;line-height:1.6;color:#56655C}
+   shared `text-heading` rung and its help was `text-body-large`.
+
+   `line-height:normal`, not 1.2: the drawing's `<h2 class="d">` states no
+   line-height, so it inherits `normal` (components.css already restates that for
+   every `.d`). Bricolage's normal at 26px resolves to 31.0px; the invented 1.2
+   resolved to 31.1875px, and that stray 0.1875px pushed *everything* below the
+   heading — help line, banner, fieldset, every label, the aside — down by 0.2px,
+   which is enough sub-pixel phase shift to re-rasterise all the 800-weight label
+   text and read as 2% of pixels at 390 (artifact dom-ReportLost--step-2-390-v16:
+   ref y=822.6 vs live y=822.8, constant to the end of the page). */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:normal;font-weight:700;color:#0F2419;letter-spacing:-.025em}
+/* The step's help line is the drawing's `.help` (line-height 1.5, 21px at 14px) —
+   reference/html/ReportLost--step-*.html, `<p class="help" style="margin: 6px 0 0;
+   font-size: 14px">`. This override used to spell 1.6, which drew the two wrapped
+   lines 2.8px taller than the artboard. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-report-wizard #lost-report-step-heading+p{margin-top:6px;font-size:14px;line-height:1.5;color:#56655C}
 
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile{min-height:96px;padding:16px;border:1.5px solid #E4DDCC;border-radius:16px;background:#fff;color:#0F2419;text-align:left;font:700 14px 'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:10px;transition:all .25s}
+/* GROUP C v2 — this block carries one more simple selector than
+   `pages/report-lost.css`'s `.tile` rule (`.r4m-lost-category-grid` in the middle),
+   so it wins for every real category tile and the page file's `height:auto` /
+   `box-shadow:none` never applied. Both values are the drawing's own defaults
+   (reference/html/ReportLost--step-1.html states no `height` and no `box-shadow`
+   on `.tile`), and `height:auto` is what lets the 36px icon chip grow the row to
+   98px instead of the shared `<Button>`'s baked `h-11` pinning the tile at 96px
+   and squeezing the chip to 34px. */
+.r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile{height:auto;min-height:96px;padding:16px;border:1.5px solid #E4DDCC;border-radius:16px;background:#fff;color:#0F2419;text-align:left;font:700 14px 'Plus Jakarta Sans',sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-shadow:none;cursor:pointer;transition:all .25s}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile:hover{border-color:#145236;transform:translateY(-2px)}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
 .r4m-ui[data-r4m-page="report-lost"] .r4m-lost-category-grid .tile .ic{width:36px;height:36px;border-radius:10px;background:#F3EEE2;display:flex;align-items:center;justify-content:center;color:#0B3B26}
@@ -77,24 +131,55 @@
 /* R2 full-page composition and entrance motion for Finder and private tracking.
    The wrapper animates the entire report surface, not a detached card. */
 @keyframes r4m-report-found-page-enter{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-.r4m-ui[data-r4m-page="report-found"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+/* Same line-height note as the Report lost page above: the ReportFound artboard's
+   `body` states no line-height, so `.lbl`, the rail labels and the drop-zone copy
+   inherit `normal`. Restoring it here keeps the Finder card's drawn rhythm instead
+   of the app's 1.65 prose default. */
+.r4m-ui[data-r4m-page="report-found"]{min-height:100vh;overflow-x:hidden;background:#F7F4EC;color:#0F2419;line-height:normal;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page{width:100%;min-height:calc(100vh - 76px);padding:52px 0 90px;animation:r4m-report-found-page-enter .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page>section{max-width:900px;margin-left:auto;margin-right:auto}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page .rv{animation:r4m-report-found-rise .6s cubic-bezier(.2,.7,.2,1) both}
 .r4m-ui[data-r4m-page="report-found"].r4m-report-found-page .scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:r4m-report-found-scan 2.4s ease-in-out infinite}
-@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"].r4m-report-found-page{padding:32px 16px 90px}}
+/* GROUP C v2 — the drawing's phone breakpoint changes only its gutter (`.wrap`
+   goes from `0 32px` to `0 16px`); the 52px band above the eyebrow and the 90px
+   foot stay put. This rule used to hand the page 32px of horizontal padding on
+   top of `.r4m-finder-layout`'s own 16px, so at 390 the card sat 33px to the
+   right of the drawing and 66px narrower, which re-wrapped every help line and
+   added a line to each of them. The gutter now lives in ONE place. */
+@media(max-width:760px){.r4m-ui[data-r4m-page="report-found"].r4m-report-found-page{padding:52px 0 90px}}
 @media(prefers-reduced-motion:reduce){.r4m-ui[data-r4m-page="report-found"].r4m-report-found-page{animation:none}.r4m-ui[data-r4m-page="report-found"],.r4m-ui[data-r4m-page="report-found"] *, .r4m-ui[data-r4m-page="report-found"] *::before,.r4m-ui[data-r4m-page="report-found"] *::after{animation:none!important;transition:none!important}.r4m-ui[data-r4m-page="report-found"] .scan{display:none}}
+
+/* The drawing's page is ONE gutter: ReportFound draws `.wrap{max-width:900px;
+   padding:0 32px}` (and `0 16px` at the phone breakpoint) with the hero, the
+   form and the item-type card inside it. The live DOM nests two wrappers, so
+   `.r4m-finder-layout` (max-width 900 + that gutter) already IS the drawing's
+   `.wrap`, and the generic `.r4m-public-finder-page{padding:0 32px}` around it
+   was a SECOND gutter. At 1440 it fell outside the 900px column and was
+   invisible; at 390 it is 16px of dead width on each side, which narrowed the
+   card from the drawn 358px to 326px and re-wrapped every help line by one
+   line. Zeroing it here leaves one gutter at every width, and drops a 64px
+   foot that the drawing does not have (the page itself owns the 90px one). */
+.r4m-ui[data-r4m-page="report-found"] .r4m-public-finder-page{padding:0}
 
 /* Live Finder markup bindings: match the ReportFound artboard's editorial hero,
    900px form width, generous card geometry and staged entrance/scan motion. */
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-layout{width:100%;max-width:900px;margin:0 auto;padding:0 32px;animation:none}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading{display:flex;flex-direction:column;align-items:center;gap:14px;margin:0 auto 36px;text-align:center}
-.r4m-ui[data-r4m-page="report-found"] .r4m-finder-eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+/* The artboard's `.eyebrow` (ReportFound step 1, `<div class="eyebrow">`) sets no
+   vertical margin, so the 52px page padding and the drawn 14px flex gap alone place
+   the eyebrow, the h1 and the description. The shared `.r4m-mockup-app .r4m-finder-
+   eyebrow{margin:0 0 8px}` was adding 8px under it in a flex column, which pushed the
+   h1, the description and the whole form down by 8px at every width. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-eyebrow{margin:0;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading h1{margin:0;color:#0B3B26;font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:56px;line-height:1;font-weight:800;letter-spacing:-.025em}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-heading>p:last-child{max-width:620px;color:#3D4D44;font-size:17px;line-height:1.6}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form{padding:32px;border:1px solid #E4DDCC;border-radius:28px;background:#fff;box-shadow:0 30px 60px -44px rgba(11,59,38,.5)}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form section.rv{animation:r4m-report-found-rise .6s cubic-bezier(.2,.7,.2,1) both}
-.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form #finder-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:1.2;font-weight:700;color:#0F2419}
+/* Same `line-height:normal` as the lost wizard's step heading above — the found
+   drawings' `<h2 class="d" id="finder-step-heading">` also leaves line-height to
+   inheritance, and the invented 1.2 lands 0.1875px tall at 26px, which shifts
+   every row beneath the heading. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form #finder-step-heading{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;font-size:26px;line-height:normal;font-weight:700;color:#0F2419}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form input:not([type="checkbox"]),.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form select,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form textarea{min-height:50px;padding:0 14px;border:1px solid #D9D1BE;border-radius:12px;background:#fff;color:#0F2419;font:500 15px 'Plus Jakarta Sans',sans-serif}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form input:focus-visible,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form select:focus-visible,.r4m-ui[data-r4m-page="report-found"] .r4m-finder-form textarea:focus-visible{outline:2px solid #145236;outline-offset:2px;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-form .r4m-finder-photo-preview{position:relative;overflow:hidden}
