@@ -673,7 +673,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!itemName.trim()) {
         return 'Please enter the item name.';
       }
-      if (!isSensitive && !description) {
+      if (!isSensitive && !description.trim()) {
         return 'Please provide a description for this item.';
       }
       if (isSensitive && (extractedDocumentType || extractedName || extractedNumber) && !documentDetailsReviewed) {
@@ -693,7 +693,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
       if (!foundAdministrativeUnit) {
         return 'Please choose the sub-county where you found the item.';
       }
-      if (!locationDescription) {
+      if (!locationDescription.trim()) {
         return 'Please enter the exact place where you found the item.';
       }
       if (!foundDate) {
@@ -824,7 +824,7 @@ export default function FinderView({ categories, categoriesLoading = false, cate
           photoBase64,
           sensitivePreviewBase64,
           foundDate,
-          locationDescription,
+          locationDescription: locationDescription.trim(),
           foundCounty,
           administrativeUnitId: foundAdministrativeUnit,
           latitude,
