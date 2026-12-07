@@ -413,6 +413,18 @@ const NAIROBI_LON = 36.817223;
 // STAGE 1 â€” FINDER REPORT
 // ===========================================================================
 describe('stage 1 â€” finder reports a found item over HTTP', () => {
+
+  it('rejects whitespace-only exact found locations before accepting a report', async () => {
+    const r = await http('/api/items/report', { body: reportBody({ locationDescription: '   ' }) });
+    expect(r.status).toBe(400);
+    expect(String(r.body?.error)).toContain('exact found location');
+  });
+
+  it('rejects whitespace-only descriptions for explicitly selected non-sensitive categories', async () => {
+    const r = await http('/api/items/report', { body: reportBody({ finderSelectedCategoryId: CATEGORY, description: '   ' }) });
+    expect(r.status).toBe(400);
+    expect(String(r.body?.error)).toContain('description');
+  });
   it('rejects an invalid county', async () => {
     const r = await http('/api/items/report', { body: reportBody({ foundCounty: 'Atlantis' }) });
     expect(r.status).toBe(400);
