@@ -9,6 +9,13 @@ describe('R4M exact-design foundation', () => {
     const pairs: Array<[string, string]> = [['design/return4me-design-handoff/styles/r4m-ui.base.css', 'src/styles/r4m-ui/base.css'], ...pageStyles.map((page): [string, string] => ['design/return4me-design-handoff/styles/pages/' + page + '.css', 'src/styles/r4m-ui/pages/' + page + '.css'])];
     for (const [source, target] of pairs) expect(read(target), target).toBe(read(source));
   });
+  it('keeps narrow sensitive-panel sizing outside copied artboard styles', () => {
+    const index = read('src/index.css');
+    const responsive = read('src/styles/r4m-ui/item-responsive-overrides.css');
+    expect(index).toContain('@import "./styles/r4m-ui/item-responsive-overrides.css";');
+    expect(responsive).toContain('@media (max-width:760px)');
+    expect(responsive).toContain('.r4m-ui[data-r4m-page="item"] .sens{aspect-ratio:auto !important}');
+  });
   it('loads the R4M layer after Tailwind and keeps the existing font links', () => {
     const css = read('src/index.css');
     expect(css.indexOf('@import "./styles/r4m-ui/base.css";')).toBeGreaterThan(css.indexOf('@import "tailwindcss";'));
