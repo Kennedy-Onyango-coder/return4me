@@ -3,8 +3,11 @@
 Last updated: 2026-12-07
 Repository: https://github.com/Kennedy-Onyango-coder/return4me
 Production branch: `main`
-Working branch: `security/phase-1-2-hardening`
+Working branch: `security/phase-2-hardening`
 Baseline commit: `42273fb982687697ba3dd684b36c631ad7ffec83` (2026-12-06)
+
+Phase 1 merge: `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0` (PR #101, 2026-12-07)
+Phase 1 final CI: [#1238](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47785446006) — passed all gates on exact PR head `069e3d39712e1edf2ea64fd6a1e493f23b49fbfb`.
 Baseline CI run: [#1233](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47683216350) — failed in test step before build/browser/responsive/secret checks.
 
 ## Operating rules (carry forward between chats)
@@ -24,7 +27,7 @@ Baseline CI run: [#1233](https://github.com/Kennedy-Onyango-coder/return4me/acti
 
 ## Phase 1 — CI baseline stabilization
 
-Status: IN PROGRESS
+Status: COMPLETED — merged to main
 
 ### Baseline evidence
 
@@ -53,7 +56,7 @@ Failure groups recorded from run #1233:
 
 ## Phase 2 — Security hardening
 
-Status: NOT STARTED (after Phase 1 baseline repair)
+Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 1 commit `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
 
 ### Scope
 
@@ -86,8 +89,26 @@ Status: NOT STARTED (after Phase 1 baseline repair)
 - [x] Confirm exact repository and main baseline.
 - [x] Record open PRs and preserve them.
 - [x] Create isolated branch from exact main SHA.
-- [ ] Repair all baseline CI failures without weakening behaviour/security contracts.
-- [ ] Run all Phase 1 gates to green.
+- [x] Repair all baseline CI failures without weakening behaviour/security contracts.
+- [x] Run all Phase 1 gates to green (CI #1238, all steps passed).
 - [ ] Implement Phase 2 hardening and regression tests.
 - [ ] Run all Phase 1 + 2 gates to green on exact PR head.
 - [ ] Open review PR with evidence; do not merge or deploy without separate approval.
+
+
+## Phase 1 completion evidence
+
+- PR #101 merged by squash as `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
+- Final CI run #1238 passed: dependency installation, TypeScript typecheck, all 435 test files, production build, keyboard/focus browser acceptance, responsive/route acceptance, audit artifact upload and committed-secret guard.
+- No production payment, payout, database records, Render environment variables or Backblaze settings were touched by the Phase 1 branch.
+
+## Phase 2 implementation checkpoint (2026-12-07)
+
+- [x] Create isolated branch `security/phase-2-hardening` from the Phase 1 merge commit.
+- [x] Add a PostgreSQL-backed atomic rate-limit store with namespaced HMAC keys; apply to all 13 express-rate-limit instances in production only. Local/test environments retain MemoryStore.
+- [x] Add idempotent startup DDL and Drizzle/SQL schema definitions for hashed shared counters.
+- [x] Harden upload parsing: strict base64/data-URL validation, pre-allocation 8MB ceiling, full PNG/GIF signatures and declared MIME/magic-byte agreement.
+- [x] Add independent CI dependency-audit and secret-guard job.
+- [ ] Add/complete store, upload and auth regression tests; verify webhook/payment test coverage.
+- [ ] Run lint, full Vitest, build, browser/responsive audits and all CI jobs; fix failures on exact head.
+- [ ] Open review PR; no merge/deploy without separate authorization.
