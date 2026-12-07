@@ -40,9 +40,13 @@ describe('Phase 4.2 + 4.3 authenticated dashboard browser acceptance', () => {
       expect(middleware).toContain('authenticateJWT');
       expect(middleware).toContain('requireActiveAgent');
     }
-    const payoutAgentRoutes = agentPayoutRoutes.split('app.get(\'/api/admin/');
-    expect(payoutAgentRoutes[0]).toContain('authenticateJWT');
-    expect(payoutAgentRoutes[0]).toContain('requireActiveAgent');
+    const payoutAgentRoutes = [...agentPayoutRoutes.matchAll(/app\.(?:get|post)\(\s*['"]\/api\/agents\/[^'"]+['"]([^\n]*)/g)]
+      .map((match) => match[1]);
+    expect(payoutAgentRoutes.length).toBeGreaterThan(0);
+    for (const middleware of payoutAgentRoutes) {
+      expect(middleware).toContain('authenticateJWT');
+      expect(middleware).toContain('requireActiveAgent');
+    }
   });
 
   it('keeps combined settlement approval and payout behind both named permissions and re-authentication', () => {
