@@ -439,7 +439,11 @@ describe('finder report flow (Phase 8.5)', () => {
     // item-typed instead of the hard-coded "Found item document".
     expect(finderViewTsx).toContain("aria-label={'Upload image file'}");
     expect(finderViewTsx).not.toContain('alt="Found item document"');
-    expect(finderViewTsx).toMatch(/Photo of the \$\{categories\.find/);
+    // GROUP C v2 — the alt names the CONFIRMED type (the Finder's own choice, else
+    // the type the photo suggested), which is the name the card beside the tile
+    // prints. Reading only `categoryId` named a suggested item "found item" and, at
+    // the accepted state, the taxonomy name was the card's note instead.
+    expect(finderViewTsx).toMatch(/Photo of the \$\{confirmedCategory\?\.name_en \|\| 'found item'\}/);
   });
 
   it('renders no raw exception text anywhere in the file', () => {
