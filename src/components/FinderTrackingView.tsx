@@ -173,7 +173,7 @@ export default function FinderTrackingView() {
         <div className="rounded-2xl border border-line-subtle bg-white p-6 sm:p-8 text-center space-y-4">
           <XCircle className="mx-auto text-red-600" size={38} aria-hidden="true" />
           <h1 id="finder-tracking-title" className="text-2xl font-extrabold text-primary-green">Private tracking unavailable</h1>
-          <p className="text-ink-muted">{error || INVALID_LINK_MESSAGE}</p>
+          <p className="text-ink-muted" role="alert">{error || INVALID_LINK_MESSAGE}</p>
           <p className="text-sm text-ink-muted">If you still have the original email, open its private link. Never share that link with anyone.</p>
           {retryable && tokenRef.current && (
             <button type="button" onClick={refresh} className="min-h-11 rounded-xl border border-line-subtle px-5 py-2.5 text-sm font-semibold text-primary-green hover:bg-brand-beige focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
