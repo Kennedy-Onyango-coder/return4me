@@ -16,6 +16,14 @@ describe('R4M exact-design foundation', () => {
     expect(responsive).toContain('@media (max-width:760px)');
     expect(responsive).toContain('.r4m-ui[data-r4m-page="item"] .sens{aspect-ratio:auto !important}');
   });
+  it('keeps reporting success-state styling separate from copied artboard styles', () => {
+    const index = read('src/index.css');
+    const success = read('src/styles/r4m-ui/report-lost-success-overrides.css');
+    expect(index).toContain('@import "./styles/r4m-ui/report-lost-success-overrides.css";');
+    expect(success).toContain('.r4m-lost-report-success');
+    expect(success).toContain('@media (max-width:760px)');
+    expect(success).toContain('@media (prefers-reduced-motion:reduce)');
+  });
   it('loads the R4M layer after Tailwind and keeps the existing font links', () => {
     const css = read('src/index.css');
     expect(css.indexOf('@import "./styles/r4m-ui/base.css";')).toBeGreaterThan(css.indexOf('@import "tailwindcss";'));
