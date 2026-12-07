@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, '../../', relative), 'utf8');
+const read = (relative: string) => fs.readFileSync(path.resolve(__dirname, '../../../', relative), 'utf8');
 const sources = {
   server: read('src/server.ts'),
   customerClaims: read('src/routes/customerClaims.ts'),
