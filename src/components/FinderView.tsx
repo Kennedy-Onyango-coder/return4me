@@ -14,7 +14,7 @@ import { translations } from '../types';
 import { countiesByUxGroup } from '../config/kenyaCounties';
 import { administrativeUnitsForCounty } from '../config/kenyaAdministrativeUnits';
 import { getFoundReportCategoryTile, getFoundReportTypeTile } from '../config/foundReportPresentation';
-import { detectBrowserLocation, type DetectedLocation } from '../services/browserLocation';
+import { detectBrowserLocation, hasGeographyConflict, type DetectedLocation } from '../services/browserLocation';
 // Mandatory automatic image analysis reuses the one OCR capability already
 // shipped for this app, including its real file-signature validation.
 import { detectSupportedImageMimeType, normalizeSupportedImageDataUrl } from '../utils/imageMimeType';
@@ -1502,9 +1502,29 @@ export default function FinderView({ categories, categoriesLoading = false, cate
               {detectedLocation && (
                 <div className="r4m-finder-note" role="status">
                   <p style={{ fontWeight: 700 }}>{'Suggested area'}</p>
+                  {/* The advisory band of the reading. It renders only when the
+                      device's own accuracy is worse than the band that is allowed
+                      to fill the fields, so an approximate fix is never presented
+                      as an exact area. */}
+                  {detectedLocation.accuracyTier !== 'strong' && (
+                    <p className="r4m-finder-warn">
+                      {detectedLocation.accuracyTier === 'unknown'
+                        ? 'Location accuracy is not available from this device — treat this as an approximate suggestion.'
+                        : 'Location accuracy is low — treat this area as an approximate suggestion.'}
+                    </p>
+                  )}
                   {detectedLocation.county && <p className="help">{'County: '}<strong>{detectedLocation.county}</strong></p>}
                   {detectedLocation.place && <p className="help">{'Detected place: '}{detectedLocation.place}</p>}
                   {gpsAccuracy !== null && <p className="help">{'GPS accuracy: approximately '}{Math.round(gpsAccuracy)}{' metres'}</p>}
+                  {/* An explicit county choice is never silently replaced by the
+                      reading. When the two name different counties the Finder is
+                      told, and told what taking the suggestion would do — it still
+                      only writes the county when the Finder presses the action. */}
+                  {hasGeographyConflict(foundCounty, detectedLocation.county) && (
+                    <p className="r4m-finder-warn">
+                      {'Your selected area ('}<strong>{foundCounty}</strong>{') differs from the detected area ('}<strong>{detectedLocation.county}</strong>{'). Using this location will replace your selection.'}
+                    </p>
+                  )}
                   <button type="button" className="rvedit" onClick={() => setDetectedLocation(null)}>{'Dismiss location details'}</button>
                 </div>
               )}

@@ -218,3 +218,10 @@
    page's own visual language so they cannot be mistaken for the drawn chrome. */
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-error{display:flex;gap:10px;align-items:center;margin:0 0 18px;padding:14px 16px;border:1px solid #F2C4C0;border-radius:14px;background:#FDECEA;color:#8A1C12;font-size:14px}
 .r4m-ui[data-r4m-page="report-found"] .r4m-finder-note{display:flex;flex-direction:column;gap:8px;padding:16px 18px;border:1px solid #E4DDCC;border-radius:16px;background:#FBF8F1;font-size:13.5px;color:#3D4D44}
+/* The two advisory lines inside that note: a reading weaker than the band that
+   may fill the fields, and a detected county that disagrees with the Finder's
+   own choice. Same tinted-panel treatment as the error banner — the drawing's
+   peach-tint/orange-deep pair — so a problem reads as a problem, one step less
+   severe than red. Both render only when their condition is true, so no drawn
+   state gains a line. */
+.r4m-ui[data-r4m-page="report-found"] .r4m-finder-warn{margin:0;padding:12px 14px;border:1px solid #EFCFA9;border-radius:12px;background:#FCE9D6;color:#5C2A06;font-size:13.5px;line-height:1.5;font-weight:600}
