@@ -3,8 +3,8 @@
 Last updated: 2026-12-07  
 Repository: https://github.com/Kennedy-Onyango-coder/return4me  
 Production branch: `main`  
-Working branch: `security/phase-3-financial-integrity`  
-Baseline main SHA: `5c187ef3f311aecc4e528539156d40f5348f0d05`
+Working branch: `security/phase-3-2-reconciliation-hardening`  
+Current main SHA: `9f0cf635ffea4d2ef608852136361dfeddb85e6e`
 
 ## Operating rules
 
@@ -25,6 +25,8 @@ Baseline main SHA: `5c187ef3f311aecc4e528539156d40f5348f0d05`
 
 - Phase 1 PR #101 merged: `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
 - Phase 2 PR #102 merged: `5c187ef3f311aecc4e528539156d40f5348f0d05`.
+- Phase 3 PR #103 merged: `9f0cf635ffea4d2ef608852136361dfeddb85e6e`.
+- Phase 3 CI #1269 passed both jobs and every step: settlement-worker behavioural tests, full Vitest suite, typecheck, production build, browser keyboard/focus audit, responsive/route audit, dependency audit and committed-secret guard.
 - Post-merge main CI #1263 passed both jobs and every step:
   - 440/440 Vitest files passed
   - 7,259 tests passed; 10 skipped
@@ -80,7 +82,7 @@ Do not infer a universal fee schedule from one KES 368 transfer. Do not claim fu
 
 ### D. Documentation inconsistencies identified
 
-Status: IN PROGRESS — corrections committed in this branch.
+Status: COMPLETE — corrections merged in PR #103.
 
 - `docs/roadmap/settlement-auto-initiation-workflow-batch-4-6.md` said Admin approval was mandatory, contradicting the approved policy and live source implementation.
 - `docs/payment-launch-readiness.md` still described the old 286-file/170-failure run as the strongest test result and said production rate limits were process-local. Both are superseded by Phase 2 and main CI #1263.
@@ -104,15 +106,16 @@ Status: IN PROGRESS — corrections committed in this branch.
 - [x] Refresh payment launch readiness evidence with current CI and Phase 2 shared limiter implementation.
 - [x] Record owner-supplied wallet observations without exposing IDs or credentials.
 - [x] Correct stale source comments in settlement executor/database code without changing runtime behaviour.
-- [ ] Run focused financial tests and full CI on exact branch head.
+- [x] Run focused financial tests and full CI on exact PR #103 head; CI #1269 passed.
 
 ### Batch 3.2 — automatic settlement and payment reconciliation test hardening
 
 - [x] Add direct behavioural coverage for the background automatic settlement worker (preflight blockers, system approval, early Admin approval, deadline, CAS race, pause, holds and provider uncertainty).
-- [ ] Reconfirm collection callback, missed-webhook recovery, late-payment recovery and duplicate-session CAS behaviour.
-- [ ] Reconfirm payout status parsing and strict transaction-to-ledger evidence matching.
-- [ ] Reconfirm no automatic resubmission for unknown/accepted/submitting/rejected/legacy-null outcomes.
-- [ ] Full Vitest, typecheck, build, browser audit, responsive audit, dependency audit and secret guard must pass on the exact branch head.
+- [x] Review existing coverage for collection callback acknowledgement, missed-webhook recovery, late-payment recovery and duplicate-session CAS behaviour (`webhookCollectionAcknowledgementC1`, `paymentReconciliation`, `paymentConfirmationRecovery`, `paymentConfirmedSessionRecovery`, `paymentExpiryRaceGuard`).
+- [x] Review payout status parsing and strict transaction-to-ledger evidence matching (`payoutStatusClassification`, `payoutReconciliation`, `batch1PayoutWebhookHttp`).
+- [x] Add stubbed-fetch tests for the real IntaSend payout-status adapter: exact request contract, evidence-field mapping, secret-safe logging, missing credentials, HTTP/transport/JSON failures, mismatched batch identity and malformed response shape.
+- [x] Review no-automatic-resubmission safeguards for unknown/accepted/submitting/rejected/legacy-null outcomes (`payoutStatusClassification`, `automaticSettlementExecutor`, `payoutReconciliation`, payout repair eligibility tests).
+- [ ] Run focused adapter tests and full Vitest, typecheck, build, browser audit, responsive audit, dependency audit and secret guard on the exact Batch 3.2 PR head.
 
 ### Batch 3.3 — provider acceptance (blocked pending owner/provider action)
 
@@ -134,7 +137,11 @@ Status: IN PROGRESS — corrections committed in this branch.
 - [x] Confirmed correct production repository and main baseline.
 - [x] Confirmed PRs #101 and #102 merged; main CI #1263 passed.
 - [x] Inspected settlement policy, readiness, executor, database CAS, payout reconciliation, provider adapters and related tests read-only.
-- [x] Created isolated branch `security/phase-3-financial-integrity` from exact main SHA.
+- [x] Created isolated branch `security/phase-3-financial-integrity` from exact main SHA and merged PR #103.
+- [x] Created Batch 3.2 branch `security/phase-3-2-reconciliation-hardening` from merged main SHA.
+- [x] Reviewed existing collection, late-payment, missed-webhook, duplicate-session, payout reconciliation and no-blind-retry test coverage.
+- [x] Added isolated provider-adapter tests using stubbed fetch only; no external provider call is made.
+- [ ] Run focused adapter tests and exact-head CI; fix any failures.
 - [x] Corrected the four roadmap/readiness/provider documents in Batch 3.1.
 - [x] Correct stale source comments and add direct worker behavioural tests.
 - [ ] Run full exact-head CI and fix any failures.
