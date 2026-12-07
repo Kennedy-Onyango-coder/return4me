@@ -6735,15 +6735,15 @@ async function createApp() {
   // This route used to call attemptSettlementRelease(claimId, /*force*/ true),
   // a documented admin override that skipped the settle_at deadline. That made
   // it a second payout entry point that contradicted the product rule "no new
-  // payout may be submitted without durable administrator approval" — and, for
+  // payout may be submitted without durable settlement approval" — and, for
   // a claim with no settle_at at all, it released money with no review window
   // whatsoever.
   //
   // It can no longer bypass anything. The `force` parameter no longer exists in
   // the data layer, so this route follows exactly the same path as the
   // supported workflow:
-  //   * a durable settlement_approved_at is required (recorded through
-  //     POST /api/admin/claims/:id/settlement/approve);
+  //   * a durable settlement_approved_at is required (recorded by the Admin
+  //     approval route or the guarded SYSTEM_AUTO_REVIEW_WINDOW worker);
   //   * the settle_at review window must have elapsed;
   //   * the claim must still be 'pending_settlement';
   //   * payout pause, item legal-hold/suspected-stolen and every per-row payout
@@ -6774,7 +6774,7 @@ async function createApp() {
       const won = await db.attemptSettlementRelease(claimId);
       if (!won) {
         return res.status(409).json({
-          error: 'This claim cannot be released: settlement requires a durable administrator approval and an elapsed settle_at review window. Record the approval first, then initiate the payout.',
+          error: 'This claim cannot be released: settlement requires a durable Admin or system approval and an elapsed settle_at review window. Record an Admin approval or allow the guarded automatic worker to approve after the deadline, then initiate the payout.',
           ...settlementRefusalBody('release_lock_lost'),
           next: {
             approve: `/api/admin/claims/${claimId}/settlement/approve`,
@@ -8509,7 +8509,7 @@ async function executeClaimSettlement(
     // trusted from the earlier values:
     //   * the claim is still in the transient 'releasing' lock this attempt took
     //     (a released, disputed, frozen or reverted claim must not be paid), and
-    //     it still carries the durable administrator approval that authorized it
+    //     it still carries the durable settlement approval (Admin or SYSTEM_AUTO_REVIEW_WINDOW) that authorized it
     //     — a missing approval is a hard stop, never an inference;
     //   * the item it belongs to is not under 'suspected_stolen'/'legal_hold'
     //     review (items.status). A hold is a legal/operational stop, not a UI
@@ -8529,7 +8529,7 @@ async function executeClaimSettlement(
     }
     if (preSubmitClaim.settlement_approved_at == null) {
       return await abandonRelease(
-        'the durable administrator approval required to submit a payout is missing.',
+        'the durable settlement approval required to submit a payout is missing.',
         'durable_approval_missing',
       );
     }
@@ -8989,7 +8989,7 @@ async function executeClaimSettlement(
   // initiation or a legacy release that finds the claim already released returns
   // early and never notifies twice. This is the single choke point every payout
   // path reaches the claim through: the supported initiate route and the legacy
-  // release route (the periodic sweep no longer executes settlement at all).
+  // release route and the automatic SYSTEM worker.
   // BATCH 1 (E) — CONFIRMED, and confirmed by a RE-READ of the ledger rather than
   // by the fact that a request was sent: finalizeSettlement() only succeeds when
   // every required leg is 'completed'. Attributed to the authorizing operator.
