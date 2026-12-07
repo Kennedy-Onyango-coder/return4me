@@ -63,6 +63,32 @@ Phase 4 validates the real end-to-end experience across public, Finder, claimant
 - Existing focused coverage includes Finder camera/GPS focus recovery, lost-report presentation/privacy boundaries, Agent Hub payout-number masking, Admin Overview metric validation and shared design-system primitive contracts. Expand coverage only after confirming gaps against the actual shipped code.
 - Initial component inspection found large integration surfaces (`AdminView.tsx`, `AgentView.tsx`, `FinderView.tsx`, `CustomerDashboard.tsx`). Size alone is not a defect; prefer focused extraction only where a verified bug or testability/accessibility issue justifies it.
 
+## Batch 4.1 — initial Finder input-validation repair
+
+Status: IMPLEMENTED ON THE ISOLATED BRANCH; exact-head validation pending.
+
+Source audit found two required-field edge cases:
+
+- A whitespace-only exact found location passed the browser's truthiness check and the API's raw truthiness check. It could be used for agent matching and persisted as a meaningless location.
+- For an explicitly selected non-sensitive category, whitespace-only description passed the browser check because the raw string was truthy, then was trimmed to an empty value in the request payload. The server did not independently enforce the UI's stated requirement.
+
+Repairs on the Phase 4.1 branch:
+
+- Finder stage validation now checks trimmed description and exact-place values.
+- The submitted exact-place value is trimmed at the boundary.
+- The server derives a trimmed location and uses it consistently for required-field validation, agent matching, persistence and notification payloads. The Finder's actual wording is preserved; only surrounding whitespace is removed.
+- The server rejects a blank description for an explicitly selected non-sensitive category before photo classification/OCR. It also checks the final resolved category after optional photo classification, covering suggested non-sensitive categories.
+- Added HTTP lifecycle cases for whitespace-only location and non-sensitive description, and strengthened Finder/category source-contract assertions.
+
+Files changed:
+- `src/components/FinderView.tsx`
+- `src/routes/finderReport.ts`
+- `src/__tests__/foundItemJourneyUx05.test.ts`
+- `src/__tests__/foundItemCategoryValidation.test.ts`
+- `src/__tests__/lifecycleHttpE2E.test.ts`
+
+No provider call, payment, payout, production data change, migration, infrastructure change or deployment was performed. This batch does not change category pricing or Finder/Agent/Admin permissions.
+
 ## Current checkpoint
 
 - [x] Confirmed exact repository and main baseline after PR #106.
@@ -70,7 +96,7 @@ Phase 4 validates the real end-to-end experience across public, Finder, claimant
 - [x] Created isolated Phase 4.1 branch from exact main SHA.
 - [x] Inspected the existing browser audit and representative Finder, claimant, Agent and Admin tests/components.
 - [ ] Complete post-merge main CI #1278 and record exact final result.
-- [ ] Complete Batch 4.1 source-to-API audit, identify verified defects and implement only scoped repairs.
+- [ ] Run focused Finder validation tests, the full suite, lint/typecheck, build and browser/responsive audits on the exact Phase 4.1 head; fix any failures.
 - [ ] Run exact-head acceptance and record test counts, browser evidence and CI run IDs.
 - [ ] Obtain separate merge approval after all checks pass.
 
