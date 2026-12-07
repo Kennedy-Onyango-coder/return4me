@@ -147,5 +147,5 @@ Status: PREPARATION IN PROGRESS; live/account acceptance BLOCKED pending owner/p
 - [x] Created isolated branch `security/phase-3-3-provider-acceptance-prep` from that exact merge commit.
 - [x] Re-reviewed initiation/idempotency/BP103 and status-lookup tests; all are stubbed and make no provider call.
 - [x] Re-reviewed STK collection wallet selection tests and corrected stale contradictory documentation/source comments.
-- [ ] Finish documentation/roadmap review, run focused tests and full exact-head CI for Batch 3.3 preparation.
+- [x] Complete the documentation/roadmap review; focused tests and full exact-head CI are now the remaining pre-merge gates for Batch 3.3 preparation.
 - [ ] Obtain owner/provider prerequisites before any account-level acceptance; no live test or production action is authorized by this roadmap update.
