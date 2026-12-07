@@ -91,21 +91,30 @@ provider-side facts and are checked only when a request is made.
 
 ## 2. Can the collection integration select the working wallet?
 
-The application sends `POST {base}/payment/mpesa-stk-push/` with exactly
-`public_key`, `phone_number`, `amount`, `api_ref`. There is **no** wallet field, so
-the application cannot route a collection regardless of how the account is
-configured. Consequences:
+The application sends `POST {base}/payment/mpesa-stk-push/` with a four-field
+body by default: `public_key`, `phone_number`, `amount`, and `api_ref`. The
+separate, optional `INTASEND_COLLECTION_WALLET_ID` selector appends a fifth
+`wallet_id` field **only** when `NODE_ENV=production` and the value is a real,
+non-blank, non-placeholder ID. Outside production, a configured selector is
+never sent. In production, a placeholder-shaped value refuses before any
+provider request; an unset/blank value preserves the four-field provider-default
+request. These branches are pinned by the real STK request-path tests in
+`src/services/__tests__/payments.test.ts`.
 
-- collections land wherever IntaSend puts them (documented as the KES settlement
-  wallet);
-- moving funds into the working wallet is an out-of-band operator step
-  (`docs/operations.md`), not an application behaviour;
-- if the provider supports a dashboard-level "settle into working wallet"
-  setting, the application neither knows nor depends on it — but the operator's
-  float procedure does.
+The selector's code path is proven; **IntaSend's acceptance of `wallet_id` on
+this STK endpoint for this merchant account is not**. The owner reported that a
+live test collection using the default request appeared in the settlement wallet.
+That observation does not verify the optional selector.
 
-**Status: unverified.** The code-side fact (no selector) is proven; the
-provider-side configurability is not.
+- Keep `INTASEND_COLLECTION_WALLET_ID` unset/blank unless IntaSend confirms in
+  writing that the field is supported for this account and a separately
+  authorized controlled test verifies the destination.
+- Moving collected funds into the working wallet remains an out-of-band
+  operator procedure (`docs/operations.md`); the application performs no
+  wallet transfer or balance read.
+
+**Status: optional selector in-repo proven; provider/account acceptance
+unverified.**
 
 ## 3. Settlement and working-wallet capabilities, and balance visibility
 
