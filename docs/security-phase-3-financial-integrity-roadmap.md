@@ -3,8 +3,8 @@
 Last updated: 2026-12-07  
 Repository: https://github.com/Kennedy-Onyango-coder/return4me  
 Production branch: `main`  
-Working branch: `security/phase-3-3-provider-acceptance-prep`  
-Current main SHA: `d36f5f366c3c6be72e9080720d444460e02b05a4`
+Working branch: `security/phase-3-3-provider-evidence-followup`  
+Current main SHA: `4e9f59574cf740d618ed215b0666798a4eef0de9`
 
 ## Operating rules
 
@@ -119,12 +119,14 @@ Status: COMPLETE — corrections merged in PR #103.
 
 ### Batch 3.3 — provider acceptance preparation and controlled verification
 
-Status: PREPARATION IN PROGRESS; live/account acceptance BLOCKED pending owner/provider action.
+Status: PREPARATION DOCUMENTATION MERGED (PR #105); live/account acceptance BLOCKED pending owner/provider action.
 
 - [x] Re-review payout initiation contract tests: exact `POST /send-money/initiate/` path, per-leg idempotency keys, stable retry identity, `requires_approval:"NO"`, BP103 unresolved handling, exact transaction binding and no success inferred from HTTP 2xx.
 - [x] Re-review payout status adapter tests added in PR #104: exact `POST /send-money/status/` request, tracking-ID identity, evidence-field mapping and fail-closed provider/transport/response handling.
 - [x] Re-review optional STK collection-wallet selector: default four-field payload, production-only valid fifth `wallet_id`, placeholder refusal, no sandbox leakage and secret-safe logging.
 - [x] Correct stale documentation/source comments that incorrectly said the STK request could never carry `wallet_id`; provider acceptance remains explicitly unverified.
+- [x] PR #105 passed exact-head CI #1275 (both `Lint, test, build` and `Dependency and secret security`) and merged by squash as `4e9f59574cf740d618ed215b0666798a4eef0de9`.
+- [x] Re-reviewed webhook challenge handling and durable delivery logging: the challenge is not stored in the delivery record or logged; the route authenticates the configured challenge with timing-safe comparison, while provider HMAC/retry/replay semantics remain unverified.
 - [ ] Obtain a sandbox B2C working wallet with `can_disburse=true` and usable security credentials, or an owner-approved controlled production-test plan.
 - [ ] Verify payout initiation, per-transaction idempotency and authoritative status lookup against the merchant account; retain masked batch/transaction evidence.
 - [ ] Verify TS100 plus receipt reference, account, amount, currency and narrative mapping against provider-returned evidence.
@@ -142,10 +144,11 @@ Status: PREPARATION IN PROGRESS; live/account acceptance BLOCKED pending owner/p
 ## Current checkpoint
 
 - [x] Confirmed exact production repository `Kennedy-Onyango-coder/return4me`; no `return4me_final` work.
-- [x] PRs #101, #102 and #103 merged; PR #104 Batch 3.2 merged after exact-head CI #1273 passed both jobs.
-- [x] PR #104 merge commit and Batch 3.3 preparation base: `d36f5f366c3c6be72e9080720d444460e02b05a4`.
-- [x] Created isolated branch `security/phase-3-3-provider-acceptance-prep` from that exact merge commit.
-- [x] Re-reviewed initiation/idempotency/BP103 and status-lookup tests; all are stubbed and make no provider call.
-- [x] Re-reviewed STK collection wallet selection tests and corrected stale contradictory documentation/source comments.
-- [x] Complete the documentation/roadmap review; focused tests and full exact-head CI are now the remaining pre-merge gates for Batch 3.3 preparation.
+- [x] PRs #101, #102, #103 and #104 merged; PR #104 Batch 3.2 exact-head CI #1273 passed both jobs.
+- [x] PR #105 Batch 3.3 provider acceptance preparation passed exact-head CI #1275 and merged as `4e9f59574cf740d618ed215b0666798a4eef0de9`.
+- [x] Created isolated follow-up branch `security/phase-3-3-provider-evidence-followup` from the exact PR #105 merge commit.
+- [x] Re-reviewed payout initiation/idempotency/BP103, status lookup, STK selector and webhook challenge/durable-delivery paths; no provider call or money movement was performed.
+- [x] Corrected the source comment and provider/readiness documentation for the production-only optional collection wallet selector.
+- [x] Identified provider-only acceptance blockers: B2C-enabled sandbox wallet and credentials (or separately approved controlled test), provider written confirmation for STK `wallet_id`, webhook signing/retry/replay contract, and transfer/payout fees/limits/timing.
 - [ ] Obtain owner/provider prerequisites before any account-level acceptance; no live test or production action is authorized by this roadmap update.
+- [ ] Run the post-merge main CI #1277 to completion; at last check its dependency/secret job passed and the lint/test/build job was still running.
