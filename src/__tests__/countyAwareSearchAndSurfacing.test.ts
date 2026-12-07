@@ -417,7 +417,7 @@ describe('GEO-16-01 — POST /api/items/report never infers a county from free t
     expect(route).toContain('resolveFoundCountyInput(foundCounty)');
     expect(route).toMatch(/if \(!foundCountyResolution\.ok\)[\s\S]{0,200}status\(400\)/);
     expect(route).toContain('found_county: canonicalFoundCounty');
-    expect(route).toContain('location_description: locationDescription,');
+    expect(route).toContain('location_description: normalizedLocationDescription,');
     // The county column is never populated from the free-text location.
     expect(route).not.toMatch(/found_county:\s*[^,\n]*locationDescription/);
   });
