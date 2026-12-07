@@ -57,6 +57,32 @@ const RAIL_CIRCLE: Record<'todo' | 'current' | 'done', React.CSSProperties> = {
 const RAIL_DESCRIPTION = 'var(--appearance-text-muted)';
 
 /**
+ * The completed step's mark. It used to be the drawing's checkmark glyph, which
+ * is a character in the emoji blocks (U+2713) and so may not appear in UI source
+ * at all. This draws the same tick inline: the same 14px box the glyph occupied
+ * in the 38px circle, the same weight, and `currentColor` so it takes the colour
+ * the circle is painted with rather than a second hard-coded one.
+ */
+function CompletedMark() {
+  return (
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+/**
  * Shared multi-step progress indicator for every long flow (found-item report,
  * lost-item report, owner claim, agent registration, agent approval).
  *
@@ -101,7 +127,7 @@ export default function Stepper({ steps, currentStep, label = 'Progress', classN
               style={{ color: RAIL_LABEL[state] }}
             >
               <span className="c" aria-hidden="true" style={RAIL_CIRCLE[state]}>
-                {isCompleted ? '✓' : i + 1}
+                {isCompleted ? <CompletedMark /> : i + 1}
               </span>
               {isCompleted && <span className="sr-only">Completed</span>}
               <span className="t">{step.label}</span>

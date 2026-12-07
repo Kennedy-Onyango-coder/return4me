@@ -26,10 +26,10 @@ const NO_TEXT = new Set(['Skeleton', 'Spinner']);                   // render no
 // The stepper rail is artboard markup, not a Tailwind control (IMPLEMENTATION_SPEC
 // §5: "`.stp` circles (done/current/todo) + `.bar` progress whose width animates").
 // Its type and geometry come from `src/styles/r4m-ui/base.css` (`.stp`, `.stp .c`,
-// `.stp .t`, `.bar`), and its completed-state mark is the drawing's own `✓` glyph
-// rather than a lucide icon — so the primitive ladder assertions below (named
-// text step, ladder-sized icon) do not apply to it. Everything else in the
-// foundation still has to use the ladder.
+// `.stp .t`, `.bar`), and its completed-state mark is an inline SVG tick in that
+// circle rather than a ladder-sized icon — so the primitive ladder assertions
+// below (named text step, ladder-sized icon) do not apply to it. Everything else
+// in the foundation still has to use the ladder.
 const ARTBOARD_MARKUP = new Set(['Stepper']);                       // drawn markup only
 const PRIMITIVES = [
   'Badge', 'Banner', 'Button', 'EmptyState', 'Input', 'Modal',
