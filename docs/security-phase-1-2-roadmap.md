@@ -56,7 +56,7 @@ Failure groups recorded from run #1233:
 
 ## Phase 2 — Security hardening
 
-Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 1 commit `28515c3abe0584b48c9af4b9bcac7a7e5f89bde0`.
+Status: COMPLETE — all Phase 1 + 2 CI gates passed on PR #102; awaiting user approval to merge.
 
 ### Scope
 
@@ -92,8 +92,9 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - [x] Repair all baseline CI failures without weakening behaviour/security contracts.
 - [x] Run all Phase 1 gates to green (CI #1238, all steps passed).
 - [x] Implement Phase 2 core hardening and regression tests (distributed rate limiting, upload parsing, auth/session contracts, independent CI security job).
-- [ ] Run all Phase 1 + 2 gates to green on exact PR head.
-- [ ] Open review PR with evidence; do not merge or deploy without separate approval.
+- [x] Run all Phase 1 + 2 gates to green on exact PR head (CI #1261).
+- [x] Open review PR #102 with test, security and responsive evidence.
+- [ ] Merge PR #102 only after explicit user authorization; no deployment without separate authorization.
 
 
 ## Phase 1 completion evidence
@@ -111,8 +112,8 @@ Status: IN PROGRESS on `security/phase-2-hardening`, branched from merged Phase 
 - [x] Add independent CI dependency-audit and secret-guard job; initial scan found 17 advisories, all remediated with compatible dependency updates; final npm audit reported 0 vulnerabilities.
 - [x] Add store, upload and auth regression tests: atomic upsert, namespace HMAC privacy, parallel increment contract, expired buckets, skip-success decrement, store failure, malformed base64, MIME/magic mismatch, size ceiling, JWT algorithm/expiry/token-version and agent/admin live-session predicates.
 - [x] Confirm existing webhook/payment regression coverage: existing mocked tests cover challenge verification, collection failure/acknowledgement, delivery instrumentation, provider verification failures, refund outcome classification and dispute/idempotency boundaries. No live provider calls.
-- [ ] Rerun full Vitest after updating four stale source-level assertions to the new shared limiter factory; then complete build, browser/responsive audits and all CI jobs on final head.
-- [ ] Open review PR; no merge/deploy without separate authorization.
+- [x] Rerun full Vitest after updating stale source-level assertions to the shared limiter factory; complete build, browser/responsive audits and all CI jobs on final head.
+- [x] Open review PR #102; no merge/deploy without separate authorization.
 
 
 ## Phase 2 dependency remediation evidence
@@ -135,3 +136,45 @@ A repository-tree and source review found 13 additional limiter instances outsid
 - Finder tracking: 1
 
 Together with the 13 server-level limiters, the shared production store now covers 26 instances. The durable SMS/email identity-change budgets already use their own database-backed rolling-window primitive and remain independent.
+
+
+## Phase 2 final acceptance evidence (2026-12-07)
+
+- PR: [#102 — Phase 2 security hardening](https://github.com/Kennedy-Onyango-coder/return4me/pull/102)
+- Exact final PR head: `62b3d02eb6efc78a91cdce275f0916a65b719713`
+- Final CI: [run #1261](https://github.com/Kennedy-Onyango-coder/return4me/actions/runs/47806667430) — both jobs and every step completed successfully.
+- Vitest: **440 test files passed; 7,259 tests passed; 10 skipped**.
+- TypeScript typecheck: passed.
+- Production frontend/server build: passed.
+- Browser keyboard/focus acceptance: passed.
+- Responsive/route acceptance: completed; synthetic API harness integrity clean; evidence artifact uploaded.
+- Dependency scan: **0 vulnerabilities** at audit level low.
+- Committed-secret guard: passed; no committed credential literals found for known secret variables.
+- Production rate-limit coverage: all 26 identified Express limiters now use one shared factory in production, each with a distinct namespace; tests/local previews retain MemoryStore. Existing SMS/email identity-change rolling-window limits remain database-backed and independent.
+- Upload checks: strict data URL/base64 parsing, 8MB decoded-size check before buffer allocation, magic-byte validation, MIME agreement, and existing image re-encoding path.
+- No real IntaSend calls, M-Pesa prompts, payout initiation, settlement, live customer records, production DB migration, Render env changes or Backblaze changes were performed.
+
+### Responsive findings to carry into Phase 4
+
+The responsive audit passed its harness/route acceptance but reported observations that should be fixed in the full UI/accessibility phase. Counts are aggregated across screens and viewport combinations, not unique DOM elements:
+- 0 horizontal page overflow across tested widths (320, 360, 390, 430, 768, 1024, 1280, 1440 and 1920px).
+- 50 element-beyond-viewport observations.
+- 33 content-clipped/no-scroll observations.
+- 435 text-under-12px observations.
+- 580 tap-target-under-44px recommended observations.
+- 2 image-overflow observations.
+- Worst repeated observations: homepage at small phone widths; Admin Categories and Found Items on mobile; Overview/Agents on mobile.
+These are not a clean UI sign-off. Phase 4 must deduplicate the findings by component, prioritize mobile homepage and Admin Categories/Found Items, then rerun the same responsive evidence suite.
+
+### Residual operational risks (not verified by CI)
+
+- Production Render/Neon/Backblaze settings remain unverified from this branch. The shared limiter table is created by the repository's idempotent startup DDL on deployment; production schema creation has not been executed here.
+- The shared limiter fails closed when PostgreSQL cannot enforce a limit. This protects abuse boundaries but can make limited endpoints return errors during a Neon outage; production monitoring/alerting must cover this.
+- `RATE_LIMIT_KEY_SECRET` is optional; the store falls back to `JWT_SECRET`. A dedicated stable 32+ character secret is recommended in Render before deployment, but no new required environment variable was added or configured.
+- Trust-proxy hop count, live TLS/HSTS/CSP/CORS headers, Neon least-privilege role, Backblaze private-bucket policy/encryption/lifecycle/access logs, backups and email delivery are still Phase 5 verification items.
+- No dedicated malware scanner was added; strict image-only allowlisting, size limits, magic-byte validation, Sharp decoding/re-encoding and pixel limits remain the current controls. Dedicated scanning/quarantine remains a residual risk to evaluate without assuming a paid service.
+- No live penetration test or destructive attack simulation was performed; the next security assessment must use a controlled staging target and synthetic accounts.
+
+### Next phase gate
+
+Phase 3 (financial integrity and payment/settlement reconciliation) may begin after PR #102 is reviewed and merged with the user's explicit approval. Payment-provider calls and real money movement remain prohibited during tests; preserve the documented Finder 33% / Agent 25% / Platform 42% split, admin-authorized payout initiation and dispute holds.
