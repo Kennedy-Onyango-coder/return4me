@@ -159,3 +159,48 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer-body{
   display:flex;flex-direction:column;gap:16px;padding:20px}
 
+/* ============================================================================
+   STEP 5 - GROUP H, item 3: LEDGER.
+   Same contract as STEP 3 and STEP 4: the handoff sheet is the drawing, and
+   everything here is the glue the LIVE console needs so the drawn Ledger board
+   lands on its existing, TESTED structure. Every rule is class-scoped under the
+   admin page root and every colour resolves from a token index.css declares for
+   BOTH appearances, so the dark theme needs no second copy. Nothing here adds a
+   control, a request or a figure.
+
+     1. `.r4m-admin-kpi-strip` / `.r4m-admin-kpi` - the drawn KPI strip. Shared,
+        because every remaining AdminOps section opens with one.
+     2. `.r4m-admin-ledger-detail` - the definition list inside the drawn drawer
+        for ONE ledger entry. Geometry only; the drawer chrome is STEP 4's.
+   ========================================================================== */
+
+/* 1. The drawn KPI strip (and its tiles). */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi-strip{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:12px;min-width:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi{
+  display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 16px;
+  border-radius:18px;border:1px solid var(--r4m-admin-line);
+  background:var(--appearance-surface)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi__label{
+  font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--r4m-admin-muted)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi__value{
+  font-size:24px;font-weight:800;line-height:1.15;
+  color:var(--r4m-admin-ink);overflow-wrap:anywhere}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi--attention .r4m-admin-kpi__value{
+  color:var(--appearance-warning)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi--risk .r4m-admin-kpi__value{
+  color:var(--appearance-danger)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-kpi__hint{
+  font-size:12px;line-height:1.45;color:var(--r4m-admin-muted)}
+
+/* 2. The ledger entry drawer's field list. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-ledger-detail{
+  display:grid;grid-template-columns:minmax(96px,120px) minmax(0,1fr);
+  gap:8px 14px;margin:0;font-size:13.5px;overflow-wrap:anywhere}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-ledger-detail dt{
+  color:var(--r4m-admin-muted)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-ledger-detail dd{
+  margin:0;font-weight:700;color:var(--r4m-admin-ink)}
+

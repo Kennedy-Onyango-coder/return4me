@@ -34,7 +34,7 @@ import {
 // PROGRAMME 1 — `Banknote` and `ScrollText` are the two icons the nav registry
 // already uses for the two sections this batch adds (Payout Integrity, Audit
 // Log). They are imported here because the sidebar renders its own buttons.
-import { ShieldCheck, BarChart2, Users, FileCheck, Coins, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, Banknote, ScrollText, BellRing, ArrowDownLeft, ArrowUpRight, Landmark, Menu } from 'lucide-react';
+import { ShieldCheck, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, Banknote, ScrollText, BellRing, Menu } from 'lucide-react';
 // BATCH 1 (shared admin visual language) — the console reuses the SAME design
 // system every other surface uses. These are presentation primitives only:
 // they hold no data, make no requests and change no behaviour.
@@ -135,12 +135,13 @@ import SettlementApproveAndPayConfirmation from './admin/settlement/SettlementAp
 import SettlementReadinessChecklist, {
   type SettlementReadinessView,
 } from './admin/settlement/SettlementReadinessChecklist';
-import {
-  ledgerEntryIconKind,
-  ledgerStatusLabel,
-  ledgerStatusVariant,
-  ledgerTypeLabel,
-} from './admin/settlement/ledgerPresentation';
+// STEP 5 (GROUP H — item 3, Ledger) — the drawn Ledger board's contained
+// surfaces. The transactions card owns its own filter, page and drawer state and
+// reads the rows this console already loaded; the strip above the settlement
+// queue states counts the settlement classifier already publishes. Neither makes
+// a request and neither changes a stored value.
+import LedgerTransactions from './admin/ledger/LedgerTransactions';
+import LedgerQueueSummary from './admin/ledger/LedgerQueueSummary';
 // BATCH B0 — modern shell chrome (sidebar groups + contextual top bar). These
 // are presentation components only: they hold no data, make no requests and
 // change no behaviour. The nav registry mirrors the ten existing sections so
@@ -5198,6 +5199,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {activeTab === 'ledger' && (
             <div className="r4m-admin-page r4m-admin-page--ledger space-y-4">
               <AdminSnapshotFreshness section="Ledger" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
+              <LedgerQueueSummary rows={dashboardData.pendingSettlements} />
               {/* Pending Settlements — claims that have physically handed over
                   the item but whose real M-Pesa payout is still inside the
                   dispute window. The server now records automatic approval
@@ -5605,67 +5607,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 )}
               </div>
 
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm overflow-hidden">
-                {/* A six-column ledger cannot be made to fit a 320px phone without
-                    deleting information, so it scrolls — but only inside a region
-                    the user can see and the keyboard can reach. */}
-                <div className="r4m-scroll-x" role="region" aria-label={'Recent ledger transactions'} tabIndex={0}>
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="bg-[var(--appearance-surface-muted)] text-caption font-extrabold text-[var(--appearance-text-muted)] uppercase tracking-widest border-b border-[var(--appearance-border)]">
-                        <th className="px-5 py-3 font-bold">Transaction Reference</th>
-                        <th className="px-5 py-3 font-bold">Type</th>
-                        <th className="px-5 py-3 font-bold">Amount</th>
-                        <th className="px-5 py-3 font-bold">Claim</th>
-                        <th className="px-5 py-3 font-bold">Status</th>
-                        <th className="px-5 py-3 font-bold">Date</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--appearance-border)] text-caption text-[var(--appearance-text-muted)] font-mono">
-                      {dashboardData.ledger.map((entry: any) => (
-                        <tr key={entry.id} className="hover:bg-[var(--appearance-surface-muted)]/50 transition">
-                          <td className="px-5 py-3.5 font-bold text-[var(--appearance-text-primary)]">{entry.id}</td>
-                          <td className="px-5 py-3.5">
-                            {/* Transaction TYPE label — a classification, not a
-                                lifecycle status — so each type keeps its own
-                                distinct design-system variant instead of raw
-                                palette classes. Values are unchanged. */}
-                            {/* PHASE 3 — the TYPE icon states the direction of the
-                                row (money in / money out / internal share), and
-                                the label is a classification, never a lifecycle
-                                status. No ledger value is changed here. */}
-                            <span className="inline-flex items-center gap-1.5">
-                              {ledgerEntryIconKind(entry) === 'inbound' ? (
-                                <ArrowDownLeft size={ICON_SIZE.metadata} aria-hidden={true} className="shrink-0" />
-                              ) : ledgerEntryIconKind(entry) === 'outbound' ? (
-                                <ArrowUpRight size={ICON_SIZE.metadata} aria-hidden={true} className="shrink-0" />
-                              ) : ledgerEntryIconKind(entry) === 'fee' ? (
-                                <Landmark size={ICON_SIZE.metadata} aria-hidden={true} className="shrink-0" />
-                              ) : (
-                                <Coins size={ICON_SIZE.metadata} aria-hidden={true} className="shrink-0" />
-                              )}
-                              <span>{ledgerTypeLabel(entry.type)}</span>
-                            </span>
-                          </td>
-                          <td className="px-5 py-3.5 font-bold text-[var(--appearance-text-primary)]">KES {entry.amount}</td>
-                          <td className="px-5 py-3.5">{entry.claim_id || '—'}</td>
-                          <td className="px-5 py-3.5">
-                            {/* PHASE 3 — a payment-received row awaiting provider
-                                confirmation and an internal platform share are
-                                NOT payouts and must never read "PENDING". */}
-                            <Badge variant={ledgerStatusVariant(entry)}>
-                              {ledgerStatusLabel(entry)}
-                            </Badge>
-                          </td>
-                          <td className="px-5 py-3.5 text-[var(--appearance-text-muted)] text-caption whitespace-nowrap">
-                            {entry.created_at ? new Date(entry.created_at).toLocaleString() : '—'}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {/* STEP 5 — the drawn transactions card: filter card, table card with
+                  the pager in its footer strip, and the read-only detail drawer.
+                  The rows are the ones this dashboard read already returned; the
+                  component makes no request and changes no value. */}
+              <LedgerTransactions
+                rows={dashboardData.ledger}
+                regionLabel={'Recent ledger transactions'}
+              />
             </div>
           )}
 

@@ -53,6 +53,7 @@ from the production build, with the same harness and the same threshold:
 |---|---|---|---|---|
 | AdminOps--overview (STEP 3) | 20.91% → **19.35%** | 2834 (1668) | 39.27% → **35.59%** | 5202 (4277) |
 | AdminOps--claims (STEP 4) | 19.95% → **18.92%** | 1449 (1349) | 42.27% → **41.38%** | 2581 (3293) |
+| AdminOps--ledger (STEP 5) | 19.94% → **15.80%** | 2668 (1337) | 46.47% → **36.18%** | 4300 (3292) |
 
 Both remain far above the 2% threshold, and that is the expected shape of this
 comparison: the drawing is one board, while the live console wraps the same
@@ -65,6 +66,29 @@ What moved between the two Claims numbers is presentational only: the drawn tabl
 card and its footer strip (the pager now sits inside the card), the drawn filter
 card, and the shared drawer chrome. The request the section makes, the columns it
 shows and the audit a detail read triggers are untouched.
+
+### STEP 5 — Ledger
+
+`artifacts/parity-ledger.log` (`--only AdminOps`, same harness, same threshold).
+
+The Ledger board improved by **4.14 points at 1440** and **10.29 points at 390**,
+and it is the first slice of this group where the live page got TALLER rather
+than shorter (2070 → 2668 at 1440, 3322 → 4300 at 390): the drawn board adds a
+four-tile KPI strip, a filter card and a footer strip that the console did not
+have, and the settlement card keeps its full paragraph and per-row controls. The
+height gap against the drawing therefore moved the wrong way (+1331 px at 1440,
++1008 px at 390) even though the painted-pixel ratio improved, which is why the
+two numbers are reported separately rather than collapsed into one verdict.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| `PLATFORM SHARE HELD · KES 3,150` tile | no endpoint and no payload field states a held total; summing `platformFee` in the browser would manufacture a financial figure. Replaced by the classifier's `payout activity recorded` count. |
+| `Export CSV` | there is no export endpoint, so the control could not do what it says. |
+| one 6-column table mixing settlements and transactions | the console renders settlements as their own card with the real approval/payout guards and their re-authentication steps; folding them into the transactions table (and its read-only drawer) would move money controls away from those guards. |
+| clickable `<tr aria-selected>` | the row's reference is a real `<button>`, which is reachable and announced by a keyboard. |
+| settlement-stage chips (automatic payout due / blocked / payout processing / completed) | those stages describe a SETTLEMENT row, not a transaction row; the chips filter the transactions by the direction the table already prints, and the settlement card keeps its own live counts. |
 
 
 ## How to read these, per identity
@@ -117,6 +141,8 @@ node design/return4me-design-handoff/tools/design-parity.mjs --only DarkMode
 ```
 
 Raw runs: `artifacts/parity-claimant.log`, `artifacts/parity-adminops.log`,
-`artifacts/parity-admin.log`, `artifacts/parity-dark.log`. HTML report:
+`artifacts/parity-admin.log`, `artifacts/parity-dark.log`, and the per-slice
+re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log`.
+HTML report:
 `artifacts/design-parity/index.html` (overwritten by each run, so the last run —
 DarkMode — is the one on disk; the four runs above are the record).
