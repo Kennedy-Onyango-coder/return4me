@@ -204,3 +204,50 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-ledger-detail dd{
   margin:0;font-weight:700;color:var(--r4m-admin-ink)}
 
+/* ============================================================================
+   STEP 6 - GROUP H, item 4: DISPUTES & REFUNDS.
+   Same contract as STEP 3, STEP 4 and STEP 5: the handoff sheet is the drawing,
+   and everything here is the glue the LIVE console needs so the drawn case board
+   lands on its existing, TESTED structure. Every rule is class-scoped under the
+   admin page root and every colour resolves from a token index.css declares for
+   BOTH appearances, so the dark theme needs no second copy. Nothing here adds a
+   control, a request or a figure.
+
+     1. `.r4m-admin-case-board` - the drawn `div.row` + `aside.slide`: the case
+        table and the case panel side by side from 1024px, stacked below it.
+        `minmax(0,...)` on both columns so the table's own scroll region
+        (`AdminTableFrame`) keeps its horizontal scroll instead of blowing the
+        grid out.
+     2. `.r4m-admin-case-aside` - the drawn case panel. Dashed when no case is
+        open, so an empty panel reads as a place to put one rather than as a
+        card that failed to load.
+     3. `.r4m-admin-case-detail` - the panel's field list. Same geometry as the
+        ledger drawer's list, because it is the same kind of content.
+   ========================================================================== */
+
+/* 1. The drawn table + aside board. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board{
+  display:grid;gap:16px;min-width:0;align-items:start}
+@media (min-width:1024px){
+  .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board{
+    grid-template-columns:minmax(0,1fr) minmax(0,24rem)}
+}
+
+/* 2. The drawn case panel. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-aside{
+  display:flex;flex-direction:column;gap:14px;min-width:0;padding:16px;
+  border-radius:18px;border:1px solid var(--r4m-admin-line);
+  background:var(--appearance-surface)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-aside--empty{
+  border-style:dashed;background:transparent}
+
+/* 3. The case panel's field list. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-detail{
+  display:grid;grid-template-columns:minmax(90px,110px) minmax(0,1fr);
+  gap:8px 14px;margin:0;font-size:13.5px;overflow-wrap:anywhere}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-detail dt{
+  color:var(--r4m-admin-muted)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-detail dd{
+  margin:0;font-weight:700;color:var(--r4m-admin-ink)}
+
+
