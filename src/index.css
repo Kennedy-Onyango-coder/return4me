@@ -11,6 +11,9 @@
 @import "./styles/r4m-ui/pages/account.css";
 @import "./styles/r4m-ui/pages/agent.css";
 @import "./styles/r4m-ui/pages/admin.css";
+/* STEP 3 - the admin SECTIONS artboard layer, re-keyed onto the same admin page
+   root and loaded after the shell artboard so its section/dialog rules win. */
+@import "./styles/r4m-ui/pages/admin-sections.css";
 @import "./styles/r4m-ui/components.css";
 @import "./styles/r4m-ui/r2-reporting-overrides.css";
 @import "./styles/r4m-ui/r3-public-overrides.css";

@@ -3637,7 +3637,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             </div>
             {/* UX-15B — the hand-built control is now the shared Button. Same
                 action (setToken(null)), same session semantics, and size="md"
-                (44px) so it meets the interaction floor. */}
+                (44px) so it meets the interaction floor. STEP 3 keeps this band
+                deliberately: it is the console's own, tested identity + sign-out
+                contract (adminConsoleUx15.test.ts), and the drawn header band
+                above it states the same identity once. */}
             <Button
               variant="outline"
               size="md"

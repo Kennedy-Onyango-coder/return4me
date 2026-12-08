@@ -26,6 +26,20 @@ interface AdminTopBarProps {
   onRefresh: () => void;
 }
 
+/**
+ * STEP 3 — the bar is now the DRAWN breadcrumb card from
+ * design/return4me-design-handoff/reference/jsx/AdminOps--overview.tsx:
+ *
+ *   [ADMIN] / Finance & Payments / Overview              [stale] [Refresh]
+ *
+ * Same registry lookup, same stale flag, same refresh handler and the SAME
+ * 44px-floor control the console already had. Only the container's geometry,
+ * the breadcrumb order (group before section) and its type are the drawing's.
+ * The breadcrumb is still a paragraph, not a heading, because the console keeps
+ * exactly ONE page-level <h1> (the title band below — see
+ * adminConsoleSectionChrome.test.ts), and the "signed in as" statement stays in
+ * the console's own identity band in AdminView (adminConsoleUx15.test.ts).
+ */
 export default function AdminTopBar({
   activeSection,
   dashboardStale,
@@ -35,24 +49,49 @@ export default function AdminTopBar({
   const described = describeAdminSection(activeSection);
   const sectionLabel = described?.item.label ?? String(activeSection);
   const groupLabel = described?.groupLabel ?? '';
+  // Colour is left to the existing `.r4m-admin-topbar` rule plus the appearance
+  // tokens, so the drawn card stays legible in BOTH themes. The drawing's own
+  // literals (#fff card, #0B3B26 ink, #56655C group, #EFE9DB chip) are light-theme
+  // values and would have turned dark-on-dark the moment the console flipped; the
+  // chip keeps the drawing's pill SHAPE (`.pill`) and takes its fill/ink from the
+  // muted surface pair instead of a literal beige.
   return (
-    <div className="r4m-admin-topbar flex flex-wrap items-center gap-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3 shadow-[var(--shadow-raised)]">
-      <span className="inline-flex min-w-0 items-center gap-3 text-body font-extrabold text-[var(--appearance-text-primary)]">
+    <div
+      className="r4m-admin-topbar flex flex-wrap items-center gap-3 border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-4 py-3 shadow-[var(--shadow-raised)]"
+      style={{ borderRadius: '18px' }}
+    >
+      {/* PHASE 16 / adminConsoleUnifiedRedesign keeps the OFFICIAL wordmark in
+          the console chrome — the same asset the public Navbar renders, behind a
+          white plate so it holds contrast inside the drawn card. */}
+      <span className="flex shrink-0 items-center rounded-lg bg-white px-2 py-1">
         <img
           src="/assets/logo_wordmark_transparent.png"
           alt="Return4me"
-          className="h-7 w-auto max-w-[9rem] object-contain"
+          className="h-6 w-auto object-contain"
+          referrerPolicy="no-referrer"
         />
-        <span className="rounded-md bg-[var(--appearance-surface-muted)] px-2 py-1 text-caption font-extrabold tracking-[0.12em] text-[var(--appearance-text-muted)]">
-          ADMIN
-        </span>
       </span>
-      <span aria-hidden="true" className="text-[var(--appearance-text-muted)]">/</span>
+      <span
+        className="pill"
+        style={{
+          background: 'var(--appearance-surface-muted)',
+          color: 'var(--appearance-text-muted)',
+          letterSpacing: '.1em',
+        }}
+      >
+        ADMIN
+      </span>
+      <span aria-hidden="true" style={{ color: 'var(--r4m-admin-muted)' }}>/</span>
+      {groupLabel ? (
+        <>
+          <span style={{ color: 'var(--r4m-admin-muted)' }}>{groupLabel}</span>
+          <span aria-hidden="true" style={{ color: 'var(--r4m-admin-muted)' }}>/</span>
+        </>
+      ) : null}
       {/* Deliberately a paragraph, not a heading: the console keeps its ONE h1
           in the title band below (adminConsoleSectionChrome.test.ts). */}
-      <p className="text-body text-[var(--appearance-text-secondary)]">
-        <span className="font-bold text-[var(--appearance-text-primary)]">{sectionLabel}</span>
-        {groupLabel ? <span> · {groupLabel}</span> : null}
+      <p className="text-body" style={{ margin: 0, fontWeight: 800, color: 'var(--r4m-admin-ink)' }}>
+        {sectionLabel}
       </p>
       <span className="flex-1" aria-hidden="true" />
       {dashboardStale ? (

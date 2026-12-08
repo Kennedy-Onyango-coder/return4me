@@ -738,12 +738,19 @@ export default function App() {
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
-  //               the username/userId claim and can never return the token;
+  //               the username/userId claim and can never return the token. The
+  //               drawn console band shows `username · role admin`, so the role
+  //               claim is appended when the session carries one (still
+  //               display-only — every /api/admin route re-checks the role).
   //   · account — the customer's own name from the server session;
   //   · agent   — no trustworthy label exists at this level, so the generic
   //               word is used rather than inventing an identity.
   const dashboardIdentityLabel = dashboardSurface === 'admin'
-    ? adminIdentityLabel(readAdminSessionIdentity(adminToken))
+    ? (() => {
+        const identity = readAdminSessionIdentity(adminToken);
+        const label = adminIdentityLabel(identity);
+        return identity.role ? `${label} · role ${identity.role}` : label;
+      })()
     : dashboardSurface === 'account'
       /* PHASE 16 — no fallback label. /account renders whether or not a session
          exists (that is how the sign-in gate can live inside it), so a
