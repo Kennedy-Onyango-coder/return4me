@@ -142,6 +142,14 @@ import SettlementReadinessChecklist, {
 // a request and neither changes a stored value.
 import LedgerTransactions from './admin/ledger/LedgerTransactions';
 import LedgerQueueSummary from './admin/ledger/LedgerQueueSummary';
+// STEP 6 (GROUP H — item 4, Disputes & Refunds) — the drawn dispute board. The
+// workspace owns only the view state an operator drives (filters, page, open case)
+// over the dispute rows this console already loaded, so opening a case or filtering
+// the table issues no request. The DECISION block stays in THIS file, passed to it
+// as `renderCaseBody`, because this file owns `handleResolveDispute` and
+// `fetchDisputeEvidence` — the guarded controls do not move away from their guards.
+import DisputesWorkspace from './admin/disputes/DisputesWorkspace';
+import { disputeClaimantRoleLabel, disputeClaimantRoleShort } from './admin/disputes/disputeCases';
 // BATCH B0 — modern shell chrome (sidebar groups + contextual top bar). These
 // are presentation components only: they hold no data, make no requests and
 // change no behaviour. The nav registry mirrors the ten existing sections so
@@ -5016,7 +5024,119 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 3: OPEN DISPUTES CHECKOUT */}
           {activeTab === 'disputes' && (
             <div className="r4m-admin-page r4m-admin-page--disputes space-y-4">
-              {/* REFUNDS REQUIRING RECONCILIATION (A1 unknown-outcome workflow) */}
+              {/* STEP 6 — the drawn dispute board: KPI strip, filter card, the
+                  six-column case table and the case panel beside it. The cases are
+                  the ones this dashboard read already returned, so filtering and
+                  paging are presentation over loaded rows and issue no request.
+                  The decision block below is still THIS file's: it owns
+                  handleResolveDispute (confirmation dialog, POST
+                  /api/admin/disputes/resolve, refund-outcome warnings) and
+                  fetchDisputeEvidence (one on-demand request per inspected case). */}
+              <DisputesWorkspace
+                disputes={dashboardData.disputes}
+                refundsToReconcile={refundReconcileItems ? refundReconcileItems.length : null}
+                regionLabel={'Ownership disputes'}
+                renderCaseBody={(disputeCase) => {
+                  // The DTO goes to `handleResolveDispute` unchanged; the claimants
+                  // are the rows the model layer normalised ONCE, so the panel, the
+                  // winner badge and the two Award buttons read exactly the fields
+                  // the table and the panel facts read, and cannot disagree.
+                  const dispute = disputeCase.dispute;
+                  const claimants = disputeCase.claimants;
+                  const caseId = disputeCase.id;
+                  // Evidence is keyed by the case's own id, and a case the payload
+                  // returned no usable id for cannot be asked for its evidence.
+                  const evidenceState = caseId === '' ? undefined : disputeEvidence[caseId];
+                  return (
+                    <>
+                      {claimants.length === 0 ? (
+                        <p className="text-caption text-status-danger">
+                          {'No claimant details were returned for this dispute, so it cannot be adjudicated from here.'}
+                        </p>
+                      ) : (
+                        <div className="grid grid-cols-1 gap-4">
+                          {claimants.map((claimant: any) => (
+                            <DisputeClaimantPanel
+                              key={claimant.role + ':' + claimant.claim_id}
+                              claimant={claimant}
+                              evidenceState={evidenceState}
+                              roleLabel={disputeClaimantRoleLabel(claimant.role)}
+                              isWinner={disputeCase.resolved && claimant.claim_id !== '' && claimant.claim_id === disputeCase.resolvedClaimId}
+                              onViewPhoto={setLightboxImage}
+                            />
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Evidence is loaded on demand — one request per dispute the
+                          administrator actually inspects, never for the whole list. */}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          loading={!!evidenceState?.loading}
+                          disabled={caseId === ''}
+                          title={caseId === ''
+                            ? ('This case carries no id, so its evidence cannot be requested')
+                            : undefined}
+                          onClick={() => fetchDisputeEvidence(caseId)}
+                        >
+                          {'Load evidence'}
+                        </Button>
+                      </div>
+
+                      {/* Resolution actions. Only offered on an OPEN dispute whose
+                          claimant claim IDs actually came back from the API — a
+                          resolved dispute is reported as resolved rather than
+                          offering buttons that can only fail. This slice moved the
+                          markup, not the guard: the confirmation dialog, the
+                          endpoint and the refund-outcome warnings are unchanged. */}
+                      {disputeCase.resolved ? (
+                        <p className="text-caption text-[var(--appearance-text-muted)] border-t border-[var(--appearance-border)] pt-3">
+                          {'Resolved'}
+                          {disputeCase.resolvedAtMs !== null
+                            ? ` ${new Date(disputeCase.resolvedAtMs).toLocaleString()}`
+                            : ''}
+                          {disputeCase.resolvedClaimId !== ''
+                            ? ` — ${'awarded to claim'} ${disputeCase.resolvedClaimId}`
+                            : ''}
+                          {disputeCase.resolvedBy !== '' ? ` (${disputeCase.resolvedBy})` : ''}
+                        </p>
+                      ) : claimants.length === 0 ? (
+                        <p className="text-caption text-status-danger border-t border-[var(--appearance-border)] pt-3">
+                          {'Resolution is unavailable: the two claimant claim IDs were not returned for this dispute.'}
+                        </p>
+                      ) : (
+                        <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--appearance-border)]">
+                          {claimants.map((claimant: any) => (
+                            <Button
+                              key={'award:' + claimant.role}
+                              variant={claimant.role === 'original' ? 'primary' : 'accent'}
+                              size="sm"
+                              disabled={adminActionProcessing || !claimant.claim_id}
+                              title={!claimant.claim_id
+                                ? ('No claim ID is available for this claimant')
+                                : undefined}
+                              onClick={() => handleResolveDispute(dispute, claimant)}
+                            >
+                              {`Award ${disputeClaimantRoleShort(claimant.role)}`}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                    </>
+                  );
+                }}
+              />
+
+              {/* REFUNDS REQUIRING RECONCILIATION (A1 unknown-outcome workflow).
+                  STEP 6 keeps this card, with its guard and its fail-closed copy
+                  intact, and moves it BELOW the case board: the drawing puts the
+                  dispute cases first, and a reconciliation row is a `refunding`
+                  CLAIM, not an ownership dispute, so it is not a row of the case
+                  table. The strip's "Refunds to reconcile" tile above counts
+                  exactly this queue and prints an em dash until this read
+                  succeeds, so a blank queue is never reported as a checked one. */}
               <div className="bg-[var(--appearance-surface)] border border-status-warning-border rounded-2xl p-5 shadow-sm">
                 <div className="flex items-start justify-between gap-3 mb-3">
                   <div>
@@ -5081,117 +5201,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </div>
                 ) : null}
               </div>
-
-              {dashboardData.disputes.length === 0 ? (
-                <EmptyState
-                  icon={AlertTriangle}
-                  title={'No disputes to adjudicate'}
-                  description={'No ownership disputes have been raised.'}
-                />
-              ) : (
-                <div className="space-y-4">
-                  {dashboardData.disputes.map((dispute: any) => {
-                    const claimants: any[] = Array.isArray(dispute.claimants) ? dispute.claimants : [];
-                    const isResolved = !!dispute.resolved_at || !!dispute.resolved_by;
-                    const evidenceState = disputeEvidence[dispute.id];
-                    const roleLabel = (role: string) => role === 'original'
-                      ? ('Claimant A — original claim')
-                      : ('Claimant B — contesting claim');
-                    const roleShort = (role: string) => role === 'original'
-                      ? ('Claimant A')
-                      : ('Claimant B');
-                    return (
-                    <div key={dispute.id} className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm space-y-4">
-                      <div className="flex flex-wrap justify-between items-center gap-2 pb-3 border-b border-[var(--appearance-border)]">
-                        <div>
-                          <span className="text-caption font-mono font-bold text-status-danger">DISPUTE: {dispute.id}</span>
-                          <p className="text-caption text-[var(--appearance-text-muted)]">
-                            {'Raised on'}{' '}
-                            {dispute.created_at ? new Date(dispute.created_at).toLocaleString() : '—'}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-caption font-bold text-[var(--appearance-text-muted)]">
-                            {'Item'}: {dispute.item_id || '—'}
-                          </span>
-                          <Badge variant={isResolved ? 'neutral' : 'warning'}>
-                            {isResolved ? ('Resolved') : ('Open')}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      {claimants.length === 0 ? (
-                        <p className="text-caption text-status-danger">
-                          {'No claimant details were returned for this dispute, so it cannot be adjudicated from here.'}
-                        </p>
-                      ) : (
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {claimants.map((claimant: any) => (
-                            <DisputeClaimantPanel
-                              key={claimant.role + ':' + claimant.claim_id}
-                              claimant={claimant}
-                              evidenceState={evidenceState}
-                              roleLabel={roleLabel(claimant.role)}
-                              isWinner={isResolved && !!claimant.claim_id && dispute.resolved_claim_id === claimant.claim_id}
-                              onViewPhoto={setLightboxImage}
-                            />
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Evidence is loaded on demand — one request per dispute the
-                          administrator actually inspects, never for the whole list. */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          loading={!!evidenceState?.loading}
-                          onClick={() => fetchDisputeEvidence(dispute.id)}
-                        >
-                          {'Load evidence'}
-                        </Button>
-                      </div>
-
-                      {/* Resolution actions. Only offered on an OPEN dispute whose
-                          claimant claim IDs actually came back from the API — a
-                          resolved dispute is reported as resolved rather than
-                          offering buttons that can only fail. */}
-                      {isResolved ? (
-                        <p className="text-caption text-[var(--appearance-text-muted)] border-t border-[var(--appearance-border)] pt-3">
-                          {'Resolved'}
-                          {dispute.resolved_at ? ` ${new Date(dispute.resolved_at).toLocaleString()}` : ''}
-                          {dispute.resolved_claim_id
-                            ? ` — ${'awarded to claim'} ${dispute.resolved_claim_id}`
-                            : ''}
-                          {dispute.resolved_by ? ` (${dispute.resolved_by})` : ''}
-                        </p>
-                      ) : claimants.length === 0 ? (
-                        <p className="text-caption text-status-danger border-t border-[var(--appearance-border)] pt-3">
-                          {'Resolution is unavailable: the two claimant claim IDs were not returned for this dispute.'}
-                        </p>
-                      ) : (
-                        <div className="flex flex-wrap justify-end gap-2 pt-2 border-t border-[var(--appearance-border)]">
-                          {claimants.map((claimant: any) => (
-                            <Button
-                              key={'award:' + claimant.role}
-                              variant={claimant.role === 'original' ? 'primary' : 'accent'}
-                              size="sm"
-                              disabled={adminActionProcessing || !claimant.claim_id}
-                              title={!claimant.claim_id
-                                ? ('No claim ID is available for this claimant')
-                                : undefined}
-                              onClick={() => handleResolveDispute(dispute, claimant)}
-                            >
-                              {`Award ${roleShort(claimant.role)}`}
-                            </Button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    );
-                  })}
-                </div>
-              )}
             </div>
           )}
 
