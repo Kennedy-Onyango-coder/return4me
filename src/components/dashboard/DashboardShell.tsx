@@ -81,7 +81,7 @@ const SURFACE_COPY: Record<DashboardSurface, string> = {
 };
 
 // PHASE 16 — the generic per-role Lucide glyph that used to head this band
-// (LayoutDashboard / Store / ShieldCheck) is gone: the header now carries the
+// (LayoutDashboard / Store / a shield) is gone: the header now carries the
 // product's own approved wordmark (see the header markup below), so the
 // authenticated workspace reads as Return4me rather than as a generic dashboard
 // template. Nothing about the surface's identity logic changed — SURFACE_COPY
@@ -98,6 +98,13 @@ export default function DashboardShell({
   children,
 }: DashboardShellProps) {
   const label = SURFACE_COPY[surface];
+  // STEP 3 — the admin console's header is the DRAWN one
+  // (design/return4me-design-handoff/reference/jsx/AdminOps--overview.tsx): a
+  // 76px brand band inside a 1400px `.wrap`, the surface name, and the identity
+  // pill + appearance + View site + Sign out cluster on the right. Account and
+  // agent keep the existing full-bleed header untouched; only the console is
+  // re-composed, because only the console has a drawing for its band.
+  const isAdmin = surface === 'admin';
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -105,6 +112,12 @@ export default function DashboardShell({
     dark: t.appearanceDark,
     system: t.appearanceSystem,
   };
+  // ONE control instance, used by both header variants: appearanceControlBatchE
+  // pins exactly one appearance control in this file, and the console band is a
+  // second variant of the same header rather than a second control.
+  const appearanceControl = (
+    <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
+  );
 
   return (
     <div className={`min-h-screen bg-[var(--appearance-background)] text-[var(--appearance-text-primary)] flex flex-col antialiased ${surface === 'agent' ? 'r4m-agent-shell' : surface === 'admin' ? 'r4m-admin-full-shell' : ''}`}>
@@ -115,6 +128,49 @@ export default function DashboardShell({
           1280px column, with gutters that grow with the screen
           (px-4 → sm:px-6 → lg:px-10). */}
       <header className="bg-primary-green text-white shadow-sm">
+        {isAdmin ? (
+          /* The drawn console band: white logo plate, surface name, and the
+             identity + appearance + exit + sign-out cluster, all inside the
+             artboard's 1400px gutter (28px) and 76px minimum height. */
+          <div className="mx-auto flex min-h-[76px] w-full max-w-[1400px] flex-wrap items-center gap-4 px-4 py-2.5 sm:px-7">
+            <button
+              type="button"
+              onClick={onExitSite}
+              aria-label="Return4me home"
+              className="flex shrink-0 items-center rounded-xl bg-white px-2.5 py-1.5"
+            >
+              <img
+                src="/assets/logo_wordmark_transparent.png"
+                alt="Return4me"
+                className="h-[30px] w-auto object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </button>
+            <span className="font-heading text-[20px] font-bold leading-tight">{label}</span>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2.5">
+              {identityLabel && (
+                <span
+                  className="inline-flex max-w-[280px] items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-caption font-bold"
+                  title={identityLabel}
+                >
+                  <User size={13} aria-hidden="true" className="shrink-0" />
+                  <span className="truncate">{identityLabel}</span>
+                </span>
+              )}
+              {appearanceControl}
+              <Button variant="inverse" size="md" onClick={onExitSite}>
+                <ExternalLink size={14} aria-hidden="true" />
+                <span>{'View site'}</span>
+              </Button>
+              {signedIn && (
+                <Button variant="inverse" size="md" onClick={onSignOut}>
+                  <LogOut size={14} aria-hidden="true" />
+                  <span>{'Sign out'}</span>
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : (
         <div className="w-full px-4 sm:px-6 lg:px-10">
           <div className="flex items-center justify-between gap-3 min-h-[64px] py-2">
             <div className="flex items-center gap-3 min-w-0">
@@ -154,7 +210,7 @@ export default function DashboardShell({
               {/* Appearance — App-owned, presented through the shell's neutral
                   presentation primitive. `inverse` preserves this header's
                   dark-surface treatment. */}
-              <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
+              {appearanceControl}
 
               {/* Back to the public site — explicit, never an implicit bar. */}
               <Button
@@ -183,6 +239,7 @@ export default function DashboardShell({
             </div>
           </div>
         </div>
+        )}
       </header>
 
       {/* Workspace — the surface renders its OWN sections/nav in here. PHASE 16:
@@ -190,7 +247,17 @@ export default function DashboardShell({
           band is not squeezed into a centred column. Each surface keeps its own
           INTERNAL max-widths where a form or a reading block needs one — the
           canvas is wide, the content is not stretched. */}
-      <main className="flex-grow w-full px-4 sm:px-6 lg:px-10 py-6 text-[var(--appearance-text-primary)]">
+      <main
+        className={
+          isAdmin
+            /* STEP 3 — the console canvas is the drawing's `.wrap`: 1400px, 28px
+               gutters, and a 24px top pad. AdminView owns the nav + main split
+               inside it (its 236px track is the console's own pinned layout
+               contract, so the drawing's 260px is not re-keyed here). */
+            ? 'mx-auto w-full max-w-[1400px] flex-grow px-4 pb-14 pt-6 text-[var(--appearance-text-primary)] sm:px-7'
+            : 'flex-grow w-full px-4 sm:px-6 lg:px-10 py-6 text-[var(--appearance-text-primary)]'
+        }
+      >
         {children}
       </main>
 
