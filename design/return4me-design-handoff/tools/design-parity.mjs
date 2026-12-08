@@ -5,7 +5,10 @@
 //   node design/return4me-design-handoff/tools/design-parity.mjs [--only Browse] [--max 0.02]
 //
 // Needs the `playwright` dev dependency (npx playwright install chromium) and internet access for
-// Google Fonts, so run it in CI (GitHub Actions) or locally, not in an offline sandbox.
+// Google Fonts, so run it in CI (GitHub Actions) or locally, not in an offline sandbox. Both pages
+// fetch those fonts from fonts.googleapis.com; a run where they arrive on one page and not the other
+// compares font metrics rather than layout, so each measurement is gated on a preflight that says so
+// (see PREFLIGHT below) instead of reporting an unattributable percentage.
 //
 // Live states are made to show the mockup's sample data by mocking the API in
 // parity.config.mjs (same folder). Each state there provides: route (path), setup(page) run
@@ -101,7 +104,37 @@ if (!process.env.PARITY_BASE_URL) {
 const FREEZE = '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important;caret-color:transparent!important}';
 // The documented `hideChrome` option: two landmarks, mode-scoped to the state that asked for it.
 const HIDE_CHROME = 'header,footer{display:none!important}';
-const browser = await chromium.launch();
+
+// PREFLIGHT. Two inputs decide where text wraps and how tall a line is, and neither
+// is in this repository: the webfonts (both pages fetch Bricolage Grotesque, Plus
+// Jakarta Sans and JetBrains Mono from fonts.googleapis.com) and the width the page
+// actually lays out in (a classic, non-overlay scrollbar silently takes ~15px off a
+// 390px viewport, so the page wraps as if it were 375px).
+//
+// When one page has the webfonts and the other does not, every line renders in a
+// different face: the ratio jumps to double digits while the two heights differ by a
+// pixel or three, which reads exactly like a spacing regression at 390 and is not one.
+// Measured on Main--default@390: 0.49% with the fonts on both pages, 17.10% with the
+// fonts on neither, 28.14% with them on the live page only. So a measurement is only
+// trusted once both pages report the same faces and the requested width, and the
+// state is re-shot once if they do not.
+// The check is on the network, not on a list of faces: a page only loads a family it
+// actually uses, so demanding three families would fail a page that never sets mono.
+// Both pages fetch the same stylesheet and the same font files from Google, so "did the
+// fonts arrive here at all" is the exact, false-positive-free condition.
+const PREFLIGHT = `(() => {
+  const fonts = performance.getEntriesByType('resource').filter((r) => r.name.includes('fonts.googleapis.com') || r.name.includes('fonts.gstatic.com'));
+  const arrived = fonts.filter((r) => r.transferSize > 0 || r.decodedBodySize > 0);
+  const faces = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/["']/g, ''));
+  return {
+    fontRequests: fonts.length,
+    fontResponses: arrived.length,
+    bodyFaceLoaded: faces.some((f) => f.indexOf('Plus Jakarta Sans') !== -1),
+    layoutWidth: document.documentElement.clientWidth,
+  };
+})()`;
+
+const browser = await chromium.launch({ args: ['--hide-scrollbars'] });
 const results = [];
 
 async function shot(url, width, cfg = {}) {
@@ -136,9 +169,10 @@ async function shot(url, width, cfg = {}) {
     await new Promise((r) => setTimeout(r, 150));
   });
   await page.waitForTimeout(300);
+  const pre = await page.evaluate(PREFLIGHT);
   const buf = await page.screenshot({ fullPage: true, mask: (cfg.mask || []).map(s => page.locator(s)), maskColor: '#FF00FF' });
   await ctx.close();
-  return buf;
+  return { buf, pre };
 }
 
 // Pixel diff inside the browser (no extra npm packages).
@@ -186,17 +220,32 @@ for (const s of states) {
   if (!c) { results.push({ id: s.id, status: 'NOT MAPPED', note: 'add this state to parity.config.mjs' }); continue; }
   if (c.skip) { results.push({ id: s.id, status: 'SKIPPED', note: c.skip }); continue; }
   for (const width of [1440, 390]) {
-    const ref = await shot(`${REF}/${s.id}.html`, width, { mask: c.refMask || c.mask, hideChrome: c.hideChrome });
-    const live = await shot(LIVE + c.route, width, c);
-    const d = await diff(ref, live);
+    // A measurement is only worth reporting when both pages are comparable: same faces
+    // loaded, and the requested width is the width they laid out in. Try twice, then say
+    // what was wrong instead of printing a ratio that means nothing.
+    let ref, live, preflight;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      ref = await shot(`${REF}/${s.id}.html`, width, { mask: c.refMask || c.mask, hideChrome: c.hideChrome });
+      live = await shot(LIVE + c.route, width, c);
+      const problems = [];
+      if (!ref.pre.fontResponses) problems.push(`no webfont arrived on the reference page (${ref.pre.fontRequests} font request(s))`);
+      if (!live.pre.fontResponses) problems.push(`no webfont arrived on the live page (${live.pre.fontRequests} font request(s))`);
+      if (!ref.pre.bodyFaceLoaded) problems.push('the body face (Plus Jakarta Sans) did not load on the reference page');
+      if (!live.pre.bodyFaceLoaded) problems.push('the body face (Plus Jakarta Sans) did not load on the live page');
+      if (ref.pre.layoutWidth !== width) problems.push(`reference page laid out at ${ref.pre.layoutWidth}px, not ${width}px`);
+      if (live.pre.layoutWidth !== width) problems.push(`live page laid out at ${live.pre.layoutWidth}px, not ${width}px`);
+      if (!problems.length) { preflight = null; break; }
+      preflight = `not comparable (attempt ${attempt}/2): ${problems.join('; ')} — the ratio below compares font metrics or viewport widths, not layout`;
+    }
+    const d = await diff(ref.buf, live.buf);
     const tag = `${s.id}@${width}`;
-    fs.writeFileSync(path.join(OUT, tag + '.ref.png'), ref);
-    fs.writeFileSync(path.join(OUT, tag + '.live.png'), live);
+    fs.writeFileSync(path.join(OUT, tag + '.ref.png'), ref.buf);
+    fs.writeFileSync(path.join(OUT, tag + '.live.png'), live.buf);
     fs.writeFileSync(path.join(OUT, tag + '.diff.png'), Buffer.from(d.png.split(',')[1], 'base64'));
-    const status = d.ratio <= MAX && Math.abs(d.heightA - d.heightB) <= 8 ? 'PASS' : 'FAIL';
+    const status = d.ratio <= MAX && Math.abs(d.heightA - d.heightB) <= 8 && !preflight ? 'PASS' : 'FAIL';
     // A failed state keeps the reason the config recorded for it, and gains the
     // three worst 60px bands, so the report says WHAT is off and WHERE it is.
-    const note = status === 'FAIL' ? [c.note, `worst bands ${d.bands.join(' · ')}`].filter(Boolean).join(' — ') : undefined;
+    const note = status === 'FAIL' ? [preflight, c.note, `worst bands ${d.bands.join(' · ')}`].filter(Boolean).join(' — ') : undefined;
     results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note });
   }
 }
