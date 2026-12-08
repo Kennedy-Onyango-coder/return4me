@@ -35,10 +35,13 @@ export default function ClaimPagination({
   const disablePrevious = atFirstPage || loading;
   const disableNext = !hasMore || loading;
 
+  // STEP 4 - this now renders inside the drawn table card's footer strip
+  // (AdminDataTable), so it is a plain row: the card owns the divider, the
+  // padding and the muted type.
   return (
     <nav
       aria-label={'Claims pages'}
-      className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-[var(--appearance-border)]"
+      className="flex w-full flex-col sm:flex-row items-center justify-between gap-3"
     >
       <p className="text-xs text-[var(--appearance-text-muted)]" aria-live="polite">
         {describePageRange(offset, shown)}

@@ -44,6 +44,28 @@ Every row is FAIL by the 2% threshold. That is expected on a first measurement
 of boards that changed wholesale in Delta 3, and the numbers are only useful as
 a starting line — none of them is a claim that the app regressed.
 
+## Re-measurement after the STEP 3 / STEP 4 ports
+
+The two admin screens ported onto the drawn artboard so far were measured again
+from the production build, with the same harness and the same threshold:
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--overview (STEP 3) | 20.91% → **19.35%** | 2834 (1668) | 39.27% → **35.59%** | 5202 (4277) |
+| AdminOps--claims (STEP 4) | 19.95% → **18.92%** | 1449 (1349) | 42.27% → **41.38%** | 2581 (3293) |
+
+Both remain far above the 2% threshold, and that is the expected shape of this
+comparison: the drawing is one board, while the live console wraps the same
+content in its own title band, sidebar and identity band, and the phone width
+additionally reflows the console's 9 columns against the drawing's 6. For a
+slice, the direction and the delta are the signal; the raw pairs are
+`artifacts/parity-overview-owed.txt` and `artifacts/parity-claims.txt`.
+
+What moved between the two Claims numbers is presentational only: the drawn table
+card and its footer strip (the pager now sits inside the card), the drawn filter
+card, and the shared drawer chrome. The request the section makes, the columns it
+shows and the audit a detail read triggers are untouched.
+
 
 ## How to read these, per identity
 
