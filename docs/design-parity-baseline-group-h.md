@@ -44,19 +44,20 @@ Every row is FAIL by the 2% threshold. That is expected on a first measurement
 of boards that changed wholesale in Delta 3, and the numbers are only useful as
 a starting line — none of them is a claim that the app regressed.
 
-## Re-measurement after the STEP 3 / STEP 4 ports
+## Re-measurement after the STEP 3-6 ports
 
-The two admin screens ported onto the drawn artboard so far were measured again
-from the production build, with the same harness and the same threshold:
+The admin screens ported onto the drawn artboard so far were measured again from
+the production build, with the same harness and the same threshold:
 
 | state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
 |---|---|---|---|---|
 | AdminOps--overview (STEP 3) | 20.91% → **19.35%** | 2834 (1668) | 39.27% → **35.59%** | 5202 (4277) |
 | AdminOps--claims (STEP 4) | 19.95% → **18.92%** | 1449 (1349) | 42.27% → **41.38%** | 2581 (3293) |
 | AdminOps--ledger (STEP 5) | 19.94% → **15.80%** | 2668 (1337) | 46.47% → **36.18%** | 4300 (3292) |
+| AdminOps--payout-integrity (STEP 6) | 19.20% → **16.41%** | 3046 (1522) | 47.67% → **43.11%** | 3707 (3353) |
 
-Both remain far above the 2% threshold, and that is the expected shape of this
-comparison: the drawing is one board, while the live console wraps the same
+All of them remain far above the 2% threshold, and that is the expected shape of
+this comparison: the drawing is one board, while the live console wraps the same
 content in its own title band, sidebar and identity band, and the phone width
 additionally reflows the console's 9 columns against the drawing's 6. For a
 slice, the direction and the delta are the signal; the raw pairs are
@@ -89,6 +90,75 @@ Drawn but deliberately not built on this board, with the reason:
 | one 6-column table mixing settlements and transactions | the console renders settlements as their own card with the real approval/payout guards and their re-authentication steps; folding them into the transactions table (and its read-only drawer) would move money controls away from those guards. |
 | clickable `<tr aria-selected>` | the row's reference is a real `<button>`, which is reachable and announced by a keyboard. |
 | settlement-stage chips (automatic payout due / blocked / payout processing / completed) | those stages describe a SETTLEMENT row, not a transaction row; the chips filter the transactions by the direction the table already prints, and the settlement card keeps its own live counts. |
+
+### STEP 6 — Payout integrity
+
+`artifacts/parity-payout-integrity.log`
+(`--only AdminOps--payout-integrity`, same harness, same threshold).
+
+The Payout Integrity board improved by **2.79 points at 1440** (19.20% → 16.41%)
+and **4.56 points at 390** (47.67% → 43.11%). Live height went **2680 → 3046** at
+1440 (ref 1522) and **2884 → 3707** at 390 (ref 3353): the board grew by the KPI
+strip, filter card and footer strip the console did not have, and at the phone
+width that growth closed most of the height gap (3707 against a 3353 reference)
+while at 1440 the drawn frame is one short board and the live page still carries
+the console title band above it.
+
+The two worst bands at 1440 are `y=2520-2700` — the payout reconciliation and
+destination-change panels **below** the board, which this slice deliberately left
+where they are. The hub table itself starts at `y=1820` live against `y=565` in
+the drawing, because the drawn 1440 frame is one board with no console title or
+identity band above it.
+
+Geometry of the board, live vs drawn at 1440: the hub table renders **1166 × 239**
+inside a **944**-wide card, and the hub aside **384 × 86** beside it. Against the
+drawn table (**738 × 280**) the columns are proportionally right (the live
+content column is 1344 wide against the drawing's 1058, ×1.27) but wider in
+absolute terms, because the drawn cells hold a badge and a label while these cells
+hold the sentence that says what the verdict means. Every prose cell is capped
+(`max-w-*`) so rows wrap instead of running one line forever — the un-capped
+version measured **2771 px** of table inside the same card. The table keeps
+`min-w-[56rem]` and its own `overflow-x-auto` region with `tabindex="0"`, which is
+the console's existing pattern for a dense table; the *page* does not scroll
+sideways at any width (document scrollWidth equals the viewport at 390, 768 and
+1440).
+
+The drawn aside is **898 px** tall and this one is 86 px, and that difference is
+a harness limitation rather than a build gap: the drawing has `PDC-031` selected,
+and the config's own note records that the harness has no row-selection helper
+yet (the same reason the 13 detail frames are unmeasured). Unselected, the honest
+thing to draw is the empty panel it shows — "Open a hub from the table…" — not a
+hub nobody picked. Selecting a row in a browser fills the panel from the row
+already in memory.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| `Period` select | the section reads one bulk dashboard payload; there is no date range, offset or limit to ask for, so a Period control would restate the payload rather than narrow it. The filter card says the filters narrow the *loaded* hubs. |
+| `Export CSV` | there is no export endpoint, so the control could not do what it says. |
+| `Needs provider check` / `Pending approval` chips | those describe rows of the OTHER two queues (payout reconciliation, destination changes), which are not rows of this table; filtering by them would silently empty a table that has nothing to hide. Those queues keep their own cards and counts below the board. |
+| one table mixing hubs, unresolved payouts and destination changes | folding them in would move a money control away from the panel that guards it (the rule the Ledger slice applied to settlements). |
+| clickable `<tr aria-selected>` | the row's reference is a real `<button>` inside `<th scope="row">`, which a keyboard can reach and a screen reader announces. |
+| correction / "fix destination" controls | this board states verdicts; it does not change where a hub is paid. The copy says so on every refused, unreadable and eligible row. |
+
+One copy rule carries the whole board: a verdict the console **could not read**
+is never given the refusal sentence. A refused hub reads "Settlement refuses this
+hub as it stands"; an unreadable one reads that nothing here knows whether
+settlement would pay it, and to treat it as not payable until a human checks it.
+Both are counted as `cannot be paid`, because that is how the section's own
+summary counts them — nothing unreadable is ever counted as payable, and no
+unreadable value is ever rendered as `0`.
+
+Copy the drawing does not carry, and should gain if it is ever re-exported —
+these are the lines the live board says that the mockup has no equivalent for:
+
+| live-only line | what it protects |
+|---|---|
+| `Verdicts read from the dashboard at <time>.` (above the board, `aria-live`) | every verdict on the screen is the age of the payload it came from; a failed refresh says the figures are an OLDER reading, and an unrecorded time says the age is unknown rather than implying freshness. |
+| `Hubs the launch payout policy would pay as they stand` and `N of these carry a verdict this console cannot read` | the first tile states what the count MEANS, and the tile says how much of its own number the console could not read instead of leaving the operator to trust it. |
+| `Open a hub from the table to read its launch-policy verdict… Opening a hub issues no request.` | the unselected aside states the panel is empty because nothing is selected — not because there is nothing to say — and that opening one reads nothing new. |
+| the two statements under the table (section state, launch-policy note) | the section's own sentence about whether the payload carried a readable hub list, and the policy statement, read directly under the table they describe instead of in a card of their own. |
 
 
 ## How to read these, per identity
@@ -142,7 +212,8 @@ node design/return4me-design-handoff/tools/design-parity.mjs --only DarkMode
 
 Raw runs: `artifacts/parity-claimant.log`, `artifacts/parity-adminops.log`,
 `artifacts/parity-admin.log`, `artifacts/parity-dark.log`, and the per-slice
-re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log`.
+re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log` /
+`artifacts/parity-payout-integrity.log`.
 HTML report:
 `artifacts/design-parity/index.html` (overwritten by each run, so the last run —
 DarkMode — is the one on disk; the four runs above are the record).

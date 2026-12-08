@@ -31,10 +31,10 @@ import {
   findAssignmentCandidate,
   selectableAssignmentCandidates,
 } from '../services/adminAssignmentCandidates';
-// PROGRAMME 1 — `Banknote` and `ScrollText` are the two icons the nav registry
-// already uses for the two sections this batch adds (Payout Integrity, Audit
-// Log). They are imported here because the sidebar renders its own buttons.
-import { ShieldCheck, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, Banknote, ScrollText, BellRing, Menu } from 'lucide-react';
+// PROGRAMME 1 — the sidebar's icons come from the nav registry
+// (admin/shell/adminNavRegistry.ts) through `item.icon`; the lucide list below is
+// what this file draws itself.
+import { ShieldCheck, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
 // BATCH 1 (shared admin visual language) — the console reuses the SAME design
 // system every other surface uses. These are presentation primitives only:
 // they hold no data, make no requests and change no behaviour.
@@ -177,7 +177,7 @@ import { ADMIN_MOBILE_DRAWER_ID } from './ui/adminTokens';
 //     GET /api/admin/payout-reconciliation.
 //   * Audit Log (WS4) reads GET /api/admin/audit-logs — a bounded, newest-first
 //     window. Nothing on either surface can write, retry or delete anything.
-import PayoutIntegrityHubsTable from './admin/payouts/PayoutIntegrityHubsTable';
+import PayoutIntegrityWorkspace from './admin/payouts/PayoutIntegrityWorkspace';
 // ONE-TIME SECOND-ADMIN PROVISIONING (Administrator Management) — a
 // self-contained card over POST /api/admin/provision-admin (the backend from
 // 6af77c2). It takes the console's session token as a prop, mints no session
@@ -3368,6 +3368,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     payoutIntegritySource,
     payoutIntegritySummary,
   );
+  // STEP 7 (GROUP H) — the launch-policy statement, kept word for word from the
+  // card this section used to draw, then handed to the board so it is read directly
+  // under the table it describes. `dashboardData?.stats` is read with optional
+  // chaining: an absent reading must fall through to the "not reported" wording,
+  // not throw.
+  const payoutPolicyNote = !dashboardData
+    ? ''
+    : isReported(dashboardData.stats?.payoutIneligibleAgentsCount)
+      ? `${inFlightCountLabel(dashboardData.stats?.payoutIneligibleAgentsCount)} registered hub(s) cannot be paid as they stand. The table above states the verdict for every hub in the payload.`
+      : 'This server build does not report how many hubs the launch policy refuses. The table above is the statement of record — read it as unknown, not as zero.';
 
   // UX-14 — the admin authentication gate's single "a request is in flight"
   // flag. The credential step and the 2FA step are mutually exclusive, so the
@@ -6961,23 +6971,29 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             </p>
           )}
 
-          <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-2">
-            <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest flex items-center gap-2">
-              <Banknote size={ICON_SIZE.ui} aria-hidden="true" />
-              {'Launch payout policy'}
-            </h3>
-            <p className="text-body text-[var(--appearance-text-muted)]">
-              {isReported(dashboardData.stats?.payoutIneligibleAgentsCount)
-                ? (`${inFlightCountLabel(dashboardData.stats?.payoutIneligibleAgentsCount)} registered hub(s) cannot be paid as they stand. The table below states the verdict for every hub in the payload.`)
-                : ('This server build does not report how many hubs the launch policy refuses. The table below is the statement of record — read it as unknown, not as zero.')}
-            </p>
-          </div>
+          {/* STEP 7 (GROUP H - item 5) — THE DRAWN PAYOUT BOARD. The KPI strip,
+              filter card, hub table, hub aside and the two statements under it are
+              one contained surface now (`admin/payouts/PayoutIntegrityWorkspace`),
+              the way the Claims, Ledger and Disputes slices are. The board owns the
+              view state an operator drives (filters, page, open hub) and nothing
+              else: it issues no request, and the hub rows and their verdicts are
+              still the ones this dashboard payload already returned.
 
-          <PayoutIntegrityHubsTable rows={payoutIntegrityRows} />
-
-          <p className="text-caption text-[var(--appearance-text-muted)]">
-            {payoutIntegritySentence}
-          </p>
+              The launch-policy wording is unchanged; it is passed in below rather
+              than drawn in its own card, so it sits directly under the table it
+              describes. The two OTHER queues the drawing mixes into this board keep
+              the panels they already have, below, with their own guards - payout
+              reconciliation behind its disclosure, destination changes in their own
+              panel. */}
+          <PayoutIntegrityWorkspace
+            rows={payoutIntegrityRows}
+            source={payoutIntegritySource}
+            summary={payoutIntegritySummary}
+            sentence={payoutIntegritySentence}
+            policyNote={payoutPolicyNote}
+            unresolvedPayoutsCount={dashboardData?.stats?.unresolvedPayoutsCount}
+            regionLabel={'Payout eligibility by hub'}
+          />
 
           {/* PHASE 2 — the admin workflow for agent payout destination changes.
               It sits in Payout Integrity because it changes where an agent is paid.
