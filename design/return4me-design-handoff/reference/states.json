@@ -303,16 +303,6 @@
     }
   },
   {
-    "id": "Claimant--found",
-    "board": "Claimant",
-    "state": "found",
-    "route": "/account",
-    "props": {},
-    "stateOverrides": {
-      "tab": "found"
-    }
-  },
-  {
     "id": "Claimant--profile",
     "board": "Claimant",
     "state": "profile",
@@ -501,6 +491,345 @@
     "props": {},
     "stateOverrides": {
       "plat": "x"
+    }
+  },
+  {
+    "id": "DarkMode--dark",
+    "board": "DarkMode",
+    "state": "dark",
+    "route": "/",
+    "props": {},
+    "stateOverrides": {
+      "dark": true
+    }
+  },
+  {
+    "id": "DarkMode--light",
+    "board": "DarkMode",
+    "state": "light",
+    "route": "/",
+    "props": {},
+    "stateOverrides": {
+      "dark": false
+    }
+  },
+  {
+    "id": "AdminOps--overview",
+    "board": "AdminOps",
+    "state": "overview",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "overview"
+    }
+  },
+  {
+    "id": "AdminOps--claims",
+    "board": "AdminOps",
+    "state": "claims",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "claims"
+    }
+  },
+  {
+    "id": "AdminOps--claims-settle-dialog",
+    "board": "AdminOps",
+    "state": "claims-settle-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "ledger",
+      "dlg": "settle"
+    }
+  },
+  {
+    "id": "AdminOps--ledger",
+    "board": "AdminOps",
+    "state": "ledger",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "ledger"
+    }
+  },
+  {
+    "id": "AdminOps--disputes",
+    "board": "AdminOps",
+    "state": "disputes",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "disputes"
+    }
+  },
+  {
+    "id": "AdminOps--dispute-adjudication",
+    "board": "AdminOps",
+    "state": "dispute-adjudication",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "disputes",
+      "sel": "DSP-212",
+      "open": true
+    }
+  },
+  {
+    "id": "AdminOps--payout-integrity",
+    "board": "AdminOps",
+    "state": "payout-integrity",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "payout",
+      "sel": "PDC-031"
+    }
+  },
+  {
+    "id": "AdminOps--payout-reauth-dialog",
+    "board": "AdminOps",
+    "state": "payout-reauth-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "payout",
+      "sel": "PDC-031",
+      "dlg": "destApprove"
+    }
+  },
+  {
+    "id": "AdminOps--webhooks",
+    "board": "AdminOps",
+    "state": "webhooks",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "webhooks"
+    }
+  },
+  {
+    "id": "AdminOps--agent-hub",
+    "board": "AdminOps",
+    "state": "agent-hub",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "agents"
+    }
+  },
+  {
+    "id": "AdminOps--agent-hub-detail",
+    "board": "AdminOps",
+    "state": "agent-hub-detail",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "agents",
+      "sel": "AGT-0014",
+      "open": true
+    }
+  },
+  {
+    "id": "AdminOps--agent-hub-pending-detail",
+    "board": "AdminOps",
+    "state": "agent-hub-pending-detail",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "agents",
+      "sel": "AGT-0120",
+      "open": true
+    }
+  },
+  {
+    "id": "AdminOps--agent-warn-dialog",
+    "board": "AdminOps",
+    "state": "agent-warn-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "agents",
+      "sel": "AGT-0014",
+      "open": true,
+      "dlg": "warn"
+    }
+  },
+  {
+    "id": "AdminOps--found-items",
+    "board": "AdminOps",
+    "state": "found-items",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "found"
+    }
+  },
+  {
+    "id": "AdminOps--found-item-detail",
+    "board": "AdminOps",
+    "state": "found-item-detail",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "found",
+      "sel": "R4M-342KFJ",
+      "open": true
+    }
+  },
+  {
+    "id": "AdminOps--found-photo-zoom",
+    "board": "AdminOps",
+    "state": "found-photo-zoom",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "found",
+      "sel": "R4M-342KFJ",
+      "open": true,
+      "zoom": "Uploaded photo (full size)"
+    }
+  },
+  {
+    "id": "AdminOps--found-reassign-dialog",
+    "board": "AdminOps",
+    "state": "found-reassign-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "found",
+      "sel": "R4M-801YAI",
+      "open": true,
+      "dlg": "editItem"
+    }
+  },
+  {
+    "id": "AdminOps--found-withdraw-dialog",
+    "board": "AdminOps",
+    "state": "found-withdraw-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "found",
+      "sel": "R4M-717HER",
+      "dlg": "withdraw"
+    }
+  },
+  {
+    "id": "AdminOps--stranded",
+    "board": "AdminOps",
+    "state": "stranded",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "stranded"
+    }
+  },
+  {
+    "id": "AdminOps--lost-reports",
+    "board": "AdminOps",
+    "state": "lost-reports",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "lost"
+    }
+  },
+  {
+    "id": "AdminOps--lost-classify-dialog",
+    "board": "AdminOps",
+    "state": "lost-classify-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "lost",
+      "sel": "LR-5519",
+      "dlg": "classify"
+    }
+  },
+  {
+    "id": "AdminOps--manual-review",
+    "board": "AdminOps",
+    "state": "manual-review",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "review"
+    }
+  },
+  {
+    "id": "AdminOps--manual-review-detail",
+    "board": "AdminOps",
+    "state": "manual-review-detail",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "review",
+      "sel": "R4M-801YAI",
+      "open": true
+    }
+  },
+  {
+    "id": "AdminOps--outbox",
+    "board": "AdminOps",
+    "state": "outbox",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "outbox"
+    }
+  },
+  {
+    "id": "AdminOps--categories-fees",
+    "board": "AdminOps",
+    "state": "categories-fees",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "categories"
+    }
+  },
+  {
+    "id": "AdminOps--categories-form-dialog",
+    "board": "AdminOps",
+    "state": "categories-form-dialog",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "categories",
+      "sel": "CAT-01",
+      "dlg": "catForm"
+    }
+  },
+  {
+    "id": "AdminOps--payment-strikes",
+    "board": "AdminOps",
+    "state": "payment-strikes",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "strikes"
+    }
+  },
+  {
+    "id": "AdminOps--administrators",
+    "board": "AdminOps",
+    "state": "administrators",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "admins"
+    }
+  },
+  {
+    "id": "AdminOps--audit-log",
+    "board": "AdminOps",
+    "state": "audit-log",
+    "route": "/console",
+    "props": {},
+    "stateOverrides": {
+      "sec": "audit"
     }
   }
 ]

@@ -202,11 +202,306 @@ const browseCategories = [
   { id: 'wallet-with-contents', name_en: 'Wallet with contents' },
 ];
 
+// ---------------------------------------------------------------------------
+// GROUP H — THE SIGNED-IN SURFACES (/account, /console, the appearance theme)
+// ---------------------------------------------------------------------------
+// Everything below is a HARNESS fixture: it is registered on the page's own
+// network and never touches src/. Each payload mirrors a contract that already
+// exists in the repository — /api/customer/me (services/customerAuth.ts),
+// /api/customer/claims, /api/admin/dashboard and the read-only console windows —
+// and the shapes are the ones scripts/audit-responsive.mjs asserts against those
+// same contracts (claimListRow / agentRow / dashboardPayload / agentQueuePayload).
+// Nothing is invented to make a page look finished: a state whose data the live
+// console cannot draw is left NOT MAPPED with its reason.
+
+// The console's identity chip derives the administrator from the session token
+// (src/services/adminSession.ts). This is a syntactically valid, unverified,
+// display-only session with no privileges, the same one the responsive audit
+// uses, so the chip renders exactly as it does for a real one.
+const ADMIN_JWT = (() => {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ username: 'design.parity.admin', role: 'admin' })}.paritysignature`;
+})();
+
+// One claim row exactly as GET /api/customer/claims publishes it. Only `status`
+// changes between the drawn Claimant states, so the frames differ for the reason
+// the designer drew them apart — a claim awaiting payment, a claim held in
+// escrow, a claim settled — and not because the fixture changed shape.
+const claimRow = (n, status, overrides = {}) => ({
+  id: `CLAIM-${n}`,
+  status,
+  is_active: true,
+  created_at: '2026-02-10T10:00:00.000Z',
+  updated_at: '2026-02-11T10:00:00.000Z',
+  claimant_phone: '0712***678',
+  verification_tier: 'standard',
+  has_paid: status !== 'pending_payment',
+  paid_at: status === 'pending_payment' ? null : '2026-02-10T11:00:00.000Z',
+  payment_state: status === 'pending_payment' ? 'unpaid' : 'paid',
+  financial_state: 'escrow_held',
+  agent_confirmed_at: '2026-02-11T09:00:00.000Z',
+  item: {
+    id: `ITEM-${n}`,
+    category_id: 'national-id',
+    category_name_en: 'National ID',
+    status: 'at_agent',
+    is_sensitive_document: true,
+    flagged_for_review: false,
+  },
+  agent: { id: 'AGENT-1', business_name: 'Umoja Handover Hub 1 Ltd' },
+  dispute: { state: 'none', id: null, role: null, snapshot_incomplete: false },
+  ...overrides,
+});
+
+const CUSTOMER_ME = {
+  customer: {
+    id: 'PARITY-CUSTOMER',
+    full_name: 'Wanjiru Kamau',
+    phone: '+254712345678',
+    email: 'claimant@example.test',
+    status: 'active',
+    created_at: '2026-01-01T00:00:00.000Z',
+    updated_at: '2026-01-01T00:00:00.000Z',
+  },
+};
 // Signed-out public chrome, the same state the artboards draw.
 const mockPublicChrome = async (page) => {
   await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/customer/me', (route) => route.fulfill({ status: 401, json: { error: 'Not signed in' } }));
   await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+};
+
+
+
+/**
+ * The signed-in claimant session.
+ *
+ * The real session is an httpOnly cookie (services/customerAuth.ts) resolved
+ * through GET /api/customer/me, so the harness answers THAT endpoint the way the
+ * server would for a signed-in browser. No token is written and no auth code is
+ * touched: the page cannot tell this apart from a real session.
+ */
+const mockClaimantSession = async (page, claims = [claimRow(1, 'escrow_held')]) => {
+  await page.route('**/api/customer/me', (route) => route.fulfill({ json: CUSTOMER_ME }));
+  await page.route('**/api/customer/claims', (route) => route.fulfill({ json: { claims } }));
+  await page.route('**/api/customer/notifications', (route) => route.fulfill({ json: { notifications: [] } }));
+  await page.route('**/api/lost-reports*', (route) => route.fulfill({ json: { reports: [], matches: [] } }));
+  await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
+  await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+};
+
+/**
+ * The appearance the artboard's DarkMode frames draw.
+ *
+ * The live AppearanceControl persists `return4me.appearance` through
+ * persistAppearance() (src/utils/appearancePreference.ts) and the root element
+ * carries `data-theme`. Writing the same key with the same accepted value before
+ * the first paint is the app's own mechanism — not a style injected by the
+ * harness — so the dark frame is measured against the app's dark theme.
+ */
+const mockAppearance = async (page, preference) => {
+  await page.addInitScript((value) => {
+    try { window.localStorage.setItem('return4me.appearance', value); } catch { /* restricted storage */ }
+  }, preference);
+  await page.route('**/api/items/search', (route) => route.fulfill({ json: mainDefaultItems }));
+  await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
+  await page.route('**/api/stats', (route) => route.fulfill({ json: { activeAgentsCount: 42 } }));
+  await page.route('**/api/customer/me', (route) => route.fulfill({ status: 401, json: { error: 'Not signed in' } }));
+  await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+};
+
+// ---------------------------------------------------------------------------
+// THE ADMIN CONSOLE (/console)
+// ---------------------------------------------------------------------------
+// The console reads ONE dashboard payload for its counts and lists, plus the
+// read-only window each section opens on entry. The rows below are the ones
+// scripts/audit-responsive.mjs already exercises against those same endpoints, so
+// a section is measured with the data the live console really renders — never
+// with a guessed shape. The harness only opens screens; it never issues a POST.
+const adminAgentRow = (n, status) => ({
+  id: `AGENT-${n}`,
+  business_name: `Umoja Handover Hub ${n} Ltd`,
+  contact_phone: '+254700000001',
+  contact_email: 'hub@example.test',
+  location_address: 'Kimathi Street, Nairobi',
+  location_source: 'gps',
+  coordinate_source: 'device',
+  latitude: -1.2833,
+  longitude: 36.8167,
+  mpesa_till_or_paybill: '123456',
+  payout_method_type: 'Till Number',
+  status,
+  refundable_deposit: 500,
+  rating: 4.5,
+  rating_count: 12,
+  needs_manual_geocoding: false,
+  warning_count: 2,
+  last_warning_reason: 'Late handover',
+  last_warning_at: '2026-02-02T00:00:00.000Z',
+  created_at: '2026-01-01T00:00:00.000Z',
+  total_earned: 3400,
+  completed_payouts_count: 6,
+});
+
+const adminItemRow = (n, status) => ({
+  id: `ITEM-${n}`,
+  category_id: 'national-id',
+  category_name_en: 'National ID',
+  photo_url: 'photo-key.jpg',
+  ocr_extracted_number: `1234567${n}`,
+  ocr_extracted_name: 'JOHN DOE',
+  verified_category_id: 'national-id',
+  verified_name: 'JOHN KAMAU',
+  verified_document_number: `1234567${n}`,
+  verification_status: 'verified',
+  location_description: 'Kimathi Street, Nairobi CBD',
+  found_county: 'Nairobi',
+  finder_phone: '+254712345678',
+  assigned_agent_id: 'AGENT-1',
+  status,
+  flaggedForReview: true,
+  isDescriptionOnly: false,
+  description: 'Found near the bus stop matatu stage',
+  is_sensitive_document: true,
+  agent_assignment_method: 'gps',
+  agent_assignment_distance_km: 1.2,
+  needs_manual_agent_reassignment: false,
+  created_at: '2026-01-01T09:15:00.000Z',
+  reputation: { total_reports: 3, rejected_reports: 0, autoFlag: false },
+  admin_reputation: { total_reports: 3, rejected_reports: 0, autoFlag: false },
+});
+
+const adminDashboardPayload = ({ socialPublishingPaused = false } = {}) => ({
+  stats: {
+    pendingAgentsCount: 2, itemsInReviewCount: 1, itemsAtAgentCount: 3,
+    escrowHeldAmount: 2400, escrowHeldCount: 2, disputesOpenCount: 1, totalRevenue: 18600,
+  },
+  agents: [adminAgentRow(1, 'pending'), adminAgentRow(2, 'active')],
+  disputes: [{
+    id: 'DISPUTE-1',
+    item_id: 'ITEM-1',
+    created_at: '2026-02-12T08:00:00.000Z',
+    resolved_by: null,
+    resolved_claim_id: null,
+    resolved_at: null,
+    claimants: [
+      { role: 'original', claim_id: 'CLAIM-1', owner_phone: '0712***678', claim_status: 'escrow_held', has_paid_escrow: true },
+      { role: 'contesting', claim_id: 'CLAIM-2', owner_phone: '0700***321', claim_status: 'pending_payment', has_paid_escrow: false },
+    ],
+  }],
+  items: [adminItemRow(1, 'awaiting_dropoff'), adminItemRow(2, 'at_agent'), adminItemRow(3, 'verified')],
+  ledger: [1, 2, 3].map((n) => ({
+    id: `LED-${n}`, claim_id: `CLAIM-${n}`, type: n === 1 ? 'platform_fee' : 'agent_payout',
+    amount: 1200 + n, status: 'completed', created_at: '2026-02-11T12:00:00.000Z',
+  })),
+  pendingSettlements: [{
+    claim_id: 'CLAIM-3', item_id: 'ITEM-3', settle_at: '2026-02-16T10:00:00.000Z',
+    agent_business_name: 'Umoja Handover Hub 1 Ltd', agent_id: 'AGENT-1', finder_share: 800, amount: 1600,
+  }],
+  auditLogs: [{
+    id: 'AUD-1', action: 'AGENT_APPROVED', admin_user: 'audit.admin',
+    created_at: '2026-02-11T13:00:00.000Z', details: 'Approved agent AGENT-1',
+  }],
+  currentAdminTopEnabled: true,
+  socialPublishingPaused,
+});
+
+/**
+ * The signed-in console.
+ *
+ * `admin_token` is the app's own persistence (App.tsx handleSetAdminToken), so it
+ * is written by an init script before the first paint rather than by reaching into
+ * React. Every other answer below is a read-only endpoint the console calls on
+ * entry; the console decides what to render from them exactly as it does in
+ * production, and a section missing its data still renders missing.
+ */
+const mockAdminConsole = async (page, { socialPublishingPaused = false } = {}) => {
+  await page.addInitScript((token) => {
+    try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
+  }, ADMIN_JWT);
+  await page.route('**/api/admin/dashboard', (route) => route.fulfill({
+    json: adminDashboardPayload({ socialPublishingPaused }),
+  }));
+  await page.route('**/api/admin/settings/pause-status', (route) => route.fulfill({
+    json: { success: true, statuses: { claimsPaused: false, socialPublishingPaused } },
+  }));
+  await page.route('**/api/admin/social-publications*', (route) => route.fulfill({ json: { publications: [] } }));
+  await page.route('**/api/admin/audit-logs*', (route) => route.fulfill({
+    json: { limit: 50, action: null, count: 0, items: [] },
+  }));
+  await page.route('**/api/admin/webhook-deliveries*', (route) => route.fulfill({
+    json: {
+      success: true,
+      data: [{
+        id: 'WHD-PARITY-1', provider: 'intasend', eventTopic: 'collection_event',
+        eventCategory: 'collection_complete', authenticated: true, status: 'reconciled',
+        outcomeCode: null, retryable: null, httpStatus: 200, claimId: 'CLAIM-1',
+        paymentSessionId: 'PS-1', providerInvoiceId: 'INV-1', providerReference: 'REF-1',
+        payloadFingerprint: null, diagnostic: null, receivedAt: '2026-02-11T10:00:00.000Z',
+        processedAt: '2026-02-11T10:00:01.000Z', incomplete: false,
+        sessionResolution: 'resolved_by_this_delivery',
+      }],
+      pagination: { limit: 25, offset: 0, hasMore: false },
+    },
+  }));
+  await page.route('**/api/admin/agent-payout-destination-changes*', (route) => route.fulfill({
+    json: { requests: [], has_more: false },
+  }));
+  await page.route('**/api/admin/stranded-items*', (route) => route.fulfill({
+    json: {
+      headline: 'No items are currently stranded at inactive hubs.',
+      generated_at: '2026-01-01T00:00:00.000Z',
+      totals: { stranded: 0, releasable: 0, custody_review_required: 0, hubs: 0 },
+      rows: [],
+    },
+  }));
+  await page.route('**/api/admin/category-proposals*', (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/admin/categories', (route) => route.fulfill({ json: browseCategories }));
+  await page.route('**/api/admin/notifications', (route) => route.fulfill({
+    json: {
+      notifications: [{
+        id: 'N-1', eventType: 'CLAIM_PAID', channel: 'email', provider: 'resend',
+        status: 'delivered', recipientReference: 'a***@example.test', lastError: null,
+        attemptCount: 1, retryAttemptCount: 0,
+      }],
+    },
+  }));
+  await page.route('**/api/admin/payment-strikes', (route) => route.fulfill({ json: { success: true, strikes: [] } }));
+  await page.route('**/api/admin/refund-reconciliation', (route) => route.fulfill({
+    json: { success: true, reclaimable: [], completed: [] },
+  }));
+  await page.route('**/api/admin/claims*', (route) => route.fulfill({
+    json: { claims: [claimRow(1, 'escrow_held')], total: 1, page: 1, pageSize: 20, totalPages: 1 },
+  }));
+  await page.route('**/api/admin/agents*', (route) => route.fulfill({
+    json: { agents: [adminAgentRow(1, 'pending'), adminAgentRow(2, 'active')], success: true, documents: [] },
+  }));
+  await page.route('**/api/admin/lost-reports*', (route) => route.fulfill({
+    json: { reports: [], total: 0, page: 1, totalPages: 1 },
+  }));
+  await page.route('**/api/customer/me', (route) => route.fulfill({ status: 401, json: { error: 'Not signed in' } }));
+  await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+};
+
+/**
+ * The console mounts a section from `activeTab`, and the sidebar that sets it is
+ * `.r4m-admin-nav > button`, in the order of ADMIN_SECTION_IDS
+ * (src/adminNavRegistry.ts) — the audit navigates by the same index. The click
+ * goes through the DOM so a collapsed drawer at 390 still switches section.
+ */
+const ADMIN_NAV = {
+  stats: 0, claims: 1, ledger: 2, disputes: 3, payouts: 4, webhook_deliveries: 5,
+  agents: 6, found_items: 7, stranded_items: 8, lost_reports: 9, review: 10,
+  notifications: 11, social: 12, categories: 13, strikes: 14, security: 15, audit: 16,
+};
+
+const openAdminSection = async (page, section) => {
+  const index = ADMIN_NAV[section];
+  await page.evaluate((i) => {
+    const button = document.querySelectorAll('.r4m-admin-nav > button')[i];
+    if (button) button.click();
+  }, index);
+  await page.waitForTimeout(400);
 };
 
 // The two item-detail states draw ONE item each. Every field below is a field
@@ -448,6 +743,110 @@ const fillLostMarks = async (page) => {
  * banner into place.
  */
 const LOST_ROUTE = '/report-lost?q=national%20id&county=Nairobi%20City';
+
+// ---------------------------------------------------------------------------
+// THE CONSOLE'S STATES — AdminOps, AdminPublishing, SocialPosts
+// ---------------------------------------------------------------------------
+// The console is ONE route (/console) whose section is React state, so a state is
+// reached by opening the section the drawing was taken from. The mapping is the
+// section registry's own vocabulary (src/adminNavRegistry.ts) against the
+// artboard's `sec` override:
+//
+//   overview → stats      claims → claims        ledger → ledger
+//   disputes → disputes   payout → payouts       webhooks → webhook_deliveries
+//   agents → agents       found → found_items    stranded → stranded_items
+//   lost → lost_reports   review → review        outbox → notifications
+//   categories → categories   strikes → strikes  admins → security
+//   audit → audit
+//
+// Frames that are a row-level DETAIL or a DIALOG rather than a section are not
+// measured here: the harness can open a section, but it has no row/dialog helper,
+// so measuring one would report its parent section's pixels against a detail
+// drawing — a number that says nothing about either. They are listed with that
+// reason instead of being quietly dropped.
+const consoleSection = (section, extra = {}) => ({
+  route: '/console',
+  setup: async (page) => { await mockAdminConsole(page); },
+  after: async (page) => { await openAdminSection(page, section); },
+  mask: [],
+  ...extra,
+});
+
+const consoleNotMapped = (reason) => ({
+  route: '/console',
+  setup: async (page) => { await mockAdminConsole(page); },
+  skip: reason,
+  mask: [],
+});
+
+const CONSOLE_DETAIL_REASON = 'the drawing is a row-level detail/dialog opened from inside its section; the harness has section helpers but no row/dialog helper, so it is not measured rather than measured as its parent section';
+
+const adminOpsStates = () => ({
+  'AdminOps--overview': consoleSection('stats'),
+  'AdminOps--claims': consoleSection('claims'),
+  'AdminOps--ledger': consoleSection('ledger'),
+  'AdminOps--disputes': consoleSection('disputes'),
+  'AdminOps--payout-integrity': consoleSection('payouts', {
+    note: 'the section is measured as it opens; the drawing also has PDC-031 selected in the payout-destination table, and the harness has no row-selection helper yet',
+  }),
+  'AdminOps--webhooks': consoleSection('webhook_deliveries'),
+  'AdminOps--agent-hub': consoleSection('agents'),
+  'AdminOps--found-items': consoleSection('found_items'),
+  'AdminOps--stranded': consoleSection('stranded_items'),
+  'AdminOps--lost-reports': consoleSection('lost_reports'),
+  'AdminOps--manual-review': consoleSection('review'),
+  'AdminOps--outbox': consoleSection('notifications'),
+  'AdminOps--categories-fees': consoleSection('categories'),
+  'AdminOps--payment-strikes': consoleSection('strikes'),
+  'AdminOps--administrators': consoleSection('security'),
+  'AdminOps--audit-log': consoleSection('audit'),
+  'AdminOps--claims-settle-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Ledger → settle)`),
+  'AdminOps--dispute-adjudication': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Disputes → DSP-212)`),
+  'AdminOps--payout-reauth-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Payout integrity → destination approve, which also needs the console re-authentication step)`),
+  'AdminOps--agent-hub-detail': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Agent hub → AGT-0014)`),
+  'AdminOps--agent-hub-pending-detail': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Agent hub → AGT-0120)`),
+  'AdminOps--agent-warn-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Agent hub → warn)`),
+  'AdminOps--found-item-detail': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Found items → R4M-342KFJ)`),
+  'AdminOps--found-photo-zoom': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Found items → uploaded photo, full size)`),
+  'AdminOps--found-reassign-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Found items → reassign)`),
+  'AdminOps--found-withdraw-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Found items → withdraw)`),
+  'AdminOps--lost-classify-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Lost reports → classify)`),
+  'AdminOps--manual-review-detail': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Manual review → R4M-801YAI)`),
+  'AdminOps--categories-form-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Categories → catalogue form)`),
+});
+
+// The agent hub is a single page, so its five drawn frames have no per-frame live
+// counterpart to compare against (see the note at the states that use this).
+const agentFrameReason = () => ({
+  route: '/agent_portal',
+  skip: 'the agent hub is one page — queue, drop-offs, handovers, earnings and payout settings are stacked sections, not tabs — so a full-page capture cannot be compared with one of the five drawn frames; the hub is measured once, as the page it is, by scripts/audit-responsive.mjs',
+  mask: [],
+});
+
+// AdminPublishing and SocialPosts are drawn as a publishing workspace with its own
+// tri-tab queue and feed/square/story/Telegram/X previews. The live console mounts
+// ONE Social section, and the only publication envelope asserted anywhere in the
+// repo is the empty one (`{ publications: [] }`), so a filled queue here would be
+// a fixture being measured, not the app. Both boards are listed with that reason
+// and become measurable when the workspace itself ships.
+const PUBLISHING_REASON = 'the drawing is the publications workspace (queue / published / failed tabs with a selected document); the live console mounts one Social section, and the only publication envelope the repo asserts is the empty one — a filled queue would be a fixture, not the app';
+
+const adminPublishingStates = () => ({
+  'AdminPublishing--queue-awaiting': consoleNotMapped(PUBLISHING_REASON),
+  'AdminPublishing--document-selected': consoleNotMapped(PUBLISHING_REASON),
+  'AdminPublishing--published': consoleNotMapped(PUBLISHING_REASON),
+  'AdminPublishing--failed': consoleNotMapped(PUBLISHING_REASON),
+  'AdminPublishing--reject-dialog': consoleNotMapped(PUBLISHING_REASON),
+  'AdminPublishing--takedown-dialog': consoleNotMapped(PUBLISHING_REASON),
+});
+
+const socialPostsStates = () => ({
+  'SocialPosts--feed': consoleNotMapped(PUBLISHING_REASON),
+  'SocialPosts--square': consoleNotMapped(PUBLISHING_REASON),
+  'SocialPosts--story': consoleNotMapped(PUBLISHING_REASON),
+  'SocialPosts--feed-telegram': consoleNotMapped(PUBLISHING_REASON),
+  'SocialPosts--feed-x': consoleNotMapped(PUBLISHING_REASON),
+});
 
 export default {
   'Main--default': {
@@ -927,23 +1326,107 @@ export default {
     mask: [],
     note: 'the drawing draws its Register tab on the same page; the live route has no registration form, because registration belongs to the account surface it opens',
   },
-  'Claimant--overview': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--claims': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--claims-paying': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--claims-paid-code': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--lost': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--found': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Claimant--profile': { route: '/account', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Agent--queue': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Agent--handovers': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Agent--handovers-verified': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Agent--earnings': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Agent--payout': { route: '/agent_portal', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Admin--default': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'Admin--publishing-paused': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'SocialPosts--feed': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'SocialPosts--square': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'SocialPosts--story': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'SocialPosts--feed-telegram': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
-  'SocialPosts--feed-x': { route: '/console', /* setup: async (page) => {}, after: async (page) => {}, mask: [] */ },
+  // ---------------------------------------------------------------------------
+  // GROUP H — THE DRAWN SIGNED-IN BOARDS
+  // ---------------------------------------------------------------------------
+  // CLAIMANT (/account). The account surface keeps its section in the URL
+  // (`?section=` — CustomerDashboard#readAccountSectionFromLocation), so the five
+  // drawn sections are reached by route, not by a click. The session, the claims
+  // and the notifications come from the fixtures above; the frames differ because
+  // the claim really is in a different state, which is what the designer drew.
+  'Claimant--overview': {
+    route: '/account',
+    setup: async (page) => {
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+    },
+    mask: [],
+  },
+  'Claimant--claims': {
+    route: '/account?section=claims',
+    setup: async (page) => {
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+    },
+    mask: [],
+  },
+  'Claimant--claims-paying': {
+    route: '/account?section=claims',
+    setup: async (page) => {
+      // The claim the drawing shows awaiting payment: unpaid, no escrow yet.
+      await mockClaimantSession(page, [
+        claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
+        claimRow(2, 'escrow_held'),
+      ]);
+    },
+    mask: [],
+  },
+  'Claimant--claims-paid-code': {
+    route: '/account?section=claims',
+    setup: async (page) => {
+      // Paid, held in escrow, agent confirmed — the state in which the handover
+      // code is issued.
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'settled')]);
+    },
+    mask: [],
+  },
+  'Claimant--lost': {
+    route: '/account?section=lost',
+    setup: async (page) => {
+      await mockClaimantSession(page);
+    },
+    mask: [],
+  },
+  'Claimant--profile': {
+    route: '/account?section=security',
+    setup: async (page) => {
+      await mockClaimantSession(page);
+    },
+    mask: [],
+  },
+
+  // AGENT (/agent_portal). The drawn board splits the hub into five frames, but the
+  // live hub is ONE page: queue, drop-offs, handovers, earnings and payout settings
+  // are stacked sections of the same screen, with no tabs and no URL of their own.
+  // Comparing a full-page capture against one frame would report the height of the
+  // other four frames as a defect, and cropping the capture between frames would be
+  // a harness judgement about where a frame ends. The hub is measured as the single
+  // surface it is by scripts/audit-responsive.mjs; these five are listed with that
+  // reason rather than given a number nobody could act on.
+  'Agent--queue': agentFrameReason(),
+  'Agent--handovers': agentFrameReason(),
+  'Agent--handovers-verified': agentFrameReason(),
+  'Agent--earnings': agentFrameReason(),
+  'Agent--payout': agentFrameReason(),
+
+  // ADMIN (/console). The drawn default state IS the Overview section, and the
+  // paused-publishing frame is that same console with social publishing paused.
+  'Admin--default': consoleSection('stats'),
+  'Admin--publishing-paused': {
+    route: '/console',
+    setup: async (page) => { await mockAdminConsole(page, { socialPublishingPaused: true }); },
+    after: async (page) => { await openAdminSection(page, 'social'); },
+    mask: [],
+  },
+
+  // THE REST OF THE CONSOLE BOARDS — reachable sections in adminOpsStates(), and
+  // the boards with no live counterpart yet in adminPublishingStates() /
+  // socialPostsStates(), each carrying its own reason.
+  ...adminOpsStates(),
+  ...adminPublishingStates(),
+  ...socialPostsStates(),
+
+  // DARK MODE (/). The drawn pair is the home page under the app's own dark and
+  // light themes; the only content the harness stands in for is the same sample
+  // cards Main--default already uses. The one mask is Main--default's: the picture
+  // area of the placeholder-art cards.
+  'DarkMode--dark': {
+    route: '/',
+    setup: async (page) => { await mockAppearance(page, 'dark'); },
+    mask: ['.icard .media.ph'],
+  },
+  'DarkMode--light': {
+    route: '/',
+    setup: async (page) => { await mockAppearance(page, 'light'); },
+    mask: ['.icard .media.ph'],
+  },
 };
+

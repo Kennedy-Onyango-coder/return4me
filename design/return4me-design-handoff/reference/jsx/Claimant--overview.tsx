@@ -65,12 +65,6 @@ export default function ClaimantOverviewReference() {
           </button>
           <button /* onClick -> t.pick */>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 9h18v11H3zM3 9l2.5-5h13L21 9M12 13v4" />
-            </svg>
-            {/* bind: t.label */}{"Found items & rewards"}
-          </button>
-          <button /* onClick -> t.pick */>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0" />
             </svg>
             {/* bind: t.label */}{"Profile & alerts"}
@@ -332,55 +326,6 @@ export default function ClaimantOverviewReference() {
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
               </a>
-            </div>
-          </section>
-          <section className="card rv" style={{ overflow: "hidden" }}>
-            <div style={{ padding: "24px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-              <div>
-                <h2 className="d" style={{ margin: "0", fontSize: "24px", fontWeight: "700" }}>
-                  Items you found
-                </h2>
-                <div style={{ fontSize: "13.5px", color: "#56655C", marginTop: "4px" }}>
-                  Rewards are paid to your Personal M-Pesa after the owner collects.
-                </div>
-              </div>
-              <a href="/found" className="btn btn-p">
-                Report a found item
-              </a>
-            </div>
-            <div className="row">
-              <span className="m" style={{ fontSize: "13px", color: "#56655C", minWidth: "100px" }}>
-                R4M-717HER
-              </span>
-              <span style={{ flex: "1", fontWeight: "700", minWidth: "160px" }}>
-                Paper Punch
-              </span>
-              <span style={{ fontSize: "13.5px", color: "#56655C" }}>
-                Dropped at Furusato · 1 Dec
-              </span>
-              <span className="pill" style={{ background: "#F3EEE2", color: "#5C4A1E" }}>
-                Awaiting owner
-              </span>
-              <span style={{ fontWeight: "800", minWidth: "90px", textAlign: "right" }}>
-                Reward pending
-              </span>
-            </div>
-            <div className="row">
-              <span className="m" style={{ fontSize: "13px", color: "#56655C", minWidth: "100px" }}>
-                R4M-9K2PQ
-              </span>
-              <span style={{ flex: "1", fontWeight: "700", minWidth: "160px" }}>
-                Bunch of Keys
-              </span>
-              <span style={{ fontSize: "13.5px", color: "#56655C" }}>
-                Drop-off code issued · 4 Dec
-              </span>
-              <span className="pill" style={{ background: "#FCE9D6", color: "#8A3E0B" }}>
-                Not dropped off yet
-              </span>
-              <span style={{ fontWeight: "800", minWidth: "90px", textAlign: "right" }}>
-                —
-              </span>
             </div>
           </section>
         </main>

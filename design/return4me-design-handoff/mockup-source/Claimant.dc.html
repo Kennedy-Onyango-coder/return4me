@@ -136,14 +136,6 @@ img{display:block;max-width:100%}
 </section>
 </sc-if>
 
-<sc-if value="{{ showFound }}" hint-placeholder-val="{{ true }}">
-<section class="card rv" style="overflow: hidden">
-<div style="padding: 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap"><div><h2 class="d" style="margin: 0; font-size: 24px; font-weight: 700">Items you found</h2><div style="font-size: 13.5px; color: #56655C; margin-top: 4px">Rewards are paid to your Personal M-Pesa after the owner collects.</div></div><a href="ReportFound.dc.html" class="btn btn-p">Report a found item</a></div>
-<div class="row"><span class="m" style="font-size: 13px; color: #56655C; min-width: 100px">R4M-717HER</span><span style="flex: 1; font-weight: 700; min-width: 160px">Paper Punch</span><span style="font-size: 13.5px; color: #56655C">Dropped at Furusato · 1 Dec</span><span class="pill" style="background: #F3EEE2; color: #5C4A1E">Awaiting owner</span><span style="font-weight: 800; min-width: 90px; text-align: right">Reward pending</span></div>
-<div class="row"><span class="m" style="font-size: 13px; color: #56655C; min-width: 100px">R4M-9K2PQ</span><span style="flex: 1; font-weight: 700; min-width: 160px">Bunch of Keys</span><span style="font-size: 13.5px; color: #56655C">Drop-off code issued · 4 Dec</span><span class="pill" style="background: #FCE9D6; color: #8A3E0B">Not dropped off yet</span><span style="font-weight: 800; min-width: 90px; text-align: right">—</span></div>
-</section>
-</sc-if>
-
 <sc-if value="{{ vProfile }}" hint-placeholder-val="{{ false }}">
 <section class="card rv" style="padding: 28px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px">
 <h2 class="d" style="grid-column: 1 / -1; margin: 0; font-size: 26px; font-weight: 700">Profile &amp; alerts</h2>
@@ -168,7 +160,6 @@ class Component extends DCLogic {
       ['overview', 'Overview', 'M3 12l9-8 9 8M5 10v10h14V10', 0],
       ['claims', 'My claims', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9', 1],
       ['lost', 'Lost reports & matches', 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14M20 20l-4-4', 2],
-      ['found', 'Found items & rewards', 'M3 9h18v11H3zM3 9l2.5-5h13L21 9M12 13v4', 0],
       ['profile', 'Profile & alerts', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 21a8 8 0 0 1 16 0', 0]
     ];
     const tabs = T.map(([k, l, icon, c]) => ({ label: l, icon, cnt: c, hasCnt: c > 0, cls: s.tab === k ? 'on' : '', pick: () => this.setState({ tab: k }) }));
@@ -176,7 +167,7 @@ class Component extends DCLogic {
     const ov = s.tab === 'overview';
     return {
       tabs, vOverview: ov, vProfile: s.tab === 'profile',
-      showClaim: ov || s.tab === 'claims', showMatches: ov || s.tab === 'lost', showFound: ov || s.tab === 'found',
+      showClaim: ov || s.tab === 'claims', showMatches: ov || s.tab === 'lost',
       unpaid: !s.paid, paid: s.paid,
       payLabel: s.paying ? 'Waiting for M-Pesa PIN…' : 'Pay with M-Pesa',
       pay: () => { if (s.paying) return; this.setState({ paying: true }); this.t = setTimeout(() => this.setState({ paying: false, paid: true }), 1600); },

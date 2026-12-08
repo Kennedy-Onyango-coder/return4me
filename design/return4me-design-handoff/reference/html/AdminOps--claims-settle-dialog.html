@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference: AdminOps--claims-settle-dialog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1400px;margin:0 auto;padding:0 28px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 18px;border-radius:12px;font:700 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,border-color .2s;white-space:nowrap}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn-r{background:#B42318;color:#fff}.btn-r:hover{background:#912018;color:#fff}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.sw{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;transition:border-color .3s,background .3s}
+.sw.off{background:#FDF1EF;border-color:#F1C4BE}
+.tg{position:relative;width:52px;height:30px;border-radius:999px;border:0;cursor:pointer;flex:none;transition:background .3s}
+.tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.tg.on{background:#16834A}.tg.on i{transform:translateX(22px)}
+.tg.offb{background:#B42318}
+.side{background:#0B3B26;color:#fff;border-radius:24px;padding:18px 12px}
+.side .g{font-size:11.5px;font-weight:800;letter-spacing:.14em;color:#8FB7A0;padding:16px 12px 8px}
+.side a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;color:#DCEBE1;text-decoration:none;font-weight:600;font-size:14.5px;transition:background .2s,color .2s}
+.side a:hover{background:rgba(255,255,255,.07);color:#fff}
+.side a.on{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 3px 0 0 #EA7A1C}
+.side .bd{margin-left:auto;font-size:11.5px;padding:2px 8px;border-radius:999px;background:#EA7A1C;color:#1F1003;font-weight:800}
+.att{padding:22px;border-radius:20px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:6px;transition:transform .4s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.att:hover{transform:translateY(-4px);box-shadow:0 22px 40px -26px rgba(11,59,38,.45)}
+.att .k{font-size:12px;font-weight:800;letter-spacing:.1em;color:#56655C}
+.att .n{font-size:44px;font-weight:800}
+.att a{margin-top:auto;padding-top:10px;font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:44px}
+.att a svg{transition:transform .25s}.att a:hover svg{transform:translateX(4px)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}.d4{animation-delay:.24s}
+@keyframes ring{0%{transform:scale(.9);opacity:.5}100%{transform:scale(1.25);opacity:0}}
+.ringa{position:absolute;border-radius:50%;border:1.5px solid rgba(245,162,92,.5);animation:ring 3.2s ease-out infinite}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;font-weight:800;letter-spacing:.08em;color:#56655C;padding:12px 16px;border-bottom:1px solid #E4DDCC;white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid #EFE9DB;white-space:nowrap}
+tr:hover td{background:#FBF8F1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+
+.tab{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid transparent;background:none;font:700 14px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}
+.tab.on{background:#0B3B26;color:#fff}
+.tab .c{font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.08)}
+.tab.on .c{background:#EA7A1C;color:#1F1003}
+.q{display:flex;gap:14px;align-items:center;padding:14px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;cursor:pointer;text-align:left;width:100%;font-family:inherit;color:inherit;transition:border-color .2s,box-shadow .3s,transform .3s cubic-bezier(.2,.7,.2,1)}
+.q:hover{transform:translateY(-2px);box-shadow:0 18px 32px -24px rgba(11,59,38,.5)}
+.q.sel{border-color:#0B3B26;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.q .th{width:64px;height:64px;border-radius:14px;flex:none;display:grid;place-items:center;overflow:hidden}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.sens{background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 2px,transparent 2px 14px)}
+.kp{padding:18px 20px;border-radius:18px;background:#fff;border:1px solid #E4DDCC;display:flex;flex-direction:column;gap:2px}
+.kp b{font-size:12px;font-weight:800;letter-spacing:.1em;color:#56655C}
+.kp span{font:800 36px 'Bricolage Grotesque';letter-spacing:-.025em}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.5;padding:8px 0;border-top:1px solid #EFE9DB}
+.chk:first-of-type{border-top:0}
+.ok{width:20px;height:20px;border-radius:50%;background:#E3EFE6;color:#16834A;display:grid;place-items:center;flex:none;margin-top:1px}
+.bad{background:#FDF1EF;color:#B42318}
+.plr{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid #E4DDCC;background:#FBF9F4}
+.plr.dis{opacity:.62}
+.ta{width:100%;min-height:150px;padding:12px 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 14px/1.55 'Plus Jakarta Sans';color:#0F2419;resize:vertical}
+.ta:focus,.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 14.5px 'Plus Jakarta Sans';color:#0F2419}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003}
+.mini{width:288px;height:360px;border-radius:6px;overflow:hidden;background:#F7F4EC;display:flex;flex-direction:column;box-shadow:0 1px 0 #E4DDCC,0 26px 46px -30px rgba(11,59,38,.6)}
+.mini .mh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 8px}
+.mini .mh img{height:16px}
+.mini .mp{padding:5px 8px;border-radius:999px;font-size:8px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.mini .mm[class*="mm"]{margin:0 14px;background-color:inherit;flex:1;border-radius:12px;position:relative;display:grid;place-items:center;min-height:0}
+.mini .mt{padding:10px 14px 0}
+.mini .mt i{font-style:normal;font-size:8px;font-weight:800;letter-spacing:.14em;color:#B65410;text-transform:uppercase}
+.mini .mt h4{margin:2px 0 0;font:800 19px/1.05 'Bricolage Grotesque';letter-spacing:-.025em}
+.mini .mt p{margin:4px 0 0;font-size:9.5px;color:#56655C}
+.mini .mf{margin-top:10px;background:#0B3B26;color:#fff;padding:9px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mini .mf span{font-size:9px;color:#BFD6C7;display:block}.mini .mf b{font:600 10px 'JetBrains Mono'}
+.mini .mq{width:38px;height:38px;background:#fff;border-radius:5px;display:grid;place-items:center}
+.scrim{position:fixed;inset:0;background:rgba(7,33,21,.55);display:grid;place-items:center;padding:20px;z-index:50;animation:fade .25s both}
+@keyframes sl{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.slide{animation:sl .45s cubic-bezier(.2,.7,.2,1) both}
+@keyframes fade0{}
+.doneb{background:#0B3B26}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.dlg{width:100%;max-width:480px;background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:14px;animation:pop .4s cubic-bezier(.2,.7,.2,1) both}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0B3B26;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;animation:pop .4s both;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #D9D1BE;background:#fff;font:700 13.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer}.chip:hover{border-color:#0B3B26}.chip.on{background:#0B3B26;color:#fff;border-color:#0B3B26}
+tr[aria-selected="true"] td{background:#F1F7F3}tr{cursor:pointer}
+table{font-size:13px}td{padding:12px 10px;white-space:normal;vertical-align:top}th{padding:11px 10px;font-size:11px}.d1{animation-delay:.06s}.d2{animation-delay:.12s}.d3{animation-delay:.18s}
+
+
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-radius:16px;background:#fff;border:1px dashed #D9CBAE}
+.vtabs .vl{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#8A7A57;align-self:center;padding:0 8px}
+.tab{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;font:700 13.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}.tab.on{background:#0B3B26;color:#fff}
+.card{padding:24px;border-radius:24px;background:#fff;border:1px solid #E4DDCC}
+.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans';color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}.in::placeholder{color:#6B786F}
+.in.err{border-color:#B42318;box-shadow:0 0 0 4px rgba(180,35,24,.12)}
+.fld{display:flex;flex-direction:column;gap:8px}.lbl{font-size:13.5px;font-weight:800}.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003}
+.btn-r{background:#B42318;color:#fff}.btn-r:hover{background:#912018;color:#fff}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.bn{padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.55}
+.bn.n-ok{background:#E3EFE6;color:#0B3B26}.bn.n-warn{background:#FCE9D6;color:#5C2A06}.bn.n-bad{background:#FDF1EF;color:#7A1710}.bn.n-neu{background:#F1ECDF;color:#3D4D44}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,122,28,.45)}50%{box-shadow:0 0 0 10px rgba(234,122,28,0)}}
+.pulse{animation:pulse 2s ease-out infinite}
+.scrim{position:fixed;inset:0;background:rgba(7,33,21,.55);display:grid;place-items:center;padding:20px;z-index:50;animation:fade .25s both}
+.dlg{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:14px;animation:pop .4s cubic-bezier(.2,.7,.2,1) both}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0B3B26;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;animation:pop .4s both;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+
+</style>
+</head>
+<body>
+<div style="min-height: 100vh; overflow-x: hidden; padding-bottom: 60px">
+<header style="background: #0B3B26; color: #fff">
+<div class="wrap" style="display: flex; align-items: center; gap: 16px; min-height: 76px; flex-wrap: wrap; padding-top: 10px; padding-bottom: 10px">
+<a href="/" style="background: #fff; border-radius: 12px; padding: 7px 10px" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height: 30px; width: auto"></a>
+<span class="d" style="font-size: 20px; font-weight: 700">Admin Console</span>
+<div style="margin-left: auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap">
+<span class="pill" style="background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.2)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg>return4me_admin · role admin</span>
+<button aria-label="Switch appearance" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: #fff; color: #0B3B26; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></button>
+<a href="/" class="btn btn-l">View site</a>
+<a href="/sign-in" class="btn btn-l">Sign out</a>
+</div>
+</div>
+</header>
+<div class="wrap" style="padding-top: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<nav class="side" aria-label="Admin sections" style="flex: 1 1 260px; max-width: 100%"><div class="g">OVERVIEW</div><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Overview</a><div class="g">FINANCE &amp; PAYMENTS</div><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 9h6M9 13h6M9 17h4"></path></svg>Claims</a><a href="#" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"></circle><path d="M15.5 9.5A6 6 0 1 1 9.5 15.5"></path></svg>Ledger</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6M12 17h.01"></path></svg>Disputes &amp; Refunds<span class="bd">1</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.5"></circle></svg>Payout Integrity<span class="bd">2</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"></path></svg>Payment Webhooks</a><div class="g">RECOVERY OPERATIONS</div><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"></circle><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"></path></svg>Agent Hub<span class="bd">3</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"></path></svg>Found Items</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5zM12 9v4M12 16h.01"></path></svg>Stranded Items</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>Lost Reports</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 15l2 2 4-4"></path></svg>Manual Review<span class="bd">4</span></a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>Notification Outbox</a><div class="g">PUBLISHING</div><a href="/console"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 8L9 4l-3 8H2"></path></svg>Publication Activity</a><div class="g">PLATFORM SETTINGS</div><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"></path></svg>Categories &amp; Fees</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20zM12 10v4M12 17h.01"></path></svg>Payment Strikes</a><div class="g">SECURITY &amp; ACCESS</div><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"></path></svg>Administrators</a><a href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2M9 5h6M9 12h6M9 16h4"></path></svg>Audit Log</a></nav>
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="padding: 14px 18px; border-radius: 18px; background: #fff; border: 1px solid #E4DDCC; display: flex; gap: 12px; align-items: center; flex-wrap: wrap"><span class="pill" style="background: #EFE9DB; color: #3D4D44; letter-spacing: .1em">ADMIN</span><span style="color: #B9B09A">/</span><span style="color: #56655C">Finance &amp; Payments</span><span style="color: #B9B09A">/</span><span style="font-weight: 800">Ledger</span><span class="pill" style="margin-left: auto; background: #E3EFE6; color: #16834A; border: 1px solid #8CC2A0"><span style="width: 7px; height: 7px; border-radius: 50%; background: #22A05A"></span>Signed in as Amina · re-check on money actions</span></div>
+<div class="rv" key="ledger"><h1 class="d" style="margin: 0; font-size: 44px; font-weight: 800; color: #0B3B26">Ledger</h1><p style="margin: 6px 0 0; color: #3D4D44; max-width: 760px; line-height: 1.55">Settlements waiting for approval or payout, and the most recent ledger transactions. Recording an approval does not pay the claim; payout is a separate, re-authenticated step.</p></div>
+
+<div class="rv d1" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px"><div class="kp"><b>PENDING SETTLEMENTS</b><span style="color:#B65410">5</span></div><div class="kp"><b>AUTO-PAYOUT DUE</b><span>2</span></div><div class="kp"><b>NEEDS MANUAL RECOVERY</b><span style="color:#B42318">1</span></div><div class="kp"><b>PLATFORM SHARE HELD</b><span>KES 3,150</span></div></div>
+<div class="rv d2" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; padding: 12px; border-radius: 18px; background: #fff; border: 1px solid #E4DDCC">
+<div style="position: relative; flex: 1 1 240px"><span style="position: absolute; left: 14px; top: 14px; color: #6B786F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><input class="in" style="padding-left: 42px" placeholder="Search by reference or claim" aria-label="Search"></div>
+<button class="chip on">All</button><button class="chip">Automatic payout due</button><button class="chip">Blocked</button><button class="chip">Payout processing</button><button class="chip">Completed</button>
+<select class="in" style="width: auto; min-width: 150px" aria-label="Period"><option>Last 30 days</option><option>Last 7 days</option><option>Today</option><option>This year</option></select>
+<button class="btn btn-g">Export CSV</button></div>
+<div class="rv d3" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+<div style="flex: 1 1 640px; min-width: 0; background: #fff; border: 1px solid #E4DDCC; border-radius: 22px; overflow: auto"><table><thead><tr><th>Reference</th><th>Kind</th><th>Claim</th><th>Amount (KES)</th><th>Settle time</th><th>Stage</th></tr></thead><tbody>
+<tr tabindex="0" aria-selected="true"><td style="font-weight: 800">SET-2201</td><td>Settlement</td><td>CLM-4821</td><td>300</td><td>In 2 h</td><td><span class="pill" style="background: #FCE9D6; color: #8A3E0B">Automatic payout due</span></td></tr><tr tabindex="0" aria-selected=""><td style="font-weight: 800">SET-2200</td><td>Settlement</td><td>CLM-4802</td><td>300</td><td>No settle time set</td><td><span class="pill" style="background: #FDF1EF; color: #B42318">Blocked</span></td></tr><tr tabindex="0" aria-selected=""><td style="font-weight: 800">SET-2196</td><td>Settlement</td><td>CLM-4790</td><td>300</td><td>Past</td><td><span class="pill" style="background: #EFE9DB; color: #3D4D44">Payout processing</span></td></tr><tr tabindex="0" aria-selected=""><td style="font-weight: 800">TX-9931</td><td>Transaction</td><td>CLM-4821</td><td>+300</td><td>—</td><td><span class="pill" style="background: #E3EFE6; color: #16834A">Completed</span></td></tr><tr tabindex="0" aria-selected=""><td style="font-weight: 800">TX-9932</td><td>Transaction</td><td>CLM-4821</td><td>-99</td><td>—</td><td><span class="pill" style="background: #E3EFE6; color: #16834A">Completed</span></td></tr></tbody></table>
+
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; font-size: 13px; color: #56655C; border-top: 1px solid #EFE9DB"><span>5 of 5 shown</span><span style="display: flex; gap: 6px"><button class="btn btn-g" style="min-height: 36px; padding: 0 12px" disabled="">Previous</button><button class="btn btn-g" style="min-height: 36px; padding: 0 12px">Next</button></span></div></div>
+
+<aside class="slide" key="SET-2201" style="flex: 0 1 300px; min-width: 280px; width: 100%; background: #fff; border: 1px solid #E4DDCC; border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 14px" aria-label="Details">
+<div style="display: flex; gap: 10px; align-items: flex-start; justify-content: space-between"><div><div class="m" style="font-size: 12.5px; color: #56655C">SET-2201</div><h2 class="d" style="margin: 2px 0 0; font-size: 24px; font-weight: 800; line-height: 1.1">SET-2201</h2></div><span class="pill" style="background: #FCE9D6; color: #8A3E0B">Automatic payout due</span></div>
+<dl style="margin: 0; display: grid; grid-template-columns: minmax(96px, 120px) minmax(0, 1fr); gap: 8px 14px; font-size: 13.5px; overflow-wrap: anywhere"><dt style="color: #56655C">Reference</dt><dd style="margin: 0; font-weight: 700">SET-2201</dd><dt style="color: #56655C">Kind</dt><dd style="margin: 0; font-weight: 700">Settlement</dd><dt style="color: #56655C">Claim</dt><dd style="margin: 0; font-weight: 700">CLM-4821</dd><dt style="color: #56655C">Amount (KES)</dt><dd style="margin: 0; font-weight: 700">300</dd><dt style="color: #56655C">Settle time</dt><dd style="margin: 0; font-weight: 700">In 2 h</dd><dt style="color: #56655C">Stage</dt><dd style="margin: 0; font-weight: 700">Automatic payout due</dd><dt style="color: #56655C">Approved total</dt><dd style="margin: 0; font-weight: 700">KES 300</dd><dt style="color: #56655C">Finder</dt><dd style="margin: 0; font-weight: 700">KES 99</dd><dt style="color: #56655C">Agent</dt><dd style="margin: 0; font-weight: 700">KES 75</dd><dt style="color: #56655C">Platform (retained)</dt><dd style="margin: 0; font-weight: 700">KES 126</dd></dl>
+<div class="bn n-warn" style="font-size: 13px">The settlement worker records approval and initiates payout when all checks pass. No routine admin action is required.</div>
+
+<div><div style="font-size: 12px; font-weight: 800; letter-spacing: .1em; color: #56655C; margin-bottom: 6px">HISTORY</div><div class="chk"><span class="ok" style="background: #EFE9DB; color: #3D4D44; font-size: 10px">●</span><div><div style="font-weight: 700">Status: Automatic payout due</div><div style="font-size: 12px; color: #56655C">Today</div></div></div></div>
+<div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn btn-g" style="min-height: 44px">Record manual approval</button><button class="btn btn-p" style="min-height: 44px">Manual approve &amp; pay</button></div>
+</aside>
+</div>
+
+
+
+</main></div>
+<div class="scrim"><form class="dlg" role="dialog" aria-modal="true" aria-label="Manual approve and pay">
+<div style="display: flex; gap: 12px; align-items: center"><span style="width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none">KES</span><h2 class="d" style="margin: 0; font-size: 24px; font-weight: 800">Manual approve and pay</h2></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #3D4D44">This pays the finder and the agent for this claim and cannot be undone. The server refuses it if the approval and payout rows do not match.</p>
+<dl style="margin: 0; padding: 14px 16px; border-radius: 14px; background: #F7F4EC; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; font-size: 14px"><dt style="color: #56655C">Claim fee received</dt><dd class="m" style="margin: 0; font-weight: 700; text-align: right">KES 300</dd><dt style="color: #56655C">Finder (33%)</dt><dd class="m" style="margin: 0; font-weight: 700; text-align: right">KES 99</dd><dt style="color: #56655C">Agent (25%)</dt><dd class="m" style="margin: 0; font-weight: 700; text-align: right">KES 75</dd><dt style="color: #56655C">Platform (42%, retained)</dt><dd class="m" style="margin: 0; font-weight: 700; text-align: right">KES 126</dd></dl><p style="margin: 0; font-size: 12px; color: #56655C">Sample figures. The real amounts come from the server.</p>
+
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">Reason (kept in the audit log)<input class="in" placeholder="At least 5 characters" value=""></label>
+<div class="bn n-warn" style="font-size: 13px">Money and access actions ask for your password again, even though you are signed in.</div><label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">Confirm your password<input class="in" type="password" placeholder="Admin password"></label><label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800">2-step code<input class="in m" inputmode="numeric" placeholder="••••••" style="letter-spacing: .3em"></label>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-top: 4px"><button type="button" class="btn btn-g">Cancel</button><button type="button" class="btn btn-o" disabled="">Approve and pay</button></div></form></div>
+
+</div>
+</body>
+</html>

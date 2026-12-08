@@ -144,3 +144,13 @@ The privacy foundations are good: sanitised text, masked clues, no phone numbers
 3. Design next: agent and admin sign-in, Finder tracking, Claimant Notifications and Account & Security, claim payment states, live camera, agent vetting and rejection states, then the admin table pattern.
 4. Then the shared email layout, help, legal, activation and 404 pages, and the dark-mode artboards.
 5. Templates 3 and 5 only after you approve the new publishing features they need.
+
+## 8. Status after the second design pass
+
+All items in sections 2 to 5 now have a design (see `NEW_SCREENS.md`): agent and admin sign-in, finder tracking, live camera, activation, help, privacy and terms, 404 and error screens, Claimant Notifications and Account and Security, claim payment states, agent vetting, rejection and payout change, all 15 admin sections plus settlement and re-auth dialogs, the 13 emails, the link preview image, and dark mode.
+
+Resolved: the "Items you found" tab was removed from the design. Still open: real legal copy, and a dark-mode artboard for every page (only the token mapping and sample components are drawn).
+
+
+## 9. Admin console redesign pass
+Overview rebuilt to the live zones; every section now carries the live functions (filters, detail pages, photos, re-assign, withdraw/archive/restore, reason + re-auth dialogs). See NEW_SCREENS.md.
