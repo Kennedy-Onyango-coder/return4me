@@ -1,5 +1,6 @@
 import React from 'react';
 import AdminTableFrame from '../shared/AdminTableFrame';
+import AdminDataTable from '../shared/AdminDataTable';
 import { ChevronRight, Flag, ShieldAlert } from 'lucide-react';
 import Badge from '../../ui/Badge';
 import ClaimStatusBadge from './ClaimStatusBadge';
@@ -29,13 +30,19 @@ export default function ClaimsTable({
   selectedClaimId,
   onSelect,
   disabled,
+  footer,
 }: {
   rows: AdminClaimListView[];
   selectedClaimId: string | null;
   onSelect: (claimId: string) => void;
   disabled: boolean;
+  /** STEP 4 - the drawn card's footer strip (row window + pager). */
+  footer?: React.ReactNode;
 }) {
   return (
+    // STEP 4 - the drawn table card (22px surface + footer strip). The frame
+    // inside keeps its tested scroll contract; only the card is the drawing's.
+    <AdminDataTable footer={footer}>
     <AdminTableFrame label="Claims table">
       {/* Nine columns cannot fit a phone. The table keeps every column and
           scrolls inside a labelled, keyboard-reachable region, so no value is
@@ -73,6 +80,7 @@ export default function ClaimsTable({
           </tbody>
         </table>
     </AdminTableFrame>
+    </AdminDataTable>
   );
 }
 

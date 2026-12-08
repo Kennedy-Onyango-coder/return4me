@@ -3,7 +3,6 @@ import { FileSearch, RefreshCw, SearchX } from 'lucide-react';
 import Banner from '../../ui/Banner';
 import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
-import SectionHeading from '../../ui/SectionHeading';
 import Skeleton from '../../ui/Skeleton';
 import ClaimsFilters, {
   EMPTY_CLAIM_FILTERS,
@@ -45,6 +44,31 @@ import type {
  *
  * READ-ONLY: the only write anywhere in this subtree is the audit event the
  * SERVER emits for a detail read. The UI emits no audit-like event of its own.
+ *
+ * STEP 4 (GROUP H, item 2 - Claims) ported this screen onto the drawn artboard
+ * (design/return4me-design-handoff/reference/jsx/AdminOps--claims.tsx):
+ *
+ *   - the single page title and sub-copy come from the console's own title band
+ *     in AdminView, which is the drawing's one <h1>; the tab therefore no longer
+ *     renders a SECOND "Claims Administration" heading underneath it;
+ *   - the filters sit in the drawn card (AdminFilterBar) with its quick-filter
+ *     chips and Period select, every one of them pressed through parameters this
+ *     endpoint already validates;
+ *   - the table sits in the drawn card (AdminDataTable), whose footer strip now
+ *     carries the row window and the pager;
+ *   - the detail panel is the shared drawn drawer (AdminDetailDrawer).
+ *
+ * DRAWN BUT DELIBERATELY NOT BUILT, because the live console has no source for
+ * them and this slice may not invent a request, a control or a figure:
+ *
+ *   - the KPI strip (CLAIMS / NOT PAID / OPEN DISPUTES / FLAGGED): the list
+ *     contract returns one page plus `hasMore` and never a total, so any number
+ *     printed here would be invented or would need a new endpoint;
+ *   - "Export CSV": there is no export endpoint;
+ *   - the drawing's clickable <tr aria-selected> stays the console's real row
+ *     button, which is keyboard-reachable and announced;
+ *   - the drawn 6-column table stays the console's 9-column one: dropping
+ *     Status, Item and Updated would HIDE information, which this slice forbids.
  */
 const SEARCH_DEBOUNCE_MS = 350;
 
@@ -216,14 +240,6 @@ export default function ClaimsAdministration({
 
   return (
     <div className="space-y-4">
-      <SectionHeading
-        eyebrow={'Administration'}
-        title={'Claims Administration'}
-        description={
-          'Search and review claims across the platform. This view is read-only — nothing here changes a claim.'
-        }
-      />
-
       <ClaimsFilters
         value={draftFilters}
         onChange={applyImmediateFilters}
@@ -251,16 +267,17 @@ export default function ClaimsAdministration({
         selectedClaimId={selectedClaimId}
         onSelect={setSelectedClaimId}
         onResetFilters={resetFilters}
-      />
-
-      <ClaimPagination
-        offset={pagination.offset}
-        limit={pagination.limit}
-        shown={rows.length}
-        hasMore={pagination.hasMore}
-        loading={listLoading}
-        onPrevious={() => setOffset((o) => Math.max(0, o - ADMIN_CLAIMS_PAGE_SIZE))}
-        onNext={() => setOffset((o) => o + ADMIN_CLAIMS_PAGE_SIZE)}
+        footer={
+          <ClaimPagination
+            offset={pagination.offset}
+            limit={pagination.limit}
+            shown={rows.length}
+            hasMore={pagination.hasMore}
+            loading={listLoading}
+            onPrevious={() => setOffset((o) => Math.max(0, o - ADMIN_CLAIMS_PAGE_SIZE))}
+            onNext={() => setOffset((o) => o + ADMIN_CLAIMS_PAGE_SIZE)}
+          />
+        }
       />
 
       <p className="text-caption text-[var(--appearance-text-muted)]">
@@ -299,6 +316,7 @@ function ListBody({
   selectedClaimId,
   onSelect,
   onResetFilters,
+  footer,
 }: {
   loading: boolean;
   error: string | null;
@@ -307,6 +325,8 @@ function ListBody({
   selectedClaimId: string | null;
   onSelect: (claimId: string) => void;
   onResetFilters: () => void;
+  /** STEP 4 - the drawn card's footer strip (row window + pager). */
+  footer?: React.ReactNode;
 }) {
   if (loading) {
     return (
@@ -367,6 +387,7 @@ function ListBody({
       selectedClaimId={selectedClaimId}
       onSelect={onSelect}
       disabled={false}
+      footer={footer}
     />
   );
 }

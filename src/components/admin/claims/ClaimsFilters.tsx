@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import Button from '../../ui/Button';
 import Input from '../../ui/Input';
 import Select from '../../ui/Select';
+import AdminFilterBar, { type AdminFilterChip } from '../shared/AdminFilterBar';
 import { CLAIM_STATUS_VALUES } from '../../../config/claimStatuses';
 import { presentClaimStatus } from './claimsPresentation';
 import type { AdminClaimsListFilters } from '../../../services/adminClaimsApiTypes';
@@ -64,6 +65,102 @@ export function toApiFilters(f: ClaimFilterState): AdminClaimsListFilters {
 }
 
 /**
+ * STEP 4 - the drawing's quick-filter chips.
+ *
+ * Every chip is a press of parameters the 6E list endpoint ALREADY validates
+ * (`hasPaid`, `disputeState`, `status`). No chip adds a parameter, changes the
+ * endpoint, or widens what may be requested: the request the container makes is
+ * identical to the one its own selects would make.
+ *
+ * "All" clears the three discrete STATE filters only. It deliberately leaves the
+ * free text and the date window alone: it widens the state being looked at, it
+ * does not silently throw away the operator's search.
+ */
+const CLAIM_QUICK_FILTERS: readonly {
+  key: string;
+  label: string;
+  isActive: (f: ClaimFilterState) => boolean;
+  patch: (f: ClaimFilterState) => ClaimFilterState;
+}[] = [
+  {
+    key: 'all',
+    label: 'All',
+    isActive: (f) => !f.status && !f.hasPaid && !f.disputeState,
+    patch: (f) => ({ ...f, status: '', hasPaid: '', disputeState: '' }),
+  },
+  {
+    key: 'paid',
+    label: 'Paid',
+    isActive: (f) => f.hasPaid === 'true',
+    patch: (f) => ({ ...f, hasPaid: 'true', disputeState: '' }),
+  },
+  {
+    key: 'not-paid',
+    label: 'Not paid',
+    isActive: (f) => f.hasPaid === 'false',
+    patch: (f) => ({ ...f, hasPaid: 'false', disputeState: '' }),
+  },
+  {
+    key: 'open-dispute',
+    label: 'Open dispute',
+    isActive: (f) => f.disputeState === 'open',
+    patch: (f) => ({ ...f, hasPaid: '', disputeState: 'open' }),
+  },
+  {
+    key: 'resolved',
+    label: 'Resolved',
+    isActive: (f) => f.disputeState === 'resolved',
+    patch: (f) => ({ ...f, hasPaid: '', disputeState: 'resolved' }),
+  },
+];
+
+/** Local calendar day as the date inputs and the 6E contract expect it. */
+function dayString(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+/**
+ * The drawing's PERIOD select, expressed in the two date parameters the endpoint
+ * already accepts (`createdFrom` / `createdTo`). It invents no window of its own:
+ * each preset is a closed interval ending today, and the empty preset clears both
+ * — the console never silently narrows a list the operator has not narrowed.
+ */
+export function claimPeriodRange(
+  preset: string,
+  now: Date = new Date(),
+): { createdFrom: string; createdTo: string } {
+  switch (preset) {
+    case 'today':
+      return { createdFrom: dayString(now), createdTo: dayString(now) };
+    case 'last7': {
+      const from = new Date(now);
+      from.setDate(from.getDate() - 6);
+      return { createdFrom: dayString(from), createdTo: dayString(now) };
+    }
+    case 'last30': {
+      const from = new Date(now);
+      from.setDate(from.getDate() - 29);
+      return { createdFrom: dayString(from), createdTo: dayString(now) };
+    }
+    case 'thisYear':
+      return { createdFrom: `${now.getFullYear()}-01-01`, createdTo: dayString(now) };
+    default:
+      return { createdFrom: '', createdTo: '' };
+  }
+}
+
+/** Which preset (if any) the current date filters describe. */
+export function claimPeriodPreset(f: ClaimFilterState, now: Date = new Date()): string {
+  for (const preset of ['today', 'last7', 'last30', 'thisYear']) {
+    const range = claimPeriodRange(preset, now);
+    if (f.createdFrom === range.createdFrom && f.createdTo === range.createdTo) return preset;
+  }
+  return '';
+}
+
+/**
  * Claims filter bar. Selects apply immediately (they are discrete choices, so
  * debouncing them would only add latency); the free-text search is debounced by
  * the container, which owns the request lifecycle.
@@ -81,11 +178,20 @@ export default function ClaimsFilters({
 }) {
   const set = (patch: Partial<ClaimFilterState>) => onChange({ ...value, ...patch });
   const active = hasActiveClaimFilters(value);
+  const chips: AdminFilterChip[] = CLAIM_QUICK_FILTERS.map((quick) => ({
+    key: quick.key,
+    label: quick.label,
+    active: quick.isActive(value),
+    onSelect: () => set(quick.patch(value)),
+  }));
 
   return (
-    <div className="min-w-0 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 sm:p-4 shadow-sm space-y-3">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="space-y-1 sm:col-span-2">
+    <AdminFilterBar
+      chips={chips}
+      chipsLabel={'Quick claim filters'}
+      disabled={disabled}
+      search={
+        <>
           <div className="flex flex-col gap-2 sm:flex-row">
             <Select
               id="r4m-claims-search-field"
@@ -118,8 +224,15 @@ export default function ClaimsFilters({
           <p className="text-caption text-[var(--appearance-text-muted)]">
             {'Search runs on the server, not in the browser.'}
           </p>
-        </div>
-
+        </>
+      }
+      note={
+        <p className="text-caption text-brand-muted-text" aria-live="polite">
+          {active ? 'Filters stay applied across pages.' : 'No filters applied.'}
+        </p>
+      }
+    >
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Select
           label={'Claim status'}
           value={value.status}
@@ -157,6 +270,19 @@ export default function ClaimsFilters({
           <option value="resolved">{'Resolved'}</option>
         </Select>
 
+        <Select
+          label={'Period'}
+          value={claimPeriodPreset(value)}
+          disabled={disabled}
+          onChange={(e) => set(claimPeriodRange(e.target.value))}
+        >
+          <option value="">{'Any time'}</option>
+          <option value="today">{'Today'}</option>
+          <option value="last7">{'Last 7 days'}</option>
+          <option value="last30">{'Last 30 days'}</option>
+          <option value="thisYear">{'This year'}</option>
+        </Select>
+
         <Input
           type="date"
           label={'Created from'}
@@ -185,12 +311,6 @@ export default function ClaimsFilters({
           </Button>
         </div>
       </div>
-
-      <p className="text-caption text-brand-muted-text" aria-live="polite">
-        {active
-          ? 'Filters stay applied across pages.'
-          : 'No filters applied.'}
-      </p>
-    </div>
+    </AdminFilterBar>
   );
 }

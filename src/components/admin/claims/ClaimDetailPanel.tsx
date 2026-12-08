@@ -4,11 +4,13 @@ import Badge from '../../ui/Badge';
 import Banner from '../../ui/Banner';
 import Button from '../../ui/Button';
 import Skeleton from '../../ui/Skeleton';
+import AdminDetailDrawer from '../shared/AdminDetailDrawer';
 import ClaimStatusBadge from './ClaimStatusBadge';
 import ClaimPaymentState from './ClaimPaymentState';
 import {
   formatTimestamp,
   presentBoolean,
+  presentClaimStatus,
   presentDisputeState,
   presentFinancialState,
   presentHistoricalClaim,
@@ -64,58 +66,39 @@ export default function ClaimDetailPanel({
 }) {
   if (!claimId) return null;
 
+  // STEP 4 - the drawing's right-hand panel chrome (identity block, state pill,
+  // close) now comes from the shared `AdminDetailDrawer`. The body below is
+  // unchanged and still holds no action that could move money.
   return (
-    <div className="fixed inset-0 z-50 flex justify-end" role="presentation">
-      <div
-        className="absolute inset-0 bg-stone-950/50"
-        aria-hidden="true"
-        onClick={onClose}
-      />
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="r4m-claim-detail-title"
-        className="relative bg-[var(--appearance-surface)] w-full sm:max-w-2xl h-full overflow-y-auto border-l border-[var(--appearance-border)]"
-      >
-        <header className="sticky top-0 z-10 bg-[var(--appearance-surface)] border-b border-[var(--appearance-border)] px-5 py-4 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-              {'Claim details'}
-            </p>
-            <h2 id="r4m-claim-detail-title" className="font-mono text-sm font-extrabold text-[var(--appearance-text-primary)] break-all">
-              {claimId}
-            </h2>
-          </div>
-          <Button variant="ghost" size="sm" onClick={onClose} aria-label={'Close claim details'}>
-            <ExternalLink size={14} aria-hidden="true" />
-            {'Close'}
+    <AdminDetailDrawer
+      labelledBy="r4m-claim-detail-title"
+      eyebrow={'Claim details'}
+      title={claimId}
+      status={claim ? presentClaimStatus(claim.status) : null}
+      closeLabel={'Close claim details'}
+      onClose={onClose}
+    >
+      {loading && <DetailSkeleton />}
+
+      {!loading && error && (
+        <div className="space-y-3">
+          <Banner kind="error">{error}</Banner>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            <RefreshCw size={14} aria-hidden="true" />
+            {'Retry'}
           </Button>
-        </header>
-
-        <div className="p-5 space-y-4">
-          {loading && <DetailSkeleton />}
-
-          {!loading && error && (
-            <div className="space-y-3">
-              <Banner kind="error">{error}</Banner>
-              <Button variant="outline" size="sm" onClick={onRetry}>
-                <RefreshCw size={14} aria-hidden="true" />
-                {'Retry'}
-              </Button>
-            </div>
-          )}
-
-          {!loading && !error && claim && (
-            <ClaimDetailBody
-              claim={claim}
-              onOpenClaim={onOpenClaim}
-              settlementRowState={settlementRowState}
-              onOpenSettlement={onOpenSettlement}
-            />
-          )}
         </div>
-      </aside>
-    </div>
+      )}
+
+      {!loading && !error && claim && (
+        <ClaimDetailBody
+          claim={claim}
+          onOpenClaim={onOpenClaim}
+          settlementRowState={settlementRowState}
+          onOpenSettlement={onOpenSettlement}
+        />
+      )}
+    </AdminDetailDrawer>
   );
 }
 
@@ -133,7 +116,7 @@ function DetailSkeleton() {
 /** A titled block. Keeps the hierarchy consistent across every section. */
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl px-4 py-3">
+    <section className="bg-[var(--appearance-surface)] border border-[var(--r4m-admin-line)] rounded-[18px] px-4 py-3">
       <h3 className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)] mb-2">{title}</h3>
       <div className="space-y-1.5 text-sm text-[var(--appearance-text-primary)]">{children}</div>
     </section>

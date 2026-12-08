@@ -89,3 +89,73 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-overview-money p,
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-overview-activity p{color:var(--r4m-admin-muted)}
 
+/* ============================================================================
+   STEP 4 - GROUP H, item 2: CLAIMS.
+   Same contract as STEP 3 above: the sheet at the top of this file is the
+   handoff's, everything below is the glue the LIVE console needs so the drawing
+   lands on its existing, TESTED structure. Every rule is class-scoped under the
+   admin page root, so it can only reach markup that opts in by class name, and
+   every colour resolves from a token index.css declares for BOTH appearances
+   (light + dark). Nothing here adds a control, a request or a figure.
+
+     1. `.r4m-admin-data-table` - the drawn table card and its footer strip. The
+        inner `AdminTableFrame` keeps its tested accessibility contract
+        (role="region", aria-label, tabIndex, r4m-scroll-x) but drops its own
+        border/radius/shadow, because the card IS the frame now; two borders and
+        two radii around one table is not what the drawing shows.
+     2. `.r4m-admin-filter-bar` / `.r4m-admin-chip` - the drawn filter card and
+        its quick-filter chips. A chip presses parameters the console already
+        sends (`hasPaid` / `disputeState` / `status`), never a new request shape.
+     3. `.r4m-admin-drawer*` - the drawn right-hand detail panel. It stays the
+        focus-managed modal dialog the console already had (role="dialog",
+        aria-modal, labelled heading); only its geometry is the drawing's.
+   ========================================================================== */
+
+/* 1. The drawn table card + footer strip. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-data-table{
+  min-width:0;overflow:hidden;border-radius:22px;
+  border:1px solid var(--r4m-admin-line);background:var(--appearance-surface)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-data-table > .r4m-scroll-x{
+  border:0;border-radius:0;box-shadow:none;background:transparent}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-data-table-footer{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:12px;padding:12px 16px;border-top:1px solid var(--r4m-admin-line);
+  font-size:13px;color:var(--r4m-admin-muted)}
+
+/* 2. The drawn filter card and its chips. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-filter-bar{
+  display:flex;flex-direction:column;gap:12px;padding:12px;
+  border-radius:18px;border:1px solid var(--r4m-admin-line);
+  background:var(--appearance-surface)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip-row{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip{
+  display:inline-flex;align-items:center;min-height:36px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--r4m-admin-line);
+  background:transparent;color:var(--r4m-admin-muted);
+  font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip:hover:not(:disabled){
+  border-color:var(--r4m-admin-muted);color:var(--r4m-admin-ink)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip[aria-pressed="true"]{
+  background:var(--appearance-surface-muted);border-color:var(--r4m-admin-ink);
+  color:var(--r4m-admin-ink)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip:focus-visible{
+  outline:2px solid var(--appearance-primary);outline-offset:2px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-chip:disabled{opacity:.55;cursor:not-allowed}
+
+/* 3. The drawn right-hand detail panel. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer{
+  position:fixed;inset:0;z-index:50;display:flex;justify-content:flex-end}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer-scrim{
+  position:absolute;inset:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer-panel{
+  position:relative;display:flex;flex-direction:column;width:100%;max-width:42rem;
+  height:100%;overflow-y:auto;background:var(--appearance-surface);
+  border-left:1px solid var(--r4m-admin-line)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer-head{
+  position:sticky;top:0;z-index:10;display:flex;align-items:flex-start;
+  justify-content:space-between;gap:12px;padding:16px 20px;
+  background:var(--appearance-surface);border-bottom:1px solid var(--r4m-admin-line)}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-drawer-body{
+  display:flex;flex-direction:column;gap:16px;padding:20px}
+
