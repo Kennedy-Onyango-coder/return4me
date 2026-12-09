@@ -496,9 +496,72 @@ const DRAWN_STRANDED_QUEUE = {
   ],
 };
 
+/**
+ * The lost reports the drawing paints (`AdminOps--lost-reports`).
+ *
+ * Two things are fixed by this fixture. First, the console's default answer to
+ * `GET /api/admin/lost-reports` was the WRONG SHAPE — `{ reports: [], total: 0 }`,
+ * which is not what routes/adminLostReports.ts returns (`{ data, pagination }`),
+ * so the section rendered its "latest read failed" state and the board was never
+ * compared with the drawing at all. Second, the drawing is a POPULATED list: an
+ * empty page cannot show the six-column table, the panel or the pager. Same
+ * documented reason as `strandedQueue` / `payoutVerdicts` above.
+ *
+ * Every field below is one the admin-safe DTO publishes
+ * (services/lostReportView.ts). No figure is invented: the four possible-match
+ * states the board can print are all represented — one match, no matches, not
+ * applicable (a closed report, whose count is null) and archived.
+ */
+const DRAWN_LOST_REPORTS = {
+  data: [
+    {
+      id: 'LR-5521', status: 'active', category_id: 'wallet-with-contents',
+      item_name: 'Brown leather wallet', photo_url: null,
+      county: 'Nairobi City', administrative_unit_id: 'westlands',
+      administrative_unit_name: 'Westlands',
+      location_area: 'Sarit Centre', location_landmark: 'Main entrance',
+      lost_at_from: '2025-11-28T14:00:00.000Z', lost_at_to: null,
+      has_document_number: false, possible_match_count: 1,
+      created_at: '2025-11-28T16:10:00.000Z', updated_at: null, archived_at: null,
+    },
+    {
+      id: 'LR-5519', status: 'active', category_id: null,
+      item_name: 'National ID Card', photo_url: null,
+      county: 'Kiambu', administrative_unit_id: 'kikuyu',
+      administrative_unit_name: 'Kikuyu',
+      location_area: 'Kikuyu town', location_landmark: null,
+      lost_at_from: '2025-12-05T08:30:00.000Z', lost_at_to: null,
+      has_document_number: true, possible_match_count: 0,
+      created_at: '2025-12-05T09:02:00.000Z', updated_at: null, archived_at: null,
+    },
+    {
+      id: 'LR-5512', status: 'active', category_id: 'other',
+      item_name: 'Laptop bag', photo_url: null,
+      county: 'Mombasa', administrative_unit_id: 'nyali',
+      administrative_unit_name: 'Nyali',
+      location_area: 'City Mall', location_landmark: 'Parking',
+      lost_at_from: '2025-12-04T18:00:00.000Z', lost_at_to: null,
+      has_document_number: false, possible_match_count: 0,
+      created_at: '2025-12-04T19:20:00.000Z', updated_at: null, archived_at: null,
+    },
+    {
+      id: 'LR-5490', status: 'cancelled', category_id: 'smartphone',
+      item_name: 'Phone', photo_url: null,
+      county: 'Nairobi City', administrative_unit_id: 'starehe',
+      administrative_unit_name: 'Starehe',
+      location_area: 'Tom Mboya Street', location_landmark: null,
+      lost_at_from: '2025-12-02T11:00:00.000Z', lost_at_to: null,
+      has_document_number: false, possible_match_count: null,
+      created_at: '2025-12-02T12:15:00.000Z', updated_at: null,
+      archived_at: '2025-12-08T10:00:00.000Z',
+    },
+  ],
+  pagination: { limit: 25, offset: 0, hasMore: false },
+};
+
 const mockAdminConsole = async (
   page,
-  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null } = {},
+  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null, lostReports = null } = {},
 ) => {
   await page.addInitScript((token) => {
     try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
@@ -582,9 +645,15 @@ const mockAdminConsole = async (
   await page.route('**/api/admin/agents*', (route) => route.fulfill({
     json: { agents: [adminAgentRow(1, 'pending'), adminAgentRow(2, 'active')], success: true, documents: [] },
   }));
+  // GROUP H item 10 — the drawn `AdminOps--lost-reports` board. The shape is the
+  // endpoint's own (`{ data, pagination }`, routes/adminLostReports.ts): the
+  // earlier `{ reports, total, page }` answer was not a shape this client could
+  // read, so the board only ever rendered its failed-read state under the harness.
   await page.route('**/api/admin/lost-reports*', (route) => route.fulfill({
-    json: { reports: [], total: 0, page: 1, totalPages: 1 },
+    json: lostReports ?? { data: [], pagination: { limit: 25, offset: 0, hasMore: false } },
   }));
+  // The section resolves category ids to names through the PUBLIC category list.
+  await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/customer/me', (route) => route.fulfill({ status: 401, json: { error: 'Not signed in' } }));
   await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
 };
@@ -952,7 +1021,12 @@ const adminOpsStates = () => ({
     // show the board it paints. Same documented reason as `payoutVerdicts` below.
     setup: async (page) => { await mockAdminConsole(page, { strandedQueue: DRAWN_STRANDED_QUEUE }); },
   }),
-  'AdminOps--lost-reports': consoleSection('lost_reports'),
+  'AdminOps--lost-reports': consoleSection('lost_reports', {
+    // The drawing is a POPULATED page of reports, in all four match states; the
+    // default fixture answers with an empty one. Same documented reason as
+    // `strandedQueue` above.
+    setup: async (page) => { await mockAdminConsole(page, { lostReports: DRAWN_LOST_REPORTS }); },
+  }),
   'AdminOps--manual-review': consoleSection('review'),
   'AdminOps--outbox': consoleSection('notifications'),
   'AdminOps--categories-fees': consoleSection('categories'),

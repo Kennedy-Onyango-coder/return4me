@@ -407,6 +407,32 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-stranded td{
   overflow-wrap:break-word}
 
+/* STEP 11 - GROUP H, item 10: LOST REPORTS, the intake table.
+   The same drawn sheet paints every admin cell `white-space:nowrap`
+   (.r4m-ui[data-r4m-page="admin"] td, src/styles/r4m-ui/pages/admin.css:34),
+   which out-specifies any utility class on the cell. This board's cells carry a
+   status badge under the reference, the reporter's own item name, a category
+   name, a `County / Sub-county` pair with the area and landmark beneath it, and
+   the match pill. Under `nowrap` each of those is one unbreakable run, every
+   column sizes to its longest sentence and the drawn six columns leave the
+   736px card - the failure that clipped the webhook board.
+
+   The wrap word is the one the webhook, agent-hub, found-items and stranded
+   tables already proved: `break-word` on `td` leaves min-content at the longest
+   WHOLE word, so a column is never squeezed below a word it must hold, while
+   `th` keeps `normal` and zero tracking so `COUNTY / SUB-COUNTY` and
+   `POSSIBLE MATCHES` wrap between their words and never inside one. 10px a side
+   matches the drawn board's tighter cells. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-lost-reports th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-lost-reports td{
+  white-space:normal;
+  padding-left:10px;padding-right:10px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-lost-reports th{
+  overflow-wrap:normal;letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-lost-reports td{
+  overflow-wrap:break-word}
+
+
 
 
 

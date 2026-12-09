@@ -243,7 +243,7 @@ const SCROLL_REGIONS: Array<[file: string, anchor: string]> = [
   ['src/components/AdminView.tsx', 'Category pricing table'],
   ['src/components/AdminView.tsx', 'Payment strikes table'],
   ['src/components/admin/claims/ClaimsTable.tsx', 'Claims table'],
-  ['src/components/admin/lostReports/LostReportsAdministration.tsx', 'Lost reports table'],
+  ['src/components/admin/lostReports/AdminLostReportsTable.tsx', 'Lost reports table'],
   ['src/components/PrivacyView.tsx', 'Personal data collected'],
   ['src/components/PrivacyView.tsx', 'External services that process information'],
 ];
@@ -264,10 +264,15 @@ describe('Batch C: every scrolling table is a labelled, focusable region', () =>
   it('declares the shared scroll class, a region role, a name and a tab stop', () => {
     for (const [file, label] of SCROLL_REGIONS) {
       const source = code(file);
-      // ClaimsTable now delegates its scroll region to AdminTableFrame. Check
-      // the shared implementation alongside the consumer instead of requiring
-      // duplicated wrapper classes and accessibility attributes in each table.
-      const contractSource = file === 'src/components/admin/claims/ClaimsTable.tsx'
+      // ClaimsTable and the lost-reports table now delegate their scroll region
+      // to AdminTableFrame. Check the shared implementation alongside the
+      // consumer instead of requiring duplicated wrapper classes and
+      // accessibility attributes in each table.
+      const SHARED_FRAME_CONSUMERS = new Set([
+        'src/components/admin/claims/ClaimsTable.tsx',
+        'src/components/admin/lostReports/AdminLostReportsTable.tsx',
+      ]);
+      const contractSource = SHARED_FRAME_CONSUMERS.has(file)
         ? `${source}\n${code('src/components/admin/shared/AdminTableFrame.tsx')}`
         : source;
       expect(contractSource, `${file} must use the one shared scroll affordance`).toContain('r4m-scroll-x');
