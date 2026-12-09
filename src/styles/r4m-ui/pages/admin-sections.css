@@ -329,4 +329,28 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-webhook-deliveries td{
   overflow-wrap:break-word}
 
+/* STEP 8 - GROUP H, item 7: AGENT HUB, the directory table.
+   The same drawn sheet paints every admin cell `white-space:nowrap` under
+   `.r4m-ui[data-r4m-page="admin"] td` (src/styles/r4m-ui/pages/admin.css:34),
+   which out-specifies any utility class on the cell. This table's Flags cell
+   carries a badge and its Business cell carries hub names two or three words
+   long, so `nowrap` would size both columns by their widest unbreakable run and
+   push the drawn six columns past the 736px card - the failure that clipped the
+   webhook board's last column.
+
+   The wrap word is the one the webhook table already proved: `break-word` on
+   `td` leaves min-content at the longest WHOLE word (so a column is never
+   squeezed below a word it must hold and a header never splits mid-word), while
+   `th` keeps `normal` and zero tracking so `TOTAL EARNED` wraps between its two
+   words. 10px a side matches the drawn board's tighter cells (the legacy rule
+   pads 16px, which is 132px of a 736px card across six columns). */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-agent-hubs th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-agent-hubs td{
+  white-space:normal;
+  padding-left:10px;padding-right:10px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-agent-hubs th{
+  overflow-wrap:normal;letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-agent-hubs td{
+  overflow-wrap:break-word}
+
 

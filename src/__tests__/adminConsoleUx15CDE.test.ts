@@ -230,6 +230,7 @@ describe('UX-15E: the item-review reason step is the shared Modal, not window.pr
     // added on the SAME primitive, and the confirmation dialog UX-15G later
     // migrated onto it (none of them introduced a dialog component).
     expect(count(ADMIN_VIEW_TSX, /<Modal\b/g)).toBe(4);
+
     expect(ADMIN_VIEW_TSX).toContain("import Modal from './ui/Modal';");
     expect(REVIEW_MODAL).toContain('open={itemReviewPrompt !== null}');
     expect(REVIEW_MODAL).toContain('onClose={closeItemReviewPrompt}');
@@ -365,9 +366,18 @@ describe('the batch stays inside its scope', () => {
     // The UX-16 surfaces live in their own modules and are not imported here.
     expect(ADMIN_VIEW_TSX).not.toContain('AgentVerificationPanel');
     expect(ADMIN_VIEW_TSX).not.toContain('AgentRejectionPanel');
-    expect(ADMIN_VIEW_TSX).not.toContain('AgentHub');
+    // `AgentHub` as a WORD is no longer a proxy for "the agent portal": STEP 8
+    // (Group H, item 7) gave the ADMIN console its own drawn Agent Hub board,
+    // whose components are named `AgentHubTable` and `AdminAgentHubDetail` in
+    // `components/admin/agents/`. What this guard protects is that the portal's
+    // own `AgentHub` component is neither imported nor mounted here — which the
+    // import-path assertion below still pins in full, and the tag assertion pins
+    // on the exact element (`<AgentHub`, not `<AgentHubTable`).
+    expect(ADMIN_VIEW_TSX).not.toContain("from './agent/AgentHub'");
+    expect(ADMIN_VIEW_TSX).not.toMatch(/<AgentHub[\s/>]/);
     expect(ADMIN_VIEW_TSX).not.toContain('OTPInput');
     expect(ADMIN_VIEW_TSX).not.toMatch(/from '\.\/agent\//);
+
     // …and every queue row UX-16 owns is still queued.
     const queued = DESIGN_SYSTEM.split(/\r?\n/).filter((line) => line.startsWith('| ') && line.includes('UX-16'));
     expect(queued.length).toBeGreaterThanOrEqual(4);

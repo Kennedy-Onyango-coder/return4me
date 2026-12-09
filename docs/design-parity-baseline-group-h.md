@@ -324,7 +324,68 @@ Copy the drawing does not carry, kept rather than deleted for pixels:
 | `Not checked` / `No topic` / `No diagnostic recorded` / `—` | an absent value is stated in words; a null `authenticated` means no challenge was configured, which is not a rejection. |
 | the dashed panel's `Select a delivery to read the fields it arrived with… issues no request.` | says the panel is empty because nothing is selected, not because there is nothing to say, and that opening a row reads nothing new. |
 
+### STEP 8 — Agent Hub (Group H item 7)
+
+The board measured **22.90% at 1440** (1207 ref / 1405 live) and **45.04% at 390**
+(3169 / 2610) on the baseline. It is now **18.14% at 1440** (1207 / 1825) and
+**45.49% at 390** (3169 / 3215): the 1440 board is 4.8 points closer, the phone
+pair is within half a point but its heights are now nearly equal (3215 against
+3169, where the live board used to be 559px shorter than the drawing).
+
+What was actually wrong, and what changed:
+
+- **the board was a stack of cards, not the drawn table.** The six drawn columns
+  (`Business · Phone · Rating · Total earned · Flags · Status`) did not exist, and
+  the row was an expander. `components/admin/agents/AdminAgentHubTable.tsx` is the
+  drawn table on the shared `AdminDataTable` + `AdminTableFrame`; the reading
+  decisions ("missing is not zero", "no review is not five stars") live once, in
+  `agentHubBoard.ts`, so the table and the panel cannot disagree.
+- **there was no panel.** `components/admin/agents/AdminAgentHubDetail.tsx` is the
+  drawn 300px aside, filled from the row already in memory — opening a hub issues
+  no request. Its controls call `handleApproveAgent` / `handleSuspendAgent` /
+  `openAgentWarnDialog`, the handlers the console already owns, so no decision
+  gained a second path.
+- **there was no pager.** The drawn footer strip (`4 of 4 shown` + Previous/Next)
+  is now the card's own footer, over the loaded hubs (25 a page); the live wording
+  is kept (`Showing 1–25 of 48 loaded hubs`), as on the other ported boards.
+- **the card that used to expand in place** is now the full record under the
+  board, opened by the panel's `View full details and photos` button. Location,
+  service geography, held items, warnings, photographs and decision controls are
+  all still there, and the verification photographs are still fetched for that one
+  hub only (`GET /api/admin/agents/:id/documents` — the one request the probe
+  records).
+
+Measured geometry at 1440 (`artifacts/probe-agenthub.mjs`): content column 1052
+@x=336, board 1052, table card **736** (drawn 738), frame 734 = 734 (no clipping),
+columns **198 / 103 / 81 / 103 / 117 / 132** against the drawn 202 / 99 / 79 /
+102 / 121 / 133, aside **300** @x=1088, `document.scrollWidth` 1440. At 390 the
+card is 358 wide and the table scrolls inside its frame (704 vs 356), the tested
+`AdminTableFrame` contract, rather than dropping a column.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| filter chips `All` / `Pending approval` / `Active` / `Suspended` | the four KPI tiles above them already set exactly that state, with `aria-pressed`, and `adminRecoveryWorkspaceBatch.test.ts` pins those tiles as the quick filters. The `All Statuses` select is the same state's second, guarded control; a third row of chips would be one state with three faces. |
+| `Last 30 days` | the directory filters on `search` + `status` and the payload carries no activity window; a client-side `created_at` window would hide hubs from a directory that claims to list them. |
+| `Export CSV` | no export route exists, and a browser-side CSV of the loaded page would be data egress with no audit row. The drawn slot holds the real `Clear filters` control. |
+| `Missing: ID photo` in Flags | the photographs are not in the bulk payload; the cell prints only what the row proves (`Needs geocoding`, `Warned 2×`), and the missing-photograph sentence is printed where the documents were actually read. |
+| the aside's `HISTORY` block | no status-history endpoint exists. `created_at` / `last_warning_at` / `last_warning_reason` are printed under `RECORD` instead of a synthesised timeline. |
+| `4 of 4 shown` | the live strip prints the real window and the pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the launch-policy verdict
+chip and the owed total in the panel (same `readPayoutIntegrityHubRow` mapper as
+the Payout Integrity board), the payout target, `Suspend agent` / `Re-Activate
+agent` beside the drawn `Approve agent` / `Issue warning`, and the freshness line.
+
+The `payoutVerdicts` fixture knob in `parity.config.mjs` was extended to this
+state for the same documented reason as payout-integrity: a hub row only carries a
+launch-policy verdict when the payload supplies one, and the fail-closed
+`Verdict not readable by this console` reading — a real state, covered by the
+rendering tests — is not what the artboard compares against.
+
 ## How to read these, per identity
+
 
 - **Claimant.** Lowest @1440 numbers on the board (10.89–19.14%). The shared
   worst bands are `y=0-60` (95%) and, at 390, `y=60-120` (78%): the drawn

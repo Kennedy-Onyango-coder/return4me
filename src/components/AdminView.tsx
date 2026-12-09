@@ -66,6 +66,13 @@ import { trapModalFocus } from '../utils/modalFocus';
 // 6E API through that module; it never imports the database or the DTO layer.
 import ClaimsAdministration from './admin/claims/ClaimsAdministration';
 import { filterAdminAgents, hasUsableCoordinates } from './admin/agents/agentDirectory';
+// STEP 8 (GROUP H - item 7) — the drawn Agent Hub board: the six-column hub
+// table and the panel beside it. Both are presentation only; every decision
+// control still calls the handler this file already owns.
+import AgentHubTable from './admin/agents/AdminAgentHubTable';
+import AdminAgentHubDetail from './admin/agents/AdminAgentHubDetail';
+import { agentHubRowWindowText, paginateAgentHubRows } from './admin/agents/agentHubBoard';
+
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
 // BATCH 2 — the rows BEHIND this overview's "Unresolved Payouts" figure. A
@@ -636,6 +643,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [agentSearch, setAgentSearch] = useState('');
   const [agentStatusFilter, setAgentStatusFilter] = useState('all');
   const [expandedAgentId, setExpandedAgentId] = useState<string | null>(null);
+  // STEP 8 (GROUP H - item 7) — the drawn board's own state: which hub its
+  // panel is showing, and which page of the loaded hubs the footer strip is on.
+  // Neither issues a request: the panel reads the row this page already holds.
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+  const [agentPage, setAgentPage] = useState(1);
+  // A filter change starts at the first page: page 3 of the previous result set
+  // is meaningless for the new one, and the drawn pager is the only way back.
+  useEffect(() => {
+    setAgentPage(1);
+  }, [agentSearch, agentStatusFilter]);
+
 
   // Agent verification photographs (shop front + national ID document) are
   // sensitive vetting evidence and are deliberately NOT part of the bulk
@@ -4025,6 +4043,20 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   <option value="active">{'Active Hubs'}</option>
                   <option value="suspended">{'Suspended Hubs'}</option>
                 </Select>
+                {/* The drawn filter card ends with a control of its own at this
+                    edge (the artboard prints `Export CSV`, which no endpoint in
+                    this build provides). `Clear filters` takes that slot: it is the
+                    one control this directory actually has, and it keeps the
+                    loaded-hub statement inside the table's own footer strip. */}
+                {(agentSearch.trim() || agentStatusFilter !== 'all') && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => { setAgentSearch(''); setAgentStatusFilter('all'); }}
+                  >
+                    {'Clear filters'}
+                  </Button>
+                )}
               </div>
 
               {/* Agent List */}
@@ -4055,23 +4087,79 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   );
                 }
 
+                const page = paginateAgentHubRows(filteredAgents, agentPage);
+                const selectedAgent =
+                  filteredAgents.find((agent: any) => agent.id === selectedAgentId) ?? null;
+                const detailsAgent =
+                  dashboardData.agents.find((agent: any) => agent.id === expandedAgentId) ?? null;
+
                 return (
                   <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <p className="text-caption text-[var(--appearance-text-muted)]" aria-live="polite">
-                        {'Showing ' + filteredAgents.length + ' of ' + dashboardData.agents.length + ' agents'}
-                      </p>
-                      {(agentSearch.trim() || agentStatusFilter !== 'all') && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => { setAgentSearch(''); setAgentStatusFilter('all'); }}
-                        >
-                          {'Clear filters'}
-                        </Button>
-                      )}
+                    {/* STEP 8 (GROUP H - item 7) — the drawn board: the hub table's
+                        card and the panel beside it, in the shared
+                        `.r4m-admin-case-board` grid the Disputes and Payout
+                        Integrity boards already use. */}
+                    <div className="r4m-admin-case-board">
+                      <AgentHubTable
+                        rows={page.rows}
+                        regionLabel={'Agent hubs in this directory'}
+                        selectedId={selectedAgentId}
+                        onSelect={(row) =>
+                          setSelectedAgentId(((row as any)?.id as string | undefined) ?? null)
+                        }
+                        footer={
+                          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                            <span>{agentHubRowWindowText(page)}</span>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={page.page <= 1}
+                                aria-label={'Show the previous page of hubs'}
+                                onClick={() => setAgentPage(page.page - 1)}
+                              >
+                                {'Previous'}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={page.page >= page.pageCount}
+                                aria-label={'Show the next page of hubs'}
+                                onClick={() => setAgentPage(page.page + 1)}
+                              >
+                                {'Next'}
+                              </Button>
+                            </span>
+                          </div>
+                        }
+                        emptyMessage={'No loaded hubs match the current filters.'}
+                      />
+
+                      <AdminAgentHubDetail
+                        agent={selectedAgent}
+                        busy={adminActionProcessing}
+                        onClose={() => setSelectedAgentId(null)}
+                        onOpenDetails={() =>
+                          setExpandedAgentId(selectedAgent ? (selectedAgent as any).id : null)
+                        }
+                        onApprove={handleApproveAgent}
+                        onSuspend={handleSuspendAgent}
+                        onWarn={openAgentWarnDialog}
+                      />
                     </div>
-                    {filteredAgents.map((agent: any) => {
+
+                    {/* The drawing's `View full details and photos` frame. The drawn
+                        board's rows carry no expander, so the hub's own record -
+                        photographs, coordinates, service geography, the items it is
+                        holding and its decision controls - opens in its own card
+                        BELOW the board instead of expanding inside the list. The
+                        markup is the card that used to expand inline (unchanged),
+                        its own `Hide Details` control closes it, and the verification
+                        photographs are still fetched for this one hub only
+                        (GET /api/admin/agents/:id/documents). */}
+                    {detailsAgent !== null && (
+                      <section className="min-w-0" aria-label={'Agent hub full details'}>
+                        {[detailsAgent].map((agent: any) => {
                       const isExpanded = expandedAgentId === agent.id;
                       // PROGRAMME 1 / WS1 + WS5 — this hub's payout verdict and
                       // what it is still owed, read from the row already in hand
@@ -4563,6 +4651,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                         </div>
                       );
                     })}
+                      </section>
+                    )}
                   </div>
                 );
               })()}
