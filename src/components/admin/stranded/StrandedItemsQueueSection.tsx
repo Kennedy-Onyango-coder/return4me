@@ -3,12 +3,25 @@ import { PackageSearch, RefreshCw } from 'lucide-react';
 import Banner from '../../ui/Banner';
 import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
+import Input from '../../ui/Input';
 import Modal from '../../ui/Modal';
 import SectionHeading from '../../ui/SectionHeading';
 import Skeleton from '../../ui/Skeleton';
 import Textarea from '../../ui/Textarea';
 import { ICON_SIZE } from '../../ui/iconSize';
-import StrandedItemsQueueTable from './StrandedItemsQueueTable';
+import AdminKpiStrip from '../shared/AdminKpiStrip';
+import StrandedTable from './AdminStrandedTable';
+import AdminStrandedDetail from './AdminStrandedDetail';
+import {
+  STRANDED_QUICK_FILTERS,
+  filterStrandedRows,
+  paginateStranded,
+  strandedHasActiveFilters,
+  strandedRowWindowText,
+  strandedQueueTiles,
+  summarizeStrandedQueue,
+  type StrandedQuickFilter,
+} from './strandedBoard';
 import {
   AdminStrandedItemsApiError,
   fetchStrandedItemsQueue,
@@ -22,6 +35,7 @@ import {
   ADMIN_REASON_MIN_LENGTH,
   validateAdminAssignmentReason,
 } from '../../../config/adminAssignmentReasonPolicy';
+
 
 // =============================================================================
 // STAGE 3B-6B - THE STRANDED-ITEM QUEUE PANEL
@@ -65,16 +79,6 @@ interface StrandedNotice {
   message: string;
 }
 
-/** One labelled figure. Never renders a bare number without its label. */
-function Total({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-3 py-2">
-      <dt className="text-caption text-[var(--appearance-text-muted)]">{label}</dt>
-      <dd className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{value}</dd>
-    </div>
-  );
-}
-
 export default function StrandedItemsQueueSection({ token }: { token: string | null }) {
   const [data, setData] = useState<StrandedQueueRead | null>(null);
   const [loading, setLoading] = useState(true);
@@ -83,6 +87,16 @@ export default function StrandedItemsQueueSection({ token }: { token: string | n
   const [lastReadAt, setLastReadAt] = useState('');
   // Only the newest read may write state.
   const requestIdRef = useRef(0);
+
+  // STEP 10 — the drawn filter card and the drawn selection. Both narrow or open a
+  // row this read already returned; neither issues a request.
+  const [search, setSearch] = useState('');
+  const [quickFilter, setQuickFilter] = useState<StrandedQuickFilter>('all');
+  const [itemPage, setItemPage] = useState(1);
+  // `undefined` = nobody has chosen, so the panel shows the first row these
+  // filters return (the drawing's own filled opening state). `null` = the operator
+  // closed the panel, which must stay closed.
+  const [selectedItemId, setSelectedItemId] = useState<string | null | undefined>(undefined);
 
   // The release workflow's own state.
   const [inFlightItemId, setInFlightItemId] = useState<string | null>(null);
@@ -214,11 +228,27 @@ export default function StrandedItemsQueueSection({ token }: { token: string | n
   const totalsContradictRows = Boolean(totals && totals.stranded > 0 && !hasRows && unreadableRows === 0);
   const showEmptyCopy = !loading && !error && data !== null && !hasRows && !totalsContradictRows;
 
+  // STEP 10 — the drawn board, computed from the rows this read already returned.
+  // Filtering, slicing and the first-row default are pure: nothing here requests.
+  const visibleRows = filterStrandedRows(rows, { search, quick: quickFilter });
+  const page = paginateStranded(visibleRows, itemPage);
+  // A choice the filters no longer show falls back to the first row they return, so
+  // the panel never describes a row that is not in the table beside it.
+  const firstVisibleId = visibleRows[0] ? visibleRows[0].itemId : null;
+  const chosenId =
+    selectedItemId && visibleRows.some((row) => row.itemId === selectedItemId)
+      ? selectedItemId
+      : null;
+  const selectedId = selectedItemId === null ? null : chosenId ?? firstVisibleId;
+  const selectedRow = visibleRows.find((row) => row.itemId === selectedId) ?? null;
+  const summary = summarizeStrandedQueue(rows, totals);
+
+
   return (
     <section
       id="admin-stranded-items"
       aria-labelledby={HEADING_ID}
-      className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--stranded bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-4"
+      className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--stranded space-y-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading
@@ -283,18 +313,74 @@ export default function StrandedItemsQueueSection({ token }: { token: string | n
         <p className="text-body text-[var(--appearance-text-primary)]">{data.headline}</p>
       )}
 
-      {totals ? (
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Total label={'Stranded items'} value={totals.stranded} />
-          <Total label={'Safe to return now'} value={totals.releasable} />
-          <Total label={'Need a custody decision'} value={totals.custodyReviewRequired} />
-          <Total label={'Hubs affected'} value={totals.hubs} />
-        </dl>
-      ) : data ? (
+      {/* STEP 10 (GROUP H - item 9) — the drawn KPI strip. The four figures are the
+          SERVER's own totals (they classify the whole queue); when the read carried
+          none they count the loaded rows and every tile says so. The tiles are not
+          controls. */}
+      {data && (
+        <AdminKpiStrip label={'Stranded items summary'} items={strandedQueueTiles(summary)} />
+      )}
+
+      {data && totals === null && (
         <Banner kind="info">
-          {'The server did not report usable totals with this read, so the figures above are unavailable. The rows below are unaffected and were read in full.'}
+          {'The server did not report usable totals with this read. The four figures above count the rows this console could read; the rows below are unaffected and were read in full.'}
         </Banner>
-      ) : null}
+      )}
+
+      {/* STEP 10 — the drawn filter card: the search field, the three chips and the
+          one control this card actually has (`Clear filters`). The drawn `Period`
+          select and `Export CSV` are absent (see strandedBoard.ts and
+          docs/drawing-corrections.md): the queue is what is stranded NOW, and no
+          export route exists. Filtering runs over the rows this read returned and
+          issues no request. */}
+      {data && (
+        <div className="r4m-admin-filter-bar">
+          <Input
+            label="Search items"
+            id="stranded-item-search"
+            type="text"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by reference or hub"
+          />
+
+          <div className="r4m-admin-chip-row">
+            {STRANDED_QUICK_FILTERS.map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                className="r4m-admin-chip"
+                aria-pressed={quickFilter === chip.key}
+                onClick={() => setQuickFilter(chip.key)}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-caption text-[var(--appearance-text-muted)]" role="status" aria-live="polite" aria-atomic="true">
+              {visibleRows.length === 0
+                ? 'No loaded item matches the current search and filters'
+                : `Showing ${visibleRows.length} of ${rows.length} loaded items`}
+            </span>
+            {strandedHasActiveFilters({ search, quick: quickFilter }) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearch('');
+                  setQuickFilter('all');
+                  setItemPage(1);
+                }}
+              >
+                {'Clear filters'}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+
 
       {/* LOADING. Skeletons only on the FIRST read - a re-read keeps the last rows
           on screen so the operator never loses their place. */}
@@ -316,11 +402,55 @@ export default function StrandedItemsQueueSection({ token }: { token: string | n
         />
       )}
 
-      <StrandedItemsQueueTable
-        rows={rows}
-        inFlightItemId={inFlightItemId}
-        onRequestRelease={handleRequestRelease}
-      />
+      {/* STEP 10 — the drawn board: the six-column card with its footer strip beside
+          the 300px panel. The ONE release action lives in the panel, as drawn, so no
+          row carries a second copy of it. */}
+      {hasRows && (
+        <div className="r4m-admin-case-board">
+          <StrandedTable
+            rows={page.rows}
+            regionLabel={'Stranded items in this queue'}
+            selectedId={selectedId}
+            onSelect={(row) => {
+              if (row.itemId) setSelectedItemId(row.itemId);
+            }}
+            footer={
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                <span>{strandedRowWindowText(page)}</span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page.page <= 1}
+                    aria-label={'Show the previous page of stranded items'}
+                    onClick={() => setItemPage(page.page - 1)}
+                  >
+                    {'Previous'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={page.page >= page.pageCount}
+                    aria-label={'Show the next page of stranded items'}
+                    onClick={() => setItemPage(page.page + 1)}
+                  >
+                    {'Next'}
+                  </Button>
+                </span>
+              </div>
+            }
+            emptyMessage={'No loaded item matches the current search and filters.'}
+          />
+
+          <AdminStrandedDetail
+            row={selectedRow}
+            busy={inFlightItemId !== null && selectedRow !== null && inFlightItemId === selectedRow.itemId}
+            classifiedAtLabel={generatedLabel}
+            onClose={() => setSelectedItemId(null)}
+            onRelease={handleRequestRelease}
+          />
+        </div>
+      )}
 
       <p className="text-caption text-[var(--appearance-text-muted)] leading-relaxed">
         {'Returning an item removes it from that hub and puts it back in the assignment queue for a hub the platform can hand work to. It does not choose a replacement hub, does not change where the item physically is, and cannot be undone from this screen. Each return is recorded against your account with the reason you give.'}

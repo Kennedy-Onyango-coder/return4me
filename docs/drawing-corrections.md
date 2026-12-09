@@ -67,7 +67,20 @@ Evidence lives in `docs/design-parity-baseline-group-h.md` (§STEP 3–6 tables)
 | footer strip `5 of 5 shown` | the drawable count is a page window; the live strip prints the real one (`Showing 1–3 of 3 loaded items`) with a working pager. Only its position inside the card was a difference, and that is now the drawn position. | RECORDED |
 | the sample `Item` and `Category` values (`National ID Card`, `Paper Punch`, `Sensitive document`, `Electronics`, …) | mockup rows. The live cells print the finder's `item_name` / `reported_document_type` and the VERIFIED category name, and say `Item name not recorded` / `Awaiting agent verification` when the payload carries neither. No value is copied from the drawing. | RECORDED |
 
+## `AdminOps--stranded` — STEP 10 (item 9)
+
+| element the drawing shows | why it is not built | status |
+|---|---|---|
+| `OLDEST` tile (`6 days`) | `GET /api/admin/stranded-items` reports four totals — `{ stranded, releasable, custody_review_required, hubs }` (`src/services/adminStrandedItemsApi.ts:329-345`) — and no oldest-age figure. The rows carry `assignedAt` / `ageHours` / `ageLabel` per item, so an "oldest" could only be the client-side maximum of the rows this read returned, printed as if it described the whole queue. The server's own fourth figure (`Hubs affected`) keeps that slot. | RECORDED |
+| `Period` select: `Last 30 days` / `Last 7 days` / `Today` / `This year` | the route has no arrival window and the queue is "what is stranded NOW". A date window over the loaded rows would let an operator read a narrowed list as proof that nothing older is stranded — the same refusal the found-items and agent-hub boards made about their own date selects. | RECORDED |
+| `Export CSV` | no route in this build exports anything, and a browser-side CSV of a custody queue is a new data-egress surface with no audit row behind it. The drawn slot holds the one control this card really has (`Clear filters`). | RECORDED |
+| the `Item` column (`Umbrella`, `Jacket`) | **the queue DTO carries no name for the item.** `StrandedQueueViewRow` (`src/services/adminStrandedItemsApi.ts:130-166`) has `itemId`, `status`, `statusLabel`, `countyLabel`, `administrativeUnitId`, the hub fields, `assignedAt` / `ageHours` / `ageLabel`, `custody`, `releasable`, `refusal`, `reviewRequired`, `canRelease` — and nothing that names the thing. The drawn pair `Reference · Item` is therefore ONE column (`Reference`, with the row's status beneath it); a name would need a new field on the server response. | RECORDED |
+| the aside's `HISTORY` block (`Status: Safe to return now — Today`) | no endpoint returns a stranded-item history: the row carries the newest assignment timestamp and the server's classification time, and nothing earlier. A timeline synthesised from those would be an invented audit trail (the same refusal the webhook, agent-hub and found-items panels made). The panel prints what the row does carry under `RECORD`. | RECORDED |
+| footer strip `2 of 2 shown` | the drawable count is a page window; the live strip prints the real one (`Showing 1–2 of 2 loaded items`) with a working pager. Only its position inside the card was a difference, and that is now the drawn position. | RECORDED |
+| the sample row values (`R4M-512ABD`, `Kamukunji Print Hub (suspended)`, `3 Dec`) | mockup rows. The live cells print the reference the server sent, the hub's own name plus its standing badge (and `Hub <id>` when the hub record could not be read), and the assignment timestamp in the server's format. No value is copied from the drawing. | RECORDED |
+
 ## Not corrections — drawn things this build CAN do
+
 
 
 Kept here so the canvas is not edited by mistake. These are implementation gaps
@@ -77,7 +90,8 @@ Kept here so the canvas is not edited by mistake. These are implementation gaps
 |---|---|---|
 | `AdminOps--webhooks` | the row detail `<aside>` (`WH-7710` + `Received / Delivery / Authentication / References / Session resolution / Diagnostic`) | every drawn field is already on the row: `AdminWebhookDeliveryView` carries `receivedAt`, `id`, `provider`, `eventTopic`, `authenticated`, `claimId`, `paymentSessionId`, `providerInvoiceId`, `sessionResolution`, `diagnostic`. Selecting a row and filling the panel issues **no request** and the drawn panel has no controls, so nothing about it is non-live. |
 | `AdminOps--webhooks` | footer strip inside the card | the shared `AdminDataTable` already renders its strip inside the card; the live panel paints its pager outside it. |
-| `AdminOps--ledger`, `AdminOps--claims`, `AdminOps--payout-integrity` | footer strip inside the card | same shared primitive; ported on the claims and payout boards already. |
+| `AdminOps--ledger`, `AdminOps--claims`, `AdminOps--payout-integrity`, `AdminOps--stranded`, `AdminOps--found-items` | footer strip inside the card | same shared primitive; ported on the claims, payout, found-items and stranded boards already. |
+| `AdminOps--stranded` | the row detail `<aside>` (`Reference · status pill · Hub holding it · Administrative unit · Assigned · Custody · Review`, the note, and `Return to queue`) | every drawn field is on the row, the ONE action is the console's existing `handleRequestRelease` → reason-required confirmation → audited `POST /api/admin/items/:id/unassign`, and selecting a row issues **no request**. The custody sentence, the standing badge and the server's `refusal` ride inside the drawn cells instead of the drawn one-liners. |
 
 ## When a correction is applied
 

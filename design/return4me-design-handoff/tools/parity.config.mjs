@@ -455,7 +455,51 @@ const adminDashboardPayload = ({ socialPublishingPaused = false, payoutVerdicts 
  * entry; the console decides what to render from them exactly as it does in
  * production, and a section missing its data still renders missing.
  */
-const mockAdminConsole = async (page, { socialPublishingPaused = false, payoutVerdicts = false } = {}) => {
+/**
+ * The stranded-item queue the drawing paints (`AdminOps--stranded`).
+ *
+ * The console's default fixture answers this endpoint with an EMPTY queue, which is
+ * an honest state but not the one the artboard draws: an empty queue cannot show the
+ * six-column board, the panel or the pager, so the harness would be comparing a
+ * populated drawing against a screen with nothing on it. This is the same documented
+ * reason `payoutVerdicts` exists for the payout board - make the fixture supply the
+ * state the drawing is actually in. Two rows, in the queue DTO's own shape, carrying
+ * the two verdicts the drawing prints.
+ */
+const DRAWN_STRANDED_QUEUE = {
+  headline: '2 items are stranded at hubs that cannot act.',
+  generated_at: '2026-12-09T09:00:00.000Z',
+  totals: { stranded: 2, releasable: 1, custody_review_required: 1, hubs: 1 },
+  rows: [
+    {
+      item_id: 'R4M-512ABD', status: 'awaiting_dropoff', county: 'Nairobi',
+      administrative_unit_id: 'Kamukunji', agent_id: 'hub-kamukunji',
+      agent_business_name: 'Kamukunji Print Hub', agent_status: 'suspended',
+      agent_actionable: false, agent_found: true,
+      assigned_at: '2026-12-03T08:30:00.000Z', assignment_age_hours: 144,
+      custody: 'not_yet_received',
+      custody_note: 'The hub never recorded receiving this item.',
+      releasable: true, refusal: null, review_required: false,
+    },
+    {
+      item_id: 'R4M-498DEF', status: 'at_agent', county: 'Nairobi',
+      administrative_unit_id: 'Kamukunji', agent_id: 'hub-kamukunji',
+      agent_business_name: 'Kamukunji Print Hub', agent_status: 'suspended',
+      agent_actionable: false, agent_found: true,
+      assigned_at: '2026-12-01T09:00:00.000Z', assignment_age_hours: 192,
+      custody: 'received_at_hub',
+      custody_note: 'The hub recorded receiving this item on 1 December.',
+      releasable: false,
+      refusal: 'A hub that has recorded receiving this item cannot be released from here.',
+      review_required: true,
+    },
+  ],
+};
+
+const mockAdminConsole = async (
+  page,
+  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null } = {},
+) => {
   await page.addInitScript((token) => {
     try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
   }, ADMIN_JWT);
@@ -510,7 +554,7 @@ const mockAdminConsole = async (page, { socialPublishingPaused = false, payoutVe
     json: { requests: [], has_more: false },
   }));
   await page.route('**/api/admin/stranded-items*', (route) => route.fulfill({
-    json: {
+    json: strandedQueue ?? {
       headline: 'No items are currently stranded at inactive hubs.',
       generated_at: '2026-01-01T00:00:00.000Z',
       totals: { stranded: 0, releasable: 0, custody_review_required: 0, hubs: 0 },
@@ -903,7 +947,11 @@ const adminOpsStates = () => ({
   }),
 
   'AdminOps--found-items': consoleSection('found_items'),
-  'AdminOps--stranded': consoleSection('stranded_items'),
+  'AdminOps--stranded': consoleSection('stranded_items', {
+    // The drawing is a POPULATED queue; the console fixture's empty answer cannot
+    // show the board it paints. Same documented reason as `payoutVerdicts` below.
+    setup: async (page) => { await mockAdminConsole(page, { strandedQueue: DRAWN_STRANDED_QUEUE }); },
+  }),
   'AdminOps--lost-reports': consoleSection('lost_reports'),
   'AdminOps--manual-review': consoleSection('review'),
   'AdminOps--outbox': consoleSection('notifications'),

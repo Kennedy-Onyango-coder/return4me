@@ -1104,7 +1104,12 @@ button.r4m-admin-workspace-metric:focus-visible { outline:2px solid var(--appear
 .r4m-admin-found-item-card { min-width:0; border-color:var(--r4m-admin-line,var(--appearance-border)); border-radius:16px; box-shadow:0 3px 14px rgba(10,45,31,.04); }
 .r4m-admin-found-item-card:hover { border-color:color-mix(in srgb,var(--r4m-admin-forest,var(--appearance-primary)) 28%,var(--appearance-border)); }
 .r4m-admin-recovery-workspace--lost-reports > div[role="region"] { box-shadow:0 3px 14px rgba(10,45,31,.04); }
-.r4m-admin-recovery-workspace--stranded > dl { grid-template-columns:repeat(4,minmax(0,1fr)); }
-@media(max-width:1023px){.r4m-admin-workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.r4m-admin-recovery-workspace--stranded>dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.r4m-admin-workspace-metrics{grid-template-columns:minmax(0,1fr)}.r4m-admin-workspace-metric{min-height:78px}.r4m-admin-recovery-workspace--stranded>dl{grid-template-columns:minmax(0,1fr)}}
+/* STEP 10 (GROUP H - item 9): the stranded board's four-figure `<dl>` is gone - the
+   drawn KPI strip (`AdminKpiStrip`) states those figures now, and the drawn board
+   inside it is the table + aside. The three `--stranded > dl` grid rules that used to
+   size that list are removed rather than left pointing at an element that no longer
+   exists. */
+@media(max-width:1023px){.r4m-admin-workspace-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.r4m-admin-workspace-metrics{grid-template-columns:minmax(0,1fr)}.r4m-admin-workspace-metric{min-height:78px}}
+
 
