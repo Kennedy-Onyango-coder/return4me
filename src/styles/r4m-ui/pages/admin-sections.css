@@ -225,12 +225,17 @@
         ledger drawer's list, because it is the same kind of content.
    ========================================================================== */
 
-/* 1. The drawn table + aside board. */
+/* 1. The drawn table + aside board. The drawn pair is a 640px table basis beside
+   a 300px panel (AdminOps--disputes.tsx and AdminOps--payout-integrity.tsx both
+   use `flex: 1 1 640px` / `flex: 0 1 300px`), so the aside is 18.75rem: 300px,
+   the width the drawing actually paints, instead of the 384px it used to reserve.
+   STEP 7 measured the consequence at 1440 - the board's table card is 736px
+   against the drawn 738px. */
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board{
   display:grid;gap:16px;min-width:0;align-items:start}
 @media (min-width:1024px){
   .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board{
-    grid-template-columns:minmax(0,1fr) minmax(0,24rem)}
+    grid-template-columns:minmax(0,1fr) minmax(0,18.75rem)}
 }
 
 /* 2. The drawn case panel. */
@@ -249,5 +254,32 @@
   color:var(--r4m-admin-muted)}
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-detail dd{
   margin:0;font-weight:700;color:var(--r4m-admin-ink)}
+
+/* ============================================================================
+   STEP 7 - GROUP H, item 5: PAYOUT INTEGRITY, the hub verdicts table.
+   The drawn board's cells WRAP: they carry sentences, not identifiers ("450
+   earned, not paid", "Till 5••••21", "No destination recorded"). The legacy
+   admin sheet that the drawn console itself was built from paints EVERY admin
+   cell with `white-space:nowrap`
+   (`src/styles/r4m-ui/pages/admin.css`: `.r4m-ui[data-r4m-page="admin"] td{...}`),
+   and an element rule under two classes out-specifies any utility class a
+   component puts on the cell — `whitespace-normal` on the <td> loses, which is
+   why removing it earlier changed nothing. With `nowrap` every cell's longest
+   sentence became its column's width, the table grew past the drawn card, and
+   the last drawn column - "Earned, not yet paid" - was reachable only by
+   scrolling sideways inside a desktop card that plainly had room for it.
+
+   `overflow-wrap:anywhere` rides along because the verdict cell prints a
+   risk-class token (`refused_destination_not_a_personal_mpesa_phone`) that has
+   no spaces in it: without `anywhere` that single token is one unbreakable
+   word and re-inflates the column it was just given.
+
+   Scoped to this one table on purpose. The other ported sections size and wrap
+   the way the drawings that were actually ported for them ask, and a page-wide
+   change to the drawn console's cell rule is not this item's to make.
+   ========================================================================== */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-hub-verdicts th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-hub-verdicts td{
+  white-space:normal;overflow-wrap:anywhere}
 
 

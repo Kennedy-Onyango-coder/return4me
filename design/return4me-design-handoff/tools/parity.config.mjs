@@ -318,7 +318,30 @@ const mockAppearance = async (page, preference) => {
 // scripts/audit-responsive.mjs already exercises against those same endpoints, so
 // a section is measured with the data the live console really renders — never
 // with a guessed shape. The harness only opens screens; it never issues a POST.
-const adminAgentRow = (n, status) => ({
+/**
+ * The verdict + owed-money fields a hub row carries on the Payout integrity
+ * board, in the shape `adminSafeViews.ts` really ships (a whitelisted
+ * `payout_eligibility`: `eligible`, `reason`, `risk_class`, `masked_destination`,
+ * `summary` — the destination is ALREADY masked, and `'***'` is what the server
+ * substitutes for anything unmasked).
+ *
+ * `eligible: true` with `risk_class: 'eligible'` is the ONLY way this console
+ * renders a hub as payable, so the fixture states exactly that instead of a
+ * sentence the mapping is expected to interpret.
+ */
+const eligibleHubFixture = {
+  payout_eligibility: {
+    eligible: true,
+    reason: null,
+    risk_class: 'eligible',
+    masked_destination: '254712***678',
+    summary: 'Format and method only. This is not a verification that the destination belongs to this hub.',
+  },
+  pending_earnings: 450,
+  pending_earnings_count: 1,
+};
+
+const adminAgentRow = (n, status, payout = null) => ({
   id: `AGENT-${n}`,
   business_name: `Umoja Handover Hub ${n} Ltd`,
   contact_phone: '+254700000001',
@@ -341,7 +364,16 @@ const adminAgentRow = (n, status) => ({
   created_at: '2026-01-01T00:00:00.000Z',
   total_earned: 3400,
   completed_payouts_count: 6,
+  // A hub row carries its launch-policy verdict and the money already owed only
+  // when the caller supplies them (`adminSafeViews.ts` maps `metrics` to
+  // `payout_eligibility` / `pending_earnings`). The parity fixture supplies them
+  // for the ONE state whose drawing shows a readable verdict (Payout integrity:
+  // "Hub eligibility · Eligible"), so the live board renders the state the
+  // artboard draws instead of its fail-closed "this console cannot read a
+  // verdict" state — which is a real state, just not the one being compared.
+  ...(payout || {}),
 });
+
 
 const adminItemRow = (n, status) => ({
   id: `ITEM-${n}`,
@@ -371,12 +403,20 @@ const adminItemRow = (n, status) => ({
   admin_reputation: { total_reports: 3, rejected_reports: 0, autoFlag: false },
 });
 
-const adminDashboardPayload = ({ socialPublishingPaused = false } = {}) => ({
+const adminDashboardPayload = ({ socialPublishingPaused = false, payoutVerdicts = false } = {}) => ({
   stats: {
     pendingAgentsCount: 2, itemsInReviewCount: 1, itemsAtAgentCount: 3,
     escrowHeldAmount: 2400, escrowHeldCount: 2, disputesOpenCount: 1, totalRevenue: 18600,
+    // The server's own unresolved-payout count, which the Payout integrity tiles
+    // print through the shared read-out module (an absent figure prints as the em
+    // dash). Supplied for the one state that shows those tiles, so the tiles read a
+    // figure the way the drawing's do.
+    ...(payoutVerdicts ? { unresolvedPayoutsCount: 1 } : {}),
   },
-  agents: [adminAgentRow(1, 'pending'), adminAgentRow(2, 'active')],
+  agents: [
+    adminAgentRow(1, 'pending', payoutVerdicts ? eligibleHubFixture : null),
+    adminAgentRow(2, 'active', payoutVerdicts ? eligibleHubFixture : null),
+  ],
   disputes: [{
     id: 'DISPUTE-1',
     item_id: 'ITEM-1',
@@ -415,12 +455,12 @@ const adminDashboardPayload = ({ socialPublishingPaused = false } = {}) => ({
  * entry; the console decides what to render from them exactly as it does in
  * production, and a section missing its data still renders missing.
  */
-const mockAdminConsole = async (page, { socialPublishingPaused = false } = {}) => {
+const mockAdminConsole = async (page, { socialPublishingPaused = false, payoutVerdicts = false } = {}) => {
   await page.addInitScript((token) => {
     try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
   }, ADMIN_JWT);
   await page.route('**/api/admin/dashboard', (route) => route.fulfill({
-    json: adminDashboardPayload({ socialPublishingPaused }),
+    json: adminDashboardPayload({ socialPublishingPaused, payoutVerdicts }),
   }));
   await page.route('**/api/admin/settings/pause-status', (route) => route.fulfill({
     json: { success: true, statuses: { claimsPaused: false, socialPublishingPaused } },
@@ -786,9 +826,29 @@ const adminOpsStates = () => ({
   'AdminOps--claims': consoleSection('claims'),
   'AdminOps--ledger': consoleSection('ledger'),
   'AdminOps--disputes': consoleSection('disputes'),
+  // The drawn board is NOT the state the section opens in: the drawing has its
+  // right-hand panel OPEN on a selected row (PDC-031), not dashed and empty. The
+  // harness therefore selects the first hub row before it measures, so the aside
+  // renders the "hub selected" state instead of the empty one. The row the drawing
+  // selects is a destination-change row - a queue this build's table does not hold
+  // (see artifacts/mockup-corrections/payout-integrity.md) - so the reachable
+  // equivalent is a hub row, and the correction is the drawing's, not the page's.
+  //
+  // `payoutVerdicts` is the one fixture difference this state asks for: the drawing
+  // stacks hubs whose verdict it can PRINT ("Eligible · Till 5••••21 · 450 earned,
+  // not paid"). A hub row only carries that verdict when the payload supplied it,
+  // and the fail-closed reading ("this console cannot read a verdict") is a
+  // different state - a true one, covered by the rendering tests, not the one the
+  // artboard draws.
   'AdminOps--payout-integrity': consoleSection('payouts', {
-    note: 'the section is measured as it opens; the drawing also has PDC-031 selected in the payout-destination table, and the harness has no row-selection helper yet',
+    setup: async (page) => { await mockAdminConsole(page, { payoutVerdicts: true }); },
+    after: async (page) => {
+      await openAdminSection(page, 'payouts');
+      await page.locator('table tbody tr:first-child th button').first().click();
+      await page.waitForTimeout(150);
+    },
   }),
+
   'AdminOps--webhooks': consoleSection('webhook_deliveries'),
   'AdminOps--agent-hub': consoleSection('agents'),
   'AdminOps--found-items': consoleSection('found_items'),

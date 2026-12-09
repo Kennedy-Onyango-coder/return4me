@@ -44,19 +44,20 @@ Every row is FAIL by the 2% threshold. That is expected on a first measurement
 of boards that changed wholesale in Delta 3, and the numbers are only useful as
 a starting line — none of them is a claim that the app regressed.
 
-## Re-measurement after the STEP 3 / STEP 4 ports
+## Re-measurement after the STEP 3-6 ports
 
-The two admin screens ported onto the drawn artboard so far were measured again
-from the production build, with the same harness and the same threshold:
+The admin screens ported onto the drawn artboard so far were measured again from
+the production build, with the same harness and the same threshold:
 
 | state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
 |---|---|---|---|---|
 | AdminOps--overview (STEP 3) | 20.91% → **19.35%** | 2834 (1668) | 39.27% → **35.59%** | 5202 (4277) |
 | AdminOps--claims (STEP 4) | 19.95% → **18.92%** | 1449 (1349) | 42.27% → **41.38%** | 2581 (3293) |
 | AdminOps--ledger (STEP 5) | 19.94% → **15.80%** | 2668 (1337) | 46.47% → **36.18%** | 4300 (3292) |
+| AdminOps--payout-integrity (STEP 6) | 19.20% → **16.41%** | 3046 (1522) | 47.67% → **43.11%** | 3707 (3353) |
 
-Both remain far above the 2% threshold, and that is the expected shape of this
-comparison: the drawing is one board, while the live console wraps the same
+All of them remain far above the 2% threshold, and that is the expected shape of
+this comparison: the drawing is one board, while the live console wraps the same
 content in its own title band, sidebar and identity band, and the phone width
 additionally reflows the console's 9 columns against the drawing's 6. For a
 slice, the direction and the delta are the signal; the raw pairs are
@@ -89,6 +90,131 @@ Drawn but deliberately not built on this board, with the reason:
 | one 6-column table mixing settlements and transactions | the console renders settlements as their own card with the real approval/payout guards and their re-authentication steps; folding them into the transactions table (and its read-only drawer) would move money controls away from those guards. |
 | clickable `<tr aria-selected>` | the row's reference is a real `<button>`, which is reachable and announced by a keyboard. |
 | settlement-stage chips (automatic payout due / blocked / payout processing / completed) | those stages describe a SETTLEMENT row, not a transaction row; the chips filter the transactions by the direction the table already prints, and the settlement card keeps its own live counts. |
+
+### STEP 6 — Payout integrity (Group H item 5)
+
+`artifacts/parity-payout-integrity.log`
+(`--only AdminOps--payout-integrity`, same harness, same threshold); the last
+run is `artifacts/tmp-parity3.txt` and the per-state images are
+`artifacts/design-parity/AdminOps--payout-integrity@{1440,390}.*.png`.
+
+| measurement | @1440 | @390 |
+|---|---|---|
+| baseline (first measurement) | 19.20% · 1522 ref / 2680 live | 47.67% · 3353 / 2884 |
+| after the STEP 6 port | 16.41% · 1522 / 3046 | 43.11% · 3353 / 3707 |
+| after the item-5 corrections below | **17.22% · 1522 / 2682** | **40.85% · 3353 / 4326** |
+
+The 1440 ratio moved 0.81 points the *wrong* way between the second and third
+rows and that is correct, not a regression: the run behind row 2 measured the
+section's **fail-closed** state (no `payout_eligibility` in the fixture, so every
+tile was an em dash and every row said the console could not read a verdict),
+which is fewer and shorter lines than the drawn board prints. Row 3 measures the
+board the artboard actually draws — a readable `Payable` verdict, the risk class,
+the summary, `KES 450.00 across 1 payout row(s)` — and its height came down from
+3046 to 2682 against the drawing's 1522. At 390 the ratio improved 2.26 points
+while the page got taller (3707 → 4326) for the same reason: the phone board now
+prints the verdict sentences inside a five-column table that scrolls inside its
+card, where the drawing clips a six-column table at the card edge.
+
+Two defects were found and fixed by measuring the browser instead of the diff
+(full detail and the root cause of each in
+`artifacts/mockup-corrections/payout-integrity.md` §5):
+
+- **the fifth drawn column was unreachable on a desktop card that had room for
+  it.** An auto-layout table sizes its columns by their longest unbreakable
+  content; this one laid out at **896px inside a 734px card**, so
+  `Earned, not yet paid` sat behind a horizontal scroll nobody would look for.
+  Fixed with `table-fixed` + an explicit `<colgroup>` (16/19/19/25/21), keeping
+  `min-w-[40rem]` so the phone still scrolls instead of crushing five columns.
+- **no cell on the board could wrap at all.** `src/styles/r4m-ui/pages/admin.css`
+  paints every admin cell `white-space: nowrap` under a two-class element
+  selector, which out-specifies any utility class on the cell — `whitespace-normal`
+  on the `<td>` lost silently. A scoped rule in `admin-sections.css` (STEP 7
+  block) restores wrapping for `.r4m-admin-hub-verdicts` only, plus
+  `overflow-wrap: anywhere` for the risk-class token
+  (`refused_destination_not_a_personal_mpesa_phone`) that has no spaces in it.
+
+Geometry after those fixes, measured by `artifacts/probe-payouts.mjs` (same
+fixture, same build, at 1440): content column **1052** wide at x=336; board card
+1052; table/scrolling frame **734 client = 734 scroll** (nothing to scroll at
+desktop); columns **117 / 139 / 139 / 184 / 154**; selected aside **300** wide at
+x=1088 and 558 tall; `document.scrollWidth` = 1440, so nothing overflows the page
+at any width. Against the drawing's 738px card and 300px aside that is the drawn
+geometry, reached with five columns instead of six.
+
+**This state cannot reach the 2% threshold, and that is a documented outcome
+rather than an unfinished port.** The drawing is one short board — 1522px of page
+at 1440 — whose table is a single six-column queue mixing three different
+queues, and whose aside is a destination-change request with
+`Approve change` / `Reject change` and a `HISTORY` block. The live page is the
+console's own page: identity and title bands, tiles that each carry a sentence
+saying what the count means, the hub board, and then the destination-change and
+provider-reconciliation panels as their own guarded sections below it. Every
+prose cell on the board is a sentence the drawing has no equivalent for (the
+table under "Copy the drawing does not carry" below). Matching the drawing's
+pixels would mean deleting those sentences — the ones that say a masked number is
+a mask, that an unreadable verdict must not borrow the refusal sentence, and that
+this screen cannot change where a hub is paid — or drawing an `Approve` control
+this build does not have. Neither is a parity fix; both are recorded as
+corrections to the drawing instead.
+
+The hub table still sits below the drawing's y=565: the live console stacks its
+identity band, the pause switches and the section strip above the section, which
+is what puts the worst residual bands at `y=2160-2280` (the two panels under the
+board, drawn nowhere on this artboard).
+
+The drawn aside is **898 px** tall and this one is 558 px. Part of that is the
+drawing's content (eight destination-change fields plus `HISTORY` plus two
+buttons, none of which a hub verdict row carries), and part of it was the harness:
+the config now selects the first hub row before capturing, so the panel is the
+"hub selected" state the artboard draws rather than the dashed empty one. The row
+the drawing selects (`PDC-031`) is a destination-change row this table does not
+hold, so the reachable equivalent is a hub row — a correction to the drawing, not
+a defect in the page.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| `Period` select | the section reads one bulk dashboard payload; there is no date range, offset or limit to ask for, so a Period control would restate the payload rather than narrow it. The filter card says the filters narrow the *loaded* hubs. |
+| `Export CSV` | there is no export endpoint, so the control could not do what it says. |
+| `Needs provider check` / `Pending approval` chips | those describe rows of the OTHER two queues (payout reconciliation, destination changes), which are not rows of this table; filtering by them would silently empty a table that has nothing to hide. Those queues keep their own cards and counts below the board. |
+| one table mixing hubs, unresolved payouts and destination changes | folding them in would move a money control away from the panel that guards it (the rule the Ledger slice applied to settlements). The drawn six columns keep their two rows-per-queue shape; the live table's five columns are `Reference · Hub · Payout destination (masked) · Launch-policy verdict · Earned, not yet paid`. |
+| drawn columns `Kind` and `Amount (KES)` | a hub verdict row has no `Kind` (the row IS a hub) and no single `Amount` — it has money already earned and not paid, printed in the fifth column. Both drawn columns exist only because the drawn table mixes three queues. |
+| aside `Approve change` / `Reject change` + `HISTORY` | those belong to the destination-change queue the aside's row (`PDC-031`) came from. That queue's controls live in `AgentPayoutDestinationChangesPanel`, which re-authenticates the administrator and writes an audit entry before either decision; a second copy on this board would be a money control outside that guard. |
+| aside's eight change fields (`Kind`, `Current`, `Proposed (masked)`, `Format check`, `Phone-call attestation`, `Phone verification`, `Expires`, `Activated`) | they are destination-change request fields. A hub verdict row carries none of them; the live aside leads with `Hub eligibility`, the hub's business name and its agent reference, then the verdict, the class, the masked destination and the money owed. |
+| KPI figures `41 / 2 / 1 / 1` | sample data. Live figures are counted from the rows the payload returned; `Destination changes` deliberately prints the em dash and says why — that queue is read one page at a time by its own panel, so this screen holds no count for it. |
+| four tiles with a label and a number and nothing else | each live tile carries a sentence saying what its own number means (see the copy table below): a count that cannot be trusted silently is worse than a taller tile. |
+| clickable `<tr aria-selected>` | the row's reference is a real `<button>` inside `<th scope="row">`, which a keyboard can reach and a screen reader announces. |
+| correction / "fix destination" controls | this board states verdicts; it does not change where a hub is paid. The copy says so on every refused, unreadable and eligible row. |
+
+One copy rule carries the whole board: a verdict the console **could not read**
+is never given the refusal sentence. A refused hub reads "Settlement refuses this
+hub as it stands"; an unreadable one reads that nothing here knows whether
+settlement would pay it, and to treat it as not payable until a human checks it.
+Both are counted as `cannot be paid`, because that is how the section's own
+summary counts them — nothing unreadable is ever counted as payable, and no
+unreadable value is ever rendered as `0`.
+
+Copy the drawing does not carry, and should gain if it is ever re-exported —
+these are the lines the live board says that the mockup has no equivalent for:
+
+| live-only line | what it protects |
+|---|---|
+| `Verdicts read from the dashboard at <time>.` (above the board, `aria-live`) | every verdict on the screen is the age of the payload it came from; a failed refresh says the figures are an OLDER reading, and an unrecorded time says the age is unknown rather than implying freshness. |
+| `Hubs the launch payout policy would pay as they stand` and `N of these carry a verdict this console cannot read` | the first tile states what the count MEANS, and the tile says how much of its own number the console could not read instead of leaving the operator to trust it. |
+| `Open a hub from the table to read its launch-policy verdict… Opening a hub issues no request.` | the unselected aside states the panel is empty because nothing is selected — not because there is nothing to say — and that opening one reads nothing new. |
+| `Masked. The full number is never sent to this screen.` (destination cell) | states that the cell's value is a mask, so a short number is not read as the number; `(none)` instead reads `No destination is recorded for this hub.` |
+| `Class: <risk_class>` (verdict cell) | the exact token the executor used, so an operator can grep for the class instead of trusting a paraphrase. |
+| `This build provides no control that corrects a stored destination or method, so this screen cannot change where this hub is paid. This panel only reports the verdict the settlement executor applies.` (aside, payable hub) | says the panel is a report, not a control — the answer to "why can't I fix this here". |
+| the refused / unreadable statements under the verdict pill | a refused hub reads what settlement does with it; an unreadable one says nothing here knows, and must not borrow the refusal sentence. |
+| `N payout row(s) recorded as owed and not yet paid out.` (owed cell) | says what the count counts, so a row count is not read as a payout count. |
+| the two statements under the table (section state, launch-policy note) | the section's own sentence about whether the payload carried a readable hub list, and the policy statement, read directly under the table they describe instead of in a card of their own. |
+
+Those lines are also why a live row is ~153px tall against the drawing's ~50: the
+drawing prints a pill and a label, the live cell prints the pill, the class token
+and the sentence that says what the verdict does and does not entitle the operator
+to do.
 
 
 ## How to read these, per identity
@@ -142,7 +268,8 @@ node design/return4me-design-handoff/tools/design-parity.mjs --only DarkMode
 
 Raw runs: `artifacts/parity-claimant.log`, `artifacts/parity-adminops.log`,
 `artifacts/parity-admin.log`, `artifacts/parity-dark.log`, and the per-slice
-re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log`.
+re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log` /
+`artifacts/parity-payout-integrity.log`.
 HTML report:
 `artifacts/design-parity/index.html` (overwritten by each run, so the last run —
 DarkMode — is the one on disk; the four runs above are the record).

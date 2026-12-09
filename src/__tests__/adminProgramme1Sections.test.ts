@@ -47,6 +47,11 @@ const serverTs = read('src/server.ts');
 const databaseTs = read('src/db/database.ts');
 const safeViewsSource = read('src/services/adminSafeViews.ts');
 const presentation = read('src/components/admin/payouts/payoutIntegrityPresentation.ts');
+// STEP 7 (GROUP H - item 5) — the Payout Integrity screen is one drawn board now.
+// The pins that are about the TABLE AND ITS STRIP read that board's own files; the
+// pins that are about how the section is wired keep reading AdminView, so the
+// split stays the one the Overview's cards already use.
+const payoutBoard = read('src/components/admin/payouts/PayoutIntegrityWorkspace.tsx');
 
 /** The console's declared section ids, in sidebar order. */
 const declaredSections = (source: string) =>
@@ -102,16 +107,19 @@ describe('WS1/WS2/WS5 — Payout Integrity reads the payload in hand, and writes
   const section = sliceBetween(adminView, "{activeTab === 'payouts' && (", "{activeTab === 'audit' && (");
 
   it('renders the per-hub verdict table from the dashboard rows already loaded', () => {
-    expect(adminView).toContain("import PayoutIntegrityHubsTable from './admin/payouts/PayoutIntegrityHubsTable'");
+    expect(adminView).toContain("import PayoutIntegrityWorkspace from './admin/payouts/PayoutIntegrityWorkspace'");
     expect(adminView).toContain('const payoutIntegrityRows = readPayoutIntegrityHubs(dashboardData?.agents);');
-    expect(section).toContain('<PayoutIntegrityHubsTable rows={payoutIntegrityRows} />');
+    // The console still hands the rows it already loaded to the board, and the board
+    // still renders the same table - it just names it one file away now.
+    expect(section).toContain('rows={payoutIntegrityRows}');
+    expect(payoutBoard).toContain('<PayoutIntegrityHubsTable');
   });
 
   it('states the section\u2019s own counts from the rows it rendered', () => {
     // The counts sentence is built from the summary of the rows the table was
     // given, so a figure above the table cannot disagree with the table below it.
     expect(adminView).toContain('describePayoutIntegritySourceSentence(');
-    expect(section).toContain('{payoutIntegritySentence}');
+    expect(section).toContain('sentence={payoutIntegritySentence}');
     expect(adminView).toContain('const payoutIntegritySource = readPayoutIntegritySourceState(dashboardData?.agents);');
     expect(adminView).toContain('const payoutIntegritySummary = summarizePayoutIntegrity(payoutIntegrityRows);');
   });
@@ -121,7 +129,7 @@ describe('WS1/WS2/WS5 — Payout Integrity reads the payload in hand, and writes
     // rows and the section printed "0 hub row(s) read", claiming an empty payload
     // had been observed. The sentence is now chosen from the list's own state, and
     // the unavailable wording carries no figure.
-    expect(section).toContain('{payoutIntegritySentence}');
+    expect(section).toContain('sentence={payoutIntegritySentence}');
     expect(presentation).toContain("if (state === 'unreadable') return PAYOUT_INTEGRITY_SOURCE_UNREADABLE_TEXT;");
     // The unavailable statement states unknown rather than a zero count.
     expect(presentation).toContain('Read this as unknown, not as zero');

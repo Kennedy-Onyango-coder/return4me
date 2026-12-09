@@ -40,10 +40,18 @@ describe('R5 Admin Console artboard composition', () => {
       'payouts', 'audit', 'notifications', 'webhook_deliveries', 'security',
     ]) expect(registry).toContain(`id: '${id}'`);
     for (const surface of [
-      'ClaimsAdministration', 'LostReportsAdministration', 'PayoutIntegrityHubsTable',
+      'ClaimsAdministration', 'LostReportsAdministration',
       'AuditLogPanel', 'AdministratorManagementPanel', 'SettlementReadinessChecklist',
       'SettlementPayoutConfirmation', 'SettlementApproveAndPayConfirmation',
     ]) expect(view).toContain(surface);
+    // STEP 7 (GROUP H - item 5) moved the per-hub verdict table behind the drawn
+    // board container (`PayoutIntegrityWorkspace`), the same way the Overview's cards
+    // moved behind their zones. The console still mounts the surface; the table is
+    // one file further in, and is asserted there so it cannot quietly disappear.
+    expect(view).toContain('PayoutIntegrityWorkspace');
+    expect(read('src/components/admin/payouts/PayoutIntegrityWorkspace.tsx')).toContain(
+      'PayoutIntegrityHubsTable',
+    );
   });
 
   it('preserves server-owned assignment, payout, pause, audit and 2FA safeguards', () => {

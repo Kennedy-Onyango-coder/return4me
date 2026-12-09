@@ -3,7 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'fs';
 import path from 'path';
 import { describe, expect, it } from 'vitest';
-import PayoutIntegrityHubsTable, { PENDING_EARNINGS_UNSTATABLE_TEXT } from '../PayoutIntegrityHubsTable';
+import PayoutIntegrityHubsTable, {
+  PAYOUT_UNREADABLE_READ_ONLY_TEXT,
+  PENDING_EARNINGS_UNSTATABLE_TEXT,
+} from '../PayoutIntegrityHubsTable';
+
 import { NOT_RECORDED_TEXT } from '../PayoutReconciliationTable';
 import { readPayoutIntegrityHubs } from '../payoutIntegrityPresentation';
 
@@ -66,10 +70,19 @@ describe('the hub verdict table is read-only by construction', () => {
     expect(html).toContain('aria-label="Payout eligibility by hub"');
   });
 
-  it('keeps the four-column table inside a keyboard-reachable horizontal scroll region', () => {
+  it('keeps the five-column table inside a keyboard-reachable horizontal scroll region', () => {
+    // STEP 7 (GROUP H) replaced this file's hand-rolled scroll div with the SHARED
+    // frame and card, so the accessibility contract (role="region", aria-label,
+    // tabIndex, r4m-scroll-x) lives in one place and cannot drift per table. The
+    // table keeps every column and still scrolls on a phone.
     const source = readFileSync(path.resolve(process.cwd(), 'src/components/admin/payouts/PayoutIntegrityHubsTable.tsx'), 'utf8');
-    expect(source).toContain('r4m-scroll-x');
-    expect(source).toContain('min-w-[56rem]');
+    expect(source).toContain('<AdminTableFrame label={regionLabel}>');
+    // STEP 7 follow-up (Group H, item 5): the floor is 40rem, not 56rem. A phone
+    // still scrolls the five columns sideways, but at desktop the drawn card is
+    // 736px wide and the old 896px floor pushed the table past the edge of its own
+    // frame - a scroll bar on a screen with room for every column.
+    expect(source).toContain('min-w-[40rem]');
+    expect(html).toContain('tabindex="0"');
   });
 
   it('carries no logging and no markup injection', () => {
@@ -130,5 +143,52 @@ describe('the table states the four facts an operator needs, per column', () => 
     expect(html).not.toContain('Agents Hub action');
     expect(html).not.toContain('Correcting the destination');
     expect(html).not.toContain('then retry the payout');
+  });
+
+  it('claims a refusal ONLY for a hub whose verdict it actually read', () => {
+    // Two rows above are not payable; exactly one of them carries a verdict that
+    // refuses it. The unreadable row must never borrow the refusal sentence: that
+    // sentence states what settlement does with the hub, and an unread verdict is
+    // the one case where this screen knows no such thing. It gets the caution
+    // instead - "treat it as not payable until a human checks it".
+    const refusalClaims = html.split('Settlement refuses this hub as it stands.').length - 1;
+    expect(refusalClaims).toBe(1);
+    expect(html).toContain(PAYOUT_UNREADABLE_READ_ONLY_TEXT);
+    expect(html).toContain('nothing here knows whether settlement would pay it');
+  });
+});
+
+describe('STEP 7: the five drawn columns share the card they sit in', () => {
+  const read = (relative: string) => readFileSync(path.resolve(process.cwd(), relative), 'utf8');
+  const source = () => read('src/components/admin/payouts/PayoutIntegrityHubsTable.tsx');
+  const sections = () => read('src/styles/r4m-ui/pages/admin-sections.css');
+
+  it('lays the columns out itself, so none of them falls outside the card', () => {
+    // The drawn board shows all its columns at once. An auto-layout table sizes its
+    // columns by their longest unbreakable content instead, and this table's cells
+    // carry sentences and a long risk-class token: measured at 896px inside a 734px
+    // card, with the drawn "Earned, not yet paid" column behind a horizontal scroll
+    // on a desktop screen that had room for it.
+    const src = source();
+    expect(src).toContain('table-fixed');
+    expect(src).toContain('<colgroup>');
+    // Five columns, five widths: four would leave one column to size itself.
+    expect(src.match(/<col style=\{\{ width: '/g) ?? []).toHaveLength(5);
+  });
+
+  it('lets its own cells wrap, which the console sheet forbids every admin table', () => {
+    // `src/styles/r4m-ui/pages/admin.css` paints every admin `th`/`td` with
+    // `white-space:nowrap` under a two-class element selector, which out-specifies
+    // any utility class on the cell - `whitespace-normal` on the <td> lost silently.
+    // The hook below is what lets the scoped rule in admin-sections.css reach these
+    // cells; without it the rule cannot apply and the table grows out of its card.
+    const src = source();
+    const css = sections();
+    expect(src).toContain('r4m-admin-hub-verdicts');
+    expect(css).toContain('.r4m-admin-hub-verdicts th,');
+    expect(css).toContain('white-space:normal');
+    // The class token has no spaces in it, so it needs `anywhere` or it re-inflates
+    // the column the fixed layout just gave it.
+    expect(css).toContain('overflow-wrap:anywhere');
   });
 });
