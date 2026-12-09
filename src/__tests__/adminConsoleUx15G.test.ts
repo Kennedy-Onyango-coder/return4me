@@ -250,7 +250,12 @@ describe('the confirmation contract is unchanged', () => {
     expect(CODE).toContain('onClick={() => handleApproveAgent(agent.id)}');
     expect(CODE).toContain('onClick={() => handleSuspendAgent(agent.id)}');
     expect(CODE).toContain('onClick={() => handleResolveDispute(dispute, claimant)}');
-    expect(CODE).toContain('handleClearReputation(item.finder_phone);');
+    // STEP 12 (GROUP H - item 11) — the reputation block control moved with the
+    // review row it used to sit on: the drawn board renders rows in
+    // `AdminManualReviewTable` and the selected row's facts (including this
+    // control) in `AdminManualReviewDetail`. The confirmation flow itself is
+    // unchanged — the panel calls the SAME handler through this prop.
+    expect(CODE).toContain('onClearReputation={handleClearReputation}');
   });
 
   it('keeps the confirmation callback wired, running before the dismissal', () => {

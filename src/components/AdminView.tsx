@@ -85,6 +85,25 @@ import {
   type FoundItemQuickFilter,
 } from './admin/foundItems/foundItemsBoard';
 import AdminKpiStrip from './admin/shared/AdminKpiStrip';
+// STEP 12 (GROUP H - item 11) — the drawn Manual Review board: the six-column
+// flagged-items table with its footer pager, and the panel beside it. Both are
+// presentation only; the record page below them is the SAME form this tab already
+// rendered, and every action still calls the handler this file owns.
+import ManualReviewTable from './admin/manualReview/AdminManualReviewTable';
+import AdminManualReviewDetail from './admin/manualReview/AdminManualReviewDetail';
+import {
+  MANUAL_REVIEW_PERIODS,
+  MANUAL_REVIEW_QUICK_FILTERS,
+  filterReviewRows,
+  paginateReviewRows,
+  reviewHasActiveFilters,
+  reviewQueueTiles,
+  reviewRowWindowText,
+  summarizeReviewQueue,
+  type ManualReviewPeriod,
+  type ManualReviewQuickFilter,
+} from './admin/manualReview/manualReviewBoard';
+
 
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
@@ -711,6 +730,31 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   useEffect(() => {
     setItemPage(1);
   }, [itemSearch, itemStatusFilter, itemFlagFilter, itemArchiveFilter, itemCategoryFilter, itemQuickFilter]);
+
+  // ---------------------------------------------------------------------------
+  // STEP 12 (GROUP H - item 11) — THE DRAWN MANUAL REVIEW BOARD'S OWN STATE.
+  //
+  // The drawing's card carries a search field, three chips and a Period select,
+  // its footer strip carries Previous / Next, and its aside carries the selected
+  // row. None of these issues a request: each one only chooses what to show of the
+  // rows this dashboard read already returned.
+  //
+  // The selection is tri-valued for the same reason the Found Items board's is
+  // (`selectedItemId` above): `undefined` means nobody has chosen yet, so the board
+  // opens with the first row of the page on screen — the drawing's own filled
+  // opening state. A reference means that is the operator's pick. `null` means they
+  // closed the panel, and it stays closed instead of re-selecting itself.
+  // ---------------------------------------------------------------------------
+  const [reviewSearch, setReviewSearch] = useState('');
+  const [reviewQuick, setReviewQuick] = useState<ManualReviewQuickFilter>('all');
+  const [reviewPeriod, setReviewPeriod] = useState<ManualReviewPeriod>('all');
+  const [reviewPage, setReviewPage] = useState(1);
+  const [reviewRowId, setReviewRowId] = useState<string | null | undefined>(undefined);
+  // A filter change starts at the first page: page 3 of the previous result set is
+  // meaningless for the new one, and the drawn pager is the only way back.
+  useEffect(() => {
+    setReviewPage(1);
+  }, [reviewSearch, reviewQuick, reviewPeriod]);
 
 
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
@@ -5983,11 +6027,19 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
                 These items have low OCR confidence, missing details, or require administrator correction. Oldest flagged items appear first.
               </p>
-              <div className="r4m-admin-workspace-metrics" aria-label="Manual review queue summary">
-                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Open review queue</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Active records requiring attention</span></div>
-                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Assigned to a hub</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at && Boolean(item.assigned_agent_id)).length}</strong><span className="r4m-admin-workspace-metric__hint">Flagged items with a current assignment</span></div>
-                <div className="r4m-admin-workspace-metric r4m-admin-workspace-metric--static"><span className="r4m-admin-workspace-metric__label">Unassigned</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at && !item.assigned_agent_id).length}</strong><span className="r4m-admin-workspace-metric__hint">Flagged items without a current hub</span></div>
-              </div>
+              {/* STEP 12 (GROUP H - item 11) — the drawn KPI strip: FLAGGED ITEMS /
+                  WITHOUT A HUB / WITH A HUB / CATEGORY PROPOSALS. The three
+                  pressable-looking metric divs this replaces stated the same queue
+                  counts but could not be operated, and their hints claimed work they
+                  did not do. Every figure here is a count of rows the board below
+                  can show; the fourth is the pending proposal count the Categories
+                  tab already loads, and its hint says where those are decided. */}
+              <AdminKpiStrip
+                label={'Manual review queue summary'}
+                items={reviewQueueTiles(
+                  summarizeReviewQueue(dashboardData.items, categoryProposals),
+                )}
+              />
 
               {selectedReviewItem ? (
                 <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-6 md:p-8 shadow-sm space-y-6 max-w-2xl mx-auto">
@@ -6328,84 +6380,205 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length === 0 ? (
-                    <EmptyState
-                      icon={CheckCircle}
-                      title="All reported items have been reviewed!"
-                      description="Review queue is empty."
-                    />
-                  ) : (
-                    <div className="grid grid-cols-1 gap-3">
-                      {dashboardData.items
-                        .filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at)
-                        .sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-                        .map((item: any) => (
-                          <div key={item.id} className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
-                            <div className="flex gap-4">
-                              <div className="w-16 h-16 rounded-xl bg-[var(--appearance-surface-muted)] border border-[var(--appearance-border)] overflow-hidden shrink-0 flex items-center justify-center">
-                                <img
-                                  src={item.photo_url}
-                                  alt="Thumbnail"
-                                  className="w-full h-full object-contain"
-                                  referrerPolicy="no-referrer"
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <Badge variant="danger">Flagged</Badge>
-                                <h3 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Code: {item.id}</h3>
-                                <p className="text-[var(--appearance-text-muted)] text-caption leading-snug">{item.location_description}</p>
-                                <p className="text-[var(--appearance-text-muted)] text-caption font-mono">Date: {new Date(item.created_at).toLocaleDateString()}</p>
-                                {item.agent_assignment_method && (
-                                  <div className="mt-1.5 p-1.5 bg-[var(--appearance-surface-muted)] rounded-lg text-caption font-mono text-[var(--appearance-text-muted)]">
-                                    <p>Assignment: <span className="font-bold">{item.agent_assignment_method}</span></p>
-                                    {item.agent_assignment_distance_km !== null && (
-                                      <p>Distance: <span className="font-bold">{parseFloat(item.agent_assignment_distance_km).toFixed(2)} km</span></p>
-                                    )}
-                                    {item.needs_manual_agent_reassignment && (
-                                      <p className="text-status-danger font-bold uppercase animate-pulse">Needs Manual Reassignment</p>
-                                    )}
-                                  </div>
-                                )}
-                                {item.reputation && (
-                                  <div className="mt-1.5 space-y-1">
-                                    <p className="text-caption text-[var(--appearance-text-primary)] font-bold">
-                                      Finder: {item.finder_phone}
-                                    </p>
-                                    <p className="text-caption text-[var(--appearance-text-muted)]">
-                                      Reputation: {item.reputation.rejected_reports} rejected / {item.reputation.total_reports} total
-                                    </p>
-                                    {item.reputation.autoFlag && (
-                                      <div className="flex flex-col gap-1 mt-1 items-start">
-                                        <Badge variant="danger">Poor Reputation Block</Badge>
-                                        <Button
-                                          type="button"
-                                          variant="ghost"
-                                          size="sm"
-                                          disabled={adminActionProcessing}
-                                          loading={adminActionProcessing}
-                                          onClick={(e) => {
-                                            e.stopPropagation();
-                                            handleClearReputation(item.finder_phone);
-                                          }}
-                                        >
-                                          <span>Clear Reputation Block</span>
-                                        </Button>
-                                      </div>
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <Button variant="outline" onClick={() => startReview(item)} className="w-full">
-                              Review Item details
+                (() => {
+                  // STEP 12 (GROUP H - item 11) — THE DRAWN MANUAL REVIEW BOARD.
+                  //
+                  // The drawing paints ONE card: a search field, three chips and a
+                  // Period select above a six-column table whose footer strip states
+                  // the row window and carries Previous / Next, with the selected
+                  // row's panel beside it. This replaces the stack of full-detail
+                  // cards below it - cards that printed the same fields one item at
+                  // a time, and had no table, no pager and no selection.
+                  //
+                  // WHERE THE ROWS COME FROM. The predicate below is the rule this
+                  // tab has always applied - flagged, neither archived nor withdrawn
+                  // - stated here as it was before this board existed, so the KPI
+                  // strip above (which counts with `reviewInQueue`, the same rule as
+                  // a function) and the table below can never disagree.
+                  const queueRows = dashboardData.items.filter(
+                    (item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at,
+                  );
+                  const filters = { search: reviewSearch, quick: reviewQuick, period: reviewPeriod };
+                  const filteredRows = filterReviewRows(queueRows, filters);
+                  // WHAT THE PANEL DESCRIBES. The selection falls back to the first
+                  // row of the page ON SCREEN (not of the whole result set): with 25
+                  // rows a page, a pick from another page would otherwise leave the
+                  // panel describing a row that is not in the table beside it.
+                  const clearReviewFilters = () => {
+                    setReviewSearch('');
+                    setReviewQuick('all');
+                    setReviewPeriod('all');
+                  };
+                  const resultAnnouncement = (
+                    <p
+                      className="text-caption text-[var(--appearance-text-muted)]"
+                      role="status"
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
+                      {queueRows.length === 0
+                        ? 'No flagged items in this dashboard snapshot'
+                        : filteredRows.length === 0
+                          ? 'No flagged items match your current search and filters'
+                          : `Showing ${filteredRows.length} of ${queueRows.length} flagged items`}
+                    </p>
+                  );
+
+                  // An empty QUEUE and an empty FILTER are different states. Only the
+                  // first one means the work is done; the second must keep the card
+                  // on screen, because `Clear filters` is the way out of it and the
+                  // table it belongs to has no rows to show.
+                  if (queueRows.length === 0) {
+                    return (
+                      <>
+                        {resultAnnouncement}
+                        <EmptyState
+                          icon={CheckCircle}
+                          title="All reported items have been reviewed!"
+                          description="Review queue is empty."
+                        />
+                      </>
+                    );
+                  }
+
+                  const page = paginateReviewRows(filteredRows, reviewPage);
+                  const firstRowId = ((page.rows[0] as any)?.id as string | undefined) ?? null;
+                  const chosenId =
+                    reviewRowId && filteredRows.some((item: any) => item.id === reviewRowId)
+                      ? reviewRowId
+                      : null;
+                  const selectedId = reviewRowId === null ? null : chosenId ?? firstRowId;
+                  const selectedRow =
+                    selectedId === null
+                      ? null
+                      : filteredRows.find((item: any) => item.id === selectedId) ?? null;
+                  const agentNameById: Record<string, string> = {};
+                  for (const agent of dashboardData.agents) {
+                    if (agent && typeof agent.id === 'string' && typeof agent.business_name === 'string') {
+                      agentNameById[agent.id] = agent.business_name;
+                    }
+                  }
+                  const reviewBusy = reviewSaving || adminActionProcessing;
+                  return (
+                    <>
+                      {resultAnnouncement}
+                      {/* THE DRAWN FILTER CARD. `Export CSV` is absent because there
+                          is no export endpoint; its slot carries `Clear filters`, the
+                          one control this card actually has. */}
+                      <div className="r4m-admin-filter-bar">
+                        <Input
+                          label="Search flagged items"
+                          id="review-search"
+                          type="text"
+                          value={reviewSearch}
+                          onChange={(e) => setReviewSearch(e.target.value)}
+                          placeholder="Search by reference, item, location or finder..."
+                        />
+
+                        <div className="r4m-admin-chip-row">
+                          {MANUAL_REVIEW_QUICK_FILTERS.map((chip) => (
+                            <button
+                              key={chip.key}
+                              type="button"
+                              className="r4m-admin-chip"
+                              aria-pressed={reviewQuick === chip.key}
+                              onClick={() => setReviewQuick(chip.key)}
+                            >
+                              {chip.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                          <Select
+                            label="Period"
+                            id="review-period"
+                            value={reviewPeriod}
+                            onChange={(e) => setReviewPeriod(e.target.value as ManualReviewPeriod)}
+                          >
+                            {MANUAL_REVIEW_PERIODS.map((period) => (
+                              <option key={period.key} value={period.key}>{period.label}</option>
+                            ))}
+                          </Select>
+                          <div className="flex items-end">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={clearReviewFilters}
+                              disabled={!reviewHasActiveFilters(filters)}
+                            >
+                              <span>{'Clear filters'}</span>
                             </Button>
                           </div>
-                        ))}
-                    </div>
-                  )}
-                </div>
+                        </div>
+                      </div>
+
+                      {filteredRows.length === 0 ? (
+                        <EmptyState
+                          icon={Package}
+                          title={'No flagged items match your filters'}
+                          description={'Adjust the search, the quick filter or the period to see flagged items.'}
+                        />
+                      ) : (
+                        <div className="r4m-admin-case-board">
+                          <ManualReviewTable
+                            rows={page.rows}
+                            regionLabel={'Flagged items in this workspace'}
+                            selectedId={selectedId}
+                            onSelect={(row) => {
+                              const rowId = (row as any)?.id;
+                              if (typeof rowId === 'string' && rowId) setReviewRowId(rowId);
+                            }}
+                            footer={
+                              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                                <span>{reviewRowWindowText(page)}</span>
+                                <span className="flex flex-wrap items-center gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={page.page <= 1}
+                                    aria-label={'Show the previous page of flagged items'}
+                                    onClick={() => setReviewPage(page.page - 1)}
+                                  >
+                                    {'Previous'}
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={page.page >= page.pageCount}
+                                    aria-label={'Show the next page of flagged items'}
+                                    onClick={() => setReviewPage(page.page + 1)}
+                                  >
+                                    {'Next'}
+                                  </Button>
+                                </span>
+                              </div>
+                            }
+                            emptyMessage={'No loaded items match the current filters.'}
+                          />
+                          {/* The panel beside the table. `Reassign agent` and
+                              `Remove assigned agent` open the RECORD page instead of
+                              writing from here: the assignment reason the server
+                              requires lives on that form, and this panel must not
+                              become a reason-less second path to the same write. */}
+                          <AdminManualReviewDetail
+                            item={selectedRow}
+                            busy={reviewBusy}
+                            agentNameById={agentNameById}
+                            onClose={() => setReviewRowId(null)}
+                            onOpenRecord={() => {
+                              if (selectedRow) startReview(selectedRow);
+                            }}
+                            onRejectSpam={handleRejectAsSpam}
+                            onClearReputation={handleClearReputation}
+                          />
+                        </div>
+                      )}
+                    </>
+                  );
+                })()
               )}
+
             </div>
           )}
 
