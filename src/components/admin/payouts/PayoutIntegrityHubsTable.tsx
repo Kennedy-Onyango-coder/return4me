@@ -54,11 +54,29 @@ import type { PayoutIntegrityHubRow } from './payoutIntegrityPresentation';
 //     total is never read as "nothing owed".
 // =============================================================================
 
+// THE COLUMNS SHARE THE CARD'S WIDTH; THE CELLS WRAP; THE FLOOR IS A PHONE.
+// The drawn board is a five-column table inside a 738px card, and every drawn
+// column is visible at once. An auto-layout table cannot promise that: its columns
+// are sized by their LONGEST unbreakable content, and this table's cells carry
+// sentences ("Masked. The full number is never sent to this screen.", the
+// read-only verdict statement) plus a mono risk-class token such as
+// `refused_destination_not_a_personal_mpesa_phone`. Auto layout therefore sized the
+// table wider than the card and the LAST drawn column - "Earned, not yet paid" -
+// was reachable only by scrolling sideways on a desktop screen that had room for
+// it. `table-fixed` + an explicit `colgroup` gives the five columns the card's
+// width instead, and `[overflow-wrap:anywhere]` lets the long token wrap inside its
+// column rather than set the column's width.
+//
+// The `min-w-[40rem]` floor stays for one reason: a phone cannot show five honest
+// columns, so the frame scrolls there (the tested `AdminTableFrame` contract)
+// instead of crushing each cell to one character.
 const TH_CLASS =
-  'px-4 py-2.5 text-left text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)] whitespace-nowrap';
-const TD_CLASS = 'px-4 py-3.5 align-top text-caption text-[var(--appearance-text-secondary)]';
+  'px-3 py-2.5 text-left text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]';
+const TD_CLASS =
+  'px-3 py-3.5 align-top text-caption text-[var(--appearance-text-secondary)] [overflow-wrap:anywhere]';
 const MUTED_CLASS = 'text-[var(--appearance-text-muted)]';
-const MONO_CLASS = 'font-mono text-caption text-[var(--appearance-text-primary)]';
+const MONO_CLASS =
+  'font-mono text-caption text-[var(--appearance-text-primary)] [overflow-wrap:anywhere]';
 
 /** The visible statement for a total the server could not state. */
 export const PENDING_EARNINGS_UNSTATABLE_TEXT =
@@ -116,10 +134,26 @@ export default function PayoutIntegrityHubsTable({
   return (
     <AdminDataTable footer={footer}>
       <AdminTableFrame label={regionLabel}>
-        <table className="w-full min-w-[56rem] text-left border-collapse">
+        {/* `r4m-admin-hub-verdicts` is not a utility: it is the hook for the one
+            rule in admin-sections.css that lets THESE cells wrap (the drawn console's
+            own sheet paints every admin cell `white-space:nowrap`, and a rule that
+            specific cannot be beaten from a class attribute). See that file's STEP 7
+            block before changing it. */}
+        <table className="r4m-admin-hub-verdicts w-full min-w-[40rem] table-fixed text-left border-collapse">
           <caption className="sr-only">
             {'Launch-policy payout verdicts for the hubs in the dashboard snapshot'}
           </caption>
+          {/* The drawn proportion, not an equal fifth each: the reference and the
+              masked destination are short identifiers, the hub name and the verdict
+              are prose. Percentages (not pixels) so the same proportions hold in the
+              drawn card, at 768 and - with the 40rem floor - on the phone. */}
+          <colgroup>
+            <col style={{ width: '16%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: '19%' }} />
+            <col style={{ width: '25%' }} />
+            <col style={{ width: '21%' }} />
+          </colgroup>
           <thead className="bg-[var(--appearance-surface-muted)]">
             <tr>
               <th scope="col" className={TH_CLASS}>{'Reference'}</th>
@@ -134,7 +168,7 @@ export default function PayoutIntegrityHubsTable({
               <tr>
                 <td
                   colSpan={5}
-                  className="px-4 py-6 text-center text-caption text-[var(--appearance-text-muted)]"
+                  className="px-3 py-6 text-center text-caption text-[var(--appearance-text-muted)]"
                 >
                   {emptyMessage}
                 </td>
@@ -176,7 +210,7 @@ function HubRowCells({
           : 'hover:bg-[var(--appearance-surface-muted)]/50'
       }`}
     >
-      <th scope="row" className="px-4 py-3.5 text-left align-top font-normal">
+      <th scope="row" className="px-3 py-3.5 text-left align-top font-normal">
         {onSelect ? (
           <button
             type="button"
@@ -193,14 +227,14 @@ function HubRowCells({
       </th>
 
       <td className={TD_CLASS}>
-        <span className="block max-w-[11rem] font-bold text-[var(--appearance-text-primary)]">
+        <span className="block font-bold text-[var(--appearance-text-primary)]">
           {row.businessName}
         </span>
       </td>
 
       <td className={TD_CLASS}>
         <span className={MONO_CLASS}>{row.destinationMasked}</span>
-        <span className={`block mt-1 max-w-[9rem] ${MUTED_CLASS}`}>
+        <span className={`block mt-1 ${MUTED_CLASS}`}>
           {row.destinationMasked === '(none)'
             ? 'No destination is recorded for this hub.'
             : 'Masked. The full number is never sent to this screen.'}
@@ -208,14 +242,22 @@ function HubRowCells({
       </td>
 
       <td className={TD_CLASS}>
-        <Badge variant={verdictVariant(row)}>{row.riskLabel}</Badge>
+        {/* A verdict label is a sentence, so the pill has to be allowed to wrap.
+            The shared Badge always carries `whitespace-nowrap`, and Tailwind emits
+            `.whitespace-nowrap` AFTER `.whitespace-normal`, so a class cannot
+            override it here — only the inline style can. Without this the single
+            longest label set the column's min-content width, which is what pushed
+            the table past the drawn card. */}
+        <Badge variant={verdictVariant(row)} style={{ whiteSpace: 'normal' }}>
+          {row.riskLabel}
+        </Badge>
         <span className="block mt-1">
           <span className={MUTED_CLASS}>{'Class: '}</span>
           <span className={MONO_CLASS}>{row.riskClass ?? NOT_RECORDED_TEXT}</span>
         </span>
-        {row.summary && <span className="block mt-1 max-w-[15rem]">{row.summary}</span>}
+        {row.summary && <span className="block mt-1">{row.summary}</span>}
         {!row.eligible && (
-          <span className={`block mt-1 max-w-[15rem] ${MUTED_CLASS}`}>
+          <span className={`block mt-1 ${MUTED_CLASS}`}>
             {row.verdictUnreadable
               ? PAYOUT_UNREADABLE_READ_ONLY_TEXT
               : PAYOUT_REFUSED_READ_ONLY_TEXT}
@@ -228,13 +270,13 @@ function HubRowCells({
           {row.pendingEarningsLabel}
         </span>
         {row.pendingEarningsReported ? (
-          <span className={`block mt-1 max-w-[12rem] ${MUTED_CLASS}`}>
+          <span className={`block mt-1 ${MUTED_CLASS}`}>
             {row.pendingPayoutCount === null
               ? 'The number of payout rows behind this total could not be read. The figure above is still the money recorded as owed.'
               : `${row.pendingPayoutCount} payout row(s) recorded as owed and not yet paid out.`}
           </span>
         ) : (
-          <span className={`block mt-1 max-w-[12rem] ${MUTED_CLASS}`}>
+          <span className={`block mt-1 ${MUTED_CLASS}`}>
             {PENDING_EARNINGS_UNSTATABLE_TEXT}
           </span>
         )}

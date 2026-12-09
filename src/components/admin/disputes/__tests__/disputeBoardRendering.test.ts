@@ -310,7 +310,10 @@ describe('STEP 6: the board geometry and tokens resolve in both appearances', ()
     const css = sections();
 
     expect(css).toContain('.r4m-admin-case-board{');
-    expect(css).toContain('grid-template-columns:minmax(0,1fr) minmax(0,24rem)');
+    // STEP 7 (Group H, item 5): the drawn panel is 300px (`flex: 0 1 300px`), not
+    // the 384px this rule reserved. The 640px table basis beside it is what makes
+    // the drawn table card 738px wide; at 18.75rem the live card measures 736px.
+    expect(css).toContain('grid-template-columns:minmax(0,1fr) minmax(0,18.75rem)');
     expect(css).toContain('@media (min-width:1024px)');
     expect(css).toContain('.r4m-admin-case-detail{');
   });

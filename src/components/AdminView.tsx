@@ -6769,6 +6769,105 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               </div>
             </div>
           )}
+          {/* ====================================================================
+              PROGRAMME 1 — SECTION: PAYOUT INTEGRITY (WS1 / WS2 / WS5)
+              ====================================================================
+              Two questions this console could not answer, from ONE payload it
+              already holds (the dashboard's agent rows — no new request):
+                * CAN THIS HUB BE PAID AT ALL? The launch policy refuses a payout
+                  whose stored destination is a Till, a Paybill, a Pochi la Biashara
+                  number or a free-form value, or whose method is not Personal
+                  M-Pesa. The verdict shown is the server's own `payout_eligibility`
+                  object, built by the settlement executor's own resolver, so this
+                  screen cannot disagree with the refusal that actually happens.
+                * WHAT IS STILL OWED? `pending_earnings` is money recorded as owed
+                  and not yet paid out. Its NULL is a real state — at least one row
+                  carried an amount this build cannot read — and is stated in words,
+                  never as 0.
+              READ-ONLY BY CONSTRUCTION: this build provides no control that corrects
+              a hub's destination or method (no database edit, no correction endpoint),
+              and retrying a refused payout does not correct it — the same stored value
+              is refused again. The rows below can re-READ a list and nothing else. */}
+          {activeTab === 'payouts' && (
+            <div className="r4m-admin-page r4m-admin-page--payouts space-y-6">
+              {/* F6 — FRESHNESS OF THE VERDICTS ON THIS SCREEN. Every verdict below is
+                  read out of the dashboard payload in hand, so its age is the
+                  payload's age. A reading whose refresh FAILED stays on screen (an
+                  operator mid-read must not lose the figures) but is labelled as
+                  older, never as fresh; and when the reading's age cannot be
+                  established that is said too, rather than a timestamp being implied.
+                  No new request and no polling: the only refresh control is the
+                  Overview's existing one, which re-reads the same payload. */}
+              {!dashboardData ? (
+                <p className="text-caption text-[var(--appearance-text-muted)]">
+                  {'Waiting for the first dashboard reading — no hub verdict is available yet. The age of every verdict below is unknown until it arrives.'}
+                </p>
+              ) : (
+                <p className="text-caption text-[var(--appearance-text-muted)]" aria-live="polite">
+                  {dashboardLoadedAt
+                    ? `Verdicts read from the dashboard at ${new Date(dashboardLoadedAt).toLocaleTimeString()}${dashboardStale ? ' — the latest refresh failed, so these are an older reading and may be out of date' : ''}.`
+                    : 'These verdicts come from the last dashboard reading, whose time was not recorded. Treat their age as unknown rather than as current.'}
+                </p>
+              )}
+
+              {/* STEP 7 (GROUP H - item 5) — THE DRAWN PAYOUT BOARD. The KPI strip,
+                  filter card, hub table, hub aside and the two statements under it are
+                  one contained surface now (`admin/payouts/PayoutIntegrityWorkspace`),
+                  the way the Claims, Ledger and Disputes slices are. The board owns the
+                  view state an operator drives (filters, page, open hub) and nothing
+                  else: it issues no request, and the hub rows and their verdicts are
+                  still the ones this dashboard payload already returned.
+
+                  The launch-policy wording is unchanged; it is passed in below rather
+                  than drawn in its own card, so it sits directly under the table it
+                  describes. The two OTHER queues the drawing mixes into this board keep
+                  the panels they already have, below, with their own guards - payout
+                  reconciliation behind its disclosure, destination changes in their own
+                  panel. */}
+              <PayoutIntegrityWorkspace
+                rows={payoutIntegrityRows}
+                source={payoutIntegritySource}
+                summary={payoutIntegritySummary}
+                sentence={payoutIntegritySentence}
+                policyNote={payoutPolicyNote}
+                unresolvedPayoutsCount={dashboardData?.stats?.unresolvedPayoutsCount}
+                regionLabel={'Payout eligibility by hub'}
+              />
+
+              {/* PHASE 2 — the admin workflow for agent payout destination changes.
+                  It sits in Payout Integrity because it changes where an agent is paid.
+                  Every mutation is server-authorized and password-re-authenticated
+                  where the route requires it; this panel only renders and calls. */}
+              <AgentPayoutDestinationChangesPanel
+                token={token}
+                currentAdministrator={adminIdentity.username}
+              />
+
+              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-3">
+                <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest">
+                  {'Unresolved payouts'}
+                </h3>
+                <p className="text-body text-[var(--appearance-text-muted)]">
+                  {'Rows whose provider outcome is not confirmed complete and which are never resubmitted automatically. Verify each row with the provider before any manual action.'}
+                </p>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="w-full sm:w-auto"
+                  aria-expanded={payoutReconciliationOpen}
+                  aria-controls={PAYOUT_RECONCILIATION_PANEL_ID}
+                  onClick={() => setPayoutReconciliationOpen((open) => !open)}
+                >
+                  {payoutReconciliationOpen
+                    ? ('Hide unresolved payout rows')
+                    : ('View unresolved payout rows')}
+                </Button>
+                {payoutReconciliationOpen && (
+                  <PayoutReconciliationPanel token={token} />
+                )}
+              </div>
+            </div>
+          )}
 
           </div>
           </div>
@@ -6929,106 +7028,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           />
         </div>
       </Modal>
-
-      {/* ====================================================================
-          PROGRAMME 1 — SECTION: PAYOUT INTEGRITY (WS1 / WS2 / WS5)
-          ====================================================================
-          Two questions this console could not answer, from ONE payload it
-          already holds (the dashboard's agent rows — no new request):
-            * CAN THIS HUB BE PAID AT ALL? The launch policy refuses a payout
-              whose stored destination is a Till, a Paybill, a Pochi la Biashara
-              number or a free-form value, or whose method is not Personal
-              M-Pesa. The verdict shown is the server's own `payout_eligibility`
-              object, built by the settlement executor's own resolver, so this
-              screen cannot disagree with the refusal that actually happens.
-            * WHAT IS STILL OWED? `pending_earnings` is money recorded as owed
-              and not yet paid out. Its NULL is a real state — at least one row
-              carried an amount this build cannot read — and is stated in words,
-              never as 0.
-          READ-ONLY BY CONSTRUCTION: this build provides no control that corrects
-          a hub's destination or method (no database edit, no correction endpoint),
-          and retrying a refused payout does not correct it — the same stored value
-          is refused again. The rows below can re-READ a list and nothing else. */}
-      {activeTab === 'payouts' && (
-        <div className="r4m-admin-page r4m-admin-page--payouts space-y-6">
-          {/* F6 — FRESHNESS OF THE VERDICTS ON THIS SCREEN. Every verdict below is
-              read out of the dashboard payload in hand, so its age is the
-              payload's age. A reading whose refresh FAILED stays on screen (an
-              operator mid-read must not lose the figures) but is labelled as
-              older, never as fresh; and when the reading's age cannot be
-              established that is said too, rather than a timestamp being implied.
-              No new request and no polling: the only refresh control is the
-              Overview's existing one, which re-reads the same payload. */}
-          {!dashboardData ? (
-            <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'Waiting for the first dashboard reading — no hub verdict is available yet. The age of every verdict below is unknown until it arrives.'}
-            </p>
-          ) : (
-            <p className="text-caption text-[var(--appearance-text-muted)]" aria-live="polite">
-              {dashboardLoadedAt
-                ? `Verdicts read from the dashboard at ${new Date(dashboardLoadedAt).toLocaleTimeString()}${dashboardStale ? ' — the latest refresh failed, so these are an older reading and may be out of date' : ''}.`
-                : 'These verdicts come from the last dashboard reading, whose time was not recorded. Treat their age as unknown rather than as current.'}
-            </p>
-          )}
-
-          {/* STEP 7 (GROUP H - item 5) — THE DRAWN PAYOUT BOARD. The KPI strip,
-              filter card, hub table, hub aside and the two statements under it are
-              one contained surface now (`admin/payouts/PayoutIntegrityWorkspace`),
-              the way the Claims, Ledger and Disputes slices are. The board owns the
-              view state an operator drives (filters, page, open hub) and nothing
-              else: it issues no request, and the hub rows and their verdicts are
-              still the ones this dashboard payload already returned.
-
-              The launch-policy wording is unchanged; it is passed in below rather
-              than drawn in its own card, so it sits directly under the table it
-              describes. The two OTHER queues the drawing mixes into this board keep
-              the panels they already have, below, with their own guards - payout
-              reconciliation behind its disclosure, destination changes in their own
-              panel. */}
-          <PayoutIntegrityWorkspace
-            rows={payoutIntegrityRows}
-            source={payoutIntegritySource}
-            summary={payoutIntegritySummary}
-            sentence={payoutIntegritySentence}
-            policyNote={payoutPolicyNote}
-            unresolvedPayoutsCount={dashboardData?.stats?.unresolvedPayoutsCount}
-            regionLabel={'Payout eligibility by hub'}
-          />
-
-          {/* PHASE 2 — the admin workflow for agent payout destination changes.
-              It sits in Payout Integrity because it changes where an agent is paid.
-              Every mutation is server-authorized and password-re-authenticated
-              where the route requires it; this panel only renders and calls. */}
-          <AgentPayoutDestinationChangesPanel
-            token={token}
-            currentAdministrator={adminIdentity.username}
-          />
-
-          <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-panel shadow-raised p-4 sm:p-6 space-y-3">
-            <h3 className="font-extrabold text-caption text-[var(--appearance-text-muted)] uppercase tracking-widest">
-              {'Unresolved payouts'}
-            </h3>
-            <p className="text-body text-[var(--appearance-text-muted)]">
-              {'Rows whose provider outcome is not confirmed complete and which are never resubmitted automatically. Verify each row with the provider before any manual action.'}
-            </p>
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full sm:w-auto"
-              aria-expanded={payoutReconciliationOpen}
-              aria-controls={PAYOUT_RECONCILIATION_PANEL_ID}
-              onClick={() => setPayoutReconciliationOpen((open) => !open)}
-            >
-              {payoutReconciliationOpen
-                ? ('Hide unresolved payout rows')
-                : ('View unresolved payout rows')}
-            </Button>
-            {payoutReconciliationOpen && (
-              <PayoutReconciliationPanel token={token} />
-            )}
-          </div>
-        </div>
-      )}
 
       {/* ====================================================================
           PROGRAMME 1 — SECTION: AUDIT LOG (WS4)

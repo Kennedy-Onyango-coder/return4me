@@ -55,7 +55,7 @@ export default function PayoutIntegrityHubDetail({
 
   return (
     <section className="r4m-admin-case-aside" aria-labelledby={titleId}>
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
             {'Hub eligibility'}
@@ -70,17 +70,31 @@ export default function PayoutIntegrityHubDetail({
             {row.agentId ?? NOT_RECORDED_TEXT}
           </span>
         </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Badge variant={verdictVariant(row)}>{row.riskLabel}</Badge>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={'Close hub payout panel'}
-            className="p-1.5 -m-1.5 cursor-pointer rounded-small text-[var(--appearance-text-muted)] transition-colors hover:text-[var(--appearance-text-primary)]"
-          >
-            <X size={ICON_SIZE.emphasis} aria-hidden={true} />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label={'Close hub payout panel'}
+          className="p-1.5 -m-1.5 shrink-0 cursor-pointer rounded-small text-[var(--appearance-text-muted)] transition-colors hover:text-[var(--appearance-text-primary)]"
+        >
+          <X size={ICON_SIZE.emphasis} aria-hidden={true} />
+        </button>
+      </div>
+
+      {/* THE VERDICT PILL GETS ITS OWN LINE, AND IT WRAPS.
+          The drawn panel is 300px wide (`.r4m-admin-case-board`'s aside track), and
+          a verdict label is a sentence, not a status word: "Verdict not readable by
+          this console - treat as not payable" is wider than the whole panel. Sitting
+          it beside the title in a `shrink-0` box gave it the width it cannot use and
+          left the title about one character wide, which is what turned the heading
+          into a vertical stack of letters. Under the title it wraps instead, and the
+          heading keeps the panel. The shared `Badge` always carries
+          `whitespace-nowrap`, which no utility class can override (Tailwind emits
+          `.whitespace-nowrap` after `.whitespace-normal`), so the wrap is stated
+          inline - the same fix the table's verdict column uses. */}
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant={verdictVariant(row)} style={{ whiteSpace: 'normal' }}>
+          {row.riskLabel}
+        </Badge>
       </div>
 
       <dl className="r4m-admin-case-detail">
