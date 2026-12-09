@@ -56,6 +56,7 @@ the production build, with the same harness and the same threshold:
 | AdminOps--ledger (STEP 5) | 19.94% → **15.80%** | 2668 (1337) | 46.47% → **36.18%** | 4300 (3292) |
 | AdminOps--payout-integrity (STEP 6) | 19.20% → **16.41%** | 3046 (1522) | 47.67% → **43.11%** | 3707 (3353) |
 | AdminOps--found-items (STEP 9) | 21.86% → **16.90%** | 2111 (1405) | 44.57% → **43.49%** | 3562 (3471) |
+| AdminOps--lost-reports (STEP 11) | 21.49% → **18.05%** | 2347 (1311) | 43.26% → **39.34%** | 3998 (3218) |
 
 All of them remain far above the 2% threshold, and that is the expected shape of
 this comparison: the drawing is one board, while the live console wraps the same
@@ -539,6 +540,85 @@ could not be read" note, the server's `refusal` sentence beside the disabled act
 the four read banners (`unreadableRows`, totals-contradict-rows, first-read failure,
 stale rows), the headline, `Refresh`, and the reason-required confirmation `Modal`.
 
+### STEP 11 — Lost reports (Group H item 10)
+
+`artifacts/parity-lostreports-drawn.txt` and `artifacts/parity-lostreports-empty.txt`
+(`--only AdminOps` and `--only AdminOps--lost-reports`, same harness, same threshold),
+geometry from `artifacts/probe-lostreports.mjs` (1440 and 390, with the drawing's four
+reports supplied to the list read).
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--lost-reports (fixture now supplies the drawing's four reports) | 21.49% → **18.05%** | 2347 (1311), was 1405 | 43.26% → **39.34%** | 3998 (3218), was 2065 |
+| AdminOps--lost-reports (the scene's own answer: an empty page) | 21.49% → **18.76%** | 2834 (1311) | 43.26% → **44.96%** | 2823 (3218) |
+
+The "before" pair on this scene was never a board. `parity.config.mjs` answered
+`GET /api/admin/lost-reports` with `{ reports: [], total: 0, page: 1, totalPages: 1 }`,
+which is not the shape `fetchAdminLostReports` reads (`{ data, pagination }`), so the
+section rendered its "the latest read failed" state: a 1405px page at 1440 holding a
+banner and nothing else. The fixture now answers in the endpoint's own shape
+(`routes/adminLostReports.ts:262-266`) and, for this one scene, supplies the four
+reports the artboard draws (`DRAWN_LOST_REPORTS` + a `lostReports` knob — the
+`strandedQueue` / `payoutVerdicts` precedent). The populated reading is the one that
+compares a board with a board; the empty reading is kept because it is the state a
+console with no lost reports really renders, and it is the *taller* screen of the two
+at 1440 (2834 vs 2347) only because the drawn frame is a single board while the live
+console wraps it in its own title band, sidebar and identity band.
+
+At 390 the empty page scores 1.70pp WORSE than before and the live height grows by
+758px: the drawn phone frame is 3218px of populated table and panel, while an empty
+console page is 2823px of chrome, KPI tiles, filter card and an empty-state card, so
+the two screens share almost no content rows. With the drawing's rows supplied the
+same width scores **39.34%** (3998 live).
+
+Geometry at 1440 (probe, with those four reports): content column **1052 @x=336**, KPI
+strip **1052×102** (four tiles: `Active reports 3` / `Unclassified 1` / `With possible
+matches 1` / `Archived 1`, each hinted `counted from the loaded rows`), filter card
+**1052×228**, board 1052, table card **736** (the drawing's own basis is 738-740),
+frame **734 = 734** (nothing clipped), columns **103 / 139 / 117 / 139 / 117 / 117**
+(`table-fixed`, every cell `white-space:normal` + `overflow-wrap:break-word` + 10px a
+side — the STEP 11 rules in `admin-sections.css`), footer strip inside the card
+(`Showing 1–4 of this server page; end of the matching set` + `Previous` / `Next`),
+aside **300 @x=1088**, `document.scrollWidth` 1440. At 390 the card is 358, the table
+scrolls inside its frame (704 vs 356) instead of dropping a column, the panel stacks
+under it (y=2955 against the card's y=2400), and `document.scrollWidth` stays 390.
+
+What the probe proved about behaviour, with the drawing's rows on screen:
+
+- **the panel is filled on first paint** (`LR-5521`): the board opens on the first row
+  the chips return, keeping `undefined` (nobody chose) apart from `null` (the operator
+  closed it). After `Close` the probe records `asideEmpty: true` and
+  `rowExpanded: "false"`, and the panel stays dashed until a row is picked.
+- **the drawn action is the console's existing guarded path, and it sends nothing.**
+  Selecting `LR-5519` (no possible match) enables `Archive`; pressing it opens the
+  reason-required confirmation naming the report (`dialogs: 1`), and `Cancel` closes it
+  (`dialogs: 0`). On `LR-5521` the same button is disabled, because a matched report
+  cannot be archived from here. The probe's request recorder finished EMPTY — opening
+  a report, opening the confirmation, cancelling it and closing the panel issue no
+  request at all.
+- **the drawn chips narrow the loaded rows without a request.** Pressing
+  `With possible matches` leaves one row of the four.
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| the `Archived` chip (the drawing prints four) | the console already asks the archived question as a SERVER filter (`admin-lost-archive`); a client-side chip over one page cannot answer it. The three chips printed select states the loaded rows carry. |
+| `Export CSV` | no export route exists, and a browser-side CSV of customer lost reports is data egress with no audit row. |
+| the `Period` select | the list endpoint takes `search` / `county` / `unclassified` / `status` / `archive` and no date window; the lost date is already a column. |
+| the four KPI figures (`312`, `2`, `9`, `148`) | the endpoint returns one bounded page and `hasMore`, no totals. The tiles count the loaded rows and say so. |
+| the aside's `HISTORY` block | no lost-report history endpoint exists. The panel prints what the row carries under `RECORD`. |
+| `4 of 4 shown` | the live strip prints the real window over the server's own pagination, inside the card as drawn. |
+| the drawn two actions (`Archive record`, `Withdraw report`) | the console performs four audited writes on this screen (classify, edit, withdraw, archive/restore); all four live in the panel's action row with their existing confirmations, and the row carries none. |
+
+Live-only content kept rather than deleted for pixels: the reporter's own item name
+(with `Not provided` when absent), the `Unclassified` badge, the county / sub-county
+pair with the area and landmark beneath it, the `Identifier recorded` pair, the drawn
+panel's extra `Area and landmark` and `Created` pairs (the old two columns), every
+classification/edit/withdraw/archive failure and success banner, the workspace context
+line, `Refresh`, and the three reason-required confirmation `Modal`s.
+
 ## How to read these, per identity
 
 
@@ -588,12 +668,14 @@ node design/return4me-design-handoff/tools/design-parity.mjs --only Claimant
 node design/return4me-design-handoff/tools/design-parity.mjs --only AdminOps
 node design/return4me-design-handoff/tools/design-parity.mjs --only Admin
 node design/return4me-design-handoff/tools/design-parity.mjs --only DarkMode
+node design/return4me-design-handoff/tools/design-parity.mjs --only AdminOps--lost-reports
 ```
 
 Raw runs: `artifacts/parity-claimant.log`, `artifacts/parity-adminops.log`,
 `artifacts/parity-admin.log`, `artifacts/parity-dark.log`, and the per-slice
 re-measurements `artifacts/parity-claims.log` / `artifacts/parity-ledger.log` /
-`artifacts/parity-payout-integrity.log`.
+`artifacts/parity-payout-integrity.log` / `artifacts/parity-stranded.txt` /
+`artifacts/parity-lostreports-drawn.txt` and `artifacts/parity-lostreports-empty.txt`.
 HTML report:
 `artifacts/design-parity/index.html` (overwritten by each run, so the last run —
 DarkMode — is the one on disk; the four runs above are the record).

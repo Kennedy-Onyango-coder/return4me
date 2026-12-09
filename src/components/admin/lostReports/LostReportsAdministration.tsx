@@ -1,17 +1,36 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { FileSearch, RefreshCw, SearchX } from 'lucide-react';
-import Badge from '../../ui/Badge';
+import { RefreshCw, SearchX } from 'lucide-react';
 import Banner from '../../ui/Banner';
 import Button from '../../ui/Button';
 import EmptyState from '../../ui/EmptyState';
+import Input from '../../ui/Input';
 import SectionHeading from '../../ui/SectionHeading';
 import Skeleton from '../../ui/Skeleton';
 import Modal from '../../ui/Modal';
 import Textarea from '../../ui/Textarea';
-import { getLostReportItemNameDisplay, getLostReportStatusDisplay } from '../../../config/lostReportPresentation';
+import AdminFilterBar from '../shared/AdminFilterBar';
+import AdminKpiStrip from '../shared/AdminKpiStrip';
+// STEP 11 (GROUP H - item 10): the drawn board's three pieces. The module below
+// is the ONE place a lost-report value becomes words, and the table and panel
+// both read it, so a cell and the field beside it cannot disagree.
+import LostReportsTable from './AdminLostReportsTable';
+import AdminLostReportsDetail from './AdminLostReportsDetail';
+import {
+  LOST_QUICK_FILTERS,
+  filterLostReports,
+  lostReportIsArchived,
+  lostReportMatchText,
+  lostReportRowKey,
+  lostReportRowWindowText,
+  lostReportTiles,
+  lostReportsHasActiveFilters,
+  summarizeLostReports,
+  type LostQuickFilter,
+} from './lostReportsBoard';
 // PHASE 16.1 (GEO-16-04): the county filter's 47 options come from the ONE
 // canonical county source. This component keeps no county list of its own.
 import { countiesByUxGroup } from '../../../config/kenyaCounties';
+
 import {
   ADMIN_LOST_REPORTS_PAGE_SIZE,
   AdminLostReportsApiError,
@@ -45,26 +64,22 @@ import {
 //
 // PRIVACY
 //   The rows come from the admin-safe DTO, which has no `document_number_hash`
-//   and no `customer_id`. Every cell below is written out field by field — the
+//   and no `customer_id`. Every cell is written out field by field — the
 //   table never spreads a row and never renders raw JSON, so a field added to
 //   the API in future cannot appear on screen by accident.
+//
+// STEP 11 (GROUP H - item 10) — THE DRAWN BOARD
+//   The section now paints what the artboard paints: a four-tile KPI strip, the
+//   drawn filter card (search, three chips, the three server selects, the
+//   unclassified toggle), ONE card holding the six-column table with its footer
+//   strip, and the 300px panel beside it carrying the selected report. Nothing
+//   about the READ or the WRITES changed: the same one bounded request, the same
+//   audited POST/PATCH routes, the same reason-required confirmations. The old
+//   eleven-column table, whose last two cells held a classify select and up to
+//   three buttons per row, is gone — those controls live in the panel now.
 
-function formatDateTime(value: string | null): string {
-  if (!value) return '';
-  const d = new Date(value);
-  if (isNaN(d.getTime())) return '';
-  return d.toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
-  });
-}
-
-/** "12 Feb 2026, 14:30 — 12 Feb 2026, 17:05", collapsing an identical pair. */
-function formatWindow(from: string | null, to: string | null): string {
-  const a = formatDateTime(from);
-  const b = formatDateTime(to);
-  if (!a) return '';
-  return b && b !== a ? `${a} — ${b}` : a;
-}
+/** The section's own heading id, so the region and its h1 point at each other. */
+const HEADING_ID = 'admin-lost-reports-heading';
 
 /** The 47 canonical counties, grouped for display. Read once — the dataset is static. */
 const COUNTY_GROUPS = countiesByUxGroup();
@@ -90,6 +105,18 @@ export default function LostReportsAdministration({ token }: {  token: string | 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<'all' | 'active' | 'withdrawn'>('all');
   const [archive, setArchive] = useState<'active' | 'archived' | 'all'>('active');
+
+  // STEP 11 — the drawn chip row. It narrows the rows THIS read returned and
+  // issues no request (the server filters above stay the server's).
+  const [quickFilter, setQuickFilter] = useState<LostQuickFilter>('all');
+
+  // STEP 11 — which report the drawn panel shows. `undefined` means "nobody has
+  // chosen yet", so the board opens on the first row the filters return (the
+  // drawing's own filled opening state); `null` means the operator closed it.
+  // The two are deliberately different values: a closed panel must not silently
+  // reopen the moment a re-read lands.
+  const [selectedReportId, setSelectedReportId] = useState<string | null | undefined>(undefined);
+
 
   // PHASE 16.1 (BATCH 1) — show ONLY reports that carry no category yet. It
   // composes with the county filter in the SAME request, so "unclassified
@@ -371,8 +398,16 @@ export default function LostReportsAdministration({ token }: {  token: string | 
     return (match.name_en) || match.name_en || categoryId;
   };
 
-  const thClass = 'px-3 py-2.5 text-left text-caption font-extrabold uppercase tracking-wider text-brand-muted-text whitespace-nowrap';
-  const tdClass = 'px-3 py-3 align-top text-xs text-stone-700';
+  // STEP 11 — the drawn board's derived state. All of it is presentation over the
+  // rows this one read returned: the chips narrow them, the tiles count them, and
+  // the panel shows one of them. No value here is a second request.
+  const visibleRows = filterLostReports(rows, { quick: quickFilter });
+  const summary = summarizeLostReports(rows);
+  const firstVisibleKey = visibleRows.length > 0 ? lostReportRowKey(visibleRows[0], 0) : null;
+  const selectedKey = selectedReportId === undefined ? firstVisibleKey : selectedReportId;
+  const selectedRow = selectedKey === null
+    ? null
+    : visibleRows.find((row, index) => lostReportRowKey(row, index) === selectedKey) ?? null;
 
   // PHASE 16.1 (BATCH 1) — the empty state has to describe the filter that is
   // actually applied. "No lost reports yet" would be a lie while an
@@ -389,21 +424,28 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         : 'When a customer reports something lost, it appears here with its county, area and any possible matches.');
 
   return (
-    <div className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--lost-reports space-y-5">
+    <section
+      id="admin-lost-reports"
+      aria-labelledby={HEADING_ID}
+      className="r4m-admin-recovery-workspace r4m-admin-recovery-workspace--lost-reports space-y-6"
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeading
+          titleId={HEADING_ID}
           eyebrow={'Operations'}
           title={'Lost Reports'}
           description={'Customer lost reports, newest first. Classify reports and withdraw unmatched active test or duplicate reports with an audited reason; matched and closed cases stay protected.'}
         />
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onClick={() => setReloadToken((n) => n + 1)}
           loading={loading}
+          loadingLabel={'Reading lost reports'}
           aria-label={'Refresh lost reports'}
         >
-          <RefreshCw size={14} />
+          {!loading && <RefreshCw size={14} aria-hidden="true" />}
+          {'Refresh'}
         </Button>
       </div>
 
@@ -413,24 +455,70 @@ export default function LostReportsAdministration({ token }: {  token: string | 
         {unclassifiedOnly && <span>Showing unclassified reports only</span>}
       </div>
 
+      {error && <Banner kind="error">{error}</Banner>}
+
+      {/* STEP 11 — the drawn KPI strip. Every tile counts the rows THIS read
+          returned, because the endpoint reports a bounded page and `hasMore` and
+          no totals at all; each tile says so, so a page count can never be read
+          as the size of the queue. The tiles are not controls. */}
+      <AdminKpiStrip label={'Lost reports summary'} items={lostReportTiles(summary)} />
+
+      {/* STEP 11 — the drawn filter card: the search field, the three chips and the
+          controls this board actually has. The chips narrow the loaded rows and
+          issue no request; the selects are the server's own filters, unchanged.
+          The drawn `Export CSV` is absent (see lostReportsBoard.ts and
+          docs/drawing-corrections.md): there is no export route, and a
+          browser-side CSV of lost reports would be data egress with no audit row. */}
+      <AdminFilterBar
+        chipsLabel={'Lost report quick filters'}
+        disabled={loading}
+        chips={LOST_QUICK_FILTERS.map((chip) => ({
+          key: chip.key,
+          label: chip.label,
+          active: quickFilter === chip.key,
+          onSelect: () => setQuickFilter(chip.key),
+        }))}
+        search={
+          <Input
+            label={'Search'}
+            id="admin-lost-search"
+            type="search"
+            value={search}
+            maxLength={80}
+            onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
+            placeholder="Report reference or item name"
+          />
+        }
+        note={
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span
+              className="text-caption text-[var(--appearance-text-muted)]"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {visibleRows.length === 0
+                ? 'No loaded report matches the current chip'
+                : `Showing ${visibleRows.length} of ${rows.length} loaded reports`}
+            </span>
+            {lostReportsHasActiveFilters({ quick: quickFilter }) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setQuickFilter('all')}
+              >
+                {'Clear filters'}
+              </Button>
+            )}
+          </div>
+        }
+      >
       {/* PHASE 16.1 (GEO-16-04) — CANONICAL COUNTY FILTER.
           A select, not free text, over the ONE canonical 47-county dataset
           (config/kenyaCounties.ts): the admin value must be exactly the value
           stored in `lost_reports.county`, and the server re-validates it with
           resolveCountyName() regardless of what this control sends. */}
-      <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor="admin-lost-search" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
-          {'Search'}
-        </label>
-        <input
-          id="admin-lost-search"
-          type="search"
-          value={search}
-          maxLength={80}
-          onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
-          placeholder="Report reference or item name"
-          className="h-11 min-w-[220px] max-w-full rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 text-body text-[var(--appearance-text-primary)]"
-        />
+      <div className="flex flex-wrap items-end gap-3">
         <label htmlFor="admin-lost-status" className="text-caption font-extrabold uppercase tracking-wider text-[var(--appearance-text-muted)]">
           {'Status'}
         </label>
@@ -496,8 +584,7 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           {'Unclassified only'}
         </label>
       </div>
-
-      {error && <Banner kind="error">{error}</Banner>}
+      </AdminFilterBar>
 
       {/* PHASE 16.1 (BATCH 1) — classification feedback, kept separate from the
           list error above: a refused reclassification must not look like a
@@ -536,215 +623,117 @@ export default function LostReportsAdministration({ token }: {  token: string | 
           description={emptyDescription}
         />
       ) : (
-        <ReportsTable
-          rows={rows}
-          categoryName={categoryName}
-          categories={categories}
-          classifyingId={classifyingId}
-          onClassify={handleClassify}
-          onWithdraw={handleWithdraw}
-          withdrawingId={withdrawingId}
-          onArchive={handleArchive}
-          archivingId={archivingId}
-          onRestore={handleRestore}
-          restoringId={restoringId}
-          onEdit={handleEdit}
-          editingId={editingId}
-          thClass={thClass}
-          tdClass={tdClass}
-        />
-      )}
+        /* STEP 11 — the drawn board: the six-column card with its footer strip
+           beside the 300px panel. Every action lives in the panel, as drawn, so
+           no row carries a second copy of it. */
+        <div className="r4m-admin-case-board">
+          <LostReportsTable
+            rows={visibleRows}
+            categoryName={categoryName}
+            regionLabel={'Lost reports table'}
+            selectedId={selectedRow ? selectedKey : null}
+            onSelect={(row) => setSelectedReportId(row.id)}
+            emptyMessage={'No loaded report matches the current chip.'}
+            footer={
+              <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                <span>
+                  {lostReportRowWindowText({
+                    count: rows.length,
+                    offset,
+                    hasMore: pagination.hasMore,
+                  })}
+                </span>
+                <span className="flex flex-wrap items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={offset === 0 || loading}
+                    aria-label={'Show the previous page of lost reports'}
+                    onClick={() => {
+                      setSelectedReportId(undefined);
+                      setOffset((n) => Math.max(0, n - pagination.limit));
+                    }}
+                  >
+                    {'Previous'}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!pagination.hasMore || loading}
+                    aria-label={'Show the next page of lost reports'}
+                    onClick={() => {
+                      setSelectedReportId(undefined);
+                      setOffset((n) => n + pagination.limit);
+                    }}
+                  >
+                    {'Next'}
+                  </Button>
+                </span>
+              </div>
+            }
+          />
 
-      {!loading && rows.length > 0 && (offset > 0 || pagination.hasMore) && (
-        <div className="flex items-center justify-between gap-3">
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={offset === 0 || loading}
-            onClick={() => setOffset((n) => Math.max(0, n - pagination.limit))}
-          >
-            {'Previous'}
-          </Button>
-          <span className="text-xs font-bold text-stone-500">
-            {`Showing ${rows.length} report(s)`}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={!pagination.hasMore || loading}
-            onClick={() => setOffset((n) => n + pagination.limit)}
-          >
-            {'Next'}
-          </Button>
+          <AdminLostReportsDetail
+            row={selectedRow}
+            categoryName={categoryName}
+            onClose={() => setSelectedReportId(null)}
+            classification={
+              selectedRow && !lostReportIsArchived(selectedRow) ? (
+                <ClassifyControl
+                  reportId={selectedRow.id}
+                  currentCategoryId={selectedRow.category_id}
+                  categories={categories}
+                  busy={classifyingId === selectedRow.id}
+                  onClassify={handleClassify}
+                />
+              ) : null
+            }
+            actions={
+              selectedRow === null ? null : lostReportIsArchived(selectedRow) ? (
+                <RestoreLostReportControl
+                  reportId={selectedRow.id}
+                  busy={restoringId === selectedRow.id}
+                  onRestore={handleRestore}
+                />
+              ) : selectedRow.status === 'active' ? (
+                <>
+                  <EditLostReportControl
+                    reportId={selectedRow.id}
+                    itemName={selectedRow.item_name}
+                    locationArea={selectedRow.location_area}
+                    locationLandmark={selectedRow.location_landmark}
+                    busy={editingId === selectedRow.id}
+                    onEdit={handleEdit}
+                  />
+                  <WithdrawLostReportControl
+                    reportId={selectedRow.id}
+                    busy={withdrawingId === selectedRow.id}
+                    onWithdraw={handleWithdraw}
+                  />
+                  <ArchiveLostReportControl
+                    reportId={selectedRow.id}
+                    busy={archivingId === selectedRow.id}
+                    canArchive={selectedRow.possible_match_count === 0}
+                    onArchive={handleArchive}
+                  />
+                </>
+              ) : (
+                <span className="text-caption text-[var(--appearance-text-muted)]">
+                  {'No action is offered for a closed report.'}
+                </span>
+              )
+            }
+          />
         </div>
       )}
-    </div>
+
+      <p className="text-caption text-[var(--appearance-text-muted)] leading-relaxed">
+        {'Classification, withdrawal, archiving and restoring are each audited against your account with the reason you give. Withdrawing closes the active report and stops future matching; archiving hides it from the operational list but keeps the customer record and its history. None of the four deletes anything.'}
+      </p>
+    </section>
   );
 }
 
-/**
- * The table itself, extracted so the container stays readable.
- *
- * EVERY CELL IS WRITTEN OUT EXPLICITLY. There is no `{report}`, no spread and
- * no JSON dump anywhere in this file, so a field added to the API cannot reach
- * the screen without someone deliberately adding a column for it.
- */
-function ReportsTable({
-  rows, categoryName, categories, classifyingId, onClassify, onWithdraw, withdrawingId, onArchive, archivingId, onRestore, restoringId, onEdit, editingId, thClass, tdClass,
-}: {
-  rows: AdminLostReportListView[];
-  categoryName: (id: string) => string;
-  /** The live category list, for the classify control's options. */
-  categories: any[];
-  /** The report whose classification is in flight, or null. */
-  classifyingId: string | null;
-  /** Classify to an id, or clear to null (return to unclassified). */
-  onClassify: (reportId: string, categoryId: string | null) => void;
-  onWithdraw: (reportId: string, reason: string) => void;
-  withdrawingId: string | null;
-  onArchive: (reportId: string, reason: string) => void;
-  archivingId: string | null;
-  onRestore: (reportId: string, reason: string) => void;
-  restoringId: string | null;
-  onEdit: (reportId: string, updates: { item_name?: string; location_area?: string; location_landmark?: string | null }, reason: string) => void;
-  editingId: string | null;
-  thClass: string;
-  tdClass: string;
-}) {
-
-
-  return (
-    <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl shadow-sm r4m-scroll-x" role="region" aria-label={'Lost reports table'} tabIndex={0}>
-      <table className="min-w-full">
-        <caption className="sr-only">
-          {'Lost reports, newest first'}
-        </caption>
-        <thead className="bg-stone-50 border-b border-stone-100">
-          <tr>
-            <th scope="col" className={thClass}>{'Lost Report'}</th>
-            <th scope="col" className={thClass}>{'Item name'}</th>
-            <th scope="col" className={thClass}>{'Category'}</th>
-            <th scope="col" className={thClass}>{'County'}</th>
-            <th scope="col" className={thClass}>{'Sub-county'}</th>
-            <th scope="col" className={thClass}>{'Exact place'}</th>
-            <th scope="col" className={thClass}>{'Lost Date/Time'}</th>
-            <th scope="col" className={thClass}>{'Created'}</th>
-            <th scope="col" className={thClass}>{'Status'}</th>
-            <th scope="col" className={thClass}>{'Possible Matches'}</th>
-            <th scope="col" className={thClass}>{'Actions'}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((report) => {
-            // The EXISTING presentation map. An unknown status falls back to a
-            // neutral badge showing the raw token, so an unexpected value can
-            // never crash the console or render blank.
-            const status = getLostReportStatusDisplay(report.status);
-            // PHASE 16.1 (BATCH 1 FOLLOW-UP) — the reporter's own name for the
-            // item, resolved ONCE per row through the shared display helper, so
-            // the "is a name present?" rule exists in exactly one place.
-            const itemName = getLostReportItemNameDisplay(report.item_name);
-            const place = [report.location_area, report.location_landmark]
-              .filter((v): v is string => Boolean(v && String(v).trim()))
-              .join(' · ');
-            return (
-              <tr key={report.id} className="border-b border-stone-100 last:border-0">
-                <td className={tdClass}>
-                  <Badge variant="code">{report.id}</Badge>
-                  {report.has_document_number && (
-                    <span className="mt-1.5 block text-caption font-bold uppercase tracking-wider text-brand-muted-text">
-                      {'Identifier recorded'}
-                    </span>
-                  )}
-                </td>
-                <td className={tdClass}>
-                  {/* PHASE 16.1 (BATCH 1 FOLLOW-UP) — what the reporter said the
-                      item was. On an UNCLASSIFIED row this is the only human
-                      description of the object, so it is what an operator reads
-                      to choose a category. A row with no usable name SAYS so
-                      rather than showing an empty cell, and a long name is
-                      ellipsised inside a bounded column (the full value stays
-                      reachable through `title`) so one verbose report cannot
-                      stretch the table. */}
-                  {itemName.provided ? (
-                    <span className="block max-w-[16rem] truncate font-bold text-stone-900" title={itemName.text}>
-                      {itemName.text}
-                    </span>
-                  ) : (
-                    <span className="text-stone-400">{itemName.text}</span>
-                  )}
-                </td>
-                <td className={`${tdClass} font-bold text-stone-900`}>
-                  {/* PHASE 16.1 (BATCH 1) — an UNCLASSIFIED report is labelled as
-                      such. A blank cell or a raw `null` would read as a rendering
-                      bug, and a bold empty cell is exactly what an operator would
-                      fail to notice in a triage list. */}
-                  {report.category_id ? (
-                    <span>{categoryName(report.category_id)}</span>
-                  ) : (
-                    <Badge variant="warning">{'Unclassified'}</Badge>
-                  )}
-                  <ClassifyControl
-                    reportId={report.id}
-                    currentCategoryId={report.category_id}
-                    categories={categories}
-                    busy={classifyingId === report.id}
-                    onClassify={onClassify}
-                  />
-                </td>
-                <td className={tdClass}>{report.county}</td>
-                <td className={tdClass}>{report.administrative_unit_name || <span className="text-stone-400">-</span>}</td>
-                <td className={tdClass}>{place || <span className="text-stone-400">-</span>}</td>
-                <td className={tdClass}>{formatWindow(report.lost_at_from, report.lost_at_to)}</td>
-                <td className={tdClass}>{formatDateTime(report.created_at)}</td>
-                <td className={tdClass}><Badge variant={status.variant}>{status.label}</Badge></td>
-                <td className={tdClass}>
-                  {report.possible_match_count === null
-                    ? <span className="text-stone-400">{'Not applicable'}</span>
-                    : <span className="inline-flex items-center gap-1.5 font-bold text-stone-900">
-                        <FileSearch size={12} aria-hidden="true" className="text-accent-orange" />
-                        {report.possible_match_count}
-                      </span>}
-                </td>
-                <td className={tdClass}>
-                  {report.archived_at ? (
-                    <RestoreLostReportControl
-                      reportId={report.id}
-                      busy={restoringId === report.id}
-                      onRestore={onRestore}
-                    />
-                  ) : report.status === 'active' ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <EditLostReportControl
-                        reportId={report.id}
-                        itemName={report.item_name}
-                        locationArea={report.location_area}
-                        locationLandmark={report.location_landmark}
-                        busy={editingId === report.id}
-                        onEdit={onEdit}
-                      />
-                      <WithdrawLostReportControl
-                        reportId={report.id}
-                        busy={withdrawingId === report.id}
-                        onWithdraw={onWithdraw}
-                      />
-                      <ArchiveLostReportControl
-                        reportId={report.id}
-                        busy={archivingId === report.id}
-                        canArchive={report.possible_match_count === 0}
-                        onArchive={onArchive}
-                      />
-                    </div>
-                  ) : <span className="text-stone-400">No action</span>}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-  );
-}
 
 /**
  * PHASE 16.1 (BATCH 1) — the per-row classification control.
@@ -851,14 +840,14 @@ function WithdrawLostReportControl({ reportId, busy, onWithdraw }: {
   return (
     <>
       <Button variant="danger" size="sm" disabled={busy} onClick={() => setOpen(true)}>
-        {busy ? 'Removing…' : 'Remove'}
+        {busy ? 'Withdrawing…' : 'Withdraw report'}
       </Button>
       <Modal
         open={open}
         onClose={close}
-        title={`Remove lost report ${reportId}?`}
+        title={`Withdraw lost report ${reportId}?`}
         closeLabel="Close"
-        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="danger" size="sm" onClick={submit}>Remove from matching</Button></div>}
+        footer={<div className="flex justify-end gap-2"><Button variant="secondary" size="sm" onClick={close}>Cancel</Button><Button variant="danger" size="sm" onClick={submit}>Withdraw report</Button></div>}
       >
         <div className="space-y-3">
           <p className="text-sm text-[var(--appearance-text-secondary)]">This closes the active report and stops future matching. The customer’s report history and audit record are retained. Reports already in match review or closed cases cannot be removed here.</p>

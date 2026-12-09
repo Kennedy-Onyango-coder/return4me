@@ -27,10 +27,20 @@ const ROOT = path.resolve(__dirname, '../..');
 const SRC = (p: string) => fs.readFileSync(path.resolve(ROOT, p), 'utf8');
 
 const SECTION = 'src/components/admin/lostReports/LostReportsAdministration.tsx';
+// STEP 11 (GROUP H - item 10) — the drawn board split the container's render into
+// three files. The guarantees below did not change; several of the things they
+// pin (the six drawn cells, the classify control's markup, the scroll region) now
+// live in the file that owns them, so they are asserted where they actually are.
+const TABLE = 'src/components/admin/lostReports/AdminLostReportsTable.tsx';
+const DETAIL = 'src/components/admin/lostReports/AdminLostReportsDetail.tsx';
+const BOARD = 'src/components/admin/lostReports/lostReportsBoard.ts';
 const CLIENT = 'src/services/adminLostReportsApi.ts';
 const ADMIN_VIEW = 'src/components/AdminView.tsx';
 
 const sectionTsx = SRC(SECTION);
+const tableTsx = SRC(TABLE);
+const detailTsx = SRC(DETAIL);
+const boardTs = SRC(BOARD);
 const clientTs = SRC(CLIENT);
 const adminView = SRC(ADMIN_VIEW);
 
@@ -103,23 +113,29 @@ describe('11A admin lost-reports UI: nothing protected can be rendered', () => {
   });
 
   it('renders explicit fields — never a raw row or a JSON dump', () => {
-    const code = codeOnly(SECTION);
-    // No row spread and no generic serialisation.
+    // STEP 11: the six drawn cells live in the table, the field list in the panel
+    // and the words they print in the board model, so the property is asserted
+    // across the three files that now render one row.
+    const code = [SECTION, TABLE, DETAIL, BOARD].map(codeOnly).join('\n');
+    // No row spread, no bare `{report}` rendered as a child, no JSON dump.
+    // (`row={report}` passes the row to the row COMPONENT, which reads named
+    // fields out of it - that is the shape the drawn board needs, and it stays
+    // covered by the field assertions below.)
     expect(code).not.toMatch(/\{\s*\.\.\.\s*report\s*\}/);
-    expect(code).not.toMatch(/\{\s*report\s*\}/);
-    expect(code).not.toMatch(/\{\s*row\s*\}/);
+    expect(code).not.toMatch(/>\s*\{\s*report\s*\}/);
+    expect(code).not.toMatch(/>\s*\{\s*row\s*\}/);
     expect(code).not.toMatch(/JSON\.stringify\(\s*(?:report|row)\s*\)/);
-    // Every rendered value is named.
+    // Every rendered value is named (`report.*` in the table, `row.*` in the model).
     for (const field of [
       'report.id',
-      'report.status',
-      'report.category_id',
-      'report.county',
-      'report.location_area',
-      'report.created_at',
-      'report.possible_match_count',
+      'row.status',
+      'row.category_id',
+      'row.county',
+      'row.location_area',
+      'row.created_at',
+      'row.possible_match_count',
     ]) {
-      expect(code, `${SECTION} must render ${field} explicitly`).toContain(field);
+      expect(code, `the board must render ${field} explicitly`).toContain(field);
     }
   });
 
@@ -141,8 +157,12 @@ describe('11A admin lost-reports UI: states and status handling', () => {
   it('renders real statuses through the ONE shared presentation map', () => {
     // The same map the customer surface uses, whose own test asserts total
     // coverage of the status vocabulary and a safe fallback for unknown values.
-    expect(sectionTsx).toContain("from '../../../config/lostReportPresentation'");
-    expect(sectionTsx).toContain('getLostReportStatusDisplay(report.status)');
+    // STEP 11: the mapping moved into the board model, which the table and the
+    // panel both read, so the table and the panel cannot disagree.
+    expect(boardTs).toContain("from '../../../config/lostReportPresentation'");
+    expect(boardTs).toContain('getLostReportStatusDisplay(row.status)');
+    expect(tableTsx).toContain('lostReportStatus(row)');
+    expect(detailTsx).toContain('lostReportStatus(row)');
     // No private status vocabulary is invented here.
     expect(codeOnly(SECTION)).not.toMatch(/'match_review'|'lapsed'|'resolved'/);
   });
@@ -233,11 +253,10 @@ describe('16.1 admin lost-reports UI: the county filter is canonical', () => {
 // each one pins a distinct guarantee rather than a styling detail.
 describe('16.1 Batch 1: the console shows and resolves unclassified reports', () => {
   it('labels an unclassified report instead of rendering a blank cell', () => {
-    // `category_id` can now be null, and the row branches on it.
-    expect(sectionTsx).toContain('report.category_id ?');
-    expect(sectionTsx).toContain("{'Unclassified'}");
-    // The label is a Badge, not bare text, so it reads as a STATE.
-    expect(sectionTsx).toMatch(/<Badge variant="warning">\s*\{'Unclassified'\}/);
+    // `category_id` can be null; the DECISION lives in the board model (so the
+    // panel and the table cannot drift), and the table renders it as a STATE.
+    expect(boardTs).toContain("if (!id) return { text: 'Unclassified', classified: false };");
+    expect(tableTsx).toMatch(/<Badge\s+variant="warning"[\s\S]*?>\s*\{'Unclassified'\}/);
   });
 
   it('offers a classify control with its own accessible name and its own pending state', () => {
@@ -309,19 +328,20 @@ describe('16.1 Batch 1: the console shows and resolves unclassified reports', ()
 // are pinned by source text, as the rest of this suite does.
 describe('16.1 B1 follow-up: the admin table shows the item name', () => {
   it('declares an Item name column between the reference and the category', () => {
-    expect(sectionTsx).toContain("<th scope=\"col\" className={thClass}>{'Item name'}</th>");
-    const head = sectionTsx.slice(sectionTsx.indexOf('<thead'), sectionTsx.indexOf('</thead>'));
+    // STEP 11: the six drawn columns live in the table component.
+    expect(tableTsx).toContain("<th scope=\"col\" className={thClass}>{'Item name'}</th>");
+    const head = tableTsx.slice(tableTsx.indexOf('<thead'), tableTsx.indexOf('</thead>'));
     expect(head.indexOf("{'Lost Report'}")).toBeGreaterThan(-1);
     expect(head.indexOf("{'Lost Report'}")).toBeLessThan(head.indexOf("{'Item name'}"));
     expect(head.indexOf("{'Item name'}")).toBeLessThan(head.indexOf("{'Category'}"));
   });
 
   it('renders each row through the ONE shared display helper', () => {
-    expect(sectionTsx).toContain('getLostReportItemNameDisplay(report.item_name)');
+    expect(boardTs).toContain('getLostReportItemNameDisplay(row.item_name)');
     // The cell branches on the helper's own verdict, never on a second,
     // hand-rolled emptiness test that could drift from it.
-    expect(sectionTsx).toContain('{itemName.provided ? (');
-    expect(sectionTsx).not.toMatch(/report\.item_name\s*(?:&&|\|\|)/);
+    expect(tableTsx).toContain('{itemName.provided ? (');
+    expect(codeOnly(TABLE)).not.toMatch(/report\.item_name\s*(?:&&|\|\|)/);
   });
 
   it('shows the name a report carries', () => {
@@ -353,24 +373,27 @@ describe('16.1 B1 follow-up: the admin table shows the item name', () => {
   });
 
   it('keeps a long name inside the table layout', () => {
-    // A bounded column with ellipsis, and the full value kept reachable on the
-    // cell's title, so one verbose report cannot stretch the table.
-    expect(sectionTsx).toContain('block max-w-[16rem] truncate');
-    expect(sectionTsx).toContain('title={itemName.text}');
-    // The wrapper's existing scrolling region is untouched by this change.
-    expect(sectionTsx).toContain("r4m-scroll-x\" role=\"region\" aria-label={'Lost reports table'} tabIndex={0}");
+    // STEP 11: the drawn board WRAPS a long name inside its fixed column (it no
+    // longer ellipsises it), and the full value stays reachable on the cell's
+    // title, so one verbose report cannot stretch the table.
+    expect(tableTsx).toContain('title={itemName.text}');
+    expect(tableTsx).toContain('table-fixed');
+    // A floor keeps a phone scrolling instead of crushing a column, and the
+    // scrolling region is the shared, tested frame.
+    expect(tableTsx).toContain('min-w-[44rem]');
+    expect(tableTsx).toContain("regionLabel = 'Lost reports table'");
+    expect(tableTsx).toContain('AdminTableFrame label={regionLabel}');
   });
 
   it('leaves the Unclassified label and both classification actions usable', () => {
-    expect(sectionTsx).toContain('report.category_id ?');
-    expect(sectionTsx).toContain("<Badge variant=\"warning\">{'Unclassified'}</Badge>");
+    expect(tableTsx).toMatch(/<Badge\s+variant="warning"[\s\S]*?>\s*\{'Unclassified'\}\s*<\/Badge>/);
     expect(sectionTsx).toContain('function ClassifyControl(');
     // Save a chosen category, and deliberately return the row to unclassified.
     expect(sectionTsx).toContain('onClick={() => onClassify(reportId, selected)}');
     expect(sectionTsx).toContain('onClick={() => onClassify(reportId, null)}');
     expect(sectionTsx).toContain("{'Clear'}");
     // The fallback is muted, never styled as a real (bold) item name.
-    expect(sectionTsx).toContain('<span className="text-stone-400">{itemName.text}</span>');
+    expect(tableTsx).toContain('<span className="text-[var(--appearance-text-muted)]">{itemName.text}</span>');
   });
 });
 

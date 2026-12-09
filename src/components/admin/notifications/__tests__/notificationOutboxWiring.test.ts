@@ -201,16 +201,16 @@ describe('STAGE 3C: selecting the section opens it, selecting another replaces i
   it('leaves no other section able to render it', () => {
     // The panel appears in ONE guarded block, so any other selection unmounts it.
     expect(occurrences(ADMIN_VIEW, '<NotificationOutboxPanel')).toBe(1);
-    expect(
-      occurrences(
-        slice(
-          ADMIN_VIEW,
-          "{activeTab === 'notifications' && (",
-          "{activeTab === 'stranded_items' && (",
-        ),
-        '<NotificationOutboxPanel',
-      ),
-    ).toBe(1);
+    // The block runs to the NEXT mount guard, whatever section that is: the
+    // console's mount order follows the registry, and STEP 10 (Group H item 9)
+    // placed `stranded_items` AFTER this section, so naming a specific successor
+    // here would pin an order this test does not own.
+    const start = ADMIN_VIEW.indexOf("{activeTab === 'notifications' && (");
+    expect(start).toBeGreaterThan(-1);
+    const rest = ADMIN_VIEW.slice(start + 1);
+    const nextGuard = rest.search(/\{activeTab === '[a-z_]+' && \(/);
+    const block = nextGuard === -1 ? ADMIN_VIEW.slice(start) : ADMIN_VIEW.slice(start, start + 1 + nextGuard);
+    expect(occurrences(block, '<NotificationOutboxPanel')).toBe(1);
   });
 });
 
