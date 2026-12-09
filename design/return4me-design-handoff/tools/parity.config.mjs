@@ -885,19 +885,19 @@ const adminOpsStates = () => ({
     },
   }),
   // The drawn board opens with its panel ALREADY filled (AGT-0121, "Awaiting a
-  // decision."), not dashed and empty. As with payout-integrity and webhooks
-  // above, the harness selects a row before it measures, so the aside renders
-  // the "hub selected" state the artboard draws; the page itself still opens
-  // with nothing selected, and the dashed panel is covered by the rendering
-  // tests. `payoutVerdicts` is the one fixture difference the state asks for:
-  // the panel prints the hub's launch-policy verdict, and a hub row only
-  // carries one when the payload supplied it (the fail-closed "cannot read a
-  // verdict" reading is a real state, just not a drawn one).
+  // decision."), not dashed and empty - and so does the port: `AdminView` keeps
+  // "nobody has chosen yet" (`undefined`) apart from "closed by the
+  // administrator" (`null`), so the board opens on the first hub the filters
+  // return and the capture needs only the section opened. No row click, because
+  // the drawn state is now the default state. `payoutVerdicts` is the one fixture
+  // difference the state asks for: the panel prints the hub's launch-policy
+  // verdict, and a hub row only carries one when the payload supplied it (the
+  // fail-closed "cannot read a verdict" reading is a real state, just not a
+  // drawn one).
   'AdminOps--agent-hub': consoleSection('agents', {
     setup: async (page) => { await mockAdminConsole(page, { payoutVerdicts: true }); },
     after: async (page) => {
       await openAdminSection(page, 'agents');
-      await page.locator('table tbody tr:first-child th button').first().click();
       await page.waitForTimeout(150);
     },
   }),

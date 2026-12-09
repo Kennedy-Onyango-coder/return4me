@@ -354,6 +354,16 @@ What was actually wrong, and what changed:
   all still there, and the verification photographs are still fetched for that one
   hub only (`GET /api/admin/agents/:id/documents` — the one request the probe
   records).
+- **the panel opened empty, and the drawing opens it filled.** The artboard
+  shows `AGT-0121` — its first row — already in the aside, so the board now opens
+  on the first hub the filters return. "Nobody has chosen yet" (`undefined`) is
+  kept apart from "the administrator closed it" (`null`), so the drawn opening
+  state and a `Close` control that really closes are both real; a hub the current
+  filters stop returning falls back to the first visible one, so the panel never
+  describes a row that is not in the table beside it, and moving the selection
+  closes the full record below the board rather than leaving it on a different
+  hub. The parity capture consequently takes no row click: the drawn state is the
+  default state.
 
 Measured geometry at 1440 (`artifacts/probe-agenthub.mjs`): content column 1052
 @x=336, board 1052, table card **736** (drawn 738), frame 734 = 734 (no clipping),

@@ -278,8 +278,26 @@ describe('the drawn board is what the Agent Hub tab renders', () => {
     expect(adminView).toContain('r4m-admin-case-board');
     expect(adminView).toContain('<AgentHubTable');
     expect(adminView).toContain('<AdminAgentHubDetail');
-    expect(adminView).toContain('selectedId={selectedAgentId}');
+    expect(adminView).toContain('selectedId={selectedId}');
     expect(adminView).toContain('agent={selectedAgent}');
+  });
+
+  it('opens on the first hub the filters return, and stays closed once dismissed', () => {
+    // The drawing opens with a hub already in the panel, so "nobody has chosen
+    // yet" (`undefined`) has to be a different state from "the administrator
+    // closed it" (`null`) - otherwise the drawn opening state and a Close button
+    // that works cannot both exist.
+    expect(adminView).toContain('useState<string | null | undefined>(undefined)');
+    expect(adminView).toContain('const firstAgentId = ((filteredAgents[0] as any)?.id');
+    expect(adminView).toContain('const selectedId = selectedAgentId === null ? null : chosenId ?? firstAgentId;');
+    expect(adminView).toContain('onClose={() => setSelectedAgentId(null)}');
+    // A hub the current filters no longer return cannot stay in the panel.
+    expect(adminView).toContain(
+      'filteredAgents.some((agent: any) => agent.id === selectedAgentId)',
+    );
+    // The full record under the board follows the panel instead of describing a
+    // different hub than the one selected above it.
+    expect(adminView).toContain('setExpandedAgentId((current) =>');
   });
 
   it('no longer renders the hub list as a stack of cards', () => {

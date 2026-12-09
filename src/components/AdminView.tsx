@@ -646,7 +646,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // STEP 8 (GROUP H - item 7) — the drawn board's own state: which hub its
   // panel is showing, and which page of the loaded hubs the footer strip is on.
   // Neither issues a request: the panel reads the row this page already holds.
-  const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
+  //
+  // Three values, because the drawing opens with a hub already on screen:
+  //   undefined — nobody has chosen yet, so the board shows the first hub the
+  //               filters return, which is the row the artboard draws its panel
+  //               for (AGT-0121). A dashboard that opens on an empty panel asks
+  //               the administrator to make a choice it has already made.
+  //   a hub id  — the hub they picked.
+  //   null      — they closed the panel, and it stays closed until they pick a
+  //               row. Without this third value `Close` would be a button that
+  //               appears to do nothing, because the default would re-select.
+  const [selectedAgentId, setSelectedAgentId] = useState<string | null | undefined>(undefined);
   const [agentPage, setAgentPage] = useState(1);
   // A filter change starts at the first page: page 3 of the previous result set
   // is meaningless for the new one, and the drawn pager is the only way back.
@@ -4088,8 +4098,19 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 }
 
                 const page = paginateAgentHubRows(filteredAgents, agentPage);
+                // Which hub the panel shows. `undefined` means nobody has chosen
+                // yet, so it is the first hub these filters return - the
+                // drawing's own opening state. A choice the current filters no
+                // longer show also falls back to that first hub, so the panel
+                // never describes a row that is not in the table beside it.
+                const firstAgentId = ((filteredAgents[0] as any)?.id as string | undefined) ?? null;
+                const chosenId =
+                  selectedAgentId && filteredAgents.some((agent: any) => agent.id === selectedAgentId)
+                    ? selectedAgentId
+                    : null;
+                const selectedId = selectedAgentId === null ? null : chosenId ?? firstAgentId;
                 const selectedAgent =
-                  filteredAgents.find((agent: any) => agent.id === selectedAgentId) ?? null;
+                  filteredAgents.find((agent: any) => agent.id === selectedId) ?? null;
                 const detailsAgent =
                   dashboardData.agents.find((agent: any) => agent.id === expandedAgentId) ?? null;
 
@@ -4103,10 +4124,19 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       <AgentHubTable
                         rows={page.rows}
                         regionLabel={'Agent hubs in this directory'}
-                        selectedId={selectedAgentId}
-                        onSelect={(row) =>
-                          setSelectedAgentId(((row as any)?.id as string | undefined) ?? null)
-                        }
+                        selectedId={selectedId}
+                        onSelect={(row) => {
+                          const rowId = (row as any)?.id;
+                          if (typeof rowId === 'string' && rowId) {
+                            setSelectedAgentId(rowId);
+                            // The full record below the board belongs to one hub:
+                            // moving the selection must not leave it describing a
+                            // different one than the panel above it.
+                            setExpandedAgentId((current) =>
+                              current !== null && current !== rowId ? null : current,
+                            );
+                          }
+                        }}
                         footer={
                           <div className="flex w-full flex-wrap items-center justify-between gap-2">
                             <span>{agentHubRowWindowText(page)}</span>
