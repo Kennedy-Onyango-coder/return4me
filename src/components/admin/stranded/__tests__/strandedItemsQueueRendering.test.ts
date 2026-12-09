@@ -3,7 +3,8 @@ import { readFileSync } from 'fs';
 import path from 'path';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import StrandedItemsQueueTable from '../StrandedItemsQueueTable';
+import StrandedTable from '../AdminStrandedTable';
+import AdminStrandedDetail from '../AdminStrandedDetail';
 import {
   AdminStrandedItemsApiError,
   STRANDED_ITEMS_QUEUE_PATH,
@@ -71,12 +72,21 @@ function row(overrides: Partial<AdminStrandedItemDto> = {}) {
   return mapped;
 }
 
-const renderTable = (
-  rows: ReturnType<typeof row>[],
-  inFlightItemId: string | null = null,
-) => renderToStaticMarkup(
-  React.createElement(StrandedItemsQueueTable, { rows, inFlightItemId, onRequestRelease: () => {} }),
-);
+const renderTable = (rows: ReturnType<typeof row>[], selectedId: string | null = null) =>
+  renderToStaticMarkup(
+    React.createElement(StrandedTable, { rows, selectedId, onSelect: () => {} }),
+  );
+
+const renderPanel = (selected: ReturnType<typeof row> | null, busy = false) =>
+  renderToStaticMarkup(
+    React.createElement(AdminStrandedDetail, {
+      row: selected,
+      busy,
+      classifiedAtLabel: '31 Oct 2026, 09:00',
+      onClose: () => {},
+      onRelease: () => {},
+    }),
+  );
 
 const SOURCE_DIR = new URL('../', import.meta.url);
 const readSource = (file: string) => readFileSync(new URL(file, SOURCE_DIR), 'utf8');
@@ -84,21 +94,35 @@ const readSource = (file: string) => readFileSync(new URL(file, SOURCE_DIR), 'ut
 const code = (file: string) =>
   readSource(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
 
-describe('the table offers the release control ONLY when the server said the row is releasable', () => {
-  it('renders exactly one action for a releasable row, named after the item', () => {
+describe('the drawn table offers no action at all; the panel owns the one release', () => {
+  it('prints no action on a row, however releasable it is', () => {
     const html = renderTable([row()]);
-    expect(html).toContain('Return to queue');
-    expect(html).toContain('aria-label="Return item item-1 to the assignment queue"');
+    // The only control the table can print is the caller's row button.
     expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).not.toContain('Return to queue');
     // Nothing that could act on a batch is rendered.
     expect(html).not.toContain('type="checkbox"');
     expect(html).not.toContain('<select');
     expect(html).not.toContain('<form');
+    // The row is still readable: its reference, the hub and the server verdict.
+    expect(html).toContain('item-1');
+    expect(html).toContain('Westlands Kiosk');
+    expect(html).toContain('Safe to return now');
   });
 
-  it('renders NO control for a row the server refuses, and says why', () => {
+  it('enables the panel action for a releasable row, and only there', () => {
+    const html = renderPanel(row());
+    expect(html).toContain('Return to queue');
+    // The close control plus the ONE action - no second decision path.
+    expect(html.match(/<button/g)).toHaveLength(2);
+    expect(html).not.toContain('disabled=""');
+    expect(html).toContain('aria-describedby="admin-stranded-item-note"');
+    expect(html).toContain('Safe to return now');
+  });
+
+  it('disables the panel action for a row the server refuses, and says why', () => {
     const refusal = 'A hub that has recorded receiving this item cannot be released from here.';
-    const html = renderTable([
+    const html = renderPanel(
       row({
         item_id: 'item-held',
         custody: 'received_at_hub',
@@ -107,18 +131,20 @@ describe('the table offers the release control ONLY when the server said the row
         refusal,
         review_required: true,
       }),
-    ]);
+    );
 
-    expect(html).not.toContain('<button');
-    // The refusal is the server's own sentence, rendered verbatim.
+    // The refusal is the server's own sentence, rendered verbatim beside the action.
     expect(html).toContain(refusal);
+    // The action exists but cannot be pressed.
+    expect(html).toContain('Return to queue');
+    expect(html).toContain('disabled=""');
     // A held row is never silently presented as releasable.
     expect(html).toContain('Needs a human custody decision');
     expect(html).not.toContain('Safe to return now');
   });
 
-  it('offers the control on one row without offering it on its neighbour', () => {
-    const html = renderTable([
+  it('keeps one row releasable while its neighbour is refused', () => {
+    const table = renderTable([
       row({ item_id: 'item-ok', releasable: true }),
       row({
         item_id: 'item-no',
@@ -127,20 +153,35 @@ describe('the table offers the release control ONLY when the server said the row
         review_required: true,
       }),
     ]);
-    expect(html.match(/<button/g)).toHaveLength(1);
-    expect(html).toContain('aria-label="Return item item-ok to the assignment queue"');
-    expect(html).toContain('Held for a human custody decision.');
+    // The table states both verdicts and offers neither an action: two rows, so
+    // exactly the two row buttons the caller asked for.
+    expect(table).toContain('Safe to return now');
+    expect(table).toContain('Needs a human custody decision');
+    expect(table.match(/<button/g)).toHaveLength(2);
+    expect(table).not.toContain('Return to queue');
+
+    expect(renderPanel(row({ item_id: 'item-ok', releasable: true }))).not.toContain('disabled=""');
+    expect(
+      renderPanel(row({ item_id: 'item-no', releasable: false, review_required: true })),
+    ).toContain('disabled=""');
   });
 
   it('drops and re-labels nothing when the server read the hub only partly', () => {
-    const html = renderTable([
-      row({ agent_business_name: null, agent_found: false, agent_status: 'unknown', releasable: false }),
-    ]);
+    const unreadable = row({
+      agent_business_name: null,
+      agent_found: false,
+      agent_status: 'unknown',
+      releasable: false,
+    });
+    const table = renderTable([unreadable]);
     // The hub still has a name on screen, and the reason it is unverified is said.
-    expect(html).toContain('Hub hub-1');
-    expect(html).toContain('The hub record could not be read');
-    expect(html).toContain('Standing not recorded');
-    expect(html).not.toContain('<button');
+    expect(table).toContain('Hub hub-1');
+    expect(table).toContain('Standing not recorded');
+    expect(table).not.toContain('Return to queue');
+
+    const panel = renderPanel(unreadable);
+    expect(panel).toContain('The hub record could not be read');
+    expect(panel).toContain('disabled=""');
   });
 });
 
@@ -165,35 +206,45 @@ describe('a value the row does not carry is stated, never blank and never zero',
     expect(html).toContain('physical custody. Treat it as unknown.');
   });
 
-  it('shows the in-flight row as busy and disables every other release', () => {
-    const html = renderTable([row({ item_id: 'item-1' }), row({ item_id: 'item-2' })], 'item-1');
-    // Both controls are still rendered; neither can start a second release.
-    expect(html.match(/<button/g)).toHaveLength(2);
-    expect(html).toContain('Returning this item to the queue');
-    expect(html.match(/disabled=""/g)).toHaveLength(2);
+  it('shows the in-flight row as busy and disables the one action', () => {
+    const html = renderPanel(row({ item_id: 'item-1' }), true);
+    expect(html).toContain('Returning to the queue');
+    // Only the close control is pressable while the release is in flight.
+    expect(html.match(/disabled=""/g)).toHaveLength(1);
   });
 
-  it('renders nothing at all for an empty list, so the panel owns the empty state', () => {
-    expect(renderTable([])).toBe('');
+  it('prints the caller\u2019s empty message instead of an empty table body', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(StrandedTable, {
+        rows: [],
+        emptyMessage: 'No loaded item matches the current search and filters.',
+      }),
+    );
+    expect(html).toContain('No loaded item matches the current search and filters.');
+    expect(html).not.toContain('<button');
   });
 });
 
-describe('the table is a presentation of the server verdict, not a second policy', () => {
-  const source = code('StrandedItemsQueueTable.tsx');
+describe('the board is a presentation of the server verdict, not a second policy', () => {
+  const board = code('strandedBoard.ts');
+  const table = code('AdminStrandedTable.tsx');
 
-  it('reads `canRelease` and never re-derives it from a status string', () => {
-    expect(source).toContain('row.canRelease');
-    expect(source).not.toMatch(/status\s*===\s*'at_agent'/);
-    expect(source).not.toMatch(/status\s*===\s*'awaiting_dropoff'/);
-    expect(source).not.toMatch(/'suspended'\s*===/);
+  it('reads `canRelease` and `reviewRequired`, and never re-derives them from a status', () => {
+    expect(board).toContain('row.canRelease');
+    expect(board).toContain('row.reviewRequired');
+    expect(board).not.toMatch(/status\s*===\s*'at_agent'/);
+    expect(board).not.toMatch(/status\s*===\s*'awaiting_dropoff'/);
+    expect(board).not.toMatch(/'suspended'\s*===/);
   });
 
   it('sends nothing and reaches no endpoint of its own', () => {
-    expect(source).not.toContain('fetch(');
-    expect(source).not.toContain('/api/');
-    expect(source).not.toMatch(/method:\s*'(POST|PUT|PATCH|DELETE)'/);
-    expect(source).not.toContain('useState');
-    expect(source).not.toContain('useEffect');
+    for (const source of [board, table]) {
+      expect(source).not.toContain('fetch(');
+      expect(source).not.toContain('/api/');
+      expect(source).not.toMatch(/method:\s*'(POST|PUT|PATCH|DELETE)'/);
+      expect(source).not.toContain('useState');
+      expect(source).not.toContain('useEffect');
+    }
   });
 });
 

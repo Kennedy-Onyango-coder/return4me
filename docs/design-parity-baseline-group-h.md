@@ -457,7 +457,90 @@ launch-policy verdict when the payload supplies one, and the fail-closed
 `Verdict not readable by this console` reading — a real state, covered by the
 rendering tests — is not what the artboard compares against.
 
+### STEP 10 — Stranded items (Group H item 9)
+
+`artifacts/parity-stranded.txt` (`--only AdminOps--stranded`, same harness, same
+threshold), geometry from `artifacts/probe-stranded.mjs` (1440 and 390, with the
+drawing's two rows supplied to the queue read).
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--stranded (scene's own fixture, EMPTY queue) | 24.69% → **25.31%** | 1598 (1178), was 1990 | 55.79% → **48.15%** | 2706 (2896), was 2447 |
+| AdminOps--stranded (fixture now supplies the drawing's two rows) | **20.42%** | 2088 (1178) | **42.90%** | 3617 (2896) |
+
+Two rows, two fixtures, on purpose:
+
+- **Row 1 is the only honest before→after** for the scene as it stood: the console
+  fixture answered `GET /api/admin/stranded-items` with an EMPTY queue, so the drawn
+  six-column table, its panel and its pager could never be on screen. At 1440 the
+  score moves 0.62pp the WRONG way because the drawn board area now carries a KPI
+  strip, the filter card and an empty-queue statement where the drawing has a
+  populated table — a different layout, not a matching one. At 390 it improves by
+  7.6pp and the live height drops by 253px.
+- **Row 2 is the board as drawn.** `parity.config.mjs` now hands this one scene the
+  drawing's two rows (`DRAWN_STRANDED_QUEUE`, the same documented reason the payout
+  board's `payoutVerdicts` knob exists: make the fixture supply the state the
+  artboard is in, instead of comparing a populated drawing against an empty screen).
+  No "before" exists for that fixture — the scene never carried rows before this
+  item — so the row states one number and says so.
+
+Geometry at 1440 (probe, with those two rows): content column **1052 @x=336**, KPI
+strip **1052×81** (four tiles: `Stranded items 2` / `Safe to return now 1` / `Need a
+human decision 1` / `Hubs affected 1`), filter card **1052×172**, board 1052, table
+card **736** (drawn 738), frame **734 = 734** (nothing clipped), columns
+**110 / 147 / 110 / 95 / 125 / 147** (`table-fixed`, every cell `white-space:normal`
++ `overflow-wrap:break-word` + 10px a side — the STEP 10 rules in
+`admin-sections.css`), footer strip inside the card (`Showing 1–2 of 2 loaded items`
++ `Previous` / `Next`), aside **300 @x=1088**, `document.scrollWidth` 1440. At 390 the
+card is 358, the table scrolls inside its frame (704 vs 356) instead of dropping a
+column, the panel stacks under it, and `document.scrollWidth` stays 390.
+
+The tab also MOVED. It used to be mounted as a sibling of the console's content
+column (measured: section box x=48, w=1344, y=1344 — below the whole console, 1344px
+wide), which is why nothing about this board could ever sit where the drawing puts
+it. It is now inside `r4m-admin-content-column`, immediately before its closing tag,
+which is what produces the 1052 column and the 300px aside above. The three
+`--stranded > dl` grid rules in `index.css` sized the old four-figure `<dl>` and are
+removed with it (the shared `.r4m-admin-workspace-metrics` rules in the same media
+blocks are untouched).
+
+What the probe proved about behaviour, with the drawing's rows on screen:
+
+- **the panel is filled on first paint** — the drawing shows `R4M-512ABD` already in
+  the aside, so the board opens on the first row the filters return (`undefined` =
+  nobody chose, kept apart from `null` = the operator closed it). After `Close` the
+  probe records `asideEmpty: true`, `rowExpanded: "false"`, `document.scrollWidth`
+  1440 (390 at the phone width), and the panel stays dashed until a row is picked.
+- **the drawn single action is the console's existing guarded path, and it sends
+  nothing.** Pressing `Return to queue` opens the reason-required confirmation
+  (`dialogs: 1`, naming the item and the hub); `Cancel` closes it (`dialogs: 0`).
+  Neither press issues a request — the probe's recorder only ever saw the console's
+  pre-existing `GET /api/categories` mount reads.
+- **the drawn chips narrow the loaded rows without a request.** Pressing
+  `Needs a human custody decision` leaves one row and the strip re-states it
+  (`Showing 1–1 of 1 loaded items`).
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| `OLDEST` tile (`6 days`) | the endpoint reports four totals and no oldest-age figure; an "oldest" computed from the loaded rows would be printed as a queue statistic. `Hubs affected` (the server's own fourth figure) keeps the slot. |
+| `Period` select (`Last 30 days` / `Last 7 days` / `Today` / `This year`) | the route has no arrival window and the queue is "what is stranded NOW"; a date window over the loaded rows would let an operator read a narrowed list as proof that nothing older is stranded. |
+| `Export CSV` | no export route exists, and a browser-side CSV of a custody queue is data egress with no audit row. The drawn slot holds the real `Clear filters` control. |
+| the `Item` column (`Umbrella`, `Jacket`) | the queue DTO carries no name for the item. The drawn `Reference · Item` pair is one column here, with the row's own status beneath the reference. |
+| the aside's `HISTORY` block | no stranded-item history endpoint exists. The panel prints what the row carries (hub record read/unreadable + standing, the server's releasable verdict, the classification time) under `RECORD`. |
+| `2 of 2 shown` | the live strip prints the real window (`Showing 1–2 of 2 loaded items`) and the pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the server's custody SENTENCE
+and its tone (inside the drawn Custody cell and the panel's Custody pair), the hub's
+standing badge and `Hub <id>` for a hub record that could not be read, the "hub record
+could not be read" note, the server's `refusal` sentence beside the disabled action,
+the four read banners (`unreadableRows`, totals-contradict-rows, first-read failure,
+stale rows), the headline, `Refresh`, and the reason-required confirmation `Modal`.
+
 ## How to read these, per identity
+
 
 
 - **Claimant.** Lowest @1440 numbers on the board (10.89–19.14%). The shared

@@ -7221,6 +7221,25 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             </div>
           )}
 
+          {/* STEP 10 (GROUP H - item 9) — THE STRANDED-ITEM QUEUE.
+              Items still assigned to a hub the platform will not hand work to, with
+              the ONE release this console may perform. The classification and the
+              releasability verdict are the SERVER's (GET /api/admin/stranded-items);
+              the release is the pre-existing audited POST /api/admin/items/:id/unassign,
+              one item at a time, with a reason. The section owns its own read, its own
+              confirmation dialog and its own re-read after any attempt, so this file
+              still fetches nothing new and decides nothing about custody.
+
+              It is mounted HERE, inside `r4m-admin-content-column`, so the drawn board
+              lands in the drawn content column beside the nav instead of below the
+              whole console. */}
+          {activeTab === 'stranded_items' && (
+            <div className="r4m-admin-page r4m-admin-page--stranded_items space-y-6">
+              <StrandedItemsQueueSection token={token} />
+            </div>
+          )}
+
+
           </div>
           </div>
         </div>
@@ -7432,19 +7451,17 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         </div>
       )}
 
-      {/* STAGE 3B-6B — THE STRANDED-ITEM QUEUE.
-          Items still assigned to a hub the platform will not hand work to, with
-          the ONE release this console may perform. The classification and the
-          releasability verdict are the SERVER's (GET /api/admin/stranded-items);
-          the release is the pre-existing audited POST /api/admin/items/:id/unassign,
-          one item at a time, with a reason. The panel owns its own read, its own
-          confirmation dialog and its own re-read after any attempt, so this file
-          still fetches nothing new and decides nothing about custody. */}
-      {activeTab === 'stranded_items' && (
-        <div className="r4m-admin-page r4m-admin-page--stranded_items space-y-6">
-          <StrandedItemsQueueSection token={token} />
-        </div>
-      )}
+      {/* STEP 10 (GROUP H - item 9) — THE STRANDED-ITEM QUEUE MOVED.
+          This block used to sit here, as a sibling of the console's content column,
+          which is why the board painted 1344px wide at x=48 instead of inside the
+          drawn 1052px column beside the nav. It is now mounted inside that column
+          (`r4m-admin-content-column`), immediately before its closing tag, so the
+          drawn board lands where the drawing puts it. Nothing else about the
+          section changed: it still owns its own read, its own confirmation dialog
+          and its own re-read after any attempt, and this file still fetches nothing
+          new and decides nothing about custody.
+          Recorded in docs/design-parity-baseline-group-h.md (STEP 10). */}
+
 
       {/* Security & Access: account 2FA and one-time administrator provisioning. */}
       {activeTab === 'security' && (
