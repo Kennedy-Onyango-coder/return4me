@@ -25,7 +25,7 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
     expect(finderRoute).toContain('if (normalizedCategoryProposal)');
     expect(finderRoute).toContain('db.createCategoryProposal');
     expect(finderRoute).toContain("sourceRole: 'finder'");
-    expect(finderRoute).toContain('A Finder\\'s optional category suggestion is independent of the item report.');
+    expect(finderRoute).toContain('A Finder\'s optional category suggestion is independent of the item report.');
     expect(finderRoute).toContain('A proposal failure must never roll back a valid found-item report.');
     expect(finder).toContain('Category not listed? Suggest one');
     expect(finder).toContain('proposedCategoryName: proposedCategoryName.trim() || undefined');
@@ -49,7 +49,7 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
   it('normalizes names and deduplicates pending/approved proposals under a database constraint', () => {
     expect(database).toContain("replace(/\\s+/g, ' ')");
     expect(database).toContain("toLocaleLowerCase('en')");
-    expect(database).toContain('inArray(categoryProposalsTable.status, [\\'pending\\', \\'approved\\'])');
+    expect(database).toContain('inArray(categoryProposalsTable.status, [\'pending\', \'approved\'])');
     expect(schema).toContain('uq_category_proposals_active_name');
     expect(runtimeDdl).toContain('uq_category_proposals_active_name');
     expect(bootstrapSql).toContain('uq_category_proposals_active_name');
