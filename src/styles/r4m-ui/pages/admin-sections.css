@@ -432,6 +432,41 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-lost-reports td{
   overflow-wrap:break-word}
 
+/* STEP 12 - GROUP H, item 11: MANUAL REVIEW, the flagged-items table.
+   The same drawn sheet paints every admin cell `white-space:nowrap`
+   (.r4m-ui[data-r4m-page="admin"] td, src/styles/r4m-ui/pages/admin.css:34),
+   which out-specifies any utility class on the cell. This board's Why-flagged cell
+   carries a SENTENCE ("Finder has poor reputation"), its Item cell carries the
+   finder's own name or "Item name not recorded", its Assignment cell carries a pill
+   up to "Needs manual reassignment", and its Distance/Reported cells carry an
+   em dash when the row has no usable value. Under `nowrap` each of those is one
+   unbreakable run, every column sizes to its longest sentence and the drawn six
+   columns leave the card - the failure that clipped the webhook board's last
+   column.
+
+   The wrap word is the one the webhook, agent-hub, found-items, stranded and
+   lost-reports tables already proved: `break-word` on `td` leaves min-content at the
+   longest WHOLE word, so a column is never squeezed below a word it must hold,
+   while `th` keeps `normal` and zero tracking so `WHY FLAGGED` wraps between its
+   words and never inside one. 10px a side matches the drawn board's tighter cells
+   (the legacy rule pads 16px, which is 96px of the table's 44rem floor across six
+   columns).
+
+   The Assignment pill is allowed to wrap INSIDE itself (the inline `white-space`
+   the component passes, not a rule here): `.pill` in the drawn console is
+   `nowrap`, which would make that column as wide as "Needs manual reassignment" on
+   one line. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-manual-review th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-manual-review td{
+  white-space:normal;
+  padding-left:10px;padding-right:10px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-manual-review th{
+  overflow-wrap:normal;letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-manual-review td{
+  overflow-wrap:break-word}
+
+
+
 
 
 

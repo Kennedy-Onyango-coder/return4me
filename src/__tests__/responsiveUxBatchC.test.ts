@@ -361,7 +361,16 @@ describe('Batch C: automatic assignment is never shown as manual', () => {
   it('states the method that was actually used, and flags a manual fallback', () => {
     expect(admin).toContain('Method: ');
     expect(admin).toContain('{selectedReviewItem.agent_assignment_method}');
-    expect(admin).toContain('Needs Manual Reassignment');
+    // STEP 12 (GROUP H - item 11) — the review queue's per-row assignment state is
+    // now stated by the extracted board module and rendered by the two board
+    // components, so the pinned fact lives there (the record page above still
+    // states the method, and the panel/table state the fallback).
+    expect(read('src/components/admin/manualReview/manualReviewBoard.ts')).toContain(
+      "'Needs manual reassignment'",
+    );
+    expect(read('src/components/admin/manualReview/AdminManualReviewTable.tsx')).toContain(
+      'reviewAssignmentLabel(row)',
+    );
   });
 
   it('separates a successful auto-assignment from the manual-link state', () => {

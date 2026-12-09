@@ -619,6 +619,85 @@ panel's extra `Area and landmark` and `Created` pairs (the old two columns), eve
 classification/edit/withdraw/archive failure and success banner, the workspace context
 line, `Refresh`, and the three reason-required confirmation `Modal`s.
 
+### STEP 12 — Manual review (Group H item 11)
+
+`artifacts/probe-manualreview.mjs` (1440 and 390, the drawing's three flagged rows
+supplied through the dashboard read: one handed to the default backup hub, one
+holding a hub, one with no hub and a blocked finder). The parity gate was run for
+this one scene: `node design/return4me-design-handoff/tools/design-parity.mjs
+--only AdminOps--manual-review`.
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--manual-review | 17.67% → **18.73%** | 1253 (2834), was 1947 | 47.16% → **40.88%** | 3053 (3461), was 2844 |
+
+At 390 this is a 6.28pp improvement, and it is the number that matters most: the
+phone frame went from a stack of full-detail cards to the drawn board — KPI strip,
+filter card, a six-column table that scrolls inside its frame with every column
+intact, and the panel stacked under it.
+
+At 1440 the same port costs 1.06pp. The cause is structural, not a regression in
+what is drawn: the page now renders the board the drawing paints (a 119px KPI
+strip, a 226px filter card and a 943px board) where the old page rendered three
+detail cards and a 120px metric row, so the live page grew from 1947 to 2834 against
+a 1253px artboard. The board's own row height is set by its `<aside>` (943px) while
+the three-row table card is 311px, so the card ends short of the panel — the drawing
+has the same asymmetry with a shorter panel. Sibling boards sit at 18.05% (found
+items), 20.49% (audit log) and 21.49% (lost reports) on the same gate, so this board
+is inside the family.
+
+Geometry at 1440 (probe): content column **1052 @x=336**, KPI strip **1052×119**
+(`Flagged items 3` / `Without a hub 1` / `With a hub 2` / `Category proposals 0`,
+the fourth hinted `Pending, decided on the Categories tab`), filter card **1052×226**
+(one search field, the drawing's three chips, `Period` + `Clear filters`), board
+1052, table card **736** (the drawing's own basis is 738), frame **734** with all six
+columns inside it — **110 / 147 / 191 / 154 / 73 / 59** (`table-fixed`, every cell
+`white-space:normal` + `overflow-wrap:break-word` + 10px a side, the STEP 12 rules in
+`admin-sections.css`) — footer strip inside the card (`1–3 of 3 flagged items shown`
++ `Previous` / `Next`), aside **300 @x=1088**, `document.scrollWidth` 1440. At 390 the
+card is 358, the table keeps its 704px floor and scrolls inside its 356 frame instead
+of dropping a column, the panel stacks under it (y=2613 against the card's y=2257),
+and `document.scrollWidth` stays 390. The frame reports 15px of inner slack at 1440
+(749 vs 734): no cell's box crosses the frame's right edge and nothing is clipped, so
+it is scrolling headroom rather than a lost column.
+
+What the probe proved about behaviour, with the drawing's rows on screen:
+
+- **the panel is filled on first paint**: the board opens on the first row of the
+  page, keeping `undefined` (nobody chose) apart from `null` (the operator closed it).
+  After `Close` the probe records `asideEmpty: true` and `aria-expanded="false"`.
+- **selecting a row describes THAT row, and sends nothing.** Choosing `R4M-803YAI`
+  (no hub, blocked finder) fills the panel with `Finder has poor reputation` /
+  `No hub assigned` and offers `Clear reputation block`, because the endpoint that
+  lifts a finder block is keyed by the finder's number. The probe's request recorder
+  finished **empty**: opening, closing, selecting and pressing a chip issue no request.
+- **the drawn chip narrows the loaded rows without a request.** `Needs manual
+  reassignment` leaves one of the three rows and the strip says `1–1 of 1 flagged
+  items shown`.
+- **the panels are the record page's entrance, not a second write path.**
+  `Reassign agent` and `Remove assigned agent` open the existing review form (the
+  reason the server requires lives there); only `Reject as spam` and
+  `Clear reputation block` act, and both go through the console's own confirmation.
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| `Export CSV` | no export route exists, and a browser-side CSV of flagged items — references, finder numbers, reputation counts — is data egress with no audit row. The slot carries the real `Clear filters` control. |
+| the "poorly rated HUB" block | no hub reputation exists on the admin DTO and no route lifts such a block; the console's reputation block is the FINDER's (`POST /api/admin/reputations/:phone/clear`), and the panel names the finder instead. |
+| a stored `Why flagged` reason | no `flagged_reason` / `review_reason` field exists. The cell is DERIVED in a fixed precedence and the panel prints the line saying so; a synthesised string presented as a stored reason would be an invented audit trail. |
+| the four KPI figures (`40`, `8`, `32`, `6`) | the dashboard read is one bulk snapshot with no flagged totals, so the tiles count the rows this read returned; the fourth counts pending category proposals and its hint says where those are decided. |
+| the aside's `HISTORY` block | no flagged-item history endpoint exists. The panel prints what the row carries under `RECORD`. |
+| `2 of 2 shown` | the live strip prints the real window (`1–3 of 3 flagged items shown`) with a working pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the `Flagged for review` pill
+(the state that puts a row on this board), the derived-reason line, the `RECORD`
+block (hub · method · evidence confidence · finder · reputation), `Clear reputation
+block`, and the record page itself — unchanged, opened by `View full details and
+photos` / `Reassign agent` / `Remove assigned agent`.
+
+
 ## How to read these, per identity
 
 
