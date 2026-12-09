@@ -469,17 +469,39 @@ const mockAdminConsole = async (page, { socialPublishingPaused = false, payoutVe
   await page.route('**/api/admin/audit-logs*', (route) => route.fulfill({
     json: { limit: 50, action: null, count: 0, items: [] },
   }));
+  // GROUP H item 6 - the drawn `AdminOps--webhooks` board shows three attempts:
+  // one authenticated and resolved, one authenticated but never completed with an
+  // unresolved session, and one rejected. The shapes below are exactly what
+  // `toAdminWebhookDeliveryView` emits; nothing here is a figure the endpoint does
+  // not return (there is no total, so the board states none).
   await page.route('**/api/admin/webhook-deliveries*', (route) => route.fulfill({
     json: {
       success: true,
       data: [{
-        id: 'WHD-PARITY-1', provider: 'intasend', eventTopic: 'collection_event',
+        id: 'WH-7710', provider: 'intasend', eventTopic: 'payment.complete',
         eventCategory: 'collection_complete', authenticated: true, status: 'reconciled',
-        outcomeCode: null, retryable: null, httpStatus: 200, claimId: 'CLAIM-1',
-        paymentSessionId: 'PS-1', providerInvoiceId: 'INV-1', providerReference: 'REF-1',
-        payloadFingerprint: null, diagnostic: null, receivedAt: '2026-02-11T10:00:00.000Z',
-        processedAt: '2026-02-11T10:00:01.000Z', incomplete: false,
+        outcomeCode: 'matched_claim', retryable: false, httpStatus: 200, claimId: 'CLM-4821',
+        paymentSessionId: 'PS-4821', providerInvoiceId: 'INV-9931', providerReference: 'REF-9931',
+        payloadFingerprint: null, diagnostic: null, receivedAt: '2026-02-11T10:42:00.000Z',
+        processedAt: '2026-02-11T10:42:01.000Z', incomplete: false,
         sessionResolution: 'resolved_by_this_delivery',
+      }, {
+        id: 'WH-7709', provider: 'intasend', eventTopic: 'payment.complete',
+        eventCategory: 'collection_complete', authenticated: true, status: 'received',
+        outcomeCode: null, retryable: true, httpStatus: 200, claimId: null,
+        paymentSessionId: 'PS-7712', providerInvoiceId: null, providerReference: null,
+        payloadFingerprint: null,
+        diagnostic: 'Session PS-7712 has no matching claim yet; the callback was recorded and left open.',
+        receivedAt: '2026-02-11T09:12:00.000Z', processedAt: null, incomplete: true,
+        sessionResolution: 'session_not_found',
+      }, {
+        id: 'WH-7702', provider: 'intasend', eventTopic: 'payout.update',
+        eventCategory: 'payout_update', authenticated: false, status: 'authentication_rejected',
+        outcomeCode: 'signature_mismatch', retryable: false, httpStatus: 401, claimId: null,
+        paymentSessionId: null, providerInvoiceId: null, providerReference: null,
+        payloadFingerprint: null, diagnostic: 'Signature did not match the configured webhook secret.',
+        receivedAt: '2026-02-10T22:05:00.000Z', processedAt: '2026-02-10T22:05:00.000Z',
+        incomplete: false, sessionResolution: 'not_applicable',
       }],
       pagination: { limit: 25, offset: 0, hasMore: false },
     },
@@ -849,7 +871,19 @@ const adminOpsStates = () => ({
     },
   }),
 
-  'AdminOps--webhooks': consoleSection('webhook_deliveries'),
+  // The drawn board is NOT the state the section opens in: the drawing has its
+  // right-hand panel OPEN on a delivery (WH-7710, "Processed and matched."), not
+  // dashed and empty. As with payout-integrity above, the harness selects a row
+  // before it measures, so the aside renders the "delivery selected" state the
+  // artboard draws; the page itself still opens with nothing selected, and the
+  // dashed empty panel is covered by the rendering tests.
+  'AdminOps--webhooks': consoleSection('webhook_deliveries', {
+    after: async (page) => {
+      await openAdminSection(page, 'webhook_deliveries');
+      await page.locator('table tbody tr:first-child td button').first().click();
+      await page.waitForTimeout(150);
+    },
+  }),
   'AdminOps--agent-hub': consoleSection('agents'),
   'AdminOps--found-items': consoleSection('found_items'),
   'AdminOps--stranded': consoleSection('stranded_items'),

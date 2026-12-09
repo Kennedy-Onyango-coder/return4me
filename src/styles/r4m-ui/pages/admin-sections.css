@@ -237,6 +237,13 @@
   .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board{
     grid-template-columns:minmax(0,1fr) minmax(0,18.75rem)}
 }
+/* `minmax(0,...)` bounds the TRACK, not the item: a grid child still defaults to
+   `min-width:auto`, so a table card containing a table wider than its track grows
+   past the track instead of letting `AdminTableFrame` scroll - which pushed the
+   drawn aside off the content column. Bounding the children is the other half of
+   the same rule. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-case-board > *{
+  min-width:0}
 
 /* 2. The drawn case panel. */
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-case-aside{
@@ -281,5 +288,45 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-hub-verdicts th,
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-hub-verdicts td{
   white-space:normal;overflow-wrap:anywhere}
+
+/* STEP 7 - GROUP H, item 6: PAYMENT WEBHOOKS, the delivery table.
+   The same drawn sheet paints every admin cell `white-space:nowrap`, and this
+   table's Diagnostic cell carries the provider's own sentence while Delivery
+   carries a topic, an HTTP code and an outcome code. With `nowrap` the longest
+   diagnostic decided the column's width and the drawn six columns could only be
+   read by scrolling a desktop card sideways. Scoped to this table's hook so no
+   other admin table changes.
+
+   The wrap WORD is deliberate, and it is the whole difference between a header
+   reading `AUTHENTICATION` and one reading `AUTHENTIC` / `ATION`:
+     - `overflow-wrap:anywhere` (used above for the verdict table, whose one
+       unbreakable risk-class token needs it) ALSO shrinks a cell's min-content
+       width to a single character, so an auto-layout table is free to squeeze a
+       header column below the width of its own header word and split it.
+     - `overflow-wrap:break-word` leaves min-content at the longest whole word,
+       so the column is never squeezed narrower than a word it must contain:
+       the sentence wraps, the header stays whole.
+   `th` therefore keeps `normal`: a drawn header wraps between its words
+   (`SESSION` / `RESOLUTION`) or not at all, never inside one. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-webhook-deliveries th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-webhook-deliveries td{
+  white-space:normal;
+  /* `src/styles/r4m-ui/pages/admin.css:34` pads every admin cell
+     `.r4m-ui[data-r4m-page="admin"] td{padding:14px 16px; …}` under a rule that
+     outranks Tailwind's `px-2`, which is why the classes on the cells alone did
+     nothing. Six cells at 16px a side is 192px of a 734px card: it left the
+     Delivery column 144px for a 151px machine token (`signature_mismatch`) that
+     then split at `mismat` / `ch`. The drawn board's own cells are tighter: 8px. */
+  padding-left:8px;padding-right:8px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-webhook-deliveries th{
+  overflow-wrap:normal;
+  /* The drawn sheet tracks its headers at .055em. Two of this table's headers are
+     single fourteen-letter words in a 95px column, and that tracking is the
+     difference between `REFERENCES`/`DIAGNOSTIC` fitting their drawn column and
+     spilling into the next one: measured at the 45rem floor, zero tracking leaves
+     the headroom. */
+  letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-webhook-deliveries td{
+  overflow-wrap:break-word}
 
 

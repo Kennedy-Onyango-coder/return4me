@@ -40,7 +40,16 @@ describe('Admin workspace table foundation', () => {
     expect(read('src/components/admin/claims/ClaimsTable.tsx')).toContain('min-w-[54rem]');
     expect(read('src/components/admin/audit/AuditLogWindowTable.tsx')).toContain('min-w-[760px]');
     expect(read('src/components/admin/notifications/NotificationOutboxTable.tsx')).toContain('min-w-[56rem]');
-    expect(read('src/components/admin/payments/AdminWebhookDeliveriesPanel.tsx')).toContain('min-w-[980px]');
+    // The webhooks board's floor is MEASURED, not nominal. It used to be 980px,
+    // which is a desktop width: inside the drawn 736px card it forced the frame to
+    // scroll sideways on a desktop that had room for all six columns, and the
+    // Diagnostic column sat behind a scrollbar nobody looks for. The board now has
+    // a fixed layout with six measured shares, and 45rem (720px) is the width at
+    // which every drawn word - `signature_mismatch`, `AUTHENTICATION`,
+    // `Authenticated` - still fits its own column whole. That is narrower than the
+    // desktop card, so the card never scrolls; a phone gets a 720px table inside a
+    // 356px frame and scrolls it, which is what this rule is for.
+    expect(read('src/components/admin/payments/AdminWebhookDeliveriesPanel.tsx')).toContain('min-w-[45rem]');
     expect(read('src/components/admin/payouts/PayoutReconciliationTable.tsx')).toContain('min-w-[760px]');
   });
 

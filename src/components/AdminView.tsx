@@ -6788,6 +6788,22 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               a hub's destination or method (no database edit, no correction endpoint),
               and retrying a refused payout does not correct it — the same stored value
               is refused again. The rows below can re-READ a list and nothing else. */}
+          {/* Read-only payment-provider callback diagnostics. No replay or
+              financial actions, and no control that could become one.
+
+              STEP 7 (GROUP H - item 6): this block used to sit AFTER the console
+              shell and its content column closed, so the board painted full-bleed
+              under the sidebar - a ~650px empty band between the page header and
+              the table, and a 1344px card where the drawing puts the board in the
+              content column. It is declared here, at the same nesting level as
+              every other ported section; the tab condition still guarantees that
+              exactly one section renders. */}
+          {activeTab === 'webhook_deliveries' && (
+            <div className="r4m-admin-page r4m-admin-page--webhook_deliveries space-y-6">
+              <AdminWebhookDeliveriesPanel token={token} />
+            </div>
+          )}
+
           {activeTab === 'payouts' && (
             <div className="r4m-admin-page r4m-admin-page--payouts space-y-6">
               {/* F6 — FRESHNESS OF THE VERDICTS ON THIS SCREEN. Every verdict below is
@@ -7077,13 +7093,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       {activeTab === 'notifications' && (
         <div className="r4m-admin-page r4m-admin-page--notifications space-y-6">
           <NotificationOutboxPanel token={token} />
-        </div>
-      )}
-
-      {/* Read-only payment-provider callback diagnostics. No replay or financial actions. */}
-      {activeTab === 'webhook_deliveries' && (
-        <div className="r4m-admin-page r4m-admin-page--webhook_deliveries space-y-6">
-          <AdminWebhookDeliveriesPanel token={token} />
         </div>
       )}
 
