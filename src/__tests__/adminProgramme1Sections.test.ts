@@ -196,7 +196,12 @@ describe('WS2/WS5 — a figure the payload did not carry is never rendered as 0'
 });
 
 describe('WS4 — the Audit Log section mounts one read-only panel', () => {
-  const section = sliceBetween(adminView, "{activeTab === 'audit' && (", "{activeTab === 'notifications' && (");
+  // The slice runs from the audit section to the NEXT section rendered after it,
+  // which is `security` (ADMIN_SECTION_IDS order: … strikes, security, audit). The
+  // end marker used to be `notifications`, which sits BEFORE `audit` in the file, so
+  // `sliceBetween` could not find it and the whole suite failed to load — a guard
+  // that had stopped checking anything. See the STEP 15 note in docs/decisions-log.md.
+  const section = sliceBetween(adminView, "{activeTab === 'audit' && (", "{activeTab === 'security' && (");
 
   it('mounts the panel exactly once, from the audit section\u2019s own component', () => {
     expect(adminView).toContain("import AuditLogPanel from './admin/audit/AuditLogPanel'");

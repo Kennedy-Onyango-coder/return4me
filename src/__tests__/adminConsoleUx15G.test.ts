@@ -251,7 +251,13 @@ describe('the confirmation contract is unchanged', () => {
     // the SAME `handleDeleteCategory` through this prop, and the confirmation flow
     // itself (title, message, `onConfirm`, the audited DELETE) is unchanged.
     expect(CODE).toContain('onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}');
-    expect(CODE).toContain('onClick={() => handleClearStrikes(strike.phone)}');
+    // STEP 15 (GROUP H - item 14) — the strike clear moved the same way: the drawn
+    // board renders rows in `AdminPaymentStrikeTable` and the selected record in
+    // `AdminPaymentStrikeDetail`, and BOTH call the SAME `handleClearStrikes` through
+    // one panel prop. The handler, its confirmation modal and the audited POST are
+    // unchanged; only the call site moved, and it now passes the field the endpoint
+    // actually returns (`phone_number`, not the old `strike.phone`).
+    expect(CODE).toContain('onClearStrikes={(row) => handleClearStrikes(row.phone_number)}');
     expect(CODE).toContain('onClick={() => handleApproveAgent(agent.id)}');
     expect(CODE).toContain('onClick={() => handleSuspendAgent(agent.id)}');
     expect(CODE).toContain('onClick={() => handleResolveDispute(dispute, claimant)}');

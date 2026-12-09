@@ -243,6 +243,11 @@ import NotificationOutboxPanel from './admin/notifications/NotificationOutboxPan
 // section's visual structure (KPI strip, filter card, six-column table, 300px panel);
 // the priced-category editor and every mutation handler stay in this file.
 import AdminCategoriesPanel from './admin/categories/AdminCategoriesPanel';
+// STEP 15 (GROUP H - item 14) - the drawn Payment Strikes board. It owns the
+// section's visual structure (KPI strip, filter card, six-column table, 300px
+// panel); the guarded clear handler and its confirmation stay in this file.
+import AdminPaymentStrikesPanel from './admin/strikes/AdminPaymentStrikesPanel';
+
 import AdminWebhookDeliveriesPanel from './admin/payments/AdminWebhookDeliveriesPanel';
 import StrandedItemsQueueSection from './admin/stranded/StrandedItemsQueueSection';
 import AgentPayoutDestinationChangesPanel from './admin/payouts/AgentPayoutDestinationChangesPanel';
@@ -674,6 +679,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [twoFaCopyError, setTwoFaCopyError] = useState('');
   const [paymentStrikes, setPaymentStrikes] = useState<any[]>([]);
   const [paymentStrikesLoading, setPaymentStrikesLoading] = useState(false);
+  // STEP 15 (GROUP H - item 14) — a FAILED strike read must not render as "no
+  // strikes". `dataError` cannot stand in for it (a failed clear sets it too), so
+  // the read keeps its own flag and the board states the failure instead of the
+  // empty state, marking last-good rows stale while it still has some.
+  const [paymentStrikesReadFailed, setPaymentStrikesReadFailed] = useState(false);
+
 
   // New States for Agents Directory & Found Items Tabs
   const [agentSearch, setAgentSearch] = useState('');
@@ -1629,7 +1640,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         throw new Error(data.error || 'Failed to fetch payment strikes.');
       }
       setPaymentStrikes(data.strikes || []);
+      setPaymentStrikesReadFailed(false);
     } catch (e: any) {
+      // The board states this instead of rendering "no active payment strikes": an
+      // empty list after a failed read is a fact the console cannot state.
+      setPaymentStrikesReadFailed(true);
       setDataError(e.message);
     } finally {
       setPaymentStrikesLoading(false);
@@ -7046,90 +7061,14 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
           {activeTab === 'strikes' && (
             <div className="r4m-admin-page r4m-admin-page--strikes space-y-6">
-              <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
-                  Manage users who failed to pay within the 24-hour claim payment window.
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  loading={paymentStrikesLoading}
-                  onClick={fetchPaymentStrikes}
-                  className="shrink-0"
-                >
-                  {!paymentStrikesLoading && <RefreshCw size={ICON_SIZE.metadata} aria-hidden="true" />}
-                  <span>Reload list</span>
-                </Button>
-              </div>
-
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl overflow-hidden shadow-sm">
-                {paymentStrikesLoading ? (
-                  <div className="flex flex-col items-center justify-center py-12 space-y-2">
-                    <Loader2
-                      className="animate-spin text-[var(--appearance-primary)]"
-                      size={ICON_SIZE.feature}
-                      aria-hidden="true"
-                    />
-                    <p className="text-[var(--appearance-text-muted)] text-caption font-bold uppercase tracking-wider">Loading strikes...</p>
-                  </div>
-                ) : paymentStrikes.length === 0 ? (
-                  <div className="p-4">
-                    <EmptyState icon={ShieldCheck} title="No active payment strikes recorded on the platform." />
-                  </div>
-                ) : (
-                  <div className="r4m-scroll-x font-sans" role="region" aria-label={'Payment strikes table'} tabIndex={0}>
-                    <table className="w-full text-left border-collapse text-caption">
-                      <thead>
-                        <tr className="bg-[var(--appearance-surface-muted)] border-b border-[var(--appearance-border)] text-[var(--appearance-text-muted)] uppercase tracking-wider font-extrabold text-caption">
-                          <th className="py-3.5 px-4 font-bold">User Phone Number</th>
-                          <th className="py-3.5 px-4 text-center font-bold">Active Strikes Count</th>
-                          <th className="py-3.5 px-4 text-center font-bold">Status Limit</th>
-                          <th className="py-3.5 px-4 text-center font-bold">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[var(--appearance-border)] font-sans">
-                        {paymentStrikes.map((strike) => (
-                          <tr key={strike.phone} className="hover:bg-[var(--appearance-surface-muted)]/50 transition">
-                            <td className="py-3.5 px-4 font-mono font-bold text-[var(--appearance-text-primary)]">{strike.phone}</td>
-                            <td className="py-3.5 px-4 text-center">
-                              {/* The 3-strike escalation thresholds are unchanged
-                                  (>=3 blocked, >=2 escalated); only the palette
-                                  moved to the shared semantic status variants. */}
-                              <Badge
-                                variant={
-                                  strike.count >= 3 ? 'danger' :
-                                    strike.count >= 2 ? 'warning' : 'neutral'
-                                }
-                              >
-                                {strike.count} Strike(s)
-                              </Badge>
-                            </td>
-                            <td className="py-3.5 px-4 text-center">
-                              {strike.count >= 3 ? (
-                                <Badge variant="danger">Blocked from claims</Badge>
-                              ) : strike.count > 0 ? (
-                                <Badge variant="warning">Warning active</Badge>
-                              ) : (
-                                <Badge variant="neutral">Clear</Badge>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4 text-center whitespace-nowrap">
-                              <Button
-                                variant="secondary"
-                                size="sm"
-                                loading={adminActionProcessing}
-                                onClick={() => handleClearStrikes(strike.phone)}
-                              >
-                                <span>Clear Strikes</span>
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-              </div>
+              <AdminPaymentStrikesPanel
+                strikes={paymentStrikes}
+                loading={paymentStrikesLoading}
+                readFailed={paymentStrikesReadFailed}
+                saving={adminActionProcessing}
+                onClearStrikes={(row) => handleClearStrikes(row.phone_number)}
+                onRefresh={fetchPaymentStrikes}
+              />
             </div>
           )}
           {/* ====================================================================

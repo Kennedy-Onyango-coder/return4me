@@ -863,6 +863,93 @@ sentences (`Cannot delete: 212 items are categorised under it.` and the canonica
 and the priced-category editor itself (unchanged, opened by `Add category` /
 `Edit pricing`).
 
+### STEP 15 — Payment Strikes (Group H item 14)
+
+`node design/return4me-design-handoff/tools/design-parity.mjs --only
+AdminOps--payment-strikes` against the production build. The scene supplies the
+drawing's own two records (three active strikes / two) through a new `strikes`
+option in the harness (`DRAWN_STRIKES`), because the default answer to
+`GET /api/admin/payment-strikes` in that file was an EMPTY list — a state that can
+only ever paint the empty card.
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--payment-strikes | 18.04% → **17.36%** | 2071 (1178), was 1405 | 45.07% → **43.26%** | 3334 (2789), was 1703 |
+
+The board is now the drawn one: a four-tile KPI strip, the filter card, ONE
+data-table card holding the six drawn columns (`User phone number · Active strikes
+· Status limit · Blocked from claims · Last strike · Action`) with its footer
+strip, and the 300px panel beside it. The live page was a single bordered card
+with a four-column table and a `Reload list` button above it.
+
+Both widths improved, and the page got TALLER by 666 px at 1440 and 1631 px at 390
+because the drawing's board (strip + filter card + panel) is more page than the old
+single card — the same trade the ledger and categories ports made. The 1440 gain is
+small because the console's live-only chrome above the board (administrator band,
+five pause strips, breadcrumb) occupied the top ~460 px in BOTH runs, so the new
+content lands where the drawing's frame has content but the old page did not; the
+worst bands are the table rows at `y=1200-1380`.
+
+The new modules are `src/components/admin/strikes/strikesBoard.ts` (the pure read
+model: rows, chips, period windows, paging, tiles, tri-valued selection and the
+panel's statements, with the restriction compared against the same policy constant
+the server enforces) and `AdminPaymentStrikeTable.tsx` /
+`AdminPaymentStrikeDetail.tsx` / `AdminPaymentStrikesPanel.tsx` (presentation only —
+no `fetch`, no request, no state the console owns). `AdminView` keeps
+`fetchPaymentStrikes` and the guarded `handleClearStrikes` (confirmation modal →
+audited `POST`, then a reload); the table and the panel both call it through ONE
+prop.
+
+Correctness found while porting:
+
+- **the old strike table read fields the endpoint never returns.** It printed
+  `strike.phone` and `strike.count`; `db.getAllPaymentStrikes()` spreads the
+  `claim_payment_strikes` row, so the keys are `phone_number` and `strike_count`
+  (plus the derived `active_strike_count`). Against real data every phone cell was
+  `undefined`, the row's React key was `undefined`, and the threshold ladder
+  `undefined >= 3` was always false — so every row rendered "undefined Strike(s)"
+  inside a `Clear` pill, whatever the person's real count. The board reads the
+  fields the payload carries.
+- **the old table decided the restriction from the wrong number.** `strike_count`
+  is the raw aggregate the database's own comment marks as "NOT the restriction
+  gate"; the claims gate reads `getActivePaymentStrikeCount()` →
+  `active_strike_count`. A phone with 5 historical strikes and 1 active one was
+  shown as "Blocked from claims" by the old ladder and is not blocked. The board
+  states the restriction from `active_strike_count` and keeps the aggregate in the
+  panel's `RECORD` block, labelled `Raw strike count`.
+- **an empty board that would have claimed nobody has strikes.** A failed
+  `GET /api/admin/payment-strikes` left `paymentStrikes` at whatever it held, and
+  the section rendered `No active payment strikes recorded on the platform.`
+  `dataError` cannot stand in for the read (a failed clear sets it too), so
+  `AdminView` now tracks `paymentStrikesReadFailed`: the board states the failure
+  instead of the empty state and marks last-good rows stale when it has some.
+- **a guard that had stopped checking anything.** `adminProgramme1Sections.test.ts`
+  sliced the Audit Log section from `{activeTab === 'audit' && (` to
+  `{activeTab === 'notifications' && (`; `notifications` is now rendered BEFORE
+  `audit` in `AdminView`, so `sliceBetween` threw while the file loaded and the
+  whole suite failed to collect. The end marker is the section rendered after
+  `audit` (`security`), so the assertions run again.
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| `Export CSV` | no export route exists, and a CSV of phone numbers with payment-failure history is personal data leaving the server with no audit row behind it. The slot carries the real `Clear filters` control. |
+| `CLEARED, 30 DAYS` tile | the aggregate row carries `is_cleared_by_admin` but the only per-clear timestamp (`legacy_cleared_at`) records LEGACY clears, and a fully cleared phone is filtered out of this read (`strike_count > 0 || active > 0`). The tile prints `CLEARED BY ADMIN` — the rows the server marked cleared in this read — rather than inventing a window. |
+| the `Last 30 days` default | a row whose `last_strike_at` was never recorded is kept in every period, so defaulting to a window would hide restrictions on first paint. The select opens on `All time` and keeps both windows. |
+| `Today` / `This year` in the period select | a strike is active for five days, so neither window can select anything `All time` / `Last 7 days` / `Last 30 days` do not. |
+| the panel's `USR-3311` id line | no admin endpoint returns a user id for a strike row — the record IS the phone key. The line prints the stored phone instead of inventing an identifier. |
+| the empty `Action` cells | the drawing reserves the column and paints nothing in it. It carries the console's existing per-row clear, so the six drawn columns are all real and the old row capability is not lost. |
+
+Live-only content kept rather than deleted for pixels: the WHOLE phone number (the
+drawn table and title are masked; the old table showed it in full, and clearing a
+strike is an action against one customer), the raw aggregate and frozen legacy
+counts in `RECORD`, the status band above the card, `Refresh`, the read's failure
+states, and the confirmation modal itself.
+
+
+
 ## How to read these, per identity
 
 

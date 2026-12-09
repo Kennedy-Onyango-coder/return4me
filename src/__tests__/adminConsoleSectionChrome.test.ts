@@ -115,14 +115,24 @@ describe('Batch 2: legacy status pills use the shared design system', () => {
     expect(code).toContain("entry.type === 'agent_payout' ? 'warning'");
   });
 
-  it('the strike status vocabulary is unchanged and rendered as badges', () => {
-    expect(code).toContain('<Badge variant="danger">Blocked from claims</Badge>');
-    expect(code).toContain('<Badge variant="warning">Warning active</Badge>');
-    expect(code).toContain('<Badge variant="neutral">Clear</Badge>');
-    // The escalation thresholds themselves are untouched.
-    expect(code).toContain('strike.count >= 3');
-    expect(code).toContain('strike.count >= 2');
-    expect(code).toContain('strike.count > 0');
+  it('the strike status vocabulary is the drawing’s, and the thresholds are unchanged', () => {
+    // STEP 15 (GROUP H - item 14): the ladder moved off AdminView into the board's
+    // read model, and the pill text is now the DRAWING's (`Blocked from claims` /
+    // `1 away from limit`). The escalation THRESHOLD did not move: the model compares
+    // against the policy constant, so `>= 3` cannot be re-typed into a cell.
+    const model = read('src/components/admin/strikes/strikesBoard.ts');
+    const table = read('src/components/admin/strikes/AdminPaymentStrikeTable.tsx');
+    const detail = read('src/components/admin/strikes/AdminPaymentStrikeDetail.tsx');
+    expect(model).toContain("blocked: 'Blocked from claims'");
+    expect(model).toContain("'near-limit': '1 away from limit'");
+    expect(model).toContain("clear: 'Clear'");
+    expect(model).toContain('active >= STRIKE_LIMIT');
+    expect(model).toContain('active === STRIKE_LIMIT - 1');
+    // Rendered as the shared semantic Badge, never as a raw palette class.
+    expect(table).toContain('TONE_TO_VARIANT');
+    expect(detail).toContain('<Badge variant={TONE_TO_VARIANT[state]}');
+    expect(table).not.toContain('Warning active');
+    expect(table).not.toContain('bg-red-');
   });
 });
 
@@ -138,9 +148,15 @@ describe('Batch 2: the actions those sections drive are still wired', () => {
     expect(code).not.toContain('onClick={() => handleReleaseSettlementNow(ps.claimId)}');
     // The ledger's CURRENT action — the confirmed payout step — is still wired.
     expect(code).toContain('onClick={() => promptSettlementPayoutConfirmation(ps.claimId)}');
-    expect(code).toContain('onClick={() => handleClearStrikes(strike.phone)}');
-    expect(code).toContain('onClick={() => handleDeleteCategory(cat.id, cat.name_en)}');
-    expect(code).toContain("onClick={() => resetCategoryForm('edit', cat)}");
+    // STEP 15 (GROUP H - item 14) — the strike clear is now ONE panel prop that the
+    // drawn table and panel both call; the handler itself is unchanged.
+    expect(code).toContain('onClearStrikes={(row) => handleClearStrikes(row.phone_number)}');
+    // STEP 14 (GROUP H - item 13) — the category row's three controls moved with the
+    // row into `AdminCategoryDetail`, and STEP 15 moved the strike clear into the
+    // strikes board. These are the console's own call sites into those panels, so the
+    // SAME handlers (`handleDeleteCategory`, `resetCategoryForm('edit')`) are pinned.
+    expect(code).toContain('onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}');
+    expect(code).toContain("onEdit={(category) => resetCategoryForm('edit', category)}");
     expect(code).toContain('onClick={() => handleRejectAsSpam(selectedReviewItem.id)}');
   });
 
