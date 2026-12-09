@@ -196,7 +196,13 @@ describe('WS2/WS5 — a figure the payload did not carry is never rendered as 0'
 });
 
 describe('WS4 — the Audit Log section mounts one read-only panel', () => {
-  const section = sliceBetween(adminView, "{activeTab === 'audit' && (", "{activeTab === 'notifications' && (");
+  // Notifications are mounted earlier in AdminView's content column. Use the
+  // stable section comment immediately after Audit Log, not the historical source order.
+  const section = sliceBetween(
+    adminView,
+    "{activeTab === 'audit' && (",
+    '          STAGE 3C — SECTION: NOTIFICATION OUTBOX (BATCH A2 / N9)',
+  );
 
   it('mounts the panel exactly once, from the audit section\u2019s own component', () => {
     expect(adminView).toContain("import AuditLogPanel from './admin/audit/AuditLogPanel'");
