@@ -39,8 +39,12 @@ describe('Admin Recovery Operations workspace batch',()=>{
  });
  it('keeps Notification Outbox retry bounded to one message and scopes summaries to the current window',()=>{
   expect(notifications).toContain('retryAdminNotification(token, row.id)');
-  expect(notifications).toContain('notification record(s) in this filtered server window');
-  expect(notifications).toContain('row.retryable');expect(notifications).toContain('NOT replayed');
+  // STEP 13 (Group H item 12): the board's status band says "in this read" because
+  // the drawn board replaced the old four-span summary strip. The CLAIM is the same
+  // one this assertion has always made - the figures describe the window that was
+  // read, never the whole outbox.
+  expect(notifications).toContain('failure record(s) in this read');
+  expect(notifications).toContain('.retryable');expect(notifications).toContain('NOT replayed');
  });
  it('applies the shared responsive workspace visual language',()=>{
   expect(css).toContain('.r4m-admin-workspace-metrics');expect(css).toContain('.r4m-admin-workspace-metric[aria-pressed="true"]');

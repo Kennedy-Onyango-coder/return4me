@@ -28,7 +28,13 @@ describe('Admin workspace table foundation', () => {
   it.each(tables)('%s uses the shared frame and retains native table semantics', (_name, file, label) => {
     const source = read(file);
     expect(source).toContain("from '../shared/AdminTableFrame'");
-    expect(source).toContain(`<AdminTableFrame label="${label}">`);
+    // STEP 13 (Group H item 12): the ported outbox board takes its region label as a
+    // prop, because the panel paints a more specific name for the same table. The
+    // requirement is unchanged - the frame is named, not anonymous.
+    const expectedFrame = _name === 'Notification outbox'
+      ? '<AdminTableFrame label={regionLabel}>'
+      : `<AdminTableFrame label="${label}">`;
+    expect(source).toContain(expectedFrame);
     expect(source).toContain('</AdminTableFrame>');
     expect(source).toContain('<table');
     expect(source).toContain('<thead');
@@ -39,7 +45,11 @@ describe('Admin workspace table foundation', () => {
   it('keeps dense data readable without dropping columns on narrow screens', () => {
     expect(read('src/components/admin/claims/ClaimsTable.tsx')).toContain('min-w-[54rem]');
     expect(read('src/components/admin/audit/AuditLogWindowTable.tsx')).toContain('min-w-[760px]');
-    expect(read('src/components/admin/notifications/NotificationOutboxTable.tsx')).toContain('min-w-[56rem]');
+    // STEP 13 (Group H item 12): the outbox board is the drawn six-column table in a
+    // 736px card, so its floor is the same 44rem the other ported boards use - wide
+    // enough for every drawn column to keep its word, narrow enough that the desktop
+    // card never scrolls.
+    expect(read('src/components/admin/notifications/NotificationOutboxTable.tsx')).toContain('min-w-[44rem]');
     // The webhooks board's floor is MEASURED, not nominal. It used to be 980px,
     // which is a desktop width: inside the drawn 736px card it forced the frame to
     // scroll sideways on a desktop that had room for all six columns, and the
