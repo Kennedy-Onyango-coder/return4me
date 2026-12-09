@@ -245,7 +245,12 @@ describe('the confirmation contract is unchanged', () => {
   });
 
   it('is still opened from the same pre-existing controls', () => {
-    expect(CODE).toContain('onClick={() => handleDeleteCategory(cat.id, cat.name_en)}');
+    // STEP 14 (GROUP H - item 13) — the category row's THREE controls moved with the
+    // row into `AdminCategoryDetail`, exactly as the reputation block did at STEP 12:
+    // the drawn table has six columns and no `Action` cell. The panel's `Delete` calls
+    // the SAME `handleDeleteCategory` through this prop, and the confirmation flow
+    // itself (title, message, `onConfirm`, the audited DELETE) is unchanged.
+    expect(CODE).toContain('onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}');
     expect(CODE).toContain('onClick={() => handleClearStrikes(strike.phone)}');
     expect(CODE).toContain('onClick={() => handleApproveAgent(agent.id)}');
     expect(CODE).toContain('onClick={() => handleSuspendAgent(agent.id)}');

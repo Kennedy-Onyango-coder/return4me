@@ -239,6 +239,10 @@ import AuditLogPanel from './admin/audit/AuditLogPanel';
 // its filters, its confirmation dialog and its post-attempt re-read. Mounting it
 // sends nothing: a delivery is retried only after an operator confirms one row.
 import NotificationOutboxPanel from './admin/notifications/NotificationOutboxPanel';
+// STEP 14 (GROUP H - item 13) - the drawn Categories & Fees board. It owns the
+// section's visual structure (KPI strip, filter card, six-column table, 300px panel);
+// the priced-category editor and every mutation handler stay in this file.
+import AdminCategoriesPanel from './admin/categories/AdminCategoriesPanel';
 import AdminWebhookDeliveriesPanel from './admin/payments/AdminWebhookDeliveriesPanel';
 import StrandedItemsQueueSection from './admin/stranded/StrandedItemsQueueSection';
 import AgentPayoutDestinationChangesPanel from './admin/payouts/AgentPayoutDestinationChangesPanel';
@@ -802,6 +806,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // Admin Categories List & Form states
   const [adminCategories, setAdminCategories] = useState<any[]>([]);
   const [adminCategoriesLoading, setAdminCategoriesLoading] = useState(false);
+  // STEP 14 — a read-specific failure flag. `dataError` is the console-wide banner
+  // and is also set by a failed DELETE or lifecycle write, so it cannot tell the
+  // board whether the LIST is stale. This flag can, and the board needs it: an
+  // empty board must never be shown as "the taxonomy is empty" when the read
+  // simply did not answer.
+  const [adminCategoriesReadFailed, setAdminCategoriesReadFailed] = useState(false);
   const [categoryProposals, setCategoryProposals] = useState<any[]>([]);
   const [categoryProposalsLoading, setCategoryProposalsLoading] = useState(false);
   const [categoryProposalNotes, setCategoryProposalNotes] = useState<Record<string, string>>({});
@@ -1345,7 +1355,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         throw new Error(data.error || 'Failed to fetch admin categories.');
       }
       setAdminCategories(data);
+      setAdminCategoriesReadFailed(false);
     } catch (e: any) {
+      setAdminCategoriesReadFailed(true);
       setDataError(e.message);
     } finally {
       setAdminCategoriesLoading(false);
@@ -6585,76 +6597,6 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {/* TAB CONTENT 6: CATEGORIES & PRICING MANAGEMENT */}
           {activeTab === 'categories' && (
             <div className="r4m-admin-page r4m-admin-page--categories space-y-6">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-[var(--appearance-border)] pb-4">
-                <p className="text-caption text-[var(--appearance-text-muted)] max-w-2xl">
-                  Manage document categories, fees, and disbursement splits.
-                </p>
-                {!showCategoryForm && (
-                  <Button variant="primary" size="sm" onClick={() => resetCategoryForm('create')} className="shrink-0">
-                    Add new category
-                  </Button>
-                )}
-              </div>
-
-              <section className="rounded-2xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5 space-y-3" aria-labelledby="category-proposals-heading">
-                <div className="flex items-center justify-between gap-3 flex-wrap">
-                  <div>
-                    <h3 id="category-proposals-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Finder and Agent category proposals</h3>
-                    <p className="text-caption text-[var(--appearance-text-muted)]">New suggestions stay out of the live category list until reviewed. Approval opens the normal priced-category form.</p>
-                  </div>
-                  <Badge variant="neutral">{categoryProposals.filter((proposal: any) => proposal.status === 'pending').length} pending</Badge>
-                </div>
-                {categoryProposalsLoading ? (
-                  <p className="text-caption text-[var(--appearance-text-muted)]">Loading proposals...</p>
-                ) : !categoryProposals.some((proposal: any) => proposal.status === 'pending' || proposal.status === 'approved') ? (
-                  <p className="text-caption text-[var(--appearance-text-muted)]">No pending category proposals.</p>
-                ) : (
-                  <div className="space-y-3">
-                    {categoryProposals.filter((proposal: any) => proposal.status === 'pending' || proposal.status === 'approved').map((proposal: any) => (
-                      <div key={proposal.id} className="rounded-xl border border-[var(--appearance-border)] p-3 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="font-bold text-body text-[var(--appearance-text-primary)]">{proposal.proposed_name}</p>
-                          <span className="text-caption text-[var(--appearance-text-muted)]">{new Date(proposal.submitted_at).toLocaleString()}</span>
-                        </div>
-                        <p className="text-caption text-[var(--appearance-text-muted)]">Submitted by: {proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'}</p>
-                        {proposal.description && <p className="text-caption text-[var(--appearance-text-muted)]">{proposal.description}</p>}
-                        {proposal.source_item_id && <p className="text-caption text-[var(--appearance-text-muted)]">Related report: {proposal.source_item_id}</p>}
-                        {proposal.status === 'pending' ? (
-                          <>
-                            <label className="block text-caption font-semibold text-[var(--appearance-text-muted)]" htmlFor={`category-proposal-note-${proposal.id}`}>Review note (required for rejection)</label>
-                            <textarea
-                              id={`category-proposal-note-${proposal.id}`}
-                              value={categoryProposalNotes[proposal.id] || ''}
-                              onChange={event => setCategoryProposalNotes(current => ({ ...current, [proposal.id]: event.target.value.slice(0, 500) }))}
-                              rows={2}
-                              maxLength={500}
-                              className="w-full rounded-xl border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-3 text-body"
-                              placeholder="Optional approval note or required rejection reason"
-                            />
-                            <div className="flex flex-wrap gap-2">
-                              <Button type="button" size="sm" variant="primary" onClick={() => handleCategoryProposalDecision(proposal, 'approved')}>Approve and set pricing</Button>
-                              <Button type="button" size="sm" variant="outline" onClick={() => handleCategoryProposalDecision(proposal, 'rejected')}>Reject proposal</Button>
-                            </div>
-                          </>
-                        ) : (
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant="success">Approved</Badge>
-                            {adminCategories.some((category: any) =>
-                              String(category.name_en || '').trim().toLowerCase().replace(/\s+/g, ' ') ===
-                              String(proposal.proposed_name || '').trim().toLowerCase().replace(/\s+/g, ' ')
-                            ) ? (
-                              <span className="text-caption text-[var(--appearance-text-muted)]">This category is already in the live taxonomy.</span>
-                            ) : (
-                              <Button type="button" size="sm" variant="primary" onClick={() => openApprovedCategoryProposal(proposal)}>Create category and set pricing</Button>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </section>
-
               {showCategoryForm ? (
                 <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 sm:p-6 md:p-8 shadow-sm space-y-6 max-w-3xl mx-auto">
                   <div className="flex justify-between items-center gap-3 border-b border-[var(--appearance-border)] pb-3">
@@ -7077,115 +7019,27 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   </form>
                 </div>
               ) : (
-                <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl overflow-hidden shadow-sm">
-                  {adminCategoriesLoading ? (
-                    <div className="flex flex-col items-center justify-center py-12 space-y-2">
-                      <Loader2
-                        className="animate-spin text-[var(--appearance-primary)]"
-                        size={ICON_SIZE.feature}
-                        aria-hidden="true"
-                      />
-                      <p className="text-[var(--appearance-text-muted)] text-caption font-bold uppercase tracking-wider">Loading categories...</p>
-                    </div>
-                  ) : adminCategories.length === 0 ? (
-                    <div className="p-4">
-                      <EmptyState icon={Package} title="No categories found on the server." />
-                    </div>
-                  ) : (
-                    <div className="r4m-scroll-x font-sans" role="region" aria-label={'Category pricing table'} tabIndex={0}>
-                      <table className="w-full text-left border-collapse text-caption">
-                        <thead>
-                          <tr className="bg-[var(--appearance-surface-muted)] border-b border-[var(--appearance-border)] text-[var(--appearance-text-muted)] uppercase tracking-wider font-extrabold text-caption">
-                            <th className="py-3.5 px-4 font-bold">ID</th>
-                            <th className="py-3.5 px-4 font-bold">Name (English)</th>
-                            <th className="py-3.5 px-4 text-right font-bold">New Item Fee</th>
-                            <th className="py-3.5 px-4 text-right font-bold">Finder Share</th>
-                            <th className="py-3.5 px-4 text-right font-bold">Agent Share</th>
-                            <th className="py-3.5 px-4 text-right font-bold">Platform Share</th>
-                            <th className="py-3.5 px-4 text-center font-bold">Sensitive</th>
-                            <th className="py-3.5 px-4 text-center font-bold">Items Count</th>
-                            <th className="py-3.5 px-4 text-center font-bold">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-[var(--appearance-border)] font-sans">
-                          {adminCategories.map((cat) => (
-                            <tr key={cat.id} className="hover:bg-[var(--appearance-surface-muted)]/50 transition">
-                              <td className="py-3 px-4 font-mono font-bold text-[var(--appearance-text-primary)]">{cat.id}</td>
-                              <td className="py-3 px-4">
-                                <div className="flex items-center flex-wrap gap-1.5">
-                                  <p className="font-extrabold text-[var(--appearance-text-primary)]">{cat.name_en}</p>
-                                  {cat.is_admin_modified && (
-                                    <Badge variant="warning">Customized</Badge>
-                                  )}
-                                  {/* CAT-04 — an administrator must be able to IDENTIFY a
-                                      deactivated category at a glance. */}
-                                  {!cat.is_active && (
-                                    <Badge variant="neutral">{'Inactive'}</Badge>
-                                  )}
-                                </div>
-                              </td>
-                              <td className="py-3 px-4 text-right font-bold text-[var(--appearance-text-primary)]">KES {resolveItemLockedPricing(cat, null).totalFee}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).finderShare}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).agentShare}</td>
-                              <td className="py-3 px-4 text-right text-[var(--appearance-text-muted)]">KES {resolveItemLockedPricing(cat, null).platformShare}</td>
-                              <td className="py-3 px-4 text-center">
-                                <Badge variant={cat.is_sensitive_document ? 'danger' : 'neutral'}>
-                                  {cat.is_sensitive_document ? 'Yes' : 'No'}
-                                </Badge>
-                              </td>
-                              <td className="py-3 px-4 text-center">
-                                <Badge variant={cat.item_count > 0 ? 'success' : 'neutral'}>
-                                  {cat.item_count} items
-                                </Badge>
-                              </td>
-                              <td className="py-3 px-4 whitespace-nowrap">
-                                <div className="flex items-center justify-center gap-1.5">
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => resetCategoryForm('edit', cat)}
-                                  >
-                                    Edit
-                                  </Button>
-                                  {/* CAT-06 — the lifecycle action depends on the kind of
-                                      category. A canonical seeded category can never be
-                                      physically deleted (the server refuses it with a 409),
-                                      so the console offers the action that is actually
-                                      legal for it: deactivate/reactivate. A custom
-                                      category keeps the existing delete, still guarded by
-                                      the server's reference check. */}
-                                  {cat.is_canonical ? (
-                                    <Button
-                                      variant={cat.is_active ? 'outline' : 'primary'}
-                                      size="sm"
-                                      disabled={catSaving}
-                                      onClick={() => handleToggleCategoryActive(cat.id, cat.name_en, !cat.is_active)}
-                                      title={cat.is_active
-                                        ? 'Canonical category — it can be deactivated but never deleted. Deactivating keeps every existing record valid while removing it from all new-report selectors.'
-                                        : 'Reactivate this canonical category so it can be chosen for new reports again.'}
-                                    >
-                                      {cat.is_active ? 'Deactivate' : 'Reactivate'}
-                                    </Button>
-                                  ) : (
-                                    <Button
-                                      variant="danger"
-                                      size="sm"
-                                      disabled={cat.item_count > 0}
-                                      onClick={() => handleDeleteCategory(cat.id, cat.name_en)}
-                                      title={cat.item_count > 0 ? `Cannot delete category because ${cat.item_count} item(s) are currently categorized under it.` : 'Delete Category'}
-                                    >
-                                      Delete
-                                    </Button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
+                <AdminCategoriesPanel
+                  categories={adminCategories}
+                  proposals={categoryProposals}
+                  loading={adminCategoriesLoading}
+                  proposalsLoading={categoryProposalsLoading}
+                  readFailed={adminCategoriesReadFailed}
+                  saving={catSaving}
+                  proposalNotes={categoryProposalNotes}
+                  onProposalNoteChange={(proposalId, value) =>
+                    setCategoryProposalNotes((current) => ({ ...current, [proposalId]: value }))
+                  }
+                  onProposalDecision={handleCategoryProposalDecision}
+                  onProposalCreateCategory={openApprovedCategoryProposal}
+                  onAdd={() => resetCategoryForm('create')}
+                  onEdit={(category) => resetCategoryForm('edit', category)}
+                  onToggleActive={(category) =>
+                    handleToggleCategoryActive(category.id, category.name_en, category.is_active === false)
+                  }
+                  onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}
+                  onRefresh={fetchAdminCategories}
+                />
               )}
             </div>
           )}

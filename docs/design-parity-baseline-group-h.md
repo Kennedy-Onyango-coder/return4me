@@ -59,6 +59,7 @@ the production build, with the same harness and the same threshold:
 | AdminOps--lost-reports (STEP 11) | 21.49% → **18.05%** | 2347 (1311) | 43.26% → **39.34%** | 3998 (3218) |
 | AdminOps--manual-review (STEP 12) | 17.67% → **18.73%** | 2834 (1253) | 47.16% → **40.88%** | 3461 (3053) |
 | AdminOps--outbox (STEP 13) | 17.68% → **16.04%** | 2282 (1178) | 46.48% → **38.52%** | 3833 (3020) |
+| AdminOps--categories-fees (STEP 14) | 18.97% → **14.30%** | 2332 (1359) | 43.43% → **40.47%** | 3776 (3247) |
 
 All of them remain far above the 2% threshold, and that is the expected shape of
 this comparison: the drawing is one board, while the live console wraps the same
@@ -780,6 +781,87 @@ Live-only content kept rather than deleted for pixels: the status MEANING senten
 duplicate), the server-cap notice, the stale-read warning, the retry-result banner,
 the two empty states (server-empty and filters-hide-everything), `Refresh` and the
 last-read line.
+
+### STEP 14 — Categories & Fees (Group H item 13)
+
+`node design/return4me-design-handoff/tools/design-parity.mjs --only
+AdminOps--categories-fees` against the production build. The scene supplies the
+drawing's own three categories plus its fourth-row proposal through new
+`categories` / `categoryProposals` options in the harness (`DRAWN_CATEGORIES`),
+because the default answer to `GET /api/admin/categories` in that file was the
+PUBLIC category shape — which carries no fee, no item count and no lifecycle state.
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--categories-fees | 18.97% → **14.30%** | 1359 (2332), was 1617 | 43.43% → **40.47%** | 3247 (3776), was 2363 |
+
+The board is now the drawn one: a four-tile KPI strip, the filter card, ONE
+data-table card holding the six drawn columns (`Name · ID · Sensitive · Customer
+fee · Items · Active`) with its footer strip, and the 300px panel beside it. The
+live page was a proposals card above a nine-column table whose every row carried
+`Edit` / `Deactivate` / `Delete`; those three actions are now the panel's, where
+the drawing paints them, and the two payout-share columns moved into the panel's
+`RECORD` block beside the sentence that says who sets them.
+
+At 390 the 3-point gain is the drawn shape rather than a shorter page: the phone
+board grew from 2363 to 3776 because the panel stacks under the table instead of
+being absent, and the table keeps its 44rem floor inside the 356px frame instead
+of dropping a column.
+
+The new modules are `src/components/admin/categories/categoriesBoard.ts` (the pure
+read model: rows, chips, order, paging window, tiles, tri-valued selection and the
+panel's statements, priced by the SAME `resolveItemLockedPricing` the server locks
+a new item with) and `AdminCategoryTable.tsx` / `AdminCategoryDetail.tsx` /
+`AdminCategoriesPanel.tsx` (presentation only — no `fetch`, no request, no state
+the console owns). `AdminView` keeps the priced-category editor and every mutation
+handler; the panel calls them as callbacks.
+
+Correctness found while porting:
+
+- **a fee cell that could disagree with the fee engine.** The board computes the
+  locked fee once per cell through the model, and the panel prints the ceiling as
+  the PERCENTAGE it is stored as — the drawing's `Recovery fee ceiling KES 300` is a
+  ceiling VALUE, but the column is `ceiling_percent` (10 by default), and printing
+  `KES 300` there would be a fabricated number.
+- **an empty board that would have claimed the taxonomy is empty.** A failed
+  `GET /api/admin/categories` left `adminCategories` at whatever it held, and the old
+  section rendered `No categories found on the server.` for the first-read failure.
+  `dataError` cannot stand in for this (a failed DELETE sets it too), so `AdminView`
+  now tracks `adminCategoriesReadFailed` and the board renders the failure INSTEAD of
+  the empty state, marking the rows stale when it still has some.
+- **the proposals card listed the same rows twice.** The drawing's fourth row IS a
+  proposal, so proposals are rows of this table and their panel carries the
+  note-to-reject textarea, `Approve and set pricing` / `Reject proposal`, and the
+  approved → `Create category and set pricing` flow with the already-in-taxonomy
+  check. Nothing that card did was dropped.
+- **the harness could measure the wrong page.** `openAdminSection` clicked
+  `.r4m-admin-nav > button[index]` after a fixed 400ms wait; when the session strip
+  had not rendered that far it clicked `undefined`, the console stayed on Overview,
+  and the capture scored Overview against this drawing (**18.72%**, live 2834 — the
+  Overview board). The helper now waits for the button to exist first, exactly as
+  the probes do. Re-running `AdminOps--outbox` after the change reproduces its
+  recorded 16.04% / 38.53%, so the fix does not move any other state.
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| `Export CSV` | no export route exists, and a CSV of the taxonomy is the platform's pricing configuration leaving the server with no audit row. The slot carries the real `Clear filters` control. |
+| the `Last 30 days` select | the `categories` table has no timestamp column at all (`src/db/schema.ts:50-120`), so any period option would silently select everything. The slot carries `Order` (server order / fee high→low / items high→low / name), the one discrete choice these rows support. |
+| `DEFAULT CUSTOMER FEE KES 300` tile | no category is the default — a new item is priced by the category it is reported in. The tile prints the most common LOCKED fee across the loaded rows and how many rows it was counted from. |
+| the three KPI figures `24` / `9` / `3` | the endpoint returns the whole taxonomy with no totals, so the tiles count the rows this read returned and say so (`in this read`, `of the 3 loaded`). |
+| the separate proposals card | the drawing's fourth row is a proposal; listing proposals twice was the old page's shape, not the drawing's. |
+| a proposal's `Items 2` and `Customer fee —` | a proposal holds no items and prices nothing before it is created. Its suggestion count is printed as `Suggested times` in the panel, where the label is true. |
+| the aside's `HISTORY` | no category history endpoint exists. The panel prints `RECORD` (pricing model · payout split · customised · elevated review) and says there is no history endpoint. |
+| `4 of 4 shown` | the live strip prints the real window (`1–4 of 4 rows this read returned`) with a working pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the `Customised` and
+`Elevated review` flags (the old row's badges), the payout split, both refusal
+sentences (`Cannot delete: 212 items are categorised under it.` and the canonical
+`deactivate only` note), the status band above the card, `Refresh`, `Add category`,
+and the priced-category editor itself (unchanged, opened by `Add category` /
+`Edit pricing`).
 
 ## How to read these, per identity
 

@@ -498,6 +498,37 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-notification-outbox td{
   overflow-wrap:break-word}
 
+/* STEP 14 - GROUP H, item 13: CATEGORIES & FEES, the taxonomy table.
+   The same drawn sheet paints every admin cell `white-space:nowrap`
+   (.r4m-ui[data-r4m-page="admin"] td, src/styles/r4m-ui/pages/admin.css:34),
+   which out-specifies any utility class on the cell. This board's Name cell
+   carries a category name the admin typed ("National ID Card", "Driving
+   Licence"), its ID cell carries a `lowercase-kebab-case` token with no space in
+   it, and its Active cell carries a pill that can read "Pending proposal". Under
+   `nowrap` each of those is one unbreakable run, every column sizes to its longest
+   content and the drawn six columns leave the 736px card - the failure that
+   clipped the webhook board's last column.
+
+   The wrap word is the one the webhook, agent-hub, found-items, stranded,
+   lost-reports, manual-review and notification-outbox tables already proved:
+   `break-word` on `td` leaves min-content at the longest WHOLE word, so a column
+   is never squeezed below a word it must hold, while `th` keeps `normal` and zero
+   tracking so `CUSTOMER FEE` wraps between its two words and never inside one.
+   10px a side matches the drawn board's tighter cells (the legacy rule pads 16px,
+   which is 120px of the table's 44rem floor across six columns).
+
+   The state pill is allowed to wrap INSIDE itself (the inline `white-space` the
+   component passes, not a rule here): `.pill` in the drawn console is `nowrap`,
+   which would make that column as wide as "Pending proposal" on one line. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-categories th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-categories td{
+  white-space:normal;
+  padding-left:10px;padding-right:10px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-categories th{
+  overflow-wrap:normal;letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-categories td{
+  overflow-wrap:break-word}
+
 
 
 

@@ -240,7 +240,7 @@ describe('Batch C: completed earnings and pending settlement stay distinct', () 
 // carries the shared class plus role/aria-label/tabIndex.
 const SCROLL_REGIONS: Array<[file: string, anchor: string]> = [
   ['src/components/AdminView.tsx', 'Recent ledger transactions'],
-  ['src/components/AdminView.tsx', 'Category pricing table'],
+  ['src/components/admin/categories/AdminCategoryTable.tsx', 'Category pricing table'],
   ['src/components/AdminView.tsx', 'Payment strikes table'],
   ['src/components/admin/claims/ClaimsTable.tsx', 'Claims table'],
   ['src/components/admin/lostReports/AdminLostReportsTable.tsx', 'Lost reports table'],
@@ -271,6 +271,7 @@ describe('Batch C: every scrolling table is a labelled, focusable region', () =>
       const SHARED_FRAME_CONSUMERS = new Set([
         'src/components/admin/claims/ClaimsTable.tsx',
         'src/components/admin/lostReports/AdminLostReportsTable.tsx',
+        'src/components/admin/categories/AdminCategoryTable.tsx',
       ]);
       const contractSource = SHARED_FRAME_CONSUMERS.has(file)
         ? `${source}\n${code('src/components/admin/shared/AdminTableFrame.tsx')}`

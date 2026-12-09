@@ -602,9 +602,79 @@ const DRAWN_NOTIFICATION_OUTBOX = {
   retryableEventTypes: ['PAYMENT_RECEIVED', 'ITEM_HANDED_OVER', 'PICKUP_CODE', 'PICKUP_CODE_EMAIL'],
 };
 
+/**
+ * The category rows the drawing paints (`AdminOps--categories-fees`).
+ *
+ * Two things are fixed by this fixture. First, the default answer to
+ * `GET /api/admin/categories` is `browseCategories`, which is the PUBLIC shape
+ * (`id` / `name_en` / `is_sensitive_document` / `sort_order`); the admin board reads
+ * the complete record plus the derived `item_count` and `is_canonical`, so against
+ * the public shape every fee, item count and lifecycle state would render as an em
+ * dash. Second, the drawing is a POPULATED board - an empty list cannot show the
+ * six-column table, the footer strip or the panel. Same documented reason as
+ * `strandedQueue` / `lostReports` / `notificationOutbox` above.
+ *
+ * The three categories are the drawing's own (`National ID Card` 212 items and
+ * sensitive, `Phones` 168, `Stationery` 0 and inactive) at its own KES 300 fee. Each
+ * row is a FLAT admin override (`is_admin_modified: true` with explicit shares), so
+ * the locked fee is the stored 300 and no ceiling arithmetic is implied by the
+ * fixture. The fourth drawn row is the proposal below - a live board's proposal is a
+ * real Finder/Agent suggestion, not a category row.
+ */
+const DRAWN_CATEGORIES = [
+  {
+    id: 'national-id-card', name_en: 'National ID Card', name_sw: '',
+    total_fee: '300.00', finder_share: '99.00', agent_share: '75.00', platform_share: '126.00',
+    is_sensitive_document: true, is_admin_modified: true, is_active: true,
+    base_fee: '150.00', complexity_fee: '100.00', delay_fee: '50.00',
+    ceiling_percent: '10.00', replacement_value_reference: '1500.00',
+    finder_pct: '33.00', agent_pct: '25.00', platform_pct: '42.00',
+    elevated_review: false, public_clue_style: 'national_id', sort_order: 1,
+    item_count: 212, is_canonical: true,
+  },
+  {
+    id: 'phones', name_en: 'Phones', name_sw: '',
+    total_fee: '300.00', finder_share: '99.00', agent_share: '75.00', platform_share: '126.00',
+    is_sensitive_document: false, is_admin_modified: true, is_active: true,
+    base_fee: '150.00', complexity_fee: '100.00', delay_fee: '50.00',
+    ceiling_percent: '10.00', replacement_value_reference: '0.00',
+    finder_pct: '33.00', agent_pct: '25.00', platform_pct: '42.00',
+    elevated_review: false, public_clue_style: 'generic', sort_order: 2,
+    item_count: 168, is_canonical: true,
+  },
+  {
+    id: 'stationery', name_en: 'Stationery', name_sw: '',
+    total_fee: '300.00', finder_share: '99.00', agent_share: '75.00', platform_share: '126.00',
+    is_sensitive_document: false, is_admin_modified: true, is_active: false,
+    base_fee: '150.00', complexity_fee: '100.00', delay_fee: '50.00',
+    ceiling_percent: '10.00', replacement_value_reference: '0.00',
+    finder_pct: '33.00', agent_pct: '25.00', platform_pct: '42.00',
+    elevated_review: false, public_clue_style: 'card', sort_order: 24,
+    item_count: 0, is_canonical: false,
+  },
+];
+
+/** The drawing's fourth row: a pending suggestion for a `Stationery` category. */
+const DRAWN_CATEGORY_PROPOSALS = [
+  {
+    id: 'PROP-19', proposed_name: 'Stationery', status: 'pending',
+    description: 'Reporters keep asking for a stationery bucket.',
+    source_role: 'finder', source_item_id: 'R4M-90213',
+    submitted_at: '2026-12-08T10:12:00.000Z',
+  },
+];
+
 const mockAdminConsole = async (
   page,
-  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null, lostReports = null, notificationOutbox = null } = {},
+  {
+    socialPublishingPaused = false,
+    payoutVerdicts = false,
+    strandedQueue = null,
+    lostReports = null,
+    notificationOutbox = null,
+    categories = null,
+    categoryProposals = null,
+  } = {},
 ) => {
   await page.addInitScript((token) => {
     try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
@@ -667,8 +737,19 @@ const mockAdminConsole = async (
       rows: [],
     },
   }));
-  await page.route('**/api/admin/category-proposals*', (route) => route.fulfill({ json: [] }));
-  await page.route('**/api/admin/categories', (route) => route.fulfill({ json: browseCategories }));
+  await page.route('**/api/admin/category-proposals*', (route) => route.fulfill({
+    // GROUP H item 13 - the drawn board's fourth row IS a proposal, so the scene
+    // supplies one; every other scene keeps the empty answer.
+    json: categoryProposals ?? [],
+  }));
+  await page.route('**/api/admin/categories', (route) => route.fulfill({
+    // GROUP H item 13 - `browseCategories` is the PUBLIC shape (id / name_en /
+    // is_sensitive_document / sort_order). The admin board reads the COMPLETE
+    // record plus `item_count` and `is_canonical` (db.getCategoriesWithUsage), so
+    // the drawn scene supplies a fixture in that shape; without it the board would
+    // print an em dash for every fee, item count and lifecycle state.
+    json: categories ?? browseCategories,
+  }));
   await page.route('**/api/admin/notifications', (route) => route.fulfill({
     // GROUP H item 12 — the endpoint's own envelope (`{ notifications, retryableEventTypes }`,
     // src/server.ts:6269-6289) and ONLY failure statuses. The earlier fixture answered a
@@ -712,6 +793,16 @@ const ADMIN_NAV = {
 
 const openAdminSection = async (page, section) => {
   const index = ADMIN_NAV[section];
+  // The section strip is rendered from the admin session, so it can still be SHORT
+  // when the route resolves. A click on an index that is not there yet is a silent
+  // no-op: the console stays on Overview and the capture measures Overview against
+  // the drawing - a failure that looks like the board's, not the harness's. Wait for
+  // the button to exist, exactly as artifacts/probe-*.mjs learned to.
+  await page.waitForFunction(
+    (i) => document.querySelectorAll('.r4m-admin-nav > button').length > i,
+    index,
+    { timeout: 15000 },
+  );
   await page.evaluate((i) => {
     const button = document.querySelectorAll('.r4m-admin-nav > button')[i];
     if (button) button.click();
@@ -1074,7 +1165,17 @@ const adminOpsStates = () => ({
     // reason as `strandedQueue` / `lostReports` above.
     setup: async (page) => { await mockAdminConsole(page, { notificationOutbox: DRAWN_NOTIFICATION_OUTBOX }); },
   }),
-  'AdminOps--categories-fees': consoleSection('categories'),
+  'AdminOps--categories-fees': consoleSection('categories', {
+    // The drawing is a POPULATED taxonomy with a pending proposal as its fourth row;
+    // the default fixture answers the public category shape, which carries no fee,
+    // item count or lifecycle state. Same documented reason as `strandedQueue` above.
+    setup: async (page) => {
+      await mockAdminConsole(page, {
+        categories: DRAWN_CATEGORIES,
+        categoryProposals: DRAWN_CATEGORY_PROPOSALS,
+      });
+    },
+  }),
   'AdminOps--payment-strikes': consoleSection('strikes'),
   'AdminOps--administrators': consoleSection('security'),
   'AdminOps--audit-log': consoleSection('audit'),
