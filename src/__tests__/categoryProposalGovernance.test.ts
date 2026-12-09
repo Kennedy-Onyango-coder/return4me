@@ -15,6 +15,8 @@ const finder = read('src/components/FinderView.tsx');
 const agentRoute = read('src/routes/agentOps.ts');
 const agentPanel = read('src/components/agent/AgentVerificationPanel.tsx');
 const admin = read('src/components/AdminView.tsx');
+const categoryBoard = read('src/components/admin/categories/AdminCategoriesPanel.tsx');
+const categoryDetail = read('src/components/admin/categories/AdminCategoryDetail.tsx');
 
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
   it('keeps category selection optional and saves a Finder proposal independently of photo classification', () => {
@@ -35,7 +37,12 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
     expect(agentRoute).toContain("item.status !== 'awaiting_dropoff'");
     expect(agentPanel).toContain('Category not listed? Propose it for Admin/Owner review');
     expect(agentPanel).toContain('Your category selection cannot set or change the price.');
-    expect(admin).toContain('Finder and Agent category proposals');
+    // The Group H board combines Finder and Agent proposals into the same rows;
+    // the selected detail panel identifies who submitted each proposal.
+    expect(admin).toContain('proposals={categoryProposals}');
+    expect(categoryBoard).toContain('categoryBoardRows(categories, proposals)');
+    expect(categoryDetail).toContain('categoryProposalSourceLabel(proposal)');
+    expect(categoryDetail).toContain("proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'");
   });
 
   it('normalizes names and deduplicates pending/approved proposals under a database constraint', () => {
@@ -60,9 +67,16 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
 
   it('does not create an unpriced category on approval; it opens the existing priced category form', () => {
     expect(adminRoutes).toContain('Create the category through Category Management');
-    expect(admin).toContain('Approve and set pricing');
+    // Approval is offered in the selected proposal detail. The decision handler
+    // remains in AdminView and opens the existing priced-category form only after
+    // the server confirms approval; it never creates an unpriced category.
+    expect(categoryDetail).toContain('Approve and set pricing');
+    expect(categoryDetail).toContain("onClick={() => onDecision?.(proposal, 'approved')}");
+    expect(admin).toContain('const openApprovedCategoryProposal = (proposal: any) =>');
     expect(admin).toContain("resetCategoryForm('create')");
     expect(admin).toContain('setCatFormNameEn(proposal.proposed_name)');
-    expect(admin).toContain('setShowCategoryForm(\'create\')');
+    expect(admin).toContain("setShowCategoryForm('create')");
+    expect(admin).toContain("if (decision === 'approved')");
+    expect(admin).toContain('openApprovedCategoryProposal(proposal);');
   });
 });
