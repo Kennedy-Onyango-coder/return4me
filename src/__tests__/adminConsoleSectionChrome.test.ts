@@ -31,6 +31,7 @@ import {
 const repoRoot = path.resolve(__dirname, '../..');
 const read = (rel: string) => fs.readFileSync(path.resolve(repoRoot, rel), 'utf8');
 const adminView = read('src/components/AdminView.tsx');
+const categoryDetail = read('src/components/admin/categories/AdminCategoryDetail.tsx');
 
 // STAGE 4B — the Overview's presentation now lives in four contained components
 // (components/admin/dashboard/Overview*.tsx). `code` is what an assertion about
@@ -46,7 +47,7 @@ const OVERVIEW_ZONE_FILES = [
   'src/components/admin/dashboard/OverviewMoneyZone.tsx',
   'src/components/admin/dashboard/OverviewActivityZone.tsx',
 ];
-const consoleSource = [adminView, ...OVERVIEW_ZONE_FILES.map(read)].join('\n');
+const consoleSource = [adminView, ...OVERVIEW_ZONE_FILES.map(read), categoryDetail].join('\n');
 
 /** De-comment, so an assertion is about shipped code and not about the prose
  *  that explains it (several Batch 2 comments quote the old class names). */
@@ -148,6 +149,13 @@ describe('Batch 2: the actions those sections drive are still wired', () => {
     expect(code).not.toContain('onClick={() => handleReleaseSettlementNow(ps.claimId)}');
     // The ledger's CURRENT action — the confirmed payout step — is still wired.
     expect(code).toContain('onClick={() => promptSettlementPayoutConfirmation(ps.claimId)}');
+    expect(code).toContain('onClick={() => handleClearStrikes(strike.phone)}');
+    // Group H moved category row actions into the selected detail panel. AdminView
+    // still supplies the original guarded handlers; the panel only invokes callbacks.
+    expect(adminView).toContain('onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}');
+    expect(adminView).toContain("onEdit={(category) => resetCategoryForm('edit', category)}");
+    expect(code).toContain('onClick={() => onDelete(category)}');
+    expect(code).toContain('onClick={() => onEdit(category)}');
     // STEP 15 (GROUP H - item 14) — the strike clear is now ONE panel prop that the
     // drawn table and panel both call; the handler itself is unchanged.
     expect(code).toContain('onClearStrikes={(row) => handleClearStrikes(row.phone_number)}');
