@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Help, legal and system pages</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:700;color:#56655C;text-align:center}
+.stp .c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #D9D1BE;background:#fff;transition:all .4s}
+.stp.done .c{background:#0B3B26;border-color:#0B3B26;color:#fff}
+.stp.cur .c{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.stp.cur{color:#0F2419}
+.bar{height:4px;border-radius:4px;background:#E4DDCC;overflow:hidden}
+.bar i{display:block;height:100%;background:#EA7A1C;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.drop{border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
+.drop:hover{border-color:#EA7A1C;background:#FDF6EC}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:scan 2.4s ease-in-out infinite}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.agentopt{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;text-align:left;font-family:inherit;color:#0F2419;transition:all .25s;width:100%}
+.agentopt:hover{border-color:#145236}
+.agentopt.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9B09A;flex:none;display:flex;align-items:center;justify-content:center}
+.agentopt.on .radio{border-color:#0B3B26}
+.agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
+.code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
+
+
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-radius:16px;background:#fff;border:1px dashed #D9CBAE}
+.vtabs .vl{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#8A7A57;align-self:center;padding:0 8px}
+.tab{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;font:700 13.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}.tab.on{background:#0B3B26;color:#fff}
+.card{padding:24px;border-radius:24px;background:#fff;border:1px solid #E4DDCC}
+.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans';color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}.in::placeholder{color:#6B786F}
+.in.err{border-color:#B42318;box-shadow:0 0 0 4px rgba(180,35,24,.12)}
+.fld{display:flex;flex-direction:column;gap:8px}.lbl{font-size:13.5px;font-weight:800}.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003}
+.btn-r{background:#B42318;color:#fff}.btn-r:hover{background:#912018;color:#fff}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.bn{padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.55}
+.bn.n-ok{background:#E3EFE6;color:#0B3B26}.bn.n-warn{background:#FCE9D6;color:#5C2A06}.bn.n-bad{background:#FDF1EF;color:#7A1710}.bn.n-neu{background:#F1ECDF;color:#3D4D44}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,122,28,.45)}50%{box-shadow:0 0 0 10px rgba(234,122,28,0)}}
+.pulse{animation:pulse 2s ease-out infinite}
+.scrim{position:fixed;inset:0;background:rgba(7,33,21,.55);display:grid;place-items:center;padding:20px;z-index:50;animation:fade .25s both}
+.dlg{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:14px;animation:pop .4s cubic-bezier(.2,.7,.2,1) both}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0B3B26;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;animation:pop .4s both;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+
+</style>
+</helmet>
+<div style="min-height:100vh;overflow-x:hidden;padding-bottom:80px"><header class="nav"><div class="wrap navin"><a href="Main.dc.html" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main"><a href="Main.dc.html">Home</a><a href="Browse.dc.html">Browse found items</a><a href="ReportLost.dc.html">I Lost Something</a><a href="ReportFound.dc.html">I Found Something</a><a href="BecomeAgent.dc.html">Become an Agent</a></nav>
+<div class="acts"><a href="Claimant.dc.html" class="btn btn-g">My Account</a></div></div></header><div class="wrap" style="max-width:1180px;padding-top:24px;display:flex;flex-direction:column;gap:22px"><div class="vtabs" role="tablist" aria-label="Screens"><span class="vl">SCREEN</span><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button role="tab" class="{{ t.cls }}" aria-selected="{{ t.on }}" onClick="{{ t.go }}">{{ t.label }}</button></sc-for></div><sc-if value="{{ v_help }}" hint-placeholder-val="{{ false }}">
+<div style="text-align:center"><div class="eyebrow">Help</div><h1 class="d" style="margin:6px 0 0;font-size:44px;font-weight:800;color:#0B3B26">How can we help?</h1><p style="margin:6px auto 0;color:#3D4D44;line-height:1.55;max-width:600px">Quick answers first. If you are stuck, contact us.</p></div><div style="position:relative;max-width:560px;margin:0 auto;width:100%"><span style="position:absolute;left:16px;top:16px;color:#6B786F"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span><input class="in" style="padding-left:46px;min-height:52px" placeholder="Search help"></div><div style="display:flex;gap:18px;flex-wrap:wrap"><div class="card" style="flex:1 1 440px"><h2 class="d" style="margin:0 0 6px;font-size:24px">Reporting</h2><details open style="border-top:1px solid #EFE9DB;padding:14px 4px"><summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:32px;list-style:none;display:flex;justify-content:space-between;gap:12px">I found something. What happens next?<span style="color:#EA7A1C">+</span></summary><p style="margin:8px 0 0;color:#3D4D44;line-height:1.65;max-width:680px">You take a photo, tell us where you found it and we match you to the nearest approved agent. You drop it off with your code and get an M-Pesa reward when the owner collects it.</p></details><details style="border-top:1px solid #EFE9DB;padding:14px 4px"><summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:32px;list-style:none;display:flex;justify-content:space-between;gap:12px">Do I need an account to report a found item?<span style="color:#EA7A1C">+</span></summary><p style="margin:8px 0 0;color:#3D4D44;line-height:1.65;max-width:680px">No. You get a private link to follow your report.</p></details></div><div class="card" style="flex:1 1 440px"><h2 class="d" style="margin:0 0 6px;font-size:24px">Claiming</h2><details open style="border-top:1px solid #EFE9DB;padding:14px 4px"><summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:32px;list-style:none;display:flex;justify-content:space-between;gap:12px">How do I claim an item?<span style="color:#EA7A1C">+</span></summary><p style="margin:8px 0 0;color:#3D4D44;line-height:1.65;max-width:680px">Open the item, answer the private questions and pay the claim fee by M-Pesa. You get a pickup code.</p></details><details style="border-top:1px solid #EFE9DB;padding:14px 4px"><summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:32px;list-style:none;display:flex;justify-content:space-between;gap:12px">Why do you ask for a fee?<span style="color:#EA7A1C">+</span></summary><p style="margin:8px 0 0;color:#3D4D44;line-height:1.65;max-width:680px">The fee covers agents who keep items safe and the reward for the finder.</p></details></div><div class="card" style="flex:1 1 440px"><h2 class="d" style="margin:0 0 6px;font-size:24px">Privacy & safety</h2><details open style="border-top:1px solid #EFE9DB;padding:14px 4px"><summary style="cursor:pointer;font-weight:700;font-size:16px;min-height:32px;list-style:none;display:flex;justify-content:space-between;gap:12px">Why can I not see photos of documents?<span style="color:#EA7A1C">+</span></summary><p style="margin:8px 0 0;color:#3D4D44;line-height:1.65;max-width:680px">Documents never show a picture. We show masked clues so only the real owner can recognise them.</p></details></div></div><h2 class="d" style="margin:10px 0 0;font-size:28px;text-align:center">Still stuck?</h2><div style="display:flex;gap:16px;flex-wrap:wrap"><div class="card" style="flex:1 1 220px"><b>Email</b><div class="help" style="margin-top:4px">Reply within one working day</div><a href="#" style="font-weight:700;display:inline-block;margin-top:10px">support@return4me.co.ke</a></div><div class="card" style="flex:1 1 220px"><b>Phone</b><div class="help" style="margin-top:4px">Mon to Fri, 8am to 5pm</div><a href="#" style="font-weight:700;display:inline-block;margin-top:10px">+254 700 000 000</a></div><div class="card" style="flex:1 1 220px"><b>Agent support</b><div class="help" style="margin-top:4px">For approved agents only</div><a href="#" style="font-weight:700;display:inline-block;margin-top:10px">Open from your portal</a></div></div>
+</sc-if>
+<sc-if value="{{ v_privacy }}" hint-placeholder-val="{{ false }}">
+<div style="text-align:center"><div class="eyebrow">Legal</div><h1 class="d" style="margin:6px 0 0;font-size:44px;font-weight:800;color:#0B3B26">Privacy policy</h1><p style="margin:6px auto 0;color:#3D4D44;line-height:1.55;max-width:600px">Last updated 1 December 2026.</p></div><div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><nav class="card" style="flex:0 1 260px;position:sticky;top:96px;padding:12px" aria-label="Contents"><div class="help" style="font-weight:800;letter-spacing:.1em;padding:6px 12px">ON THIS PAGE</div><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:700;background:#E3EFE6;color:#0B3B26">What we collect</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">How we use it</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Documents and identity details</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Who sees what</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">How long we keep it</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Your rights</a></nav><article class="card" style="flex:1 1 560px;padding:32px"><section style="padding-top:0px"><h2 class="d" style="margin:0 0 8px;font-size:26px">1. What we collect</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">2. How we use it</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">3. Documents and identity details</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">4. Who sees what</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">5. How long we keep it</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">6. Your rights</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section></article></div>
+</sc-if>
+<sc-if value="{{ v_terms }}" hint-placeholder-val="{{ false }}">
+<div style="text-align:center"><div class="eyebrow">Legal</div><h1 class="d" style="margin:6px 0 0;font-size:44px;font-weight:800;color:#0B3B26">Terms of use</h1><p style="margin:6px auto 0;color:#3D4D44;line-height:1.55;max-width:600px">Last updated 1 December 2026.</p></div><div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start"><nav class="card" style="flex:0 1 260px;position:sticky;top:96px;padding:12px" aria-label="Contents"><div class="help" style="font-weight:800;letter-spacing:.1em;padding:6px 12px">ON THIS PAGE</div><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:700;background:#E3EFE6;color:#0B3B26">Using Return4me</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Reporting a found item</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Claiming an item and fees</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Agents and custody</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Payments and refunds</a><a href="#" style="display:block;padding:8px 12px;border-radius:10px;color:#3D4D44;text-decoration:none;font-weight:600;">Contact</a></nav><article class="card" style="flex:1 1 560px;padding:32px"><section style="padding-top:0px"><h2 class="d" style="margin:0 0 8px;font-size:26px">1. Using Return4me</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">2. Reporting a found item</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">3. Claiming an item and fees</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">4. Agents and custody</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">5. Payments and refunds</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section><section style="padding-top:28px"><h2 class="d" style="margin:0 0 8px;font-size:26px">6. Contact</h2><p style="margin:0;color:#3D4D44;line-height:1.75;max-width:680px">Layout sample only. The published text from your legal pages is placed here, with its own headings and lists. Keep line length near 70 characters and body text at 16px.</p></section></article></div>
+</sc-if>
+<sc-if value="{{ v_activate_loading }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#E3EFE6;color:#0B3B26;display:inline-grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="spin"><path d="M21 12a9 9 0 1 1-6.2-8.6"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">Activating your account</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">Hold on a moment while we confirm your email.</p></div>
+</sc-if>
+<sc-if value="{{ v_activate_success }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#E3EFE6;color:#16834A;display:inline-grid;place-items:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">Your account is active</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">Thanks for confirming your email. You can sign in with your phone number and an emailed code.</p><a href="Auth.dc.html" class="btn btn-p" style="margin-top:20px">Sign in</a></div>
+</sc-if>
+<sc-if value="{{ v_activate_expired }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#FCE9D6;color:#8A3E0B;display:inline-grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">This link has expired</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">Activation links work for 24 hours. We can send you a new one.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap"><button class="btn btn-p">Send a new link</button><a href="#" class="btn btn-g">Contact support</a></div></div>
+</sc-if>
+<sc-if value="{{ v_agent_activated }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#E3EFE6;color:#16834A;display:inline-grid;place-items:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">Agent email confirmed</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">Thanks. Your application now goes to review. We will email you about the site visit.</p><a href="AgentStates.dc.html" class="btn btn-p" style="margin-top:20px">Open agent portal</a></div>
+</sc-if>
+<sc-if value="{{ v_not_found }}" hint-placeholder-val="{{ false }}">
+<div style="text-align:center;padding:40px 0"><div class="d" style="font-size:140px;font-weight:800;line-height:1;color:#0B3B26">4<span style="color:#EA7A1C">0</span>4</div><h1 class="d" style="margin:10px 0 6px;font-size:34px">We could not find that page</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:460px">It may have moved, or the link is not right. Looking for an item? Try the search.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap"><a href="Main.dc.html" class="btn btn-p">Back to home</a><a href="Browse.dc.html" class="btn btn-g">Browse found items</a></div></div>
+</sc-if>
+<sc-if value="{{ v_crash }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#FDF1EF;color:#B42318;display:inline-grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">Something went wrong</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">The page hit an unexpected problem. Your reports and claims are safe. Reload to try again.</p><div style="display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap"><button class="btn btn-p">Reload the page</button><a href="Main.dc.html" class="btn btn-g">Back to home</a></div><div class="m help" style="margin-top:18px">Error ID 7F3A-92C1 · quote this to support</div></div>
+</sc-if>
+<sc-if value="{{ v_offline }}" hint-placeholder-val="{{ false }}">
+<div class="card" style="max-width:560px;margin:40px auto;width:100%;text-align:center;padding:44px 28px"><span style="width:68px;height:68px;border-radius:50%;background:#EFE9DB;color:#3D4D44;display:inline-grid;place-items:center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01M3 3l18 18"></path></svg></span><h1 class="d" style="margin:16px 0 6px;font-size:32px">You are offline</h1><p style="margin:0 auto;color:#3D4D44;line-height:1.55;max-width:420px">We cannot reach Return4me right now. Check your connection. We will keep your place and retry when you are back.</p><button class="btn btn-p" style="margin-top:20px">Try again</button></div>
+</sc-if></div><sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'help', toast: '',  }; }
+  
+  renderVals() {
+    const s = this.state, V = [["help", "Help centre"], ["privacy", "Privacy policy"], ["terms", "Terms of use"], ["activate-loading", "Activating"], ["activate-success", "Activated"], ["activate-expired", "Link expired"], ["agent-activated", "Agent activated"], ["not-found", "404"], ["crash", "Something broke"], ["offline", "Offline"]];
+    const tabs = V.map(([k, l]) => ({ label: l, on: s.v === k, cls: 'tab' + (s.v === k ? ' on' : ''), go: () => this.setState({ v: k }) }));
+    const flags = {}; V.forEach(([k]) => flags['v_' + k.replace(/-/g, '_')] = s.v === k);
+    const say = (m) => { this.setState({ toast: m }); setTimeout(() => this.setState({ toast: '' }), 2600); };
+    return { tabs, ...flags, toastOn: !!s.toast, toast: s.toast };
+  }
+}
+</script>
+</body>
+</html>

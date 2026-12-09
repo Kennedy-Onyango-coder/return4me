@@ -196,13 +196,6 @@ describe('WS2/WS5 — a figure the payload did not carry is never rendered as 0'
 });
 
 describe('WS4 — the Audit Log section mounts one read-only panel', () => {
-  // Notifications are mounted earlier in AdminView's content column. Use the
-  // stable section comment immediately after Audit Log, not the historical source order.
-  const section = sliceBetween(
-    adminView,
-    "{activeTab === 'audit' && (",
-    '          STAGE 3C — SECTION: NOTIFICATION OUTBOX (BATCH A2 / N9)',
-  );
   // The slice runs from the audit section to the NEXT section rendered after it,
   // which is `security` (ADMIN_SECTION_IDS order: … strikes, security, audit). The
   // end marker used to be `notifications`, which sits BEFORE `audit` in the file, so

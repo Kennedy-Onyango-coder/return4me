@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Return4me · Emails and link previews</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+body{margin:0;background:#F7F4EC;color:#0F2419;font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+a{color:#145236}a:hover{color:#0B3B26}
+img{display:block;max-width:100%}
+.d{font-family:'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;letter-spacing:-0.025em}
+.m{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{width:100%;max-width:1280px;margin:0 auto;padding:0 32px}
+.nav{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.88);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid #E4DDCC}
+.navin{display:flex;align-items:center;gap:24px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}
+.links a{position:relative;padding:10px 14px;border-radius:10px;font-size:14.5px;font-weight:600;color:#3D4D44;text-decoration:none;transition:color .2s,background .2s}
+.links a:hover{background:#EEE8DA;color:#0B3B26}
+.links a.on{color:#0B3B26}
+.links a.on::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
+.acts{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font:700 15px 'Plus Jakarta Sans',sans-serif;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .2s,background .2s,box-shadow .25s,border-color .2s;white-space:nowrap}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(11,59,38,.7)}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn .arr{transition:transform .25s}.btn:hover .arr{transform:translateX(4px)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.rv{animation:rise .6s cubic-bezier(.2,.7,.2,1) both}
+.in{width:100%;min-height:50px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans',sans-serif;color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}
+.in::placeholder{color:#6B786F}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:13.5px;font-weight:800}
+.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.stp{display:flex;flex-direction:column;align-items:center;gap:8px;flex:1;font-size:13px;font-weight:700;color:#56655C;text-align:center}
+.stp .c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #D9D1BE;background:#fff;transition:all .4s}
+.stp.done .c{background:#0B3B26;border-color:#0B3B26;color:#fff}
+.stp.cur .c{border-color:#EA7A1C;color:#B65410;box-shadow:0 0 0 5px rgba(234,122,28,.18)}
+.stp.cur{color:#0F2419}
+.bar{height:4px;border-radius:4px;background:#E4DDCC;overflow:hidden}
+.bar i{display:block;height:100%;background:#EA7A1C;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.drop{border:2px dashed #D9CBAE;border-radius:22px;background:#FBF8F1;padding:40px 24px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;transition:border-color .3s,background .3s}
+.drop:hover{border-color:#EA7A1C;background:#FDF6EC}
+@keyframes scan{0%{top:0}50%{top:calc(100% - 3px)}100%{top:0}}
+.scan{position:absolute;left:0;right:0;height:3px;background:#EA7A1C;box-shadow:0 0 18px 4px rgba(234,122,28,.55);animation:scan 2.4s ease-in-out infinite}
+.ph{background:radial-gradient(120% 90% at 50% 30%,#F4EFE3 0%,#E2DACA 100%)}
+.agentopt{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1.5px solid #E4DDCC;background:#fff;cursor:pointer;text-align:left;font-family:inherit;color:#0F2419;transition:all .25s;width:100%}
+.agentopt:hover{border-color:#145236}
+.agentopt.on{border-color:#0B3B26;background:#E3EFE6;box-shadow:0 0 0 3px rgba(11,59,38,.12)}
+.radio{width:22px;height:22px;border-radius:50%;border:2px solid #B9B09A;flex:none;display:flex;align-items:center;justify-content:center}
+.agentopt.on .radio{border-color:#0B3B26}
+.agentopt.on .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#0B3B26}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.pop{animation:pop .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg)}to{opacity:1;transform:none}}
+.code span{display:inline-block;animation:flip .5s cubic-bezier(.2,.7,.2,1) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvedit{min-height:44px;padding:0 10px;border:0;background:none;color:#145236;font:700 13.5px 'Plus Jakarta Sans';cursor:pointer}.rvedit:hover{color:#0B3B26;text-decoration:underline}
+@media (max-width:760px){.wrap{padding:0 16px}.links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}.stp span.t{display:none}}
+
+
+.vtabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px;border-radius:16px;background:#fff;border:1px dashed #D9CBAE}
+.vtabs .vl{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#8A7A57;align-self:center;padding:0 8px}
+.tab{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid transparent;background:none;font:700 13.5px 'Plus Jakarta Sans';color:#3D4D44;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .2s,color .2s}
+.tab:hover{background:#EEE8DA;color:#0B3B26}.tab.on{background:#0B3B26;color:#fff}
+.card{padding:24px;border-radius:24px;background:#fff;border:1px solid #E4DDCC}
+.in{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #D9D1BE;background:#fff;font:500 15px 'Plus Jakarta Sans';color:#0F2419;transition:border-color .2s,box-shadow .2s}
+.in:focus{outline:none;border-color:#145236;box-shadow:0 0 0 4px rgba(20,82,54,.15)}.in::placeholder{color:#6B786F}
+.in.err{border-color:#B42318;box-shadow:0 0 0 4px rgba(180,35,24,.12)}
+.fld{display:flex;flex-direction:column;gap:8px}.lbl{font-size:13.5px;font-weight:800}.help{font-size:12.5px;color:#56655C;line-height:1.5}
+.btn-p{background:#0B3B26;color:#fff}.btn-p:hover{background:#145236;color:#fff;transform:translateY(-1px)}
+.btn-g{background:#fff;color:#0B3B26;border-color:#D9D1BE}.btn-g:hover{border-color:#0B3B26;color:#0B3B26}
+.btn-o{background:#EA7A1C;color:#1F1003}.btn-o:hover{background:#F28B2E;color:#1F1003}
+.btn-r{background:#B42318;color:#fff}.btn-r:hover{background:#912018;color:#fff}
+.btn-l{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.32)}.btn-l:hover{background:rgba(255,255,255,.14);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.bn{padding:14px 16px;border-radius:14px;font-size:14px;line-height:1.55}
+.bn.n-ok{background:#E3EFE6;color:#0B3B26}.bn.n-warn{background:#FCE9D6;color:#5C2A06}.bn.n-bad{background:#FDF1EF;color:#7A1710}.bn.n-neu{background:#F1ECDF;color:#3D4D44}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.rv{animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 1s linear infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(234,122,28,.45)}50%{box-shadow:0 0 0 10px rgba(234,122,28,0)}}
+.pulse{animation:pulse 2s ease-out infinite}
+.scrim{position:fixed;inset:0;background:rgba(7,33,21,.55);display:grid;place-items:center;padding:20px;z-index:50;animation:fade .25s both}
+.dlg{width:100%;max-width:520px;background:#fff;border-radius:24px;padding:26px;display:flex;flex-direction:column;gap:14px;animation:pop .4s cubic-bezier(.2,.7,.2,1) both}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#0B3B26;color:#fff;padding:14px 20px;border-radius:14px;font-weight:700;font-size:14px;z-index:60;animation:pop .4s both;box-shadow:0 20px 40px -20px rgba(0,0,0,.5)}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#B65410}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:760px){.wrap{padding:0 16px}}
+
+</style>
+</helmet>
+<div style="min-height:100vh;overflow-x:hidden;padding-bottom:80px"><header class="nav"><div class="wrap navin"><a href="Main.dc.html" aria-label="Return4me home"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style="height: 42px; width: auto"></a>
+<nav class="links" aria-label="Main"><a href="Main.dc.html">Home</a><a href="Browse.dc.html">Browse found items</a><a href="ReportLost.dc.html">I Lost Something</a><a href="ReportFound.dc.html">I Found Something</a><a href="BecomeAgent.dc.html">Become an Agent</a></nav>
+<div class="acts"><a href="Claimant.dc.html" class="btn btn-g">My Account</a></div></div></header><div class="wrap" style="max-width:1100px;padding-top:24px;display:flex;flex-direction:column;gap:22px"><div class="vtabs" role="tablist" aria-label="Screens"><span class="vl">SCREEN</span><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="6"><button role="tab" class="{{ t.cls }}" aria-selected="{{ t.on }}" onClick="{{ t.go }}">{{ t.label }}</button></sc-for></div><sc-if value="{{ isEmail }}" hint-placeholder-val="{{ true }}"><div class="rv" key="{{ em.id }}" style="margin:0 auto;width:100%;max-width:640px;background:#E9E4D6;padding:26px;border-radius:22px"><div style="font-size:12px;color:#6B786F;margin-bottom:10px;text-align:center">Inbox preview: <b>{{ em.subject }}</b></div><div style="background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 20px 40px -28px rgba(11,59,38,.5)"><div style="background:#0B3B26;padding:20px 28px"><span style="display:inline-block;background:#fff;border-radius:10px;padding:6px 10px"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height:28px"></span></div><div style="padding:30px 28px;display:flex;flex-direction:column;gap:14px"><h1 class="d" style="margin:0;font-size:28px;color:#0B3B26;line-height:1.1">{{ em.heading }}</h1><p style="margin:0;font-size:16px;line-height:1.6;color:#3D4D44">{{ em.body }}</p><sc-if value="{{ em.code }}" hint-placeholder-val="{{ true }}"><div class="m" style="padding:18px;border-radius:14px;background:#F7F4EC;border:1px dashed #D9CBAE;text-align:center;font-size:32px;font-weight:600;letter-spacing:.12em;color:#0B3B26">{{ em.code }}</div></sc-if><sc-if value="{{ em.cta }}" hint-placeholder-val="{{ true }}"><a href="#" style="align-self:flex-start;display:inline-block;background:#EA7A1C;color:#1F1003;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px">{{ em.cta }}</a></sc-if><p style="margin:6px 0 0;font-size:13.5px;line-height:1.55;color:#56655C">{{ em.note }}</p></div><div style="background:#F7F4EC;padding:18px 28px;font-size:12.5px;color:#6B786F;line-height:1.6;border-top:1px solid #E4DDCC">Return4me · Nairobi, Kenya · <a href="#">Help</a> · <a href="#">Privacy</a><br>You are getting this because of activity on your account. Email is the only way we alert you.</div></div></div><p class="help" style="text-align:center;margin:0">One shared layout for all 13 emails. 600px wide, one button, one note.</p></sc-if>
+<sc-if value="{{ v_og_item }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px;align-items:center"><div style="width:100%;max-width:720px;aspect-ratio:1200/630;position:relative;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(11,59,38,.6);border:1px solid #E4DDCC"><div style="position:absolute;left:0;top:0;transform:scale(.6);transform-origin:0 0"><div style="width:1200px;height:630px;background:#F7F4EC;display:flex;flex-direction:column"><div style="flex:1;display:flex;gap:48px;padding:48px 56px 0"><div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px"><div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height:44px"><span style="background:#EA7A1C;color:#1F1003;padding:8px 16px;border-radius:999px;font-size:20px;font-weight:800;letter-spacing:.14em">FOUND ITEM</span></div><div><div style="font-size:20px;font-weight:800;letter-spacing:.14em;color:#B65410">ELECTRONICS</div><div class="d" style="font-size:78px;font-weight:800;line-height:1;margin-top:8px;color:#0F2419">TV remote</div><div style="font-size:26px;color:#3D4D44;margin-top:14px;line-height:1.4">Kiambiu, Kamukunji<br>9 Oct 2026</div></div></div><div style="width:420px;height:420px;border-radius:28px;background:radial-gradient(120% 90% at 50% 30%,#F4EFE3,#E2DACA);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 200 140" width="70%"><ellipse cx="100" cy="122" rx="40" ry="6" fill="#000" opacity=".08"></ellipse><rect x="80" y="18" width="40" height="102" rx="14" fill="#1C1F1E" transform="rotate(-14 100 70)"></rect><circle cx="96" cy="38" r="5" fill="#C9372C"></circle></svg></div></div><div style="background:#0B3B26;color:#fff;padding:22px 56px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:24px;color:#CFE3D6">Is it yours? Scan to claim.</div><div class="m" style="font-size:26px;font-weight:600">return4me.co.ke/item/R4M-801YAI</div></div></div></div></div><div class="help">1200 × 630. Shown when someone shares the link on WhatsApp, Facebook, X or Telegram.</div></div>
+</sc-if>
+<sc-if value="{{ v_og_document }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px;align-items:center"><div style="width:100%;max-width:720px;aspect-ratio:1200/630;position:relative;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(11,59,38,.6);border:1px solid #E4DDCC"><div style="position:absolute;left:0;top:0;transform:scale(.6);transform-origin:0 0"><div style="width:1200px;height:630px;background:#F7F4EC;display:flex;flex-direction:column"><div style="flex:1;display:flex;gap:48px;padding:48px 56px 0"><div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;padding-bottom:28px"><div style="display:flex;justify-content:space-between;align-items:center"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height:44px"><span style="background:#0B3B26;color:#F5B37A;padding:8px 16px;border-radius:999px;font-size:20px;font-weight:800;letter-spacing:.14em">FOUND DOCUMENT</span></div><div><div style="font-size:20px;font-weight:800;letter-spacing:.14em;color:#B65410">SENSITIVE DOCUMENT</div><div class="d" style="font-size:78px;font-weight:800;line-height:1;margin-top:8px;color:#0F2419">National ID Card</div><div style="font-size:26px;color:#3D4D44;margin-top:14px;line-height:1.4">Name J•••• W•••• K•••• · ID ends ••17<br>Starehe · 5 Dec 2026</div></div></div><div style="width:420px;height:420px;border-radius:28px;background-color:#0B3B26;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 2px,transparent 2px 16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#F5B37A"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg><div style="font-size:20px;font-weight:800;letter-spacing:.1em">PHOTO WITHHELD</div></div></div><div style="background:#0B3B26;color:#fff;padding:22px 56px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:24px;color:#CFE3D6">Prove it privately. Scan to start.</div><div class="m" style="font-size:26px;font-weight:600">return4me.co.ke/item/R4M-801YAI</div></div></div></div></div><div class="help">1200 × 630. Shown when someone shares the link on WhatsApp, Facebook, X or Telegram. Documents never show a photo, even here.</div></div>
+</sc-if>
+<sc-if value="{{ v_og_default }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px;align-items:center"><div style="width:100%;max-width:720px;aspect-ratio:1200/630;position:relative;border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(11,59,38,.6);border:1px solid #E4DDCC"><div style="position:absolute;left:0;top:0;transform:scale(.6);transform-origin:0 0"><div style="width:1200px;height:630px;background:#0B3B26;color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:56px 64px;background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.03) 0 2px,transparent 2px 18px)"><span style="align-self:flex-start;background:#fff;border-radius:16px;padding:12px 18px"><img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style="height:52px"></span><div><div class="d" style="font-size:84px;font-weight:800;line-height:.98;max-width:900px">Lost it? Found it? <span style="color:#EA7A1C">Return4me.</span></div><div style="font-size:30px;color:#CFE3D6;margin-top:18px">Kenya's safe way to get lost things back to their owners.</div></div><div class="m" style="font-size:26px;color:#F5A25C">return4me.co.ke</div></div></div></div><div class="help">1200 × 630. Shown when someone shares the link on WhatsApp, Facebook, X or Telegram.</div></div>
+</sc-if></div><sc-if value="{{ toastOn }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'signin', toast: '',  }; }
+  
+  renderVals() {
+    const s = this.state, V = [["signin", "Sign-in code"], ["activate", "Activate account"], ["match", "Possible match"], ["claimcode", "Claim code"], ["pickup", "Pickup code"], ["paid", "Payment received"], ["handed", "Item handed over"], ["finder", "Finder: item collected"], ["agentpay", "Agent: payment confirmed"], ["phone", "Phone change"], ["email", "Email change"], ["delete", "Data deletion"], ["admin", "Admin alert"], ["og-item", "Link preview \u00b7 item"], ["og-document", "Link preview \u00b7 document"], ["og-default", "Link preview \u00b7 default"]];
+    const tabs = V.map(([k, l]) => ({ label: l, on: s.v === k, cls: 'tab' + (s.v === k ? ' on' : ''), go: () => this.setState({ v: k }) }));
+    const flags = {}; V.forEach(([k]) => flags['v_' + k.replace(/-/g, '_')] = s.v === k);
+    const say = (m) => { this.setState({ toast: m }); setTimeout(() => this.setState({ toast: '' }), 2600); };
+    const E = [["signin", "Sign-in code", "Your Return4me sign-in code", "Your sign-in code", "Use this code to sign in. It expires in 10 minutes.", "842 913", null, "If you did not try to sign in, ignore this email."], ["activate", "Activate account", "Confirm your email", "Confirm your email", "Thanks for registering. Confirm your email to finish creating your account.", null, "Confirm email", "This link works for 24 hours."], ["match", "Possible match", "A possible match for your lost item", "We may have found your item", "A brown leather wallet was found in Nairobi City. Check the masked details and start a claim if it is yours.", null, "View the item", "We never share your contact details with the finder."], ["claimcode", "Claim code", "Your claim is open", "Your claim is open", "Pay the claim fee by M-Pesa to get your pickup code.", "R4M-9K2PQ", "Finish payment", "Keep this code private."], ["pickup", "Pickup code", "Your pickup code", "Your pickup code is ready", "Show this code and your ID to the agent at Furusato Japanese Restaurant, Westlands.", "R4M-9K2PQ", null, "The agent will not release the item without it."], ["paid", "Payment received", "Payment received", "We got your payment", "KES 300 received for Paper Punch. M-Pesa receipt SLK4X9P2QA.", null, "See my pickup code", "Keep this email as your receipt."], ["handed", "Item handed over", "Item handed over", "Your item was handed over", "The agent confirmed the handover of Paper Punch. This claim is now closed.", null, null, "Lost something else? You can report it any time."], ["finder", "Finder: item collected", "The owner collected your item", "The owner collected your item", "Thank you for being honest. Your KES 100 reward is on its way by M-Pesa.", null, "Track my report", "Only you can open this link."], ["agentpay", "Agent: payment confirmed", "Payout confirmed", "Payout confirmed", "KES 50 was sent to M-Pesa 0722 \u2022\u2022\u2022 410 for handover R4M-717HER.", null, "Open agent portal", "Questions? Reply to this email."], ["phone", "Phone change", "Confirm your new phone number", "Confirm your new phone number", "Use this code to confirm 0733 \u2022\u2022\u2022 901 as your new sign-in number.", "507 224", null, "If this was not you, change your email and contact support now."], ["email", "Email change", "Confirm your new email", "Confirm your new email", "Someone asked to change your email to n\u2022\u2022\u2022\u2022@gmail.com.", null, "Confirm change", "If this was not you, ignore this email and nothing changes."], ["delete", "Data deletion", "We received your deletion request", "We received your request", "We will review it and email you the result within 30 days.", null, null, "Changed your mind? Reply to this email before then."], ["admin", "Admin alert", "Admin: payout destination change", "Payout destination change", "Furusato asked to move payouts to Equity \u2022\u2022\u2022 6621. An administrator must approve it.", null, "Review in console", "This alert goes to administrators only."]];
+    const em = E.find(e => e[0] === s.v) || E[0];
+    return { tabs, ...flags, isEmail: E.some(e => e[0] === s.v), em: { id: em[0], subject: em[2], heading: em[3], body: em[4], code: em[5] || '', cta: em[6] || '', note: em[7] }, toastOn: !!s.toast, toast: s.toast };
+  }
+}
+</script>
+</body>
+</html>

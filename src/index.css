@@ -14,6 +14,17 @@
 /* STEP 3 - the admin SECTIONS artboard layer, re-keyed onto the same admin page
    root and loaded after the shell artboard so its section/dialog rules win. */
 @import "./styles/r4m-ui/pages/admin-sections.css";
+/* SECOND PASS - the six boards that were missing from the first handoff
+   (NEW_SCREENS.md), installed as page layers ahead of their ports. Each sheet is
+   byte-identical to design/return4me-design-handoff/styles/pages/<page>.css and
+   paints only its own `[data-r4m-page="..."]` root, so nothing below is affected
+   until a screen sets one of these keys. */
+@import "./styles/r4m-ui/pages/account-more.css";
+@import "./styles/r4m-ui/pages/agent-states.css";
+@import "./styles/r4m-ui/pages/finder-extra.css";
+@import "./styles/r4m-ui/pages/staff-auth.css";
+@import "./styles/r4m-ui/pages/support.css";
+@import "./styles/r4m-ui/pages/emails.css";
 @import "./styles/r4m-ui/components.css";
 @import "./styles/r4m-ui/r2-reporting-overrides.css";
 @import "./styles/r4m-ui/r3-public-overrides.css";

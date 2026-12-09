@@ -1,0 +1,95 @@
+// GENERATED from mockup-source/Support.dc.html, state "activate-success". Do not restyle.
+// Exact rendered markup of the artboard. Copy this structure, class names and inline styles
+// into the real component, then replace sample text marked {/* bind: ... */} with real data
+// and wire the handlers noted as /* onClick -> name */. CSS: styles/r4m-ui.base.css + styles/pages/*.css.
+/* eslint-disable */
+export default function SupportActivateSuccessReference() {
+  return (
+    <>
+    <div style={{ minHeight: "100vh", overflowX: "hidden", paddingBottom: "80px" }}>
+      <header className="nav">
+        <div className="wrap navin">
+          <a href="/" aria-label="Return4me home">
+            <img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" style={{ height: "42px", width: "auto" }} />
+          </a>
+          <nav className="links" aria-label="Main">
+            <a href="/">
+              Home
+            </a>
+            <a href="/lost">
+              Browse found items
+            </a>
+            <a href="/report-lost">
+              I Lost Something
+            </a>
+            <a href="/found">
+              I Found Something
+            </a>
+            <a href="/become-an-agent">
+              Become an Agent
+            </a>
+          </nav>
+          <div className="acts">
+            <a href="/account" className="btn btn-g">
+              My Account
+            </a>
+          </div>
+        </div>
+      </header>
+      <div className="wrap" style={{ maxWidth: "1180px", paddingTop: "24px", display: "flex", flexDirection: "column", gap: "22px" }}>
+        <div className="vtabs" role="tablist" aria-label="Screens">
+          <span className="vl">
+            SCREEN
+          </span>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Help centre
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Privacy policy
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Terms of use
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Activating
+          </button>
+          <button role="tab" className="tab on" aria-selected="true" /* onClick -> t.go */>
+            {/* bind: t.label */}Activated
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Link expired
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Agent activated
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}404
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Something broke
+          </button>
+          <button role="tab" className="tab" aria-selected="" /* onClick -> t.go */>
+            {/* bind: t.label */}Offline
+          </button>
+        </div>
+        <div className="card" style={{ maxWidth: "560px", margin: "40px auto", width: "100%", textAlign: "center", padding: "44px 28px" }}>
+          <span style={{ width: "68px", height: "68px", borderRadius: "50%", background: "#E3EFE6", color: "#16834A", display: "inline-grid", placeItems: "center" }}>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </span>
+          <h1 className="d" style={{ margin: "16px 0 6px", fontSize: "32px" }}>
+            Your account is active
+          </h1>
+          <p style={{ margin: "0 auto", color: "#3D4D44", lineHeight: "1.55", maxWidth: "420px" }}>
+            Thanks for confirming your email. You can sign in with your phone number and an emailed code.
+          </p>
+          <a href="/sign-in" className="btn btn-p" style={{ marginTop: "20px" }}>
+            Sign in
+          </a>
+        </div>
+      </div>
+    </div>
+    </>
+  );
+}
