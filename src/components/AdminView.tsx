@@ -72,6 +72,19 @@ import { filterAdminAgents, hasUsableCoordinates } from './admin/agents/agentDir
 import AgentHubTable from './admin/agents/AdminAgentHubTable';
 import AdminAgentHubDetail from './admin/agents/AdminAgentHubDetail';
 import { agentHubRowWindowText, paginateAgentHubRows } from './admin/agents/agentHubBoard';
+import FoundItemsTable from './admin/foundItems/AdminFoundItemsTable';
+import AdminFoundItemsDetail from './admin/foundItems/AdminFoundItemsDetail';
+import {
+  FOUND_ITEMS_QUICK_FILTERS,
+  foundItemHasActiveFilters,
+  foundItemMatchesQuick,
+  foundItemQueueTiles,
+  foundItemsRowWindowText,
+  paginateFoundItems,
+  summarizeFoundItems,
+  type FoundItemQuickFilter,
+} from './admin/foundItems/foundItemsBoard';
+import AdminKpiStrip from './admin/shared/AdminKpiStrip';
 
 // PHASE 11A: read-only lost-report visibility for administrators.
 import LostReportsAdministration from './admin/lostReports/LostReportsAdministration';
@@ -678,6 +691,28 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [itemCategoryFilter, setItemCategoryFilter] = useState('all');
   const [itemFlagFilter, setItemFlagFilter] = useState('all');
   const [itemArchiveFilter, setItemArchiveFilter] = useState<'active' | 'archived' | 'withdrawn' | 'all'>('active');
+  // STEP 9 (GROUP H - item 8) — the drawn Found Items board's own state: the
+  // drawn chip row, which page of the loaded items the footer strip is on, which
+  // item's panel is open and which item's FULL RECORD is open below the board.
+  // None of them issues a request: every one of them only chooses what to show of
+  // the rows this dashboard read already returned.
+  //
+  // The selection is tri-valued for the same reason the Agent Hub board's is
+  // (STEP 8): `undefined` means nobody has chosen yet, so the board opens with the
+  // first item the filters return - the drawing's own opening state, a filled
+  // panel. A hub id means that is their pick. `null` means they closed the panel,
+  // and it stays closed instead of re-selecting itself.
+  const [itemQuickFilter, setItemQuickFilter] = useState<FoundItemQuickFilter>('all');
+  const [itemPage, setItemPage] = useState(1);
+  const [selectedItemId, setSelectedItemId] = useState<string | null | undefined>(undefined);
+  const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
+  // A filter change starts at the first page: page 3 of the previous result set is
+  // meaningless for the new one, and the drawn pager is the only way back.
+  useEffect(() => {
+    setItemPage(1);
+  }, [itemSearch, itemStatusFilter, itemFlagFilter, itemArchiveFilter, itemCategoryFilter, itemQuickFilter]);
+
+
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const lightboxCloseRef = useRef<HTMLDivElement | null>(null);
 
@@ -4693,36 +4728,51 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           {activeTab === 'found_items' && (
             <div className="r4m-admin-page r4m-admin-page--found_items space-y-6">
               <AdminSnapshotFreshness section="Found Items" loadedAt={dashboardLoadedAt} loading={dashboardLoading} stale={dashboardStale} />
-              <div className="r4m-admin-workspace-metrics" role="group" aria-label="Found item record views">
-                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'active'} onClick={() => { setItemArchiveFilter('active'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
-                  <span className="r4m-admin-workspace-metric__label">Active workspace</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Items still in active operations</span>
-                </button>
-                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'archived'} onClick={() => { setItemArchiveFilter('archived'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
-                  <span className="r4m-admin-workspace-metric__label">Archived</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => Boolean(item.archived_at)).length}</strong><span className="r4m-admin-workspace-metric__hint">Hidden from active work; restorable</span>
-                </button>
-                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemArchiveFilter === 'withdrawn'} onClick={() => { setItemArchiveFilter('withdrawn'); setItemFlagFilter('all'); setItemStatusFilter('all'); }}>
-                  <span className="r4m-admin-workspace-metric__label">Withdrawn listings</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => Boolean(item.withdrawn_at) && !item.archived_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Removed from public discovery</span>
-                </button>
-                <button type="button" className="r4m-admin-workspace-metric" aria-pressed={itemFlagFilter === 'flagged'} onClick={() => { setItemArchiveFilter('all'); setItemFlagFilter('flagged'); setItemStatusFilter('all'); }}>
-                  <span className="r4m-admin-workspace-metric__label">Flagged for review</span><strong className="r4m-admin-workspace-metric__value">{dashboardData.items.filter((item: any) => item.flaggedForReview && !item.archived_at && !item.withdrawn_at).length}</strong><span className="r4m-admin-workspace-metric__hint">Open the Manual Review queue</span>
-                </button>
-              </div>
-              <p className="r4m-admin-workspace-note">Archiving removes an eligible record from the active workspace while retaining its history. Withdrawing removes its public listing and also moves it out of the active view. Use the record-view filter to find either later.</p>
+              {/* STEP 9 (GROUP H - item 8) — the drawn KPI strip: ITEMS IN
+                  OPERATIONS / AT AGENT STATION / FLAGGED / LEGAL HOLD, counted from
+                  the rows this dashboard read returned. The four pressable metric
+                  tiles this replaces were archive shortcuts; the drawn board
+                  carries that choice in the `Record view` select of the filter card,
+                  so nothing became unreachable. The tiles are not controls. */}
+              <AdminKpiStrip
+                label={'Found items summary'}
+                items={foundItemQueueTiles(summarizeFoundItems(dashboardData.items))}
+              />
               {/* Filters Panel */}
-              <div className="bg-[var(--appearance-surface)] border border-[var(--appearance-border)] rounded-2xl p-5 shadow-sm space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-                  {/* Search bar */}
-                  <Input
-                    label="Search Items"
-                    id="item-search"
-                    type="text"
-                    value={itemSearch}
-                    onChange={(e) => setItemSearch(e.target.value)}
-                    placeholder="Search by Code, OCR info, Location, Phone..."
-                    className="md:col-span-2"
-                  />
+              {/* STEP 9 (GROUP H - item 8) — the drawn card: a search field, the
+                  five chips and the discrete selects. The three filters that
+                  already existed keep their visible labels and their ids (a label
+                  demoted to sr-only was a regression this console has already fixed
+                  once), and the chips are the drawn extra - each one is a state
+                  these rows carry, so no chip can empty the table by selecting a
+                  queue this board does not show. `Export CSV` is absent because
+                  there is no export endpoint, and its slot carries `Clear filters` -
+                  the one control this card actually has. */}
+              <div className="r4m-admin-filter-bar">
+                <Input
+                  label="Search Items"
+                  id="item-search"
+                  type="text"
+                  value={itemSearch}
+                  onChange={(e) => setItemSearch(e.target.value)}
+                  placeholder="Search by Code, OCR info, Location, Phone..."
+                />
 
-                  {/* Status filter */}
+                <div className="r4m-admin-chip-row">
+                  {FOUND_ITEMS_QUICK_FILTERS.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      className="r4m-admin-chip"
+                      aria-pressed={itemQuickFilter === chip.key}
+                      onClick={() => setItemQuickFilter(chip.key)}
+                    >
+                      {chip.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <Select
                     label="Status"
                     id="item-status-filter"
@@ -4738,17 +4788,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <option value="legal_hold">Legal Hold</option>
                   </Select>
 
-                  {/* Reversible archive filter */}
-                  <Select
-                    label="Record view"
-                    id="item-archive-filter"
-                    value={itemArchiveFilter}
-                    onChange={(e) => setItemArchiveFilter(e.target.value as 'active' | 'archived' | 'withdrawn' | 'all')}
-                  >
-                    <option value="active">Active workspace</option><option value="archived">Archived records</option><option value="withdrawn">Withdrawn listings</option><option value="all">All records</option>
-                  </Select>
-
-                  {/* Flagged filter */}
+                  {/* Review Flag */}
                   <Select
                     label="Review Flag"
                     id="item-flag-filter"
@@ -4759,9 +4799,18 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     <option value="flagged">Flagged for Review</option>
                     <option value="normal">Normal</option>
                   </Select>
-                </div>
 
-                <div className="pt-2 border-t border-[var(--appearance-border)] max-w-sm">
+                  {/* Reversible archive filter */}
+                  <Select
+                    label="Record view"
+                    id="item-archive-filter"
+                    value={itemArchiveFilter}
+                    onChange={(e) => setItemArchiveFilter(e.target.value as 'active' | 'archived' | 'withdrawn' | 'all')}
+                  >
+                    <option value="active">Active workspace</option><option value="archived">Archived records</option><option value="withdrawn">Withdrawn listings</option><option value="all">All records</option>
+                  </Select>
+
+                  {/* Quick Categories */}
                   <Select
                     label="Quick Categories"
                     id="item-quick-category-filter"
@@ -4773,6 +4822,35 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       <option key={cat.id} value={cat.id}>{cat.name_en}</option>
                     ))}
                   </Select>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-caption text-[var(--appearance-text-muted)]">
+                    {'Filtering runs over the items this dashboard read already loaded — it issues no request, and it does not change which items exist.'}
+                  </span>
+                  {foundItemHasActiveFilters({
+                    search: itemSearch,
+                    quick: itemQuickFilter,
+                    status: itemStatusFilter,
+                    flag: itemFlagFilter,
+                    archive: itemArchiveFilter,
+                    category: itemCategoryFilter,
+                  }) && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setItemSearch('');
+                        setItemStatusFilter('all');
+                        setItemFlagFilter('all');
+                        setItemArchiveFilter('active');
+                        setItemCategoryFilter('all');
+                        setItemQuickFilter('all');
+                      }}
+                    >
+                      {'Clear filters'}
+                    </Button>
+                  )}
                 </div>
               </div>
 
@@ -4796,8 +4874,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   const matchesFlag = itemFlagFilter === 'all' || 
                     (itemFlagFilter === 'flagged' && item.flaggedForReview) ||
                     (itemFlagFilter === 'normal' && !item.flaggedForReview);
+                  // STEP 9 — the drawn chip row. One row state per chip, read by the
+                  // same pure predicate the board's own test asserts.
+                  const matchesQuick = foundItemMatchesQuick(item, itemQuickFilter);
 
-                  return matchesSearch && matchesStatus && matchesCategory && matchesFlag && matchesArchive;
+                  return matchesSearch && matchesStatus && matchesCategory && matchesFlag && matchesArchive && matchesQuick;
                 });
 
                 // ACCESSIBLE RESULT-COUNT ANNOUNCEMENT — derived from the SAME
@@ -4835,11 +4916,144 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                   );
                 }
 
+                // STEP 9 (GROUP H - item 8) — the drawn board, computed from the rows
+                // this IIFE already filtered. Page slicing, the first-item default and
+                // the two id lookups are pure: nothing here requests anything.
+                const page = paginateFoundItems(filteredItems, itemPage);
+                // `undefined` = nobody chose yet -> the first item these filters
+                // return (the drawing's own filled opening state). A choice the
+                // filters no longer show falls back to that first item, so the panel
+                // never describes a row that is not in the table beside it.
+                const firstItemId = ((filteredItems[0] as any)?.id as string | undefined) ?? null;
+                const chosenId =
+                  selectedItemId && filteredItems.some((item: any) => item.id === selectedItemId)
+                    ? selectedItemId
+                    : null;
+                const selectedId = selectedItemId === null ? null : chosenId ?? firstItemId;
+                const selectedItem =
+                  filteredItems.find((item: any) => item.id === selectedId) ?? null;
+                const detailsItem =
+                  dashboardData.items.find((item: any) => item.id === expandedItemId) ?? null;
+                const selectedItemRecord = (selectedItem ?? {}) as any;
+                const selectedBusy = selectedItem
+                  ? isActionInFlight(consoleActions.inFlight, `found-item-archive:${selectedItemRecord.id}`) ||
+                    isActionInFlight(consoleActions.inFlight, `found-item-restore:${selectedItemRecord.id}`) ||
+                    isActionInFlight(consoleActions.inFlight, `found-listing-withdraw:${selectedItemRecord.id}`) ||
+                    isActionInFlight(consoleActions.inFlight, itemReviewActionKey(selectedItemRecord.id, 'flag-stolen')) ||
+                    isActionInFlight(consoleActions.inFlight, itemReviewActionKey(selectedItemRecord.id, 'legal-hold')) ||
+                    isActionInFlight(consoleActions.inFlight, itemReviewActionKey(selectedItemRecord.id, 'clear-hold'))
+                  : false;
+                const categoryNameById: Record<string, string> = {};
+                for (const category of categories) {
+                  if (category && typeof category.id === 'string' && typeof category.name_en === 'string') {
+                    categoryNameById[category.id] = category.name_en;
+                  }
+                }
+                const agentNameById: Record<string, string> = {};
+                for (const agent of dashboardData.agents) {
+                  if (agent && typeof agent.id === 'string' && typeof agent.business_name === 'string') {
+                    agentNameById[agent.id] = agent.business_name;
+                  }
+                }
+
                 return (
                   <>
                     {resultAnnouncement}
+                    <div className="r4m-admin-case-board">
+                      <FoundItemsTable
+                        rows={page.rows}
+                        regionLabel={'Found items in this workspace'}
+                        selectedId={selectedId}
+                        categoryNameById={categoryNameById}
+                        agentNameById={agentNameById}
+                        onSelect={(row) => {
+                          const rowId = (row as any)?.id;
+                          if (typeof rowId === 'string' && rowId) {
+                            setSelectedItemId(rowId);
+                            // The full record below the board belongs to one item:
+                            // moving the selection must not leave it describing a
+                            // different one than the panel above it.
+                            setExpandedItemId((current) =>
+                              current !== null && current !== rowId ? null : current,
+                            );
+                          }
+                        }}
+                        footer={
+                          <div className="flex w-full flex-wrap items-center justify-between gap-2">
+                            <span>{foundItemsRowWindowText(page)}</span>
+                            <span className="flex flex-wrap items-center gap-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={page.page <= 1}
+                                aria-label={'Show the previous page of found items'}
+                                onClick={() => setItemPage(page.page - 1)}
+                              >
+                                {'Previous'}
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={page.page >= page.pageCount}
+                                aria-label={'Show the next page of found items'}
+                                onClick={() => setItemPage(page.page + 1)}
+                              >
+                                {'Next'}
+                              </Button>
+                            </span>
+                          </div>
+                        }
+                        emptyMessage={'No loaded items match the current filters.'}
+                      />
+
+                      <AdminFoundItemsDetail
+                        item={selectedItem}
+                        busy={selectedBusy}
+                        categoryNameById={categoryNameById}
+                        agentNameById={agentNameById}
+                        onClose={() => setSelectedItemId(null)}
+                        onOpenDetails={() =>
+                          setExpandedItemId(selectedItem ? (selectedItem as any).id : null)
+                        }
+                        onEdit={(itemId) => {
+                          const target = dashboardData.items.find((item: any) => item.id === itemId);
+                          if (!target) return;
+                          startReview(target);
+                          setActiveTab('review');
+                        }}
+                        onFlagStolen={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'flag-stolen', 'Reason for flagging this item as suspected stolen (required, audit-logged):')
+                        }
+                        onLegalHold={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'legal-hold', 'Reason for placing this item under legal hold (required, audit-logged):')
+                        }
+                        onClearHold={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'clear-hold', 'Reason for clearing this hold (optional):')
+                        }
+                        onWithdraw={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'withdraw', 'Remove found listing from public pages')
+                        }
+                        onArchive={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'archive', 'Reason for archiving this found item from Admin operational views (required):')
+                        }
+                        onRestore={(itemId) =>
+                          promptItemReviewStatusChange(itemId, 'restore', 'Reason for restoring this found item to Admin operational views (required):')
+                        }
+                      />
+                    </div>
+
+                    {/* The drawing's `View full details and photos` frame. The drawn
+                        board's rows carry no expander, so an item's full record -
+                        photographs, OCR and verified identity, finder information,
+                        custody and every guarded control - opens in the card BELOW
+                        the board instead of expanding inside a list. The markup is
+                        the card that used to expand inline; it now renders the ONE
+                        item the panel asked for. */}
+                    {detailsItem !== null && (
+                      <section className="min-w-0" aria-label={'Found item full record'}>
                   <ul className="r4m-admin-found-items-list grid grid-cols-1 gap-3">
-                    {filteredItems.map((item: any) => {
+                    {[detailsItem].map((item: any) => {
+
                       // Lookup agent
                       const agentObj = dashboardData.agents.find((a: any) => a.id === item.assigned_agent_id);
                       return (
@@ -5118,6 +5332,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                       );
                     })}
                   </ul>
+                      </section>
+                    )}
                   </>
                 );
               })()}
