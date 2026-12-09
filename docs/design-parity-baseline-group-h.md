@@ -217,7 +217,185 @@ and the sentence that says what the verdict does and does not entitle the operat
 to do.
 
 
+### STEP 7 — Payment webhooks (Group H item 6)
+
+`--only AdminOps--webhooks`, same harness and threshold; the last run is
+`artifacts/parity-webhooks-9.log` and the per-state images are
+`artifacts/design-parity/AdminOps--webhooks@{1440,390}.*.png`. Geometry comes from
+`artifacts/probe-webhooks.mjs` and `artifacts/probe-webhooks-widths.mjs` (same
+fixture, same `dist/`, 1440 and 390).
+
+| measurement | @1440 | @390 |
+|---|---|---|
+| baseline (audit stage) | 17.95% · 1178 ref / 2328 live | 45.36% · 2972 / 2791 |
+| after the STEP 7 port | 14.36% · 1178 / 2328 | 45.36% · 2972 / 2791 |
+| after the item-6 corrections below | **19.99% · 1178 / 1567** | **45.20% · 2972 / 2959** |
+
+**The 1440 ratio moved 5.6 points the wrong way while the page got much closer to
+the drawing, and the reason is the harness, not the page.** The 14.36% row was
+measured while the section was still rendered *outside* the console's content
+column (below the shell, ~650px of empty cream), so the overlay compared mostly
+cream against mostly cream. Moving the section into the column — the drawn
+position — means the overlay now compares a table against a table offset by the
+drawn KPI strip and the live-only control bands above the page header. The live
+page is also 761px shorter than it was (2328 → 1567) because the section no longer
+repeats the page's own heading and lede.
+
+The whole console measures in that band at this stage, so the number is in family:
+`claims 18.92%`, `overview 19.35%`, `audit-log 20.49%`, `manual-review 16.18%`,
+`payment-strikes 16.68%` at 1440 (calibration run: `artifacts/parity-admin-all.log`),
+and 41–46% at 390 for every one of them. What the drawing has above this section
+and the live page does not — four KPI tiles — is unbuildable (`adminWebhookDeliveries.ts:224`
+returns `{ data, pagination }`, no totals and no 24h window), and what the live page
+has above it and the drawing does not is the console's identity band, the pause
+switches and the section strip. That fixed vertical offset is the residual.
+
+Two defects were found and fixed by measuring the browser:
+
+- **the section rendered outside the console's content column.** It sat after
+  `.r4m-admin-content-column` closed, which is what produced a ~650px empty band
+  and a 1344px-tall card in the first screenshot. It is back inside the column, at
+  the same nesting level as `payouts`, so the board lands beside the aside.
+- **the six drawn columns did not fit the drawn card, and the sixth was
+  unreachable.** Auto layout sizes a column to its longest unbreakable run, so
+  `signature_mismatch` (151px), a nowrap `Authenticated` pill (126px) and the four
+  uppercase header words laid the table out at **801px inside a 734px card**: the
+  Diagnostic column — the reason this board exists — was clipped at the card edge
+  with no scrollbar to hint at it. Fixed with `table-fixed` + an explicit
+  `<colgroup>` (15/24/20/14/13/14, measured from the words themselves) and
+  `min-w-[45rem]` (720px, narrower than the card, so the desktop card never scrolls
+  and the phone still does). Two supporting corrections are in the STEP 7 CSS block:
+  the drawn sheet pads every admin cell 16px under a selector that outranks
+  Tailwind's `px-2`, which alone cost 96px of the card; and
+  `overflow-wrap:break-word` on `td` / `normal` on `th` keeps a header word whole
+  while still letting a sentence wrap (the sibling verdict table needs
+  `overflow-wrap:anywhere` for its one unbreakable risk-class token, which would
+  split these headers).
+
+Geometry after the fixes, measured at 1440: content column **1052** wide at x=336;
+board card **736** at x=336; scrolling frame **734 client = 734 scroll** (nothing to
+scroll at desktop); columns **103 / 176 / 147 / 103 / 103 / 103**; aside **300** wide
+at x=1088 — 98 tall and dashed when nothing is open, 562 tall on a delivery;
+`document.scrollWidth` = 1440, so nothing overflows the page. Against the drawing's
+738px card and 300px aside that is the drawn geometry with the drawn six columns. At
+390 the card is 358, the frame scrolls a 720px table inside it, and the aside stacks
+under it — the drawing's phone artboard does the same.
+
+Also aligned with the drawing in this step:
+
+- **the chip belongs in the Authentication column.** The drawing prints
+  `Authenticated` there, with `Incomplete` beside it on the delivery that is not
+  fully reconciled. The live row carried the same words as a badge in the Delivery
+  cell, where the raw enum (`authentication rejected`) was 188px of a 734px card.
+  The chip moved to the column it describes; the raw status is still printed, as
+  words, under the chips (`Status: authentication rejected`), beside `Retryable:`.
+- **the duplicated heading and lede were removed.** The drawing prints one lede
+  between the page title and the filter row; the section printed a second heading
+  and a second near-identical paragraph directly under the page's own. The `h2` stays
+  for the section's accessible name and for the guard that names this panel, but it
+  is `sr-only`; the one control that row carried (`Refresh`) moved into the filter
+  row, where the drawing puts the section's single action.
+- **the timestamp prints as two whole lines** (day, then time), because a 103px
+  column broke `2/11/2026,` mid-token.
+- **the harness now selects a row before capturing**, exactly as
+  `AdminOps--payout-integrity` does: the artboard draws its aside OPEN on `WH-7710`,
+  not dashed and empty. The page itself still opens with nothing selected, and that
+  dashed state is covered by the rendering test.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| four tiles `RECEIVED, 24H 212` / `AUTHENTICATED 209` / `REJECTED 2` / `UNRESOLVED SESSIONS 1` | `src/routes/adminWebhookDeliveries.ts:224` returns `{ data, pagination: { limit, offset, hasMore } }`: there is no total, no count per outcome and no 24h window to read. Printing any of those four numbers would fabricate a figure. |
+| free-text `Search by claim, invoice or ses…` | the route filters on `status`, `eventCategory`, `claimId`, `paymentSessionId`, `providerInvoiceId` and an arrival window. The live `Claim reference` input is the lookup the route really has. |
+| `All` / `Authenticated` / `Rejected` chips | `authenticated` is a column of `AdminWebhookDeliveryView`, not a query parameter, so a chip could only narrow the loaded page — and `All` restates what `All statuses` + `Clear` already express. |
+| `Last 30 days` select | this section sends no window control; a fabricated default would silently hide older evidence. |
+| `Export CSV` | there is no export endpoint, so the control could not do what it says. |
+| aside `HISTORY` / `Status: Authenticated · Today` | a delivery has no history endpoint, and inventing one entry would be a figure. The row's own timestamps and the resolution sentence say what happened. |
+| `3 of 3 shown` | the live footer prints the real window (`Showing 1–3 records · page size 25`) and the pager, and it now sits inside the card as drawn. |
+
+Copy the drawing does not carry, kept rather than deleted for pixels:
+
+| live-only line | what it protects |
+|---|---|
+| `Status: <raw enum>` under the authentication chips | the chip words (`Authenticated` / `Rejected` / `Not checked`) come from the row's `authenticated` boolean; the status is a different field (`reconciled`, `collection_failure_recorded`, …). Dropping it would hide why the callback was accepted or refused. |
+| `Retryable: Yes / No / Unknown` | whether the provider may still deliver this callback; `Unknown` is stated, never guessed. |
+| the mono `outcomeCode` line (`matched_claim`, `signature_mismatch`) | the exact token the server recorded, so an operator can grep logs instead of trusting a paraphrase of the diagnostic. |
+| `Not checked` / `No topic` / `No diagnostic recorded` / `—` | an absent value is stated in words; a null `authenticated` means no challenge was configured, which is not a rejection. |
+| the dashed panel's `Select a delivery to read the fields it arrived with… issues no request.` | says the panel is empty because nothing is selected, not because there is nothing to say, and that opening a row reads nothing new. |
+
+### STEP 8 — Agent Hub (Group H item 7)
+
+The board measured **22.90% at 1440** (1207 ref / 1405 live) and **45.04% at 390**
+(3169 / 2610) on the baseline. It is now **18.14% at 1440** (1207 / 1825) and
+**45.49% at 390** (3169 / 3215): the 1440 board is 4.8 points closer, the phone
+pair is within half a point but its heights are now nearly equal (3215 against
+3169, where the live board used to be 559px shorter than the drawing).
+
+What was actually wrong, and what changed:
+
+- **the board was a stack of cards, not the drawn table.** The six drawn columns
+  (`Business · Phone · Rating · Total earned · Flags · Status`) did not exist, and
+  the row was an expander. `components/admin/agents/AdminAgentHubTable.tsx` is the
+  drawn table on the shared `AdminDataTable` + `AdminTableFrame`; the reading
+  decisions ("missing is not zero", "no review is not five stars") live once, in
+  `agentHubBoard.ts`, so the table and the panel cannot disagree.
+- **there was no panel.** `components/admin/agents/AdminAgentHubDetail.tsx` is the
+  drawn 300px aside, filled from the row already in memory — opening a hub issues
+  no request. Its controls call `handleApproveAgent` / `handleSuspendAgent` /
+  `openAgentWarnDialog`, the handlers the console already owns, so no decision
+  gained a second path.
+- **there was no pager.** The drawn footer strip (`4 of 4 shown` + Previous/Next)
+  is now the card's own footer, over the loaded hubs (25 a page); the live wording
+  is kept (`Showing 1–25 of 48 loaded hubs`), as on the other ported boards.
+- **the card that used to expand in place** is now the full record under the
+  board, opened by the panel's `View full details and photos` button. Location,
+  service geography, held items, warnings, photographs and decision controls are
+  all still there, and the verification photographs are still fetched for that one
+  hub only (`GET /api/admin/agents/:id/documents` — the one request the probe
+  records).
+- **the panel opened empty, and the drawing opens it filled.** The artboard
+  shows `AGT-0121` — its first row — already in the aside, so the board now opens
+  on the first hub the filters return. "Nobody has chosen yet" (`undefined`) is
+  kept apart from "the administrator closed it" (`null`), so the drawn opening
+  state and a `Close` control that really closes are both real; a hub the current
+  filters stop returning falls back to the first visible one, so the panel never
+  describes a row that is not in the table beside it, and moving the selection
+  closes the full record below the board rather than leaving it on a different
+  hub. The parity capture consequently takes no row click: the drawn state is the
+  default state.
+
+Measured geometry at 1440 (`artifacts/probe-agenthub.mjs`): content column 1052
+@x=336, board 1052, table card **736** (drawn 738), frame 734 = 734 (no clipping),
+columns **198 / 103 / 81 / 103 / 117 / 132** against the drawn 202 / 99 / 79 /
+102 / 121 / 133, aside **300** @x=1088, `document.scrollWidth` 1440. At 390 the
+card is 358 wide and the table scrolls inside its frame (704 vs 356), the tested
+`AdminTableFrame` contract, rather than dropping a column.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| filter chips `All` / `Pending approval` / `Active` / `Suspended` | the four KPI tiles above them already set exactly that state, with `aria-pressed`, and `adminRecoveryWorkspaceBatch.test.ts` pins those tiles as the quick filters. The `All Statuses` select is the same state's second, guarded control; a third row of chips would be one state with three faces. |
+| `Last 30 days` | the directory filters on `search` + `status` and the payload carries no activity window; a client-side `created_at` window would hide hubs from a directory that claims to list them. |
+| `Export CSV` | no export route exists, and a browser-side CSV of the loaded page would be data egress with no audit row. The drawn slot holds the real `Clear filters` control. |
+| `Missing: ID photo` in Flags | the photographs are not in the bulk payload; the cell prints only what the row proves (`Needs geocoding`, `Warned 2×`), and the missing-photograph sentence is printed where the documents were actually read. |
+| the aside's `HISTORY` block | no status-history endpoint exists. `created_at` / `last_warning_at` / `last_warning_reason` are printed under `RECORD` instead of a synthesised timeline. |
+| `4 of 4 shown` | the live strip prints the real window and the pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the launch-policy verdict
+chip and the owed total in the panel (same `readPayoutIntegrityHubRow` mapper as
+the Payout Integrity board), the payout target, `Suspend agent` / `Re-Activate
+agent` beside the drawn `Approve agent` / `Issue warning`, and the freshness line.
+
+The `payoutVerdicts` fixture knob in `parity.config.mjs` was extended to this
+state for the same documented reason as payout-integrity: a hub row only carries a
+launch-policy verdict when the payload supplies one, and the fail-closed
+`Verdict not readable by this console` reading — a real state, covered by the
+rendering tests — is not what the artboard compares against.
+
 ## How to read these, per identity
+
 
 - **Claimant.** Lowest @1440 numbers on the board (10.89–19.14%). The shared
   worst bands are `y=0-60` (95%) and, at 390, `y=60-120` (78%): the drawn
