@@ -56,7 +56,19 @@ Evidence lives in `docs/design-parity-baseline-group-h.md` (§STEP 3–6 tables)
 
 ---
 
+## `AdminOps--found-items` — STEP 9 (item 8)
+
+| element the drawing shows | why it is not built | status |
+|---|---|---|
+| `Period` select: `Last 30 days` / `Last 7 days` / `Today` / `This year` | the section reads ONE bulk dashboard snapshot. `toAdminSafeFoundItemView` (`src/services/adminSafeViews.ts:360-420`) carries `created_at` but no per-item activity window, and the board has no server list to page by date. The drawn `Record view` select is where the archived/withdrawn axis lives; a second `created_at` window would silently hide items from a workspace that claims to list them (the same refusal the Agent Hub board made about its `Last 30 days`). | RECORDED |
+| `Export CSV` | no route in this build exports anything, and a browser-side CSV of the loaded page would be a new data-egress surface with no audit row behind it. The drawn slot holds the one control this card really has (`Clear filters`). | RECORDED |
+| a `Review status` select (`All Items` / `Normal` / `Flagged` / `Suspected Stolen` / `Legal Hold`) beside the live `Review Flag` select | the live card already asks the review question (`item-flag-filter`: `All Items` / `Flagged for Review` / `Normal`, a VISIBLE labelled control pinned by `adminConsoleSectionChrome.test.ts`), and `Suspected Stolen` / `Legal Hold` are STATUS values this console prints in the Status column and filters through the drawn chips. Two selects over one field would be one question with three faces; the drawn `Flagged` chip supplies the one-click state. | RECORDED |
+| the aside's `HISTORY` block (`Status: At agent station — Today`) | no endpoint returns a found-item status history. The row carries `created_at`, `archived_at` and `withdrawn_at` and nothing else, and a timeline synthesised from those would be an invented audit trail (the same refusal the webhook and agent-hub panels made). The panel prints those facts under `RECORD`. | RECORDED |
+| footer strip `5 of 5 shown` | the drawable count is a page window; the live strip prints the real one (`Showing 1–3 of 3 loaded items`) with a working pager. Only its position inside the card was a difference, and that is now the drawn position. | RECORDED |
+| the sample `Item` and `Category` values (`National ID Card`, `Paper Punch`, `Sensitive document`, `Electronics`, …) | mockup rows. The live cells print the finder's `item_name` / `reported_document_type` and the VERIFIED category name, and say `Item name not recorded` / `Awaiting agent verification` when the payload carries neither. No value is copied from the drawing. | RECORDED |
+
 ## Not corrections — drawn things this build CAN do
+
 
 Kept here so the canvas is not edited by mistake. These are implementation gaps
 (bucket (a)), not drawing excesses:

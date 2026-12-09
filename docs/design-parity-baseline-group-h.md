@@ -55,6 +55,7 @@ the production build, with the same harness and the same threshold:
 | AdminOps--claims (STEP 4) | 19.95% → **18.92%** | 1449 (1349) | 42.27% → **41.38%** | 2581 (3293) |
 | AdminOps--ledger (STEP 5) | 19.94% → **15.80%** | 2668 (1337) | 46.47% → **36.18%** | 4300 (3292) |
 | AdminOps--payout-integrity (STEP 6) | 19.20% → **16.41%** | 3046 (1522) | 47.67% → **43.11%** | 3707 (3353) |
+| AdminOps--found-items (STEP 9) | 21.86% → **16.90%** | 2111 (1405) | 44.57% → **43.49%** | 3562 (3471) |
 
 All of them remain far above the 2% threshold, and that is the expected shape of
 this comparison: the drawing is one board, while the live console wraps the same
@@ -387,6 +388,68 @@ Live-only content kept rather than deleted for pixels: the launch-policy verdict
 chip and the owed total in the panel (same `readPayoutIntegrityHubRow` mapper as
 the Payout Integrity board), the payout target, `Suspend agent` / `Re-Activate
 agent` beside the drawn `Approve agent` / `Issue warning`, and the freshness line.
+
+### STEP 9 — Found items (Group H item 8)
+
+`artifacts/parity-founditems.txt` (`--only AdminOps--found-items`, same harness,
+same threshold), geometry from `artifacts/probe-founditems.mjs`.
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--found-items | 21.86% → **16.90%** | 2111 (1405), was 2978 | 44.57% → **43.49%** | 3562 (3471), was 4896 |
+
+The board itself, as drawn: a four-tile KPI strip (`Items in operations` / `At agent
+station` / `Flagged` / `Legal hold`, counted from the rows this dashboard read
+returned), the filter card with the drawn five chips, the six-column table
+`Reference · Item · Category · Agent station · Reported · Status` inside the shared
+table card with its footer strip (`Showing 1–3 of 3 loaded items` + `Previous` /
+`Next`), and the 300px `<aside>` describing the selected item. The old card stack is
+not gone: it is the item's **full record**, opened from the panel's `View full
+details and photos` and rendered below the board.
+
+Measured geometry at 1440: content column 1052 @x=336, KPI strip 1052×81 with four
+tiles, filter card 1052×254, board 1052, table card **736** (drawn 738), frame
+**734 = 734** (no clipping), columns **103 / 154 / 117 / 147 / 73 / 140**, aside
+**300** @x=1088, `document.scrollWidth` 1440. At 390 the card is 358 wide, the table
+scrolls inside its frame (709 vs 356) instead of dropping a column, the panel stacks
+under the card, and `document.scrollWidth` stays 390.
+
+What the probe (and the two probes before it) proved about behaviour:
+
+- **the panel is filled on first paint.** The drawing shows `R4M-342KFJ` already in
+  the aside, so the board opens on the first item the filters return, and the parity
+  capture needs no `after` hook at all. `undefined` ("nobody has chosen") is kept
+  apart from `null` ("the administrator closed it"), so the drawn opening state and
+  a `Close` control that really closes both exist: after `Close`, the probe records
+  `asideEmpty: true`, `rowExpanded: "false"` and `scrollWidth` 1440 (390 at the phone
+  width), and the panel stays dashed until a row is picked.
+- **no request in any interaction the drawing implies.** Opening the section, opening
+  the panel, pressing `View full details and photos` and pressing a chip all issue
+  **zero** requests (the probe's recorder stays empty; the only non-asset requests it
+  ever saw are the console's pre-existing `GET /api/categories` mount read). The full
+  record renders as ONE card under the board (`cards: 1`, `dialogs: 0`).
+- **the drawn chip row narrows without a request.** `Flagged` is pressed and the
+  footer strip re-states the same window; the filter card says, in words, that it
+  filters the rows already loaded.
+
+Drawn but deliberately not built on this board, with the reason:
+
+| drawn | why it is absent |
+|---|---|
+| `Period` select (`Last 30 days` / `Last 7 days` / `Today` / `This year`) | the payload is one bulk snapshot and carries no per-item activity window; the `Record view` select already asks the archive question, and a second date window would hide items from a workspace that claims to list them. |
+| `Export CSV` | no export route exists, and a browser-side CSV of the loaded page would be data egress with no audit row. The drawn slot holds the real `Clear filters` control. |
+| a separate `Review status` select | the live `Review Flag` select is that exact question (`flaggedForReview`), and `adminConsoleSectionChrome.test.ts` pins it as a VISIBLE labelled control. The drawn `Flagged` chip was added beside it, so the one-click state exists without a third face. |
+| the aside's `HISTORY` block | no found-item status-history endpoint exists. `created_at` / `archived_at` / `withdrawn_at` are printed under `RECORD` instead of a synthesised timeline. |
+| `5 of 5 shown` | the live strip prints the real window and the pager, inside the card as drawn. |
+
+Live-only content kept rather than deleted for pixels: the `Flagged` pill beside the
+status pill, `Clear hold` / `Restore` for the two states the drawing's five examples
+never show, the sensitive-document note (the DTO's own default), the
+`No Assigned Agent (Error)` words for an unreachable hub, the freshness line, and the
+full record below the board with its photographs, OCR/verified identity, attributes,
+location, finder reputation and every guarded control. Nothing was dropped in the
+move — only relocated beside the drawn columns.
+
 
 The `payoutVerdicts` fixture knob in `parity.config.mjs` was extended to this
 state for the same documented reason as payout-integrity: a hub row only carries a
