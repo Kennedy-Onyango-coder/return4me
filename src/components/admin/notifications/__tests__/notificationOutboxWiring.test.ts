@@ -200,13 +200,15 @@ describe('STAGE 3C: selecting the section opens it, selecting another replaces i
 
   it('leaves no other section able to render it', () => {
     // The panel appears in ONE guarded block, so any other selection unmounts it.
+    // The stranded-items guard now lives earlier in AdminView, inside the content
+    // column; do not infer section ownership from the historical source order.
     expect(occurrences(ADMIN_VIEW, '<NotificationOutboxPanel')).toBe(1);
     expect(
       occurrences(
         slice(
           ADMIN_VIEW,
           "{activeTab === 'notifications' && (",
-          "{activeTab === 'stranded_items' && (",
+          "      {/* STEP 10 (GROUP H - item 9) — THE STRANDED-ITEM QUEUE MOVED.",
         ),
         '<NotificationOutboxPanel',
       ),
