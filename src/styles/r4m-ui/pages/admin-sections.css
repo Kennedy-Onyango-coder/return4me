@@ -529,6 +529,35 @@
 .r4m-ui[data-r4m-page="admin"] .r4m-admin-categories td{
   overflow-wrap:break-word}
 
+/* STEP 15 - GROUP H, item 14: PAYMENT STRIKES, the strike table.
+   Same drawn sheet, same problem: every admin cell is `white-space:nowrap`
+   (.r4m-ui[data-r4m-page="admin"] td, src/styles/r4m-ui/pages/admin.css:34), which
+   out-specifies any utility class on the cell. This board's first cell carries a
+   masked phone with two spaces in it ("0733 ••• 551"), its state cell carries the
+   pill "Blocked from claims", and its action cell carries a real button — under
+   `nowrap` each of those is one unbreakable run, every column sizes to its longest
+   content, and the drawn six columns leave the card.
+
+   Exactly the STEP 14 remedy, for exactly the same reason: `break-word` on `td`
+   leaves min-content at the longest WHOLE word so a column is never squeezed below
+   a word it must hold, `th` keeps `normal` and zero tracking so `USER PHONE NUMBER`
+   wraps between words and never inside one, and 10px a side matches the drawn
+   board's tighter cells (the legacy rule pads 16px, which is 120px of the table's
+   44rem floor across six columns).
+
+   The state pill is allowed to wrap INSIDE itself (the inline `white-space` the
+   component passes, not a rule here): `.pill` in the drawn console is `nowrap`,
+   which would make that column as wide as "Blocked from claims" on one line. */
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-strikes th,
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-strikes td{
+  white-space:normal;
+  padding-left:10px;padding-right:10px}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-strikes th{
+  overflow-wrap:normal;letter-spacing:0}
+.r4m-ui[data-r4m-page="admin"] .r4m-admin-strikes td{
+  overflow-wrap:break-word}
+
+
 
 
 

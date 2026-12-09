@@ -241,7 +241,7 @@ describe('Batch C: completed earnings and pending settlement stay distinct', () 
 const SCROLL_REGIONS: Array<[file: string, anchor: string]> = [
   ['src/components/AdminView.tsx', 'Recent ledger transactions'],
   ['src/components/admin/categories/AdminCategoryTable.tsx', 'Category pricing table'],
-  ['src/components/AdminView.tsx', 'Payment strikes table'],
+  ['src/components/admin/strikes/AdminPaymentStrikeTable.tsx', 'Payment strikes table'],
   ['src/components/admin/claims/ClaimsTable.tsx', 'Claims table'],
   ['src/components/admin/lostReports/AdminLostReportsTable.tsx', 'Lost reports table'],
   ['src/components/PrivacyView.tsx', 'Personal data collected'],
@@ -272,6 +272,15 @@ describe('Batch C: every scrolling table is a labelled, focusable region', () =>
         'src/components/admin/claims/ClaimsTable.tsx',
         'src/components/admin/lostReports/AdminLostReportsTable.tsx',
         'src/components/admin/categories/AdminCategoryTable.tsx',
+        'src/components/admin/strikes/AdminPaymentStrikeTable.tsx',
+        // STEP 15 (GROUP H - item 14) — AdminView only NAMES the ledger region now
+        // (`<LedgerTransactions regionLabel={'Recent ledger transactions'} />`); the
+        // scroll box itself is created by `AdminTableFrame` inside `LedgerTable.tsx`.
+        // Until this port the file passed this check only because the inline strikes
+        // table happened to carry a `r4m-scroll-x` class of its own, so the assertion
+        // was reading the wrong table - the entry stays (the label literal lives here)
+        // and the contract source is now the shared frame that actually renders it.
+        'src/components/AdminView.tsx',
       ]);
       const contractSource = SHARED_FRAME_CONSUMERS.has(file)
         ? `${source}\n${code('src/components/admin/shared/AdminTableFrame.tsx')}`

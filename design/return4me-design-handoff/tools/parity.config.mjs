@@ -664,6 +664,35 @@ const DRAWN_CATEGORY_PROPOSALS = [
   },
 ];
 
+/**
+ * The strike records the drawing paints (`AdminOps--payment-strikes`).
+ *
+ * The default answer to `GET /api/admin/payment-strikes` in this file was an EMPTY
+ * list, so the state could never show the four-tile strip, the six-column table or
+ * the panel - the same documented reason as `strandedQueue` / `lostReports` /
+ * `notificationOutbox` / `DRAWN_CATEGORIES` above.
+ *
+ * The shapes are exactly what `db.getAllPaymentStrikes()` returns: the
+ * `claim_payment_strikes` row (`phone_number`, `strike_count`, `last_strike_at`,
+ * `is_cleared_by_admin`, the frozen `legacy_*` snapshot) PLUS the derived
+ * `active_strike_count` the claims gate enforces. The two rows are the drawing's
+ * own: three active strikes (blocked, last strike `4 Dec`) and two (one away from
+ * the limit, last strike `3 Dec`). The second row's legacy baseline is null, which
+ * is what a phone whose strikes were all recorded after the migration carries.
+ */
+const DRAWN_STRIKES = [
+  {
+    phone_number: '+254733123551', strike_count: 3, active_strike_count: 3,
+    last_strike_at: '2026-12-04T09:20:00.000Z', is_cleared_by_admin: false,
+    legacy_strike_count: 3, legacy_last_strike_at: '2026-12-04T09:20:00.000Z',
+  },
+  {
+    phone_number: '+254711456220', strike_count: 2, active_strike_count: 2,
+    last_strike_at: '2026-12-03T16:05:00.000Z', is_cleared_by_admin: false,
+    legacy_strike_count: null, legacy_last_strike_at: null,
+  },
+];
+
 const mockAdminConsole = async (
   page,
   {
@@ -674,6 +703,7 @@ const mockAdminConsole = async (
     notificationOutbox = null,
     categories = null,
     categoryProposals = null,
+    strikes = null,
   } = {},
 ) => {
   await page.addInitScript((token) => {
@@ -756,7 +786,13 @@ const mockAdminConsole = async (
     // delivered status the route never returns, so the board rendered "Unrecognised status".
     json: notificationOutbox ?? { notifications: [], retryableEventTypes: [] },
   }));
-  await page.route('**/api/admin/payment-strikes', (route) => route.fulfill({ json: { success: true, strikes: [] } }));
+  await page.route('**/api/admin/payment-strikes', (route) => route.fulfill({
+    // GROUP H item 14 - the drawn board is POPULATED (two people with active
+    // strikes). Every other scene keeps the empty answer, which is what the route
+    // returns for a platform with no strikes.
+    json: { success: true, strikes: strikes ?? [] },
+  }));
+
   await page.route('**/api/admin/refund-reconciliation', (route) => route.fulfill({
     json: { success: true, reclaimable: [], completed: [] },
   }));
@@ -1176,7 +1212,13 @@ const adminOpsStates = () => ({
       });
     },
   }),
-  'AdminOps--payment-strikes': consoleSection('strikes'),
+  'AdminOps--payment-strikes': consoleSection('strikes', {
+    // The drawing is a POPULATED strike board (two people, one blocked); the default
+    // fixture answers an empty list, which can only paint the empty state. Same
+    // documented reason as `strandedQueue` / `DRAWN_CATEGORIES` above.
+    setup: async (page) => { await mockAdminConsole(page, { strikes: DRAWN_STRIKES }); },
+  }),
+
   'AdminOps--administrators': consoleSection('security'),
   'AdminOps--audit-log': consoleSection('audit'),
   'AdminOps--claims-settle-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Ledger → settle)`),

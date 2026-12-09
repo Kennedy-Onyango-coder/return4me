@@ -134,6 +134,9 @@ const TERMSVIEW = read('src/components/TermsView.tsx');
 const OWNERVIEW = read('src/components/OwnerView.tsx');
 const DASHBOARD_TSX = read('src/components/CustomerDashboard.tsx');
 const ADMINVIEW = read('src/components/AdminView.tsx');
+/** STEP 15 (GROUP H - item 14) — the strikes board's copy, where it now lives. */
+const STRIKES_BOARD = read('src/components/admin/strikes/strikesBoard.ts');
+
 const AGENT_OPS = read('src/hooks/useAgentOperations.ts');
 const TYPES = read('src/types.ts');
 
@@ -157,6 +160,12 @@ const USER_FACING_PAYMENT_COPY: Array<[string, string]> = [
   ['OwnerView', stripComments(OWNERVIEW)],
   ['TermsView §13', stripComments(TERMS_PAYMENT_SECTION)],
   ['AdminView strikes tab', stripComments(ADMINVIEW)],
+  // STEP 15 (GROUP H - item 14) — the strikes board's copy moved out of AdminView
+  // into the panel and its read model, so the retired miswordings are checked THERE
+  // as well: the "24-hour claim window" sentence is the one surface that must not
+  // drift back to a 15-minute lockout.
+  ['the strikes board', stripComments(read('src/components/admin/strikes/AdminPaymentStrikesPanel.tsx'))],
+  ['the strikes read model', stripComments(read('src/components/admin/strikes/strikesBoard.ts'))],
   ['the agent confirmation prompt', stripComments(AGENT_OPS)],
   ['the owner payment dictionary', stripComments(TYPES_PAYMENT_COPY)],
 ];
@@ -201,7 +210,10 @@ describe('E2-A — the two windows are named separately, and by their real numbe
     expect(OWNERVIEW).toContain('${CLAIM_PAYMENT_WINDOW_LABEL} payment window has expired');
     expect(OWNERVIEW).toContain('within ${CLAIM_PAYMENT_WINDOW_LABEL} of in-person verification');
 
-    expect(ADMINVIEW).toContain('within the 24-hour claim payment window');
+    // STEP 15 (GROUP H - item 14) — the strikes section's copy moved out of AdminView
+    // into the board's read model, so the sentence is pinned WHERE IT NOW LIVES, in
+    // the same words: the 24-HOUR CLAIM window, never a 15-minute lockout.
+    expect(STRIKES_BOARD).toContain('within the 24-hour claim window');
     expect(AGENT_OPS).toContain("claim's 24-hour payment window");
 
     // The claimant's card says which window the deadline belongs to.
