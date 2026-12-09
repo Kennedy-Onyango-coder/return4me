@@ -559,9 +559,52 @@ const DRAWN_LOST_REPORTS = {
   pagination: { limit: 25, offset: 0, hasMore: false },
 };
 
+/**
+ * The notification failure rows the drawing paints (`AdminOps--outbox`).
+ *
+ * Two things are fixed by this fixture. First, the console's default answer to
+ * `GET /api/admin/notifications` carried `status: 'delivered'` and no `createdAt`,
+ * and the route only ever returns the four FAILURE statuses (src/server.ts:6231),
+ * so the console rendered `Unrecognised status — delivered` and `Not recorded` in
+ * every cell: the harness was comparing a drawn board with a screen no operator can
+ * reach. Second, the drawing is a POPULATED board - an empty window cannot show the
+ * six-column table, the panel or the footer strip. Same documented reason as
+ * `strandedQueue` / `lostReports` above.
+ *
+ * The two rows are the drawing's own two (`Today 09:58` / `Payment received` /
+ * `a••••@gmail.com` / `3` / `Failed`, and `Today 08:12` / `Possible match` /
+ * `w••••@yahoo.com` / `2` / `Bounced`), expressed in the vocabulary the console
+ * actually has: a retryable failure on a type the server rebuilds, and a permanent
+ * failure (the state a provider bounce is stored as). Both recipients are the
+ * server's MASKED reference form; nothing here is a real address or number.
+ */
+const DRAWN_NOTIFICATION_OUTBOX = {
+  notifications: [
+    {
+      id: 'MSG-88101', eventType: 'PAYMENT_RECEIVED', channel: 'email', provider: 'resend',
+      status: 'retryable_failure', recipientReference: 'a••••@gmail.com',
+      lastError: 'provider_550_mailbox_full', businessReference: 'CLM-2031',
+      retryClass: 'reconstructable', retryable: true,
+      attemptCount: 3, retryAttemptCount: 0,
+      createdAt: '2026-12-09T09:58:00.000Z', updatedAt: '2026-12-09T09:58:00.000Z',
+      sentAt: null, nextAttemptAt: '2026-12-09T10:30:00.000Z',
+    },
+    {
+      id: 'MSG-88094', eventType: 'ITEM_HANDED_OVER', channel: 'email', provider: 'resend',
+      status: 'permanent_failure', recipientReference: 'w••••@yahoo.com',
+      lastError: 'provider_bounce_hard_mailbox_unavailable', businessReference: 'CLM-2028',
+      retryClass: 'reconstructable', retryable: true,
+      attemptCount: 2, retryAttemptCount: 0,
+      createdAt: '2026-12-09T08:12:00.000Z', updatedAt: '2026-12-09T08:40:00.000Z',
+      sentAt: null, nextAttemptAt: null,
+    },
+  ],
+  retryableEventTypes: ['PAYMENT_RECEIVED', 'ITEM_HANDED_OVER', 'PICKUP_CODE', 'PICKUP_CODE_EMAIL'],
+};
+
 const mockAdminConsole = async (
   page,
-  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null, lostReports = null } = {},
+  { socialPublishingPaused = false, payoutVerdicts = false, strandedQueue = null, lostReports = null, notificationOutbox = null } = {},
 ) => {
   await page.addInitScript((token) => {
     try { window.localStorage.setItem('admin_token', token); } catch { /* restricted storage */ }
@@ -627,13 +670,10 @@ const mockAdminConsole = async (
   await page.route('**/api/admin/category-proposals*', (route) => route.fulfill({ json: [] }));
   await page.route('**/api/admin/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/admin/notifications', (route) => route.fulfill({
-    json: {
-      notifications: [{
-        id: 'N-1', eventType: 'CLAIM_PAID', channel: 'email', provider: 'resend',
-        status: 'delivered', recipientReference: 'a***@example.test', lastError: null,
-        attemptCount: 1, retryAttemptCount: 0,
-      }],
-    },
+    // GROUP H item 12 — the endpoint's own envelope (`{ notifications, retryableEventTypes }`,
+    // src/server.ts:6269-6289) and ONLY failure statuses. The earlier fixture answered a
+    // delivered status the route never returns, so the board rendered "Unrecognised status".
+    json: notificationOutbox ?? { notifications: [], retryableEventTypes: [] },
   }));
   await page.route('**/api/admin/payment-strikes', (route) => route.fulfill({ json: { success: true, strikes: [] } }));
   await page.route('**/api/admin/refund-reconciliation', (route) => route.fulfill({
@@ -1028,7 +1068,12 @@ const adminOpsStates = () => ({
     setup: async (page) => { await mockAdminConsole(page, { lostReports: DRAWN_LOST_REPORTS }); },
   }),
   'AdminOps--manual-review': consoleSection('review'),
-  'AdminOps--outbox': consoleSection('notifications'),
+  'AdminOps--outbox': consoleSection('notifications', {
+    // The drawing is a POPULATED failure window; the default fixture answers with an
+    // empty one (and used to answer a status the route never returns). Same documented
+    // reason as `strandedQueue` / `lostReports` above.
+    setup: async (page) => { await mockAdminConsole(page, { notificationOutbox: DRAWN_NOTIFICATION_OUTBOX }); },
+  }),
   'AdminOps--categories-fees': consoleSection('categories'),
   'AdminOps--payment-strikes': consoleSection('strikes'),
   'AdminOps--administrators': consoleSection('security'),

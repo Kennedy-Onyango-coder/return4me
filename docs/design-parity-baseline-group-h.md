@@ -57,6 +57,8 @@ the production build, with the same harness and the same threshold:
 | AdminOps--payout-integrity (STEP 6) | 19.20% → **16.41%** | 3046 (1522) | 47.67% → **43.11%** | 3707 (3353) |
 | AdminOps--found-items (STEP 9) | 21.86% → **16.90%** | 2111 (1405) | 44.57% → **43.49%** | 3562 (3471) |
 | AdminOps--lost-reports (STEP 11) | 21.49% → **18.05%** | 2347 (1311) | 43.26% → **39.34%** | 3998 (3218) |
+| AdminOps--manual-review (STEP 12) | 17.67% → **18.73%** | 2834 (1253) | 47.16% → **40.88%** | 3461 (3053) |
+| AdminOps--outbox (STEP 13) | 17.68% → **16.04%** | 2282 (1178) | 46.48% → **38.52%** | 3833 (3020) |
 
 All of them remain far above the 2% threshold, and that is the expected shape of
 this comparison: the drawing is one board, while the live console wraps the same
@@ -697,6 +699,87 @@ block (hub · method · evidence confidence · finder · reputation), `Clear rep
 block`, and the record page itself — unchanged, opened by `View full details and
 photos` / `Reassign agent` / `Remove assigned agent`.
 
+
+### STEP 13 — Notification Outbox (Group H item 12)
+
+`artifacts/probe-outbox.mjs` (1440 and 390, the drawing's two failure rows supplied
+through the scene's own `notificationOutbox` fixture). The parity gate was run for
+this one scene: `node design/return4me-design-handoff/tools/design-parity.mjs
+--only AdminOps--outbox`.
+
+| state | @1440 before → after | live height (ref) | @390 before → after | live height (ref) |
+|---|---|---|---|---|
+| AdminOps--outbox | 17.68% → **16.04%** | 1178 (2282), was 2021 | 46.48% → **38.52%** | 3020 (3833), was 2452 |
+
+Both widths improved: **1.64pp at 1440** and **7.96pp at 390**, and the live page grew
+at both (2021 → 2282 and 2452 → 3833) because it now renders the board the drawing
+paints instead of a bare seven-column table with four labelled selects above it.
+
+The before-number was also measured against the wrong fixture. Until this step the
+harness answered `GET /api/admin/notifications` with
+`{ notifications: [{ status: 'delivered', … }] }` and no `createdAt`, and the route
+returns only the four FAILURE statuses, so the console painted
+`Unrecognised status — delivered` in every cell and `Not recorded` in the rest. The
+16.04% above is the first reading of this board against a state an operator can
+actually reach: the scene now supplies the drawing's own two rows
+(`Failed, 7 days 2` / `Re-sent 0` / `Retryable now 1` / `Read window`), in the
+endpoint's own envelope.
+
+Geometry at 1440 (probe): content column **1052 @x=336**, KPI strip **1052×137**,
+filter card **1052×396** (one search field, the drawing's three chips — `All` /
+`Can re-send` / `Needs a person` — then five selects: status, event type, channel,
+period, rows per page, then `Clear filters` + `Refresh` + the scope note), board
+1052, table card **736**, frame **734** with all six columns inside it —
+**139 / 184 / 154 / 73 / 95 / 88** (`table-fixed`, every cell `white-space:normal` +
+`overflow-wrap:break-word` + 10px a side, the STEP 13 rules in
+`admin-sections.css`) — footer strip inside the card (`1–2 of 2 rows this read
+returned · page 1 of 1` + `Previous` / `Next`), aside **300 @x=1088**, and
+`document.scrollWidth` 1440. At 390 the card is 358, the table keeps its 704px floor
+and scrolls inside its 356 frame (`scrollWidth` 725) instead of dropping a column, the
+panel stacks under the card (y=2938 against the card's y=2648), and
+`document.scrollWidth` stays 390.
+
+The filter card is the one drawn element this board pays for: the drawing paints one
+row of controls, and the live card carries five SELECTS because status, event type and
+channel are the server's own validated filters and the period and page size are the
+console's. At 390 those five stack, which is why the phone live height is 3833 against
+a 3020 drawing.
+
+What the probe proved about behaviour, with the drawing's rows on screen:
+
+- **the panel is filled on first paint**: the board opens on the first row of the
+  page (`MSG-88101`, `Retryable failure`, the provider error as the note, `Re-send`
+  offered), keeping `undefined` (nobody chose) apart from `null` (closed). After
+  `Close` the probe records `asideEmpty: true` and `aria-expanded="false"`.
+- **selecting a row describes THAT row, offers what the server would accept, and
+  sends nothing.** The second row (`Permanent failure`) fills the panel with its own
+  error, `Sent at Not recorded` and the server-mirrored refusal
+  (`Only a retryable failure can be re-sent`), with **no** `Re-send` control. The
+  probe's request recorder finished **empty**: opening, closing, selecting, pressing a
+  chip and merely OPENING the retry confirmation issue no request.
+- **the drawn chip narrows the loaded rows without a request.** `Needs a person`
+  leaves one of the two rows and the strip says `1–1 of 1 rows this read returned`.
+- **the panel's action is the existing confirmation, not a second path.** Pressing
+  `Re-send` opens the same `Re-send this notification?` dialog the old per-row button
+  opened (masked recipient, event, channel, recorded time, "the payment, handover or
+  claim action … is NOT replayed"); `Cancel` closes it and nothing is sent.
+
+Drawn but deliberately not built on this board, with the reason (full register:
+`docs/drawing-corrections.md`):
+
+| drawn | why it is absent |
+|---|---|
+| `SENT, 24H` (`1,204`) | the route returns only the four FAILURE statuses, so a delivered row is never in this read. That tile's slot states the read window instead (`Newest 200 max`, hinted with the loaded row count). |
+| the `Bounced` chip | a bounce is stored as `permanent_failure`; `bounced` is not a status, a column or an event anywhere in the schema. The chips select retry eligibility instead (`All` / `Can re-send` / `Needs a person`), the same predicate the `Re-send` control uses. |
+| `Export CSV` | no export route exists, and a CSV of recipients, event types and provider errors is data egress with no audit row. The slot carries `Clear filters`. |
+| the aside's `HISTORY` | no endpoint returns a notification timeline. The panel prints what the row carries under `RECORD` (provider · rebuild class · business reference · next automatic attempt · sent at · last updated). |
+| the four KPI figures (`4`, `9`, `1,204`, `Last 7 days`) | the read has no totals: three tiles count the rows this read returned and say so, the fourth states the window. |
+
+Live-only content kept rather than deleted for pixels: the status MEANING sentence
+(a short label is not the whole story — "Unknown outcome" says a resend risks a
+duplicate), the server-cap notice, the stale-read warning, the retry-result banner,
+the two empty states (server-empty and filters-hide-everything), `Refresh` and the
+last-read line.
 
 ## How to read these, per identity
 

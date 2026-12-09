@@ -7412,6 +7412,25 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
             </div>
           )}
 
+          {/* STEP 13 (GROUP H - item 12) — THE NOTIFICATION OUTBOX BOARD.
+              The drawn artboard (reference/jsx/AdminOps--outbox.tsx) is a board
+              inside the console's content column: KPI strip, filter card, one table
+              card and the panel beside it. This section used to mount BELOW the whole
+              console - outside `r4m-admin-content-column` - so its board painted the
+              full page width instead of the drawn 1052px column; that is the same
+              defect STEP 10 moved `stranded_items` out of. It is mounted HERE now.
+
+              Nothing else changed. The panel still owns its own bounded read
+              (GET /api/admin/notifications), its server filters, its client-side
+              narrowing, its confirmation dialog, its duplicate-submit guard and its
+              re-read after any attempt: this file fetches nothing new and decides
+              nothing about a notification. Mounting it reads, and only reads. */}
+          {activeTab === 'notifications' && (
+            <div className="r4m-admin-page r4m-admin-page--notifications space-y-6">
+              <NotificationOutboxPanel token={token} />
+            </div>
+          )}
+
 
           </div>
           </div>
@@ -7618,11 +7637,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           ONE guarded block, like every other section: selecting another
           destination unmounts this view, so no notification record and no retry
           control can remain on screen under a section that does not own it. */}
-      {activeTab === 'notifications' && (
-        <div className="r4m-admin-page r4m-admin-page--notifications space-y-6">
-          <NotificationOutboxPanel token={token} />
-        </div>
-      )}
+      {/* The outbox section itself now mounts INSIDE `r4m-admin-content-column`
+          (STEP 13, Group H item 12 - see the mount beside `stranded_items`), so the
+          drawn board lands in the drawn column instead of below the whole console.
+          The guarantees described above are unchanged. */}
 
       {/* STEP 10 (GROUP H - item 9) — THE STRANDED-ITEM QUEUE MOVED.
           This block used to sit here, as a sibling of the console's content column,
