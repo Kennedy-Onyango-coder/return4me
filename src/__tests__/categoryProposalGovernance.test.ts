@@ -15,8 +15,9 @@ const finder = read('src/components/FinderView.tsx');
 const agentRoute = read('src/routes/agentOps.ts');
 const agentPanel = read('src/components/agent/AgentVerificationPanel.tsx');
 const admin = read('src/components/AdminView.tsx');
-const categoryBoard = read('src/components/admin/categories/AdminCategoriesPanel.tsx');
+const categoryPanel = read('src/components/admin/categories/AdminCategoriesPanel.tsx');
 const categoryDetail = read('src/components/admin/categories/AdminCategoryDetail.tsx');
+const categoryBoardModel = read('src/components/admin/categories/categoriesBoard.ts');
 
 describe('Finder category proposals stay outside the live taxonomy until reviewed', () => {
   it('keeps category selection optional and saves a Finder proposal independently of photo classification', () => {
@@ -40,9 +41,9 @@ describe('Finder category proposals stay outside the live taxonomy until reviewe
     // The Group H board combines Finder and Agent proposals into the same rows;
     // the selected detail panel identifies who submitted each proposal.
     expect(admin).toContain('proposals={categoryProposals}');
-    expect(categoryBoard).toContain('categoryBoardRows(categories, proposals)');
+    expect(categoryPanel).toContain('categoryBoardRows(categories, proposals)');
     expect(categoryDetail).toContain('categoryProposalSourceLabel(proposal)');
-    expect(categoryDetail).toContain("proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'");
+    expect(categoryBoardModel).toContain("proposal.source_role === 'agent' ? 'Assigned Agent' : 'Finder'");
   });
 
   it('normalizes names and deduplicates pending/approved proposals under a database constraint', () => {
