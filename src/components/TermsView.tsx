@@ -136,8 +136,8 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             "Fee Schedule" link can land on the schedule instead of the top of
             the document. `scroll-mt-24` keeps the heading clear of the sticky
             navbar when the jump lands. */}
-        <section id="terms-section-4" id="fee-schedule" className="space-y-3 scroll-mt-24">
-          <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
+        <section id="fee-schedule" className="space-y-3 scroll-mt-24">
+          <h2 id="terms-section-4" className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">4.</span> Fee Schedule and Settlement
           </h2>
           <p>
