@@ -3578,27 +3578,37 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           text pretending to be a logo, and never by the generic shield), and
           this heading stays the ONE <h1> on the page while no token exists. */}
       {!token && (
-        <div className="rv mx-auto w-full max-w-md space-y-6 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 shadow-raised sm:p-8">
-          {/* UX-14 · A — identity, then what this page is, then who may use it.
-              No slogan, no reassurance, no security claim the system cannot back
-              up: the sentence in the middle is the existing one, verbatim. */}
-          <div className="space-y-3 text-center">
-            <img
-              src="/assets/logo_wordmark_transparent.png"
-              alt="Return4me"
-              className="mx-auto h-12 w-auto max-w-full object-contain sm:h-14"
-              referrerPolicy="no-referrer"
-            />
-            <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-              {'Return4me administration'}
-            </p>
-            <h1 className="text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
-              {'Admin Authentication'}
-            </h1>
-            <p className="mx-auto max-w-sm text-body leading-relaxed text-[var(--appearance-text-muted)]">
-              {'Access restricted strictly to platform executives and vetted managers.'}
-            </p>
+        <div className="rv r4m-staff-auth-card-shell">
+          <div className="r4m-staff-auth-brand">
+            <span className="r4m-staff-auth-brand-mark">
+              <img
+                src="/assets/logo_wordmark_transparent.png"
+                alt="Return4me"
+                referrerPolicy="no-referrer"
+              />
+            </span>
+            <span className="d">Admin Console</span>
           </div>
+          <div className="r4m-staff-auth-card">
+            {/* The drawn sign-in hierarchy is retained; the live-only access
+                restriction stays visible as a compact disclosure below it. */}
+            <div className="r4m-staff-auth-intro">
+              <span className="r4m-staff-auth-shield" aria-hidden="true">
+                <ShieldCheck size={26} />
+              </span>
+              <p className="r4m-staff-auth-eyebrow">Return4me administration</p>
+              <h1 className="d">
+                {pendingTwoFactorToken ? 'Two-step check' : 'Sign in'}
+              </h1>
+              <p className="r4m-staff-auth-drawn-copy">
+                {pendingTwoFactorToken
+                  ? 'Enter the 6-digit code from your authenticator app.'
+                  : 'Use your administrator email and password. A second code is asked next.'}
+              </p>
+              <p className="r4m-staff-auth-live-disclosure">
+                {'Access restricted strictly to platform executives and vetted managers.'}
+              </p>
+            </div>
 
           {/* UX-14 · C — authentication feedback in ONE live region. `Banner
               kind="error"` supplies role="alert" + aria-live="assertive" and the
@@ -3706,6 +3716,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     : ('Unlock System Console'))}
             </Button>
           </form>
+          </div>
+          <p className="r4m-staff-auth-audit-note">
+            Administrators only. Every sign-in is recorded.
+          </p>
         </div>
       )}
 
