@@ -293,3 +293,18 @@
   color: #6B786F;
   pointer-events: none;
 }
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-page-header {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-page-header h1 {
+  color: #0B3B26;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-help-page-header h1 { font-size: 36px; }
+}
