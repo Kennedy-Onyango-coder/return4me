@@ -121,12 +121,12 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   ];
 
   return (
-    <div className="r4m-agent-marketing fade-in rv">
+    <div className="r4m-agent-marketing fade-in rv text-body text-[var(--appearance-text-primary)]">
       <section className="r4m-agent-hero" aria-labelledby="agent-hero-heading">
         <div className="r4m-agent-hero-copy">
           <p className="r4m-agent-eyebrow">For shops, restaurants &amp; receptions</p>
           <h1 id="agent-hero-heading">Become a Return4me agent</h1>
-          <p className="r4m-agent-lead">
+          <p className="r4m-agent-lead text-body-large text-[var(--appearance-text-muted)]">
             Agents are the physical half of Return4me. You receive the items finders bring in, keep them safe, and hand them back to owners whose identity you have confirmed in person.
           </p>
           <div className="r4m-agent-hero-actions">
@@ -137,13 +137,13 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
             <p>Registration and agent sign-in happen on the same secure page.</p>
           </div>
         </div>
-        <div className="r4m-agent-photo-panel">
+        <div className="r4m-agent-photo-panel rounded-panel">
           <img
             src="/assets/return4me-agent-handover-1440w.webp"
             alt="A Return4me agent handing a wallet back to its owner"
           />
           <div className="r4m-agent-partner-label">
-            <span className="r4m-agent-partner-icon"><ShieldCheck size={ICON_SIZE.heading} aria-hidden="true" /></span>
+            <span className="r4m-agent-partner-icon rounded-small bg-[var(--appearance-surface)] border-[var(--appearance-border)]"><ShieldCheck size={ICON_SIZE.heading} aria-hidden="true" /></span>
             <span>
               <strong>Verified Return4me Partner Point</strong>
               <small>Shown on every item you hold</small>
@@ -162,10 +162,10 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
         />
         <div className="r4m-agent-why-grid">
           {whyPoints.map((point, index) => (
-            <article key={point.title} className={index === 1 ? 'r4m-agent-why-card r4m-agent-why-card-featured' : 'r4m-agent-why-card'}>
+            <article key={point.title} className={index === 1 ? 'r4m-agent-why-card r4m-agent-why-card-featured rounded-panel bg-[var(--appearance-surface)] border-[var(--appearance-border)] text-[var(--appearance-text-primary)]' : 'r4m-agent-why-card rounded-panel bg-[var(--appearance-surface)] border-[var(--appearance-border)] text-[var(--appearance-text-primary)]'}>
               <span className="r4m-agent-card-number">0{index + 1}</span>
-              <h3>{point.title}</h3>
-              <p>{point.body}</p>
+              <h3 className="text-body-large font-bold">{point.title}</h3>
+              <p className="text-body text-[var(--appearance-text-muted)]">{point.body}</p>
             </article>
           ))}
         </div>
@@ -175,7 +175,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
         <div className="r4m-agent-process-grid">
           <div>
             <p className="r4m-agent-eyebrow">How it works</p>
-            <h2 id="agent-responsibilities-heading" className="r4m-agent-section-title">From drop-off to handover</h2>
+            <div id="agent-responsibilities-heading" role="heading" aria-level={2} className="r4m-agent-section-title text-section">From drop-off to handover</div>
             <ol className="r4m-agent-steps">
               {handoverSteps.map((step, index) => (
                 <li key={step.title}>
@@ -185,18 +185,18 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
               ))}
             </ol>
           </div>
-          <aside className="r4m-agent-responsibilities" aria-label="Three responsibilities">
+          <aside className="r4m-agent-responsibilities rounded-panel bg-[var(--appearance-surface)] border-[var(--appearance-border)] text-[var(--appearance-text-primary)]" aria-label="Three responsibilities">
             <p className="r4m-agent-eyebrow">The role</p>
             <p className="r4m-agent-responsibility-title">Three responsibilities</p>
-            <div className="r4m-agent-responsibility-grid">
+            <div className="r4m-agent-responsibility-grid grid-cols-1 gap-5 md:grid-cols-3">
               {responsibilities.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <section key={item.title} className="r4m-agent-responsibility-card">
+                  <section key={item.title} className="r4m-agent-responsibility-card rounded-panel">
                     <span><Icon size={ICON_SIZE.heading} aria-hidden="true" /></span>
                     <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.body}</p>
+                      <h3 className="text-body-large font-bold">{item.title}</h3>
+                      <p className="text-body text-[var(--appearance-text-muted)]">{item.body}</p>
                     </div>
                   </section>
                 );
@@ -218,14 +218,14 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
             />
             <p className="r4m-agent-requirements-note">Applications are reviewed by our team before an agent account is activated. Vetting protects both owners and agents.</p>
           </div>
-          <div className="r4m-agent-checklist">
+          <div className="r4m-agent-checklist bg-[var(--appearance-surface-muted)] sm:grid-cols-2 rounded-panel border-[var(--appearance-border)]">
             <ul>
               {requirements.map((item) => {
                 const Icon = item.icon;
                 return (
                   <li key={item.text}>
                     <Icon size={ICON_SIZE.emphasis} aria-hidden="true" />
-                    <span>{item.text}</span>
+                    <span className="text-body text-[var(--appearance-text-primary)]">{item.text}</span>
                   </li>
                 );
               })}
@@ -242,7 +242,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
           title={'How your application is approved'}
           description={'Every application follows the same three stages, in this order. Each stage is carried out by Return4me — there is nothing for you to do between them.'}
         />
-        <div className="r4m-agent-approval">
+        <div className="r4m-agent-approval rounded-panel bg-[var(--appearance-surface)] border-[var(--appearance-border)]">
           <Stepper steps={approvalSteps} currentStep={0} label={'Agent application approval stages'} />
           <ul className="r4m-agent-approval-notes">
             {approvalNotes.map((note) => (
@@ -252,9 +252,9 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
         </div>
       </section>
 
-      <section className="r4m-agent-cta" aria-labelledby="agent-cta-heading">
-        <h2 id="agent-cta-heading">Ready to apply?</h2>
-        <p>Registration and agent sign-in are handled on the same secure page. Your application is reviewed before an account is activated.</p>
+      <section className="r4m-agent-cta bg-primary-green text-white" aria-labelledby="agent-cta-heading">
+        <h2 id="agent-cta-heading" className="text-section text-white">Ready to apply?</h2>
+        <p className="text-body text-white">Registration and agent sign-in are handled on the same secure page. Your application is reviewed before an account is activated.</p>
         <div className="r4m-agent-cta-actions">
           <Button
             variant="secondary"
@@ -267,7 +267,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
           </Button>
           <Button variant="inverse" size="lg" onClick={onSignIn}>Back to Sign In</Button>
         </div>
-        <div className="r4m-agent-faq">
+        <div className="r4m-agent-faq border-[var(--appearance-border)] text-[var(--appearance-text-primary)]">
           <div className="r4m-agent-faq-heading" role="heading" aria-level={2}>Agent FAQ</div>
           {faqs.map((faq) => (
             <details key={faq.question}>
