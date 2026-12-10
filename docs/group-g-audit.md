@@ -63,7 +63,7 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
   `src/index.css:22–27`; mirrored `pages/*.css` files remain untouched.
 - Support Help, Privacy, Terms and both activation routes have an enclosing
   `R4mPage page="support"` in `src/App.tsx`, so the existing support artboard CSS
-  can scope to the correct page root. Help has a live multiword search field; Privacy and Terms use a shared responsive contents-rail/article-card structure. These are partial ports, not a visual-parity claim.
+  can scope to the correct page root. Help has a live multiword search field; Privacy and Terms use a shared responsive contents-rail/article-card structure; the static HTTP 404 document matches the 404 artboard; and the offline overlay preserves the mounted route on reconnect. These are incremental ports, not a visual-parity claim.
 - Activation currently uses the public shell (App.tsx:987–1025), and Help/Privacy/Terms
   render inside the public shell (App.tsx:1120–1170). The artboard includes a header
   for Support content; the activation artboards must be checked individually for
