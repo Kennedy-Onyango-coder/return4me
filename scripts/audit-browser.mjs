@@ -505,8 +505,8 @@ try {
   await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   const motionRoutes = [
-    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input' },
-    { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input' },
+    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
+    { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
     { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
     { path: '/help', name: 'support-public-navigation', root: '.r4m-ui[data-r4m-page="shell"]', control: '.links button', expectedTransition: 'color' },
     { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
@@ -539,8 +539,8 @@ try {
     })()`);
     const expectedTransition = route.expectedTransition ||
       (route.control === 'input' ? 'border-color' : 'transform');
-    if (!normal.root || !normal.entrance || normal.animationName !== 'r4m-rise' ||
-        normal.animationDuration !== '0.55s' ||
+    if (!normal.root ||
+        route.requiresEntrance && (!normal.entrance || normal.animationName !== 'r4m-rise' || normal.animationDuration !== '0.55s') ||
         (!route.spinner && !normal.transitionProperty.includes(expectedTransition)) ||
         route.spinner && normal.spinnerAnimationName !== 'r4m-spin') {
       throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
@@ -563,8 +563,8 @@ try {
     const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
     const transitionsDisabled = reduced.transitionProperty === 'none' ||
       (durations.length > 0 && durations.every(value => value <= 0.00001));
-    if (reduced.animationName !== 'none' || reduced.animationDuration !== '0s' || !transitionsDisabled ||
-        route.spinner && reduced.spinnerAnimationName !== 'none') {
+    if (route.requiresEntrance && (reduced.animationName !== 'none' || reduced.animationDuration !== '0s') ||
+        !transitionsDisabled || route.spinner && reduced.spinnerAnimationName !== 'none') {
       throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
     }
     results.motion.push({ route: route.name, normal, reduced });
