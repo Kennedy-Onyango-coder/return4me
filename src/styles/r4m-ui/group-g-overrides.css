@@ -514,3 +514,11 @@
   .r4m-ui[data-r4m-page="support"] .r4m-support-offline { padding: 24px 16px 80px; }
   .r4m-ui[data-r4m-page="support"] .r4m-support-offline-card { margin: 24px auto; padding: 36px 22px; }
 }
+
+.r4m-ui[data-r4m-page="support"].r4m-support-offline-overlay {
+  position: fixed;
+  inset: 76px 0 0;
+  z-index: 30;
+  overflow-y: auto;
+  background: #F7F4EC;
+}
