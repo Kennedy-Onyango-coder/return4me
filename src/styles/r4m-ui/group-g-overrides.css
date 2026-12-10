@@ -582,3 +582,44 @@
 .r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout button {
   width: 100%;
 }
+
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #FCE9D6;
+  color: #8A3E0B;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-copy {
+  margin: 0;
+  color: #3D4D44;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired > button {
+  width: 100%;
+  min-height: 52px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-help {
+  width: 100%;
+  margin: 0;
+  color: #56655C;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}
