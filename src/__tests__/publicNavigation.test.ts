@@ -125,13 +125,24 @@ describe('agent access is preserved, not removed (Phase 8.1)', () => {
   });
 
   it('the Sign In chooser presents both paths and delegates to existing auth surfaces', () => {
-    expect(signInCode).toContain('Continue as Owner / Claimant');
-    expect(signInCode).toContain('Continue as Agent');
-    // Presentation only: no auth machinery of its own (no network call, no
-    // session/token handling, no storage).
-    expect(signInCode).not.toMatch(/fetch\(/);
-    expect(signInCode).not.toMatch(/localStorage/);
-    expect(signInCode).not.toMatch(/token/);
+    // GROUP D: the chooser is the drawn "Welcome back" artboard, so it now runs
+    // the customer sign-in flow in place instead of only handing off. What must
+    // stay true is that it uses the SAME endpoints, in the SAME order, with the
+    // same bodies as the /account gate — and that it invents no mechanism of its
+    // own (no bearer token, no storage, no third auth service).
+    expect(signInCode).toContain('Send sign-in code');
+    expect(signInCode).toContain('Agent sign in');
+    expect(signInCode).toContain('Apply to become an agent');
+    const endpoints = (signInCode.match(/'\/api\/customer\/[a-z/]+'/g) || []).map((s) => s.slice(1, -1));
+    expect(endpoints).toEqual([
+      '/api/customer/register',
+      '/api/customer/login',
+      '/api/customer/login',
+      '/api/customer/login/verify',
+    ]);
+    expect(signInCode).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
+    expect(signInCode).not.toMatch(/bearer/i);
+    expect(signInCode).not.toMatch(/customer_token|admin_token|agent_token/);
   });
 
   it('the public agent journey does not invent a second registration flow or numbers', () => {
