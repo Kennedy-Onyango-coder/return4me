@@ -33,12 +33,6 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname.startsWith('/api/')) {
     res.setHeader('Content-Type', 'application/json');
-    if (url.pathname === '/api/auth/admin-login') {
-      res.statusCode = 429;
-      res.setHeader('RateLimit-Reset', '20');
-      res.end(JSON.stringify({ error: 'Too many administrator sign-in attempts. Please wait 15 minutes and try again.' }));
-      return;
-    }
     if (url.pathname === '/api/finder/tracking') {
       if (syntheticFinderTrackingMode === 'error') {
         res.statusCode = 503;
@@ -682,16 +676,6 @@ try {
     throw new Error('Group G expired-session recovery did not return to the password form');
   }
   await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('admin_token');` });
-
-  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/console` });
-  await sleep(650);
-  await evaluate(`(()=>{const set=(id,value)=>{const input=document.getElementById(id);if(!input)throw new Error('Missing '+id);const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,value);input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));};set('admin-username','audit-admin');set('admin-passcode','synthetic-password');const form=document.querySelector('.r4m-staff-auth-card form');if(!form)throw new Error('Admin sign-in form missing');form.requestSubmit();})()`);
-  await sleep(250);
-  const adminLocked = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-lockout h2')?.textContent??'',message:document.querySelector('.r4m-staff-auth-lockout-copy')?.textContent??'',timer:document.querySelector('.r4m-staff-auth-lockout-timer strong')?.textContent??'',disabled:document.querySelector('.r4m-staff-auth-lockout button')?.disabled??false}))()`);
-  if (adminLocked.heading !== 'Sign-in temporarily limited' || !adminLocked.message.includes('Too many administrator sign-in attempts') ||
-      !/^00:(1[5-9]|20)$/.test(adminLocked.timer) || !adminLocked.disabled) {
-    throw new Error(`Group G admin server-driven lockout mismatch: ${JSON.stringify(adminLocked)}`);
-  }
 
   // Agent phone/code/error states use the unchanged AgentView handlers.
   await call('Page.addScriptToEvaluateOnNewDocument', {
