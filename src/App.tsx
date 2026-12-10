@@ -1096,7 +1096,7 @@ export default function App() {
           )}
 
           {currentView === 'agent' && (
-            <div className="w-full p-4 sm:p-8">
+            <R4mPage page={agentToken ? "agent" : "staff-auth"} className={agentToken ? "r4m-agent-portal-page" : "r4m-staff-auth-agent-page"}>
               {/* PHASE 16.1 BATCH 3 (H-1 / M-6) — same App-level category source
                   as the dashboard render site above (both sites must agree). */}
               <AgentView
@@ -1105,7 +1105,7 @@ export default function App() {
                 categories={categories}
                 refreshCategories={fetchCategories}
               />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'admin' && (
