@@ -1,0 +1,702 @@
+/* Group D public-entry artboard refinements. All selectors stay inside their
+   existing R4M page roots; shared page CSS and the mirrored design files remain untouched. */
+
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: min(100%, 1320px);
+  min-height: min(760px, calc(100vh - 150px));
+  margin: 0 auto;
+  padding: 24px;
+  gap: 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-visual {
+  position: relative;
+  min-height: 680px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #0B3B26;
+  isolation: isolate;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-visual::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: linear-gradient(180deg, rgba(7, 38, 24, .06) 24%, rgba(7, 38, 24, .88) 100%);
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% center;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-logo {
+  position: absolute;
+  top: 28px;
+  left: 28px;
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% - 56px);
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-logo img {
+  display: block;
+  width: auto;
+  height: 34px;
+  max-width: 100%;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-message {
+  position: absolute;
+  right: 32px;
+  bottom: 36px;
+  left: 32px;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-kicker,
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-eyebrow,
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-eyebrow {
+  margin: 0;
+  color: #B8D5C3;
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .14em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-statement {
+  max-width: 560px;
+  margin: 10px 0 0;
+  color: #fff;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(2rem, 3.6vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-support {
+  max-width: 460px;
+  margin: 14px 0 0;
+  color: #E1EEE5;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-form {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 24px clamp(8px, 2vw, 28px);
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-form-inner {
+  width: 100%;
+  max-width: 620px;
+  min-width: 0;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-eyebrow {
+  color: #9B4B12;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-form h1 {
+  margin: 8px 0 0;
+  color: #0B3B26;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.9rem, 3vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-intro {
+  margin: 10px 0 0;
+  color: #56655C;
+  font-size: .95rem;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choices {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 12px 14px;
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 28px -26px rgba(11, 59, 38, .55);
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #E3EFE6;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-copy {
+  min-width: 0;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice h2 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-copy > p {
+  margin: 5px 0 0;
+  color: #56655C;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  margin: 8px 0 0;
+  padding: 0;
+  color: #56655C;
+  font-size: .8rem;
+  line-height: 1.4;
+  list-style: none;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice li::before {
+  content: "•";
+  margin-right: 6px;
+  color: #B65410;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-action {
+  grid-column: 2;
+  min-width: 0;
+  padding-top: 10px;
+  border-top: 1px solid #EEE8DC;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-action > p {
+  margin: 7px 0 0;
+  color: #56655C;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice-action button {
+  width: 100%;
+  min-height: 48px;
+  justify-content: space-between;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-vetting {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #285B3D !important;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-vetting svg {
+  flex: none;
+  margin-top: 2px;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-agent-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 15px 16px;
+  border: 1px solid #E4DDCC;
+  border-radius: 16px;
+  background: #F1ECDF;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-agent-link h2 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: .9rem;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-agent-link p {
+  margin: 4px 0 0;
+  color: #56655C;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
+/* Become Agent: same approved page root, no changes to the mirrored artboard CSS. */
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-marketing {
+  width: min(100%, 1320px);
+  margin: 0 auto;
+  padding: 42px 24px 76px;
+  color: #0F2419;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-hero {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 68px);
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-eyebrow {
+  color: #9B4B12;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-hero h1 {
+  max-width: 680px;
+  margin: 12px 0 0;
+  color: #0B3B26;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -.055em;
+  line-height: .99;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-lead {
+  max-width: 600px;
+  margin: 18px 0 0;
+  color: #3D4D44;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-hero-actions p {
+  max-width: 260px;
+  margin: 0;
+  color: #56655C;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-photo-panel {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #0B3B26;
+  box-shadow: 0 24px 55px -38px rgba(11, 59, 38, .7);
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-photo-panel > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-label {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 420px;
+  padding: 13px 16px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 16px;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 12px 30px -20px rgba(0,0,0,.5);
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #0B3B26;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-label strong,
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-label small {
+  display: block;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-label strong {
+  color: #0B3B26;
+  font-size: .875rem;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-partner-label small {
+  margin-top: 2px;
+  color: #56655C;
+  font-size: .75rem;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-section {
+  margin-top: clamp(56px, 8vw, 104px);
+  padding-top: clamp(36px, 5vw, 64px);
+  border-top: 1px solid #E4DDCC;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-section h2,
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-section-title {
+  color: #0B3B26;
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1.08;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 30px;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card {
+  min-width: 0;
+  padding: 26px;
+  border: 1px solid #E4DDCC;
+  border-radius: 22px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card-featured {
+  border-color: #0B3B26;
+  background: #0B3B26;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-card-number {
+  color: #B65410;
+  font-family: "JetBrains Mono", monospace;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card-featured .r4m-agent-card-number {
+  color: #F5A25C;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card h3 {
+  margin: 12px 0 0;
+  color: inherit;
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card p {
+  margin: 8px 0 0;
+  color: #56655C;
+  font-size: .9rem;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-card-featured p {
+  color: #DDEBE2;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-process-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  align-items: start;
+  gap: clamp(28px, 5vw, 64px);
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps {
+  margin: 28px 0 0;
+  padding: 0 0 0 4px;
+  list-style: none;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps li {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  min-width: 0;
+  padding: 0 0 22px 0;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps li:not(:last-child)::before {
+  position: absolute;
+  top: 38px;
+  bottom: 0;
+  left: 17px;
+  width: 2px;
+  content: "";
+  background: #E4DDCC;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-step-number {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0B3B26;
+  color: #fff;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps li:last-child .r4m-agent-step-number {
+  background: #EA7A1C;
+  color: #1F1003;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps strong {
+  display: block;
+  padding-top: 6px;
+  color: #0F2419;
+  font-size: 1rem;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-steps p {
+  margin: 5px 0 0;
+  color: #56655C;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibilities {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid #E4DDCC;
+  border-radius: 22px;
+  background: #F1ECDF;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-title {
+  margin: 8px 0 18px;
+  color: #0B3B26;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-grid {
+  display: grid;
+  gap: 14px;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid #E4DDCC;
+  border-radius: 14px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-card > span {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: #E3EFE6;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-card h3 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: .9rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-responsibility-card p {
+  margin: 5px 0 0;
+  color: #56655C;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-requirements-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 34px;
+  align-items: start;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-requirements-note {
+  margin: 18px 0 0;
+  color: #56655C;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist {
+  padding: 28px;
+  border: 1px solid #E4DDCC;
+  border-radius: 22px;
+  background: #F1ECDF;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  color: #0F2419;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist li svg {
+  flex: none;
+  margin-top: 2px;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-approval {
+  margin-top: 26px;
+  padding: 28px;
+  border: 1px solid #E4DDCC;
+  border-radius: 22px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-approval-notes {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+  padding: 20px 0 0;
+  border-top: 1px solid #E4DDCC;
+  list-style: none;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-approval-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #56655C;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-approval-notes svg {
+  flex: none;
+  margin-top: 3px;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta {
+  margin-top: clamp(56px, 8vw, 104px);
+  padding: clamp(30px, 5vw, 56px);
+  border-radius: 24px;
+  background: #0B3B26;
+  color: #fff;
+  text-align: center;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta h2 {
+  margin: 0;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta > p {
+  max-width: 680px;
+  margin: 12px auto 0;
+  color: #DDEBE2;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta-actions button {
+  min-width: 220px;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-faq {
+  max-width: 880px;
+  margin: 38px auto 0;
+  padding-top: 26px;
+  border-top: 1px solid rgba(255,255,255,.24);
+  text-align: left;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-faq-heading {
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-faq details {
+  border-bottom: 1px solid rgba(255,255,255,.22);
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-faq summary {
+  min-height: 52px;
+  padding: 15px 34px 15px 0;
+  color: #fff;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-faq details p {
+  margin: 0 0 18px;
+  color: #E1EEE5;
+  font-size: .875rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 980px) {
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-split {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 16px;
+    padding: 16px;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-visual {
+    min-height: 660px;
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-hero,
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-process-grid,
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-requirements-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-photo-panel {
+    max-height: 560px;
+  }
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-split {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding: 12px;
+    gap: 0;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-visual {
+    min-height: 270px;
+    border-radius: 20px 20px 0 0;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-logo {
+    top: 16px;
+    left: 16px;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-message {
+    right: 18px;
+    bottom: 18px;
+    left: 18px;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-statement {
+    font-size: clamp(1.8rem, 8vw, 2.5rem);
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-support {
+    margin-top: 8px;
+    font-size: .875rem;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-form {
+    padding: 28px 8px 12px;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice {
+    padding: 14px;
+  }
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-agent-link {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-marketing {
+    padding: 28px 16px 52px;
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-why-grid,
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-photo-panel {
+    aspect-ratio: 4 / 3;
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta-actions {
+    flex-direction: column;
+  }
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-cta-actions button {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page *,
+  .r4m-ui[data-r4m-page="become-agent"] .r4m-agent-marketing * {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
