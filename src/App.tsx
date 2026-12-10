@@ -839,23 +839,12 @@ export default function App() {
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
               <div className="rv w-full">
-              {!agentToken ? (
-                <div className="rv">
-                  <AgentView
-                    token={agentToken}
-                    setToken={handleSetAgentToken}
-                    categories={categories}
-                    refreshCategories={fetchCategories}
-                  />
-                </div>
-              ) : (
                 <AgentView
                   token={agentToken}
                   setToken={handleSetAgentToken}
                   categories={categories}
                   refreshCategories={fetchCategories}
                 />
-              )}
               </div>
             </R4mPage>
           )}
@@ -1118,12 +1107,14 @@ export default function App() {
             <R4mPage page={agentToken ? "agent" : "staff-auth"} className={agentToken ? "r4m-agent-portal-page" : "r4m-staff-auth-agent-page"}>
               {/* PHASE 16.1 BATCH 3 (H-1 / M-6) — same App-level category source
                   as the dashboard render site above (both sites must agree). */}
-              <AgentView
-                token={agentToken}
-                setToken={handleSetAgentToken}
-                categories={categories}
-                refreshCategories={fetchCategories}
-              />
+              <div className={!agentToken ? "rv" : undefined}>
+                <AgentView
+                  token={agentToken}
+                  setToken={handleSetAgentToken}
+                  categories={categories}
+                  refreshCategories={fetchCategories}
+                />
+              </div>
             </R4mPage>
           )}
 
