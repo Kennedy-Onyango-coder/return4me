@@ -30,7 +30,9 @@ describe('Group G motion source contract', () => {
     const overrides = read('src/styles/r4m-ui/group-g-overrides.css');
     const admin = read('src/components/AdminView.tsx');
     const app = read('src/App.tsx');
-    expect(admin).toContain('className="rv mx-auto w-full max-w-md');
+    expect(admin).toContain('className="rv r4m-staff-auth-card-shell"');
+    expect(admin).toContain('className="r4m-staff-auth-card"');
+    expect(admin).toContain('Administrators only. Every sign-in is recorded.');
     expect(app).toContain('<div className="rv w-full">');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="staff-auth"] .rv');
     expect(overrides).toContain('animation: r4m-rise .55s');
