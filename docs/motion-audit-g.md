@@ -1,120 +1,86 @@
 # Group G motion audit — StaffAuth and Support
 
-Source of truth: `design/return4me-design-handoff/styles/pages/staff-auth.css` and
-`styles/pages/support.css`. Both source sheets were inspected; they contain the same
-motion declarations and keyframes. The mirrored `src/styles/r4m-ui/pages/*.css`
-copies are not edited.
+Sources of truth: `design/return4me-design-handoff/styles/pages/staff-auth.css`,
+`styles/pages/support.css`, and all 18 unchanged generated reference JSX files.
+The two page CSS sheets carry the same animation/transition declarations and
+keyframes; their page-root selector differs. The copied sheets remain byte-identical.
 
-This is an implementation audit, not a parity claim. The CSS sheets define the values
-below; the live computed values are **NOT YET MEASURED** because the relevant artboard
-classes have not all been wired to live markup and this session has no Chromium
-computed-style runner. A value in the source column must not be mistaken for a live
-computed value.
+## Reference state inventory
 
-## Animation declarations
+The generated JSX class inventory was checked for all 18 states:
 
-| Mockup selector family | CSS animation value | Live computed value | Status |
+- StaffAuth (8): `admin-password`, `admin-2fa`, `admin-error`,
+  `admin-locked`, `admin-expired`, `agent-phone`, `agent-code`,
+  `agent-error`.
+- Support (10): `help`, `privacy`, `terms`, `activate-loading`,
+  `activate-success`, `activate-expired`, `agent-activated`,
+  `not-found`, `crash`, `offline`.
+
+Reference motion-bearing class presence:
+- `.rv` appears in all eight StaffAuth states. It does not appear in the
+  generated JSX for any Support state; Support's unused `.rv` CSS declaration
+  is therefore not a live Support animation requirement.
+- `.spin` appears in `activate-loading` only.
+- `.btn` appears in all StaffAuth and Support references.
+- `.in` appears in StaffAuth and the Help search control.
+- `.links a` appears in Support references. The live app uses button-backed
+  navigation in the same `.links` strip; the base stylesheet supplies the
+  equivalent color/background transition.
+- `.tab` appears only in the repeated `SCREEN` state-picker strips. These are
+  artboard navigation controls with no production route/state-forcing behaviour.
+  They are classified DRAWN-NOT-LIVE and intentionally not rendered in the app.
+
+## Animation inventory
+
+| Mockup selector | Source declaration / keyframe | Reference states | Live mapping / status |
 |---|---|---|---|
-| `.rv` | `r4m-rise .6s cubic-bezier(.2,.7,.2,1) both` | Not measured | Missing live class mapping |
-| `.scan` | `r4m-scan 2.4s ease-in-out infinite` | Not measured | Missing live class mapping |
-| `.pop` | `r4m-pop .7s cubic-bezier(.2,.7,.2,1) both` | Not measured | Missing live class mapping |
-| `.code span` | `r4m-flip .5s cubic-bezier(.2,.7,.2,1) both` | Not measured | Missing live class mapping |
-| staged entry selector | `r4m-rise .55s cubic-bezier(.2,.7,.2,1) both` | Not measured | Missing live class mapping |
-| spinner selector | `r4m-spin 1s linear infinite` | Not measured | Existing spinner must be measured in route context |
-| pulse selector | `r4m-pulse 2s ease-out infinite` | Not measured | Missing live class mapping |
-| fade selector | `r4m-fade .25s both` | Not measured | Missing live class mapping |
-| compact pop selector | `r4m-pop .4s cubic-bezier(.2,.7,.2,1) both` | Not measured | Missing live class mapping |
-| reduced-motion rules | `none!important` | Not measured | Must verify at emulated reduced motion |
+| `.rv` | `r4m-rise .6s cubic-bezier(.2,.7,.2,1) both`; later cascade declaration `r4m-rise .55s cubic-bezier(.2,.7,.2,1) both` | All 8 StaffAuth states | Admin auth card and App-owned signed-out AgentView wrapper. Group G override uses the final 550ms cascade value. Chromium checks animation name and duration on /console and /agent_portal. |
+| `.spin` | `r4m-spin 1s linear infinite` | Support `activate-loading` | Shared Loader2 status icon on both activation components is mapped to 1s spin. Browser audit holds the activation request pending with a test-only fetch stub and checks computed animation plus reduced motion. |
+| `.scan` | `r4m-scan 2.4s ease-in-out infinite` | None of the 18 generated JSX states | Not applicable to Group G references; no scan element is drawn in these states. |
+| `.pop` | `r4m-pop .7s cubic-bezier(.2,.7,.2,1) both` | None | Not applicable; no `.pop` element in the 18 states. |
+| `.code span` | `r4m-flip .5s cubic-bezier(.2,.7,.2,1) both` | None | Not applicable; staff code entry is a single input, not digit spans. |
+| `.pulse` | `r4m-pulse 2s ease-out infinite` | None | Not applicable; no pulse element in these states. |
+| `.scrim` | `r4m-fade .25s both` | None | Not applicable; no scrim in the 18 states. |
+| `.dlg` | `r4m-pop .4s cubic-bezier(.2,.7,.2,1) both` | None | Not applicable; no dialog in the 18 states. |
+| `.toast` | `r4m-pop .4s both` | None | Not applicable; no toast in the 18 states. |
 
-## Transition declarations
+Keyframes retained from the source CSS: `r4m-rise`, `r4m-scan`,
+`r4m-pop`, `r4m-flip`, `r4m-fade`, and `r4m-spin`. The `r4m-pulse`
+animation name is retained where defined by the foundation stylesheet; no
+Group G reference state invokes it.
 
-| Mockup property/value | Live computed value | Status |
-|---|---|---|
-| `color .2s,background .2s` | Not measured | Missing element mapping |
-| `transform .2s,background .2s,box-shadow .25s,border-color .2s` | Not measured | Missing element mapping |
-| `transform .25s` | Not measured | Missing element mapping |
-| `border-color .2s,box-shadow .2s` | Not measured | Missing element mapping |
-| `all .4s` | Not measured | Missing element mapping |
-| `width .6s cubic-bezier(.2,.7,.2,1)` | Not measured | Missing element mapping |
-| `border-color .3s,background .3s` | Not measured | Missing element mapping |
-| `all .25s` | Not measured | Missing element mapping |
-| `background .2s,color .2s` | Not measured | Missing element mapping |
-| reduced-motion override | `none!important` | Not measured | Must verify at emulated reduced motion |
+## Transition inventory
 
-Keyframes present in each source sheet: `r4m-scan`, `r4m-pop`, `r4m-flip`,
-`r4m-fade`, and `r4m-spin` (the stylesheet contains repeated declarations
-for some keyframe names in separate component states).
+| Mockup selector | Source transition | Reference states | Live mapping / status |
+|---|---|---|---|
+| `.links a` | `color .2s,background .2s` | All 10 Support states | Live `.links button` navigation uses the matching base.css transition. Chromium audit checks a real public-nav control on /help. |
+| `.btn` | `transform .2s,background .2s,box-shadow .25s,border-color .2s` | All 18 states | StaffAuth controls and Support buttons/links receive equivalent transition properties in Group G overrides. Chromium checks input/button/anchor controls on representative live routes. |
+| `.btn .arr` | `transform .25s` | None | Not applicable; no arrow child class in any Group G reference. |
+| `.in` | `border-color .2s,box-shadow .2s` | StaffAuth and Help | StaffAuth inputs and live Help search input are mapped. Privacy's live-only erasure form retains its own accessible controls and receives the same input transition without removing its handlers. |
+| `.stp .c` | `all .4s` | None | Not applicable; no stepper in Group G references. |
+| `.bar i` | `width .6s cubic-bezier(.2,.7,.2,1)` | None | Not applicable; no progress bar in Group G references. |
+| `.drop` | `border-color .3s,background .3s` | None | Not applicable; no drop target in Group G references. |
+| `.agentopt` | `all .25s` | None | Not applicable; no agent option card in Group G references. |
+| `.tab` | `background .2s,color .2s` | Repeated artboard-only SCREEN selectors | DRAWN-NOT-LIVE. No production screen-switcher is added. |
 
-## Required remaining work
+## Reduced motion and browser assertions
 
-1. Wire each state to the drawn element classes without editing reference markup or
-   source page CSS.
-2. Add a browser test that navigates to key StaffAuth and Support states and asserts
-   computed `animationName` and `transitionProperty`, including
-   `prefers-reduced-motion: reduce`.
-3. Populate this table with actual computed values and mark every row PASS only after
-   Chromium has measured it. Zero missing mappings is a hard gate.
+Both source page stylesheets disable animations and transitions under
+`prefers-reduced-motion: reduce`. The Group G override retains the same
+reduced-motion behaviour for StaffAuth and Support page scopes.
 
-## Implementation update
+`scripts/audit-browser.mjs` performs real Chromium computed-style assertions:
+- StaffAuth: admin and agent entry roots, 550ms rise, input transition.
+- Support: Help button transition, live Navbar link transition, Privacy/Terms
+  contents-rail link transition.
+- Activation: test-only pending fetch fixtures hold the customer and agent
+  activation pages in their loading state; the Loader2 spinner must compute to
+  `r4m-spin`.
+- Each tested element is checked again with reduced motion emulated; entrance
+  animation/spinner must be `none`, and transition durations must be disabled.
 
-The live AdminView authentication card now carries `.rv`, and the existing AgentView
-is wrapped in an App-owned `.rv` container without editing AgentView. The Group G
-override maps those live elements to the `r4m-rise .6s cubic-bezier(.2,.7,.2,1) both`
-animation. The same override maps live text inputs and buttons to drawn transitions
-and supplies a scoped reduced-motion override. Support legal content has a width
-bridge only; its state-specific entrance/transition classes still need mapping.
-
-The new `groupGMotionContract.test.ts` asserts source declarations, live class
-wiring and reduced-motion rules. This is a source-contract test, **not** a browser
-computed-style test. The computed values remain NOT MEASURED; the full motion gate
-is not passed. The remaining scan/pop/flip/spin/pulse/fade/dialog/toast effects must
-be connected to the actual states that contain those elements, then verified in
-Chromium.
-
-## Complete selector inventory and live mapping status
-
-The source selectors below are present in BOTH StaffAuth and Support page CSS. The
-computed values are checked by the Chromium audit script added at
-`scripts/audit-browser.mjs` for the live entry/Help elements. Any selector not listed
-as measured remains a missing motion mapping; the source-contract Vitest test does
-not mark it as a computed-style pass.
-
-| Mockup selector | Source value | Live element / current status |
-|---|---|---|
-| `.rv` | `animation: r4m-rise .6s cubic-bezier(.2,.7,.2,1) both` | Admin auth card, agent entry wrapper, Help/Privacy/Terms roots; computed-style assertion added |
-| `.rv` (staged) | `animation: r4m-rise .55s cubic-bezier(.2,.7,.2,1) both` | Not separately represented in live markup; missing |
-| `.scan` | `animation: r4m-scan 2.4s ease-in-out infinite` | No live scan element in the audited states; missing |
-| `.pop` | `animation: r4m-pop .7s cubic-bezier(.2,.7,.2,1) both` | No mapped live pop element yet; missing |
-| `.code span` | `animation: r4m-flip .5s cubic-bezier(.2,.7,.2,1) both` | Agent code is an input, not the drawn digit-span element; missing |
-| `.spin` | `animation: r4m-spin 1s linear infinite` | Existing Spinner uses its own class; not yet mapped to `.spin` |
-| `.pulse` | `animation: r4m-pulse 2s ease-out infinite` | Existing loading pulse not yet mapped |
-| `.scrim` | `animation: r4m-fade .25s both` | Dialog scrim mapping not yet confirmed |
-| `.dlg` | `animation: r4m-pop .4s cubic-bezier(.2,.7,.2,1) both` | Dialog mapping not yet confirmed |
-| `.toast` | `animation: r4m-pop .4s both` | Toast mapping not yet confirmed |
-
-| Mockup selector | Source transition | Live element / current status |
-|---|---|---|
-| `.links a` | `color .2s,background .2s` | PublicNav is outside Support root; no computed mapping yet |
-| `.btn` | `transform .2s,background .2s,box-shadow .25s,border-color .2s` | StaffAuth buttons use shared Button; Support CTA buttons mapped by scoped override |
-| `.btn .arr` | `transform .25s` | No live `.arr` arrow class; missing |
-| `.in` | `border-color .2s,box-shadow .2s` | StaffAuth inputs mapped by scoped input selector; computed assertion added |
-| `.stp .c` | `all .4s` | No live `.stp .c` stepper class; missing |
-| `.bar i` | `width .6s cubic-bezier(.2,.7,.2,1)` | No live `.bar i` progress bar; missing |
-| `.drop` | `border-color .3s,background .3s` | No live drop-zone in StaffAuth/Support states; missing |
-| `.agentopt` | `all .25s` | Agent entry mode selector mapping not yet confirmed |
-| `.tab` | `background .2s,color .2s` | Artboard-only screen selectors are DRAWN-NOT-LIVE; no live selector |
-| `.in` (second declaration) | `border-color .2s,box-shadow .2s` | Same input selector; cascade duplicate retained |
-| reduced motion | `animation:none!important; transition:none!important` | Scoped override exists for StaffAuth; Support page CSS retains its reduced-motion rule |
-
-### Computed-style test
-
-The existing Chromium browser acceptance script now navigates to the signed-out admin
-gate, signed-out agent entry and Support Help page, asserts `getComputedStyle(...).animationName`
-and `transitionProperty` on the live `.rv`/input/button elements, then emulates
-`prefers-reduced-motion: reduce` and asserts animation `none` and zero transition
-durations. This is a real browser computed-style test, not the source-contract test.
-It has not yet been confirmed green in a completed CI run.
-
-**Motion gate remains open:** scan, pop, flip, spinner, pulse, scrim, dialog, toast,
-stepper, progress-bar, drop-zone and artboard-tab effects are not yet all represented
-on their live counterparts. No zero-missing motion claim is made.
+These checks are automated acceptance coverage for representative rendered
+routes, not a claim that every state has been reached in the browser. The
+state-specific Admin 2-step/error/locked/expired and Agent code/error views
+still require explicit browser fixtures before Group G's DONE GATE can pass.
+The exact 1440px/390px design-parity harness results are also still required.
