@@ -54,6 +54,17 @@ describe('Group G page-scope wiring', () => {
   });
 
 
+  it('ports the real ErrorBoundary fallback into the crash artboard without exposing traces by default', () => {
+    const boundary = read('src/components/ErrorBoundary.tsx');
+    expect(boundary).toContain('className="r4m-support-crash"');
+    expect(boundary).toContain('role="alert"');
+    expect(boundary).toContain('Something went wrong');
+    expect(boundary).toContain('The application encountered a runtime exception.');
+    expect(boundary).toContain('<details className="r4m-support-crash-details">');
+    expect(boundary).toContain('aria-label="Reload Application"');
+    expect(boundary).not.toContain('max-h-60 space-y-2');
+  });
+
   it('adds a working searchable Support topic field while retaining all existing help facts', () => {
     const help = read('src/components/HelpView.tsx');
     expect(help).toContain('id="help-search"');
