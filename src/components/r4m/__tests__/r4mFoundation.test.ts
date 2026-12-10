@@ -3,7 +3,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '../../../..');
 const read = (relative: string) => fs.readFileSync(path.join(root, relative), 'utf8');
-const pageStyles = ['home', 'browse', 'item', 'report-lost', 'report-found', 'become-agent', 'auth', 'account', 'agent', 'admin'];
+// The first-pass page layers, then the six second-pass boards installed with the
+// missing-boards handoff (NEW_SCREENS.md). Each design copy must stay byte-identical
+// to its src copy and stay imported by src/index.css, exactly like the first ten.
+const pageStyles = ['home', 'browse', 'item', 'report-lost', 'report-found', 'become-agent', 'auth', 'account', 'agent', 'admin', 'account-more', 'agent-states', 'finder-extra', 'staff-auth', 'support', 'emails'];
 describe('R4M exact-design foundation', () => {
   it('copies the approved base and page stylesheets byte-for-byte', () => {
     const pairs: Array<[string, string]> = [['design/return4me-design-handoff/styles/r4m-ui.base.css', 'src/styles/r4m-ui/base.css'], ...pageStyles.map((page): [string, string] => ['design/return4me-design-handoff/styles/pages/' + page + '.css', 'src/styles/r4m-ui/pages/' + page + '.css'])];

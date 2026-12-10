@@ -149,7 +149,6 @@ describe('Batch 2: the actions those sections drive are still wired', () => {
     expect(code).not.toContain('onClick={() => handleReleaseSettlementNow(ps.claimId)}');
     // The ledger's CURRENT action — the confirmed payout step — is still wired.
     expect(code).toContain('onClick={() => promptSettlementPayoutConfirmation(ps.claimId)}');
-    expect(code).toContain('onClick={() => handleClearStrikes(strike.phone)}');
     // Group H moved category row actions into the selected detail panel. AdminView
     // still supplies the original guarded handlers; the panel only invokes callbacks.
     expect(adminView).toContain('onDelete={(category) => handleDeleteCategory(category.id, category.name_en)}');

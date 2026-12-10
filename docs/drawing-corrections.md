@@ -181,3 +181,41 @@ Each `APPLIED` pass touches exactly three copies plus their styles, and keeps th
 After that the board is re-measured at 1440 and 390 and the new reference height
 and pixel ratio are written into `docs/design-parity-baseline-group-h.md`. Never
 restyle anything else in the drawing while removing the element.
+
+---
+
+## Six second-pass sheets: dropped duplicate global keyframes; the global ones already ship
+
+The six second-pass page sheets installed ahead of their ports (`account-more`,
+`agent-states`, `finder-extra`, `staff-auth`, `support`, `emails`) each
+re-declared the platform's **global** animation names at the sheet root. A page
+layer must not repaint an animation that already ships, so every
+`@keyframes r4m-rise` and `@keyframes r4m-pulse` block is removed from **both**
+copies — `design/return4me-design-handoff/styles/pages/<page>.css` and
+`src/styles/r4m-ui/pages/<page>.css` — which stay byte-identical to each other
+(checked after the edit: `design == src` for all six).
+
+| removed from each of the six sheets | the declaration the page now resolves to |
+|---|---|
+| `@keyframes r4m-rise` ×2 (an 18px copy and a 16px copy) | `src/styles/r4m-ui/pages/admin-sections.css` (`translateY(16px)`), imported at `src/index.css:16`. The 16px copy sat *after* the 18px one inside each sheet, so the shipped value was already 16px — this removal is provably paint-neutral, not a 16→18px fix. |
+| `@keyframes r4m-pulse` ×1 (orange `rgba(234,122,28,…)`) | the same file, whose body is identical — the global one keeps it. |
+
+Audited and deliberately **left in place**, because neither can change a shipped paint:
+
+| name | why it stays |
+|---|---|
+| `r4m-pop` ×2, `r4m-flip` ×1, `r4m-fade` ×1, `r4m-spin` ×1 | body-for-body identical to the declaration the page already resolves to (`base.css` for `pop`/`flip`, `admin-sections.css` for `fade`/`spin`), so re-declaring them is a no-op on every page. |
+| `r4m-scan` ×1 | declared nowhere else in `src/` — it is this handoff's own vocabulary (it also appears in `design/…/styles/pages/dark-mode.css`), so it cannot shadow anything. It stays with the sheets it belongs to. |
+
+Evidence (measured after the edit, `npm run build` → `dist/`):
+
+| state | 1440 | 390 | ref / live page height |
+|---|---|---|---|
+| `Main--default` | 0.49% PASS | 0.49% PASS | 4599 / 4599 px, 9247 / 9247 px |
+| `ItemDetail--ordinary` | 0.43% PASS | 1.39% PASS | 1062 / 1062 px, 2093 / 2093 px |
+| `ItemDetail--sensitive` | 0.47% PASS | 1.38% PASS | 1033 / 1033 px, 2161 / 2161 px |
+
+`r4mFoundation.test.ts` (design copy == src copy, imported by `index.css`) 9/9,
+`npm run lint` and `npm run build` both exit 0.
+
+Status: APPLIED (both copies, all six sheets).
