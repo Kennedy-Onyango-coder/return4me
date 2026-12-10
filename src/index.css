@@ -38,6 +38,7 @@
 @import "./styles/r4m-ui/report-lost-success-overrides.css";
 @import "./styles/r4m-ui/entry-overrides.css";
 @import "./styles/r4m-ui/claimant-overrides.css";
+@import "./styles/r4m-ui/group-g-overrides.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;

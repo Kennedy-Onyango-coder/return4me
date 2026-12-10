@@ -47,6 +47,7 @@ export type PublicViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | '
 
 export type PublicRoute =
   | { kind: 'home' }
+  | { kind: 'notFound' }
   | { kind: 'item'; itemId: string }
   | { kind: 'account'; next: string | null }
   | { kind: 'console' }
@@ -298,6 +299,10 @@ export function parsePublicRoute(pathname: string, search = ''): PublicRoute {
   }
 
   const lower = path.toLowerCase();
+  // The canonical root is the home screen. Keep this explicit before the
+  // named-route table: '/' is a valid public page even though it has no
+  // state-driven VIEW_PATHS entry.
+  if (lower === '/' || lower === '/lost/report') return { kind: 'home' };
   if (lower === ACCOUNT_PATH) {
     let next: string | null = null;
     try {
@@ -345,7 +350,7 @@ export function parsePublicRoute(pathname: string, search = ''): PublicRoute {
   const publicView = VIEW_PATHS.find((entry) => entry.path === lower);
   if (publicView) return { kind: 'view', view: publicView.view };
 
-  return { kind: 'home' };
+  return { kind: 'notFound' };
 }
 
 /**

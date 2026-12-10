@@ -1879,6 +1879,217 @@ export default {
     note: 'this reference state is corrected to the live two-account chooser; registration belongs to the account surface that the chooser opens',
   },
   // ---------------------------------------------------------------------------
+  // GROUP G — StaffAuth and Support. Each state uses the existing route and
+  // endpoint; API responses below are Playwright-only fixtures and never ship.
+  // ---------------------------------------------------------------------------
+  'StaffAuth--admin-password': {
+    route: '/console',
+    setup: async (page) => { await mockPublicChrome(page); },
+    mask: [],
+  },
+  'StaffAuth--admin-2fa': {
+    route: '/console',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/auth/admin-login', (route) => route.fulfill({
+        status: 200,
+        json: { requiresTwoFactor: true, pendingToken: 'parity-admin-pending-token' },
+      }));
+    },
+    after: async (page) => {
+      await page.locator('#admin-username').fill('parity.admin');
+      await page.locator('#admin-passcode').fill('fixture-password');
+      await page.locator('.r4m-staff-auth-card form').evaluate((form) => form.requestSubmit());
+      await page.waitForSelector('#admin-2fa-code');
+    },
+    mask: [],
+  },
+  'StaffAuth--admin-error': {
+    route: '/console',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/auth/admin-login', (route) => route.fulfill({
+        status: 401,
+        json: { error: 'Incorrect administrator credentials.' },
+      }));
+    },
+    after: async (page) => {
+      await page.locator('#admin-username').fill('parity.admin');
+      await page.locator('#admin-passcode').fill('wrong-password');
+      await page.locator('.r4m-staff-auth-card form').evaluate((form) => form.requestSubmit());
+      await page.getByText('Incorrect administrator credentials.').waitFor();
+    },
+    mask: [],
+  },
+  'StaffAuth--admin-locked': {
+    route: '/console',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/auth/admin-login', (route) => route.fulfill({
+        status: 429,
+        headers: { 'Retry-After': '900' },
+        json: { error: 'Too many administrator sign-in attempts. Please wait 15 minutes and try again.' },
+      }));
+    },
+    after: async (page) => {
+      await page.locator('#admin-username').fill('parity.admin');
+      await page.locator('#admin-passcode').fill('fixture-password');
+      await page.locator('.r4m-staff-auth-card form').evaluate((form) => form.requestSubmit());
+      await page.waitForSelector('.r4m-staff-auth-lockout-timer');
+    },
+    mask: [],
+    note: 'The live limiter is IP/network-scoped, not account-scoped. The timer comes from the real Retry-After response header; the heading therefore says sign-in temporarily limited rather than claiming an account-level lock.',
+  },
+  'StaffAuth--admin-expired': {
+    route: '/console',
+    setup: async (page) => {
+      await mockAdminConsole(page);
+      // Replace the helper's normal dashboard success fixture with a 401. This
+      // is the same authenticated request; only its test response changes.
+      await page.unroute('**/api/admin/dashboard');
+      await page.route('**/api/admin/dashboard', (route) => route.fulfill({
+        status: 401,
+        json: { error: 'Administrator session expired.' },
+      }));
+    },
+    after: async (page) => { await page.waitForSelector('.r4m-staff-auth-expired'); },
+    mask: [],
+  },
+  'StaffAuth--agent-phone': {
+    route: '/agent_portal',
+    setup: async (page) => { await mockPublicChrome(page); },
+    mask: [],
+  },
+  'StaffAuth--agent-code': {
+    route: '/agent_portal',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/auth/request-otp', (route) => route.fulfill({
+        status: 200,
+        json: { success: true, message: 'Verification code sent.' },
+      }));
+    },
+    after: async (page) => {
+      await page.locator('#agent-phone').fill('0712345678');
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await page.waitForSelector('#agent-otp');
+    },
+    mask: [],
+  },
+  'StaffAuth--agent-error': {
+    route: '/agent_portal',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/auth/request-otp', (route) => route.fulfill({
+        status: 200,
+        json: { success: true, message: 'Verification code sent.' },
+      }));
+      await page.route('**/api/auth/verify-otp', (route) => route.fulfill({
+        status: 400,
+        json: { error: 'Invalid or expired verification code. Please request a new code.' },
+      }));
+    },
+    after: async (page) => {
+      await page.locator('#agent-phone').fill('0712345678');
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await page.waitForSelector('#agent-otp');
+      await page.locator('#agent-otp').fill('1234');
+      await page.getByRole('button', { name: 'Verify and continue' }).click();
+      await page.getByText('Invalid or expired verification code. Please request a new code.').waitFor();
+    },
+    mask: [],
+    note: 'The live agent OTP is four digits and the verification endpoint does not return a remaining-attempt count. The four-digit input and server error are retained; the artboard six-digit/2-attempt counter is not fabricated.',
+  },
+  'Support--help': {
+    route: '/help',
+    setup: async (page) => { await mockPublicChrome(page); },
+    mask: [],
+  },
+  'Support--privacy': {
+    route: '/privacy',
+    setup: async (page) => { await mockPublicChrome(page); },
+    mask: [],
+  },
+  'Support--terms': {
+    route: '/terms',
+    setup: async (page) => { await mockPublicChrome(page); },
+    mask: [],
+  },
+  'Support--activate-loading': {
+    route: '/activate-email?token=parity-customer-token',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      // A pending promise creates the real loading state without an outstanding
+      // network request, so the parity runner can still reach network-idle.
+      await page.addInitScript(() => {
+        const original = window.fetch.bind(window);
+        window.fetch = (input, init) => {
+          const url = typeof input === 'string' ? input : input?.url || '';
+          if (url.endsWith('/api/customer/activate')) return new Promise(() => {});
+          return original(input, init);
+        };
+      });
+    },
+    mask: [],
+  },
+  'Support--activate-success': {
+    route: '/activate-email?token=parity-customer-token',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/customer/activate', (route) => route.fulfill({
+        status: 200,
+        json: { success: true },
+      }));
+    },
+    mask: [],
+  },
+  'Support--activate-expired': {
+    route: '/activate-email?token=parity-customer-token',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/customer/activate', (route) => route.fulfill({
+        status: 400,
+        json: { error: 'Invalid or expired activation token.' },
+      }));
+    },
+    mask: [],
+  },
+  'Support--agent-activated': {
+    route: '/activate-agent-email?token=parity-agent-token',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.route('**/api/agents/activate', (route) => route.fulfill({
+        status: 200,
+        json: { operational: true },
+      }));
+    },
+    mask: [],
+  },
+  'Support--not-found': {
+    route: '/__parity_not_found__',
+    mask: [],
+  },
+  'Support--crash': {
+    route: '/help',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      // Abort only the lazy HelpView chunk. React.lazy rejects and the real
+      // App ErrorBoundary catches it; no production-only crash switch is added.
+      await page.route('**/assets/HelpView-*.js', (route) => route.abort());
+    },
+    mask: [],
+  },
+  'Support--offline': {
+    route: '/help',
+    setup: async (page) => {
+      await mockPublicChrome(page);
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, 'onLine', { configurable: true, get: () => false });
+      });
+    },
+    mask: [],
+  },
+  // ---------------------------------------------------------------------------
   // GROUP H — THE DRAWN SIGNED-IN BOARDS
   // ---------------------------------------------------------------------------
   // CLAIMANT (/account). The account surface keeps its section in the URL

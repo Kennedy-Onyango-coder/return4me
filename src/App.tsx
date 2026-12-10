@@ -59,6 +59,8 @@ const TermsView = lazy(() => import('./components/TermsView'));
 // Batch 13 — the public Help & FAQ surface. Addressable at /help so support can
 // hand out one link, and lazy like every other non-home screen.
 const HelpView = lazy(() => import('./components/HelpView'));
+const NotFoundView = lazy(() => import('./components/NotFoundView'));
+const OfflineView = lazy(() => import('./components/OfflineView'));
 const CustomerAccountView = lazy(() => import('./components/CustomerAccountView'));
 // Phase 7B: the public /item/:id detail page. Lazy like the other non-home
 // screens — a visitor landing on the homepage never downloads it.
@@ -188,6 +190,23 @@ export default function App() {
       : parsePublicRoute(window.location.pathname, window.location.search)
   );
 
+  // Keep the current route and its in-memory form state mounted while offline.
+  // The overlay is removed by the browser online event; Retry is an explicit
+  // full-page retry against the same URL.
+  const [isOffline, setIsOffline] = useState(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  );
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => setIsOffline(false);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
+
   // The item handed from /item/:id's "It's Mine" into the existing claim
   // journey. Null whenever the owner view was entered the old way (Navbar).
   const [claimItem, setClaimItem] = useState<any | null>(null);
@@ -280,6 +299,11 @@ export default function App() {
       }
 
       setCustomerMode(false);
+
+      if (next.kind === 'notFound') {
+        setView('home');
+        return;
+      }
 
       const forcedView = viewForRoute(next);
       if (forcedView) {
@@ -385,6 +409,10 @@ export default function App() {
     // PHASE 11A: /report-lost renders from `route`, not from `currentView`, so
     // it needs its own title branch — otherwise the reported page would
     // announce whichever screen the visitor happened to arrive from.
+    if (route.kind === 'notFound') {
+      document.title = 'Page not found | Return4me';
+      return;
+    }
     if (route.kind === 'reportLost') {
       document.title = 'Report a Lost Item | Return4me';
       return;
@@ -427,6 +455,7 @@ export default function App() {
   // Token management for Agents & Admins
   const [agentToken, setAgentToken] = useState<string | null>(() => localStorage.getItem('agent_token'));
   const [adminToken, setAdminToken] = useState<string | null>(() => localStorage.getItem('admin_token'));
+  const [adminSessionExpired, setAdminSessionExpired] = useState(false);
 
   // Sync tokens to localStorage
   const handleSetAgentToken = (token: string | null) => {
@@ -442,6 +471,7 @@ export default function App() {
     setAdminToken(token);
     if (token) {
       localStorage.setItem('admin_token', token);
+      setAdminSessionExpired(false);
     } else {
       localStorage.removeItem('admin_token');
     }
@@ -718,6 +748,23 @@ export default function App() {
         ? 'admin'
         : null;
 
+  // StaffAuth is a full-bleed entry surface. Keep the public navigation and
+  // footer off the signed-out staff routes; authenticated dashboards continue
+  // through DashboardShell above and are unaffected.
+  const staffAuthEntry = !customerMode
+    && ((currentView === 'agent' && !agentToken) || (currentView === 'admin' && !adminToken));
+
+  // Support boards (Help, Privacy, Terms, activation, 404 and offline) draw
+  // the shared public header but no shared footer. Their own .wrap content owns
+  // its width and gutters; ErrorBoundary uses the same no-footer support frame.
+  const supportPageActive = !customerMode && (
+    ['help', 'privacy', 'terms'].includes(currentView) ||
+    route.kind === 'activateEmail' ||
+    route.kind === 'activateAgentEmail' ||
+    route.kind === 'notFound' ||
+    isOffline
+  );
+
   // GROUP B — THE ARTBOARD-BLEED SURFACES.
   // Home was the first page ported to its approved artboard (Group A); Browse
   // (/lost) and the public item detail page (/item/:id) are the second group.
@@ -734,7 +781,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
+    && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -807,6 +854,18 @@ export default function App() {
     </ErrorBoundary>
   );
 
+  // Reuse one AgentView element across the signed-out and authenticated
+  // layouts. This keeps both paths on the same handlers and App-owned category
+  // source without mounting duplicate implementations in separate branches.
+  const agentViewElement = (
+    <AgentView
+      token={agentToken}
+      setToken={handleSetAgentToken}
+      categories={categories}
+      refreshCategories={fetchCategories}
+    />
+  );
+
   // Authenticated surfaces get their own shell. Nothing below this line is the
   // public site: the public Navbar/footer are not rendered here at all.
   if (dashboardSurface) {
@@ -832,19 +891,16 @@ export default function App() {
                its existing refresh callback, so AgentView no longer keeps a
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
-              <AgentView
-                token={agentToken}
-                setToken={handleSetAgentToken}
-                categories={categories}
-                refreshCategories={fetchCategories}
-              />
+              <div className="rv w-full">
+                {agentViewElement}
+              </div>
             </R4mPage>
           )}
 
           {dashboardSurface === 'admin' && (
             <R4mPage page="admin" className="r4m-admin-console-page">
               <ErrorBoundary fallbackTitle="Admin Panel Crash">
-                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} />
+                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} onSessionExpired={() => setAdminSessionExpired(true)} />
               </ErrorBoundary>
             </R4mPage>
           )}
@@ -876,7 +932,7 @@ export default function App() {
       </a>
 
       {/* Global Brand Navbar */}
-      <PublicNav
+      {(!staffAuthEntry || isOffline) && (<PublicNav
         appearance={appearancePreference}
         setAppearance={setAppearancePreference}
         currentView={currentView}
@@ -904,7 +960,7 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
-      />
+      />)}
 
       {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
           the item detail page). The public page grid (`max-w-7xl border-x
@@ -922,7 +978,18 @@ export default function App() {
             them is sufficient — it only ever needs to cover whichever one
             chunk is currently being fetched. HomeView is statically imported
             (landing page — must paint instantly), the rest are lazy. */}
-        {route.kind === 'finderTracking' ? (
+        {route.kind === 'notFound' ? (
+          <ErrorBoundary fallbackTitle="Page Not Found">
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <R4mPage page="support" className="r4m-support-page">
+                <NotFoundView
+                  onHome={() => navigate('/', 'home')}
+                  onBrowseFound={() => navigate('/lost', 'owner')}
+                />
+              </R4mPage>
+            </Suspense>
+          </ErrorBoundary>
+        ) : route.kind === 'finderTracking' ? (
           /* FJ-02B — public shell, no account required. The component reads the
              bearer token from the URL fragment and never puts it in route state. */
           <ErrorBoundary fallbackTitle="Private Tracking Page Crash">
@@ -994,7 +1061,7 @@ export default function App() {
              not in anything App could re-render or push into history. */
           <ErrorBoundary fallbackTitle="Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-customer-activation-page">
+              <R4mPage page="support" className="r4m-customer-activation-page r4m-support-page">
               <CustomerActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(accountPath(), 'home')}
@@ -1015,7 +1082,7 @@ export default function App() {
              not in anything App could re-render, log or push into history. */
           <ErrorBoundary fallbackTitle="Agent Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-agent-activation-page">
+              <R4mPage page="support" className="r4m-agent-activation-page r4m-support-page">
               <AgentActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(pathForView('agent'), 'agent')}
@@ -1096,22 +1163,41 @@ export default function App() {
           )}
 
           {currentView === 'agent' && (
-            <div className="w-full p-4 sm:p-8">
+            <R4mPage page={agentToken ? "agent" : "staff-auth"} className={agentToken ? "r4m-agent-portal-page" : "r4m-staff-auth-agent-page"}>
               {/* PHASE 16.1 BATCH 3 (H-1 / M-6) — same App-level category source
                   as the dashboard render site above (both sites must agree). */}
-              <AgentView
-                token={agentToken}
-                setToken={handleSetAgentToken}
-                categories={categories}
-                refreshCategories={fetchCategories}
-              />
-            </div>
+              {!agentToken ? (
+                <div className="r4m-agent-staff-auth-shell">
+                  <section className="r4m-agent-staff-auth-left" aria-label="Agent sign-in information">
+                    <a href="/" className="r4m-agent-staff-auth-brand" aria-label="Return4me home">
+                      <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" />
+                    </a>
+                    <div className="r4m-agent-staff-auth-hero">
+                      <h1>Agent sign-in</h1>
+                      <p>Hold items safely, confirm drop-offs and handovers, and track what you have earned.</p>
+                    </div>
+                  </section>
+                  <section className="r4m-agent-staff-auth-right" aria-label="Agent account access">
+                    <div className="rv r4m-agent-staff-auth-card">
+                      {agentViewElement}
+                    </div>
+                  </section>
+                </div>
+              ) : (
+                <AgentView
+                  token={agentToken}
+                  setToken={handleSetAgentToken}
+                  categories={categories}
+                  refreshCategories={fetchCategories}
+                />
+              )}
+            </R4mPage>
           )}
 
           {currentView === 'admin' && (
             <div className="w-full p-4 sm:p-8">
               <ErrorBoundary fallbackTitle="Admin Panel Crash">
-                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} />
+                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} sessionExpired={adminSessionExpired} onSessionExpired={() => setAdminSessionExpired(true)} onDismissSessionExpired={() => setAdminSessionExpired(false)} />
               </ErrorBoundary>
             </div>
           )}
@@ -1143,24 +1229,24 @@ export default function App() {
           )}
 
           {currentView === 'privacy' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <PrivacyView setView={setView} />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'terms' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <TermsView setView={setView} anchor={termsAnchor} onAnchorApplied={clearTermsAnchor} />
-            </div>
+            </R4mPage>
           )}
 
           {/* Batch 13 — the public Help & FAQ surface. It is rendered only when
               the visitor really is on /help (or picked the footer/drawer entry),
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <HelpView setView={goToView} />
-            </div>
+            </R4mPage>
           )}
         </Suspense>
         )}
@@ -1178,8 +1264,22 @@ export default function App() {
           follow /item/:id here. The reason, the mechanism and the disclosure cost
           are identical — the Terms/Privacy links stay one nav step away on every
           other public page. */}
-      {route.kind !== 'item'
+      {isOffline && (
+        <ErrorBoundary fallbackTitle="Offline">
+          <Suspense fallback={<ViewLoadingFallback />}>
+            <R4mPage page="support" className="r4m-support-page r4m-support-offline-overlay">
+              <OfflineView onRetry={() => window.location.reload()} />
+            </R4mPage>
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
+      {!supportPageActive
+        && !isOffline
+        && !staffAuthEntry
+        && route.kind !== 'item'
         && route.kind !== 'reportLost'
+        && route.kind !== 'notFound'
         && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter
           /* GROUP B — the browse page draws its own compact artboard footer. */

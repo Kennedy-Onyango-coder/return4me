@@ -1,0 +1,996 @@
+/* Group G — bridge the existing StaffAuth components to the approved artboard vocabulary.
+   The copied staff-auth.css remains byte-identical; these rules only map live markup. */
+.r4m-ui[data-r4m-page="staff-auth"] {
+  background: #0B3B26;
+  color: #0F2419;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace,
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-agent-page {
+  width: 100%;
+  min-height: 100vh;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .mx-auto.w-full.max-w-md {
+  max-width: 460px;
+  padding: 32px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.6);
+}
+.r4m-ui[data-r4m-page="staff-auth"] h1 {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  letter-spacing: -.025em;
+}
+.r4m-ui[data-r4m-page="staff-auth"] input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s,box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="staff-auth"] input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="staff-auth"] button {
+  transition: transform .2s,background .2s,box-shadow .25s,border-color .2s,color .2s;
+}
+.r4m-ui[data-r4m-page="staff-auth"] button:hover {
+  transform: translateY(-1px);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .rv {
+  animation: r4m-rise .55s cubic-bezier(.2,.7,.2,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-ui[data-r4m-page="staff-auth"] *,
+  .r4m-ui[data-r4m-page="staff-auth"] *::before,
+  .r4m-ui[data-r4m-page="staff-auth"] *::after {
+    animation: none !important;
+    animation-duration: 0s !important;
+    transition: none !important;
+    transition-duration: 0s !important;
+  }
+}
+/* Support keeps the real legal copy and public chrome; only align its content
+   container with the artboard's 1180px wrap. */
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content > section {
+  border-radius: 18px;
+}
+
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content button {
+  transition: transform .2s,background .2s,box-shadow .25s,border-color .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a {
+  transition: color .2s,background .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content > section {
+  padding: 28px;
+  border: 1px solid #E5E0D5;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(11,59,38,.05);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content h1,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content h2 {
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-public-legal-content > section { padding: 20px; }
+}
+
+/* Legal-document artboards: preserve every published paragraph and interactive
+   privacy control inside the drawn sticky contents rail + reading-card layout. */
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document {
+  max-width: 1180px;
+  padding: 24px 32px 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document > .border-b {
+  border-color: #E4DDCC;
+  text-align: center;
+  padding: 12px 0 20px;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document > .border-b::before {
+  content: "Legal";
+  display: block;
+  margin-bottom: 6px;
+  color: #B65410;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document > .border-b h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 44px;
+  line-height: 1.12;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-toc {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-toc-title {
+  margin: 0;
+  padding: 6px 12px;
+  color: #56655C;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-toc a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: #3D4D44;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color .2s, background .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-toc a:hover,
+.r4m-ui[data-r4m-page="support"] .r4m-legal-toc a[aria-current="location"] {
+  background: #E3EFE6;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-article {
+  min-width: 0;
+  padding: 32px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  color: #3D4D44;
+  box-shadow: 0 12px 30px rgba(11,59,38,.05);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-article h2 {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 26px;
+  line-height: 1.2;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-article p,
+.r4m-ui[data-r4m-page="support"] .r4m-legal-article li {
+  line-height: 1.75;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-article section {
+  scroll-margin-top: 112px;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-document {
+    padding: 24px 16px 64px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-toc {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-toc-title {
+    grid-column: 1 / -1;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-article {
+    padding: 20px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-legal-document > .border-b h1 {
+    font-size: 36px;
+  }
+}
+
+/* Live counterparts of the Support artboard's shared control motion. */
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document button,
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document a,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content button,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a {
+  transition: transform .2s, background .2s, box-shadow .25s, border-color .2s, color .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document a:hover,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a:hover {
+  color: #0B3B26;
+}
+
+.r4m-ui[data-r4m-page="support"] button,
+.r4m-ui[data-r4m-page="support"] a[role="button"] {
+  transition: transform .2s, background .2s, box-shadow .25s, border-color .2s, color .2s;
+}
+
+/* The live activation screens use the shared Loader2 status icon; map it to the
+   Support artboard's spinner timing rather than relying on utility defaults. */
+.r4m-ui[data-r4m-page="support"].r4m-customer-activation-page [role="status"] svg,
+.r4m-ui[data-r4m-page="support"].r4m-agent-activation-page [role="status"] svg {
+  animation: r4m-spin 1s linear infinite;
+}
+
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-search {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-search input {
+  min-height: 52px;
+  padding-left: 46px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-search input:focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-no-results {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  background: #fff;
+  color: #56655C;
+  text-align: center;
+}
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-search-icon {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 17px;
+  display: inline-flex;
+  color: #6B786F;
+  pointer-events: none;
+}
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-page-header {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-page-header h1 {
+  color: #0B3B26;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-help-page-header h1 { font-size: 36px; }
+}
+
+/* Admin StaffAuth — reproduce the drawn dark patterned stage, brand lockup,
+   white sign-in card and recorded-access disclosure without touching handlers. */
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace[data-r4m-page="staff-auth"] {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background-color: #0B3B26;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 16px);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card-shell {
+  /* Keep the semantic padding utilities in the JSX contract without shrinking
+     the artboard-width shell; the actual card padding belongs to the card below.
+     The project marks Tailwind utilities important, so this reset must do so too. */
+  box-sizing: border-box;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand-mark img {
+  display: block;
+  width: auto;
+  height: 30px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  color: #0F2419;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.6);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-shield {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #E3EFE6;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-eyebrow {
+  margin: 0;
+  color: #B65410;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-intro h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-drawn-copy {
+  margin: 0;
+  color: #3D4D44;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-live-disclosure {
+  margin: 0;
+  color: #56655C;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-audit-note {
+  margin: 0;
+  color: #A9C4B3;
+  font-size: 13px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace[data-r4m-page="staff-auth"] {
+    padding: 32px 16px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card {
+    padding: 24px;
+  }
+}
+
+/* Public 404 artboard — shared PublicNav remains; App omits the site footer. */
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 140px;
+  font-weight: 800;
+  line-height: 1;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code span {
+  color: #EA7A1C;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found h1 {
+  margin: 10px 0 6px;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found > p {
+  max-width: 460px;
+  margin: 0 auto;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found {
+    padding: 32px 16px 80px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code { font-size: 112px; }
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found h1 { font-size: 28px; }
+}
+
+/* Offline interruption state — retains the current route in memory and returns
+   to it automatically on the browser's online event. */
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 44px 28px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(11,59,38,.06);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #EFE9DB;
+  color: #3D4D44;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline-card h1 {
+  margin: 16px 0 6px;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline-card p {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-offline-card button {
+  margin-top: 20px;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-support-offline { padding: 24px 16px 80px; }
+  .r4m-ui[data-r4m-page="support"] .r4m-support-offline-card { margin: 24px auto; padding: 36px 22px; }
+}
+
+.r4m-ui[data-r4m-page="support"].r4m-support-offline-overlay {
+  position: fixed;
+  inset: 76px 0 0;
+  z-index: 30;
+  overflow-y: auto;
+  background: #F7F4EC;
+}
+
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #FDF1EF;
+  color: #B42318;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout h2 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-copy {
+  margin: 0;
+  color: #3D4D44;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+  border-radius: 18px;
+  background: #FDF1EF;
+  color: #7A1710;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-timer span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .12em;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-timer strong {
+  margin-top: 4px;
+  color: #B42318;
+  font-family: 'JetBrains Mono',ui-monospace,monospace;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout-help {
+  margin: 0;
+  color: #56655C;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-lockout button {
+  width: 100%;
+}
+
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #FCE9D6;
+  color: #8A3E0B;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-copy {
+  margin: 0;
+  color: #3D4D44;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired > button {
+  width: 100%;
+  min-height: 52px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-expired-help {
+  width: 100%;
+  margin: 0;
+  color: #56655C;
+  font-size: 13px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+/* ErrorBoundary fallback — a public-safe crash surface with diagnostics kept
+   behind an explicit disclosure; Sentry reporting remains unchanged. */
+.r4m-support-crash {
+  width: calc(100% - 64px);
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 36px 32px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  color: #0F2419;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(11,59,38,.06);
+}
+.r4m-support-crash-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #FCE9D6;
+  color: #8A3E0B;
+}
+.r4m-support-crash-eyebrow {
+  margin: 18px 0 4px;
+  color: #B65410;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.r4m-support-crash h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-support-crash-copy {
+  max-width: 420px;
+  margin: 10px auto 0;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-support-crash-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #0B3B26;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform .2s,background .2s,box-shadow .25s;
+}
+.r4m-support-crash-retry:hover {
+  transform: translateY(-1px);
+  background: #145236;
+  box-shadow: 0 12px 24px -12px rgba(11,59,38,.7);
+}
+.r4m-support-crash-details {
+  margin-top: 14px;
+  color: #56655C;
+  font-size: 12px;
+  text-align: left;
+}
+.r4m-support-crash-details summary {
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r4m-support-crash-details pre {
+  max-height: 180px;
+  margin-top: 10px;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #F7F4EC;
+  color: #3D4D44;
+  font: 11px/1.45 ui-monospace,monospace;
+  white-space: pre-wrap;
+}
+@media (max-width: 760px) {
+  .r4m-support-crash {
+    width: calc(100% - 32px);
+    margin: 24px auto;
+    padding: 28px 22px;
+  }
+  .r4m-support-crash h1 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-support-crash-retry { transition: none; }
+}
+
+/* Agent StaffAuth — the source artboard is a full-bleed split photo / form
+   surface. AgentView itself remains untouched; only its App-owned frame moves. */
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+  position: relative;
+  min-width: 0;
+  min-height: 800px;
+  overflow: hidden;
+  background-color: #0B3B26;
+  background-image:
+    linear-gradient(0deg, rgba(7,33,21,.9) 0%, rgba(7,33,21,.1) 55%),
+    url('/assets/return4me-agent-handover-1440w.webp');
+  background-position: center;
+  background-size: cover;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand {
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand img {
+  display: block;
+  width: auto;
+  height: 36px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero {
+  position: absolute;
+  right: 40px;
+  bottom: 44px;
+  left: 40px;
+  z-index: 1;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero h1 {
+  max-width: 520px;
+  margin: 0;
+  color: #fff;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero p {
+  max-width: 480px;
+  margin: 12px 0 0;
+  color: #CFE3D6;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 56px 24px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card h1 {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+@media (max-width: 900px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+    min-height: 420px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right {
+    padding: 48px 24px;
+  }
+}
+@media (max-width: 520px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+    min-height: 420px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand {
+    top: 20px;
+    left: 20px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero {
+    right: 24px;
+    bottom: 28px;
+    left: 24px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero h1 { font-size: 32px; }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right { padding: 36px 20px; }
+}
+
+/* ErrorBoundary fallback — preserve Sentry capture/reload behaviour while
+   matching the Support crash artboard's centred recovery card. */
+.r4m-support-crash {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+}
+.r4m-support-crash-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 44px 28px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(11,59,38,.06);
+}
+.r4m-support-crash-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #FDF1EF;
+  color: #B42318;
+}
+.r4m-support-crash-eyebrow {
+  margin: 14px 0 0;
+  color: #B65410;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.r4m-support-crash-card h1 {
+  margin: 16px 0 6px;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-support-crash-copy {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-support-crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.r4m-support-crash-retry,
+.r4m-support-crash-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 700 15px 'Plus Jakarta Sans',sans-serif;
+  text-decoration: none;
+  transition: transform .2s,background .2s,box-shadow .25s,border-color .2s;
+}
+.r4m-support-crash-retry {
+  background: #0B3B26;
+  color: #fff;
+  cursor: pointer;
+}
+.r4m-support-crash-retry:hover {
+  background: #145236;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -12px rgba(11,59,38,.7);
+}
+.r4m-support-crash-home {
+  border-color: #D9D1BE;
+  background: #fff;
+  color: #0B3B26;
+}
+.r4m-support-crash-home:hover {
+  border-color: #0B3B26;
+  color: #0B3B26;
+}
+.r4m-support-crash-details {
+  margin-top: 18px;
+  color: #56655C;
+  text-align: left;
+  font-size: 12.5px;
+}
+.r4m-support-crash-details summary { cursor: pointer; font-weight: 700; }
+.r4m-support-crash-details pre {
+  max-height: 180px;
+  overflow: auto;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.45 'JetBrains Mono',monospace;
+}
+@media (max-width: 760px) {
+  .r4m-support-crash { padding: 24px 16px 80px; }
+  .r4m-support-crash-card { margin: 24px auto; padding: 36px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-support-crash-retry,
+  .r4m-support-crash-home { transition: none; }
+}
+
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child > span:first-child {
+  display: none;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child h1 {
+  font-size: 0;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child h1::before {
+  content: "Welcome back";
+  display: block;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card:has(#agent-otp) .mx-auto.w-full.max-w-md > div:first-child h1::before {
+  content: "Check your email";
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card #agent-otp {
+  max-width: 280px;
+  min-height: 64px;
+  margin-inline: auto;
+  text-align: center;
+  font-family: 'JetBrains Mono',ui-monospace,monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: .42em;
+  font-variant-numeric: tabular-nums;
+}

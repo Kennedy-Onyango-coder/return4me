@@ -103,14 +103,14 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in">
+    <div className="wrap r4m-public-legal-content r4m-legal-document">
       {/* Header */}
-      <div className="border-b border-brand-border pb-8 text-center sm:text-left">
+      <div className="border-b border-brand-border pb-8 text-center">
         <span className="inline-flex items-center space-x-1 bg-emerald-50 text-primary-green border border-emerald-100 font-extrabold px-3 py-1 rounded-full text-xs uppercase mb-4">
           <ShieldCheck size={12} />
           <span>{'Kenya Data Protection Act, 2019'}</span>
         </span>
-        <h1 className="text-4xl font-extrabold text-primary-green tracking-tight">
+        <h1 className="d text-4xl font-extrabold text-primary-green tracking-tight">
           {'Privacy Policy'}
         </h1>
         <p className="text-stone-500 text-sm mt-2 font-mono">
@@ -118,6 +118,21 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </p>
       </div>
 
+      <div className="r4m-legal-layout">
+        <nav className="r4m-legal-toc card" aria-label="On this page">
+          <p className="r4m-legal-toc-title">ON THIS PAGE</p>
+          <a href="#privacy-section-1" aria-current="location">Who we are</a>
+          <a href="#privacy-section-2">What we collect</a>
+          <a href="#privacy-section-3">How we use it</a>
+          <a href="#privacy-section-4">Automated decisions</a>
+          <a href="#privacy-section-5">Identity documents</a>
+          <a href="#privacy-section-6">Sharing</a>
+          <a href="#privacy-section-7">Retention</a>
+          <a href="#privacy-section-8">Your rights</a>
+          <a href="#privacy-section-9">Security</a>
+          <a href="#privacy-section-10">Contact</a>
+        </nav>
+        <article className="r4m-legal-article card">
       {/* Grid of core principles */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="p-5 bg-stone-50 rounded-2xl border border-stone-200/60 space-y-3">
@@ -161,7 +176,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
       <div className="space-y-8 text-stone-700 text-sm leading-relaxed">
         
         {/* Section 1 */}
-        <section className="space-y-3">
+        <section id="privacy-section-1" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">1.</span> Who We Are
           </h2>
@@ -174,7 +189,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 2 */}
-        <section className="space-y-4">
+        <section id="privacy-section-2" className="space-y-4">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">2.</span> What Personal Data We Collect
           </h2>
@@ -249,7 +264,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 3 */}
-        <section className="space-y-3">
+        <section id="privacy-section-3" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">3.</span> Lawful Basis for Processing (Section 30, DPA 2019)
           </h2>
@@ -273,7 +288,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 4 */}
-        <section className="space-y-3">
+        <section id="privacy-section-4" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">4.</span> Automated Decision-Making & OCR
           </h2>
@@ -286,7 +301,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 5 */}
-        <section className="space-y-3">
+        <section id="privacy-section-5" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">5.</span> Special Protections for Government IDs & Document Numbers
           </h2>
@@ -307,7 +322,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 6 */}
-        <section className="space-y-3">
+        <section id="privacy-section-6" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">6.</span> Third-Party Sharing and Cross-Border Transfers
           </h2>
@@ -383,7 +398,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 7 */}
-        <section className="space-y-3">
+        <section id="privacy-section-7" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">7.</span> Data Retention Schedule
           </h2>
@@ -404,7 +419,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 8 */}
-        <section className="space-y-3">
+        <section id="privacy-section-8" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">8.</span> Your Rights (Sections 26 & 40, DPA 2019)
           </h2>
@@ -573,7 +588,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 9 */}
-        <section className="space-y-3">
+        <section id="privacy-section-9" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">9.</span> Security Safeguards & Breach Management
           </h2>
@@ -595,7 +610,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
         </section>
 
         {/* Section 10 */}
-        <section className="space-y-3">
+        <section id="privacy-section-10" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">10.</span> Contact & Complaints
           </h2>
@@ -604,6 +619,9 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
           </p>
         </section>
 
+      </div>
+
+        </article>
       </div>
 
       {/* Navigation Footer button */}
