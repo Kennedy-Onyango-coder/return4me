@@ -838,12 +838,14 @@ export default function App() {
                its existing refresh callback, so AgentView no longer keeps a
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
+              <div className="rv w-full">
               <AgentView
                 token={agentToken}
                 setToken={handleSetAgentToken}
                 categories={categories}
                 refreshCategories={fetchCategories}
               />
+              </div>
             </R4mPage>
           )}
 
