@@ -3649,7 +3649,7 @@ export default function AdminView(props: AdminViewProps) {
           text pretending to be a logo, and never by the generic shield), and
           this heading stays the ONE <h1> on the page while no token exists. */}
       {!token && (
-        <div className="rv r4m-staff-auth-card-shell mx-auto w-full max-w-md rounded-panel shadow-raised border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 sm:p-8">
+        <div className="rv r4m-staff-auth-card-shell mx-auto w-full max-w-md rounded-panel shadow-raised border-[var(--appearance-border)] bg-[var(--appearance-surface)]">
           <div className="r4m-staff-auth-brand">
             <span className="r4m-staff-auth-brand-mark">
               <img
