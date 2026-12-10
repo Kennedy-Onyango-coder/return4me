@@ -693,6 +693,73 @@ try {
     throw new Error(`Group G admin server-driven lockout mismatch: ${JSON.stringify(adminLocked)}`);
   }
 
+  // Agent phone/code/error states use the unchanged AgentView handlers.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_agent_fixture');const json=(body,status=200)=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));if(url.endsWith('/api/auth/request-otp'))return json({success:true,message:'Verification code sent.'});if(url.endsWith('/api/auth/verify-otp')&&fixture==='error')return json({error:'Invalid or expired verification code. Please request a new code.'},400);return original.apply(this,arguments);};})();`,
+  });
+  const setAgentFixture = async (fixture) => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_agent_fixture','${fixture}');localStorage.removeItem('agent_token');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/agent_portal` });
+    await sleep(700);
+  };
+  await setAgentFixture('phone');
+  const agentPhoneState = await evaluate(`(()=>({phone:!!document.querySelector('#agent-phone'),split:!!document.querySelector('.r4m-agent-staff-auth-left'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer')}))()`);
+  if (!agentPhoneState.phone || !agentPhoneState.split || agentPhoneState.nav || agentPhoneState.footer) {
+    throw new Error(`Group G agent phone state mismatch: ${JSON.stringify(agentPhoneState)}`);
+  }
+  await fillAdminField('agent-phone','0712345678');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(220);
+  const agentCodeState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),resend:document.body.innerText.includes('Resend'),different:document.body.innerText.toLowerCase().includes('different number')}))()`);
+  if (!agentCodeState.code || !agentCodeState.resend || !agentCodeState.different) {
+    throw new Error(`Group G agent code state mismatch: ${JSON.stringify(agentCodeState)}`);
+  }
+  await setAgentFixture('error');
+  await fillAdminField('agent-phone','0712345678');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(180);
+  await fillAdminField('agent-otp','1234');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(250);
+  const agentErrorState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),error:document.querySelector('[role="alert"]')?.textContent?.trim()}))()`);
+  if (!agentErrorState.code || !agentErrorState.error?.includes('Invalid or expired verification code')) {
+    throw new Error(`Group G agent error state mismatch: ${JSON.stringify(agentErrorState)}`);
+  }
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_agent_fixture');localStorage.removeItem('agent_token');` });
+
+  // Customer and agent activation result states. The spinner/loading state is
+  // already tested above with a pending promise that does not hold network-idle.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_activation_fixture');const json=(body,status=200)=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));if(url.endsWith('/api/customer/activate'))return fixture==='expired'?json({error:'Invalid or expired activation token.'},400):json({success:true},200);if(url.endsWith('/api/agents/activate'))return json({operational:true},200);return original.apply(this,arguments);};})();`,
+  });
+  const setActivationFixture = async (fixture, path) => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_activation_fixture','${fixture}');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${path}` });
+    await sleep(650);
+  };
+  await setActivationFixture('success','/activate-email?token=group-g-customer-fixture');
+  const customerActivated = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
+  if (customerActivated !== 'Your account is ready') throw new Error(`Group G customer activation success state mismatch: ${customerActivated}`);
+  await setActivationFixture('expired','/activate-email?token=group-g-customer-fixture');
+  const customerExpired = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
+  if (!customerExpired.toLowerCase().includes('activation link has expired')) throw new Error(`Group G customer activation expired state mismatch: ${customerExpired}`);
+  await setActivationFixture('agent','/activate-agent-email?token=group-g-agent-fixture');
+  const agentActivated = await evaluate(`document.querySelector('.r4m-agent-activation-page h1')?.textContent?.trim()||''`);
+  if (!agentActivated.toLowerCase().includes('agent email is verified')) throw new Error(`Group G agent activation state mismatch: ${agentActivated}`);
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_activation_fixture');` });
+
+  // The actual ErrorBoundary is reached by aborting only the lazy HelpView chunk.
+  await call('Network.setBlockedURLs', { urls: ['*HelpView-*.js'] });
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
+  await sleep(900);
+  const crashState = await evaluate(`(()=>({heading:document.querySelector('.r4m-support-crash h1')?.textContent,copy:document.querySelector('.r4m-support-crash-copy')?.textContent,detailsOpen:document.querySelector('.r4m-support-crash-details')?.open??null,footer:!!document.querySelector('footer'),nav:!!document.querySelector('.links'),retry:document.querySelector('.r4m-support-crash-retry')?.getAttribute('aria-label')}))()`);
+  if (crashState.heading !== 'Something went wrong' || !crashState.copy?.includes('runtime exception') ||
+      crashState.detailsOpen !== false || crashState.footer || !crashState.nav || crashState.retry !== 'Reload Application') {
+    throw new Error(`Group G ErrorBoundary crash state mismatch: ${JSON.stringify(crashState)}`);
+  }
+  await call('Network.setBlockedURLs', { urls: [] });
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('__group_g_agent_fixture');localStorage.removeItem('__group_g_activation_fixture');` });
+
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
   await sleep(500);
   const notFoundPage = await evaluate(`(()=>({title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__')}))()`);
