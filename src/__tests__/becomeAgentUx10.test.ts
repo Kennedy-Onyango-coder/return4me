@@ -222,7 +222,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
 
   it('renders the four-step operational rail separately from the three responsibility cards', () => {
     const steps = sliceBetween(VIEW_TSX, 'const handoverSteps = [', 'const requirements');
-    const titles = [...steps.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
+    const titles = [...steps.matchAll(/title: (["'])(.*?)\\1/g)].map((m) => m[2]);
     expect(titles).toEqual([
       "Confirm the finder's drop-off code",
       'Keep it safe',
