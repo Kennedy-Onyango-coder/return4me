@@ -203,6 +203,18 @@
   flex: none;
   margin-top: 2px;
 }
+
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-tracking-note {
+  margin: 13px 0 0;
+  padding: 10px 13px;
+  border-left: 3px solid #B65410;
+  border-radius: 0 9px 9px 0;
+  background: #F1ECDF;
+  color: #56655C;
+  font-size: .78rem;
+  line-height: 1.45;
+}
+
 .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-agent-link {
   display: flex;
   align-items: center;
