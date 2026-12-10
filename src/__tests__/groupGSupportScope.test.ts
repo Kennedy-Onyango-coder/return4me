@@ -46,8 +46,8 @@ describe('Group G page-scope wiring', () => {
 
   it('maps the live Help, Privacy and Terms roots onto the Support wrap and entrance motion', () => {
     expect(read('src/components/HelpView.tsx')).toContain('className="wrap rv mx-auto w-full max-w-4xl');
-    expect(read('src/components/PrivacyView.tsx')).toContain('className="wrap rv r4m-public-legal-content r4m-legal-document"');
-    expect(read('src/components/TermsView.tsx')).toContain('className="wrap rv r4m-public-legal-content r4m-legal-document"');
+    expect(read('src/components/PrivacyView.tsx')).toContain('className="wrap r4m-public-legal-content r4m-legal-document"');
+    expect(read('src/components/TermsView.tsx')).toContain('className="wrap r4m-public-legal-content r4m-legal-document"');
     const overrides = read('src/styles/r4m-ui/group-g-overrides.css');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="support"] .rv');
     expect(overrides).toContain('animation: r4m-rise .55s');
@@ -60,7 +60,7 @@ describe('Group G page-scope wiring', () => {
     expect(help).toContain('value={searchQuery}');
     expect(help).toContain('onChange={(event) => setSearchQuery(event.target.value)}');
     expect(help).toContain('matchesHelpQuery');
-    expect(read('src/App.tsx')).toContain('className="rv r4m-activation-motion"');
+    expect(read('src/App.tsx')).not.toContain('r4m-activation-motion');
     expect(help).toContain('No help topics match that search.');
     expect(help).toContain('support@return4me.co.ke');
     expect(help).toContain('privacy@return4me.co.ke');
