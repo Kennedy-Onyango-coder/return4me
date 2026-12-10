@@ -586,6 +586,19 @@ try {
   const noResults = await evaluate(`(()=>({visible:[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')].filter(section=>!section.hidden).length,notice:!!document.querySelector('.r4m-help-no-results')}))()`);
   if (noResults.visible !== 0 || !noResults.notice) throw new Error(`Group G Help empty-search state missing: ${JSON.stringify(noResults)}`);
 
+  await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('offline'))` });
+  await sleep(120);
+  const offlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
+  if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound') {
+    throw new Error(`Group G offline state did not preserve the current page: ${JSON.stringify(offlineState)}`);
+  }
+  await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('online'))` });
+  await sleep(120);
+  const onlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
+  if (onlineState.overlay || onlineState.searchValue !== 'zzzznotfound') {
+    throw new Error(`Group G reconnect did not restore the same page state: ${JSON.stringify(onlineState)}`);
+  }
+
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/privacy` });
   await sleep(650);
   const legalDesktop = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');const article=document.querySelector('.r4m-legal-article');return {display:layout?getComputedStyle(layout).display:'',columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',article:!!article};})()`);
