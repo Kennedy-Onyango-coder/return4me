@@ -994,7 +994,7 @@ export default function App() {
              not in anything App could re-render or push into history. */
           <ErrorBoundary fallbackTitle="Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-customer-activation-page">
+              <R4mPage page="support" className="r4m-customer-activation-page r4m-support-page">
               <CustomerActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(accountPath(), 'home')}
@@ -1015,7 +1015,7 @@ export default function App() {
              not in anything App could re-render, log or push into history. */
           <ErrorBoundary fallbackTitle="Agent Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-agent-activation-page">
+              <R4mPage page="support" className="r4m-agent-activation-page r4m-support-page">
               <AgentActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(pathForView('agent'), 'agent')}
@@ -1143,24 +1143,24 @@ export default function App() {
           )}
 
           {currentView === 'privacy' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <PrivacyView setView={setView} />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'terms' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <TermsView setView={setView} anchor={termsAnchor} onAnchorApplied={clearTermsAnchor} />
-            </div>
+            </R4mPage>
           )}
 
           {/* Batch 13 — the public Help & FAQ surface. It is rendered only when
               the visitor really is on /help (or picked the footer/drawer entry),
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <HelpView setView={goToView} />
-            </div>
+            </R4mPage>
           )}
         </Suspense>
         )}
