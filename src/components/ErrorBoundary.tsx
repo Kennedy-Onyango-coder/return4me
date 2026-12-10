@@ -59,7 +59,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             <pre>{this.state.error?.toString()}{this.state.errorInfo?.componentStack || ''}</pre>
           </details>
         </section>
-
+      );
     }
 
     return this.props.children;
