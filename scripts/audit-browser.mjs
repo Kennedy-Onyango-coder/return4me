@@ -508,6 +508,10 @@ try {
     { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input' },
     { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input' },
     { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
+    { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
+    { path: '/terms', name: 'support-terms', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
+    { path: '/activate-email', name: 'support-customer-activation', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
+    { path: '/activate-agent-email', name: 'support-agent-activation', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
   ];
   results.motion = [];
   for (const route of motionRoutes) {
@@ -525,9 +529,10 @@ try {
         transitionDuration:control?getComputedStyle(control).transitionDuration:'',
       };
     })()`);
+    const expectedTransition = route.expectedTransition ||
+      (route.control === 'input' ? 'border-color' : 'transform');
     if (!normal.root || !normal.entrance || normal.animationName !== 'r4m-rise' ||
-        !normal.transitionProperty.includes('border-color') && route.control === 'input' ||
-        !normal.transitionProperty.includes('transform') && route.control === 'button') {
+        !normal.transitionProperty.includes(expectedTransition)) {
       throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
     }
     await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
