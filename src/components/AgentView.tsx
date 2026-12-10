@@ -1385,7 +1385,7 @@ export default function AgentView({ token, setToken, categories, refreshCategori
       )}
 
       {token && agentStatus === 'active' && agentProfile && (
-        <nav aria-label="Agent policies" className="mx-auto mt-6 max-w-6xl rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4">
+        <nav aria-label="Agent policies" className="r4m-agent-policies mx-auto mt-6 max-w-6xl rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4">
           <h2 className="text-body font-extrabold text-[var(--appearance-text-primary)]">Agent policies and support</h2>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold">
             <a href="/legal/index.html#agent-agreement" className="text-[var(--appearance-primary)] underline">Agent Partner Agreement</a>

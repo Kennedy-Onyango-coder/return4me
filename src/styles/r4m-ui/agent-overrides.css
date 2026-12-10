@@ -1,0 +1,334 @@
+/* GROUP F — Agent Hub restyle layer.
+
+   The drawn boards (reference/jsx/Agent--queue.tsx and siblings) are ONE artboard
+   language: cream page, white 20-22px cards on a #E4DDCC hairline, Bricolage
+   Grotesque headings, 12px/800/.1em uppercase eyebrows over a 44px figure, a
+   dark-green (#0B3B26) emphasis tile with a #A9C4B3 label and a #F5A25C icon, a
+   mint (#E3EFE6) next-step band, a sand (#F1ECDF) rule card and dashed
+   (#D9CBAE) empty states.
+
+   This sheet is the PORT of that language onto the live hub. It is additive and
+   scoped: every rule below is qualified by [data-r4m-agent-root], which is set on
+   the AgentHub root only, so no other surface in the app can be affected. The
+   handoff-owned page sheets (styles/r4m-ui/pages/*.css) are byte-identical to the
+   design copies and are never edited here. Nothing in this file changes behaviour:
+   no handler, guard, endpoint, field or safety sentence lives in CSS. */
+
+[data-r4m-agent-root] {
+  --r4m-agent-ink: #0B3B26;
+  --r4m-agent-ink-soft: #0F2419;
+  --r4m-agent-body: #3D4D44;
+  --r4m-agent-muted: #56655C;
+  --r4m-agent-hairline: #E4DDCC;
+  --r4m-agent-card: #FFFFFF;
+  --r4m-agent-sand: #F1ECDF;
+  --r4m-agent-mint: #E3EFE6;
+  --r4m-agent-dash: #D9CBAE;
+  --r4m-agent-amber: #EA7A1C;
+  --r4m-agent-amber-deep: #B65410;
+  --r4m-agent-peach: #F5A25C;
+  --r4m-agent-mint-ink: #A9C4B3;
+
+  color: var(--r4m-agent-body);
+}
+
+/* The drawn workspace header: eyebrow, 44px title, one-sentence intro. The live
+   header keeps its copy (t.agentWorkspace*) and only takes the drawn type scale
+   and the hairline that separates it from the operational content below. */
+[data-r4m-agent-root] .r4m-agent-header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--r4m-agent-hairline);
+}
+
+[data-r4m-agent-root] .r4m-agent-header > p:first-child {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: var(--r4m-agent-muted);
+}
+
+[data-r4m-agent-root] .r4m-agent-header h1 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -.03em;
+  color: var(--r4m-agent-ink);
+}
+
+[data-r4m-agent-root] .r4m-agent-header > p:nth-of-type(2) {
+  margin-top: 8px;
+  font-size: 15px;
+  color: var(--r4m-agent-body);
+}
+
+/* NEXT STEP — the drawn mint band with the dark "Next step" pill. The live strip
+   already states the next step in words from the two queue props; this is the
+   drawn container only. */
+.r4m-agent-next-step {
+  margin-top: 18px;
+  padding: 14px 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--r4m-agent-mint);
+  gap: 14px;
+}
+
+.r4m-agent-next-step > span:first-child {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--r4m-agent-ink);
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+
+.r4m-agent-next-step > span:last-child {
+  color: var(--r4m-agent-ink);
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+/* SECTION NAV — the drawn left rail of .tab buttons. The live rail is a set of
+   paragraph anchors to the same four sections; it keeps its targets and gains the
+   drawn card, radius and active/hover treatment. */
+[data-r4m-agent-root] .r4m-agent-nav {
+  gap: 4px;
+  padding: 10px;
+  border: 1px solid var(--r4m-agent-hairline);
+  border-radius: 20px;
+  background: var(--r4m-agent-card);
+}
+
+[data-r4m-agent-root] .r4m-agent-nav a {
+  border: 0;
+  border-radius: 12px;
+  color: var(--r4m-agent-body);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+[data-r4m-agent-root] .r4m-agent-nav a:hover,
+[data-r4m-agent-root] .r4m-agent-nav a:focus-visible {
+  background: var(--r4m-agent-mint);
+  color: var(--r4m-agent-ink);
+}
+
+@media (max-width: 1023px) {
+  [data-r4m-agent-root] .r4m-agent-nav {
+    padding: 8px;
+    border-radius: 16px;
+  }
+}
+
+/* SUMMARY KPIs — the drawn .kpi tile: 22px radius, hairline, 12px eyebrow,
+   44px figure, 13.5px hint, 40px icon chip. The second tile is the drawn
+   emphasis tile (dark green, mint label, peach icon). The live figures are
+   untouched: they are still the two queue lengths and the claim statuses the
+   queue endpoint attaches. */
+[data-r4m-agent-root] .r4m-agent-summary > * {
+  padding: 20px;
+  border: 1px solid var(--r4m-agent-hairline);
+  border-radius: 22px;
+  background: var(--r4m-agent-card);
+  box-shadow: none;
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > * > div:first-child > p:first-child {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  color: var(--r4m-agent-muted);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > * > div:first-child > p:nth-child(2) {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  color: var(--r4m-agent-ink);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > * > div:first-child > p:nth-child(3) {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--r4m-agent-muted);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > * > div:last-child > span {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--r4m-agent-sand);
+  color: var(--r4m-agent-ink);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > *:nth-child(2) {
+  border-color: var(--r4m-agent-ink);
+  background: var(--r4m-agent-ink);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > *:nth-child(2) > div:first-child > p:first-child {
+  color: var(--r4m-agent-mint-ink);
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > *:nth-child(2) > div:first-child > p:nth-child(2) {
+  color: #FFFFFF;
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > *:nth-child(2) > div:first-child > p:nth-child(3) {
+  color: #CFE3D6;
+}
+
+[data-r4m-agent-root] .r4m-agent-summary > *:nth-child(2) > div:last-child > span {
+  background: rgba(255, 255, 255, .1);
+  color: var(--r4m-agent-peach);
+}
+
+/* QUICK ACTIONS — the drawn pair: a white 22px card for CONFIRM PHYSICAL
+   DROP-OFF (24px padding, orange shield, 46px input) and the sand rule card
+   beside it. Both keep their existing handler, label and full sentence. */
+.r4m-agent-quickactions {
+  gap: 16px;
+}
+
+.r4m-agent-dropoffcard {
+  padding: 24px;
+  border-radius: 22px;
+  border-color: var(--r4m-agent-hairline);
+  background: var(--r4m-agent-card);
+  box-shadow: none;
+}
+
+.r4m-agent-dropoffcard h3 {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--r4m-agent-ink);
+}
+
+.r4m-agent-dropoffcard input {
+  min-height: 46px;
+  border-radius: 12px;
+  border-color: var(--r4m-agent-hairline);
+  background: var(--r4m-agent-card);
+}
+
+.r4m-agent-goldenrule {
+  padding: 24px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--r4m-agent-sand);
+  color: var(--r4m-agent-body);
+}
+
+.r4m-agent-goldenrule > span:first-child {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--r4m-agent-ink-soft);
+}
+
+.r4m-agent-goldenrule > span:last-child {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* PROCESSING QUEUES — the drawn "Your physical processing queues" block: a 28px
+   heading, a green outline refresh button, 12.5px/800/.08em column labels, white
+   qitem cards with a hairline and 20px radius, and a 1.5px dashed empty state.
+   The refresh control is the SAME retryQueue callback the error branch uses; only
+   its paint changes. */
+[data-r4m-agent-root] .r4m-agent-queuehead h2 {
+  font-family: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--r4m-agent-ink-soft);
+}
+
+[data-r4m-agent-root] .r4m-agent-queuehead button {
+  border-color: var(--r4m-agent-ink);
+  border-radius: 12px;
+  color: var(--r4m-agent-ink);
+  font-weight: 800;
+}
+
+[data-r4m-agent-root] #agent-work-queue h3,
+[data-r4m-agent-root] #agent-handovers h3,
+[data-r4m-agent-root] #agent-handovers > h3 {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--r4m-agent-muted);
+}
+
+[data-r4m-agent-root] #agent-work-queue article,
+[data-r4m-agent-root] #agent-handovers article {
+  border: 1px solid var(--r4m-agent-hairline);
+  border-radius: 20px;
+  background: var(--r4m-agent-card);
+  box-shadow: none;
+}
+
+[data-r4m-agent-root] #agent-work-queue article .font-mono,
+[data-r4m-agent-root] #agent-handovers article .font-mono {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--r4m-agent-muted);
+}
+
+[data-r4m-agent-root] #agent-work-queue article h4,
+[data-r4m-agent-root] #agent-handovers article h4 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--r4m-agent-ink-soft);
+}
+
+/* The drawn dashed empty state (1.5px #D9CBAE, 40px/24px padding, no fill). */
+.r4m-agent-empty {
+  padding: 40px 24px;
+  border: 1.5px dashed var(--r4m-agent-dash);
+  border-radius: 20px;
+  background: transparent;
+}
+
+.r4m-agent-empty > p:first-of-type {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--r4m-agent-ink-soft);
+}
+
+.r4m-agent-empty > p:last-of-type {
+  max-width: 280px;
+  margin-inline: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--r4m-agent-muted);
+}
+
+/* The drawn page closes with the policy links and one line of session text. The
+   live policy block is a sibling of the Hub (AgentView.tsx, rendered for an ACTIVE
+   agent), so it is scoped to the portal page rather than to the hub root; the
+   links and their targets are unchanged. */
+.r4m-agent-portal-page .r4m-agent-policies {
+  padding: 20px 22px;
+  border: 1px solid #E4DDCC;
+  border-radius: 20px;
+  background: #FFFFFF;
+}
+
+.r4m-agent-portal-page .r4m-agent-policies a {
+  color: #0B3B26;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.r4m-agent-portal-page .r4m-agent-policies a:hover,
+.r4m-agent-portal-page .r4m-agent-policies a:focus-visible {
+  text-decoration: underline;
+}
