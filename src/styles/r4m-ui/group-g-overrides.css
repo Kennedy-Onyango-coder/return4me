@@ -65,9 +65,6 @@
   border-radius: 18px;
 }
 
-.r4m-ui[data-r4m-page="support"] .rv {
-  animation: r4m-rise .55s cubic-bezier(.2,.7,.2,1) both;
-}
 .r4m-ui[data-r4m-page="support"] .r4m-public-legal-content button {
   transition: transform .2s,background .2s,box-shadow .25s,border-color .2s;
 }
@@ -245,12 +242,6 @@
   animation: r4m-spin 1s linear infinite;
 }
 
-.r4m-ui[data-r4m-page="support"] .r4m-activation-motion {
-  animation: r4m-rise .55s cubic-bezier(.2,.7,.2,1) both;
-}
-.r4m-ui[data-r4m-page="support"] .r4m-activation-motion > .rv {
-  animation: none;
-}
 
 .r4m-ui[data-r4m-page="support"] .r4m-help-search {
   position: relative;
