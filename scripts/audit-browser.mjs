@@ -613,6 +613,70 @@ try {
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
+  // Exercise real StaffAuth state branches with test-only API responses. No
+  // production auth rule or endpoint is changed by these browser fixtures.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_admin_fixture');const json=(body,status,headers={})=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json',...headers}}));if(url.endsWith('/api/auth/admin-login')){if(fixture==='wrong')return json({error:'Incorrect administrator credentials.'},401);if(fixture==='twofa')return json({requiresTwoFactor:true,pendingToken:'group-g-pending-fixture'},200);if(fixture==='locked')return json({error:'Too many administrator sign-in attempts. Please wait 15 minutes and try again.'},429,{'Retry-After':'900'});}if(url.endsWith('/api/auth/admin-login/verify-2fa')&&fixture==='twofa')return json({error:'Incorrect 2FA code.'},401);if(url.endsWith('/api/admin/dashboard')&&fixture==='expired')return json({error:'Administrator session expired.'},401);return original.apply(this,arguments);};})();`,
+  });
+
+  const setAdminFixture = async (fixture, token = '') => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_admin_fixture', '${fixture}');localStorage.removeItem('admin_token');if('${token}')localStorage.setItem('admin_token','${token}');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/console` });
+    await sleep(700);
+  };
+  const fillAdminField = async (id, value) => evaluate(`(()=>{const input=document.getElementById('${id}');if(!input)throw new Error('Missing admin field ${id}');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'${value}');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  const submitAdminForm = async () => evaluate(`(()=>{const form=document.querySelector('.r4m-staff-auth-card form');if(!form)throw new Error('Admin auth form missing');form.requestSubmit();})()`);
+
+  await setAdminFixture('wrong');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','wrong-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminWrong = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminWrong.heading !== 'Sign in' || !adminWrong.error?.includes('Incorrect administrator credentials') || !adminWrong.form) {
+    throw new Error(`Group G admin wrong-credentials state mismatch: ${JSON.stringify(adminWrong)}`);
+  }
+
+  await setAdminFixture('twofa');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','correct-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminTwoFactor = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,code:!!document.querySelector('#admin-2fa-code'),pending:!localStorage.getItem('admin_token')}))()`);
+  if (adminTwoFactor.heading !== 'Two-step check' || !adminTwoFactor.code || !adminTwoFactor.pending) {
+    throw new Error(`Group G admin 2FA state mismatch: ${JSON.stringify(adminTwoFactor)}`);
+  }
+  await fillAdminField('admin-2fa-code','123456');
+  await submitAdminForm();
+  await sleep(250);
+  const adminTwoFactorError = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),code:!!document.querySelector('#admin-2fa-code')}))()`);
+  if (adminTwoFactorError.heading !== 'Two-step check' || !adminTwoFactorError.error?.includes('Incorrect 2FA code') || !adminTwoFactorError.code) {
+    throw new Error(`Group G admin 2FA error state mismatch: ${JSON.stringify(adminTwoFactorError)}`);
+  }
+
+  await setAdminFixture('locked');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','wrong-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminLocked = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-lockout h2')?.textContent,timer:document.querySelector('.r4m-staff-auth-lockout-timer strong')?.textContent,disabled:!!document.querySelector('.r4m-staff-auth-lockout button:disabled'),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminLocked.heading !== 'Sign-in temporarily limited' || adminLocked.timer !== '15:00' || !adminLocked.disabled || adminLocked.form) {
+    throw new Error(`Group G admin lockout state mismatch: ${JSON.stringify(adminLocked)}`);
+  }
+
+  await setAdminFixture('expired','expired-admin-session-fixture');
+  await sleep(450);
+  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h1')?.textContent,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminExpired.heading !== 'Your session ended' || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
+    throw new Error(`Group G admin expired-session state mismatch: ${JSON.stringify(adminExpired)}`);
+  }
+  await evaluate(`document.querySelector('.r4m-staff-auth-expired button')?.click()`);
+  await sleep(120);
+  if (!await evaluate(`!!document.querySelector('.r4m-staff-auth-card form')`)) {
+    throw new Error('Group G expired-session recovery did not return to the password form');
+  }
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('admin_token');` });
+
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
   await sleep(500);
   const notFoundPage = await evaluate(`(()=>({title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__')}))()`);
