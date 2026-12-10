@@ -251,3 +251,35 @@
 .r4m-ui[data-r4m-page="support"] .r4m-activation-motion > .rv {
   animation: none;
 }
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-search {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-search input {
+  min-height: 52px;
+  padding-left: 46px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-search input:focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-help-no-results {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px;
+  border: 1px solid #E4DDCC;
+  border-radius: 18px;
+  background: #fff;
+  color: #56655C;
+  text-align: center;
+}
