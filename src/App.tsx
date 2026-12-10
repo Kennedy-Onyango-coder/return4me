@@ -839,12 +839,23 @@ export default function App() {
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
               <div className="rv w-full">
-              <AgentView
-                token={agentToken}
-                setToken={handleSetAgentToken}
-                categories={categories}
-                refreshCategories={fetchCategories}
-              />
+              {!agentToken ? (
+                <div className="rv">
+                  <AgentView
+                    token={agentToken}
+                    setToken={handleSetAgentToken}
+                    categories={categories}
+                    refreshCategories={fetchCategories}
+                  />
+                </div>
+              ) : (
+                <AgentView
+                  token={agentToken}
+                  setToken={handleSetAgentToken}
+                  categories={categories}
+                  refreshCategories={fetchCategories}
+                />
+              )}
               </div>
             </R4mPage>
           )}
