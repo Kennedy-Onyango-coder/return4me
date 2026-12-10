@@ -1470,6 +1470,15 @@ const finderCameraSetup = async (page, mode) => {
       enumerateDevices: async () => [{ kind: 'videoinput' }],
     };
     Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: mediaDevices });
+    // The fixture stream is intentionally synthetic. Stub only the media
+    // element boundary so the production component still owns acquisition,
+    // capture, preview, accept and teardown.
+    Object.defineProperty(HTMLMediaElement.prototype, 'srcObject', {
+      configurable: true,
+      get() { return this.__parityStream ?? null; },
+      set(value) { this.__parityStream = value; },
+    });
+    HTMLMediaElement.prototype.play = async () => {};
     if (cameraMode === 'captured') {
       Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 640 });
       Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 480 });
