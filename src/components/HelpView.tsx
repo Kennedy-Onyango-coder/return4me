@@ -89,20 +89,20 @@ export default function HelpView({ setView }: HelpViewProps) {
   ];
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-8 r4m-public-legal-content">
+    <div className="wrap rv mx-auto w-full max-w-4xl space-y-8 r4m-public-legal-content">
       <header className="space-y-3">
         <SectionHeading
           eyebrow={'Help & FAQ'}
           title={'How Return4me works, and how to get help'}
           description={'Plain answers to the questions we are asked most: how your one-time code reaches you, what your phone number is used for, what the retrieval fee covers, and how to escalate a handover that does not go to plan.'}
           titleId="help-page-title"
-          titleClassName="text-section"
+          titleClassName="text-section d"
         />
       </header>
 
       <section
         aria-labelledby="help-email-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
           <Mail size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -250,7 +250,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-next-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-5 sm:p-6"
       >
         <SectionHeading
           title={'Ready to carry on?'}
