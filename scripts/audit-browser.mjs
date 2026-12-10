@@ -505,7 +505,7 @@ try {
   await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   const motionRoutes = [
-    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
+    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true, adminLayout: true },
     { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
     { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
     { path: '/help', name: 'support-public-navigation', root: '.r4m-ui[data-r4m-page="shell"]', control: '.links button', expectedTransition: 'color' },
@@ -535,6 +535,7 @@ try {
         transitionProperty:control?getComputedStyle(control).transitionProperty:'',
         transitionDuration:control?getComputedStyle(control).transitionDuration:'',
         spinnerAnimationName:root?.querySelector('[role="status"] svg') ? getComputedStyle(root.querySelector('[role="status"] svg')).animationName : '',
+        adminCard: (()=>{const card=root?.querySelector('.r4m-staff-auth-card');if(!card)return null;const style=getComputedStyle(card);return {width:Math.round(card.getBoundingClientRect().width),padding:style.padding,borderRadius:style.borderRadius,background:style.backgroundColor,brand:!!root.querySelector('.r4m-staff-auth-brand'),auditNote:!!root.querySelector('.r4m-staff-auth-audit-note')};})(),
       };
     })()`);
     const expectedTransition = route.expectedTransition ||
@@ -542,7 +543,8 @@ try {
     if (!normal.root ||
         route.requiresEntrance && (!normal.entrance || normal.animationName !== 'r4m-rise' || normal.animationDuration !== '0.55s') ||
         (!route.spinner && !normal.transitionProperty.includes(expectedTransition)) ||
-        route.spinner && normal.spinnerAnimationName !== 'r4m-spin') {
+        route.spinner && normal.spinnerAnimationName !== 'r4m-spin' ||
+        route.adminLayout && (!normal.adminCard || normal.adminCard.width !== 460 || normal.adminCard.padding !== '32px' || normal.adminCard.borderRadius !== '28px' || normal.adminCard.background !== 'rgb(255, 255, 255)' || !normal.adminCard.brand || !normal.adminCard.auditNote)) {
       throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
     }
     await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -570,6 +572,34 @@ try {
     results.motion.push({ route: route.name, normal, reduced });
     await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
   }
+  // Functional Help search and legal responsive layout checks (test-only UI actions).
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
+  await sleep(700);
+  await evaluate(`(()=>{const input=document.querySelector('#help-search');if(!input)throw new Error('Help search input missing');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'payment fee');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await sleep(120);
+  const filteredHelp = await evaluate(`(()=>{const sections=[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')];return {total:sections.length,visible:sections.filter(section=>!section.hidden).map(section=>section.getAttribute('aria-labelledby'))};})()`);
+  if (filteredHelp.total !== 7 || filteredHelp.visible.length !== 1 || filteredHelp.visible[0] !== 'help-fee-title') {
+    throw new Error(`Group G Help search did not filter to the fee topic: ${JSON.stringify(filteredHelp)}`);
+  }
+  await evaluate(`(()=>{const input=document.querySelector('#help-search');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'zzzznotfound');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await sleep(120);
+  const noResults = await evaluate(`(()=>({visible:[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')].filter(section=>!section.hidden).length,notice:!!document.querySelector('.r4m-help-no-results')}))()`);
+  if (noResults.visible !== 0 || !noResults.notice) throw new Error(`Group G Help empty-search state missing: ${JSON.stringify(noResults)}`);
+
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/privacy` });
+  await sleep(650);
+  const legalDesktop = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');const article=document.querySelector('.r4m-legal-article');return {display:layout?getComputedStyle(layout).display:'',columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',article:!!article};})()`);
+  if (legalDesktop.display !== 'grid' || legalDesktop.tocPosition !== 'sticky' || !legalDesktop.article) {
+    throw new Error(`Group G legal desktop layout mismatch: ${JSON.stringify(legalDesktop)}`);
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(100);
+  const legalMobile = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');return {columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',width:Math.round(document.querySelector('.r4m-legal-document').getBoundingClientRect().width)};})()`);
+  if (legalMobile.tocPosition !== 'static' || legalMobile.width > 390 || legalMobile.width < 300) {
+    throw new Error(`Group G legal mobile layout mismatch: ${JSON.stringify(legalMobile)}`);
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
   // Synthetic credentials have already been removed above; do not restore them.
 
 
