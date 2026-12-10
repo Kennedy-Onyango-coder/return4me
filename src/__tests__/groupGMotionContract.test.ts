@@ -33,6 +33,10 @@ describe('Group G motion source contract', () => {
     expect(admin).toContain('className="rv r4m-staff-auth-card-shell"');
     expect(admin).toContain('className="r4m-staff-auth-card"');
     expect(admin).toContain('Administrators only. Every sign-in is recorded.');
+    expect(admin).toContain("pendingTwoFactorToken ? 'Two-step check' : 'Sign in'");
+    expect(overrides).toContain('.r4m-staff-auth-card-shell');
+    expect(overrides).toContain('background-image: repeating-linear-gradient(135deg');
+    expect(overrides).toContain('.r4m-staff-auth-audit-note');
     expect(app).toContain('<div className="rv w-full">');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="staff-auth"] .rv');
     expect(overrides).toContain('animation: r4m-rise .55s');
