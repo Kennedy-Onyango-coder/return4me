@@ -42,9 +42,9 @@ describe('public paths resolve to the screen the URL names', () => {
   });
 
   it('an unknown path is explicitly not found rather than silently treated as home', () => {
-    expect(parsePublicRoute('/nope')).toEqual({ kind: 'home' });
+    expect(parsePublicRoute('/nope')).toEqual({ kind: 'notFound' });
     expect(parsePublicRoute('/lost/report')).toEqual({ kind: 'home' });
-    expect(parsePublicRoute('/console/items')).toEqual({ kind: 'home' });
+    expect(parsePublicRoute('/console/items')).toEqual({ kind: 'notFound' });
   });
 });
 
