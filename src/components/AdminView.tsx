@@ -3697,7 +3697,7 @@ export default function AdminView(props: AdminViewProps) {
               </p>
               <Button
                 type="button"
-                variant="primary"
+                variant="ghost"
                 onClick={() => {
                   setAuthExpired(false);
                   onDismissSessionExpired?.();
@@ -3732,7 +3732,7 @@ export default function AdminView(props: AdminViewProps) {
               <p className="r4m-staff-auth-lockout-help">
                 If this was not you, tell another administrator so they can review the audit log.
               </p>
-              <Button type="button" variant="outline" disabled>
+              <Button type="button" variant="ghost" disabled>
                 Sign in
               </Button>
             </div>
