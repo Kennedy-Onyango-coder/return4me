@@ -3669,6 +3669,9 @@ export default function AdminView(props: AdminViewProps) {
               <h1 className="text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
                 {'Admin Authentication'}
               </h1>
+              <p className="r4m-staff-auth-stage">
+                {pendingTwoFactorToken ? 'Two-step check' : 'Sign in'}
+              </p>
               <p className="r4m-staff-auth-drawn-copy">
                 {pendingTwoFactorToken
                   ? 'Enter the 6-digit code from your authenticator app.'
@@ -3725,7 +3728,7 @@ export default function AdminView(props: AdminViewProps) {
                 <div className="r4m-staff-auth-lockout-timer">
                   <span>TRY AGAIN IN</span>
                   <strong>
-                    {String(Math.floor(authLockSeconds / 60)).padStart(2, '0')}:{String(authLockSeconds % 60).padStart(2, '0')}
+                    {String(Math.floor(authLockSeconds / 60)).padStart(2, '0')}:{String(authLockSeconds - Math.floor(authLockSeconds / 60) * 60).padStart(2, '0')}
                   </strong>
                 </div>
               )}
