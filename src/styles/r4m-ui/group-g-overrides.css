@@ -244,3 +244,10 @@
 .r4m-ui[data-r4m-page="support"] .r4m-agent-activation-page [role="status"] svg {
   animation: r4m-spin 1s linear infinite;
 }
+
+.r4m-ui[data-r4m-page="support"] .r4m-activation-motion {
+  animation: r4m-rise .6s cubic-bezier(.2,.7,.2,1) both;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-activation-motion > .rv {
+  animation: none;
+}
