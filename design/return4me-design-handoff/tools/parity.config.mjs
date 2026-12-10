@@ -1492,6 +1492,8 @@ const finderCameraSetup = async (page, mode) => {
       });
     }
   }, mode);
+};
+const openFinderCamera = async (page) => {
   await page.getByRole('button', { name: /take.*photo/i }).click();
 };
 
@@ -2368,18 +2370,27 @@ export default {
   'FinderExtra--cam-permission': {
     route: '/found',
     setup: async (page) => { await finderCameraSetup(page, 'permission-pending'); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByText('Preparing the camera…').waitFor();
+    },
     mask: [],
   },
   'FinderExtra--cam-viewfinder': {
     route: '/found',
     setup: async (page) => { await finderCameraSetup(page, 'viewfinder'); },
-    after: async (page) => { await page.getByRole('button', { name: 'Capture' }).waitFor(); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByRole('button', { name: 'Capture' }).waitFor();
+    },
     mask: [],
   },
   'FinderExtra--cam-captured': {
     route: '/found',
     setup: async (page) => { await finderCameraSetup(page, 'captured'); },
     after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByRole('button', { name: 'Capture' }).waitFor();
       await page.getByRole('button', { name: 'Capture' }).click();
       await page.getByText('Photo captured').waitFor();
     },
@@ -2389,6 +2400,7 @@ export default {
     route: '/found',
     setup: async (page) => { await finderCameraSetup(page, 'permission-denied'); },
     after: async (page) => {
+      await openFinderCamera(page);
       await page.getByText(/Camera access was blocked/).waitFor();
     },
     mask: [],
