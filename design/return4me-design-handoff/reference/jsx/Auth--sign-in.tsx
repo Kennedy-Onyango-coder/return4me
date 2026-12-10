@@ -17,48 +17,20 @@ export default function AuthSignInReference() {
           <p className="d" style={{ margin: "0", fontSize: "40px", lineHeight: "1.05", fontWeight: "800", maxWidth: "520px" }}>
             One account to report, claim and track.
           </p>
-          <p style={{ margin: "12px 0 0", fontSize: "15.5px", color: "#CFE3D6", maxWidth: "480px", lineHeight: "1.6" }}>
-            Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.
-          </p>
+          
         </div>
       </div>
       <div style={{ flex: "1 1 480px", display: "flex", alignItems: "center", justifyContent: "center", padding: "56px 24px" }}>
         <div style={{ width: "100%", maxWidth: "440px", display: "flex", flexDirection: "column", gap: "24px" }}>
           <div>
             <h1 className="d" style={{ margin: "0", fontSize: "40px", fontWeight: "800", color: "#0B3B26" }}>
-              {/* bind: heading */}Welcome back
+              Sign in to Return4me
             </h1>
             <p style={{ margin: "8px 0 0", color: "#3D4D44", lineHeight: "1.6" }}>
-              {/* bind: sub */}Enter your phone number and we’ll email you a one-time code.
+              Return4me has two kinds of account. Choose the one that matches you.
             </p>
           </div>
-          <div className="tabs" role="tablist">
-            <span className="thumbk" style={{ transform: "translateX(0)" }} />
-            <button role="tab" className="on" /* onClick -> toSignin */>
-              Sign in
-            </button>
-            <button role="tab" /* onClick -> toReg */>
-              Register
-            </button>
           </div>
-          <form className="rv" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-            <div className="fld">
-              <label className="lbl" htmlFor="s1">
-                Phone number
-              </label>
-              <input id="s1" className="in" inputMode="tel" autoComplete="tel" placeholder="07XX XXX XXX" />
-            </div>
-            <button type="button" className="btn btn-p" style={{ marginTop: "4px" }} /* onClick -> sendCode */>
-              Send sign-in code
-            </button>
-            <p style={{ margin: "0", fontSize: "13px", color: "#56655C", lineHeight: "1.55", textAlign: "center" }}>
-              We email a one-time code to the verified email address on your account.
-            </p>
-          </form>
-          <p style={{ margin: "0", padding: "14px 16px", borderRadius: "14px", background: "#F1ECDF", fontSize: "13px", color: "#3D4D44", lineHeight: "1.55" }}>
-            Tracking a claim needs a Return4me account. You're returned to where you were straight after signing in.
-          </p>
-        </div>
       </div>
     </div>
     </>
