@@ -32,7 +32,8 @@ Base `main`: `7356b0ddc9dceb49a1e19bb67a8f09aa80c0b619`.
 | Three-stage review and email verification notes | LIVE-ONLY | Exact live copy at `BecomeAgentView.tsx:121-145,272-305`: “Your business details and location are checked.”; “Your national ID document and shop-front photograph are checked securely by an authorised administrator.”; “You are notified by email once you are activated.”; “An administrator approves your application before you can receive any item.”; “You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.” Preserve in compact disclosure/helper copy. |
 
 
-| Existing three responsibility statements and “Back to Sign In” action | LIVE-ONLY | The public live page has three responsibility cards and the sign-in callback (`BecomeAgentView.tsx`); preserve the exact live copy and `onSignIn` action in the marketing shell, even though the drawing does not show those extra cards/action. |
+| Existing three responsibility statements | LIVE-ONLY | Exact copy at `BecomeAgentView.tsx:40-53`: “Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.”; “Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.”; “When an item is collected, the agent receives a share of the recovery fee for that handover.” Preserve these live responsibilities in the compact side panel. |
+| “Back to Sign In” action | LIVE-ONLY | Exact copy/action at `BecomeAgentView.tsx:272`; preserve the existing `onSignIn` callback. |
 
 ## Non-negotiable implementation constraints
 - SignInView remains a chooser only. Owner/Claimant → `/account` (cookie session + emailed one-time code); Agent → `/agent_portal` (token + emailed code). No auth logic added.
