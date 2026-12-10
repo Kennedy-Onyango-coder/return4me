@@ -613,6 +613,15 @@ try {
   }
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
+  await sleep(500);
+  const notFoundPage = await evaluate(`(()=>({title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__')}))()`);
+  if (notFoundPage.title !== 'Page not found | Return4me' || !notFoundPage.nav || notFoundPage.code !== '404' ||
+      notFoundPage.heading !== 'We could not find that page' || !notFoundPage.home || !notFoundPage.browse ||
+      notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected) {
+    throw new Error(`Group G static 404 artboard mismatch: ${JSON.stringify(notFoundPage)}`);
+  }
+
   // Synthetic credentials have already been removed above; do not restore them.
 
 
