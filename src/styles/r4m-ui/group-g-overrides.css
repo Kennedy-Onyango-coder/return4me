@@ -724,3 +724,121 @@
 @media (prefers-reduced-motion: reduce) {
   .r4m-support-crash-retry { transition: none; }
 }
+
+/* Agent StaffAuth — the source artboard is a full-bleed split photo / form
+   surface. AgentView itself remains untouched; only its App-owned frame moves. */
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+  min-height: 100vh;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+  position: relative;
+  min-width: 0;
+  min-height: 800px;
+  overflow: hidden;
+  background-color: #0B3B26;
+  background-image:
+    linear-gradient(0deg, rgba(7,33,21,.9) 0%, rgba(7,33,21,.1) 55%),
+    url('/assets/return4me-agent-handover-1440w.webp');
+  background-position: center;
+  background-size: cover;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand {
+  position: absolute;
+  top: 32px;
+  left: 32px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand img {
+  display: block;
+  width: auto;
+  height: 36px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero {
+  position: absolute;
+  right: 40px;
+  bottom: 44px;
+  left: 40px;
+  z-index: 1;
+  color: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero h1 {
+  max-width: 520px;
+  margin: 0;
+  color: #fff;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero p {
+  max-width: 480px;
+  margin: 12px 0 0;
+  color: #CFE3D6;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  padding: 56px 24px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card {
+  width: 100%;
+  max-width: 440px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md {
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card h1 {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+@media (max-width: 900px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+    min-height: 420px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right {
+    padding: 48px 24px;
+  }
+}
+@media (max-width: 520px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-left {
+    min-height: 360px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-brand {
+    top: 20px;
+    left: 20px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero {
+    right: 24px;
+    bottom: 28px;
+    left: 24px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero h1 { font-size: 32px; }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right { padding: 36px 20px; }
+}
