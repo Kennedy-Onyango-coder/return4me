@@ -768,6 +768,12 @@ try {
       notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected || !notFoundPage.transition.includes('transform')) {
     throw new Error(`Group G static 404 artboard mismatch: ${JSON.stringify(notFoundPage)}`);
   }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const notFoundReduced = await evaluate(`(()=>{const button=document.querySelector('.not-found a.btn-p');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (notFoundReduced.property !== 'none' && notFoundReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G 404 reduced-motion transition is active: ${JSON.stringify(notFoundReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
 
   // Synthetic credentials have already been removed above; do not restore them.
 
