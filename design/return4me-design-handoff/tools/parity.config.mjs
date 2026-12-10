@@ -1883,6 +1883,9 @@ export default {
       // designed guidance to the account itself (src/server.ts:2069-2071), so
       // re-wording it in the page would drop the "otherwise verify your email
       // address first" branch for exactly the visitors who need it.
+      // The drawing has since been corrected to draw that same sentence, in the
+      // panel div it already had (mockup-source/Auth.dc.html:62), so the endpoint,
+      // the page and the artboard now print one string.
       await page.route('**/api/customer/login', (route) => route.fulfill({
         json: { message: 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.' },
       }));
@@ -1893,7 +1896,7 @@ export default {
       await page.waitForSelector('#auth-code');
     },
     mask: [],
-    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The sent panel prints what /api/customer/login answers, verbatim, not the drawing sample ("Code sent to j****@gmail.com. It expires in 10 minutes."): the endpoint cannot name the address a code went to without confirming the account exists, the drawn 10-minute life is really 5, and the sentence is the endpoint\'s designed guidance to the account itself (src/server.ts:2069-2071) rather than page copy to re-word (docs/drawing-corrections.md). That statement is two lines at 440px and three at 310px where the one-line sample is not, so the centred column sits half the difference lower above the panel and higher below it, and the 390 page ends 21px below the drawing — measured 4.03% at 900/900 and 8.71% at 1122 ref / 1143 live, not masked',
+    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim, and the DRAWING now draws that same sentence: the artboard used to draw a sample ("Code sent to j****@gmail.com. It expires in 10 minutes.") that no page may print — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so the sample copy was replaced in the drawing, inside the panel div it already had, and neither the client nor this mock re-words the endpoint sentence (src/server.ts:2069-2071, docs/drawing-corrections.md). The statement is two lines at 440px and three at 310px, so the drawn panel, the centred column above and below it and the resend line under it are the drawing own geometry at both widths: measured 0.66% at 900/900 and 1.83% at 1143/1143',
   },
   'Auth--register': {
     route: '/sign-in',
@@ -1905,7 +1908,7 @@ export default {
       await page.waitForSelector('#auth-first');
     },
     mask: [],
-    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The drawing consent CHECKBOX is not rendered: no register contract accepts a consent field, so a tick could either do nothing or add a refusal the server does not have (see docs/drawing-corrections.md)',
+    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the DRAWING now draws that statement: the artboard used to draw a 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." and now carries the sentence the page prints, in the same 26px row (mockup-source/Auth.dc.html:74, docs/drawing-corrections.md). The sentence measures 411.5px in the drawing own 440px column where the old label makes it 454.5px, so the link reads "Terms"; measured 0.64% at 900/900 and 1.51% at 1331/1331',
   },
   // ---------------------------------------------------------------------------
   // GROUP H — THE DRAWN SIGNED-IN BOARDS

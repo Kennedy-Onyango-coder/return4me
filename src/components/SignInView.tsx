@@ -367,12 +367,16 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
                 )}
 
                 {registering && (
-                  /* The drawn row is a label wrapping a 20px checkbox — 26px tall with
-                     the UA's 3px vertical input margins — followed by "I agree to the
-                     Terms of Use and Privacy Policy.". No register contract accepts a
-                     consent field, so the checkbox is not rendered (docs/drawing-
-                     corrections.md) and this statement replaces it; the row keeps the
-                     drawn 26px so the centred column lands on the drawn pixels. */
+                  /* The drawn row is this statement. The artboard first drew a 20px
+                     consent checkbox labelled "I agree to the Terms of Use and
+                     Privacy Policy."; no register contract accepts a consent field,
+                     so a tick could do nothing or add a refusal the server does not
+                     have, and the DRAWING was corrected to the copy the page really
+                     prints (mockup-source/Auth.dc.html:74, docs/drawing-
+                     corrections.md). The row stays 26px tall because the drawing's
+                     own 26px row is what the centred column is measured against,
+                     and the link reads "Terms" because the sentence is 411.5px in
+                     the 440px column while "Terms of Use" makes it 454.5px. */
                   <p style={{ margin: '0', fontSize: '13.5px', lineHeight: 1.5, color: '#0F2419', minHeight: '26px', display: 'flex', alignItems: 'center' }}>
                     <span>By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</span>
                   </p>
