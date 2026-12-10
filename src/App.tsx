@@ -909,6 +909,28 @@ export default function App() {
     );
   }
 
+  // GROUP D — THE AUTH ARTBOARD IS A FULL-BLEED SPLIT PAGE.
+  // The drawing carries no site header, no footer and no framed column: the logo
+  // sits on the photo half, that half is 100vh and the form half is centred in
+  // the rest of the viewport. Rendering this route inside the public shell put
+  // the navbar, the footer and the bordered `max-w-7xl` grid around it, which is
+  // why the page measured ~1679px against a 900px drawing. So it renders here,
+  // before the shell, still under the `r4m-public-signin-page` root the entry
+  // overrides key off. Every other public route keeps its chrome unchanged.
+  if (currentView === 'signin') {
+    return (
+      <Suspense fallback={<ViewLoadingFallback />}>
+        <R4mPage page="auth" className="r4m-public-signin-page">
+          <SignInView
+            onOwnerSignIn={() => navigate('/account', 'home')}
+            onAgentSignIn={() => navigate('/agent_portal', 'agent')}
+            onBecomeAgent={() => goToView('becomeAgent')}
+          />
+        </R4mPage>
+      </Suspense>
+    );
+  }
+
   return (
     <R4mPage page="shell" className="r4m-mockup-app min-h-screen text-[var(--appearance-text-primary)] flex flex-col antialiased">
       {/* WP4 — SKIP TO MAIN CONTENT.
@@ -1202,19 +1224,13 @@ export default function App() {
             </div>
           )}
 
-          {/* Phase 8.1 — the public Sign In chooser. Presentation only: each
-              path hands off to the authentication surface that already exists
-              (/account for Owner/Claimant, /agent_portal for Agent), so no
-              authentication mechanism is duplicated or replaced. */}
-          {currentView === 'signin' && (
-            <R4mPage page="auth" className="r4m-public-signin-page w-full p-4 sm:p-8">
-              <SignInView
-                onOwnerSignIn={() => navigate('/account', 'home')}
-                onAgentSignIn={() => navigate('/agent_portal', 'agent')}
-                onBecomeAgent={() => goToView('becomeAgent')}
-              />
-            </R4mPage>
-          )}
+          {/* Phase 8.1 — the public Sign In route. GROUP D moved it out of this
+              shell (see the `currentView === 'signin'` branch above): the drawn
+              auth artboard is a full-bleed split page with no header and no
+              footer, so it renders before the public chrome instead of inside
+              it. Its callbacks still hand off to the existing authentication
+              surfaces (/account for Owner/Claimant, /agent_portal for Agent),
+              so no authentication mechanism is duplicated or replaced. */}
 
           {/* Phase 8.1 — the public agent journey. It explains the role and
               leads to the EXISTING agent sign-in/registration inside

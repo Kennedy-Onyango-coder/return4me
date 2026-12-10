@@ -1822,9 +1822,13 @@ export default {
   // page. Both are read-only draws of a public page, so all each one needs is the
   // chrome the navbar asks for — the same `mockPublicChrome` the browse and item
   // states use (no customer session, the real category list, no test mode).
-  // Neither page fetches anything else (BecomeAgentView and SignInView make no
-  // network call at all), so there is nothing to walk: the drawing IS the page's
-  // default state, and no `after` step is invented to reach it.
+  // The Auth page is the one page here that DOES make network calls: the drawn
+  // form runs the customer flow /account already runs (`POST /api/customer/login`
+  // then `/api/customer/login/verify`, and `/api/customer/register`). The code
+  // step and the Register tab therefore need an `after` step that uses the drawn
+  // controls, and the code step needs the login endpoint answered the way the
+  // server answers it — a `message`, and no session (verification issues the
+  // httpOnly cookie). No token is written and no auth code is touched.
   //
   // GROUP D audit and correction record. The drawing is a public marketing
   // shell, not a second authentication or registration surface:
@@ -1836,12 +1840,14 @@ export default {
   //   flow. The live page keeps its additional three-stage application review,
   //   email-verification notes and three agent responsibilities.
   //
-  //   Auth--sign-in / Auth--sign-in-code / Auth--register — these are three
-  //   reference states for one live /sign-in chooser. Remove the drawn tabs,
-  //   phone/code controls and register form because this page does not
-  //   authenticate. The live Owner/Claimant and Agent choices are retained in
-  //   the live split form half; their callbacks still hand off to /account and
-  //   /agent_portal respectively. No credentials or code step is added here.
+  //   Auth--sign-in / Auth--sign-in-code / Auth--register — three states of the
+  //   SAME live page (/sign-in), reached by the drawn controls: the phone field
+  //   and "Send sign-in code", then the code field; and the Register tab. The
+  //   page is the drawing's full-bleed split artboard and runs the customer flow
+  //   in place (the same endpoints, bodies, rate limits and cookie session as the
+  //   /account gate). The live-only account copy the drawing does not carry is
+  //   kept verbatim in the collapsed "Agent or administrator?" disclosure at the
+  //   foot of the form half, so the page keeps the drawn height.
   //
   // The masks remain empty. The complete element inventory, LIVE-ONLY copy and
   // DRAWN-NOT-LIVE copy/file/line evidence are recorded in docs/group-d-audit.md
@@ -1860,23 +1866,49 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'the inert tabs and phone/code form are removed; the live route is the two-account chooser, keeping Owner/Claimant and Agent choices and handing off to their existing authentication surfaces',
+    note: 'the drawn split artboard as a whole page: the photo half with the logo on it, and the form half carrying the heading, the sub line, the Sign in / Register tabs, the phone field, the Send button, its helper and the drawn account note. The live-only account copy the drawing does not carry sits in the collapsed "Agent or administrator?" disclosure at the foot of the form half',
   },
   'Auth--sign-in-code': {
     route: '/sign-in',
     setup: async (page) => {
       await mockPublicChrome(page);
+      // The drawn "Send sign-in code" posts the phone number; the server answers
+      // with the message the page prints and issues no session until the code is
+      // verified, so only the message is answered here. The string is the one the
+      // /api/customer/login handler in src/server.ts really returns — an earlier
+      // version of this mock answered with a shorter message the endpoint never
+      // sends, which measured a panel production cannot produce. Printing a
+      // shortened version of that sentence in the CLIENT instead was measured too
+      // (0.84% at 1440, 2.38% at 390) and rejected: the sentence is the endpoint's
+      // designed guidance to the account itself (src/server.ts:2069-2071), so
+      // re-wording it in the page would drop the "otherwise verify your email
+      // address first" branch for exactly the visitors who need it.
+      // The drawing has since been corrected to draw that same sentence, in the
+      // panel div it already had (mockup-source/Auth.dc.html:62), so the endpoint,
+      // the page and the artboard now print one string.
+      await page.route('**/api/customer/login', (route) => route.fulfill({
+        json: { message: 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.' },
+      }));
+    },
+    after: async (page) => {
+      await page.fill('#auth-phone', '0712345678');
+      await page.getByRole('button', { name: 'Send sign-in code' }).click();
+      await page.waitForSelector('#auth-code');
     },
     mask: [],
-    note: 'this reference state is corrected to the live two-account chooser; the destination surface does the emailed code entry',
+    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim, and the DRAWING now draws that same sentence: the artboard used to draw a sample ("Code sent to j****@gmail.com. It expires in 10 minutes.") that no page may print — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so the sample copy was replaced in the drawing, inside the panel div it already had, and neither the client nor this mock re-words the endpoint sentence (src/server.ts:2069-2071, docs/drawing-corrections.md). The statement is two lines at 440px and three at 310px, so the drawn panel, the centred column above and below it and the resend line under it are the drawing own geometry at both widths: measured 0.66% at 900/900 and 1.83% at 1143/1143',
   },
   'Auth--register': {
     route: '/sign-in',
     setup: async (page) => {
       await mockPublicChrome(page);
     },
+    after: async (page) => {
+      await page.getByRole('tab', { name: 'Register' }).click();
+      await page.waitForSelector('#auth-first');
+    },
     mask: [],
-    note: 'this reference state is corrected to the live two-account chooser; registration belongs to the account surface that the chooser opens',
+    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the DRAWING now draws that statement: the artboard used to draw a 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." and now carries the sentence the page prints, in the same 26px row (mockup-source/Auth.dc.html:74, docs/drawing-corrections.md). The sentence measures 411.5px in the drawing own 440px column where the old label makes it 454.5px, so the link reads "Terms"; measured 0.64% at 900/900 and 1.51% at 1331/1331',
   },
   // ---------------------------------------------------------------------------
   // GROUP G — StaffAuth and Support. Each state uses the existing route and

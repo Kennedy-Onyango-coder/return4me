@@ -59,7 +59,7 @@ img{display:block;max-width:100%}
 </sc-if>
 <sc-if value="{{ askCode }}" hint-placeholder-val="{{ false }}">
 <form class="rv" style="display: flex; flex-direction: column; gap: 16px">
-<div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55">Code sent to <b>j••••@gmail.com</b>. It expires in 10 minutes.</div>
+<div style="padding: 14px 16px; border-radius: 14px; background: #E3EFE6; font-size: 13.5px; color: #0B3B26; line-height: 1.55">If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.</div>
 <div class="fld"><div style="display: flex; justify-content: space-between"><label class="lbl" for="s2">6-digit code</label><button type="button" onClick="{{ backToPhone }}" style="border: 0; background: none; padding: 0; color: #145236; font: 700 13px 'Plus Jakarta Sans'; cursor: pointer">Change number</button></div><input id="s2" class="in" inputmode="numeric" autocomplete="one-time-code" placeholder="••••••" style="font: 600 22px 'JetBrains Mono', monospace; letter-spacing: .4em; text-align: center"></div>
 <a href="Claimant.dc.html" class="btn btn-p" style="margin-top: 4px">Verify and sign in</a>
 <p style="margin: 0; font-size: 13px; color: #56655C; text-align: center">Didn't get it? <a href="#" style="font-weight: 700">Resend code</a> in 0:45</p>
@@ -71,7 +71,7 @@ img{display:block;max-width:100%}
 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div class="fld"><label class="lbl" for="r1">First name</label><input id="r1" class="in" autocomplete="given-name"></div><div class="fld"><label class="lbl" for="r2">Last name</label><input id="r2" class="in" autocomplete="family-name"></div></div>
 <div class="fld"><label class="lbl" for="r3">Phone number</label><input id="r3" class="in" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
 <div class="fld"><label class="lbl" for="r4">Email address</label><input id="r4" class="in" type="email" autocomplete="email" placeholder="you@example.com"><span style="font-size: 12.5px; color: #56655C">We send an activation link here. Sign-in codes and alerts also come by email.</span></div>
-<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; line-height: 1.5"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #0B3B26; flex: none">I agree to the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>.</label>
+<p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #0F2419; min-height: 26px; display: flex; align-items: center"><span>By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</span></p>
 <a href="Claimant.dc.html" class="btn btn-p">Create account</a>
 </form>
 </sc-if>

@@ -71,18 +71,11 @@ export default function AuthRegisterReference() {
                 We send an activation link here. Sign-in codes and alerts also come by email.
               </span>
             </div>
-            <label style={{ display: "flex", gap: "10px", alignItems: "flex-start", fontSize: "13.5px", lineHeight: "1.5" }}>
-              <input type="checkbox" style={{ width: "20px", height: "20px", accentColor: "#0B3B26", flex: "none" }} />
-              {"I agree to the "}
-              <a href="#">
-                Terms of Use
-              </a>
-              {" and "}
-              <a href="#">
-                Privacy Policy
-              </a>
-              .
-            </label>
+            <p style={{ margin: "0", fontSize: "13.5px", lineHeight: 1.5, color: "#0F2419", minHeight: "26px", display: "flex", alignItems: "center" }}>
+              <span>
+                By creating an account you agree to the <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.
+              </span>
+            </p>
             <a href="/account" className="btn btn-p">
               Create account
             </a>

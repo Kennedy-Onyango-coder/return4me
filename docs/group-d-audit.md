@@ -2,6 +2,15 @@
 
 Base `main`: `7356b0ddc9dceb49a1e19bb67a8f09aa80c0b619`.
 
+> **SUPERSEDED for `/sign-in`.** The Site A rows below (lines 17-27) audit the
+> page as it was when this document was written: the two-account chooser. That
+> page no longer exists — `/sign-in` is the drawing's full-bleed split artboard
+> and runs the customer flow in place, so the tabs, phone field, code step and
+> register form are implemented rather than removed, and the sample copy the
+> drawing itself carried has been corrected to the copy the page really prints.
+> `docs/drawing-corrections.md` §"The Auth page" carries the current rows and the
+> measurements; this file stays as the audit of record for how the page started.
+
 ## Audited files
 - Drawing JSX: `design/return4me-design-handoff/reference/jsx/{Auth--sign-in,Auth--sign-in-code,Auth--register,BecomeAgent--default}.tsx`
 - Drawing HTML: matching four files under `reference/html/`

@@ -43,11 +43,7 @@ export default function AuthSignInCodeReference() {
           </div>
           <form className="rv" style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             <div style={{ padding: "14px 16px", borderRadius: "14px", background: "#E3EFE6", fontSize: "13.5px", color: "#0B3B26", lineHeight: "1.55" }}>
-              {"Code sent to "}
-              <b>
-                j••••@gmail.com
-              </b>
-              . It expires in 10 minutes.
+              {/* bind: notice */}If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.
             </div>
             <div className="fld">
               <div style={{ display: "flex", justifyContent: "space-between" }}>
