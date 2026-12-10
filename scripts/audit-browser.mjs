@@ -508,9 +508,10 @@ try {
     { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input' },
     { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input' },
     { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
+    { path: '/help', name: 'support-public-navigation', root: '.r4m-ui[data-r4m-page="shell"]', control: '.links button', expectedTransition: 'color' },
     { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
     { path: '/terms', name: 'support-terms', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
-    { path: '/activate-email?token=group-g-browser-fixture', name: 'support-customer-activation', root: '.r4m-ui[data-r4m-page="support"]', control: 'button', mockActivation: true, spinner: true },
+    { path: '/activate-email?token=group-g-browser-fixture', name: 'support-customer-activation', root: '.r4m-ui[data-r4m-page="support"]', control: '[role="status"] svg', mockActivation: true, spinner: true },
     { path: '/activate-agent-email?token=group-g-browser-fixture', name: 'support-agent-activation', root: '.r4m-ui[data-r4m-page="support"]', control: 'button', mockActivation: true, spinner: true },
   ];
   results.motion = [];
@@ -530,6 +531,7 @@ try {
         root:!!root,
         entrance:!!entrance,
         animationName:entrance?getComputedStyle(entrance).animationName:'',
+        animationDuration:entrance?getComputedStyle(entrance).animationDuration:'',
         transitionProperty:control?getComputedStyle(control).transitionProperty:'',
         transitionDuration:control?getComputedStyle(control).transitionDuration:'',
         spinnerAnimationName:root?.querySelector('[role="status"] svg') ? getComputedStyle(root.querySelector('[role="status"] svg')).animationName : '',
@@ -538,7 +540,8 @@ try {
     const expectedTransition = route.expectedTransition ||
       (route.control === 'input' ? 'border-color' : 'transform');
     if (!normal.root || !normal.entrance || normal.animationName !== 'r4m-rise' ||
-        !normal.transitionProperty.includes(expectedTransition) ||
+        normal.animationDuration !== '0.55s' ||
+        (!route.spinner && !normal.transitionProperty.includes(expectedTransition)) ||
         route.spinner && normal.spinnerAnimationName !== 'r4m-spin') {
       throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
     }
@@ -551,6 +554,7 @@ try {
       const style=control?getComputedStyle(control):null;
       return {
         animationName:entrance?getComputedStyle(entrance).animationName:'',
+        animationDuration:entrance?getComputedStyle(entrance).animationDuration:'',
         transitionProperty:style?.transitionProperty ?? '',
         transitionDuration:style?.transitionDuration ?? '',
         spinnerAnimationName:root?.querySelector('[role="status"] svg') ? getComputedStyle(root.querySelector('[role="status"] svg')).animationName : '',
@@ -559,7 +563,7 @@ try {
     const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
     const transitionsDisabled = reduced.transitionProperty === 'none' ||
       (durations.length > 0 && durations.every(value => value <= 0.00001));
-    if (reduced.animationName !== 'none' || !transitionsDisabled ||
+    if (reduced.animationName !== 'none' || reduced.animationDuration !== '0s' || !transitionsDisabled ||
         route.spinner && reduced.spinnerAnimationName !== 'none') {
       throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
     }
