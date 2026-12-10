@@ -88,6 +88,10 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
       icon: Mail,
       text: 'A business email address — your activation notice is sent there',
     },
+    {
+      icon: Check,
+      text: 'I have read and agree to the Terms of Service and Agent Partner Agreement and Agent Code of Conduct. I acknowledge the Privacy Policy and the handling of my application and vetting information.',
+    },
   ];
 
   const approvalSteps = [
