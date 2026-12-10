@@ -312,6 +312,10 @@
   background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 16px);
 }
 .r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card-shell {
+  /* Keep the semantic padding utilities in the JSX contract without shrinking
+     the artboard-width shell; the actual card padding belongs to the card below. */
+  box-sizing: border-box;
+  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 22px;
