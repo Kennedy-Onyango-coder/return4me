@@ -198,6 +198,13 @@
   color: #56655c;
   line-height: 1.6;
 }
+.r4m-claimant-account-page .r4m-account-main section[aria-labelledby="account-section-heading"] > .space-y-3:first-child > div {
+  border-color: #f4d2b1;
+  background: #fce9d6;
+}
+.r4m-claimant-account-page .r4m-account-main section[aria-labelledby="account-section-heading"] > .space-y-3:first-child > div p {
+  color: #5c2a06;
+}
 .r4m-claimant-account-page .r4m-account-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
