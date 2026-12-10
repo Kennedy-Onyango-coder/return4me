@@ -87,6 +87,8 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
             </section>
           </div>
 
+          <p className="r4m-entry-tracking-note">Tracking a claim needs a Return4me account.</p>
+
           <div className="r4m-entry-agent-link">
             <div>
               <h2>Not an agent yet?</h2>
