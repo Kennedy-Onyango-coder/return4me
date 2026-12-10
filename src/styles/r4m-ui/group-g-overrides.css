@@ -623,3 +623,104 @@
   line-height: 1.55;
   text-align: center;
 }
+
+/* ErrorBoundary fallback — a public-safe crash surface with diagnostics kept
+   behind an explicit disclosure; Sentry reporting remains unchanged. */
+.r4m-support-crash {
+  width: calc(100% - 64px);
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 36px 32px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  color: #0F2419;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(11,59,38,.06);
+}
+.r4m-support-crash-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #FCE9D6;
+  color: #8A3E0B;
+}
+.r4m-support-crash-eyebrow {
+  margin: 18px 0 4px;
+  color: #B65410;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.r4m-support-crash h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-support-crash-copy {
+  max-width: 420px;
+  margin: 10px auto 0;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-support-crash-retry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 22px;
+  border: 0;
+  border-radius: 12px;
+  background: #0B3B26;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform .2s,background .2s,box-shadow .25s;
+}
+.r4m-support-crash-retry:hover {
+  transform: translateY(-1px);
+  background: #145236;
+  box-shadow: 0 12px 24px -12px rgba(11,59,38,.7);
+}
+.r4m-support-crash-details {
+  margin-top: 14px;
+  color: #56655C;
+  font-size: 12px;
+  text-align: left;
+}
+.r4m-support-crash-details summary {
+  cursor: pointer;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.r4m-support-crash-details pre {
+  max-height: 180px;
+  margin-top: 10px;
+  padding: 12px;
+  overflow: auto;
+  border-radius: 10px;
+  background: #F7F4EC;
+  color: #3D4D44;
+  font: 11px/1.45 ui-monospace,monospace;
+  white-space: pre-wrap;
+}
+@media (max-width: 760px) {
+  .r4m-support-crash {
+    width: calc(100% - 32px);
+    margin: 24px auto;
+    padding: 28px 22px;
+  }
+  .r4m-support-crash h1 { font-size: 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-support-crash-retry { transition: none; }
+}
