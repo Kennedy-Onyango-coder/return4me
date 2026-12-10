@@ -93,10 +93,10 @@ export default function HelpView({ setView }: HelpViewProps) {
 
   return (
     <div className="wrap rv mx-auto w-full max-w-4xl space-y-8 r4m-public-legal-content">
-      <header className="space-y-3">
+      <header className="space-y-3 r4m-help-page-header">
         <SectionHeading
           eyebrow={'Help & FAQ'}
-          title={'How Return4me works, and how to get help'}
+          title={'How can we help?'}
           description={'Plain answers to the questions we are asked most: how your one-time code reaches you, what your phone number is used for, what the retrieval fee covers, and how to escalate a handover that does not go to plan.'}
           titleId="help-page-title"
           titleClassName="text-section d"
