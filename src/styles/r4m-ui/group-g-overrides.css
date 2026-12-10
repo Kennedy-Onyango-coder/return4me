@@ -237,8 +237,8 @@
 
 /* The live activation screens use the shared Loader2 status icon; map it to the
    Support artboard's spinner timing rather than relying on utility defaults. */
-.r4m-ui[data-r4m-page="support"] .r4m-customer-activation-page [role="status"] svg,
-.r4m-ui[data-r4m-page="support"] .r4m-agent-activation-page [role="status"] svg {
+.r4m-ui[data-r4m-page="support"].r4m-customer-activation-page [role="status"] svg,
+.r4m-ui[data-r4m-page="support"].r4m-agent-activation-page [role="status"] svg {
   animation: r4m-spin 1s linear infinite;
 }
 
