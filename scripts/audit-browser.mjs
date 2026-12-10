@@ -590,8 +590,8 @@ try {
 
   await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('offline'))` });
   await sleep(120);
-  const offlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
-  if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound') {
+  const offlineState = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-offline-card button');const style=button?getComputedStyle(button):null;return {overlay:!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer'),searchValue:document.querySelector('#help-search')?.value??null,transition:style?.transitionProperty??''};})()`);
+  if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound' || !offlineState.transition.includes('transform')) {
     throw new Error(`Group G offline state did not preserve the current page: ${JSON.stringify(offlineState)}`);
   }
   await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('online'))` });
@@ -739,9 +739,9 @@ try {
   await call('Network.setBlockedURLs', { urls: ['*HelpView-*.js'] });
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
   await sleep(900);
-  const crashState = await evaluate(`(()=>({heading:document.querySelector('.r4m-support-crash h1')?.textContent,copy:document.querySelector('.r4m-support-crash-copy')?.textContent,detailsOpen:document.querySelector('.r4m-support-crash-details')?.open??null,footer:!!document.querySelector('footer'),nav:!!document.querySelector('.links'),retry:document.querySelector('.r4m-support-crash-retry')?.getAttribute('aria-label')}))()`);
+  const crashState = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-crash-retry');return {heading:document.querySelector('.r4m-support-crash h1')?.textContent,copy:document.querySelector('.r4m-support-crash-copy')?.textContent,detailsOpen:document.querySelector('.r4m-support-crash-details')?.open??null,footer:!!document.querySelector('footer'),nav:!!document.querySelector('.links'),retry:button?.getAttribute('aria-label'),transition:button?getComputedStyle(button).transitionProperty:''};})()`);
   if (crashState.heading !== 'Something went wrong' || !crashState.copy?.includes('runtime exception') ||
-      crashState.detailsOpen !== false || crashState.footer || !crashState.nav || crashState.retry !== 'Reload Application') {
+      crashState.detailsOpen !== false || crashState.footer || !crashState.nav || crashState.retry !== 'Reload Application' || !crashState.transition.includes('transform')) {
     throw new Error(`Group G ErrorBoundary crash state mismatch: ${JSON.stringify(crashState)}`);
   }
   await call('Network.setBlockedURLs', { urls: [] });
@@ -749,10 +749,10 @@ try {
 
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
   await sleep(500);
-  const notFoundPage = await evaluate(`(()=>({title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__')}))()`);
+  const notFoundPage = await evaluate(`(()=>{const button=document.querySelector('.not-found a.btn-p');return {title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__'),transition:button?getComputedStyle(button).transitionProperty:''};})()`);
   if (notFoundPage.title !== 'Page not found | Return4me' || !notFoundPage.nav || notFoundPage.code !== '404' ||
       notFoundPage.heading !== 'We could not find that page' || !notFoundPage.home || !notFoundPage.browse ||
-      notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected) {
+      notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected || !notFoundPage.transition.includes('transform')) {
     throw new Error(`Group G static 404 artboard mismatch: ${JSON.stringify(notFoundPage)}`);
   }
 
