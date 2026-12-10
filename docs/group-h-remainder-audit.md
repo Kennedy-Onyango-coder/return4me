@@ -50,3 +50,11 @@ Reference files are read-only. Use their structure, exact labels, layout and res
 4. Port Publication Activity, pause/resume, publish/reject/takedown and re-auth dialogs.
 5. Add state fixtures, interaction tests, visual parity measurements and motion checks.
 6. Stop with a draft PR and evidence report; do not merge until all required gates pass.
+
+
+## Additional gaps confirmed against the live implementation
+
+- The Audit Log panel currently exposes the bounded read/filter/refresh flow but has no CSV export control. Any export added here must export only the currently loaded, server-approved safe window; it must not claim to export the complete historical trail or bypass the server window.
+- Publication Activity currently calls `window.prompt` / `window.confirm` for approval, rejection, edit, takedown and reconciliation. The approval/rejection/edit/takedown routes inspected in `src/server.ts` enforce the Admin role, current session and reason where applicable, but do not currently enforce password + 2-step re-authentication. A client-only password/code dialog would be cosmetic and unsafe. The implementation must add server-side verification and tests before those fields are presented as a real security gate; credentials must never be logged or persisted.
+- The existing audit read is strictly bounded and read-only. The UI must keep the server's actual window/filters authoritative and export only fields already exposed by the safe DTO.
+- The global pause/resume controls live in the Admin console overview state and must continue to use the existing server-backed pause operation. Do not substitute local-only toggle state.
