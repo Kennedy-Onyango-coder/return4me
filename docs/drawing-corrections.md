@@ -219,3 +219,47 @@ Evidence (measured after the edit, `npm run build` → `dist/`):
 `npm run lint` and `npm run build` both exit 0.
 
 Status: APPLIED (both copies, all six sheets).
+
+## Group D — public auth entry and Become Agent
+
+### Auth artboards: live account choices versus inert sign-in/register controls
+
+| Exact drawing copy / element | Classification | Evidence and correction |
+|---|---|---|
+
+| “Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:21`. The public chooser has only Owner/Claimant and Agent choices; Admin uses the separate `/console` gate (`src/App.tsx:266-271`). Removed the inaccurate statement. |
+| “Enter your phone number and we’ll email you a one-time code.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:32`. The chooser never requests credentials; phone/email-code authentication remains on `/account` and `/agent_portal`. Removed from the reference. |
+| “You're returned to where you were straight after signing in.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:59`. The current handoff uses `navigate('/account', 'home')` (`src/App.tsx:1125-1128`); it does not promise a return-to-origin flow. Removed this unsupported promise. |
+| “Tracking a claim needs a Return4me account.” | IMPLEMENTED | `reference/jsx/Auth--sign-in.tsx:59`; retained as the compact helper in `src/components/SignInView.tsx`. |
+| “Welcome back” | DRAWN-NOT-LIVE | `design/return4me-design-handoff/reference/jsx/Auth--sign-in.tsx:28-31`. The live chooser heading is “Sign in to Return4me” (`src/components/SignInView.tsx:49-52`); the drawn title is not an authentication state. The reference keeps the page-level sign-in heading only. |
+| “Sign in”, “Register” tabs | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:35-42`, `Auth--sign-in-code.tsx:35-42`, `Auth--register.tsx:35-42`. The public chooser has no modes or tab state (`SignInView.tsx:18-28,39-42)); the account surfaces own their respective auth paths. Removed from the reference states. |
+| “Phone number”, placeholder “07XX XXX XXX”, “Send sign-in code” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:46-54`. `SignInView.tsx:18-28` explicitly forbids credentials or session logic on this page. Removed; no phone field or code request was added. |
+| “Verification code”, “Back to phone”, “Resend code” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in-code.tsx:54-68`. The public route has no code step; `SignInView.tsx:18-28` hands off to `/account` and `/agent_portal`. Removed from the reference state. |
+| Register form fields “First name”, “Last name”, “Phone number”, “Email address”, consent checkbox and “Create account” | DRAWN-NOT-LIVE | `reference/jsx/Auth--register.tsx:46-86`. The live chooser does not register; customer auth is on `/account`, agent registration on `/agent_portal`. Removed from the reference state. |
+| “Owner / Claimant”; “For people who lost something, want to claim a found item, or are tracking a claim they already started.”; “Search for a lost item”; “Claim a found item you own”; “Track or continue a claim”; “Continue as Owner / Claimant”; “You sign in with your phone number and a one-time code sent to your verified email address.” | LIVE-ONLY | `src/components/SignInView.tsx:51-64`. Kept in the split form half; Owner/Claimant callback remains unchanged. |
+| “Agent”; “For registered Return4me agents, or anyone applying to become one. Agents receive drop-offs, store items safely and hand them back to verified owners.”; “Agent applications are reviewed and vetted before an account is activated.”; “Continue as Agent”; “Sign-in and new applications for agents are handled on the same secure page.” | LIVE-ONLY | `src/components/SignInView.tsx:73-85`. Kept in the split form half; Agent callback remains unchanged. |
+| “Not an agent yet?”; “See what the work involves and what is required before you apply.”; “Become an Agent” | LIVE-ONLY | `src/components/SignInView.tsx:94-97`. Kept with the existing Become Agent callback. |
+
+### Become Agent artboard: single registration surface and truthful content
+
+| Exact drawing copy / element | Classification | Evidence and correction |
+|---|---|---|
+| “Apply to become an agent” linked to `#apply`; application form “Agent application”; “Business name”; “Contact person”; “County”; “Area / landmark”; “Personal M-Pesa number”; “Opening hours”; “National ID photograph”; “Shop-front photograph”; “Submit application” | DRAWN-NOT-LIVE | `design/return4me-design-handoff/reference/jsx/BecomeAgent--default.tsx:56-66,234-350`. The public explanation has no registration handler; `src/components/BecomeAgentView.tsx:45-53` delegates to the existing `/agent_portal` registration surface. The inert application section and its in-page CTA are removed from the reference; no second form is built. |
+| Placeholder footer links “Agent Partner Agreement”, “Code of Conduct”, “Claims and Handover”, “Fees and Payouts”, “Complaints”, “Contact Support” with `href="#"` | DRAWN-NOT-LIVE | `reference/jsx/BecomeAgent--default.tsx:408-434`. These anchors have no real destination. Removed from the reference only; existing application navigation remains. |
+| “I agree to the Agent Partner Agreement and Code of Conduct” (agreement requirement) | IMPLEMENTED | The drawing's checkbox is not implemented on this public page, but the actual live registration requires agreement to Terms of Service, Agent Partner Agreement, Agent Code of Conduct and Privacy Policy at `src/components/AgentView.tsx:1128-1139`. The public checklist retains the exact existing acknowledgement copy; the only registration checkbox remains on `/agent_portal`. |
+| “Your business details and location are checked.”; “Your national ID document and shop-front photograph are checked securely by an authorised administrator.”; “You are notified by email once you are activated.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:121-138`. Retained as the three real application review stages in the existing approval Stepper. |
+| “An administrator approves your application before you can receive any item.”; “You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:140-145`. Retained in the approval section; these are not collapsed away or removed for visual fit. |
+| “Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.” | LIVE-ONLY | `src/components/AgentView.tsx:836-844`. Reused verbatim as the answer to “How much do I earn per handover?”; no amount or percentage is introduced. |
+| “This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.” | LIVE-ONLY | `src/components/AgentView.tsx:1523-1528`. Reused verbatim as the answer to “When do I get paid?”; no timing or payout-policy change. |
+| “Before an item leaves your premises you confirm the owner’s identity and their collection code. The handover is a guarded moment between two people in one place — never an arrangement between strangers.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:29,119`. Reused verbatim as the answer to “What if the wrong person collects an item?” |
+| “Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.” | LIVE-ONLY | `src/components/agent/PayoutSettingsCard.tsx:188-193`. Reused verbatim as the answer to “Can I change my payout number later?”; no change request or verification flow is created on this page. |
+
+
+| “Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.”; “Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.”; “When an item is collected, the agent receives a share of the recovery fee for that handover.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:40-53`. The drawing's four-step rail does not show these three additional live responsibility cards. Kept them in a compact side panel; no responsibility or safety copy was removed. |
+| “Back to Sign In” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:272`. The drawing has no return-to-chooser CTA; retained the existing `onSignIn` callback. |
+
+### Retained agent upload guidance
+
+| Exact live copy | Classification | Evidence and treatment |
+|---|---|---|
+| “Required: upload a clear, readable photo, up to 5MB.”; “The ID photo is kept private and visible only to authorised reviewers.” | IMPLEMENTED | Exact live upload guidance in `src/components/AgentView.tsx:770-835`. Preserved in the public checklist; the ID privacy sentence is not removed to gain space. |
