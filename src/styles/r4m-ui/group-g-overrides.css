@@ -51,7 +51,9 @@
   .r4m-ui[data-r4m-page="staff-auth"] *::before,
   .r4m-ui[data-r4m-page="staff-auth"] *::after {
     animation: none !important;
+    animation-duration: 0s !important;
     transition: none !important;
+    transition-duration: 0s !important;
   }
 }
 /* Support keeps the real legal copy and public chrome; only align its content
