@@ -90,12 +90,15 @@ describe('Batch 13 public Help & FAQ: the route and the way in', () => {
       'sessionStorage',
       'document.cookie',
       'supabase',
-      'useState',
       'useEffect',
       'useRef',
     ]) {
       expect(helpCode, `HelpView must stay static but uses ${forbidden}`).not.toContain(forbidden);
     }
+    // The local search is intentionally interactive but remains client-only: it filters existing FAQ sections and never creates a second flow.
+    expect(helpCode).toContain("const [searchQuery, setSearchQuery] = useState('');");
+    expect(helpCode).toContain('onChange={(event) => setSearchQuery(event.target.value)}');
+    expect(helpCode).toContain('hidden={!matchesHelpQuery(');
     // Navigating by hand would leave /help out of sync with the address bar.
     expect(helpCode).not.toContain('window.location');
     expect(helpCode).not.toContain('pushState');
