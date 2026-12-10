@@ -103,7 +103,7 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
   };
 
   return (
-    <div className="wrap rv r4m-public-legal-content r4m-legal-document">
+    <div className="wrap r4m-public-legal-content r4m-legal-document">
       {/* Header */}
       <div className="border-b border-brand-border pb-8 text-center">
         <span className="inline-flex items-center space-x-1 bg-emerald-50 text-primary-green border border-emerald-100 font-extrabold px-3 py-1 rounded-full text-xs uppercase mb-4">
