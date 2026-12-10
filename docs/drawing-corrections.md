@@ -221,8 +221,8 @@ restyle anything else in the drawing while removing the element.
 | “Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.”; “Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.”; “When an item is collected, the agent receives a share of the recovery fee for that handover.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:40-53`. The drawing's four-step rail does not show these three additional live responsibility cards. Kept them in a compact side panel; no responsibility or safety copy was removed. |
 | “Back to Sign In” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:272`. The drawing has no return-to-chooser CTA; retained the existing `onSignIn` callback. |
 
-### Retained live agent upload guidance
+### Retained agent upload guidance
 
 | Exact live copy | Classification | Evidence and treatment |
 |---|---|---|
-| “Required: upload a clear, readable photo, up to 5MB.”; “The ID photo is kept private and visible only to authorised reviewers.” | LIVE-ONLY | Exact live upload guidance in `src/components/AgentView.tsx:770-835`. Preserved in the public checklist; the ID privacy sentence is not removed to gain space. |
+| “Required: upload a clear, readable photo, up to 5MB.”; “The ID photo is kept private and visible only to authorised reviewers.” | IMPLEMENTED | Exact live upload guidance in `src/components/AgentView.tsx:770-835`. Preserved in the public checklist; the ID privacy sentence is not removed to gain space. |
