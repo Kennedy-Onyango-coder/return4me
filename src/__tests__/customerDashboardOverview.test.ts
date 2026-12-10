@@ -76,7 +76,11 @@ describe('15-B2: the Overview stays customer-scoped and shell-restrained', () =>
   });
 
   it('adds only a safe account-section query and no new data route', () => {
-    expect(code).not.toMatch(/href=/);
+    // The artboard shell adds only the two fixed public navigation destinations.
+    expect(code).toContain('href="/"');
+    expect(code).toContain('href="/lost"');
+    expect(code).toContain('href="/report-lost"');
+    expect(code).not.toMatch(/href=\{[^}]*customer|href=\{[^}]*claim/i);
     expect(code).toContain("new URLSearchParams(window.location.search).get('section')");
     expect(code).toContain('ACCOUNT_SECTION_KEYS.has(requested as AccountSectionKey)');
     expect(code).not.toMatch(/params\.set\(['\"](?:phone|claimId|token|otp|secret)['\"]/i);

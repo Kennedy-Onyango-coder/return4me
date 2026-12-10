@@ -260,3 +260,91 @@ against a settled live layout, not per measurement).
 | the export-dimensions strip | there is no export endpoint; printing dimensions the app cannot produce is a claim about a capability it does not have. | RECORDED |
 | everything else on the board (sample listings, captions) | mockup copy; the live console never composes public captions in the browser. | RECORDED |
 
+Status: APPLIED (both copies, all six sheets).
+
+## Group D — public auth entry and Become Agent
+
+### Auth artboards: live account choices versus inert sign-in/register controls
+
+| Exact drawing copy / element | Classification | Evidence and correction |
+|---|---|---|
+
+| “Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:21`. The public chooser has only Owner/Claimant and Agent choices; Admin uses the separate `/console` gate (`src/App.tsx:266-271`). Removed the inaccurate statement. |
+| “Enter your phone number and we’ll email you a one-time code.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:32`. The chooser never requests credentials; phone/email-code authentication remains on `/account` and `/agent_portal`. Removed from the reference. |
+| “You're returned to where you were straight after signing in.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:59`. The current handoff uses `navigate('/account', 'home')` (`src/App.tsx:1125-1128`); it does not promise a return-to-origin flow. Removed this unsupported promise. |
+| “Tracking a claim needs a Return4me account.” | IMPLEMENTED | `reference/jsx/Auth--sign-in.tsx:59`; retained as the compact helper in `src/components/SignInView.tsx`. |
+| “Welcome back” | DRAWN-NOT-LIVE | `design/return4me-design-handoff/reference/jsx/Auth--sign-in.tsx:28-31`. The live chooser heading is “Sign in to Return4me” (`src/components/SignInView.tsx:49-52`); the drawn title is not an authentication state. The reference keeps the page-level sign-in heading only. |
+| “Sign in”, “Register” tabs | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:35-42`, `Auth--sign-in-code.tsx:35-42`, `Auth--register.tsx:35-42`. The public chooser has no modes or tab state (`SignInView.tsx:18-28,39-42)); the account surfaces own their respective auth paths. Removed from the reference states. |
+| “Phone number”, placeholder “07XX XXX XXX”, “Send sign-in code” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:46-54`. `SignInView.tsx:18-28` explicitly forbids credentials or session logic on this page. Removed; no phone field or code request was added. |
+| “Verification code”, “Back to phone”, “Resend code” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in-code.tsx:54-68`. The public route has no code step; `SignInView.tsx:18-28` hands off to `/account` and `/agent_portal`. Removed from the reference state. |
+| Register form fields “First name”, “Last name”, “Phone number”, “Email address”, consent checkbox and “Create account” | DRAWN-NOT-LIVE | `reference/jsx/Auth--register.tsx:46-86`. The live chooser does not register; customer auth is on `/account`, agent registration on `/agent_portal`. Removed from the reference state. |
+| “Owner / Claimant”; “For people who lost something, want to claim a found item, or are tracking a claim they already started.”; “Search for a lost item”; “Claim a found item you own”; “Track or continue a claim”; “Continue as Owner / Claimant”; “You sign in with your phone number and a one-time code sent to your verified email address.” | LIVE-ONLY | `src/components/SignInView.tsx:51-64`. Kept in the split form half; Owner/Claimant callback remains unchanged. |
+| “Agent”; “For registered Return4me agents, or anyone applying to become one. Agents receive drop-offs, store items safely and hand them back to verified owners.”; “Agent applications are reviewed and vetted before an account is activated.”; “Continue as Agent”; “Sign-in and new applications for agents are handled on the same secure page.” | LIVE-ONLY | `src/components/SignInView.tsx:73-85`. Kept in the split form half; Agent callback remains unchanged. |
+| “Not an agent yet?”; “See what the work involves and what is required before you apply.”; “Become an Agent” | LIVE-ONLY | `src/components/SignInView.tsx:94-97`. Kept with the existing Become Agent callback. |
+
+### Become Agent artboard: single registration surface and truthful content
+
+| Exact drawing copy / element | Classification | Evidence and correction |
+|---|---|---|
+| “Apply to become an agent” linked to `#apply`; application form “Agent application”; “Business name”; “Contact person”; “County”; “Area / landmark”; “Personal M-Pesa number”; “Opening hours”; “National ID photograph”; “Shop-front photograph”; “Submit application” | DRAWN-NOT-LIVE | `design/return4me-design-handoff/reference/jsx/BecomeAgent--default.tsx:56-66,234-350`. The public explanation has no registration handler; `src/components/BecomeAgentView.tsx:45-53` delegates to the existing `/agent_portal` registration surface. The inert application section and its in-page CTA are removed from the reference; no second form is built. |
+| Placeholder footer links “Agent Partner Agreement”, “Code of Conduct”, “Claims and Handover”, “Fees and Payouts”, “Complaints”, “Contact Support” with `href="#"` | DRAWN-NOT-LIVE | `reference/jsx/BecomeAgent--default.tsx:408-434`. These anchors have no real destination. Removed from the reference only; existing application navigation remains. |
+| “I agree to the Agent Partner Agreement and Code of Conduct” (agreement requirement) | IMPLEMENTED | The drawing's checkbox is not implemented on this public page, but the actual live registration requires agreement to Terms of Service, Agent Partner Agreement, Agent Code of Conduct and Privacy Policy at `src/components/AgentView.tsx:1128-1139`. The public checklist retains the exact existing acknowledgement copy; the only registration checkbox remains on `/agent_portal`. |
+| “Your business details and location are checked.”; “Your national ID document and shop-front photograph are checked securely by an authorised administrator.”; “You are notified by email once you are activated.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:121-138`. Retained as the three real application review stages in the existing approval Stepper. |
+| “An administrator approves your application before you can receive any item.”; “You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:140-145`. Retained in the approval section; these are not collapsed away or removed for visual fit. |
+| “Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.” | LIVE-ONLY | `src/components/AgentView.tsx:836-844`. Reused verbatim as the answer to “How much do I earn per handover?”; no amount or percentage is introduced. |
+| “This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.” | LIVE-ONLY | `src/components/AgentView.tsx:1523-1528`. Reused verbatim as the answer to “When do I get paid?”; no timing or payout-policy change. |
+| “Before an item leaves your premises you confirm the owner’s identity and their collection code. The handover is a guarded moment between two people in one place — never an arrangement between strangers.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:29,119`. Reused verbatim as the answer to “What if the wrong person collects an item?” |
+| “Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.” | LIVE-ONLY | `src/components/agent/PayoutSettingsCard.tsx:188-193`. Reused verbatim as the answer to “Can I change my payout number later?”; no change request or verification flow is created on this page. |
+
+
+| “Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.”; “Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.”; “When an item is collected, the agent receives a share of the recovery fee for that handover.” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:40-53`. The drawing's four-step rail does not show these three additional live responsibility cards. Kept them in a compact side panel; no responsibility or safety copy was removed. |
+| “Back to Sign In” | LIVE-ONLY | `src/components/BecomeAgentView.tsx:272`. The drawing has no return-to-chooser CTA; retained the existing `onSignIn` callback. |
+
+### Retained agent upload guidance
+
+| Exact live copy | Classification | Evidence and treatment |
+|---|---|---|
+| “Required: upload a clear, readable photo, up to 5MB.”; “The ID photo is kept private and visible only to authorised reviewers.” | IMPLEMENTED | Exact live upload guidance in `src/components/AgentView.tsx:770-835`. Preserved in the public checklist; the ID privacy sentence is not removed to gain space. |
+
+
+## Claimant account boards — Group E (audit before port)
+
+The following differences are **RECORDED**. They are not authorization to remove live functionality. The claimant drawings remain reference-only until the live port is measured.
+
+### LIVE-ONLY — preserve verbatim
+
+| Live-only copy / behaviour | Evidence in live source | Required treatment |
+|---|---|---|
+| “Choose which optional email updates you receive. Your in-app notification history remains available here.” | `src/components/customer/NotificationCentre.tsx:289` | Keep the notification preferences explanation and its email/in-app category settings. |
+| “No new notifications”; “Your past notifications will appear here.” | `src/components/customer/NotificationCentre.tsx:376-382` | Keep active/history empty states. |
+| “Update your display name. Your email address and phone number require verification before they can change.” | `src/components/customer/CustomerAccountSecurity.tsx:230-231` | Keep profile edit limits and verification explanation. |
+| “A verification code is sent by email. Your existing sign-in details remain active until verification succeeds.” | `src/components/customer/CustomerAccountSecurity.tsx:243-244` | Keep identity-change verification and current identity until success. |
+| “Review devices signed in to your account. You can sign out all other devices while keeping this one active.” | `src/components/customer/CustomerAccountSecurity.tsx:276-277` | Keep device/session review and guarded revoke-other-sessions flow. |
+| “Download a copy of the personal account data Return4me makes available to you.” | `src/components/customer/CustomerAccountSecurity.tsx:320-324` | Keep data-export capability. |
+| “You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.” | `src/components/customer/ClaimPaymentAction.tsx:403-408` | Keep payer-phone distinction and validation. |
+| “Your claim stays open for … after the agent confirms the item. A single M-Pesa prompt only stays valid for … — if one expires, your claim is still open and you can ask for a new prompt.” | `src/components/customer/ClaimPaymentAction.tsx:469-476` | Keep separate claim/payment-session windows, retry and escrow disclosure. |
+| “We will keep using the information in this report to identify potential matches as eligible found items enter the system.” | `src/components/customer/LostReportsSection.tsx:353-357` | Keep truthful no-match/empty state and existing report workflow. |
+| “One possible match — not confirmed as yours” / “N possible matches — not confirmed as yours” | `src/components/customer/PossibleMatches.tsx:236-240` | Keep the explicit unconfirmed-match warning. |
+| The Notifications section, active/history tabs, read state, preferences and server-backed notification list | `src/components/CustomerDashboard.tsx:92-97,119-124,674-681`; `NotificationCentre.tsx:228-407` | Keep Notifications as a live-only account section. Do not remove it because no separate artboard exists. |
+| Signed-in device/session management, identity verification and personal data export | `CustomerAccountSecurity.tsx:224-325` | Keep the complete live Security capability when mapping the Profile drawing. |
+
+### DRAWN-NOT-LIVE — do not implement as new behaviour
+
+| Drawing element / exact sample copy | Evidence in reference | Reason / correction |
+|---|---|---|
+| “Notifications, 2 new” bell button | `design/return4me-design-handoff/reference/jsx/Claimant--overview.tsx:22-28` | Static button has no handler. Keep the real Notifications section in the sidebar; do not invent a header notification action. |
+| “Jane Wanjiru” and “0712 345 678” profile defaults | `reference/jsx/Claimant--profile.tsx:91-98` | Sample identity values are not user data. Render live profile fields only; current phone remains masked and identity changes require verification. |
+| “Email match alerts” and “Email updates” checkboxes plus “Save changes” | `reference/jsx/Claimant--profile.tsx:99-111` | These are two aggregate toggles with no matching two-boolean persistence contract. Existing notification preferences are category/channel-specific (email/in-app); do not invent a mapping or persist the drawing's sample checked state. Keep the real notification preferences UI in Notifications. |
+| “0712 345 678” editable M-Pesa input and “Pay with M-Pesa” placeholder | `reference/jsx/Claimant--overview.tsx:252-265`; `reference/jsx/Claimant--claims.tsx:192-200` | Sample number and inert drawing control cannot replace `ClaimPaymentAction`, which owns payer validation, prompt creation, polling and recovery. |
+| Static sample claim/item references, agent/location, dates, fee, match candidates and counts | `reference/jsx/Claimant--overview.tsx:92-148,161-170,273-326`; `Claimant--claims.tsx:97-200`; `Claimant--lost.tsx:90-138` | Bind only the existing customer-safe claim/report/match DTO fields. Do not copy sample values or expose sensitive document data. |
+| Static “Hide code” example and sample collection code | `reference/jsx/Claimant--claims-paid-code.tsx:186-216` | Do not create a client-side code or countdown. Only display a code if the existing server-backed claim contract and live authorization rules permit it. |
+
+Status: **RECORDED**. No drawing files or mirrored `styles/pages/account.css` were changed as part of this audit. Any future reference correction must be made only under the agreed drawing-correction rule and re-measured; no broad masks are authorized.
+
+### Additional unsupported overview samples
+
+| Drawing element / sample | Evidence in reference | Reason / correction |
+|---|---|---|
+| Overview KPI sample values: “LOST REPORTS 1”, “POSSIBLE MATCHES 2”, “FINDER REWARDS KES 0”, “1 pending handover” | `reference/jsx/Claimant--overview.tsx:116-148` | Lost-report totals are owned by `LostReportsSection` and are not loaded by the dashboard; the existing matches read is per report and rate-limited; no authoritative finder-reward aggregate is available in the claimant DTO. Do not invent or duplicate reads to fill these tiles. |
+| Five-step claim timeline with sample timestamps and progress labels | `reference/jsx/Claimant--overview.tsx:175-245`; `Claimant--claims.tsx:115-179` | The customer-safe claim projection carries current status and timestamps, not a full status-event history. Keep the live status and payment action; do not synthesize a historical timeline. |
+| “Pay recovery fee” amount, claim reference and agent/location sample | `reference/jsx/Claimant--overview.tsx:161-170,240-265` | Display only the fields actually present on the customer-safe claim projection and the payment component's own server-backed state; sample amounts, references and agent data are never copied. |

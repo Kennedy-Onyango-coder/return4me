@@ -94,7 +94,7 @@ type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications' | 'sec
 // BATCH 1: 'notifications' joins the existing three. It is ordered last because
 // it is a passive surface - the customer comes to it deliberately, whereas the
 // others carry work in progress.
-const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications', 'security'];
+const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];
 
 const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER);
 
@@ -111,8 +111,8 @@ const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: L
   // service language and names no transport, provider or internal concept.
   security: {
     icon: ShieldCheck,
-    label: 'Account & Security',
-    title: 'Account & Security',
+    label: 'Profile & alerts',
+    title: 'Profile & alerts',
     description: 'Manage your profile details, signed-in devices, verified contact details and personal data export.',
     hint: 'Review your account and security settings.',
   },
@@ -131,15 +131,15 @@ const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: L
   },
   lost: {
     icon: FileSearch,
-    label: 'My Lost Reports',
-    title: 'My Lost Reports',
+    label: 'Lost reports & matches',
+    title: 'Lost reports & matches',
     description: 'Reports you have filed with Return4me. Anything that looks similar is shown as a possible match, never as a confirmation.',
     hint: 'File a report and check for possible matches.',
   },
   claims: {
     icon: Link2,
-    label: 'My Claims',
-    title: 'My Claims',
+    label: 'My claims',
+    title: 'My claims',
     description: 'Claims linked to this account, and the verification you must pass before a claim is added.',
     hint: 'See the claims linked to this account.',
   },
@@ -356,6 +356,7 @@ export default function CustomerDashboard({
   // Presentation only: it drives the navigation and the page heading, never
   // any request or handler.
   const sectionCopy = ACCOUNT_SECTIONS[tab];
+  const customerInitials = customer.full_name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('');
 
   // UX-08: the Overview's single next step. It is DERIVED from the claims this
   // component has already loaded - nothing is fetched to decide it - and all it
@@ -472,7 +473,7 @@ export default function CustomerDashboard({
   };
 
   return (
-    <div className="r4m-public-account-page w-full space-y-6">
+    <div className="r4m-ui r4m-public-account-page r4m-claimant-account-page w-full">
       {/*
         PHASE 15 BATCH 1 - PRIVATE DASHBOARD WORKSPACE.
         The navigation below contains exactly the destinations this surface
@@ -496,9 +497,31 @@ export default function CustomerDashboard({
         next" (one primary entry point instead of a second copy of this
         navigation). No destination, handler, request or privacy rule moved.
       */}
-      <div className="lg:grid lg:grid-cols-[236px_minmax(0,1fr)] lg:gap-8 lg:items-start">
+      <header className="r4m-account-topbar">
+        <div className="r4m-account-topbar-inner">
+          <a href="/" aria-label="Return4me home" className="r4m-account-brand">
+            <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" />
+          </a>
+          <span className="r4m-account-label">My Account</span>
+          <div className="r4m-account-topbar-actions">
+            <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
+            <div className="r4m-account-user" aria-label="Signed in user">
+              <span className="sr-only">{'Signed in as'}</span>
+              <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
+              <span className="r4m-account-user-copy">
+                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
+                <small>{maskPhone(customer.phone)}</small>
+              </span>
+              <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
+                {customer.status === 'active' ? 'Active' : customer.status}
+              </Badge>
+            </div>
+          </div>
+        </div>
+      </header>
+      <div className="r4m-account-layout lg:grid-cols-[236px_minmax(0,1fr)]">
         <nav
-          className="flex items-stretch overflow-x-auto border-b border-[var(--appearance-border)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:sticky lg:top-6 lg:flex-col lg:items-stretch lg:gap-0.5 lg:overflow-visible lg:border-b-0 lg:border-r lg:border-[var(--appearance-border)] lg:pb-1 lg:pr-3"
+          className="flex items-stretch overflow-x-auto r4m-account-sidebar"
           aria-label={'Account sections'}
         >
           {ACCOUNT_SECTION_ORDER.map((key) => {
@@ -522,9 +545,14 @@ export default function CustomerDashboard({
               </button>
             );
           })}
+          <div className="r4m-account-sidebar-divider" />
+          <a className="r4m-account-sidebar-link" href="/report-lost">Report a lost item</a>
+          <Button className="r4m-account-sidebar-link" variant="ghost" size="md" onClick={onSignOut} loading={signingOut}>
+            {signingOut ? 'Signing out…' : 'Sign out'}
+          </Button>
         </nav>
 
-        <div className="min-w-0 space-y-5">
+        <main className="r4m-account-main min-w-0 space-y-5">
           {/* PAGE TITLE - the workspace's ONE page-level heading. It belongs to
               the active section, so every rendered section has exactly one, and
               the title/description come from the same table that drives the
@@ -534,7 +562,7 @@ export default function CustomerDashboard({
               id="account-section-heading"
               className="text-subsection sm:text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]"
             >
-              {sectionCopy.title}
+              {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', welcome back.' : sectionCopy.title}
             </h1>
             <p className="text-body text-[var(--appearance-text-muted)] leading-relaxed max-w-2xl">{sectionCopy.description}</p>
           </div>
@@ -545,74 +573,6 @@ export default function CustomerDashboard({
               request of its own and the sections keep owning their own steps. */}
           {tab === 'overview' && (
             <section className="space-y-6" aria-labelledby="account-section-heading">
-              {/* IDENTITY BAND - the same fields, the same masking and the same
-                  single Sign out control this surface already had. The name is a
-                  plain element, not a heading: the page title above owns that
-                  role, so a rendered section never carries two of them. */}
-              <div className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6">
-                <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-                  {'Signed in as'}
-                </p>
-                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
-                    <p className="mt-1 text-small text-[var(--appearance-text-muted)] tabular-nums">{maskPhone(customer.phone)}</p>
-                    <div className="mt-2.5">
-                      <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
-                        {customer.status === 'active' ? 'Active' : customer.status}
-                      </Badge>
-                    </div>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onSignOut}
-                    loading={signingOut}
-                    className="self-start sm:self-auto shrink-0"
-                  >
-                    {'Sign out'}
-                  </Button>
-                </div>
-              </div>
-
-              {/* WHERE YOUR ITEMS STAND - the account's current state, derived
-                  from the claims this component has ALREADY loaded; no request
-                  is made here. The lost-report collection is owned by
-                  LostReportsSection and is loaded only when that section is
-                  opened, so the Overview reports no count it does not have, and
-                  never fetches one twice. */}
-              <div className="space-y-3">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Where your items stand'}</h2>
-                <div className="grid gap-3 sm:gap-4 sm:grid-cols-2">
-                  {claims === null ? (
-                    loading ? (
-                      <Skeleton shape="card" />
-                    ) : (
-                      <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed max-w-xl">
-                        {'Your claims summary is unavailable right now. Open My Claims to try again.'}
-                      </p>
-                    )
-                  ) : (
-                    <StatCard
-                      icon={Link2}
-                      label={'Claims linked'}
-                      value={claims.length}
-                      description={`${activeClaims.length} active, ${historyClaims.length} past`}
-                    />
-                  )}
-                </div>
-                {/* The one line that answers "where is my item". It names the
-                    state of an item already in progress using the SAME label and
-                    tone the claims list uses, and it is rendered only when there
-                    is such an item - it asserts nothing for an empty account. */}
-                {leadClaimStatus && (
-                  <p className="flex flex-wrap items-center gap-2 text-small text-[var(--appearance-text-secondary)]">
-                    <span>{'In progress now'}</span>
-                    <Badge variant={leadClaimStatus.variant}>{leadClaimStatus.label}</Badge>
-                  </p>
-                )}
-              </div>
-
               {/* WHAT TO DO NEXT - ONE primary entry point, and it is the same
                   local section switch the previous cards used: it opens the
                   section, and the section stays responsible for its own steps.
@@ -641,6 +601,50 @@ export default function CustomerDashboard({
                   )}
                 </div>
               </div>
+
+              {/* WHERE YOUR ITEMS STAND - the account's current state, derived
+                  from the claims this component has ALREADY loaded; no request
+                  is made here. The lost-report collection is owned by
+                  LostReportsSection and is loaded only when that section is
+                  opened, so the Overview reports no count it does not have, and
+                  never fetches one twice. */}
+              <div className="space-y-3">
+                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Where your items stand'}</h2>
+                <div className="r4m-account-kpis">
+                  {claims === null ? (
+                    loading ? (
+                      <Skeleton shape="card" />
+                    ) : (
+                      <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed max-w-xl">
+                        {'Your claims summary is unavailable right now. Open My claims to try again.'}
+                      </p>
+                    )
+                  ) : (
+                    <>
+                      <span className="sr-only">{`${activeClaims.length} active, ${historyClaims.length} past`}</span>
+                      <StatCard icon={Link2} label={'Claims linked'} value={claims.length} description={'All claims linked to this account'} />
+                      <StatCard icon={Clock} label={'Active claims'} value={activeClaims.length} description={'Claims still in progress'} />
+                      <StatCard icon={ShieldCheck} label={'Past claims'} value={historyClaims.length} description={'Completed or closed claims'} />
+                      <div className="r4m-account-status-card">
+                        <span>ACCOUNT STATUS</span>
+                        <strong>{customer.status === 'active' ? 'Active' : customer.status}</strong>
+                        <small>Account access status</small>
+                      </div>
+                    </>
+                  )}
+                </div>
+                {/* The one line that answers "where is my item". It names the
+                    state of an item already in progress using the SAME label and
+                    tone the claims list uses, and it is rendered only when there
+                    is such an item - it asserts nothing for an empty account. */}
+                {leadClaimStatus && (
+                  <p className="flex flex-wrap items-center gap-2 text-small text-[var(--appearance-text-secondary)]">
+                    <span>{'In progress now'}</span>
+                    <Badge variant={leadClaimStatus.variant}>{leadClaimStatus.label}</Badge>
+                  </p>
+                )}
+              </div>
+
             </section>
           )}
 
@@ -862,7 +866,7 @@ export default function CustomerDashboard({
         )}
       </section>
       )}
-        </div>
+        </main>
       </div>
     </div>
   );

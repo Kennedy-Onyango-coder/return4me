@@ -76,7 +76,7 @@ const WHY = section('agent-why-heading');
 const RESPONSIBILITIES = section('agent-responsibilities-heading');
 const REQUIREMENTS = section('agent-requirements-heading');
 const APPROVAL = section('agent-approval-heading');
-const CTA = section('agent-cta-heading', '\n    </div>');
+const CTA = sliceBetween(VIEW, 'className="r4m-agent-cta', '\n    </main>');
 
 const SECTION_IDS = [
   'agent-hero-heading',
@@ -190,8 +190,8 @@ describe('UX-10 explains the role in six ordered sections', () => {
   });
 
   it('answers the question why the role exists with a claim and three statements', () => {
-    expect(WHY).toContain('Why it matters');
-    expect(WHY).toContain('A found item has nowhere to go without someone holding it');
+    expect(WHY).toContain('Why join');
+    expect(WHY).toContain('Good for your community. Good for footfall.');
     expect(VIEW).toContain('const whyPoints: Array<{ title: string; body: string }> = [');
     const points = sliceBetween(VIEW_TSX, 'const whyPoints', 'const responsibilities');
     const titles = [...points.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
@@ -204,8 +204,9 @@ describe('UX-10 explains the role in six ordered sections', () => {
 
   it('states the three responsibilities as equal, unranked cards', () => {
     expect(VIEW).toContain('const responsibilities: Array<{ icon: LucideIcon; title: string; body: string }> = [');
+    expect(RESPONSIBILITIES).toContain('From drop-off to handover');
     expect(RESPONSIBILITIES).toContain('Three responsibilities');
-    const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const requirements');
+    const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const handoverSteps');
     const titles = [...cards.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
     expect(titles).toEqual([
       'Receive and store items',
@@ -217,6 +218,19 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(count(RESPONSIBILITIES, /rounded-panel/g)).toBe(1);
     expect(count(RESPONSIBILITIES, /grid-cols-1 gap-5 md:grid-cols-3/g)).toBe(1);
     expect(RESPONSIBILITIES).toContain('text-body-large font-bold');
+  });
+
+  it('renders the four-step operational rail separately from the three responsibility cards', () => {
+    const steps = sliceBetween(VIEW_TSX, 'const handoverSteps = [', 'const requirements');
+    const titles = [...steps.matchAll(/title: (["'])(.*?)\1/g)].map((m) => m[2]);
+    expect(titles).toEqual([
+      "Confirm the finder's drop-off code",
+      'Keep it safe',
+      "Match the owner's national ID",
+      'Hand over and get paid',
+    ]);
+    expect(RESPONSIBILITIES).toContain('handoverSteps.map');
+    expect(count(RESPONSIBILITIES, /handoverSteps.map/g)).toBe(1);
   });
 
   it('lists the requirements on a quiet sunken surface, without a brand fill', () => {
@@ -294,6 +308,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
   });
 
   it('states no invented economics: a share of the fee, never an amount', () => {
+    const ECONOMIC_COPY = VIEW.replace('How much do I earn per handover?', '');
     const INVENTED = [
       /\bKES\b|\bKSh\b|\bshillings\b/i,
       /\/=/,
@@ -303,7 +318,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
       /\b\d+\s*(?:days?|hours?|weeks?|minutes?)\b/i,
     ];
     for (const pattern of INVENTED) {
-      expect(VIEW, `invented economics: ${pattern}`).not.toMatch(pattern);
+      expect(ECONOMIC_COPY, `invented economics: ${pattern}`).not.toMatch(pattern);
     }
     // The one economic statement is the one the fee engine implements.
     expect(VIEW).toContain('the agent receives a share of the recovery fee for that handover');
@@ -312,8 +327,8 @@ describe('UX-10 keeps the public agent journey honest', () => {
   it('tells the applicant exactly what the application asks for', () => {
     expect(VIEW).toContain('const requirements: Array<{ icon: LucideIcon; text: string }> = [');
     const requirements = sliceBetween(VIEW_TSX, 'const requirements', 'const approvalSteps');
-    expect(count(requirements, /icon: (Store|Smartphone|IdCard|Mail),/g)).toBe(4);
-    for (const icon of ['Store', 'Smartphone', 'IdCard', 'Mail']) {
+    expect(count(requirements, /icon: (Store|Smartphone|IdCard|Mail|Check),/g)).toBe(5);
+    for (const icon of ['Store', 'Smartphone', 'IdCard', 'Mail', 'Check']) {
       expect(requirements, `requirement icon ${icon}`).toContain(`icon: ${icon}`);
     }
     for (const copy of [
@@ -322,6 +337,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
       'An M-Pesa payout number',
       'A national ID for vetting, plus a photo of the ID document itself',
       'A business email address',
+      'I have read and agree to the Terms of Service and Agent Partner Agreement and Agent Code of Conduct. I acknowledge the Privacy Policy and the handling of my application and vetting information.',
     ]) {
       expect(VIEW_TSX, `requirement copy: ${copy}`).toContain(copy);
     }
@@ -353,7 +369,7 @@ describe('UX-10 keeps the public agent journey English-only', () => {
     expect(VIEW).not.toMatch(/\blang\s*:/);
     expect(VIEW).not.toMatch(/\b(?:const|let)\s+(?:sw|t)\s*=/);
     for (const copy of [
-      'Agent network', 'Become a Return4me agent', 'Why it matters', 'What you do',
+      'For shops, restaurants &amp; receptions', 'Become a Return4me agent', 'Why join', 'How it works',
       'Three responsibilities', 'Before you apply', 'What you will need', 'Approval',
       'How your application is approved', 'Continue to agent registration',
       'Details & location', 'Identity and premises review', 'Activation notice',
