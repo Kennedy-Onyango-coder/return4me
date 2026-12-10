@@ -172,7 +172,7 @@
   list-style: none;
 }
 .r4m-ui[data-r4m-page="auth"].r4m-public-signin-page .r4m-entry-choice li::before {
-  content: "•";
+  content: "â€¢";
   margin-right: 6px;
   color: #B65410;
 }
@@ -715,3 +715,39 @@
     transition-duration: .01ms !important;
   }
 }
+
+/* ============================================================================
+   GROUP D — THE DRAWN AUTH PAGE'S OWN TYPE METRICS.
+
+   The drawing is a standalone page: `body{font-size:16px;line-height:normal}`,
+   no `text-rendering` rule and no `text-wrap` rule. The app's global layer under
+   the same markup sets body 14px/1.65, `text-rendering: optimizeLegibility` and
+   `text-wrap: balance` on headings / `pretty` on paragraphs. Measured on the
+   live route against the artboard at 1440, those inherited values (not a wrong
+   margin or a wrong gap) were what moved the page:
+
+     · `.lbl` has no line-height of its own, so it inherited 1.65 → every label
+       row grew 5.3px and pushed its input 5.3px down inside `.fld`;
+     · the `h1` inherited 1.18 instead of `normal` → 0.8px shorter, which shifted
+       the whole vertically centred column by ~2px;
+     · `optimizeLegibility` changed every glyph advance, so every line of text
+       was set slightly wider and read as doubled against the drawing;
+     · `text-wrap: pretty|balance` re-broke the drawn lines ("…claim and /
+       track." instead of "…claim / and track.").
+
+   Restoring those four values INSIDE THIS PAGE ONLY is what makes the measured
+   geometry the drawn geometry. No other route, no shared sheet and no drawing
+   file is touched.
+   ========================================================================= */
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page {
+  font-size: 16px;
+  line-height: normal;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page,
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page * {
+  text-rendering: auto;
+}
+.r4m-ui[data-r4m-page="auth"].r4m-public-signin-page :is(h1, h2, h3, h4, h5, h6, p, li, dd, dt) {
+  text-wrap: wrap;
+}
+

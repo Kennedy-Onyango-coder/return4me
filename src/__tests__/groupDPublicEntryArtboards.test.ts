@@ -9,9 +9,8 @@ import { describe, expect, it } from 'vitest';
 // BecomeAgent--default (/become-an-agent) and the three Auth states that share
 // /sign-in (sign-in, its code step, and Register).
 //
-// Nothing here claims visual parity — neither page matched its artboard in this
-// slice. These assertions pin the two things the slice DID establish, so a later
-// edit cannot quietly undo them:
+// Nothing here measures pixels — the harness does that. These assertions pin what
+// this slice established, so a later edit cannot quietly undo it:
 //   1. every drawn state is mapped and measurable — a real route plus the public
 //      chrome mocks — instead of the empty `/* setup: ... *​/` stub, which
 //      measured nothing because the page answered the real API, the navbar's
@@ -19,6 +18,13 @@ import { describe, expect, it } from 'vitest';
 //      drawing never shows;
 //   2. where the drawing and the page differ, the difference is WRITTEN DOWN in
 //      that state's own note, not hidden behind a mask or a skipped state.
+//
+// GROUP D RE-PIN result, for the record: the Auth page is the drawn split
+// artboard now, and three of its six measurements pass — Auth--sign-in at 0.63%
+// (1440) and 1.87% (390), Auth--register at 0.85% (1440). The other three are the
+// two code-step states and Auth--register@390, and each one's note says why
+// (printed endpoint statement; a consent sentence where the drawing has a
+// checkbox). The BecomeAgent board is unchanged by this slice.
 
 const parityConfig = readFileSync(
   path.join(process.cwd(), 'design/return4me-design-handoff/tools/parity.config.mjs'),
@@ -71,11 +77,16 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // /agent_portal owns those fields, and a second form here would be a second
     // registration path.
     expect(stateBlock('BecomeAgent--default')).toContain('hands registration to /agent_portal');
-    // The drawing's Auth page is the phone-and-code form with Sign in / Register
-    // tabs; the live route is the two-account chooser.
-    expect(stateBlock('Auth--sign-in')).toContain('the live route is the two-account chooser');
-    // The code step and the Register tab have no counterpart on this route.
-    expect(stateBlock('Auth--sign-in-code')).toContain('the destination surface does');
-    expect(stateBlock('Auth--register')).toContain('registration belongs to the account surface');
+    // GROUP D RE-PIN — the drawing's Auth page is no longer "the two-account
+    // chooser": /sign-in now IS the drawn split artboard and runs the customer
+    // flow in place. The code step and the Register tab are therefore reachable
+    // states of that same page, and each note says which drawn control reaches
+    // it and what the live-only content does.
+    expect(stateBlock('Auth--sign-in')).toContain('the drawn split artboard as a whole page');
+    expect(stateBlock('Auth--sign-in')).toContain('Agent or administrator?');
+    expect(stateBlock('Auth--sign-in-code')).toContain('reached by the drawn phone field');
+    expect(stateBlock('Auth--register')).toContain('First / Last name');
+    // The one element removed from the drawing is recorded, with its reason.
+    expect(stateBlock('Auth--register')).toContain('docs/drawing-corrections.md');
   });
 });
