@@ -731,14 +731,14 @@ try {
     await sleep(650);
   };
   await setActivationFixture('success','/activate-email?token=group-g-customer-fixture');
-  const customerActivated = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
-  if (customerActivated !== 'Your account is ready') throw new Error(`Group G customer activation success state mismatch: ${customerActivated}`);
+  const customerActivated = await evaluate(`(()=>{const button=document.querySelector('.r4m-customer-activation-page button');return {heading:document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||'',transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (customerActivated.heading !== 'Your account is ready' || !customerActivated.transition.includes('transform')) throw new Error(`Group G customer activation success state mismatch: ${JSON.stringify(customerActivated)}`);
   await setActivationFixture('expired','/activate-email?token=group-g-customer-fixture');
   const customerExpired = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
   if (!customerExpired.toLowerCase().includes('activation link has expired')) throw new Error(`Group G customer activation expired state mismatch: ${customerExpired}`);
   await setActivationFixture('agent','/activate-agent-email?token=group-g-agent-fixture');
-  const agentActivated = await evaluate(`document.querySelector('.r4m-agent-activation-page h1')?.textContent?.trim()||''`);
-  if (!agentActivated.toLowerCase().includes('agent email is verified')) throw new Error(`Group G agent activation state mismatch: ${agentActivated}`);
+  const agentActivated = await evaluate(`(()=>{const button=document.querySelector('.r4m-agent-activation-page button');return {heading:document.querySelector('.r4m-agent-activation-page h1')?.textContent?.trim()||'',transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (!agentActivated.heading.toLowerCase().includes('agent email is verified') || !agentActivated.transition.includes('transform')) throw new Error(`Group G agent activation state mismatch: ${JSON.stringify(agentActivated)}`);
   await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_activation_fixture');` });
 
   // The actual ErrorBoundary is reached by aborting only the lazy HelpView chunk.
