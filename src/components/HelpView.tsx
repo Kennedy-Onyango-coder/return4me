@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, HandCoins, KeyRound, LifeBuoy, Mail, Smartphone } from 'lucide-react';
+import { ArrowRight, Check, HandCoins, KeyRound, LifeBuoy, Mail, Search, Smartphone } from 'lucide-react';
 import Button from './ui/Button';
 import SectionHeading from './ui/SectionHeading';
 import { ICON_SIZE } from './ui';
@@ -105,6 +105,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <div className="r4m-help-search">
         <label htmlFor="help-search" className="sr-only">Search help topics</label>
+        <span className="r4m-help-search-icon" aria-hidden="true"><Search size={18} /></span>
         <input
           id="help-search"
           className="in"
