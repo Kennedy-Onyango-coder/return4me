@@ -5,63 +5,20 @@ import SectionHeading from './ui/SectionHeading';
 import Stepper from './ui/Stepper';
 import { ICON_SIZE } from './ui';
 
-// PUBLIC AGENT JOURNEY (Phase 8.1 — refined in UX-10)
-// ===================================================
-// The audit found "Agent Portal" sitting in the public navigation as a primary
-// destination, so a first-time visitor's only route into the agent journey was
-// a staff-facing login screen. Agent ACCESS stays exactly where it is — the
-// existing /agent_portal surface, untouched. This view is the public
-// explanation that leads to it.
-//
-// UX-10 turns that explanation into a deliberate page: a hero that states the
-// role in one breath, the reason the role exists, the three responsibilities,
-// the requirements, the REAL approval stages, and one closing action. The
-// structure is the argument, in order:
-//
-//   1. hero             — what an agent is, and the single action to apply
-//   2. why it matters   — why a physical holder is the whole product
-//   3. responsibilities — the three things an agent actually does
-//   4. requirements     — what the application asks for, stated up front
-//   5. approval         — the three stages an application goes through
-//   6. final CTA        — the same action as the hero, on the brand band
-//
-// HONESTY RULES APPLIED HERE (unchanged by UX-10):
-//   * No invented earnings figures, statistics, testimonials or trust badges.
-//     The only economic statement is the one the fee engine already implements:
-//     an agent receives a share of the recovery fee for a completed handover
-//     (categories.agent_share / agent_pct). No amount is stated.
-//   * The requirements listed are exactly what the existing agent registration
-//     already asks for: a business name and location, an M-Pesa payout number,
-//     a national ID for vetting, and an email address for the activation
-//     notice. Nothing is added.
-//   * The three approval stages are the ones AgentView already implements and
-//     shows to a pending applicant (its "Onboarding Process" panel), in the
-//     same order and with the same meaning. No stage is invented here, and no
-//     stage timing or outcome is guaranteed.
-//   * No photography here yet: the real Return4me agent photograph is already
-//     used on the homepage, and asset work is a later phase — inventing an
-//     illustration instead would be exactly the template look we are removing.
-//
-// This is a public explanation of an existing process. It creates no second
-// registration flow, makes no network call, and grants nothing.
+// Public explanation of the existing agent role. This page does not register,
+// authenticate, make requests or grant access. The only registration and
+// sign-in surface remains /agent_portal.
 
 interface BecomeAgentViewProps {
-  /** Opens the existing agent surface (/agent_portal), where sign-in AND
-   *  application already live. No second registration flow is created. */
+  /** Opens the existing agent surface (/agent_portal), where sign-in AND application already live. */
   onContinueToAgentPortal: () => void;
   /** Public cross-link back to the Sign In chooser. */
   onSignIn: () => void;
 }
 
 export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: BecomeAgentViewProps) {
-
-
-
-  /** The ONE action this page exists to produce. The hero and the closing band
-   *  both render this exact string, so the wording cannot drift between them. */
   const applyLabel = 'Continue to agent registration';
 
-  // Why a physical holder is the whole product, in three honest statements.
   const whyPoints: Array<{ title: string; body: string }> = [
     {
       title: 'You are the trusted third party',
@@ -77,8 +34,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
     },
   ];
 
-  // The three things an agent actually does. The economic statement is the one
-  // the fee engine implements (a share of the recovery fee) — never an amount.
   const responsibilities: Array<{ icon: LucideIcon; title: string; body: string }> = [
     {
       icon: Package,
@@ -97,8 +52,25 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
     },
   ];
 
-  // Exactly the fields the existing registration collects (AgentView), so this
-  // page never over-promises and never surprises an applicant halfway through.
+  const handoverSteps = [
+    {
+      title: "Confirm the finder's drop-off code",
+      body: 'Type the R4M code they show you and check the item matches.',
+    },
+    {
+      title: 'Keep it safe',
+      body: 'The item shows as “in your custody” until the owner claims and pays.',
+    },
+    {
+      title: "Match the owner's national ID",
+      body: 'Always compare the name on their ID with the name on the system before entering the collection code.',
+    },
+    {
+      title: 'Hand over and get paid',
+      body: 'This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.',
+    },
+  ];
+
   const requirements: Array<{ icon: LucideIcon; text: string }> = [
     {
       icon: Store,
@@ -118,165 +90,151 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
     },
   ];
 
-  // THE REAL APPROVAL STAGES. These are the stages AgentView already shows to a
-  // pending applicant (its "Onboarding Process" panel), in the same order and
-  // with the same meaning. Nothing is invented, and the rail states where every
-  // application starts rather than pretending to report live progress.
   const approvalSteps = [
-    {
-      label: 'Details & location',
-      description: 'Your business details and location are checked.',
-    },
-    {
-      label: 'Identity and premises review',
-      description: 'Your national ID document and shop-front photograph are checked securely by an authorised administrator.',
-    },
-    {
-      label: 'Activation notice',
-      description: 'You are notified by email once you are activated.',
-    },
+    { label: 'Details & location', description: 'Your business details and location are checked.' },
+    { label: 'Identity and premises review', description: 'Your national ID document and shop-front photograph are checked securely by an authorised administrator.' },
+    { label: 'Activation notice', description: 'You are notified by email once you are activated.' },
   ];
 
-  // Two things AgentView already tells an applicant, repeated here so nobody
-  // applies expecting an instant account. Both are stated by the product today.
   const approvalNotes: string[] = [
     'An administrator approves your application before you can receive any item.',
     'You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.',
   ];
 
+  const faqs = [
+    {
+      question: 'How much do I earn per handover?',
+      answer: 'Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.',
+    },
+    {
+      question: 'When do I get paid?',
+      answer: 'This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.',
+    },
+    {
+      question: 'What if the wrong person collects an item?',
+      answer: 'Before an item leaves your premises you confirm the owner’s identity and their collection code. The handover is a guarded moment between two people in one place — never an arrangement between strangers.',
+    },
+    {
+      question: 'Can I change my payout number later?',
+      answer: 'Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.',
+    },
+  ];
+
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 py-10 sm:px-8 sm:py-14 fade-in rv">
-      {/* 1. HERO — the role in one breath, with the page's single dominant
-          action. The eyebrow and the caption are deliberately quiet: the h1 and
-          the button are the only two things competing for attention here. */}
-      <section aria-labelledby="agent-hero-heading">
-        <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-          {'Agent network'}
-        </p>
-        <h1
-          id="agent-hero-heading"
-          className="mt-3 max-w-3xl text-page font-extrabold tracking-tight text-[var(--appearance-text-primary)] sm:text-display"
-        >
-          {'Become a Return4me agent'}
-        </h1>
-        <p className="mt-4 max-w-2xl text-body-large leading-relaxed text-[var(--appearance-text-muted)]">
-          {'Agents are the physical half of Return4me. You receive the items finders bring in, keep them safe, and hand them back to owners whose identity you have confirmed in person.'}
-        </p>
-        <div className="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-          <Button variant="accent" size="lg" onClick={onContinueToAgentPortal}>
-            <ArrowRight size={ICON_SIZE.heading} aria-hidden="true" />
-            {applyLabel}
-          </Button>
-          <p className="text-body text-[var(--appearance-text-muted)]">
-            {'Registration and agent sign-in happen on the same secure page.'}
+    <div className="r4m-agent-marketing fade-in rv">
+      <section className="r4m-agent-hero" aria-labelledby="agent-hero-heading">
+        <div className="r4m-agent-hero-copy">
+          <p className="r4m-agent-eyebrow">For shops, restaurants &amp; receptions</p>
+          <h1 id="agent-hero-heading">Become a Return4me agent</h1>
+          <p className="r4m-agent-lead">
+            Agents are the physical half of Return4me. You receive the items finders bring in, keep them safe, and hand them back to owners whose identity you have confirmed in person.
           </p>
+          <div className="r4m-agent-hero-actions">
+            <Button variant="accent" size="lg" onClick={onContinueToAgentPortal}>
+              <ArrowRight size={ICON_SIZE.heading} aria-hidden="true" />
+              {applyLabel}
+            </Button>
+            <p>Registration and agent sign-in happen on the same secure page.</p>
+          </div>
         </div>
-      </section>
-
-      {/* 2. WHY IT MATTERS — the argument for the role, then three statements
-          that carry it. Two columns on desktop: the claim on the left, the
-          evidence for it on the right. */}
-      <section
-        aria-labelledby="agent-why-heading"
-        className="mt-12 border-t border-[var(--appearance-border)] pt-12 sm:mt-16 sm:pt-16"
-      >
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:items-start lg:gap-14">
-          <SectionHeading
-            titleId="agent-why-heading"
-            titleClassName="text-section"
-            eyebrow={'Why it matters'}
-            title={'A found item has nowhere to go without someone holding it'}
-            description={'A finder will not hand a phone to a stranger, and an owner cannot collect what nobody is keeping. The record stores the report; an agent is what turns it back into a return.'}
+        <div className="r4m-agent-photo-panel">
+          <img
+            src="/assets/return4me-agent-handover-1440w.webp"
+            alt="A Return4me agent handing a wallet back to its owner"
           />
-          <ul className="space-y-6">
-            {whyPoints.map((point) => (
-              <li key={point.title} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-small bg-primary-green/10 text-[var(--appearance-text-primary)]">
-                  <Check size={ICON_SIZE.metadata} aria-hidden="true" />
-                </span>
-                <div>
-                  <h3 className="text-body-large font-bold text-[var(--appearance-text-primary)]">{point.title}</h3>
-                  <p className="mt-1 text-body leading-relaxed text-[var(--appearance-text-muted)]">{point.body}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="r4m-agent-partner-label">
+            <span className="r4m-agent-partner-icon"><ShieldCheck size={ICON_SIZE.heading} aria-hidden="true" /></span>
+            <span>
+              <strong>Verified Return4me Partner Point</strong>
+              <small>Shown on every item you hold</small>
+            </span>
+          </div>
         </div>
       </section>
 
-      {/* 3. RESPONSIBILITIES — the role, split into the three things an agent
-          does. Three equal cards, one idea each, no ranking between them. */}
-      <section
-        aria-labelledby="agent-responsibilities-heading"
-        className="mt-12 border-t border-[var(--appearance-border)] pt-12 sm:mt-16 sm:pt-16"
-      >
+      <section className="r4m-agent-section" aria-labelledby="agent-why-heading">
         <SectionHeading
-          titleId="agent-responsibilities-heading"
+          titleId="agent-why-heading"
           titleClassName="text-section"
-          eyebrow={'What you do'}
-          title={'Three responsibilities'}
-          description={'The role is short to describe and impossible to do casually: hold the item, confirm the owner, complete the handover.'}
+          eyebrow={'Why join'}
+          title={'Good for your community. Good for footfall.'}
+          description={'A found item has nowhere to go without someone holding it. A finder will not hand a phone to a stranger, and an owner cannot collect what nobody is keeping. An agent is what turns the record back into a return.'}
         />
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {responsibilities.map((item) => {
-            const Icon = item.icon;
-            return (
-              <section key={item.title} className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-small bg-primary-green/10">
-                  <Icon size={ICON_SIZE.heading} className="text-[var(--appearance-text-primary)]" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-body-large font-bold text-[var(--appearance-text-primary)]">{item.title}</h3>
-                <p className="mt-2 text-body leading-relaxed text-[var(--appearance-text-muted)]">{item.body}</p>
-              </section>
-            );
-          })}
+        <div className="r4m-agent-why-grid">
+          {whyPoints.map((point, index) => (
+            <article key={point.title} className={index === 1 ? 'r4m-agent-why-card r4m-agent-why-card-featured' : 'r4m-agent-why-card'}>
+              <span className="r4m-agent-card-number">0{index + 1}</span>
+              <h3>{point.title}</h3>
+              <p>{point.body}</p>
+            </article>
+          ))}
         </div>
       </section>
 
-      {/* 4. REQUIREMENTS — what the application asks for, before anyone
-          commits to it. A quiet sunken surface: it is reference material, not
-          a claim, so it carries no brand colour of its own. */}
-      <section
-        aria-labelledby="agent-requirements-heading"
-        className="mt-12 border-t border-[var(--appearance-border)] pt-12 sm:mt-16 sm:pt-16"
-      >
-        <SectionHeading
-          titleId="agent-requirements-heading"
-          titleClassName="text-section"
-          eyebrow={'Before you apply'}
-          title={'What you will need'}
-          description={'These are exactly the details the agent application asks for — nothing more is required.'}
-        />
-        <div className="mt-8 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-6 sm:p-8">
-          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {requirements.map((item) => {
-              const Icon = item.icon;
-              return (
-                <li key={item.text} className="flex items-start gap-3">
-                  <Icon
-                    size={ICON_SIZE.emphasis}
-                    className="mt-0.5 shrink-0 text-[var(--appearance-text-primary)]"
-                    aria-hidden="true"
-                  />
-                  <span className="text-body leading-relaxed text-[var(--appearance-text-primary)]">{item.text}</span>
+      <section className="r4m-agent-section" aria-labelledby="agent-responsibilities-heading">
+        <div className="r4m-agent-process-grid">
+          <div>
+            <p className="r4m-agent-eyebrow">How it works</p>
+            <h2 id="agent-responsibilities-heading" className="r4m-agent-section-title">From drop-off to handover</h2>
+            <ol className="r4m-agent-steps">
+              {handoverSteps.map((step, index) => (
+                <li key={step.title}>
+                  <span className="r4m-agent-step-number">{index + 1}</span>
+                  <div><strong>{step.title}</strong><p>{step.body}</p></div>
                 </li>
-              );
-            })}
-          </ul>
-          <p className="mt-6 border-t border-[var(--appearance-border)] pt-5 text-body leading-relaxed text-[var(--appearance-text-muted)]">
-            {'Applications are reviewed by our team before an agent account is activated. Vetting protects both owners and agents.'}
-          </p>
+              ))}
+            </ol>
+          </div>
+          <aside className="r4m-agent-responsibilities" aria-label="Three responsibilities">
+            <p className="r4m-agent-eyebrow">The role</p>
+            <p className="r4m-agent-responsibility-title">Three responsibilities</p>
+            <div className="r4m-agent-responsibility-grid">
+              {responsibilities.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <section key={item.title} className="r4m-agent-responsibility-card">
+                    <span><Icon size={ICON_SIZE.heading} aria-hidden="true" /></span>
+                    <div>
+                      <h3>{item.title}</h3>
+                      <p>{item.body}</p>
+                    </div>
+                  </section>
+                );
+              })}
+            </div>
+          </aside>
         </div>
       </section>
 
-      {/* 5. APPROVAL — the three real stages on the shared Stepper rail, plus
-          the two facts an applicant should know before they commit. The rail is
-          marked at its first stage because that is where every application
-          starts: it describes the process, it does not report live progress. */}
-      <section
-        aria-labelledby="agent-approval-heading"
-        className="mt-12 border-t border-[var(--appearance-border)] pt-12 sm:mt-16 sm:pt-16"
-      >
+      <section className="r4m-agent-section" aria-labelledby="agent-requirements-heading">
+        <div className="r4m-agent-requirements-layout">
+          <div>
+            <SectionHeading
+              titleId="agent-requirements-heading"
+              titleClassName="text-section"
+              eyebrow={'Before you apply'}
+              title={'What you will need'}
+              description={'These are exactly the details the agent application asks for — nothing more is required.'}
+            />
+            <p className="r4m-agent-requirements-note">Applications are reviewed by our team before an agent account is activated. Vetting protects both owners and agents.</p>
+          </div>
+          <div className="r4m-agent-checklist">
+            <ul>
+              {requirements.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.text}>
+                    <Icon size={ICON_SIZE.emphasis} aria-hidden="true" />
+                    <span>{item.text}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="r4m-agent-section" aria-labelledby="agent-approval-heading">
         <SectionHeading
           titleId="agent-approval-heading"
           titleClassName="text-section"
@@ -284,43 +242,20 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
           title={'How your application is approved'}
           description={'Every application follows the same three stages, in this order. Each stage is carried out by Return4me — there is nothing for you to do between them.'}
         />
-        <div className="mt-8 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 sm:p-8">
-          <Stepper
-            steps={approvalSteps}
-            currentStep={0}
-            label={'Agent application approval stages'}
-          />
-          <ul className="mt-8 space-y-3 border-t border-[var(--appearance-border)] pt-6">
+        <div className="r4m-agent-approval">
+          <Stepper steps={approvalSteps} currentStep={0} label={'Agent application approval stages'} />
+          <ul className="r4m-agent-approval-notes">
             {approvalNotes.map((note) => (
-              <li key={note} className="flex items-start gap-3">
-                <Check
-                  size={ICON_SIZE.ui}
-                  className="mt-1 shrink-0 text-primary-green"
-                  aria-hidden="true"
-                />
-                <span className="text-body leading-relaxed text-[var(--appearance-text-muted)]">{note}</span>
-              </li>
+              <li key={note}><Check size={ICON_SIZE.ui} aria-hidden="true" /><span>{note}</span></li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* 6. FINAL CTA — the same action as the hero, restated once, beside the
-          secondary route back to the Sign In chooser. The band and its
-          white-filled button are the documented FIXED brand-green pairing
-          (Batch 3): they are the brand in both themes and must not follow
-          data-theme. */}
-      <section
-        aria-labelledby="agent-cta-heading"
-        className="mt-12 rounded-panel bg-primary-green px-6 py-10 text-center sm:mt-16 sm:px-10 sm:py-14"
-      >
-        <h2 id="agent-cta-heading" className="text-section font-bold tracking-tight text-white">
-          {'Ready to apply?'}
-        </h2>
-        <p className="mx-auto mt-3 max-w-xl text-body sm:text-body-large text-white/80">
-          {'Registration and agent sign-in are handled on the same secure page. Your application is reviewed before an account is activated.'}
-        </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <section className="r4m-agent-cta" aria-labelledby="agent-cta-heading">
+        <h2 id="agent-cta-heading">Ready to apply?</h2>
+        <p>Registration and agent sign-in are handled on the same secure page. Your application is reviewed before an account is activated.</p>
+        <div className="r4m-agent-cta-actions">
           <Button
             variant="secondary"
             size="lg"
@@ -330,9 +265,16 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
             <ArrowRight size={ICON_SIZE.emphasis} aria-hidden="true" />
             {applyLabel}
           </Button>
-          <Button variant="inverse" size="lg" onClick={onSignIn}>
-            {'Back to Sign In'}
-          </Button>
+          <Button variant="inverse" size="lg" onClick={onSignIn}>Back to Sign In</Button>
+        </div>
+        <div className="r4m-agent-faq">
+          <div className="r4m-agent-faq-heading" role="heading" aria-level={2}>Agent FAQ</div>
+          {faqs.map((faq) => (
+            <details key={faq.question}>
+              <summary>{faq.question}</summary>
+              <p>{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
     </div>
