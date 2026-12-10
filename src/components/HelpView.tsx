@@ -49,8 +49,10 @@ interface HelpViewProps {
 
 export default function HelpView({ setView }: HelpViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
-  const matchesHelpQuery = (terms: string) =>
-    !searchQuery.trim() || terms.toLowerCase().includes(searchQuery.trim().toLowerCase());
+  const matchesHelpQuery = (terms: string) => {
+    const words = searchQuery.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    return words.length === 0 || words.every((word) => terms.toLowerCase().includes(word));
+  };
 
   /** The order a visitor reads them in: identity, then money, then the item,
    *  then what to do when it does not go to plan. */
