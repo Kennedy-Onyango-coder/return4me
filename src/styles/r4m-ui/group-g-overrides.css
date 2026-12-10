@@ -1,0 +1,66 @@
+/* Group G — bridge the existing StaffAuth components to the approved artboard vocabulary.
+   The copied staff-auth.css remains byte-identical; these rules only map live markup. */
+.r4m-ui[data-r4m-page="staff-auth"] {
+  background: #0B3B26;
+  color: #0F2419;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace,
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-agent-page {
+  width: 100%;
+  min-height: 100vh;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .mx-auto.w-full.max-w-md {
+  max-width: 460px;
+  padding: 32px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.6);
+}
+.r4m-ui[data-r4m-page="staff-auth"] h1 {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  letter-spacing: -.025em;
+}
+.r4m-ui[data-r4m-page="staff-auth"] input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s,box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="staff-auth"] input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="staff-auth"] button {
+  transition: transform .2s,background .2s,box-shadow .25s,border-color .2s,color .2s;
+}
+.r4m-ui[data-r4m-page="staff-auth"] button:hover {
+  transform: translateY(-1px);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .rv {
+  animation: r4m-rise .6s cubic-bezier(.2,.7,.2,1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-ui[data-r4m-page="staff-auth"] *,
+  .r4m-ui[data-r4m-page="staff-auth"] *::before,
+  .r4m-ui[data-r4m-page="staff-auth"] *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Support keeps the real legal copy and public chrome; only align its content
+   container with the artboard's 1180px wrap. */
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content {
+  width: 100%;
+  max-width: 1180px;
+  margin-inline: auto;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content > section {
+  border-radius: 18px;
+}
