@@ -129,7 +129,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-phone-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
           <Smartphone size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -153,7 +153,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-fee-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
           <HandCoins size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -177,7 +177,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-collect-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
           <KeyRound size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -201,7 +201,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-escalate-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
           <LifeBuoy size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -222,7 +222,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-contact-title"
-        className="space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
+        className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <SectionHeading
           title={'Who to contact'}
