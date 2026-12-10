@@ -34,7 +34,7 @@ import {
 // PROGRAMME 1 — the sidebar's icons come from the nav registry
 // (admin/shell/adminNavRegistry.ts) through `item.icon`; the lucide list below is
 // what this file draws itself.
-import { ShieldCheck, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
+import { ShieldCheck, LockKeyhole, Clock, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
 // BATCH 1 (shared admin visual language) — the console reuses the SAME design
 // system every other surface uses. These are presentation primitives only:
 // they hold no data, make no requests and change no behaviour.
@@ -297,6 +297,10 @@ interface AdminViewProps {
    * fired for an unrelated admin operation.
    */
   onCategoriesChanged?: () => void;
+  /** App-owned session boundary keeps the expired state across shell changes. */
+  sessionExpired?: boolean;
+  onSessionExpired?: () => void;
+  onDismissSessionExpired?: () => void;
 }
 
 // Presentational panel for ONE claimant in a dispute.
@@ -526,7 +530,13 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'audit',
 ];
 
-export default function AdminView({ token, setToken, onCategoriesChanged }: AdminViewProps) {
+export default function AdminView(props: AdminViewProps) {
+  const { token, setToken, onCategoriesChanged } = props;
+  const {
+    sessionExpired = false,
+    onSessionExpired,
+    onDismissSessionExpired,
+  } = props;
   const t = translations.en;
   // B0 FIX — the console is fixed-English (translations.en above); this is the
   // same literal the bilingual nav label already expected, so the pinned
@@ -550,6 +560,41 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [authLocked, setAuthLocked] = useState(false);
+  const [authExpired, setAuthExpired] = useState(sessionExpired);
+  useEffect(() => {
+    if (sessionExpired) setAuthExpired(true);
+  }, [sessionExpired]);
+  const [authLockSeconds, setAuthLockSeconds] = useState<number | null>(null);
+
+  // The rate limiter is the source of truth. A countdown is shown only when
+  // its existing Retry-After / RateLimit-Reset response header supplies one.
+  useEffect(() => {
+    if (authLockSeconds === null) return;
+    if (authLockSeconds <= 0) {
+      setAuthLocked(false);
+      setAuthLockSeconds(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setAuthLockSeconds((seconds) => seconds === null ? null : Math.max(0, seconds - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [authLockSeconds]);
+
+  const readAuthRetrySeconds = (response: Response): number | null => {
+    const retryAfter = response.headers.get('retry-after');
+    const resetAfter = response.headers.get('ratelimit-reset');
+    const numeric = Number(retryAfter || resetAfter);
+    if (Number.isFinite(numeric) && numeric > 0) return Math.ceil(numeric);
+    if (retryAfter) {
+      const retryAt = Date.parse(retryAfter);
+      if (Number.isFinite(retryAt) && retryAt > Date.now()) {
+        return Math.ceil((retryAt - Date.now()) / 1000);
+      }
+    }
+    return null;
+  };
 
   // Dashboard Stats & Lists states
   // PROGRAMME 1 — the two sections this batch adds are part of the console's
@@ -1186,7 +1231,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1349,7 +1396,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1623,7 +1672,9 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1698,6 +1749,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const handleAdminAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    setAuthLocked(false);
+    setAuthExpired(false);
+    onDismissSessionExpired?.();
+    setAuthLockSeconds(null);
     setAuthLoading(true);
 
     try {
@@ -1709,6 +1764,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       const data = await response.json();
       if (!response.ok) {
+        if (response.status === 429) {
+          setAuthLocked(true);
+          setAuthLockSeconds(readAuthRetrySeconds(response));
+        }
         throw new Error(data.error || 'Incorrect password');
       }
 
@@ -1733,6 +1792,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const handleTwoFactorVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    setAuthLocked(false);
+    setAuthLockSeconds(null);
     setTwoFactorLoading(true);
 
     try {
@@ -1744,6 +1805,16 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       const data = await response.json();
       if (!response.ok) {
+        if (response.status === 429) {
+          setAuthLocked(true);
+          setAuthLockSeconds(readAuthRetrySeconds(response));
+        }
+        if (response.status === 401 && String(data.error || '').toLowerCase().includes('session expired')) {
+          onSessionExpired?.();
+          setAuthExpired(true);
+          setPendingTwoFactorToken(null);
+          setTwoFactorCode('');
+        }
         throw new Error(data.error || 'Incorrect 2FA code');
       }
 
@@ -3547,7 +3618,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // exactly once, from one source.
 
   return (
-    <div className="r4m-admin-workspace w-full fade-in">
+    <div className={`r4m-admin-workspace w-full fade-in ${!token ? "r4m-ui" : ""}`} data-r4m-page={!token ? "staff-auth" : undefined}>
       
       {/* 1. SECURE ADMIN AUTHENTICATION GATE — restyled in UX-14.
           This is the ONLY unauthenticated surface in this file. Everything below
@@ -3578,27 +3649,38 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           text pretending to be a logo, and never by the generic shield), and
           this heading stays the ONE <h1> on the page while no token exists. */}
       {!token && (
-        <div className="mx-auto w-full max-w-md space-y-6 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 shadow-raised sm:p-8">
-          {/* UX-14 · A — identity, then what this page is, then who may use it.
-              No slogan, no reassurance, no security claim the system cannot back
-              up: the sentence in the middle is the existing one, verbatim. */}
-          <div className="space-y-3 text-center">
-            <img
-              src="/assets/logo_wordmark_transparent.png"
-              alt="Return4me"
-              className="mx-auto h-12 w-auto max-w-full object-contain sm:h-14"
-              referrerPolicy="no-referrer"
-            />
-            <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-              {'Return4me administration'}
-            </p>
-            <h1 className="text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
-              {'Admin Authentication'}
-            </h1>
-            <p className="mx-auto max-w-sm text-body leading-relaxed text-[var(--appearance-text-muted)]">
-              {'Access restricted strictly to platform executives and vetted managers.'}
-            </p>
+        <div className="rv r4m-staff-auth-card-shell mx-auto w-full max-w-md rounded-panel shadow-raised border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 sm:p-8">
+          <div className="r4m-staff-auth-brand">
+            <span className="r4m-staff-auth-brand-mark">
+              <img
+                src="/assets/logo_wordmark_transparent.png"
+                alt="Return4me"
+                className="w-auto object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </span>
+            <span className="d">Admin Console</span>
           </div>
+          <div className="r4m-staff-auth-card">
+            {/* The drawn sign-in hierarchy is retained; the live-only access
+                restriction stays visible as a compact disclosure below it. */}
+            <div className="r4m-staff-auth-intro">
+              <p className="r4m-staff-auth-eyebrow text-[var(--appearance-text-muted)]">{'Return4me administration'}</p>
+              <h1 className="text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]">
+                {'Admin Authentication'}
+              </h1>
+              <p className="r4m-staff-auth-stage">
+                {pendingTwoFactorToken ? 'Two-step check' : 'Sign in'}
+              </p>
+              <p className="r4m-staff-auth-drawn-copy">
+                {pendingTwoFactorToken
+                  ? 'Enter the 6-digit code from your authenticator app.'
+                  : 'Use your administrator email and password. A second code is asked next.'}
+              </p>
+              <p className="r4m-staff-auth-live-disclosure">
+                {'Access restricted strictly to platform executives and vetted managers.'}
+              </p>
+            </div>
 
           {/* UX-14 · C — authentication feedback in ONE live region. `Banner
               kind="error"` supplies role="alert" + aria-live="assertive" and the
@@ -3607,11 +3689,63 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               existing semantics never say WHICH credential was wrong, and UX-14
               adds no such disclosure. No native alert()/prompt()/confirm() is
               used anywhere in this gate. */}
-          {authError && (
-            <Banner kind="error">
-              <span>{authError}</span>
-            </Banner>
-          )}
+          {authExpired ? (
+            <div className="r4m-staff-auth-expired">
+              <span className="r4m-staff-auth-expired-icon">
+                <Clock size={ICON_SIZE.ui} />
+              </span>
+              <h2>Your session ended</h2>
+              <p className="r4m-staff-auth-expired-copy">
+                {authError || 'Your administrator session has expired or is invalid. Please sign in again.'}
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setAuthExpired(false);
+                  onDismissSessionExpired?.();
+                  setAuthError('');
+                  setPendingTwoFactorToken(null);
+                  setTwoFactorCode('');
+                }}
+              >
+                Sign in again
+              </Button>
+              <p className="r4m-staff-auth-expired-help">
+                Money actions ask for your password again, even when you are signed in.
+              </p>
+            </div>
+          ) : authLocked ? (
+            <div className="r4m-staff-auth-lockout">
+              <span className="r4m-staff-auth-lockout-icon">
+                <LockKeyhole size={ICON_SIZE.ui} />
+              </span>
+              <h2>Sign-in temporarily limited</h2>
+              <p className="r4m-staff-auth-lockout-copy">
+                {authError || 'Too many administrator sign-in attempts. Please wait before trying again.'}
+              </p>
+              {authLockSeconds !== null && (
+                <div className="r4m-staff-auth-lockout-timer">
+                  <span>TRY AGAIN IN</span>
+                  <strong>
+                    {String(Math.floor(authLockSeconds / 60)).padStart(2, '0')}:{String(authLockSeconds - Math.floor(authLockSeconds / 60) * 60).padStart(2, '0')}
+                  </strong>
+                </div>
+              )}
+              <p className="r4m-staff-auth-lockout-help">
+                If this was not you, tell another administrator so they can review the audit log.
+              </p>
+              <Button type="button" variant="ghost" disabled>
+                Sign in
+              </Button>
+            </div>
+          ) : (
+            <>
+              {authError && (
+                <Banner kind="error">
+                  <span>{authError}</span>
+                </Banner>
+              )}
 
           {/* UX-14 · B — the credential step, then the existing 2FA code step.
               Same two branches, same handlers, same endpoints, byte-identical
@@ -3706,6 +3840,12 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     : ('Unlock System Console'))}
             </Button>
           </form>
+            </>
+          )}
+          </div>
+          <p className="r4m-staff-auth-audit-note">
+            Administrators only. Every sign-in is recorded.
+          </p>
         </div>
       )}
 

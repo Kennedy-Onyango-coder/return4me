@@ -72,9 +72,10 @@ describe('parsePublicRoute: the supported public surface', () => {
     expect(parsePublicRoute('/agent_portal')).toEqual({ kind: 'agent' });
   });
 
-  it('an unknown public path falls back to home rather than a blank screen', () => {
-    expect(parsePublicRoute('/nope')).toEqual({ kind: 'home' });
-    expect(parsePublicRoute('/item')).toEqual({ kind: 'home' });
+  it('an unknown public path resolves to the public 404 route, not Home', () => {
+    expect(parsePublicRoute('/nope')).toEqual({ kind: 'notFound' });
+    expect(parsePublicRoute('/item')).toEqual({ kind: 'notFound' });
+    expect(parsePublicRoute('/nope/')).toEqual({ kind: 'notFound' });
   });
 });
 
@@ -145,6 +146,7 @@ describe('view restoration', () => {
     expect(viewForRoute({ kind: 'console' })).toBe('admin');
     expect(viewForRoute({ kind: 'agent' })).toBe('agent');
     expect(viewForRoute({ kind: 'home' })).toBeNull();
+    expect(viewForRoute({ kind: 'notFound' })).toBeNull();
     expect(viewForRoute({ kind: 'item', itemId: 'x' })).toBeNull();
     expect(viewForRoute({ kind: 'account', next: null })).toBeNull();
   });

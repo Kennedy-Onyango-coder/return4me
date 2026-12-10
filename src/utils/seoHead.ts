@@ -264,12 +264,76 @@ export function notFoundDocument(): string {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="${NOINDEX_ROBOTS_DIRECTIVE}" />
     <title>Page not found | Return4me</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; }
+      html { background: #F7F4EC; }
+      body { margin: 0; color: #0F2419; background: #F7F4EC; font-family: "Plus Jakarta Sans",system-ui,sans-serif; -webkit-font-smoothing: antialiased; }
+      a { color: #145236; }
+      .nav { position: sticky; top: 0; z-index: 20; background: rgba(247,244,236,.94); border-bottom: 1px solid #E4DDCC; backdrop-filter: saturate(1.4) blur(14px); }
+      .wrap { width: 100%; max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+      .navin { display: flex; align-items: center; gap: 24px; min-height: 76px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+      .brand img { display: block; height: 42px; width: auto; }
+      .links { display: flex; gap: 2px; flex: 1; flex-wrap: wrap; justify-content: center; }
+      .links a { position: relative; padding: 10px 14px; border-radius: 10px; color: #3D4D44; font-size: 14.5px; font-weight: 600; text-decoration: none; transition: color .2s,background .2s; white-space: nowrap; }
+      .links a:hover { background: #EEE8DA; color: #0B3B26; }
+      .acts { display: flex; gap: 10px; align-items: center; }
+      .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 12px; font: 700 15px "Plus Jakarta Sans",system-ui,sans-serif; text-decoration: none; white-space: nowrap; transition: transform .2s,background .2s,box-shadow .25s,border-color .2s; }
+      .btn-p { background: #0B3B26; color: #fff; }
+      .btn-p:hover { background: #145236; color: #fff; transform: translateY(-1px); box-shadow: 0 12px 24px -12px rgba(11,59,38,.7); }
+      .btn-g { background: #fff; color: #0B3B26; border-color: #D9D1BE; }
+      .btn-g:hover { border-color: #0B3B26; color: #0B3B26; }
+      main.wrap { max-width: 1180px; padding-top: 24px; padding-bottom: 80px; }
+      .not-found { padding: 40px 0; text-align: center; }
+      .code { color: #0B3B26; font-family: "Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif; font-size: 140px; font-weight: 800; line-height: 1; }
+      .code span { color: #EA7A1C; }
+      h1 { margin: 10px 0 6px; color: #0B3B26; font-family: "Bricolage Grotesque","Plus Jakarta Sans",system-ui,sans-serif; font-size: 34px; line-height: 1.2; }
+      .not-found p { max-width: 460px; margin: 0 auto; color: #3D4D44; font-size: 15px; line-height: 1.55; }
+      .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+      @media (max-width: 760px) {
+        .wrap { padding-right: 16px; padding-left: 16px; }
+        .navin { gap: 12px; }
+        .links { order: 3; flex-basis: 100%; justify-content: flex-start; flex-wrap: nowrap; overflow-x: auto; }
+        .links a { padding: 10px 12px; }
+        .acts { margin-left: auto; }
+        .code { font-size: 112px; }
+        h1 { font-size: 28px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { transition: none !important; animation: none !important; }
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <h1>Page not found</h1>
-      <p>This page does not exist on Return4me.</p>
-      <p><a href="/">Return to the Return4me homepage</a></p>
+    <header class="nav">
+      <div class="wrap navin">
+        <a class="brand" href="/" aria-label="Return4me home">
+          <img src="/assets/logo_wordmark_transparent.png" alt="Return4me — Find your way back" />
+        </a>
+        <nav class="links" aria-label="Main">
+          <a href="/">Home</a>
+          <a href="/lost">Browse found items</a>
+          <a href="/report-lost">I Lost Something</a>
+          <a href="/found">I Found Something</a>
+          <a href="/become-an-agent">Become an Agent</a>
+        </nav>
+        <div class="acts">
+          <a href="/account" class="btn btn-g">My Account</a>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="not-found">
+        <div class="code" aria-hidden="true">4<span>0</span>4</div>
+        <h1>We could not find that page</h1>
+        <p>It may have moved, or the link is not right. Looking for an item? Try the search.</p>
+        <div class="actions">
+          <a href="/" class="btn btn-p">Back to home</a>
+          <a href="/lost" class="btn btn-g">Browse found items</a>
+        </div>
+      </div>
     </main>
   </body>
 </html>

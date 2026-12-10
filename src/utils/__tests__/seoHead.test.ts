@@ -179,8 +179,21 @@ describe('P2 seoHead: notFoundDocument', () => {
     expect(notFoundDocument()).toBe(notFoundDocument());
   });
 
-  it('is not the SPA shell', () => {
+  it('matches the public 404 artboard while keeping the real HTTP 404 noindex response', () => {
+    const html = notFoundDocument();
+    expect(html).toContain('<header class="nav">');
+    expect(html).toContain('<nav class="links" aria-label="Main">');
+    expect(html).toContain('<div class="code" aria-hidden="true">4<span>0</span>4</div>');
+    expect(html).toContain('We could not find that page');
+    expect(html).toContain('Back to home');
+    expect(html).toContain('Browse found items');
+    expect(html).toContain('prefers-reduced-motion: reduce');
+    expect(html).not.toContain('<footer');
+  });
+
+  it('is not the SPA shell and does not reflect the requested path or host', () => {
     expect(notFoundDocument()).not.toContain('id="root"');
     expect(notFoundDocument()).not.toContain('return4me.co.ke');
+    expect(notFoundDocument()).not.toContain('/group-g-unknown-path');
   });
 });

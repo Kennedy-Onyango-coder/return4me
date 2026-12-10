@@ -37,31 +37,33 @@ export default class ErrorBoundary extends React.Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 max-w-xl mx-auto my-8 bg-red-50 border border-red-200 rounded-3xl shadow-md space-y-4">
-          <div className="flex items-center space-x-3 text-red-700">
-            <AlertCircle className="w-8 h-8 shrink-0" />
-            <div>
-              <h2 className="text-lg font-extrabold">
-                {this.props.fallbackTitle || 'A System Crash Has Occurred'}
-              </h2>
-              <p className="text-xs text-red-600">The application encountered a runtime exception.</p>
+        <section className="r4m-support-crash" role="alert" aria-labelledby="r4m-crash-title">
+          <div className="r4m-support-crash-card">
+            <span className="r4m-support-crash-icon" aria-hidden="true">
+              <AlertCircle size={30} />
+            </span>
+            <p className="r4m-support-crash-eyebrow">{this.props.fallbackTitle || 'Return4me'}</p>
+            <h1 id="r4m-crash-title">Something went wrong</h1>
+            <p className="r4m-support-crash-copy">
+              The application encountered a runtime exception. Your reports and claims remain in the system. Please reload to try again.
+            </p>
+            <div className="r4m-support-crash-actions">
+              <button
+                type="button"
+                aria-label="Reload Application"
+                onClick={() => window.location.reload()}
+                className="r4m-support-crash-retry"
+              >
+                Reload the page
+              </button>
+              <a href="/" className="r4m-support-crash-home">Back to home</a>
             </div>
+            <details className="r4m-support-crash-details">
+              <summary>Technical details</summary>
+              <pre>{this.state.error?.toString()}{this.state.errorInfo?.componentStack || ''}</pre>
+            </details>
           </div>
-          <div className="p-4 bg-stone-900 text-red-400 rounded-2xl text-xs font-mono overflow-auto max-h-60 space-y-2">
-            <p className="font-extrabold">{this.state.error?.toString()}</p>
-            {this.state.errorInfo && (
-              <pre className="text-caption leading-tight whitespace-pre-wrap">
-                {this.state.errorInfo.componentStack}
-              </pre>
-            )}
-          </div>
-          <button
-            onClick={() => window.location.reload()}
-            className="w-full bg-red-700 hover:bg-red-800 text-white py-2.5 rounded-xl text-xs font-bold transition"
-          >
-            Reload Application
-          </button>
-        </div>
+        </section>
       );
     }
 

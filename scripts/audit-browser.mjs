@@ -498,8 +498,285 @@ try {
     results.surfaces.push({ authenticated: true, view: 'admin', ...adminAuthenticated });
     screenshots.push(await captureFullPage(`admin-authenticated-${width}`));
   }
-  // Remove synthetic credentials before the isolated browser is closed.
+  // GROUP G — assert actual browser-computed motion on the live StaffAuth
+  // and Support routes. This runs in the same isolated Chromium acceptance job,
+  // after the synthetic authenticated dashboard checks and before credentials
+  // are discarded. It checks both the normal and reduced-motion media states.
   await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const motionRoutes = [
+    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true, adminLayout: true },
+    { path: '/console', name: 'admin-staff-auth-button', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: '.r4m-staff-auth-card form button', expectedTransition: 'transform', requiresEntrance: true },
+    { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
+    { path: '/agent_portal', name: 'agent-staff-auth-button', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: '.r4m-agent-staff-auth-card button', expectedTransition: 'transform', requiresEntrance: true },
+    { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
+    { path: '/help', name: 'support-help-search', root: '.r4m-ui[data-r4m-page="support"]', control: '#help-search', expectedTransition: 'border-color' },
+    { path: '/help', name: 'support-public-navigation', root: '.r4m-ui[data-r4m-page="shell"]', control: '.links button', expectedTransition: 'color' },
+    { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
+    { path: '/terms', name: 'support-terms', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
+    { path: '/activate-email?token=group-g-browser-fixture', name: 'support-customer-activation', root: '.r4m-ui[data-r4m-page="support"]', control: '[role="status"] svg', mockActivation: true, spinner: true },
+    { path: '/activate-agent-email?token=group-g-browser-fixture', name: 'support-agent-activation', root: '.r4m-ui[data-r4m-page="support"]', control: '[role="status"] svg', mockActivation: true, spinner: true },
+  ];
+  results.motion = [];
+  for (const route of motionRoutes) {
+    if (route.mockActivation) {
+      await call('Page.addScriptToEvaluateOnNewDocument', {
+        source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';if(url.endsWith('/api/customer/activate')||url.endsWith('/api/agents/activate'))return new Promise(()=>{});return original.apply(this,arguments);};})();`,
+      });
+    }
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${route.path}` });
+    await sleep(900);
+    const normal = await evaluate(`(()=>{
+      const root=document.querySelector(${JSON.stringify(route.root)});
+      const entrance=root?.querySelector('.rv');
+      const control=root?.querySelector(${JSON.stringify(route.control)});
+      return {
+        root:!!root,
+        entrance:!!entrance,
+        animationName:entrance?getComputedStyle(entrance).animationName:'',
+        animationDuration:entrance?getComputedStyle(entrance).animationDuration:'',
+        transitionProperty:control?getComputedStyle(control).transitionProperty:'',
+        transitionDuration:control?getComputedStyle(control).transitionDuration:'',
+        spinnerAnimationName:root?.querySelector('[role="status"] svg') ? getComputedStyle(root.querySelector('[role="status"] svg')).animationName : '',
+        adminCard: (()=>{const card=root?.querySelector('.r4m-staff-auth-card');if(!card)return null;const style=getComputedStyle(card);return {width:Math.round(card.getBoundingClientRect().width),padding:style.padding,borderRadius:style.borderRadius,background:style.backgroundColor,brand:!!root.querySelector('.r4m-staff-auth-brand'),auditNote:!!root.querySelector('.r4m-staff-auth-audit-note')};})(),
+      };
+    })()`);
+    const expectedTransition = route.expectedTransition ||
+      (route.control === 'input' ? 'border-color' : 'transform');
+    if (!normal.root ||
+        route.requiresEntrance && (!normal.entrance || normal.animationName !== 'r4m-rise' || normal.animationDuration !== '0.55s') ||
+        (!route.spinner && !normal.transitionProperty.includes(expectedTransition)) ||
+        route.spinner && normal.spinnerAnimationName !== 'r4m-spin' ||
+        route.adminLayout && (!normal.adminCard || normal.adminCard.width !== 460 || normal.adminCard.padding !== '32px' || normal.adminCard.borderRadius !== '28px' || normal.adminCard.background !== 'rgb(255, 255, 255)' || !normal.adminCard.brand || !normal.adminCard.auditNote)) {
+      throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
+    }
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await sleep(80);
+    const reduced = await evaluate(`(()=>{
+      const root=document.querySelector(${JSON.stringify(route.root)});
+      const entrance=root?.querySelector('.rv');
+      const control=root?.querySelector(${JSON.stringify(route.control)});
+      const style=control?getComputedStyle(control):null;
+      return {
+        animationName:entrance?getComputedStyle(entrance).animationName:'',
+        animationDuration:entrance?getComputedStyle(entrance).animationDuration:'',
+        transitionProperty:style?.transitionProperty ?? '',
+        transitionDuration:style?.transitionDuration ?? '',
+        spinnerAnimationName:root?.querySelector('[role="status"] svg') ? getComputedStyle(root.querySelector('[role="status"] svg')).animationName : '',
+      };
+    })()`);
+    const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
+    const transitionsDisabled = reduced.transitionProperty === 'none' ||
+      (durations.length > 0 && durations.every(value => value <= 0.00001));
+    if (route.requiresEntrance && (reduced.animationName !== 'none' || reduced.animationDuration !== '0s') ||
+        !route.spinner && !transitionsDisabled || route.spinner && reduced.spinnerAnimationName !== 'none') {
+      throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
+    }
+    results.motion.push({ route: route.name, normal, reduced });
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  }
+  // Functional Help search and legal responsive layout checks (test-only UI actions).
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
+  await sleep(700);
+  await evaluate(`(()=>{const input=document.querySelector('#help-search');if(!input)throw new Error('Help search input missing');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'payment fee');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await sleep(120);
+  const filteredHelp = await evaluate(`(()=>{const sections=[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')];return {total:sections.length,visible:sections.filter(section=>!section.hidden).map(section=>section.getAttribute('aria-labelledby'))};})()`);
+  if (filteredHelp.total !== 7 || filteredHelp.visible.length !== 1 || filteredHelp.visible[0] !== 'help-fee-title') {
+    throw new Error(`Group G Help search did not filter to the fee topic: ${JSON.stringify(filteredHelp)}`);
+  }
+  await evaluate(`(()=>{const input=document.querySelector('#help-search');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'zzzznotfound');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await sleep(120);
+  const noResults = await evaluate(`(()=>({visible:[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')].filter(section=>!section.hidden).length,notice:!!document.querySelector('.r4m-help-no-results')}))()`);
+  if (noResults.visible !== 0 || !noResults.notice) throw new Error(`Group G Help empty-search state missing: ${JSON.stringify(noResults)}`);
+
+  await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('offline'))` });
+  await sleep(120);
+  const offlineState = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-offline-card button');const style=button?getComputedStyle(button):null;return {overlay:!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer'),searchValue:document.querySelector('#help-search')?.value??null,transition:style?.transitionProperty??''};})()`);
+  if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound' || !offlineState.transition.includes('transform')) {
+    throw new Error(`Group G offline state did not preserve the current page: ${JSON.stringify(offlineState)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const offlineReduced = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-offline-card button');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (offlineReduced.property !== 'none' && offlineReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G offline reduced-motion transition is active: ${JSON.stringify(offlineReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
+  await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('online'))` });
+  await sleep(120);
+  const onlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
+  if (onlineState.overlay || onlineState.searchValue !== 'zzzznotfound') {
+    throw new Error(`Group G reconnect did not restore the same page state: ${JSON.stringify(onlineState)}`);
+  }
+
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/privacy` });
+  await sleep(650);
+  const legalDesktop = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');const article=document.querySelector('.r4m-legal-article');return {display:layout?getComputedStyle(layout).display:'',columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',article:!!article};})()`);
+  if (legalDesktop.display !== 'grid' || legalDesktop.tocPosition !== 'sticky' || !legalDesktop.article) {
+    throw new Error(`Group G legal desktop layout mismatch: ${JSON.stringify(legalDesktop)}`);
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(100);
+  const legalMobile = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');return {columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',width:Math.round(document.querySelector('.r4m-legal-document').getBoundingClientRect().width)};})()`);
+  if (legalMobile.tocPosition !== 'static' || legalMobile.width > 390 || legalMobile.width < 300) {
+    throw new Error(`Group G legal mobile layout mismatch: ${JSON.stringify(legalMobile)}`);
+  }
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+
+  // Exercise real StaffAuth state branches with test-only API responses. No
+  // production auth rule or endpoint is changed by these browser fixtures.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_admin_fixture');const json=(body,status,headers={})=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json',...headers}}));if(url.endsWith('/api/auth/admin-login')){if(fixture==='wrong')return json({error:'Incorrect administrator credentials.'},401);if(fixture==='twofa')return json({requiresTwoFactor:true,pendingToken:'group-g-pending-fixture'},200);if(fixture==='locked')return json({error:'Too many administrator sign-in attempts. Please wait 15 minutes and try again.'},429,{'Retry-After':'900'});}if(url.endsWith('/api/auth/admin-login/verify-2fa')&&fixture==='twofa')return json({error:'Incorrect 2FA code.'},401);if(url.endsWith('/api/admin/dashboard')&&fixture==='expired')return json({error:'Administrator session expired.'},401);return original.apply(this,arguments);};})();`,
+  });
+
+  const setAdminFixture = async (fixture, token = '') => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_admin_fixture', '${fixture}');localStorage.removeItem('admin_token');if('${token}')localStorage.setItem('admin_token','${token}');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/console` });
+    await sleep(700);
+  };
+  const fillAdminField = async (id, value) => evaluate(`(()=>{const input=document.getElementById('${id}');if(!input)throw new Error('Missing admin field ${id}');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'${value}');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  const submitAdminForm = async () => evaluate(`(()=>{const form=document.querySelector('.r4m-staff-auth-card form');if(!form)throw new Error('Admin auth form missing');form.requestSubmit();})()`);
+
+  await setAdminFixture('wrong');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','wrong-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminWrong = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminWrong.heading !== 'Sign in' || !adminWrong.error?.includes('Incorrect administrator credentials') || !adminWrong.form) {
+    throw new Error(`Group G admin wrong-credentials state mismatch: ${JSON.stringify(adminWrong)}`);
+  }
+
+  await setAdminFixture('twofa');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','correct-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminTwoFactor = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,code:!!document.querySelector('#admin-2fa-code'),pending:!localStorage.getItem('admin_token')}))()`);
+  if (adminTwoFactor.heading !== 'Two-step check' || !adminTwoFactor.code || !adminTwoFactor.pending) {
+    throw new Error(`Group G admin 2FA state mismatch: ${JSON.stringify(adminTwoFactor)}`);
+  }
+  await fillAdminField('admin-2fa-code','123456');
+  await submitAdminForm();
+  await sleep(250);
+  const adminTwoFactorError = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),code:!!document.querySelector('#admin-2fa-code')}))()`);
+  if (adminTwoFactorError.heading !== 'Two-step check' || !adminTwoFactorError.error?.includes('Incorrect 2FA code') || !adminTwoFactorError.code) {
+    throw new Error(`Group G admin 2FA error state mismatch: ${JSON.stringify(adminTwoFactorError)}`);
+  }
+
+  await setAdminFixture('locked');
+  await fillAdminField('admin-username','design.admin');
+  await fillAdminField('admin-passcode','wrong-password-fixture');
+  await submitAdminForm();
+  await sleep(250);
+  const adminLocked = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-lockout h2')?.textContent,timer:document.querySelector('.r4m-staff-auth-lockout-timer strong')?.textContent,disabled:!!document.querySelector('.r4m-staff-auth-lockout button:disabled'),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminLocked.heading !== 'Sign-in temporarily limited' || adminLocked.timer !== '15:00' || !adminLocked.disabled || adminLocked.form) {
+    throw new Error(`Group G admin lockout state mismatch: ${JSON.stringify(adminLocked)}`);
+  }
+
+  await setAdminFixture('expired','expired-admin-session-fixture');
+  await sleep(450);
+  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h1')?.textContent,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminExpired.heading !== 'Your session ended' || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
+    throw new Error(`Group G admin expired-session state mismatch: ${JSON.stringify(adminExpired)}`);
+  }
+  await evaluate(`document.querySelector('.r4m-staff-auth-expired button')?.click()`);
+  await sleep(120);
+  if (!await evaluate(`!!document.querySelector('.r4m-staff-auth-card form')`)) {
+    throw new Error('Group G expired-session recovery did not return to the password form');
+  }
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('admin_token');` });
+
+  // Agent phone/code/error states use the unchanged AgentView handlers.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_agent_fixture');const json=(body,status=200)=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));if(url.endsWith('/api/auth/request-otp'))return json({success:true,message:'Verification code sent.'});if(url.endsWith('/api/auth/verify-otp')&&fixture==='error')return json({error:'Invalid or expired verification code. Please request a new code.'},400);return original.apply(this,arguments);};})();`,
+  });
+  const setAgentFixture = async (fixture) => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_agent_fixture','${fixture}');localStorage.removeItem('agent_token');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/agent_portal` });
+    await sleep(700);
+  };
+  await setAgentFixture('phone');
+  const agentPhoneState = await evaluate(`(()=>({phone:!!document.querySelector('#agent-phone'),split:!!document.querySelector('.r4m-agent-staff-auth-left'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer')}))()`);
+  if (!agentPhoneState.phone || !agentPhoneState.split || agentPhoneState.nav || agentPhoneState.footer) {
+    throw new Error(`Group G agent phone state mismatch: ${JSON.stringify(agentPhoneState)}`);
+  }
+  await fillAdminField('agent-phone','0712345678');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(220);
+  const agentCodeState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),resend:document.body.innerText.includes('Resend'),different:document.body.innerText.toLowerCase().includes('different number')}))()`);
+  if (!agentCodeState.code || !agentCodeState.resend || !agentCodeState.different) {
+    throw new Error(`Group G agent code state mismatch: ${JSON.stringify(agentCodeState)}`);
+  }
+  await setAgentFixture('error');
+  await fillAdminField('agent-phone','0712345678');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(180);
+  await fillAdminField('agent-otp','1234');
+  await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
+  await sleep(250);
+  const agentErrorState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),error:document.querySelector('[role="alert"]')?.textContent?.trim()}))()`);
+  if (!agentErrorState.code || !agentErrorState.error?.includes('Invalid or expired verification code')) {
+    throw new Error(`Group G agent error state mismatch: ${JSON.stringify(agentErrorState)}`);
+  }
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_agent_fixture');localStorage.removeItem('agent_token');` });
+
+  // Customer and agent activation result states. The spinner/loading state is
+  // already tested above with a pending promise that does not hold network-idle.
+  await call('Page.addScriptToEvaluateOnNewDocument', {
+    source: `(()=>{const original=window.fetch;window.fetch=function(input,init){const url=typeof input==='string'?input:input?.url||'';const fixture=localStorage.getItem('__group_g_activation_fixture');const json=(body,status=200)=>Promise.resolve(new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json'}}));if(url.endsWith('/api/customer/activate'))return fixture==='expired'?json({error:'Invalid or expired activation token.'},400):json({success:true},200);if(url.endsWith('/api/agents/activate'))return json({operational:true},200);return original.apply(this,arguments);};})();`,
+  });
+  const setActivationFixture = async (fixture, path) => {
+    await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_activation_fixture','${fixture}');` });
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${path}` });
+    await sleep(650);
+  };
+  await setActivationFixture('success','/activate-email?token=group-g-customer-fixture');
+  const customerActivated = await evaluate(`(()=>{const button=document.querySelector('.r4m-customer-activation-page button');return {heading:document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||'',transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (customerActivated.heading !== 'Your account is ready' || !customerActivated.transition.includes('transform')) throw new Error(`Group G customer activation success state mismatch: ${JSON.stringify(customerActivated)}`);
+  await setActivationFixture('expired','/activate-email?token=group-g-customer-fixture');
+  const customerExpired = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
+  if (customerExpired !== 'This activation link cannot be used') throw new Error(`Group G customer activation expired state mismatch: ${customerExpired}`);
+  await setActivationFixture('agent','/activate-agent-email?token=group-g-agent-fixture');
+  const agentActivated = await evaluate(`(()=>{const button=document.querySelector('.r4m-agent-activation-page button');return {heading:document.querySelector('.r4m-agent-activation-page h1')?.textContent?.trim()||'',transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (!agentActivated.heading.toLowerCase().includes('agent email is verified') || !agentActivated.transition.includes('transform')) throw new Error(`Group G agent activation state mismatch: ${JSON.stringify(agentActivated)}`);
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_activation_fixture');` });
+
+  // The actual ErrorBoundary is reached by aborting only the lazy HelpView chunk.
+  await call('Network.clearBrowserCache', {});
+  await call('Network.setBlockedURLs', { urls: ['*HelpView-*.js'] });
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
+  await sleep(900);
+  const crashState = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-crash-retry');return {heading:document.querySelector('.r4m-support-crash h1')?.textContent,copy:document.querySelector('.r4m-support-crash-copy')?.textContent,detailsOpen:document.querySelector('.r4m-support-crash-details')?.open??null,footer:!!document.querySelector('footer'),nav:!!document.querySelector('.links'),retry:button?.getAttribute('aria-label'),transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (crashState.heading !== 'Something went wrong' || !crashState.copy?.includes('runtime exception') ||
+      crashState.detailsOpen !== false || crashState.footer || !crashState.nav || crashState.retry !== 'Reload Application' || !crashState.transition.includes('transform')) {
+    throw new Error(`Group G ErrorBoundary crash state mismatch: ${JSON.stringify(crashState)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const crashReduced = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-crash-retry');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (crashReduced.property !== 'none' && crashReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G crash reduced-motion transition is active: ${JSON.stringify(crashReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
+  await call('Network.setBlockedURLs', { urls: [] });
+  await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('__group_g_agent_fixture');localStorage.removeItem('__group_g_activation_fixture');` });
+
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
+  await sleep(500);
+  const notFoundPage = await evaluate(`(()=>{const button=document.querySelector('.not-found a.btn-p');return {title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__'),transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  if (notFoundPage.title !== 'Page not found | Return4me' || !notFoundPage.nav || notFoundPage.code !== '404' ||
+      notFoundPage.heading !== 'We could not find that page' || !notFoundPage.home || !notFoundPage.browse ||
+      notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected || !notFoundPage.transition.includes('transform')) {
+    throw new Error(`Group G static 404 artboard mismatch: ${JSON.stringify(notFoundPage)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const notFoundReduced = await evaluate(`(()=>{const button=document.querySelector('.not-found a.btn-p');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (notFoundReduced.property !== 'none' && notFoundReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G 404 reduced-motion transition is active: ${JSON.stringify(notFoundReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
+
+  // Synthetic credentials have already been removed above; do not restore them.
+
 
   if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
   const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
