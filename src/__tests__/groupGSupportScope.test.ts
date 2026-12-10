@@ -44,6 +44,15 @@ describe('Group G page-scope wiring', () => {
     expect(agent).toContain('handleResendOtp');
   });
 
+  it('maps the live Help, Privacy and Terms roots onto the Support wrap and entrance motion', () => {
+    expect(read('src/components/HelpView.tsx')).toContain('className="wrap rv mx-auto w-full max-w-4xl');
+    expect(read('src/components/PrivacyView.tsx')).toContain('className="wrap rv r4m-public-legal-content');
+    expect(read('src/components/TermsView.tsx')).toContain('className="wrap rv max-w-4xl');
+    const overrides = read('src/styles/r4m-ui/group-g-overrides.css');
+    expect(overrides).toContain('.r4m-ui[data-r4m-page="support"] .rv');
+    expect(overrides).toContain('animation: r4m-rise .6s');
+  });
+
   it('keeps copied StaffAuth and Support CSS out of the implementation diff', () => {
     const index = read('src/index.css');
     expect(index).toContain('@import "./styles/r4m-ui/pages/staff-auth.css";');
