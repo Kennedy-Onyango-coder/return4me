@@ -48,3 +48,7 @@ Base `main`: `7356b0ddc9dceb49a1e19bb67a8f09aa80c0b619`.
 - If a guard's selector changes, re-pin to drawn markup without removing any behavioural assertion.
 
 No implementation files have been changed in this audit commit.
+
+## Branch integration checkpoint
+
+The branch was created from main `7356b0ddc9dceb49a1e19bb67a8f09aa80c0b619`. Main subsequently advanced with the independently merged Group F board commit `6f896c04c2bb372969ac8a498aa0d8007a7a8b76`; that main commit was merged into this branch with a normal two-parent merge commit `20c613b5006c5e99cbf196678b894af645d6d716`. Group F files and its `index.css` imports are retained. The Group D entry override import was added without removing any of those imports. No force-push was used.
