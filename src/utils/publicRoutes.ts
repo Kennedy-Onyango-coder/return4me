@@ -47,6 +47,7 @@ export type PublicViewName = 'home' | 'finder' | 'owner' | 'agent' | 'admin' | '
 
 export type PublicRoute =
   | { kind: 'home' }
+  | { kind: 'notFound' }
   | { kind: 'item'; itemId: string }
   | { kind: 'account'; next: string | null }
   | { kind: 'console' }
@@ -345,7 +346,7 @@ export function parsePublicRoute(pathname: string, search = ''): PublicRoute {
   const publicView = VIEW_PATHS.find((entry) => entry.path === lower);
   if (publicView) return { kind: 'view', view: publicView.view };
 
-  return { kind: 'home' };
+  return { kind: 'notFound' };
 }
 
 /**
