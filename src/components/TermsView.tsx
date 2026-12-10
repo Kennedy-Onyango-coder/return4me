@@ -40,7 +40,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
     });
   }, [anchor, onAnchorApplied]);
   return (
-    <div className="wrap rv r4m-public-legal-content r4m-legal-document">
+    <div className="wrap r4m-public-legal-content r4m-legal-document">
       {/* Header */}
       <div className="border-b border-brand-border pb-8 text-center">
         <h1 className="d text-4xl font-extrabold text-primary-green tracking-tight">
