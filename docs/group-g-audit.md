@@ -74,3 +74,36 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
   the help-board sample phone number and reply-hours are not live content and will
   be omitted from the live port, with correction-log evidence before any permitted
   reference correction is considered.
+
+## Group G implementation update — shell and guard preservation
+
+- `src/App.tsx` now derives `staffAuthEntry` only for signed-out `agent` and
+  `admin` views. In those states the public navigation and footer are not rendered,
+  and the public main frame uses the full-bleed branch. Authenticated dashboards
+  still render through the existing DashboardShell and are unchanged.
+- The unauthenticated AdminView root receives `r4m-ui` and
+  `data-r4m-page="staff-auth"` only when `token` is absent. The agent route uses
+  `R4mPage page="staff-auth"` only when `agentToken` is absent. AgentView itself
+  remains unmodified.
+- Support routes retain the public navigation/footer and use the `support` page
+  scope. The copied CSS sheets remain unchanged; Group G presentation bridges live
+  markup in `src/styles/r4m-ui/group-g-overrides.css`, imported at the end of
+  `src/index.css`.
+- Existing guard assertions re-pinned to the new scope without removing their
+  behavioural checks:
+  - `src/__tests__/adminConsoleUx15H.test.ts`: still checks the admin root's
+    `fade-in` containing-block class and fixed lightbox geometry; now asserts the
+    conditional StaffAuth class and data attribute.
+  - `src/__tests__/r3PublicJourneyArtboard.test.ts`: activation root assertions
+    now expect the Support page scope; activation endpoints, verified-pending
+    distinction, account auth endpoints, and Help/Privacy/Terms content assertions
+    remain.
+  - `src/__tests__/r5AdminConsoleArtboard.test.ts`: still asserts AdminView is
+    mounted in the admin artboard and retains the authenticated console shell;
+    root assertion now accounts for the conditional StaffAuth scope.
+- New source-contract tests:
+  - `src/__tests__/groupGSupportScope.test.ts`
+  - `src/__tests__/groupGMotionContract.test.ts`
+
+No endpoint, request body, auth rule, role guard, token storage, rate limit,
+anti-enumeration response, activation-token handling, or legal copy was changed.
