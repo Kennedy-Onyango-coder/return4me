@@ -900,12 +900,7 @@ export default function App() {
           {dashboardSurface === 'admin' && (
             <R4mPage page="admin" className="r4m-admin-console-page">
               <ErrorBoundary fallbackTitle="Admin Panel Crash">
-                <AdminView
-                  token={adminToken}
-                  setToken={handleSetAdminToken}
-                  onCategoriesChanged={fetchCategories}
-                  onSessionExpired={() => setAdminSessionExpired(true)}
-                />
+                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} onSessionExpired={() => setAdminSessionExpired(true)} />
               </ErrorBoundary>
             </R4mPage>
           )}
@@ -1202,14 +1197,7 @@ export default function App() {
           {currentView === 'admin' && (
             <div className="w-full p-4 sm:p-8">
               <ErrorBoundary fallbackTitle="Admin Panel Crash">
-                <AdminView
-                  token={adminToken}
-                  setToken={handleSetAdminToken}
-                  onCategoriesChanged={fetchCategories}
-                  sessionExpired={adminSessionExpired}
-                  onSessionExpired={() => setAdminSessionExpired(true)}
-                  onDismissSessionExpired={() => setAdminSessionExpired(false)}
-                />
+                <AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} sessionExpired={adminSessionExpired} onSessionExpired={() => setAdminSessionExpired(true)} onDismissSessionExpired={() => setAdminSessionExpired(false)} />
               </ErrorBoundary>
             </div>
           )}
