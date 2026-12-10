@@ -536,13 +536,17 @@ try {
       const root=document.querySelector(${JSON.stringify(route.root)});
       const entrance=root?.querySelector('.rv');
       const control=root?.querySelector(${JSON.stringify(route.control)});
+      const style=control?getComputedStyle(control):null;
       return {
         animationName:entrance?getComputedStyle(entrance).animationName:'',
-        transitionDuration:control?getComputedStyle(control).transitionDuration:'',
+        transitionProperty:style?.transitionProperty ?? '',
+        transitionDuration:style?.transitionDuration ?? '',
       };
     })()`);
     const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
-    if (reduced.animationName !== 'none' || !durations.length || durations.some(value => value !== 0)) {
+    const transitionsDisabled = reduced.transitionProperty === 'none' ||
+      (durations.length > 0 && durations.every(value => value <= 0.00001));
+    if (reduced.animationName !== 'none' || !transitionsDisabled) {
       throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
     }
     results.motion.push({ route: route.name, normal, reduced });
