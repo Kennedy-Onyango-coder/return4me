@@ -1944,8 +1944,9 @@ export default {
     route: '/console',
     setup: async (page) => {
       await mockAdminConsole(page);
-      // This is the same authenticated dashboard request; only its test response
-      // is changed to 401 so the App's real expiry hand-off renders the entry state.
+      // Replace the helper's normal dashboard success fixture with a 401. This
+      // is the same authenticated request; only its test response changes.
+      await page.unroute('**/api/admin/dashboard');
       await page.route('**/api/admin/dashboard', (route) => route.fulfill({
         status: 401,
         json: { error: 'Administrator session expired.' },
