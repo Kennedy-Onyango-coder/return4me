@@ -33,7 +33,6 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
         <div className="r4m-entry-message">
           <p className="r4m-entry-kicker">Return4me</p>
           <p className="r4m-entry-statement">One account to report, claim and track.</p>
-          <p className="r4m-entry-support">A clearer way to bring lost property back to the people it belongs to.</p>
         </div>
       </section>
 
