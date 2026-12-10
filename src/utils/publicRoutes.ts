@@ -302,7 +302,7 @@ export function parsePublicRoute(pathname: string, search = ''): PublicRoute {
   // The canonical root is the home screen. Keep this explicit before the
   // named-route table: '/' is a valid public page even though it has no
   // state-driven VIEW_PATHS entry.
-  if (lower === '/') return { kind: 'home' };
+  if (lower === '/' || lower === '/lost/report') return { kind: 'home' };
   if (lower === ACCOUNT_PATH) {
     let next: string | null = null;
     try {
