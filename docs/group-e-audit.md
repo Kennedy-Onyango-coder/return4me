@@ -1,0 +1,69 @@
+# Group E — claimant account audit
+
+**Audit performed before implementation.** Base `main`: `3374db0398d5a325135021abfd699b2f2ebf3dde`. Branch: `group-e-claimant-account`.
+
+## Sources compared
+
+Drawings:
+- `design/return4me-design-handoff/reference/jsx/Claimant--overview.tsx`
+- `design/return4me-design-handoff/reference/jsx/Claimant--claims.tsx`
+- `design/return4me-design-handoff/reference/jsx/Claimant--claims-paying.tsx`
+- `design/return4me-design-handoff/reference/jsx/Claimant--claims-paid-code.tsx`
+- `design/return4me-design-handoff/reference/jsx/Claimant--lost.tsx`
+- `design/return4me-design-handoff/reference/jsx/Claimant--profile.tsx`
+- `design/return4me-design-handoff/styles/pages/account.css`
+
+Live implementation:
+- `src/components/CustomerDashboard.tsx`
+- `src/components/customer/ClaimPaymentAction.tsx`
+- `src/components/customer/NotificationCentre.tsx`
+- `src/components/customer/PossibleMatches.tsx`
+- `src/components/customer/LostReportsSection.tsx`
+- `src/components/customer/CustomerAccountSecurity.tsx`
+
+Parity configuration is `design/return4me-design-handoff/tools/parity.config.mjs`.
+
+## Live information architecture
+
+- `CustomerDashboard.tsx:92-97`: live sections are exactly `overview`, `lost`, `claims`, `notifications`, `security`; section is preserved in `?section=`.
+- `CustomerDashboard.tsx:500-546`: labelled account navigation and one page-level `h1`.
+- `CustomerDashboard.tsx:652-685`: dispatch for lost, security, notifications and claims.
+- The drawn Profile state maps to live Security. Claims-paying and claims-paid-code are states within Claims, not routes.
+- Preserve Notifications as a live-only section. There is no “Items you found” tab; do not add one.
+
+## Element-by-element disposition
+
+Legend: **TO IMPLEMENT** = reproduce the drawn structure using existing live data/actions. **LIVE-ONLY** = retain existing live capability/copy not represented in the drawing. **DRAWN-NOT-LIVE** = inert or unsupported drawing affordance; do not invent behaviour.
+
+| Board | IMPLEMENTED / TO IMPLEMENT | LIVE-ONLY (retain) | DRAWN-NOT-LIVE (do not build) |
+|---|---|---|---|
+| Claimant overview (reference JSX lines 8-326) | Account header/brand, section navigation, greeting/next-step panel, four KPI cards, claim summary/status/timeline, payment panel through the existing payment action, possible-match cards from real match data. | Notifications centre; security/session/data controls; claim refresh/retry and authoritative claim/payment status; loading/error/empty states. | Hardcoded identity, claim/item refs, locations, dates, totals, match counts and payment values; inert header notification bell; static M-Pesa input/button as a replacement for live payment flow. |
+| Claimant claims (reference JSX lines 8-~220) | Claims list/detail hierarchy, claim status and timeline from real claim records. | Refresh/error/empty handling, ownership/auth guards, payment lifecycle messages and recovery behaviour. | Sample claim references, agent/item details, amounts, dates/statuses and unbound action affordances. |
+| Claimant claims-paying (reference JSX lines 8-~220) | Claims layout in unpaid state, wired to existing `ClaimPaymentAction`. | Payment-session expiry/retry, payer-phone validation, claim-window and escrow disclosures. | Drawing-only editable payment field/button as a new endpoint or payment mechanism; sample payment values. |
+| Claimant claims-paid-code (reference JSX lines 8-~230) | Claims layout in paid/escrow/collection-code state; render only server-authorized code state through existing contract. | Existing claim status/authorization and code visibility rules. | Static example collection code, fake countdown/progress or invented code lifecycle. |
+| Claimant lost (reference JSX lines 8-~150) | Lost-report list, report summary, possible-match state/cards; create/edit only through existing handlers. | Existing report wizard, bounded match fetching, loading/error/retry/empty states, session-expiry handling and match-not-confirmed warnings. | Static report refs, locations, dates, candidates and match labels; invented match scoring or endpoints. |
+| Claimant profile (reference JSX lines 8-~120) | Profile/security visual hierarchy mapped to live Security; existing name update and verified email/phone change flows. | Signed-in devices, revoke-other-sessions, data export, email verification requirements and security notices. | Drawing-only preference toggles unless an existing API/handler is confirmed; sample name/phone and direct unverified identity editing. |
+
+## Exact LIVE-ONLY and DRAWN-NOT-LIVE evidence
+
+- **LIVE-ONLY notifications:** `CustomerDashboard.tsx:92-97,119-123,671-683`; `NotificationCentre.tsx:228-407` (active/history tabs, preferences, read state, server-backed notifications). Keep this capability even though there is no separate notification artboard.
+- **LIVE-ONLY account security:** `CustomerAccountSecurity.tsx:224-325` (profile details, verified identity change, signed-in devices, session revocation, data export). Preserve all copy and safeguards.
+- **LIVE-ONLY lost-report behaviour:** `LostReportsSection.tsx:148-210,216-269,286-371,419-527`; `PossibleMatches.tsx:197-239,242-358` (bounded match loading, honest error states, “not confirmed as yours” language).
+- **LIVE-ONLY payment protections:** `ClaimPaymentAction.tsx:393-476` (validated payer number, status polling/retry, claim/payment-session windows, escrow disclosure). Do not replace with static artboard controls.
+- **DRAWN-NOT-LIVE notification bell:** `Claimant--overview.tsx:22-28`, a static button with no handler. Keep the actual notifications section separately; do not invent a header action.
+- **DRAWN-NOT-LIVE sample profile/payment/claim values:** `Claimant--overview.tsx:30-34,92-148,161-170,194-260,273-326`; equivalent sample values occur in claims/payment boards. Bind only real account/claim data; never expose unmasked identity numbers or document images.
+- **DRAWN-NOT-LIVE profile preference toggles:** `Claimant--profile.tsx:93-108`. Wire only if an existing preferences API/handler is confirmed; do not invent persistence.
+
+## Guard and parity plan
+
+- Preserve existing customer auth, claim/payment, lost-report, notifications and account-security guards. Re-pin only selectors/structure that must change; retain every behavioural assertion and document each touched guard and reason.
+- Group E states: `Claimant--overview`, `Claimant--claims`, `Claimant--claims-paying`, `Claimant--claims-paid-code`, `Claimant--lost`, `Claimant--profile`. Use the existing routes/fixtures in parity config. No masks authorized by this audit.
+- DONE GATE still includes Group D states and previous ReportLost, ReportFound, Home, Browse and ItemDetail re-runs, the complete specified test matrix and green CI. Pixel parity remains unverified until executed at 1440px and 390px.
+
+## Non-negotiable constraints
+
+No endpoint, route, prop, callback, navigation target, validation, auth, audit, test contract, role, payment/payout policy, production config, workflow or migration changes. No public identity/document data. One `h1`, labelled landmarks, visible focus, no horizontal overflow at 390px–1440px. No emoji. No other group work after Group E.
+
+## Styling protection
+
+`design/return4me-design-handoff/styles/pages/account.css` and `src/styles/r4m-ui/pages/account.css` must remain byte-identical. All live styling changes belong only in the new `src/styles/r4m-ui/claimant-overrides.css`.
