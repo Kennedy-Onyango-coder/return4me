@@ -9,8 +9,10 @@ describe('Group G motion source contract', () => {
   it('keeps every motion keyframe and declaration in the copied artboard sheets', () => {
     for (const page of ['staff-auth', 'support']) {
       const css = read(`design/return4me-design-handoff/styles/pages/${page}.css`);
+      const base = read('design/return4me-design-handoff/styles/r4m-ui.base.css');
+      const keyframes = base + css;
       for (const name of ['r4m-rise', 'r4m-scan', 'r4m-pop', 'r4m-flip', 'r4m-spin', 'r4m-fade']) {
-        expect(css, `${page} must define ${name}`).toContain(`@keyframes ${name}`);
+        expect(keyframes, `${page} motion layers must define ${name}`).toContain(`@keyframes ${name}`);
       }
       for (const value of [
         'r4m-rise .6s',
