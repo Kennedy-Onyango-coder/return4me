@@ -754,6 +754,17 @@ export default function App() {
   const staffAuthEntry = !customerMode
     && ((currentView === 'agent' && !agentToken) || (currentView === 'admin' && !adminToken));
 
+  // Support boards (Help, Privacy, Terms, activation, 404 and offline) draw
+  // the shared public header but no shared footer. Their own .wrap content owns
+  // its width and gutters; ErrorBoundary uses the same no-footer support frame.
+  const supportPageActive = !customerMode && (
+    ['help', 'privacy', 'terms'].includes(currentView) ||
+    route.kind === 'activateEmail' ||
+    route.kind === 'activateAgentEmail' ||
+    route.kind === 'notFound' ||
+    isOffline
+  );
+
   // GROUP B — THE ARTBOARD-BLEED SURFACES.
   // Home was the first page ported to its approved artboard (Group A); Browse
   // (/lost) and the public item detail page (/item/:id) are the second group.
@@ -770,7 +781,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item' || route.kind === 'notFound' || isOffline);
+    && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -1273,7 +1284,8 @@ export default function App() {
         </ErrorBoundary>
       )}
 
-      {!isOffline
+      {!supportPageActive
+        && !isOffline
         && !staffAuthEntry
         && route.kind !== 'item'
         && route.kind !== 'reportLost'
