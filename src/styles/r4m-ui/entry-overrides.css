@@ -527,7 +527,7 @@
   font-size: .875rem;
   line-height: 1.55;
 }
-.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist li svg {
+.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist li:last-child {\n  grid-column: 1 / -1;\n}\n.r4m-ui[data-r4m-page="become-agent"] .r4m-agent-checklist li svg {
   flex: none;
   margin-top: 2px;
   color: #0B3B26;
