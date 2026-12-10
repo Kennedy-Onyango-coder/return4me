@@ -313,9 +313,10 @@
 }
 .r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card-shell {
   /* Keep the semantic padding utilities in the JSX contract without shrinking
-     the artboard-width shell; the actual card padding belongs to the card below. */
+     the artboard-width shell; the actual card padding belongs to the card below.
+     The project marks Tailwind utilities important, so this reset must do so too. */
   box-sizing: border-box;
-  padding: 0;
+  padding: 0 !important;
   display: flex;
   flex-direction: column;
   gap: 22px;
