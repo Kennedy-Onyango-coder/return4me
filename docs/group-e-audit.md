@@ -67,3 +67,10 @@ No endpoint, route, prop, callback, navigation target, validation, auth, audit, 
 ## Styling protection
 
 `design/return4me-design-handoff/styles/pages/account.css` and `src/styles/r4m-ui/pages/account.css` must remain byte-identical. All live styling changes belong only in the new `src/styles/r4m-ui/claimant-overrides.css`.
+
+
+## Implementation guard re-pins (no behavioural assertion removed)
+
+- `src/__tests__/customerDashboardOverview.test.ts`: changed the former “no href attributes” assertion because the drawn account shell requires fixed navigation links. The replacement asserts the exact static destinations `/`, `/lost` and `/report-lost`, and rejects dynamic customer/claim-derived hrefs. The same suite still asserts one page h1, the existing claims endpoint sequence, no dashboard-owned lost-report read, masked phone, one sign-out handler, and allowlisted section URL state.
+- `src/__tests__/customerDashboardUx08.test.ts`: updated the expected navigation order to `overview → claims → lost → security → notifications`, matching the drawing while retaining all five live destinations; updated the heading assertion to recognize the overview greeting with the section-table title used for every other section. Existing assertions for one h1, five labelled sections, keyboard-operable section buttons, one nav map, focus/ARIA structure, customer-name outline, masked phone, no browser storage, approved copy, and the next-step derivation remain.
+- No test file or behavioural assertion was deleted. No endpoint, request order, callback, authentication boundary, or customer-safe DTO was changed.
