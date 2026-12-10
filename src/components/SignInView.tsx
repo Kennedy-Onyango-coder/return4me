@@ -20,7 +20,7 @@ interface SignInViewProps {
 
 export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent }: SignInViewProps) {
   return (
-    <main className="r4m-entry-split fade-in rv" aria-label="Sign in to Return4me">
+    <main className="r4m-entry-split fade-in rv text-body text-[var(--appearance-text-primary)]" aria-label="Sign in to Return4me">
       <section className="r4m-entry-visual" aria-label="Return4me in the community">
         <img
           className="r4m-entry-photo"
@@ -39,16 +39,16 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
       <section className="r4m-entry-form" aria-labelledby="signin-heading">
         <div className="r4m-entry-form-inner">
           <p className="r4m-entry-eyebrow">Sign in</p>
-          <h1 id="signin-heading">Sign in to Return4me</h1>
-          <p className="r4m-entry-intro">Return4me has two kinds of account. Choose the one that matches you.</p>
+          <h1 id="signin-heading" className="text-display">Sign in to Return4me</h1>
+          <p className="r4m-entry-intro text-body">Return4me has two kinds of account. Choose the one that matches you.</p>
 
           <div className="r4m-entry-choices">
-            <section className="r4m-entry-choice" aria-labelledby="signin-owner-title" aria-describedby="signin-tracking-note">
+            <section className="r4m-entry-choice rounded-panel shadow-raised" aria-labelledby="signin-owner-title" aria-describedby="signin-tracking-note">
               <div className="r4m-entry-choice-icon">
                 <User size={ICON_SIZE.heading} aria-hidden="true" />
               </div>
               <div className="r4m-entry-choice-copy">
-                <h2 id="signin-owner-title">Owner / Claimant</h2>
+                <h2 id="signin-owner-title" className="text-body-large">Owner / Claimant</h2>
                 <p>For people who lost something, want to claim a found item, or are tracking a claim they already started.</p>
                 <ul>
                   <li>Search for a lost item</li>
@@ -70,7 +70,7 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
                 <Package size={ICON_SIZE.heading} aria-hidden="true" />
               </div>
               <div className="r4m-entry-choice-copy">
-                <h2 id="signin-agent-title">Agent</h2>
+                <h2 id="signin-agent-title" className="text-body-large">Agent</h2>
                 <p>For registered Return4me agents, or anyone applying to become one. Agents receive drop-offs, store items safely and hand them back to verified owners.</p>
                 <p className="r4m-entry-vetting">
                   <ShieldCheck size={ICON_SIZE.emphasis} aria-hidden="true" />
@@ -87,7 +87,7 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
             </section>
           </div>
 
-          <p id="signin-tracking-note" className="r4m-entry-tracking-note">Tracking a claim needs a Return4me account.</p>
+          <p id="signin-tracking-note" className="r4m-entry-tracking-note text-caption">Tracking a claim needs a Return4me account.</p>
 
           <div className="r4m-entry-agent-link">
             <div>
