@@ -29,6 +29,10 @@
 @import "./styles/r4m-ui/r2-reporting-overrides.css";
 @import "./styles/r4m-ui/r3-public-overrides.css";
 @import "./styles/r4m-ui/r4-agent-portal-overrides.css";
+/* GROUP F — the drawn Agent Hub language, ported under [data-r4m-agent-root].
+   Loaded last so its scoped rules win over every page/override layer above it;
+   the handoff-owned pages/*.css sheets stay byte-identical and untouched. */
+@import "./styles/r4m-ui/agent-overrides.css";
 @import "./styles/r4m-ui/r5-admin-console-overrides.css";
 @import "./styles/r4m-ui/item-responsive-overrides.css";
 @import "./styles/r4m-ui/report-lost-success-overrides.css";

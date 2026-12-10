@@ -255,14 +255,14 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
     );
   };
 
-  return (        <div className="r4m-agent-workspace space-y-8 fade-in"><div className="grid grid-cols-1 gap-y-6 space-y-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
+  return (        <div data-r4m-agent-root="true" className="r4m-agent-workspace space-y-8 fade-in"><div className="grid grid-cols-1 gap-y-6 space-y-0 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-x-8">
 
           {/* UX-13 - AGENT WORKSPACE HEADER.
               Establishes WHERE the agent is and WHAT this page is for, in one
               calm band, before any operational content. It repeats no identity
               the DashboardShell header already shows, and it reads no data of
               its own: every figure below comes from the existing queue props. */}
-          <section className="space-y-1 border-b border-[var(--appearance-border)] pb-5 lg:col-span-2">
+          <section className="r4m-agent-header space-y-1 border-b border-[var(--appearance-border)] pb-5 lg:col-span-2">
             <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
               {t.agentWorkspaceEyebrow}
             </p>
@@ -281,7 +281,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                 no new counter and no new business rule. When both queues are
                 empty it says so plainly, because an empty queue is normal and
                 must never read as a failure. */}
-            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-3">
+            <div className="r4m-agent-next-step mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-3">
               <span className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
                 {t.agentWorkflowLabel}
               </span>
@@ -416,10 +416,10 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
           )}
 
           {/* Quick Confirmation Actions */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="r4m-agent-quickactions grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Confirm finder dropoff */}
-            <div className="space-y-4 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 shadow-raised">
+            <div className="r4m-agent-dropoffcard space-y-4 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 shadow-raised">
               <div className="flex items-center gap-2 text-[var(--appearance-text-primary)]">
                 <ShieldCheck size={ICON_SIZE.heading} className="text-accent-orange" aria-hidden={true} />
                 <h3 className="text-caption font-extrabold uppercase tracking-widest">{t.confirmDropBtn}</h3>
@@ -452,7 +452,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
             </div>
 
             {/* Hub rules note */}
-            <div className="space-y-1 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-5 text-small text-[var(--appearance-text-secondary)]">
+            <div className="r4m-agent-goldenrule space-y-1 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-5 text-small text-[var(--appearance-text-secondary)]">
               <span className="font-bold block">Hub Handover Golden Rule:</span>
               <span>Always visually match the name on the owner national ID against the document name on the system before typing collection codes! Incorrect handovers result in permanent agent suspension.</span>
             </div>
@@ -472,7 +472,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
               the agent keeps reading the last server truth while fresh data
               loads. */}
           <div id="agent-work-queue" className="space-y-6 scroll-mt-24">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="r4m-agent-queuehead flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-subsection font-extrabold text-[var(--appearance-text-primary)]">{t.agentQueue}</h2>
               <div className="flex items-center gap-3">
                 {props.queueLoading && (
@@ -506,6 +506,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                 {props.expectedDropoffs.length === 0 ? (
                   <EmptyState
                     icon={Inbox}
+                    className="r4m-agent-empty"
                     title={t.agentDropoffsEmpty}
                     description={t.agentDropoffQueueEmptyExplain}
                   />
@@ -623,6 +624,7 @@ export default function AgentHub({ t, ...props }: AgentHubProps) {
                 {props.holdingPickups.length === 0 ? (
                   <EmptyState
                     icon={PackageOpen}
+                    className="r4m-agent-empty"
                     title={t.agentHandoversEmpty}
                     description={t.agentHandoverQueueEmptyExplain}
                   />
