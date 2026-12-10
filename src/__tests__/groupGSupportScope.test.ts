@@ -33,6 +33,9 @@ describe('Group G page-scope wiring', () => {
     const app = read('src/App.tsx');
     expect(admin).toContain('data-r4m-page={!token ? "staff-auth" : undefined}');
     expect(app).toContain('<R4mPage page={agentToken ? "agent" : "staff-auth"}');
+    expect(app).toContain('const staffAuthEntry = !customerMode');
+    expect(app).toContain('{!staffAuthEntry && (<PublicNav');
+    expect(app).toContain('{!staffAuthEntry');
     // The existing authentication component remains the sole owner of its
     // phone/code handlers, endpoints, resend and registration behaviour.
     const agent = read('src/components/AgentView.tsx');
