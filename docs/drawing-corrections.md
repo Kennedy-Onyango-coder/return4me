@@ -189,6 +189,11 @@ restyle anything else in the drawing while removing the element.
 
 | Exact drawing copy / element | Classification | Evidence and correction |
 |---|---|---|
+
+| “Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:21`. The public chooser has only Owner/Claimant and Agent choices; Admin uses the separate `/console` gate (`src/App.tsx:266-271`). Removed the inaccurate statement. |
+| “Enter your phone number and we’ll email you a one-time code.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:32`. The chooser never requests credentials; phone/email-code authentication remains on `/account` and `/agent_portal`. Removed from the reference. |
+| “You're returned to where you were straight after signing in.” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:59`. The current handoff uses `navigate('/account', 'home')` (`src/App.tsx:1125-1128`); it does not promise a return-to-origin flow. Removed this unsupported promise. |
+| “Tracking a claim needs a Return4me account.” | IMPLEMENTED | `reference/jsx/Auth--sign-in.tsx:59`; retained as the compact helper in `src/components/SignInView.tsx`. |
 | “Welcome back” | DRAWN-NOT-LIVE | `design/return4me-design-handoff/reference/jsx/Auth--sign-in.tsx:28-31`. The live chooser heading is “Sign in to Return4me” (`src/components/SignInView.tsx:49-52`); the drawn title is not an authentication state. The reference keeps the page-level sign-in heading only. |
 | “Sign in”, “Register” tabs | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:35-42`, `Auth--sign-in-code.tsx:35-42`, `Auth--register.tsx:35-42`. The public chooser has no modes or tab state (`SignInView.tsx:18-28,39-42)); the account surfaces own their respective auth paths. Removed from the reference states. |
 | “Phone number”, placeholder “07XX XXX XXX”, “Send sign-in code” | DRAWN-NOT-LIVE | `reference/jsx/Auth--sign-in.tsx:46-54`. `SignInView.tsx:18-28` explicitly forbids credentials or session logic on this page. Removed; no phone field or code request was added. |
