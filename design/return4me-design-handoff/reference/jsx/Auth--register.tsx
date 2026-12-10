@@ -29,6 +29,9 @@ export default function AuthRegisterReference() {
             <p style={{ margin: "8px 0 0", color: "#3D4D44", lineHeight: "1.6" }}>
               Return4me has two kinds of account. Choose the one that matches you.
             </p>
+            <p style={{ margin: "12px 0 0", padding: "12px 14px", borderRadius: "12px", background: "#F1ECDF", fontSize: "13px", color: "#3D4D44", lineHeight: "1.5" }}>
+              Tracking a claim needs a Return4me account.
+            </p>
           </div>
           </div>
       </div>
