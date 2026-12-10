@@ -74,7 +74,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   const requirements: Array<{ icon: LucideIcon; text: string }> = [
     {
       icon: Store,
-      text: 'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front',
+      text: 'A business or shop name, a fixed location open to the public, and a clear photograph of the shop front. Required: upload a clear, readable photo, up to 5MB.',
     },
     {
       icon: Smartphone,
@@ -82,7 +82,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
     },
     {
       icon: IdCard,
-      text: 'A national ID for vetting, plus a photo of the ID document itself',
+      text: 'A national ID for vetting, plus a photo of the ID document itself. Required: upload a clear, readable photo, up to 5MB. The ID photo is kept private and visible only to authorised reviewers.',
     },
     {
       icon: Mail,
