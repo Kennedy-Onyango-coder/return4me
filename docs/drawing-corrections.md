@@ -219,3 +219,44 @@ Evidence (measured after the edit, `npm run build` → `dist/`):
 `npm run lint` and `npm run build` both exit 0.
 
 Status: APPLIED (both copies, all six sheets).
+
+---
+
+## GROUP F — `Agent`, `AgentStates`, `SocialPosts` (audit stage)
+
+Audits: `artifacts/audit/Agent.md`, `AgentStates.md`, `SocialPosts.md`. Nothing in
+this group has been `APPLIED` yet: the drawn elements below are `RECORDED`, and they
+are removed in one pass per board once that board's port is final (the same rule as
+group H — removing an element moves the reference geometry, so it is done once,
+against a settled live layout, not per measurement).
+
+### `Agent--queue` · `--handovers` · `--earnings` · `--payout`
+
+| element the drawing shows | why it is not built | status |
+|---|---|---|
+| the toolbar `Last 30 days` period select | `/api/agents/queue` takes no window: it returns what is in the agent's queue NOW (`src/services/agentApi.ts`, `GET /api/agents/queue`). A client-side window over the loaded rows would let an agent read a narrowed list as proof that nothing older is waiting. | RECORDED |
+| an export control on the queue toolbar | no route in this build exports anything, and a browser-side CSV of an agent's queue is new data egress with no audit row behind it. | RECORDED |
+| `Withdraw now` on the earnings frame | no agent endpoint initiates a payout; amounts only leave through the admin settlement path. The live card prints `totalEarned` / `pendingSettlementEarnings` and both are server-computed. | RECORDED |
+| the `Instant payout` switch and the `Bank account` tab on the payout frame | `config/payoutDestinations.ts` pays Personal M-Pesa only, and `/api/agents/payout-settings` returns ONE masked Personal M-Pesa destination. A bank tab would offer a destination the executor refuses. | RECORDED |
+| the per-row overflow menu on the handovers frames | no endpoint behind it: the row carries exactly two actions, `Confirm viewing` and `Confirm handover`. | RECORDED |
+
+### `AgentStates`
+
+| element the drawing shows | why it is not built | status |
+|---|---|---|
+| the whole `Application rejected` screen (reason from the reviewer, `What to fix`, `Fix and resubmit`, `Decision — Rejected on 6 Dec by Amina Yusuf`) | **no live state exists.** The queue error card knows three headings — pending approval, account suspended, hub unavailable (`AgentView.tsx:1223-1227`) — and no agent endpoint or DTO carries a rejection reason, a reviewer, a decision time or a re-application path (`AgentApiError` carries a message and a code only). Building it would invent all four. | RECORDED — board not ported |
+| `Edit my application` on the vetting frame | the registration wizard renders only while signed out (`AgentView.tsx:953` gates it on `!token`) and no agent endpoint patches a submitted application. | RECORDED |
+| the `Application received 5 Dec, 14:02` / `Documents checked` / `Site check` timeline with timestamps | no endpoint returns an application-status history; the live card prints the three process steps as text. The port keeps the steps and prints no timestamp it cannot source. | RECORDED |
+| `Cancel this change` on the payout frame | `agentApi` has no cancel endpoint (only `GET /api/agents/payout-settings` and `POST …/change-request`); cancelling a destination change is an administrator action. | RECORDED |
+| the drawn `Equity bank ••• 6621` requested destination | bank destinations are not supported by the payout policy at all; the live notice prints `masked_proposed_destination` for a Personal M-Pesa number. | RECORDED |
+| `Contact support` / `Policies & support` | **kept**: already live as a link row on the hub (`AgentView.tsx:1387-1399`, incl. `mailto:support@return4me.co.ke`). The port restyles it, it does not rebuild it. | APPLIED — kept, restyled |
+
+### `SocialPosts` — all five frames
+
+| element the drawing shows | why it is not built | status |
+|---|---|---|
+| the five template canvases (`feed 4:5`, `square 1:1`, `story 9:16`, plus the Telegram and X caption variants) | the board is an **export studio** (`Social post templates`, `Exports at 1080 × 1350`, `reference/jsx/SocialPosts--feed.tsx:16-62`). The artwork is produced at export time by a design tool; the app has no renderer, so a React canvas would be a second, drifting source of the published look. | RECORDED — whole board |
+| the `Image size` and `Caption for` segmented controls | they switch between the five drawn states; nothing live consumes the choice — no export call, no caption record, no platform target. | RECORDED |
+| the export-dimensions strip | there is no export endpoint; printing dimensions the app cannot produce is a claim about a capability it does not have. | RECORDED |
+| everything else on the board (sample listings, captions) | mockup copy; the live console never composes public captions in the browser. | RECORDED |
+

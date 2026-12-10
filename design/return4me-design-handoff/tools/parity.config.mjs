@@ -291,6 +291,124 @@ const mockClaimantSession = async (page, claims = [claimRow(1, 'escrow_held')]) 
 };
 
 /**
+ * GROUP F — the signed-in AGENT session (`/agent_portal`).
+ *
+ * An agent's session is a localStorage token (`agent_token` — written by
+ * `App.tsx:428`, the same key the app itself reads) plus one queue read. The mock
+ * below writes that one key and answers the endpoint the server answers, exactly
+ * as `mockAdminConsole` seeds `admin_token` above: no auth code, role guard or
+ * endpoint is touched, and nothing here ships in the bundle.
+ *
+ * The queue payload is the real `AgentQueueResponse` (`src/types/agent.ts`):
+ * `{ agent, earnings, pendingDropoffs, holdingItems }`. Every amount is a server
+ * input here — the browser never derives money — and the row fields are the ones
+ * `AgentHub.itemContextLabel` / `itemLocationLabel` / `ItemMetadata` read.
+ */
+const AGENT_SELF = {
+  business_name: 'Furusato Japanese Restaurant',
+  location_address: 'Off General Mathenge Roundabout, Westlands',
+  payout_method_type: 'Personal M-Pesa',
+  mpesa_till_or_paybill: '0722 ••• 410',
+  shop_photo_url: null,
+  has_shop_photo: true,
+  has_id_document: true,
+};
+
+const AGENT_EARNINGS = {
+  totalEarned: 12400,
+  completedPayoutsCount: 9,
+  pendingSettlementEarnings: 1600,
+  pendingSettlementsCount: 1,
+  disputedSettlementEarnings: 0,
+  disputedSettlementsCount: 0,
+  reviewRequiredEarnings: 0,
+  reviewRequiredCount: 0,
+};
+
+const agentQueueRow = (n, over = {}) => ({
+  id: `R4M-71${n}HQR`,
+  status: 'awaiting_dropoff',
+  category_id: 'national-id',
+  category_name: 'National ID Card',
+  description: 'National ID card in a navy wallet',
+  location_description: 'Outside the market gate',
+  county: 'Nairobi',
+  found_area: 'Kamukunji',
+  created_at: '2026-12-05T09:20:00.000Z',
+  ...over,
+});
+
+const AGENT_QUEUE = {
+  agent: AGENT_SELF,
+  earnings: AGENT_EARNINGS,
+  pendingDropoffs: [
+    agentQueueRow(1),
+    agentQueueRow(2, { id: 'R4M-712HQR', description: 'Paper punch', found_area: 'Starehe' }),
+  ],
+  holdingItems: [
+    agentQueueRow(3, {
+      id: 'R4M-713HQR',
+      status: 'at_agent',
+      category_name: 'Wallet',
+      description: 'Brown leather wallet',
+      associatedClaim: {
+        id: 'CLAIM-7',
+        status: 'awaiting_agent_confirmation',
+        agent_confirmed_at: null,
+        owner_identifying_details: null,
+        security_answers: {},
+      },
+    }),
+  ],
+};
+
+/** A payout destination on file, masked, with no change request in flight. */
+const AGENT_PAYOUT_SETTINGS = {
+  payout: {
+    method: 'Personal M-Pesa',
+    masked_destination: '0722 ••• 410',
+    eligible: true,
+    risk_class: 'standard',
+    format_check_only: true,
+    phone_ownership_verified: true,
+    phone_ownership_verified_at: '2026-01-04T08:00:00.000Z',
+    admin_call_attested: true,
+    admin_call_attested_at: '2026-01-04T09:30:00.000Z',
+  },
+  verification: {
+    verification_available: false,
+    channel: 'none',
+    configured_channel: 'none',
+    reason: 'no_delivery_channel_configured',
+    message: 'Phone verification is not available in this deployment: no SMS or WhatsApp delivery channel is configured. No verification code has been sent.',
+  },
+  pending_request: null,
+  latest_request: null,
+};
+
+/**
+ * The one agent session the GROUP F states share.
+ *
+ * `queue` is the whole answer to `GET /api/agents/queue`, so a state can stand in
+ * an ACTIVE agent (the hub), or an applicant the server refuses with
+ * `AGENT_PENDING_APPROVAL` (the vetting screen), without a second mock helper.
+ */
+const mockAgentSession = async (page, { queue = AGENT_QUEUE, queueFailure = null, payoutSettings = AGENT_PAYOUT_SETTINGS } = {}) => {
+  await page.addInitScript(() => {
+    try { window.localStorage.setItem('agent_token', 'parity.agent.token'); } catch { /* restricted storage */ }
+  });
+  await page.route('**/api/agents/queue', (route) => (
+    queueFailure
+      ? route.fulfill({ status: queueFailure.status || 403, json: { error: queueFailure.message, code: queueFailure.code } })
+      : route.fulfill({ json: queue })
+  ));
+  await page.route('**/api/agents/payout-settings', (route) => route.fulfill({ json: payoutSettings }));
+  await page.route('**/api/customer/me', (route) => route.fulfill({ json: { signedIn: false } }));
+  await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
+  await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
+};
+
+/**
  * The appearance the artboard's DarkMode frames draw.
  *
  * The live AppearanceControl persists `return4me.appearance` through
@@ -1236,11 +1354,26 @@ const adminOpsStates = () => ({
   'AdminOps--categories-form-dialog': consoleNotMapped(`${CONSOLE_DETAIL_REASON} (Categories → catalogue form)`),
 });
 
-// The agent hub is a single page, so its five drawn frames have no per-frame live
-// counterpart to compare against (see the note at the states that use this).
-const agentFrameReason = () => ({
+// GROUP F — the agent portal (`/agent_portal`). The hub is a single page, so its
+// five drawn frames have no per-frame live counterpart to compare against (see the
+// note at the states that use this). Each entry now NAMES the section it draws, so
+// the reason records which part of the live page the frame maps onto instead of one
+// blanket sentence, and `mockAgentSession` supplies the session the frames need.
+// Removing a `skip:` line after the restyle lands turns that entry into a measured
+// state; leaving it in place is what keeps the run comparable today.
+const agentFrameReason = (section) => ({
   route: '/agent_portal',
-  skip: 'the agent hub is one page — queue, drop-offs, handovers, earnings and payout settings are stacked sections, not tabs — so a full-page capture cannot be compared with one of the five drawn frames; the hub is measured once, as the page it is, by scripts/audit-responsive.mjs',
+  setup: async (page) => { await mockAgentSession(page); },
+  skip: `the agent hub is one page — queue, drop-offs, handovers, earnings and payout settings are stacked sections, not tabs — so a full-page capture cannot be compared with the "${section}" frame alone; the hub is measured once, as the page it is, by scripts/audit-responsive.mjs`,
+  mask: [],
+});
+
+// AgentStates — the drawn board's own screens. Each one states what the live page
+// really has (audit: artifacts/audit/AgentStates.md).
+const agentStateReason = (reason, options = {}) => ({
+  route: '/agent_portal',
+  setup: async (page) => { await mockAgentSession(page, options); },
+  skip: reason,
   mask: [],
 });
 
@@ -1261,12 +1394,22 @@ const adminPublishingStates = () => ({
   'AdminPublishing--takedown-dialog': consoleNotMapped(PUBLISHING_REASON),
 });
 
+// GROUP F — SocialPosts. The five frames are not five screens: they are the feed
+// (4:5), square (1:1) and story (9:16) canvases of a social-art EXPORT STUDIO, plus
+// the Telegram and X caption variants of the same canvas. The title is "Social post
+// templates" and the strip under the controls says "Exports at 1080 × 1350"
+// (reference/jsx/SocialPosts--feed.tsx:16-62). Nothing live renders a template, stores
+// a caption or exports an image: the admin Social section is a publication DELIVERY
+// monitor (`SocialPublicationMonitor`, AdminView.tsx:200) plus a server-enforced
+// emergency pause (AdminView.tsx:3809-3825). See artifacts/audit/SocialPosts.md.
+const SOCIAL_POSTS_REASON = 'the drawing is a social-art export studio (feed/square/story canvases plus per-platform captions, exported at 1080 × 1350); the live admin Social section is a delivery monitor and an emergency pause, and no image renderer, caption store or export route exists in this build';
+
 const socialPostsStates = () => ({
-  'SocialPosts--feed': consoleNotMapped(PUBLISHING_REASON),
-  'SocialPosts--square': consoleNotMapped(PUBLISHING_REASON),
-  'SocialPosts--story': consoleNotMapped(PUBLISHING_REASON),
-  'SocialPosts--feed-telegram': consoleNotMapped(PUBLISHING_REASON),
-  'SocialPosts--feed-x': consoleNotMapped(PUBLISHING_REASON),
+  'SocialPosts--feed': consoleNotMapped(SOCIAL_POSTS_REASON),
+  'SocialPosts--square': consoleNotMapped(SOCIAL_POSTS_REASON),
+  'SocialPosts--story': consoleNotMapped(SOCIAL_POSTS_REASON),
+  'SocialPosts--feed-telegram': consoleNotMapped(SOCIAL_POSTS_REASON),
+  'SocialPosts--feed-x': consoleNotMapped(SOCIAL_POSTS_REASON),
 });
 
 export default {
@@ -1812,11 +1955,62 @@ export default {
   // a harness judgement about where a frame ends. The hub is measured as the single
   // surface it is by scripts/audit-responsive.mjs; these five are listed with that
   // reason rather than given a number nobody could act on.
-  'Agent--queue': agentFrameReason(),
-  'Agent--handovers': agentFrameReason(),
-  'Agent--handovers-verified': agentFrameReason(),
-  'Agent--earnings': agentFrameReason(),
-  'Agent--payout': agentFrameReason(),
+  'Agent--queue': agentFrameReason('queue, drop-off code, Review/Reject'),
+  'Agent--handovers': agentFrameReason('holding items awaiting a handover'),
+  'Agent--handovers-verified': agentFrameReason('holding items whose handover is confirmed'),
+  'Agent--earnings': agentFrameReason('earnings (completed and pending settlement)'),
+  'Agent--payout': agentFrameReason('payout settings'),
+
+  // GROUP F — AgentStates. The drawn board is four screens of the portal; the live
+  // page has one of them (see artifacts/audit/AgentStates.md).
+  //
+  // `vetting` IS reachable: a pending applicant's queue read fails with
+  // `AGENT_PENDING_APPROVAL` and AgentView renders the queue-failure card with the
+  // heading "Application pending approval" (AgentView.tsx:1216-1247) — the same
+  // card the drawing's timeline would restyle. `payout change pending` is reachable
+  // too, but only as the `pending_request` block of the ACTIVE hub's payout card.
+  // `rejected` has NO live state at all: no agent DTO carries a rejection reason, a
+  // reviewer, a decision time or a re-application path.
+  'AgentStates--vetting': agentStateReason(
+    'reachable live, but only as one card inside the hub page: the applicant\'s queue read fails with AGENT_PENDING_APPROVAL and AgentView renders the queue-failure card, so a full-page capture cannot be compared with the drawn timeline page until that card is restyled to it',
+    { queueFailure: { code: 'AGENT_PENDING_APPROVAL', message: 'Your application is still being reviewed. We will email you when a decision is made.' } },
+  ),
+  'AgentStates--rejected': agentStateReason(
+    'no live state exists: no agent endpoint or DTO carries a rejection reason, a reviewer name, a decision timestamp or a list of things to fix, and there is no re-application path — building the screen would invent all four',
+  ),
+  'AgentStates--payout-pending': agentStateReason(
+    'reachable live, but only as the pending_request block of the active hub\'s payout settings card, so a full-page capture cannot be compared with the drawn standalone page until the card is restyled to it',
+    {
+      payoutSettings: {
+        ...AGENT_PAYOUT_SETTINGS,
+        pending_request: {
+          id: 'PDC-9',
+          agent_id: 'AGENT-1',
+          status: 'pending_admin_approval',
+          masked_proposed_destination: '0712 ••• 662',
+          proposed_payout_method: 'Personal M-Pesa',
+          destination_format_eligible: true,
+          phone_verification: 'verified',
+          phone_verified_at: '2026-12-06T09:20:00.000Z',
+          attestation: 'attested',
+          attested_at: '2026-12-06T10:00:00.000Z',
+          attestation_method: 'phone_call',
+          admin_approval: 'not_requested',
+          admin_approved_at: null,
+          admin_rejected_at: null,
+          rejection_reason: null,
+          created_at: '2026-12-06T09:20:00.000Z',
+          expires_at: '2026-12-20T09:20:00.000Z',
+          activated_at: null,
+          can_activate: false,
+          activation_blockers: [],
+        },
+      },
+    },
+  ),
+  'AgentStates--policies': agentStateReason(
+    'the drawn screen is a standalone policies page; live, the same links are a nav inside the active hub ("Agent policies and support", AgentView.tsx:1387-1399), so a full-page capture cannot be compared with it',
+  ),
 
   // ADMIN (/console). The drawn default state IS the Overview section, and the
   // paused-publishing frame is that same console with social publishing paused.
