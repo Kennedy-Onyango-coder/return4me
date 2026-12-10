@@ -595,6 +595,12 @@ try {
   if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound' || !offlineState.transition.includes('transform')) {
     throw new Error(`Group G offline state did not preserve the current page: ${JSON.stringify(offlineState)}`);
   }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const offlineReduced = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-offline-card button');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (offlineReduced.property !== 'none' && offlineReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G offline reduced-motion transition is active: ${JSON.stringify(offlineReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
   await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('online'))` });
   await sleep(120);
   const onlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
@@ -745,6 +751,12 @@ try {
       crashState.detailsOpen !== false || crashState.footer || !crashState.nav || crashState.retry !== 'Reload Application' || !crashState.transition.includes('transform')) {
     throw new Error(`Group G ErrorBoundary crash state mismatch: ${JSON.stringify(crashState)}`);
   }
+  await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  const crashReduced = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-crash-retry');const style=button?getComputedStyle(button):null;return {property:style?.transitionProperty??'',duration:style?.transitionDuration??''};})()`);
+  if (crashReduced.property !== 'none' && crashReduced.duration.split(',').some(value => parseFloat(value) > 0.00001)) {
+    throw new Error(`Group G crash reduced-motion transition is active: ${JSON.stringify(crashReduced)}`);
+  }
+  await call('Emulation.setEmulatedMedia', { features: [] });
   await call('Network.setBlockedURLs', { urls: [] });
   await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_admin_fixture');localStorage.removeItem('__group_g_agent_fixture');localStorage.removeItem('__group_g_activation_fixture');` });
 
