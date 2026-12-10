@@ -3547,7 +3547,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // exactly once, from one source.
 
   return (
-    <div className="r4m-admin-workspace w-full fade-in">
+    <div className={`r4m-admin-workspace w-full fade-in ${!token ? "r4m-ui" : ""}`} data-r4m-page={!token ? "staff-auth" : undefined}>
       
       {/* 1. SECURE ADMIN AUTHENTICATION GATE — restyled in UX-14.
           This is the ONLY unauthenticated surface in this file. Everything below
