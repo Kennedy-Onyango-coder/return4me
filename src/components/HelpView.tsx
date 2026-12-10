@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, Check, HandCoins, KeyRound, LifeBuoy, Mail, Smartphone } from 'lucide-react';
 import Button from './ui/Button';
 import SectionHeading from './ui/SectionHeading';
@@ -48,8 +48,9 @@ interface HelpViewProps {
 }
 
 export default function HelpView({ setView }: HelpViewProps) {
-
-
+  const [searchQuery, setSearchQuery] = useState('');
+  const matchesHelpQuery = (terms: string) =>
+    !searchQuery.trim() || terms.toLowerCase().includes(searchQuery.trim().toLowerCase());
 
   /** The order a visitor reads them in: identity, then money, then the item,
    *  then what to do when it does not go to plan. */
@@ -100,8 +101,29 @@ export default function HelpView({ setView }: HelpViewProps) {
         />
       </header>
 
+      <div className="r4m-help-search">
+        <label htmlFor="help-search" className="sr-only">Search help topics</label>
+        <input
+          id="help-search"
+          className="in"
+          type="search"
+          value={searchQuery}
+          onChange={(event) => setSearchQuery(event.target.value)}
+          placeholder="Search help"
+          autoComplete="off"
+        />
+      </div>
+
+      <p className="sr-only" aria-live="polite">
+        {searchQuery.trim()
+          ? `Showing matching help topics for ${searchQuery.trim()}.`
+          : 'Showing all help topics.'}
+      </p>
+
       <section
         aria-labelledby="help-email-title"
+        hidden={!matchesHelpQuery('email one-time code OTP verification activation password')}
+
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
@@ -129,6 +151,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-phone-title"
+        hidden={!matchesHelpQuery('phone number account identifier update change number')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
@@ -153,6 +176,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-fee-title"
+        hidden={!matchesHelpQuery('retrieval fee payment M-Pesa payout charges')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
@@ -177,6 +201,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-collect-title"
+        hidden={!matchesHelpQuery('collecting item pickup code handover agent location')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
@@ -201,6 +226,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-escalate-title"
+        hidden={!matchesHelpQuery('something wrong support claim reference dispute escalation')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <div className="inline-flex h-10 w-10 items-center justify-center rounded-standard bg-[var(--appearance-surface-muted)] text-[var(--appearance-primary)]">
@@ -222,6 +248,7 @@ export default function HelpView({ setView }: HelpViewProps) {
 
       <section
         aria-labelledby="help-contact-title"
+        hidden={!matchesHelpQuery('contact support privacy security email')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6"
       >
         <SectionHeading
@@ -248,8 +275,21 @@ export default function HelpView({ setView }: HelpViewProps) {
         </p>
       </section>
 
+      {searchQuery.trim() && ![
+        'email one-time code OTP verification activation password',
+        'phone number account identifier update change number',
+        'retrieval fee payment M-Pesa payout charges',
+        'collecting item pickup code handover agent location',
+        'something wrong support claim reference dispute escalation',
+        'contact support privacy security email',
+        'next steps sign in report lost found items',
+      ].some((terms) => matchesHelpQuery(terms)) && (
+        <p className="r4m-help-no-results" role="status">No help topics match that search. Try a different word.</p>
+      )}
+
       <section
         aria-labelledby="help-next-title"
+        hidden={!matchesHelpQuery('next steps sign in report lost found items')}
         className="card space-y-4 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-5 sm:p-6"
       >
         <SectionHeading
