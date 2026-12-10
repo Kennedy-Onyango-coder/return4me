@@ -854,6 +854,18 @@ export default function App() {
     </ErrorBoundary>
   );
 
+  // Reuse one AgentView element across the signed-out and authenticated
+  // layouts. This keeps both paths on the same handlers and App-owned category
+  // source without mounting duplicate implementations in separate branches.
+  const agentViewElement = (
+    <AgentView
+      token={agentToken}
+      setToken={handleSetAgentToken}
+      categories={categories}
+      refreshCategories={fetchCategories}
+    />
+  );
+
   // Authenticated surfaces get their own shell. Nothing below this line is the
   // public site: the public Navbar/footer are not rendered here at all.
   if (dashboardSurface) {
@@ -901,18 +913,6 @@ export default function App() {
       </DashboardShell>
     );
   }
-
-  // Reuse one AgentView element across the signed-out and authenticated
-  // layouts. This keeps both paths on the same handlers and App-owned category
-  // source without mounting duplicate implementations in separate branches.
-  const agentViewElement = (
-    <AgentView
-      token={agentToken}
-      setToken={handleSetAgentToken}
-      categories={categories}
-      refreshCategories={fetchCategories}
-    />
-  );
 
   return (
     <R4mPage page="shell" className="r4m-mockup-app min-h-screen text-[var(--appearance-text-primary)] flex flex-col antialiased">
