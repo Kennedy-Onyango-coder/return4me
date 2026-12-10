@@ -473,7 +473,7 @@ export default function CustomerDashboard({
   };
 
   return (
-    <div className="r4m-public-account-page r4m-claimant-account-page w-full">
+    <div className="r4m-ui r4m-public-account-page r4m-claimant-account-page w-full">
       {/*
         PHASE 15 BATCH 1 - PRIVATE DASHBOARD WORKSPACE.
         The navigation below contains exactly the destinations this surface
