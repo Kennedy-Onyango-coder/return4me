@@ -76,7 +76,7 @@ const WHY = section('agent-why-heading');
 const RESPONSIBILITIES = section('agent-responsibilities-heading');
 const REQUIREMENTS = section('agent-requirements-heading');
 const APPROVAL = section('agent-approval-heading');
-const CTA = section('agent-cta-heading', '\n    </div>');
+const CTA = section('agent-cta-heading', '\n    </main>');
 
 const SECTION_IDS = [
   'agent-hero-heading',
