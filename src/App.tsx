@@ -60,6 +60,7 @@ const TermsView = lazy(() => import('./components/TermsView'));
 // hand out one link, and lazy like every other non-home screen.
 const HelpView = lazy(() => import('./components/HelpView'));
 const NotFoundView = lazy(() => import('./components/NotFoundView'));
+const OfflineView = lazy(() => import('./components/OfflineView'));
 const CustomerAccountView = lazy(() => import('./components/CustomerAccountView'));
 // Phase 7B: the public /item/:id detail page. Lazy like the other non-home
 // screens — a visitor landing on the homepage never downloads it.
@@ -188,6 +189,23 @@ export default function App() {
       ? { kind: 'home' }
       : parsePublicRoute(window.location.pathname, window.location.search)
   );
+
+  // Keep the current route and its in-memory form state mounted while offline.
+  // The overlay is removed by the browser online event; Retry is an explicit
+  // full-page retry against the same URL.
+  const [isOffline, setIsOffline] = useState(
+    () => typeof navigator !== 'undefined' && navigator.onLine === false,
+  );
+  useEffect(() => {
+    const handleOffline = () => setIsOffline(true);
+    const handleOnline = () => setIsOffline(false);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('online', handleOnline);
+    };
+  }, []);
 
   // The item handed from /item/:id's "It's Mine" into the existing claim
   // journey. Null whenever the owner view was entered the old way (Navbar).
@@ -750,7 +768,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item' || route.kind === 'notFound');
+    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item' || route.kind === 'notFound' || isOffline);
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -894,7 +912,7 @@ export default function App() {
       </a>
 
       {/* Global Brand Navbar */}
-      {!staffAuthEntry && (<PublicNav
+      {(!staffAuthEntry || isOffline) && (<PublicNav
         appearance={appearancePreference}
         setAppearance={setAppearancePreference}
         currentView={currentView}
@@ -940,7 +958,15 @@ export default function App() {
             them is sufficient — it only ever needs to cover whichever one
             chunk is currently being fetched. HomeView is statically imported
             (landing page — must paint instantly), the rest are lazy. */}
-        {route.kind === 'notFound' ? (
+        {isOffline ? (
+          <ErrorBoundary fallbackTitle="Offline">
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <R4mPage page="support" className="r4m-support-page">
+                <OfflineView onRetry={() => window.location.reload()} />
+              </R4mPage>
+            </Suspense>
+          </ErrorBoundary>
+        ) : route.kind === 'notFound' ? (
           <ErrorBoundary fallbackTitle="Page Not Found">
             <Suspense fallback={<ViewLoadingFallback />}>
               <R4mPage page="support" className="r4m-support-page">
@@ -1209,7 +1235,8 @@ export default function App() {
           follow /item/:id here. The reason, the mechanism and the disclosure cost
           are identical — the Terms/Privacy links stay one nav step away on every
           other public page. */}
-      {!staffAuthEntry
+      {!isOffline
+        && !staffAuthEntry
         && route.kind !== 'item'
         && route.kind !== 'reportLost'
         && route.kind !== 'notFound'
