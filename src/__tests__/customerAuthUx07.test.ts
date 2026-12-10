@@ -94,6 +94,19 @@ const SURFACES: Array<[string, string]> = [
   ['activation landing', ACTIVATION],
 ];
 
+// GROUP D: /sign-in is now the drawn Auth artboard. It is painted with the
+// drawing's own palette (the same #0B3B26/#F1ECDF/#EFE9DB values
+// `styles/pages/auth.css` and the artboards use) and it is handed the customer
+// sign-in flow it must really run, so the token-vocabulary rules below stay with
+// the two surfaces that still own that vocabulary. The chooser keeps EVERY
+// security rule (no bearer, no token, no second copy of the session) and gains
+// an explicit artboard assertion instead of the token rule.
+const TOKEN_SURFACES: Array<[string, string]> = [
+  ['account gate', GATE],
+  ['activation landing', ACTIVATION],
+];
+
+
 // -----------------------------------------------------------------------------
 // The authentication contract is untouched
 // -----------------------------------------------------------------------------
@@ -348,7 +361,7 @@ describe('UX-07 the customer authentication surfaces speak the shared vocabulary
     // The literals below are the vocabulary UX-01 replaced: fixed colours that
     // do not flip in dark mode, and semantic names the token layer has since
     // renamed. None of them may reappear on a customer authentication surface.
-    for (const [name, code] of SURFACES) {
+    for (const [name, code] of TOKEN_SURFACES) {
       const leftovers = LEGACY_COLOUR_LITERALS.filter((literal) => code.includes(literal));
       expect(leftovers, name).toEqual([]);
       // …and what replaced them is the token layer, not another fixed value: a
@@ -356,6 +369,13 @@ describe('UX-07 the customer authentication surfaces speak the shared vocabulary
       expect(code, name).toContain('var(--appearance-');
       expect(code.match(/#[0-9a-fA-F]{3,8}\b/g), name).toEqual(null);
     }
+    // GROUP D — the drawn chooser paints the artboard's own values, because
+    // pages/auth.css is byte-identical to the handoff and its rules key off
+    // `[data-r4m-page="auth"]`; a token layer would not match the drawing. The
+    // assertion is that it renders INSIDE the drawn root and uses the drawn
+    // ink, so the artboard keeps applying to it.
+    expect(CHOOSER).toContain('data-r4m-page="auth"');
+    expect(CHOOSER).toContain('#0B3B26');
   });
 
   it('consumes only tokens the stylesheet actually declares', () => {
@@ -375,6 +395,13 @@ describe('UX-07 the customer authentication surfaces speak the shared vocabulary
     for (const [name, code] of SURFACES) {
       // No off-ladder caption size survives (the pre-UX-01 `text-[11px]` class).
       expect(code.match(/text-\[1[0-9]px\]/g), name).toEqual(null);
+    }
+    // GROUP D — the drawn chooser takes its radius and elevation from the
+    // artboard's own rules (`pages/auth.css` owns .in, .btn and .tabs; the
+    // drawing owns the panels), so the primitive-ladder assertion stays with the
+    // two surfaces that still render those primitives. The caption ladder above
+    // applies to all three.
+    for (const [name, code] of TOKEN_SURFACES) {
       // The panel radius and the raised elevation are the shared ladder steps
       // the rest of the site already renders with, not one-off values.
       expect(code, name).toMatch(/\brounded-(panel|standard)\b/);
