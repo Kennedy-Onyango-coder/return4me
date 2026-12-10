@@ -411,3 +411,55 @@
     padding: 24px;
   }
 }
+
+/* Public 404 artboard — shared PublicNav remains; App omits the site footer. */
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code {
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 140px;
+  font-weight: 800;
+  line-height: 1;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code span {
+  color: #EA7A1C;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found h1 {
+  margin: 10px 0 6px;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found > p {
+  max-width: 460px;
+  margin: 0 auto;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-support-not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found {
+    padding: 32px 16px 80px;
+  }
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found-code { font-size: 112px; }
+  .r4m-ui[data-r4m-page="support"] .r4m-support-not-found h1 { font-size: 28px; }
+}
