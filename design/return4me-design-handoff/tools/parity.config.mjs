@@ -1709,7 +1709,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'the inert drawn application form and placeholder footer links are removed; the live page keeps the existing /agent_portal registration handoff, the three real approval stages and the live-only responsibility copy',
+    note: 'the inert drawn application form and placeholder footer links are removed; the live page hands registration to /agent_portal, which remains the only registration surface, while keeping the three real approval stages and live-only responsibility copy',
   },
   'Auth--sign-in': {
     route: '/sign-in',
@@ -1717,7 +1717,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'the inert tabs and phone/code form are removed; the live split page keeps the Owner/Claimant and Agent choices and hands off to their existing authentication surfaces',
+    note: 'the inert tabs and phone/code form are removed; the live route is the two-account chooser, keeping Owner/Claimant and Agent choices and handing off to their existing authentication surfaces',
   },
   'Auth--sign-in-code': {
     route: '/sign-in',
@@ -1725,7 +1725,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'this reference state is corrected to the same live two-account chooser; emailed code entry remains on the destination account surface',
+    note: 'this reference state is corrected to the live two-account chooser; the destination surface does the emailed code entry',
   },
   'Auth--register': {
     route: '/sign-in',
@@ -1733,7 +1733,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'this reference state is corrected to the same live two-account chooser; registration remains on the existing destination account surface',
+    note: 'this reference state is corrected to the live two-account chooser; registration belongs to the account surface that the chooser opens',
   },
   // ---------------------------------------------------------------------------
   // GROUP H — THE DRAWN SIGNED-IN BOARDS
