@@ -40,10 +40,10 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
     });
   }, [anchor, onAnchorApplied]);
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in r4m-public-legal-content">
+    <div className="wrap rv max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in r4m-public-legal-content">
       {/* Header */}
       <div className="border-b border-brand-border pb-8">
-        <h1 className="text-4xl font-extrabold text-primary-green tracking-tight">
+        <h1 className="d text-4xl font-extrabold text-primary-green tracking-tight">
           {'Terms of Service'}
         </h1>
         <p className="text-stone-500 text-sm mt-2 font-mono">

@@ -3547,7 +3547,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   // exactly once, from one source.
 
   return (
-    <div className="r4m-admin-workspace w-full fade-in">
+    <div className={`r4m-admin-workspace w-full fade-in ${!token ? "r4m-ui" : ""}`} data-r4m-page={!token ? "staff-auth" : undefined}>
       
       {/* 1. SECURE ADMIN AUTHENTICATION GATE — restyled in UX-14.
           This is the ONLY unauthenticated surface in this file. Everything below
@@ -3578,7 +3578,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           text pretending to be a logo, and never by the generic shield), and
           this heading stays the ONE <h1> on the page while no token exists. */}
       {!token && (
-        <div className="mx-auto w-full max-w-md space-y-6 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 shadow-raised sm:p-8">
+        <div className="rv mx-auto w-full max-w-md space-y-6 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 shadow-raised sm:p-8">
           {/* UX-14 · A — identity, then what this page is, then who may use it.
               No slogan, no reassurance, no security claim the system cannot back
               up: the sentence in the middle is the existing one, verbatim. */}

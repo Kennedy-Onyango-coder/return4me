@@ -718,6 +718,12 @@ export default function App() {
         ? 'admin'
         : null;
 
+  // StaffAuth is a full-bleed entry surface. Keep the public navigation and
+  // footer off the signed-out staff routes; authenticated dashboards continue
+  // through DashboardShell above and are unaffected.
+  const staffAuthEntry = !customerMode
+    && ((currentView === 'agent' && !agentToken) || (currentView === 'admin' && !adminToken));
+
   // GROUP B — THE ARTBOARD-BLEED SURFACES.
   // Home was the first page ported to its approved artboard (Group A); Browse
   // (/lost) and the public item detail page (/item/:id) are the second group.
@@ -734,7 +740,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
+    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -832,12 +838,14 @@ export default function App() {
                its existing refresh callback, so AgentView no longer keeps a
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
+              <div className="rv w-full">
               <AgentView
                 token={agentToken}
                 setToken={handleSetAgentToken}
                 categories={categories}
                 refreshCategories={fetchCategories}
               />
+              </div>
             </R4mPage>
           )}
 
@@ -876,7 +884,7 @@ export default function App() {
       </a>
 
       {/* Global Brand Navbar */}
-      <PublicNav
+      {!staffAuthEntry && (<PublicNav
         appearance={appearancePreference}
         setAppearance={setAppearancePreference}
         currentView={currentView}
@@ -904,7 +912,7 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
-      />
+      />)}
 
       {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
           the item detail page). The public page grid (`max-w-7xl border-x
@@ -994,7 +1002,7 @@ export default function App() {
              not in anything App could re-render or push into history. */
           <ErrorBoundary fallbackTitle="Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-customer-activation-page">
+              <R4mPage page="support" className="r4m-customer-activation-page r4m-support-page">
               <CustomerActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(accountPath(), 'home')}
@@ -1015,7 +1023,7 @@ export default function App() {
              not in anything App could re-render, log or push into history. */
           <ErrorBoundary fallbackTitle="Agent Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="auth" className="r4m-agent-activation-page">
+              <R4mPage page="support" className="r4m-agent-activation-page r4m-support-page">
               <AgentActivationView
                 hasToken={route.hasToken}
                 onSignIn={() => navigate(pathForView('agent'), 'agent')}
@@ -1096,7 +1104,7 @@ export default function App() {
           )}
 
           {currentView === 'agent' && (
-            <div className="w-full p-4 sm:p-8">
+            <R4mPage page={agentToken ? "agent" : "staff-auth"} className={agentToken ? "r4m-agent-portal-page" : "r4m-staff-auth-agent-page"}>
               {/* PHASE 16.1 BATCH 3 (H-1 / M-6) — same App-level category source
                   as the dashboard render site above (both sites must agree). */}
               <AgentView
@@ -1105,7 +1113,7 @@ export default function App() {
                 categories={categories}
                 refreshCategories={fetchCategories}
               />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'admin' && (
@@ -1143,24 +1151,24 @@ export default function App() {
           )}
 
           {currentView === 'privacy' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <PrivacyView setView={setView} />
-            </div>
+            </R4mPage>
           )}
 
           {currentView === 'terms' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <TermsView setView={setView} anchor={termsAnchor} onAnchorApplied={clearTermsAnchor} />
-            </div>
+            </R4mPage>
           )}
 
           {/* Batch 13 — the public Help & FAQ surface. It is rendered only when
               the visitor really is on /help (or picked the footer/drawer entry),
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
-            <div className="r4m-public-legal-page w-full p-4 sm:p-8">
+            <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
               <HelpView setView={goToView} />
-            </div>
+            </R4mPage>
           )}
         </Suspense>
         )}
@@ -1178,7 +1186,8 @@ export default function App() {
           follow /item/:id here. The reason, the mechanism and the disclosure cost
           are identical — the Terms/Privacy links stay one nav step away on every
           other public page. */}
-      {route.kind !== 'item'
+      {!staffAuthEntry
+        && route.kind !== 'item'
         && route.kind !== 'reportLost'
         && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter

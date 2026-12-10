@@ -498,8 +498,58 @@ try {
     results.surfaces.push({ authenticated: true, view: 'admin', ...adminAuthenticated });
     screenshots.push(await captureFullPage(`admin-authenticated-${width}`));
   }
-  // Remove synthetic credentials before the isolated browser is closed.
+  // GROUP G — assert actual browser-computed motion on the live StaffAuth
+  // and Support routes. This runs in the same isolated Chromium acceptance job,
+  // after the synthetic authenticated dashboard checks and before credentials
+  // are discarded. It checks both the normal and reduced-motion media states.
   await evaluate("localStorage.removeItem('agent_token'); localStorage.removeItem('admin_token');");
+  await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  const motionRoutes = [
+    { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input' },
+    { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input' },
+    { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
+  ];
+  results.motion = [];
+  for (const route of motionRoutes) {
+    await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${route.path}` });
+    await sleep(900);
+    const normal = await evaluate(`(()=>{
+      const root=document.querySelector(${JSON.stringify(route.root)});
+      const entrance=root?.querySelector('.rv');
+      const control=root?.querySelector(${JSON.stringify(route.control)});
+      return {
+        root:!!root,
+        entrance:!!entrance,
+        animationName:entrance?getComputedStyle(entrance).animationName:'',
+        transitionProperty:control?getComputedStyle(control).transitionProperty:'',
+        transitionDuration:control?getComputedStyle(control).transitionDuration:'',
+      };
+    })()`);
+    if (!normal.root || !normal.entrance || normal.animationName !== 'r4m-rise' ||
+        !normal.transitionProperty.includes('border-color') && route.control === 'input' ||
+        !normal.transitionProperty.includes('transform') && route.control === 'button') {
+      throw new Error(`Group G computed motion missing on ${route.name}: ${JSON.stringify(normal)}`);
+    }
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await sleep(80);
+    const reduced = await evaluate(`(()=>{
+      const root=document.querySelector(${JSON.stringify(route.root)});
+      const entrance=root?.querySelector('.rv');
+      const control=root?.querySelector(${JSON.stringify(route.control)});
+      return {
+        animationName:entrance?getComputedStyle(entrance).animationName:'',
+        transitionDuration:control?getComputedStyle(control).transitionDuration:'',
+      };
+    })()`);
+    const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
+    if (reduced.animationName !== 'none' || !durations.length || durations.some(value => value !== 0)) {
+      throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
+    }
+    results.motion.push({ route: route.name, normal, reduced });
+    await call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+  }
+  // Synthetic credentials have already been removed above; do not restore them.
+
 
   if (errors.length) throw new Error(`Browser runtime exceptions: ${errors.join(' | ')}`);
   const outputPath = process.env.R4M_BROWSER_AUDIT_OUTPUT
