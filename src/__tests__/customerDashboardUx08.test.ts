@@ -369,7 +369,9 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
     // so each one is hidden — and there is exactly one hide per icon.
     const iconSizes = count(DASHBOARD, /size=\{ICON_SIZE\.[a-z]+\}/g);
     expect(iconSizes).toBe(10);
-    expect(count(DASHBOARD, /aria-hidden="true"/g)).toBe(iconSizes);
+    const iconElements = DASHBOARD.match(/<[A-Z][A-Za-z0-9]*\\s+size=\\{ICON_SIZE\\.[a-z]+\\}[^>]*>/g) ?? [];
+    expect(iconElements).toHaveLength(iconSizes);
+    expect(iconElements.every((element) => /aria-hidden="true"/.test(element))).toBe(true);
   });
 });
 
