@@ -54,6 +54,18 @@ describe('Group G page-scope wiring', () => {
   });
 
 
+  it('adds a working searchable Support topic field while retaining all existing help facts', () => {
+    const help = read('src/components/HelpView.tsx');
+    expect(help).toContain('id="help-search"');
+    expect(help).toContain('value={searchQuery}');
+    expect(help).toContain('onChange={(event) => setSearchQuery(event.target.value)}');
+    expect(help).toContain('matchesHelpQuery');
+    expect(help).toContain('No help topics match that search.');
+    expect(help).toContain('support@return4me.co.ke');
+    expect(help).toContain('privacy@return4me.co.ke');
+    expect(help).toContain('security@return4me.co.ke');
+  });
+
   it('ports Privacy and Terms into the drawn sticky contents rail without changing legal copy or privacy handlers', () => {
     const privacy = read('src/components/PrivacyView.tsx');
     const terms = read('src/components/TermsView.tsx');
