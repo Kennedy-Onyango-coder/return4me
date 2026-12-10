@@ -46,11 +46,32 @@ describe('Group G page-scope wiring', () => {
 
   it('maps the live Help, Privacy and Terms roots onto the Support wrap and entrance motion', () => {
     expect(read('src/components/HelpView.tsx')).toContain('className="wrap rv mx-auto w-full max-w-4xl');
-    expect(read('src/components/PrivacyView.tsx')).toContain('className="wrap rv r4m-public-legal-content');
-    expect(read('src/components/TermsView.tsx')).toContain('className="wrap rv max-w-4xl');
+    expect(read('src/components/PrivacyView.tsx')).toContain('className="wrap rv r4m-public-legal-content r4m-legal-document"');
+    expect(read('src/components/TermsView.tsx')).toContain('className="wrap rv r4m-public-legal-content r4m-legal-document"');
     const overrides = read('src/styles/r4m-ui/group-g-overrides.css');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="support"] .rv');
     expect(overrides).toContain('animation: r4m-rise .6s');
+  });
+
+
+  it('ports Privacy and Terms into the drawn sticky contents rail without changing legal copy or privacy handlers', () => {
+    const privacy = read('src/components/PrivacyView.tsx');
+    const terms = read('src/components/TermsView.tsx');
+    expect(privacy).toContain('aria-label="On this page"');
+    expect(terms).toContain('aria-label="On this page"');
+    for (let section = 1; section <= 10; section += 1) {
+      expect(privacy).toContain(`id="privacy-section-${section}"`);
+    }
+    for (let section = 1; section <= 13; section += 1) {
+      expect(terms).toContain(`id="terms-section-${section}"`);
+    }
+    expect(privacy).toContain("purpose: 'data_deletion'");
+    expect(privacy).toContain("fetch('/api/auth/request-data-deletion'");
+    expect(terms).toContain('id="fee-schedule"');
+    const overrides = read('src/styles/r4m-ui/group-g-overrides.css');
+    expect(overrides).toContain('.r4m-legal-layout');
+    expect(overrides).toContain('.r4m-legal-toc');
+    expect(overrides).toContain('@media (max-width: 760px)');
   });
 
   it('keeps copied StaffAuth and Support CSS out of the implementation diff', () => {
