@@ -124,8 +124,8 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
     <div className="r4m-agent-marketing fade-in rv text-body text-[var(--appearance-text-primary)]">
       <section className="r4m-agent-hero" aria-labelledby="agent-hero-heading">
         <div className="r4m-agent-hero-copy">
-          <p className="r4m-agent-eyebrow">For shops, restaurants &amp; receptions</p>
-          <h1 id="agent-hero-heading">Become a Return4me agent</h1>
+          <p className="r4m-agent-eyebrow text-caption">For shops, restaurants &amp; receptions</p>
+          <h1 id="agent-hero-heading" className="text-page text-display">Become a Return4me agent</h1>
           <p className="r4m-agent-lead text-body-large text-[var(--appearance-text-muted)]">
             Agents are the physical half of Return4me. You receive the items finders bring in, keep them safe, and hand them back to owners whose identity you have confirmed in person.
           </p>
@@ -175,7 +175,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
         <div className="r4m-agent-process-grid">
           <div>
             <p className="r4m-agent-eyebrow">How it works</p>
-            <div id="agent-responsibilities-heading" role="heading" aria-level={2} className="r4m-agent-section-title text-section">From drop-off to handover</div>
+            <SectionHeading titleId="agent-responsibilities-heading" titleClassName="text-section" eyebrow={"How it works"} title={"From drop-off to handover"} description={"Receive an item, keep it safe, verify the owner in person and complete the handover."} />
             <ol className="r4m-agent-steps">
               {handoverSteps.map((step, index) => (
                 <li key={step.title}>
@@ -267,7 +267,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
           </Button>
           <Button variant="inverse" size="lg" onClick={onSignIn}>Back to Sign In</Button>
         </div>
-        <div className="r4m-agent-faq border-[var(--appearance-border)] text-[var(--appearance-text-primary)]">
+        <div className="r4m-agent-faq">
           <div className="r4m-agent-faq-heading" role="heading" aria-level={2}>Agent FAQ</div>
           {faqs.map((faq) => (
             <details key={faq.question}>
