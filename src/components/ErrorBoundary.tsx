@@ -38,28 +38,33 @@ export default class ErrorBoundary extends React.Component<Props, State> {
     if (this.state.hasError) {
       return (
         <section className="r4m-support-crash" role="alert" aria-labelledby="r4m-crash-title">
-          <div className="r4m-support-crash-icon" aria-hidden="true">
-            <AlertCircle size={30} />
+          <div className="r4m-support-crash-card">
+            <span className="r4m-support-crash-icon" aria-hidden="true">
+              <AlertCircle size={30} />
+            </span>
+            <p className="r4m-support-crash-eyebrow">{this.props.fallbackTitle || 'Return4me'}</p>
+            <h1 id="r4m-crash-title">Something went wrong</h1>
+            <p className="r4m-support-crash-copy">
+              The application encountered a runtime exception. Your reports and claims remain in the system. Please reload to try again.
+            </p>
+            <div className="r4m-support-crash-actions">
+              <button
+                type="button"
+                aria-label="Reload Application"
+                onClick={() => window.location.reload()}
+                className="r4m-support-crash-retry"
+              >
+                Reload the page
+              </button>
+              <a href="/" className="r4m-support-crash-home">Back to home</a>
+            </div>
+            <details className="r4m-support-crash-details">
+              <summary>Technical details</summary>
+              <pre>{this.state.error?.toString()}{this.state.errorInfo?.componentStack || ''}</pre>
+            </details>
           </div>
-          <p className="r4m-support-crash-eyebrow">{this.props.fallbackTitle || 'Return4me'}</p>
-          <h1 id="r4m-crash-title">Something went wrong</h1>
-          <p className="r4m-support-crash-copy">
-            The application encountered a runtime exception. Please try again.
-          </p>
-          <button
-            type="button"
-            aria-label="Reload Application"
-            onClick={() => window.location.reload()}
-            className="r4m-support-crash-retry"
-          >
-            Try again
-          </button>
-          <details className="r4m-support-crash-details">
-            <summary>Technical details</summary>
-            <pre>{this.state.error?.toString()}{this.state.errorInfo?.componentStack || ''}</pre>
-          </details>
         </section>
-      );
+
     }
 
     return this.props.children;
