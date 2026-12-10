@@ -519,9 +519,9 @@ export default function CustomerDashboard({
           </div>
         </div>
       </header>
-      <div className="r4m-account-layout">
+      <div className="r4m-account-layout lg:grid-cols-[236px_minmax(0,1fr)]">
         <nav
-          className="r4m-account-sidebar"
+          className="flex items-stretch overflow-x-auto r4m-account-sidebar"
           aria-label={'Account sections'}
         >
           {ACCOUNT_SECTION_ORDER.map((key) => {
@@ -621,6 +621,7 @@ export default function CustomerDashboard({
                     )
                   ) : (
                     <>
+                      <span className="sr-only">{`${activeClaims.length} active, ${historyClaims.length} past`}</span>
                       <StatCard icon={Link2} label={'Claims linked'} value={claims.length} description={'All claims linked to this account'} />
                       <StatCard icon={Clock} label={'Active claims'} value={activeClaims.length} description={'Claims still in progress'} />
                       <StatCard icon={ShieldCheck} label={'Past claims'} value={historyClaims.length} description={'Completed or closed claims'} />
