@@ -1,0 +1,288 @@
+/* Group E claimant account presentation layer.
+   Deliberately separate from the mirrored account artboard stylesheet. */
+.r4m-claimant-account-page {
+  min-height: 100vh;
+  padding-bottom: 80px;
+  overflow-x: clip;
+  color: #0f2419;
+  background: #f7f4ec;
+}
+.r4m-claimant-account-page .r4m-account-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  width: 100%;
+  border-bottom: 1px solid #e4ddcc;
+  background: rgba(247, 244, 236, .94);
+  backdrop-filter: blur(14px);
+}
+.r4m-claimant-account-page .r4m-account-topbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: min(100%, 1384px);
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 10px 32px;
+}
+.r4m-claimant-account-page .r4m-account-brand {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+.r4m-claimant-account-page .r4m-account-brand img {
+  display: block;
+  width: auto;
+  height: 38px;
+}
+.r4m-claimant-account-page .r4m-account-label {
+  padding-left: 16px;
+  border-left: 1px solid #e4ddcc;
+  color: #0b3b26;
+  font-weight: 800;
+}
+.r4m-claimant-account-page .r4m-account-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  margin-left: auto;
+}
+.r4m-claimant-account-page .r4m-account-browse-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border: 1px solid #0b3b26;
+  border-radius: 12px;
+  color: #0b3b26;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.r4m-claimant-account-page .r4m-account-browse-link:hover {
+  background: #e3efe6;
+}
+.r4m-claimant-account-page .r4m-account-user {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 14px 5px 5px;
+  border: 1px solid #e4ddcc;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f2419;
+  font-size: 14px;
+  font-weight: 700;
+}
+.r4m-claimant-account-page .r4m-account-user > span:last-child {
+  overflow: hidden;
+  max-width: 180px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r4m-claimant-account-page .r4m-account-avatar {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e3efe6;
+  color: #0b3b26;
+  font-size: 13px;
+  font-weight: 800;
+}
+.r4m-claimant-account-page .r4m-account-layout {
+  display: grid;
+  grid-template-columns: minmax(220px, 256px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  width: min(100%, 1384px);
+  margin: 0 auto;
+  padding: 32px;
+}
+.r4m-claimant-account-page .r4m-account-sidebar {
+  position: sticky;
+  top: 96px;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid #e4ddcc;
+  border-radius: 22px;
+  background: #fff;
+}
+.r4m-claimant-account-page .r4m-account-sidebar button,
+.r4m-claimant-account-page .r4m-account-sidebar a {
+  display: flex;
+  min-height: 48px;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #3d4d44;
+  font: 700 14px 'Plus Jakarta Sans', sans-serif;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.r4m-claimant-account-page .r4m-account-sidebar button[aria-current="page"] {
+  background: #0b3b26;
+  color: #fff;
+}
+.r4m-claimant-account-page .r4m-account-sidebar button:not([aria-current="page"]):hover,
+.r4m-claimant-account-page .r4m-account-sidebar a:hover {
+  background: #eee8da;
+  color: #0b3b26;
+}
+.r4m-claimant-account-page .r4m-account-sidebar button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+.r4m-claimant-account-page .r4m-account-sidebar-divider {
+  height: 1px;
+  margin: 8px 6px;
+  background: #efe9db;
+}
+.r4m-claimant-account-page .r4m-account-main {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.r4m-claimant-account-page .r4m-account-main > div:first-child {
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e4ddcc;
+}
+.r4m-claimant-account-page .r4m-account-main > div:first-child h1 {
+  margin: 6px 0 0;
+  color: #0b3b26;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+.r4m-claimant-account-page .r4m-account-main > div:first-child p {
+  max-width: 760px;
+  margin-top: 10px;
+  color: #56655c;
+  line-height: 1.6;
+}
+.r4m-claimant-account-page .r4m-account-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.r4m-claimant-account-page .r4m-account-kpis > * {
+  min-width: 0;
+}
+.r4m-claimant-account-page .r4m-account-status-card {
+  display: flex;
+  min-height: 132px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #e4ddcc;
+  border-radius: 16px;
+  background: #fff;
+}
+.r4m-claimant-account-page .r4m-account-status-card span {
+  color: #56655c;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.r4m-claimant-account-page .r4m-account-status-card strong {
+  color: #0b3b26;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 30px;
+  line-height: 1.1;
+}
+.r4m-claimant-account-page .r4m-account-status-card small {
+  color: #56655c;
+  font-size: 12px;
+}
+.r4m-claimant-account-page a:focus-visible,
+.r4m-claimant-account-page button:focus-visible {
+  outline: 3px solid #b35a00;
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .r4m-claimant-account-page .r4m-account-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-top: 22px;
+  }
+  .r4m-claimant-account-page .r4m-account-sidebar {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .r4m-claimant-account-page .r4m-account-sidebar-divider {
+    display: none;
+  }
+  .r4m-claimant-account-page .r4m-account-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .r4m-claimant-account-page .r4m-account-topbar-inner {
+    min-height: 64px;
+    gap: 10px;
+    padding: 8px 16px;
+  }
+  .r4m-claimant-account-page .r4m-account-brand img {
+    height: 30px;
+  }
+  .r4m-claimant-account-page .r4m-account-label {
+    padding-left: 10px;
+    font-size: 13px;
+  }
+  .r4m-claimant-account-page .r4m-account-topbar-actions {
+    gap: 8px;
+  }
+  .r4m-claimant-account-page .r4m-account-browse-link {
+    min-height: 38px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .r4m-claimant-account-page .r4m-account-user {
+    gap: 0;
+    padding: 3px;
+  }
+  .r4m-claimant-account-page .r4m-account-user > span:last-child {
+    display: none;
+  }
+  .r4m-claimant-account-page .r4m-account-avatar {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+  .r4m-claimant-account-page .r4m-account-layout {
+    padding: 18px 16px 48px;
+  }
+  .r4m-claimant-account-page .r4m-account-sidebar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px;
+  }
+  .r4m-claimant-account-page .r4m-account-sidebar button,
+  .r4m-claimant-account-page .r4m-account-sidebar a {
+    min-height: 46px;
+    gap: 8px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .r4m-claimant-account-page .r4m-account-kpis {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
