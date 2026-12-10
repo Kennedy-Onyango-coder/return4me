@@ -59,6 +59,7 @@ const TermsView = lazy(() => import('./components/TermsView'));
 // Batch 13 — the public Help & FAQ surface. Addressable at /help so support can
 // hand out one link, and lazy like every other non-home screen.
 const HelpView = lazy(() => import('./components/HelpView'));
+const NotFoundView = lazy(() => import('./components/NotFoundView'));
 const CustomerAccountView = lazy(() => import('./components/CustomerAccountView'));
 // Phase 7B: the public /item/:id detail page. Lazy like the other non-home
 // screens — a visitor landing on the homepage never downloads it.
@@ -281,6 +282,11 @@ export default function App() {
 
       setCustomerMode(false);
 
+      if (next.kind === 'notFound') {
+        setView('home');
+        return;
+      }
+
       const forcedView = viewForRoute(next);
       if (forcedView) {
         setView(forcedView);
@@ -385,6 +391,10 @@ export default function App() {
     // PHASE 11A: /report-lost renders from `route`, not from `currentView`, so
     // it needs its own title branch — otherwise the reported page would
     // announce whichever screen the visitor happened to arrive from.
+    if (route.kind === 'notFound') {
+      document.title = 'Page not found | Return4me';
+      return;
+    }
     if (route.kind === 'reportLost') {
       document.title = 'Report a Lost Item | Return4me';
       return;
@@ -740,7 +750,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
+    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item' || route.kind === 'notFound');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -930,7 +940,18 @@ export default function App() {
             them is sufficient — it only ever needs to cover whichever one
             chunk is currently being fetched. HomeView is statically imported
             (landing page — must paint instantly), the rest are lazy. */}
-        {route.kind === 'finderTracking' ? (
+        {route.kind === 'notFound' ? (
+          <ErrorBoundary fallbackTitle="Page Not Found">
+            <Suspense fallback={<ViewLoadingFallback />}>
+              <R4mPage page="support" className="r4m-support-page">
+                <NotFoundView
+                  onHome={() => navigate('/', 'home')}
+                  onBrowseFound={() => navigate('/lost', 'owner')}
+                />
+              </R4mPage>
+            </Suspense>
+          </ErrorBoundary>
+        ) : route.kind === 'finderTracking' ? (
           /* FJ-02B — public shell, no account required. The component reads the
              bearer token from the URL fragment and never puts it in route state. */
           <ErrorBoundary fallbackTitle="Private Tracking Page Crash">
@@ -1191,6 +1212,7 @@ export default function App() {
       {!staffAuthEntry
         && route.kind !== 'item'
         && route.kind !== 'reportLost'
+        && route.kind !== 'notFound'
         && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter
           /* GROUP B — the browse page draws its own compact artboard footer. */
