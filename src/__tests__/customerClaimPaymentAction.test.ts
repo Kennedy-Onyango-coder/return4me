@@ -236,7 +236,7 @@ describe('5: the existing customer flow is untouched', () => {
     // and every icon stays on the ICON_SIZE ladder, each hidden once.
     expect(count(DASHBOARD, /<button\s/g)).toBe(1);
     const iconSizes = count(DASHBOARD, /size=\{ICON_SIZE\.[a-z]+\}/g);
-    const iconElements = DASHBOARD.match(/<[A-Z][A-Za-z0-9]*\\s+size=\\{ICON_SIZE\\.[a-z]+\\}[^>]*>/g) ?? [];
+    const iconElements = DASHBOARD.match(/<[A-Z][A-Za-z0-9]*\s+size=\{ICON_SIZE\.[a-z]+\}[^>]*>/g) ?? [];
     expect(iconElements).toHaveLength(iconSizes);
     expect(iconElements.every((element) => /aria-hidden="true"/.test(element))).toBe(true);
   });
