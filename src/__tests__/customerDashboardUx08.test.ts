@@ -277,7 +277,7 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
     expect(DASHBOARD).not.toMatch(/<div[^>]*onClick=/);
     // All five destinations stay one labelled click away.
     expect(DASHBOARD).toContain(
-      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'lost', 'claims', 'notifications', 'security'];",
+      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];",
     );
   });
 
@@ -340,7 +340,8 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
     // All five rendered sections point at that single heading.
     expect(count(DASHBOARD, /aria-labelledby="account-section-heading"/g)).toBe(5);
     // ...and its title/description still come from the section table.
-    expect(DASHBOARD).toContain('{sectionCopy.title}');
+    expect(DASHBOARD).toContain("tab === 'overview' ? 'Hi '");
+    expect(DASHBOARD).toContain(': sectionCopy.title');
     expect(DASHBOARD).toContain('{sectionCopy.description}');
   });
 
