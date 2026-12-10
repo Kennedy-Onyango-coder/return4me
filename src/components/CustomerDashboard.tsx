@@ -505,7 +505,7 @@ export default function CustomerDashboard({
           <span className="r4m-account-label">My Account</span>
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
-            <div className="r4m-account-user" aria-label={'Signed in as ' + customer.full_name}>
+            <div className="r4m-account-user" aria-label="Signed in user">
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
               <span>{customer.full_name}</span>
             </div>
@@ -540,9 +540,9 @@ export default function CustomerDashboard({
           })}
           <div className="r4m-account-sidebar-divider" />
           <a className="r4m-account-sidebar-link" href="/report-lost">Report a lost item</a>
-          <button className="r4m-account-sidebar-link" type="button" onClick={onSignOut} disabled={signingOut}>
+          <Button className="r4m-account-sidebar-link" variant="ghost" size="md" onClick={onSignOut} loading={signingOut}>
             {signingOut ? 'Signing out…' : 'Sign out'}
-          </button>
+          </Button>
         </nav>
 
         <div className="r4m-account-main min-w-0 space-y-5">
@@ -584,15 +584,7 @@ export default function CustomerDashboard({
                       </Badge>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={onSignOut}
-                    loading={signingOut}
-                    className="self-start sm:self-auto shrink-0"
-                  >
-                    {'Sign out'}
-                  </Button>
+
                 </div>
               </div>
 
