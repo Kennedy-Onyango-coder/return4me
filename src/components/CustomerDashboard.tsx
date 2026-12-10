@@ -506,8 +506,15 @@ export default function CustomerDashboard({
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
             <div className="r4m-account-user" aria-label="Signed in user">
+              <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
-              <span>{customer.full_name}</span>
+              <span className="r4m-account-user-copy">
+                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
+                <small>{maskPhone(customer.phone)}</small>
+              </span>
+              <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
+                {customer.status === 'active' ? 'Active' : customer.status}
+              </Badge>
             </div>
           </div>
         </div>
@@ -545,7 +552,7 @@ export default function CustomerDashboard({
           </Button>
         </nav>
 
-        <div className="r4m-account-main min-w-0 space-y-5">
+        <main className="r4m-account-main min-w-0 space-y-5">
           {/* PAGE TITLE - the workspace's ONE page-level heading. It belongs to
               the active section, so every rendered section has exactly one, and
               the title/description come from the same table that drives the
@@ -566,28 +573,6 @@ export default function CustomerDashboard({
               request of its own and the sections keep owning their own steps. */}
           {tab === 'overview' && (
             <section className="space-y-6" aria-labelledby="account-section-heading">
-              {/* IDENTITY BAND - the same fields, the same masking and the same
-                  single Sign out control this surface already had. The name is a
-                  plain element, not a heading: the page title above owns that
-                  role, so a rendered section never carries two of them. */}
-              <div className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-5 sm:p-6">
-                <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-text-muted)]">
-                  {'Signed in as'}
-                </p>
-                <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
-                    <p className="mt-1 text-small text-[var(--appearance-text-muted)] tabular-nums">{maskPhone(customer.phone)}</p>
-                    <div className="mt-2.5">
-                      <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
-                        {customer.status === 'active' ? 'Active' : customer.status}
-                      </Badge>
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-
               {/* WHERE YOUR ITEMS STAND - the account's current state, derived
                   from the claims this component has ALREADY loaded; no request
                   is made here. The lost-report collection is owned by
@@ -879,7 +864,7 @@ export default function CustomerDashboard({
         )}
       </section>
       )}
-        </div>
+        </main>
       </div>
     </div>
   );
