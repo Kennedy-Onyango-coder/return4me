@@ -54,3 +54,19 @@ for some keyframe names in separate component states).
    `prefers-reduced-motion: reduce`.
 3. Populate this table with actual computed values and mark every row PASS only after
    Chromium has measured it. Zero missing mappings is a hard gate.
+
+## Implementation update
+
+The live AdminView authentication card now carries `.rv`, and the existing AgentView
+is wrapped in an App-owned `.rv` container without editing AgentView. The Group G
+override maps those live elements to the `r4m-rise .6s cubic-bezier(.2,.7,.2,1) both`
+animation. The same override maps live text inputs and buttons to drawn transitions
+and supplies a scoped reduced-motion override. Support legal content has a width
+bridge only; its state-specific entrance/transition classes still need mapping.
+
+The new `groupGMotionContract.test.ts` asserts source declarations, live class
+wiring and reduced-motion rules. This is a source-contract test, **not** a browser
+computed-style test. The computed values remain NOT MEASURED; the full motion gate
+is not passed. The remaining scan/pop/flip/spin/pulse/fade/dialog/toast effects must
+be connected to the actual states that contain those elements, then verified in
+Chromium.
