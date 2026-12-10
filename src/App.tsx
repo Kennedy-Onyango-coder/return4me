@@ -1003,13 +1003,11 @@ export default function App() {
           <ErrorBoundary fallbackTitle="Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
               <R4mPage page="support" className="r4m-customer-activation-page r4m-support-page">
-              <div className="rv r4m-activation-motion">
-                <CustomerActivationView
-                  hasToken={route.hasToken}
-                  onSignIn={() => navigate(accountPath(), 'home')}
-                  onExit={() => navigate('/', 'home')}
-                />
-              </div>
+              <CustomerActivationView
+                hasToken={route.hasToken}
+                onSignIn={() => navigate(accountPath(), 'home')}
+                onExit={() => navigate('/', 'home')}
+              />
               </R4mPage>
             </Suspense>
           </ErrorBoundary>
@@ -1026,13 +1024,11 @@ export default function App() {
           <ErrorBoundary fallbackTitle="Agent Activation Page Crash">
             <Suspense fallback={<ViewLoadingFallback />}>
               <R4mPage page="support" className="r4m-agent-activation-page r4m-support-page">
-              <div className="rv r4m-activation-motion">
-                <AgentActivationView
-                  hasToken={route.hasToken}
-                  onSignIn={() => navigate(pathForView('agent'), 'agent')}
-                  onExit={() => navigate('/', 'home')}
-                />
-              </div>
+              <AgentActivationView
+                hasToken={route.hasToken}
+                onSignIn={() => navigate(pathForView('agent'), 'agent')}
+                onExit={() => navigate('/', 'home')}
+              />
               </R4mPage>
             </Suspense>
           </ErrorBoundary>
