@@ -205,3 +205,30 @@
     font-size: 36px;
   }
 }
+
+/* Live counterparts of the Support artboard's shared control motion. */
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document button,
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document a,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content button,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a {
+  transition: transform .2s, background .2s, box-shadow .25s, border-color .2s, color .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid #D9D1BE;
+  border-radius: 12px;
+  background: #fff;
+  color: #0F2419;
+  font: 500 15px 'Plus Jakarta Sans',sans-serif;
+  transition: border-color .2s, box-shadow .2s;
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document input:not([type="checkbox"]):not([type="radio"]):focus {
+  outline: none;
+  border-color: #145236;
+  box-shadow: 0 0 0 4px rgba(20,82,54,.15);
+}
+.r4m-ui[data-r4m-page="support"] .r4m-legal-document a:hover,
+.r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a:hover {
+  color: #0B3B26;
+}
