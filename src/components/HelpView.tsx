@@ -92,7 +92,7 @@ export default function HelpView({ setView }: HelpViewProps) {
   ];
 
   return (
-    <div className="wrap rv mx-auto w-full max-w-4xl space-y-8 r4m-public-legal-content">
+    <div className="wrap mx-auto w-full max-w-4xl space-y-8 r4m-public-legal-content">
       <header className="space-y-3 r4m-help-page-header">
         <SectionHeading
           eyebrow={'Help & FAQ'}
