@@ -957,3 +957,33 @@
   .r4m-support-crash-retry,
   .r4m-support-crash-home { transition: none; }
 }
+
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child > span:first-child {
+  display: none;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child h1 {
+  font-size: 0;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card .mx-auto.w-full.max-w-md > div:first-child h1::before {
+  content: "Welcome back";
+  display: block;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card:has(#agent-otp) .mx-auto.w-full.max-w-md > div:first-child h1::before {
+  content: "Check your email";
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-card #agent-otp {
+  max-width: 280px;
+  min-height: 64px;
+  margin-inline: auto;
+  text-align: center;
+  font-family: 'JetBrains Mono',ui-monospace,monospace;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: .42em;
+  font-variant-numeric: tabular-nums;
+}
