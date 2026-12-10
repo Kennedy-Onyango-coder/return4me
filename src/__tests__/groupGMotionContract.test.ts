@@ -33,7 +33,7 @@ describe('Group G motion source contract', () => {
     expect(admin).toContain('className="rv mx-auto w-full max-w-md');
     expect(app).toContain('<div className="rv w-full">');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="staff-auth"] .rv');
-    expect(overrides).toContain('animation: r4m-rise .6s');
+    expect(overrides).toContain('animation: r4m-rise .55s');
     expect(overrides).toContain('transition: border-color .2s,box-shadow .2s');
     expect(overrides).toContain('prefers-reduced-motion: reduce');
     expect(overrides).toContain('animation: none !important');
