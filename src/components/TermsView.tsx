@@ -40,9 +40,9 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
     });
   }, [anchor, onAnchorApplied]);
   return (
-    <div className="wrap rv max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in r4m-public-legal-content">
+    <div className="wrap rv r4m-public-legal-content r4m-legal-document">
       {/* Header */}
-      <div className="border-b border-brand-border pb-8">
+      <div className="border-b border-brand-border pb-8 text-center">
         <h1 className="d text-4xl font-extrabold text-primary-green tracking-tight">
           {'Terms of Service'}
         </h1>
@@ -51,6 +51,17 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </p>
       </div>
 
+      <div className="r4m-legal-layout">
+        <nav className="r4m-legal-toc card" aria-label="On this page">
+          <p className="r4m-legal-toc-title">ON THIS PAGE</p>
+          <a href="#terms-section-1" aria-current="location">Using Return4me</a>
+          <a href="#terms-section-3">The platform</a>
+          <a href="#terms-section-5">Payments</a>
+          <a href="#terms-section-9">Agent commitments</a>
+          <a href="#terms-section-10">Prohibited activities</a>
+          <a href="#terms-section-13">Payment and settlement</a>
+        </nav>
+        <article className="r4m-legal-article card">
       {/* Core principles */}
       <div className="border-l-2 border-accent-orange pl-6 space-y-4 text-sm text-stone-600">
         <p className="flex">
@@ -83,7 +94,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
       <div className="space-y-8 text-stone-700 text-sm leading-relaxed">
         
         {/* Section 1 */}
-        <section className="space-y-3">
+        <section id="terms-section-1" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">1.</span> Contractual Acceptance
           </h2>
@@ -93,7 +104,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 2 */}
-        <section className="space-y-3">
+        <section id="terms-section-2" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">2.</span> User Eligibility
           </h2>
@@ -103,7 +114,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 3 */}
-        <section className="space-y-3">
+        <section id="terms-section-3" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">3.</span> Nature of the Platform
           </h2>
@@ -125,7 +136,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
             "Fee Schedule" link can land on the schedule instead of the top of
             the document. `scroll-mt-24` keeps the heading clear of the sticky
             navbar when the jump lands. */}
-        <section id="fee-schedule" className="space-y-3 scroll-mt-24">
+        <section id="terms-section-4" id="fee-schedule" className="space-y-3 scroll-mt-24">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">4.</span> Fee Schedule and Settlement
           </h2>
@@ -135,7 +146,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 5 */}
-        <section className="space-y-3">
+        <section id="terms-section-5" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">5.</span> M-Pesa Payments and Payouts
           </h2>
@@ -157,7 +168,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 6 */}
-        <section className="space-y-3">
+        <section id="terms-section-6" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">6.</span> Limitation of Liability
           </h2>
@@ -170,7 +181,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 7 */}
-        <section className="space-y-3">
+        <section id="terms-section-7" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">7.</span> Refunds and Payment Reversals
           </h2>
@@ -188,7 +199,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 8 */}
-        <section className="space-y-3">
+        <section id="terms-section-8" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">8.</span> Ownership Disputes
           </h2>
@@ -198,7 +209,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 9 */}
-        <section className="space-y-3">
+        <section id="terms-section-9" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">9.</span> Agent Commitments & Conduct
           </h2>
@@ -220,7 +231,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 10 */}
-        <section className="space-y-3">
+        <section id="terms-section-10" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">10.</span> Prohibited Activities
           </h2>
@@ -242,7 +253,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 11 */}
-        <section className="space-y-3">
+        <section id="terms-section-11" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">11.</span> Dispute Resolution and Governing Law
           </h2>
@@ -255,7 +266,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 12 */}
-        <section className="space-y-3">
+        <section id="terms-section-12" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">12.</span> Changes to these Terms
           </h2>
@@ -265,7 +276,7 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
         </section>
 
         {/* Section 13 */}
-        <section className="space-y-3">
+        <section id="terms-section-13" className="space-y-3">
           <h2 className="text-lg font-extrabold text-primary-green flex items-center gap-2">
             <span className="text-accent-orange">13.</span> Physical Verification, Payment Window and Settlement Review
           </h2>
@@ -282,6 +293,9 @@ export default function TermsView({ setView, anchor, onAnchorApplied }: TermsVie
           </div>
         </section>
 
+      </div>
+
+        </article>
       </div>
 
       {/* Navigation Footer button */}
