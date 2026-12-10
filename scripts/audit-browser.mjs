@@ -735,7 +735,7 @@ try {
   if (customerActivated.heading !== 'Your account is ready' || !customerActivated.transition.includes('transform')) throw new Error(`Group G customer activation success state mismatch: ${JSON.stringify(customerActivated)}`);
   await setActivationFixture('expired','/activate-email?token=group-g-customer-fixture');
   const customerExpired = await evaluate(`document.querySelector('.r4m-customer-activation-page h1')?.textContent?.trim()||''`);
-  if (!customerExpired.toLowerCase().includes('activation link has expired')) throw new Error(`Group G customer activation expired state mismatch: ${customerExpired}`);
+  if (customerExpired !== 'This activation link cannot be used') throw new Error(`Group G customer activation expired state mismatch: ${customerExpired}`);
   await setActivationFixture('agent','/activate-agent-email?token=group-g-agent-fixture');
   const agentActivated = await evaluate(`(()=>{const button=document.querySelector('.r4m-agent-activation-page button');return {heading:document.querySelector('.r4m-agent-activation-page h1')?.textContent?.trim()||'',transition:button?getComputedStyle(button).transitionProperty:''};})()`);
   if (!agentActivated.heading.toLowerCase().includes('agent email is verified') || !agentActivated.transition.includes('transform')) throw new Error(`Group G agent activation state mismatch: ${JSON.stringify(agentActivated)}`);
