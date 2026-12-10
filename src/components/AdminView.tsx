@@ -34,7 +34,7 @@ import {
 // PROGRAMME 1 — the sidebar's icons come from the nav registry
 // (admin/shell/adminNavRegistry.ts) through `item.icon`; the lucide list below is
 // what this file draws itself.
-import { ShieldCheck, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
+import { ShieldCheck, LockKeyhole, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
 // BATCH 1 (shared admin visual language) — the console reuses the SAME design
 // system every other surface uses. These are presentation primitives only:
 // they hold no data, make no requests and change no behaviour.
@@ -550,6 +550,37 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [passcode, setPasscode] = useState('');
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
+  const [authLocked, setAuthLocked] = useState(false);
+  const [authLockSeconds, setAuthLockSeconds] = useState<number | null>(null);
+
+  // The rate limiter is the source of truth. A countdown is shown only when
+  // its existing Retry-After / RateLimit-Reset response header supplies one.
+  useEffect(() => {
+    if (authLockSeconds === null) return;
+    if (authLockSeconds <= 0) {
+      setAuthLocked(false);
+      setAuthLockSeconds(null);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setAuthLockSeconds((seconds) => seconds === null ? null : Math.max(0, seconds - 1));
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [authLockSeconds]);
+
+  const readAuthRetrySeconds = (response: Response): number | null => {
+    const retryAfter = response.headers.get('retry-after');
+    const resetAfter = response.headers.get('ratelimit-reset');
+    const numeric = Number(retryAfter || resetAfter);
+    if (Number.isFinite(numeric) && numeric > 0) return Math.ceil(numeric);
+    if (retryAfter) {
+      const retryAt = Date.parse(retryAfter);
+      if (Number.isFinite(retryAt) && retryAt > Date.now()) {
+        return Math.ceil((retryAt - Date.now()) / 1000);
+      }
+    }
+    return null;
+  };
 
   // Dashboard Stats & Lists states
   // PROGRAMME 1 — the two sections this batch adds are part of the console's
@@ -1698,6 +1729,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const handleAdminAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    setAuthLocked(false);
+    setAuthLockSeconds(null);
     setAuthLoading(true);
 
     try {
@@ -1709,6 +1742,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       const data = await response.json();
       if (!response.ok) {
+        if (response.status === 429) {
+          setAuthLocked(true);
+          setAuthLockSeconds(readAuthRetrySeconds(response));
+        }
         throw new Error(data.error || 'Incorrect password');
       }
 
@@ -1733,6 +1770,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const handleTwoFactorVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError('');
+    setAuthLocked(false);
+    setAuthLockSeconds(null);
     setTwoFactorLoading(true);
 
     try {
@@ -1744,6 +1783,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       const data = await response.json();
       if (!response.ok) {
+        if (response.status === 429) {
+          setAuthLocked(true);
+          setAuthLockSeconds(readAuthRetrySeconds(response));
+        }
         throw new Error(data.error || 'Incorrect 2FA code');
       }
 
@@ -3617,11 +3660,37 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               existing semantics never say WHICH credential was wrong, and UX-14
               adds no such disclosure. No native alert()/prompt()/confirm() is
               used anywhere in this gate. */}
-          {authError && (
-            <Banner kind="error">
-              <span>{authError}</span>
-            </Banner>
-          )}
+          {authLocked ? (
+            <div className="r4m-staff-auth-lockout" role="alert">
+              <span className="r4m-staff-auth-lockout-icon" aria-hidden="true">
+                <LockKeyhole size={26} />
+              </span>
+              <h2>Sign-in temporarily limited</h2>
+              <p className="r4m-staff-auth-lockout-copy">
+                {authError || 'Too many administrator sign-in attempts. Please wait before trying again.'}
+              </p>
+              {authLockSeconds !== null && (
+                <div className="r4m-staff-auth-lockout-timer">
+                  <span>TRY AGAIN IN</span>
+                  <strong>
+                    {String(Math.floor(authLockSeconds / 60)).padStart(2, '0')}:{String(authLockSeconds % 60).padStart(2, '0')}
+                  </strong>
+                </div>
+              )}
+              <p className="r4m-staff-auth-lockout-help">
+                If this was not you, tell another administrator so they can review the audit log.
+              </p>
+              <Button type="button" variant="outline" disabled>
+                Sign in
+              </Button>
+            </div>
+          ) : (
+            <>
+              {authError && (
+                <Banner kind="error">
+                  <span>{authError}</span>
+                </Banner>
+              )}
 
           {/* UX-14 · B — the credential step, then the existing 2FA code step.
               Same two branches, same handlers, same endpoints, byte-identical
@@ -3716,6 +3785,8 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                     : ('Unlock System Console'))}
             </Button>
           </form>
+            </>
+          )}
           </div>
           <p className="r4m-staff-auth-audit-note">
             Administrators only. Every sign-in is recorded.
