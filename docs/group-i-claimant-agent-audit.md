@@ -20,7 +20,7 @@ Do not create a client-only status or imply an action succeeded unless the autho
 | Account profile | `src/components/customer/CustomerAccountSecurity.tsx`, `src/routes/customerAccount.ts` | Display name update is authenticated. Email/phone are changed only through a pending identity-change request and a six-digit email code. Email change code goes to the new email; phone change code goes to the current verified email. Existing identity remains active until successful verification. |
 | Sessions | Same files | Authenticated session/device listing and a single “sign out other devices” operation. No arbitrary per-session revoke endpoint is exposed. |
 | Data export | Same files | Authenticated server-generated data export. |
-| Data deletion | Same files; `POST /api/customer/account/erasure` | Irreversible account erasure requires the current phone's login-purpose code plus explicit confirmation. PII is redacted and customer claim links removed; claims, ledger and audit history remain. Do not portray a request as completed before server confirmation. |
+| Data deletion | `src/routes/customerAccount.ts`; `POST /api/customer/account/erasure` | The authenticated erasure endpoint exists and requires the current phone's login-purpose code plus explicit confirmation. PII is redacted and customer claim links removed; claims, ledger and audit history remain. **Gap:** `CustomerAccountSecurity.tsx` currently exposes data export but no deletion-request UI, and no in-panel challenge-issuance action was found. Do not present a drawn deletion flow as live until the current challenge-issuance contract and UI are traced end-to-end. |
 | Claim payment | `src/components/customer/ClaimPaymentAction.tsx`, `src/routes/claimPayments.ts` | Only server-payable `pending_payment` claims expose the payment action. The client uses the existing ownership-auth, claim-bound payment session, initiate and status endpoints. Amount is server-computed; browser never declares payment success. Prompt/poll/wait/error/confirmed presentation must remain tied to the returned session/claim state. |
 | Link this claim | `src/routes/customerClaims.ts` and the customer account claim view | Requires a signed-in customer, exact owner-phone match, verified account email, rate-limited emailed OTP, and claim-specific security answers. The dedicated link flow deliberately avoids the public claim verification route so linking cannot mutate claim lifecycle. Existing links and links owned by another customer are handled distinctly without claim enumeration. |
 
@@ -55,3 +55,16 @@ Reference JSX/CSS are read-only. Preserve exact class names, layout, responsive 
 5. Record drawn states with no live behaviour in the PR evidence rather than inventing support.
 6. Run full typecheck/lint, tests, production build, dependency/secret security, browser acceptance, 1440/390 visual parity and previously passing board regressions.
 7. Keep PR draft/unmerged until the complete Group I DONE GATE and CI are green.
+
+
+## Parity baseline and confirmed Group I gaps
+
+The existing `design/return4me-design-handoff/tools/parity.config.mjs` maps the older Claimant board states only. It has no `ClaimantMore--*` entries. The AgentStates entries are currently explicitly skipped:
+- Vetting is reachable only as a queue-failure card inside the full Agent Hub shell, not as the standalone timeline artboard.
+- Rejected has no agent-facing typed status/reason/reviewer/decision-time DTO or re-application path; do not build it from invented values.
+- Payout change pending is only a block in the active Hub's payout settings card, not a standalone page.
+- Policies/support links are embedded in the active Hub rather than a standalone page.
+
+The live Account & Security component supports profile name, verified email/phone changes, session listing/revocation and data export. It does not currently expose account erasure. Notifications and claim linking are live components; link claim is part of the My Claims interaction, not a separate page. Payment initiation and server confirmation exist for `pending_payment`; every other payment terminal state must be rendered from the customer-safe claim DTO and must not be synthesized by the browser.
+
+These are layout/state reachability gaps, not permission to weaken the existing APIs. Group I must separate live behaviour from design-only states in the parity report.
