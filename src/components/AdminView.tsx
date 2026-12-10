@@ -3649,7 +3649,7 @@ export default function AdminView(props: AdminViewProps) {
           text pretending to be a logo, and never by the generic shield), and
           this heading stays the ONE <h1> on the page while no token exists. */}
       {!token && (
-        <div className="rv r4m-staff-auth-card-shell mx-auto w-full max-w-md rounded-panel shadow-raised border-[var(--appearance-border)] bg-[var(--appearance-surface)]">
+        <div className="rv r4m-staff-auth-card-shell mx-auto w-full max-w-md rounded-panel shadow-raised border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-6 sm:p-8">
           <div className="r4m-staff-auth-brand">
             <span className="r4m-staff-auth-brand-mark">
               <img
@@ -3661,7 +3661,7 @@ export default function AdminView(props: AdminViewProps) {
             </span>
             <span className="d">Admin Console</span>
           </div>
-          <div className="r4m-staff-auth-card p-6 sm:p-8">
+          <div className="r4m-staff-auth-card">
             {/* The drawn sign-in hierarchy is retained; the live-only access
                 restriction stays visible as a compact disclosure below it. */}
             <div className="r4m-staff-auth-intro">
