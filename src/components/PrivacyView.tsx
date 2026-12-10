@@ -103,14 +103,14 @@ export default function PrivacyView({ setView }: PrivacyViewProps) {
   };
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in">
+    <div className="wrap rv r4m-public-legal-content max-w-4xl mx-auto px-6 py-12 space-y-12 fade-in">
       {/* Header */}
       <div className="border-b border-brand-border pb-8 text-center sm:text-left">
         <span className="inline-flex items-center space-x-1 bg-emerald-50 text-primary-green border border-emerald-100 font-extrabold px-3 py-1 rounded-full text-xs uppercase mb-4">
           <ShieldCheck size={12} />
           <span>{'Kenya Data Protection Act, 2019'}</span>
         </span>
-        <h1 className="text-4xl font-extrabold text-primary-green tracking-tight">
+        <h1 className="d text-4xl font-extrabold text-primary-green tracking-tight">
           {'Privacy Policy'}
         </h1>
         <p className="text-stone-500 text-sm mt-2 font-mono">
