@@ -37,6 +37,11 @@ describe('Group G motion source contract', () => {
     expect(overrides).toContain('.r4m-staff-auth-card-shell');
     expect(overrides).toContain('background-image: repeating-linear-gradient(135deg');
     expect(overrides).toContain('.r4m-staff-auth-audit-note');
+    expect(admin).toContain('response.status === 429');
+    expect(admin).toContain('readAuthRetrySeconds(response)');
+    expect(admin).toContain('Sign-in temporarily limited');
+    expect(admin).toContain('authLockSeconds !== null');
+    expect(admin).toContain('TRY AGAIN IN');
     expect(app).toContain('<div className="rv w-full">');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="staff-auth"] .rv');
     expect(overrides).toContain('animation: r4m-rise .55s');
