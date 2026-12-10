@@ -34,7 +34,7 @@ import {
 // PROGRAMME 1 — the sidebar's icons come from the nav registry
 // (admin/shell/adminNavRegistry.ts) through `item.icon`; the lucide list below is
 // what this file draws itself.
-import { ShieldCheck, LockKeyhole, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
+import { ShieldCheck, LockKeyhole, Clock, BarChart2, Users, FileCheck, HelpCircle, Loader2, ArrowRight, AlertTriangle, RefreshCw, CheckCircle, ShieldAlert, Copy, Package, PackageSearch, ClipboardList, FileSearch, X, ScrollText, BellRing, Menu } from 'lucide-react';
 // BATCH 1 (shared admin visual language) — the console reuses the SAME design
 // system every other surface uses. These are presentation primitives only:
 // they hold no data, make no requests and change no behaviour.
@@ -551,6 +551,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [authLocked, setAuthLocked] = useState(false);
+  const [authExpired, setAuthExpired] = useState(false);
   const [authLockSeconds, setAuthLockSeconds] = useState<number | null>(null);
 
   // The rate limiter is the source of truth. A countdown is shown only when
@@ -1218,6 +1219,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       if (response.status === 401 || response.status === 403) {
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1381,6 +1383,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       if (response.status === 401 || response.status === 403) {
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1655,6 +1658,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
 
       if (response.status === 401 || response.status === 403) {
         setToken(null);
+        setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
         );
         return;
@@ -1730,6 +1734,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     e.preventDefault();
     setAuthError('');
     setAuthLocked(false);
+    setAuthExpired(false);
     setAuthLockSeconds(null);
     setAuthLoading(true);
 
@@ -1786,6 +1791,11 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
         if (response.status === 429) {
           setAuthLocked(true);
           setAuthLockSeconds(readAuthRetrySeconds(response));
+        }
+        if (response.status === 401 && String(data.error || '').toLowerCase().includes('session expired')) {
+          setAuthExpired(true);
+          setPendingTwoFactorToken(null);
+          setTwoFactorCode('');
         }
         throw new Error(data.error || 'Incorrect 2FA code');
       }
@@ -3660,7 +3670,32 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
               existing semantics never say WHICH credential was wrong, and UX-14
               adds no such disclosure. No native alert()/prompt()/confirm() is
               used anywhere in this gate. */}
-          {authLocked ? (
+          {authExpired ? (
+            <div className="r4m-staff-auth-expired" role="alert">
+              <span className="r4m-staff-auth-expired-icon" aria-hidden="true">
+                <Clock size={26} />
+              </span>
+              <h1>Your session ended</h1>
+              <p className="r4m-staff-auth-expired-copy">
+                {authError || 'Your administrator session has expired or is invalid. Please sign in again.'}
+              </p>
+              <Button
+                type="button"
+                variant="primary"
+                onClick={() => {
+                  setAuthExpired(false);
+                  setAuthError('');
+                  setPendingTwoFactorToken(null);
+                  setTwoFactorCode('');
+                }}
+              >
+                Sign in again
+              </Button>
+              <p className="r4m-staff-auth-expired-help">
+                Money actions ask for your password again, even when you are signed in.
+              </p>
+            </div>
+          ) : authLocked ? (
             <div className="r4m-staff-auth-lockout" role="alert">
               <span className="r4m-staff-auth-lockout-icon" aria-hidden="true">
                 <LockKeyhole size={26} />
