@@ -20,7 +20,7 @@ interface SignInViewProps {
 
 export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent }: SignInViewProps) {
   return (
-    <main className="r4m-entry-split" aria-label="Sign in to Return4me">
+    <main className="r4m-entry-split fade-in rv" aria-label="Sign in to Return4me">
       <section className="r4m-entry-visual" aria-label="Return4me in the community">
         <img
           className="r4m-entry-photo"
