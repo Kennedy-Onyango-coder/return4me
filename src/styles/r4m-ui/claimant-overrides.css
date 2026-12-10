@@ -120,7 +120,7 @@
 }
 .r4m-claimant-account-page .r4m-account-layout {
   display: grid;
-  grid-template-columns: minmax(220px, 256px) minmax(0, 1fr);
+  grid-template-columns: 236px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
   width: min(100%, 1384px);
@@ -138,6 +138,7 @@
   border: 1px solid #e4ddcc;
   border-radius: 22px;
   background: #fff;
+  overflow-x: visible;
 }
 .r4m-claimant-account-page .r4m-account-sidebar button,
 .r4m-claimant-account-page .r4m-account-sidebar a {
@@ -253,8 +254,15 @@
   }
   .r4m-claimant-account-page .r4m-account-sidebar {
     position: static;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .r4m-claimant-account-page .r4m-account-sidebar button,
+  .r4m-claimant-account-page .r4m-account-sidebar a {
+    width: auto;
+    flex: 0 0 auto;
   }
   .r4m-claimant-account-page .r4m-account-sidebar-divider {
     display: none;
@@ -305,7 +313,6 @@
     padding: 18px 16px 48px;
   }
   .r4m-claimant-account-page .r4m-account-sidebar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     padding: 8px;
   }
   .r4m-claimant-account-page .r4m-account-sidebar button,
