@@ -14,7 +14,7 @@ describe('R5 Admin Console artboard composition', () => {
 
   it('mounts the complete existing AdminView inside its dedicated artboard root', () => {
     expect(app).toContain('<R4mPage page="admin" className="r4m-admin-console-page">');
-    expect(app).toContain('<AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} />');
+    expect(app).toContain('<AdminView token={adminToken} setToken={handleSetAdminToken} onCategoriesChanged={fetchCategories} onSessionExpired={() => setAdminSessionExpired(true)} />');
     expect(view).toContain('className={`r4m-admin-workspace w-full fade-in ${!token ? "r4m-ui" : ""}`}');
     expect(view).toContain('data-r4m-page={!token ? "staff-auth" : undefined}');
   });
