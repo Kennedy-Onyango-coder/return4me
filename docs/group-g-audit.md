@@ -54,7 +54,7 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
 | activate-expired | Invalid/used/expired link notice | IMPLEMENTED live state; one-use generic failure wording is security-sensitive and retained (CustomerActivationView.tsx:143–185). |
 | agent-activated | Email verified, approval/operational distinction | IMPLEMENTED live state; verified does not mean approved (AgentActivationView.tsx:173–230). |
 | not-found | 404 title, return-home navigation | TO IMPLEMENT. No dedicated not-found view identified in App.tsx route rendering (lines 925–1200); route parser fallback must be inspected before wiring. |
-| crash | Error heading, details, reload | IMPLEMENTED live boundary with Sentry capture and reload (ErrorBoundary.tsx:16–75); TO IMPLEMENT drawn presentation. |
+| crash | Error heading, recovery actions, support guidance | PARTIAL: existing ErrorBoundary still captures to Sentry and preserves reload; fallback now uses the drawn centred 560px recovery card, alert icon, heading, recovery actions, and collapsed technical details. Exact drawn support guidance and reference-only sample error ID are not fabricated; pixel parity remains to be measured (ErrorBoundary.tsx; group-g-overrides.css). |
 | offline | Offline status/notice | TO IMPLEMENT. No dedicated offline-notice component was found in the current source tree during this audit; must not invent a retry/network action. |
 
 ## Existing app shell and styles
@@ -63,7 +63,7 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
   `src/index.css:22–27`; mirrored `pages/*.css` files remain untouched.
 - Support Help, Privacy, Terms, both activation routes, 404, crash and offline states have an enclosing
   `R4mPage page="support"` in `src/App.tsx`, so the existing support artboard CSS
-  can scope to the correct page root. Help has a live multiword search field; Privacy and Terms use a shared responsive contents-rail/article-card structure; the static HTTP 404 document matches the 404 artboard; and the offline overlay preserves the mounted route on reconnect. These are incremental ports, not a visual-parity claim.
+  can scope to the correct page root. Help has a live multiword search field; Privacy and Terms use a shared responsive contents-rail/article-card structure; the static HTTP 404 document matches the 404 artboard; the offline overlay preserves the mounted route on reconnect; and the existing ErrorBoundary now uses the drawn recovery-card hierarchy. These are incremental ports, not a visual-parity claim. These are incremental ports, not a visual-parity claim.
 - Activation currently uses the public shell (App.tsx:987–1025), and Help/Privacy/Terms
   render inside the public shell (App.tsx:1120–1170). The artboard includes a header
   for Support content; the activation artboards must be checked individually for
