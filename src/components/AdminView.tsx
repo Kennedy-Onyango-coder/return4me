@@ -3688,7 +3688,7 @@ export default function AdminView(props: AdminViewProps) {
               used anywhere in this gate. */}
           {authExpired ? (
             <div className="r4m-staff-auth-expired">
-              <span className="r4m-staff-auth-expired-icon" aria-hidden="true">
+              <span className="r4m-staff-auth-expired-icon">
                 <Clock size={ICON_SIZE.ui} />
               </span>
               <h2>Your session ended</h2>
@@ -3714,7 +3714,7 @@ export default function AdminView(props: AdminViewProps) {
             </div>
           ) : authLocked ? (
             <div className="r4m-staff-auth-lockout">
-              <span className="r4m-staff-auth-lockout-icon" aria-hidden="true">
+              <span className="r4m-staff-auth-lockout-icon">
                 <LockKeyhole size={ICON_SIZE.ui} />
               </span>
               <h2>Sign-in temporarily limited</h2>
