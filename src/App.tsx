@@ -958,15 +958,7 @@ export default function App() {
             them is sufficient — it only ever needs to cover whichever one
             chunk is currently being fetched. HomeView is statically imported
             (landing page — must paint instantly), the rest are lazy. */}
-        {isOffline ? (
-          <ErrorBoundary fallbackTitle="Offline">
-            <Suspense fallback={<ViewLoadingFallback />}>
-              <R4mPage page="support" className="r4m-support-page">
-                <OfflineView onRetry={() => window.location.reload()} />
-              </R4mPage>
-            </Suspense>
-          </ErrorBoundary>
-        ) : route.kind === 'notFound' ? (
+        {route.kind === 'notFound' ? (
           <ErrorBoundary fallbackTitle="Page Not Found">
             <Suspense fallback={<ViewLoadingFallback />}>
               <R4mPage page="support" className="r4m-support-page">
@@ -1235,6 +1227,16 @@ export default function App() {
           follow /item/:id here. The reason, the mechanism and the disclosure cost
           are identical — the Terms/Privacy links stay one nav step away on every
           other public page. */}
+      {isOffline && (
+        <ErrorBoundary fallbackTitle="Offline">
+          <Suspense fallback={<ViewLoadingFallback />}>
+            <R4mPage page="support" className="r4m-support-page r4m-support-offline-overlay">
+              <OfflineView onRetry={() => window.location.reload()} />
+            </R4mPage>
+          </Suspense>
+        </ErrorBoundary>
+      )}
+
       {!isOffline
         && !staffAuthEntry
         && route.kind !== 'item'
