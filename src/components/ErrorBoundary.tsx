@@ -64,7 +64,7 @@ export default class ErrorBoundary extends React.Component<Props, State> {
             </details>
           </div>
         </section>
-
+      );
     }
 
     return this.props.children;
