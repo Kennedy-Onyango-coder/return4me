@@ -1,6 +1,6 @@
 # Group G audit — StaffAuth and Support
 
-Base: `main` at `23026253e4935a8d637cea43611593d251afd69d`.
+Base: latest `main` at `8f3d616fc6d997f443d3f5be226dfe4430e0873e` (branch compare reports `behind_by: 0`).
 Branch: `group-g-staff-support`.
 
 Audit rule: reference files are read-only acceptance artifacts. No reference JSX, HTML,
@@ -18,13 +18,13 @@ request/resend/verify handlers at lines 239–385 and 451–530; signed-out form
 
 | State | Drawn elements / controls | Classification and live evidence |
 |---|---|---|
-| admin-password | Email, password, Continue, reset guidance, admin-only disclosure | TO IMPLEMENT in AdminView presentation. Existing POST `/api/auth/admin-login` with `username` + `passcode` is the authoritative flow (AdminView.tsx:1690–1718); do not alter payload or auth rules. |
-| admin-2fa | One-time code, verify, admin identity context | IMPLEMENTED behaviour / TO IMPLEMENT drawn presentation. Existing pending token and POST `/api/auth/admin-login/verify-2fa` (AdminView.tsx:1715–1758). |
-| admin-error | Inline error state | IMPLEMENTED behaviour / TO IMPLEMENT drawn presentation. Existing `authError` state and catch paths (AdminView.tsx:1690–1758). |
+| admin-password | Email, password, Continue, reset guidance, admin-only disclosure | Existing AdminView form/POST flow is wired and scoped; CSS card bridge is partial. Exact logo lockup, background geometry, field spacing and full drawn composition remain TO IMPLEMENT (AdminView.tsx:1690–1718). Existing POST `/api/auth/admin-login` with `username` + `passcode` is the authoritative flow (AdminView.tsx:1690–1718); do not alter payload or auth rules. |
+| admin-2fa | One-time code, verify, admin identity context | IMPLEMENTED behaviour / TO IMPLEMENT exact drawn layout. Existing pending token and POST `/api/auth/admin-login/verify-2fa` (AdminView.tsx:1715–1758). Existing pending token and POST `/api/auth/admin-login/verify-2fa` (AdminView.tsx:1715–1758). |
+| admin-error | Inline error state | IMPLEMENTED behaviour / TO IMPLEMENT exact drawn layout. Existing `authError` state and catch paths (AdminView.tsx:1690–1758). Existing `authError` state and catch paths (AdminView.tsx:1690–1758). |
 | admin-locked | Locked / rate-limited state | LIVE-ONLY response semantics must be preserved. Existing login failure is surfaced through `authError` (AdminView.tsx:1690–1713); no new lockout rule or client-side lockout is authorised. Server response wording/state needs endpoint audit before claiming a distinct lockout state. |
 | admin-expired | Expired session notice | IMPLEMENTED behaviour / TO IMPLEMENT drawn presentation. Existing 401/403 paths clear token and set expiry copy (AdminView.tsx:1188–1194, 1350–1357, 1624–1630). |
-| agent-phone | Phone input, send-code action, resend timing disclosure | IMPLEMENTED live flow, presentation-only port required. Existing sign-in request uses POST `/api/auth/request-otp` with phone only (AgentView.tsx:239–357); existing registration is a separate live mode and remains untouched. |
-| agent-code | Email code, verify, resend, use-different-number | IMPLEMENTED live flow, presentation-only port required. Verify uses POST `/api/auth/verify-otp` (AgentView.tsx:451–510); resend reuses the rate-limited request endpoint (AgentView.tsx:359–385). |
+| agent-phone | Phone input, send-code action, resend timing disclosure | IMPLEMENTED live flow; App-owned `.rv` wrapper and scoped input/button styles are applied. Full split photo/form composition and exact spacing remain TO IMPLEMENT (AgentView.tsx:239–357; AgentView source untouched). Existing sign-in request uses POST `/api/auth/request-otp` with phone only (AgentView.tsx:239–357); existing registration is a separate live mode and remains untouched. |
+| agent-code | Email code, verify, resend, use-different-number | IMPLEMENTED live flow; same wrapper and controls. Exact code-state composition and drawn resend timing remain TO IMPLEMENT (AgentView.tsx:359–510; AgentView source untouched). Verify uses POST `/api/auth/verify-otp` (AgentView.tsx:451–510); resend reuses the rate-limited request endpoint (AgentView.tsx:359–385). |
 | agent-error | Generic account-agnostic error and delivery guidance | IMPLEMENTED live semantics / TO IMPLEMENT drawn presentation. Existing `authError` and static anti-enumeration disclosure (AgentView.tsx:944–1059). |
 
 **Scope constraint / decision:** AgentView is expressly protected by the user. Its existing
@@ -46,10 +46,10 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
 
 | State | Drawn elements / controls | Classification and live evidence |
 |---|---|---|
-| help | Header/nav, search, FAQ cards/disclosures, contact methods | TO IMPLEMENT drawn layout around live HelpView. Keep real FAQ and contact text (HelpView.tsx:1–284); no unsupported phone number or service-hour promise is to be added. |
-| privacy | Legal heading, policy sections, data-rights request controls | TO IMPLEMENT layout only; all real published legal text and OTP verification behaviour remain unchanged (PrivacyView.tsx:31–104, 105–603). |
-| terms | Legal heading and numbered terms | TO IMPLEMENT layout only; retain exact published legal text and anchor behaviour (TermsView.tsx:22–263). |
-| activate-loading | Loading indicator and status text | IMPLEMENTED live state (CustomerActivationView.tsx:56–122; AgentActivationView.tsx:75–150). |
+| help | Header/nav, search, FAQ cards/disclosures, contact methods | PARTIAL: live multiword search filters all seven factual help sections; heading and search geometry are aligned, contact methods remain real. FAQ accordion/card composition and full 1180px content layout still require exact parity work (HelpView.tsx:1–284). |
+| privacy | Legal heading, policy sections, data-rights request controls | PARTIAL: legal title, responsive sticky contents rail and article card added; all 10 section anchors point to original published copy. Existing data-erasure OTP/consent handlers are unchanged (PrivacyView.tsx:31–104, 105–603). Exact pixel parity remains unmeasured. |
+| terms | Legal heading and numbered terms | PARTIAL: responsive sticky contents rail and article card added with 13 section anchors; exact terms copy, fee-schedule anchor and one-shot scroll behaviour retained (TermsView.tsx:22–263). Exact pixel parity remains unmeasured. |
+| activate-loading | Loading indicator and status text | IMPLEMENTED live state; shared Loader2 spinner is mapped to the source `r4m-spin 1s linear infinite` timing and reduced-motion override. Browser audit uses a test-only pending fetch to hold this state (CustomerActivationView.tsx:56–122; AgentActivationView.tsx:75–150). |
 | activate-success | Customer activation success, sign-in/exit actions | IMPLEMENTED live state (CustomerActivationView.tsx:127–185). |
 | activate-expired | Invalid/used/expired link notice | IMPLEMENTED live state; one-use generic failure wording is security-sensitive and retained (CustomerActivationView.tsx:143–185). |
 | agent-activated | Email verified, approval/operational distinction | IMPLEMENTED live state; verified does not mean approved (AgentActivationView.tsx:173–230). |
@@ -61,16 +61,15 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
 
 - Existing page CSS for `staff-auth` and `support` is already imported by
   `src/index.css:22–27`; mirrored `pages/*.css` files remain untouched.
-- Support legal/help and both activation routes now have an enclosing
+- Support Help, Privacy, Terms and both activation routes have an enclosing
   `R4mPage page="support"` in `src/App.tsx`, so the existing support artboard CSS
-  can scope to the correct page root. This is the first wiring step, not a claim
-  that the full board port or visual parity is complete.
+  can scope to the correct page root. Help has a live multiword search field; Privacy and Terms use a shared responsive contents-rail/article-card structure. These are partial ports, not a visual-parity claim.
 - Activation currently uses the public shell (App.tsx:987–1025), and Help/Privacy/Terms
   render inside the public shell (App.tsx:1120–1170). The artboard includes a header
   for Support content; the activation artboards must be checked individually for
   their intended shell/footer. Do not globally remove public chrome without that
   per-state comparison.
-- No references were changed. No element has been classified DRAWN-NOT-LIVE yet;
+- No references were changed. The repeated artboard-only `SCREEN` tablists are classified DRAWN-NOT-LIVE;
   the help-board sample phone number and reply-hours are not live content and will
   be omitted from the live port, with correction-log evidence before any permitted
   reference correction is considered.
@@ -106,7 +105,7 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
   - `src/__tests__/groupGMotionContract.test.ts`
 
 No endpoint, request body, auth rule, role guard, token storage, rate limit,
-anti-enumeration response, activation-token handling, or legal copy was changed.
+anti-enumeration response, activation-token handling, or legal copy was changed. Group G has not passed its per-state visual or motion DONE GATE.
 
 ## Reference evidence index — all 18 states
 
