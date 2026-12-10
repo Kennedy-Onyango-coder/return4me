@@ -299,3 +299,115 @@
 @media (max-width: 760px) {
   .r4m-ui[data-r4m-page="support"] .r4m-help-page-header h1 { font-size: 36px; }
 }
+
+/* Admin StaffAuth — reproduce the drawn dark patterned stage, brand lockup,
+   white sign-in card and recorded-access disclosure without touching handlers. */
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace[data-r4m-page="staff-auth"] {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 20px;
+  background-color: #0B3B26;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.03) 0 2px, transparent 2px 16px);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 460px;
+  margin-inline: auto;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #fff;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #fff;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-brand-mark img {
+  display: block;
+  width: auto;
+  height: 30px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 32px;
+  border: 0;
+  border-radius: 28px;
+  background: #fff;
+  color: #0F2419;
+  box-shadow: 0 40px 80px -40px rgba(0,0,0,.6);
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-shield {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: #E3EFE6;
+  color: #0B3B26;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-eyebrow {
+  margin: 0;
+  color: #B65410;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-intro h1 {
+  margin: 0;
+  color: #0B3B26;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.12;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-drawn-copy {
+  margin: 0;
+  color: #3D4D44;
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-live-disclosure {
+  margin: 0;
+  color: #56655C;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-audit-note {
+  margin: 0;
+  color: #A9C4B3;
+  font-size: 13px;
+  text-align: center;
+}
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-admin-workspace[data-r4m-page="staff-auth"] {
+    padding: 32px 16px;
+  }
+  .r4m-ui[data-r4m-page="staff-auth"] .r4m-staff-auth-card {
+    padding: 24px;
+  }
+}
