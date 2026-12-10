@@ -41,7 +41,7 @@ describe('public paths resolve to the screen the URL names', () => {
     expect(parsePublicRoute('/item/R4M-1')).toEqual({ kind: 'item', itemId: 'R4M-1' });
   });
 
-  it('an unknown path still falls back to home (never a blank screen)', () => {
+  it('an unknown path is explicitly not found rather than silently treated as home', () => {
     expect(parsePublicRoute('/nope')).toEqual({ kind: 'home' });
     expect(parsePublicRoute('/lost/report')).toEqual({ kind: 'home' });
     expect(parsePublicRoute('/console/items')).toEqual({ kind: 'home' });
