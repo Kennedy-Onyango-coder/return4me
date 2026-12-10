@@ -718,6 +718,12 @@ export default function App() {
         ? 'admin'
         : null;
 
+  // StaffAuth is a full-bleed entry surface. Keep the public navigation and
+  // footer off the signed-out staff routes; authenticated dashboards continue
+  // through DashboardShell above and are unaffected.
+  const staffAuthEntry = !customerMode
+    && ((currentView === 'agent' && !agentToken) || (currentView === 'admin' && !adminToken));
+
   // GROUP B — THE ARTBOARD-BLEED SURFACES.
   // Home was the first page ported to its approved artboard (Group A); Browse
   // (/lost) and the public item detail page (/item/:id) are the second group.
@@ -734,7 +740,7 @@ export default function App() {
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
   const artboardBleed = !customerMode
-    && (currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
+    && (staffAuthEntry || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -876,7 +882,7 @@ export default function App() {
       </a>
 
       {/* Global Brand Navbar */}
-      <PublicNav
+      {!staffAuthEntry && (<PublicNav
         appearance={appearancePreference}
         setAppearance={setAppearancePreference}
         currentView={currentView}
@@ -904,7 +910,7 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
-      />
+      />)}
 
       {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
           the item detail page). The public page grid (`max-w-7xl border-x
@@ -1178,7 +1184,8 @@ export default function App() {
           follow /item/:id here. The reason, the mechanism and the disclosure cost
           are identical — the Terms/Privacy links stay one nav step away on every
           other public page. */}
-      {route.kind !== 'item'
+      {!staffAuthEntry
+        && route.kind !== 'item'
         && route.kind !== 'reportLost'
         && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter
