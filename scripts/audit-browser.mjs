@@ -506,7 +506,9 @@ try {
   await call('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
   const motionRoutes = [
     { path: '/console', name: 'admin-staff-auth', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true, adminLayout: true },
+    { path: '/console', name: 'admin-staff-auth-button', root: '.r4m-admin-workspace[data-r4m-page="staff-auth"]', control: '.r4m-staff-auth-card form button', expectedTransition: 'transform', requiresEntrance: true },
     { path: '/agent_portal', name: 'agent-staff-auth', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: 'input', requiresEntrance: true },
+    { path: '/agent_portal', name: 'agent-staff-auth-button', root: '.r4m-ui[data-r4m-page="staff-auth"]', control: '.r4m-agent-staff-auth-card button', expectedTransition: 'transform', requiresEntrance: true },
     { path: '/help', name: 'support-help', root: '.r4m-ui[data-r4m-page="support"]', control: 'button' },
     { path: '/help', name: 'support-public-navigation', root: '.r4m-ui[data-r4m-page="shell"]', control: '.links button', expectedTransition: 'color' },
     { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
