@@ -74,3 +74,16 @@ No endpoint, route, prop, callback, navigation target, validation, auth, audit, 
 - `src/__tests__/customerDashboardOverview.test.ts`: changed the former “no href attributes” assertion because the drawn account shell requires fixed navigation links. The replacement asserts the exact static destinations `/`, `/lost` and `/report-lost`, and rejects dynamic customer/claim-derived hrefs. The same suite still asserts one page h1, the existing claims endpoint sequence, no dashboard-owned lost-report read, masked phone, one sign-out handler, and allowlisted section URL state.
 - `src/__tests__/customerDashboardUx08.test.ts`: updated the expected navigation order to `overview → claims → lost → security → notifications`, matching the drawing while retaining all five live destinations; updated the heading assertion to recognize the overview greeting with the section-table title used for every other section. Existing assertions for one h1, five labelled sections, keyboard-operable section buttons, one nav map, focus/ARIA structure, customer-name outline, masked phone, no browser storage, approved copy, and the next-step derivation remain.
 - No test file or behavioural assertion was deleted. No endpoint, request order, callback, authentication boundary, or customer-safe DTO was changed.
+
+
+## CI failure repair — responsive and icon contracts
+
+The first Group E full-suite run (workflow `48499731182`, commit `b4f2581`) failed five assertions in four test files. The failures exposed real integration drift and one overly broad source-count assertion; they were not waived:
+
+- Restored the reviewed mobile account-section strip as a horizontally scrollable, button-based navigation at widths up to 900px. The existing desktop rail remains vertical. The one-file exception in `responsiveUxBatchC.test.ts` is now satisfied by the actual nav markup, not by changing the guard.
+- Restored the exact 236px desktop rail contract in `claimant-overrides.css` and declared the matching responsive grid utility in the layout markup; the existing 900px breakpoint still stacks the layout.
+- Kept the live combined claims summary available to assistive technology as a screen-reader summary alongside the visible KPI cards; it continues to derive only from the already-loaded active/history claim arrays.
+- Corrected the two icon accessibility tests to count actual JSX icon elements and assert each one has `aria-hidden="true"`. The avatar remains separately hidden from assistive technology because its initials duplicate the adjacent customer identity. The exact ten-icon expectation in `customerDashboardUx08.test.ts` remains unchanged.
+- No API calls, endpoint paths, callbacks, authentication, payment, report, notification or security behaviour changed.
+
+Re-run is in progress on the latest branch head. No merge is authorized until the complete workflow and the Group E parity gate pass.
