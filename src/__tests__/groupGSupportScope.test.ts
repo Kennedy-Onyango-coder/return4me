@@ -35,9 +35,9 @@ describe('Group G page-scope wiring', () => {
     expect(app).toContain('<R4mPage page={agentToken ? "agent" : "staff-auth"}');
     expect(app).toContain('const staffAuthEntry = !customerMode');
     expect(app).toContain('{(!staffAuthEntry || isOffline) && (<PublicNav');
-    expect(app).toContain('{!staffAuthEntry');
+    expect(app).toContain('&& !staffAuthEntry');
     expect(app).toContain('const supportPageActive = !customerMode');
-    expect(app).toContain('&& !supportPageActive');
+    expect(app).toContain('{!supportPageActive');
     expect(app).toContain('className="r4m-agent-staff-auth-shell"');
     expect(app).toContain('className="r4m-agent-staff-auth-left"');
     expect(app).toContain('className="r4m-agent-staff-auth-right"');
