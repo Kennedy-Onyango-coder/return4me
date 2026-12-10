@@ -733,6 +733,7 @@ try {
   await call('Runtime.evaluate', { expression: `localStorage.removeItem('__group_g_activation_fixture');` });
 
   // The actual ErrorBoundary is reached by aborting only the lazy HelpView chunk.
+  await call('Network.clearBrowserCache', {});
   await call('Network.setBlockedURLs', { urls: ['*HelpView-*.js'] });
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
   await sleep(900);
