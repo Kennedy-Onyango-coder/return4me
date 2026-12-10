@@ -3661,7 +3661,7 @@ export default function AdminView(props: AdminViewProps) {
             </span>
             <span className="d">Admin Console</span>
           </div>
-          <div className="r4m-staff-auth-card">
+          <div className="r4m-staff-auth-card p-6 sm:p-8">
             {/* The drawn sign-in hierarchy is retained; the live-only access
                 restriction stays visible as a compact disclosure below it. */}
             <div className="r4m-staff-auth-intro">
