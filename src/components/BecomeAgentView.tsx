@@ -125,7 +125,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
   ];
 
   return (
-    <div className="r4m-agent-marketing fade-in rv text-body text-[var(--appearance-text-primary)]">
+    <main className="r4m-agent-marketing fade-in rv text-body text-[var(--appearance-text-primary)]" aria-label="Become a Return4me agent">
       <section className="r4m-agent-hero" aria-labelledby="agent-hero-heading">
         <div className="r4m-agent-hero-copy">
           <p className="r4m-agent-eyebrow text-caption">For shops, restaurants &amp; receptions</p>
@@ -281,6 +281,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
           ))}
         </div>
       </section>
-    </div>
+    </main>
   );
 }
