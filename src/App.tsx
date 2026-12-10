@@ -880,12 +880,7 @@ export default function App() {
                second, unrefreshed copy of /api/categories. */
             <R4mPage page="agent" className="r4m-agent-portal-page">
               <div className="rv w-full">
-                <AgentView
-                  token={agentToken}
-                  setToken={handleSetAgentToken}
-                  categories={categories}
-                  refreshCategories={fetchCategories}
-                />
+                {agentViewElement}
               </div>
             </R4mPage>
           )}
@@ -906,6 +901,18 @@ export default function App() {
       </DashboardShell>
     );
   }
+
+  // Reuse one AgentView element across the signed-out and authenticated
+  // layouts. This keeps both paths on the same handlers and App-owned category
+  // source without mounting duplicate implementations in separate branches.
+  const agentViewElement = (
+    <AgentView
+      token={agentToken}
+      setToken={handleSetAgentToken}
+      categories={categories}
+      refreshCategories={fetchCategories}
+    />
+  );
 
   return (
     <R4mPage page="shell" className="r4m-mockup-app min-h-screen text-[var(--appearance-text-primary)] flex flex-col antialiased">
@@ -1177,12 +1184,7 @@ export default function App() {
                   </section>
                   <section className="r4m-agent-staff-auth-right" aria-label="Agent account access">
                     <div className="rv r4m-agent-staff-auth-card">
-                      <AgentView
-                        token={agentToken}
-                        setToken={handleSetAgentToken}
-                        categories={categories}
-                        refreshCategories={fetchCategories}
-                      />
+                      {agentViewElement}
                     </div>
                   </section>
                 </div>
