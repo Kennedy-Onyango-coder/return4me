@@ -232,3 +232,8 @@
 .r4m-ui[data-r4m-page="support"] .r4m-public-legal-content a:hover {
   color: #0B3B26;
 }
+
+.r4m-ui[data-r4m-page="support"] button,
+.r4m-ui[data-r4m-page="support"] a[role="button"] {
+  transition: transform .2s, background .2s, box-shadow .25s, border-color .2s, color .2s;
+}
