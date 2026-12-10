@@ -65,6 +65,26 @@ interface CaptureState {
   previewUrl: string;
 }
 
+const CAMERA_UNAVAILABLE_MESSAGE = 'This device or browser does not expose a camera. You can still report the item with a photo from your device.';
+
+/** Translate browser media failures into stable, actionable camera states. */
+function cameraAcquisitionError(error: unknown): string {
+  const name = error && typeof error === 'object' && 'name' in error
+    ? String((error as { name?: unknown }).name ?? '')
+    : '';
+  if (name === 'NotAllowedError' || name === 'SecurityError') {
+    return 'Camera access was blocked. Allow camera access in your browser settings, then try again. You can still report the item with a photo from your device.';
+  }
+  if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+    return CAMERA_UNAVAILABLE_MESSAGE;
+  }
+  if (name === 'NotReadableError' || name === 'TrackStartError') {
+    return 'The camera could not start because it may be in use by another app. Close the other app and try again, or upload a photo instead.';
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return CAMERA_UNAVAILABLE_MESSAGE;
+}
+
 /** True when the device lists more than one video input (rear and front). */
 async function hasSecondVideoInput(): Promise<boolean> {
   try {
@@ -170,11 +190,7 @@ export default function FoundItemCamera({
         setState((current) => ({ ...current, ready: true, capturing: false }));
       } catch (error) {
         if (cancelled) return;
-        setErrorMsg(
-          error instanceof Error && error.message
-            ? error.message
-            : 'This device or browser does not expose a camera. You can still report the item with a photo from your device.',
-        );
+        setErrorMsg(cameraAcquisitionError(error));
         setState((current) => ({ ...current, ready: false, capturing: false }));
       }
     };
