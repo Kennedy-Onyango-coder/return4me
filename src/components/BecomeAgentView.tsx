@@ -141,7 +141,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
             <p>Registration and agent sign-in happen on the same secure page.</p>
           </div>
         </div>
-        <div className="r4m-agent-photo-panel rounded-panel">
+        <div className="r4m-agent-photo-panel rounded-panel shadow-raised">
           <img
             src="/assets/return4me-agent-handover-1440w.webp"
             alt="A Return4me agent handing a wallet back to its owner"
