@@ -107,3 +107,41 @@ and `App.tsx` (activation routes at lines 987–1025; legal/help routes at lines
 
 No endpoint, request body, auth rule, role guard, token storage, rate limit,
 anti-enumeration response, activation-token handling, or legal copy was changed.
+
+## Reference evidence index — all 18 states
+
+The generated JSX is the exact source for the drawn elements. The following line ranges
+identify the state selectors and the primary state content; line ranges are from the
+unchanged reference files.
+
+| State | Reference file and line evidence |
+|---|---|
+| admin-password | `reference/jsx/StaffAuth--admin-password.tsx:8–36` screen selector; `:37–79` logo, heading, credential fields and Continue; `:80–96` disclosure/footer |
+| admin-2fa | `reference/jsx/StaffAuth--admin-2fa.tsx:8–36` screen selector; `:37–79` logo, 2-step heading, code and verify controls; `:80–93` disclosure/footer |
+| admin-error | `reference/jsx/StaffAuth--admin-error.tsx:8–36` screen selector; `:37–85` error banner, credential controls and help copy; `:86–99` trailing layout |
+| admin-locked | `reference/jsx/StaffAuth--admin-locked.tsx:8–36` screen selector; `:37–77` locked state, support guidance and retry/exit controls; `:78–90` trailing layout |
+| admin-expired | `reference/jsx/StaffAuth--admin-expired.tsx:8–36` screen selector; `:37–72` expired-session state and sign-in action; `:73–82` trailing layout |
+| agent-phone | `reference/jsx/StaffAuth--agent-phone.tsx:8–36` screen selector; `:37–74` agent identity, phone field and send-code action; `:75–95` supporting copy |
+| agent-code | `reference/jsx/StaffAuth--agent-code.tsx:8–36` screen selector; `:37–84` code entry, verify and resend actions; `:85–104` supporting copy |
+| agent-error | `reference/jsx/StaffAuth--agent-error.tsx:8–36` screen selector; `:37–83` generic error and recovery actions; `:84–94` trailing layout |
+| help | `reference/jsx/Support--help.tsx:8–36` header/nav; `:37–71` screen selector; `:72–210` help heading, search, FAQ cards and contact guidance |
+| privacy | `reference/jsx/Support--privacy.tsx:8–36` header/nav; `:37–71` screen selector; `:72–166` legal title and policy layout |
+| terms | `reference/jsx/Support--terms.tsx:8–36` header/nav; `:37–71` screen selector; `:72–166` legal title and terms layout |
+| activate-loading | `reference/jsx/Support--activate-loading.tsx:8–36` header/nav; `:37–71` screen selector; `:72–93` loading state |
+| activate-success | `reference/jsx/Support--activate-success.tsx:8–36` header/nav; `:37–71` screen selector; `:72–96` activation success state |
+| activate-expired | `reference/jsx/Support--activate-expired.tsx:8–36` header/nav; `:37–71` screen selector; `:72–102` expired/invalid link state |
+| agent-activated | `reference/jsx/Support--agent-activated.tsx:8–36` header/nav; `:37–71` screen selector; `:72–96` verified/approval state |
+| not-found | `reference/jsx/Support--not-found.tsx:8–36` header/nav; `:37–71` screen selector; `:72–103` 404 heading, copy and destinations |
+| crash | `reference/jsx/Support--crash.tsx:8–36` header/nav; `:37–71` screen selector; `:72–105` crash state, reload and support guidance |
+| offline | `reference/jsx/Support--offline.tsx:8–36` header/nav; `:37–71` screen selector; `:72–96` offline state and retry action |
+
+### Artboard-only state selectors
+
+Every StaffAuth reference repeats the `SCREEN` tablist at lines 10–36; every Support
+reference repeats the same state-switcher at lines 39–71. These are duplicated
+artboard navigation controls used to switch between reference states, not application
+authentication, help, privacy or terms functionality. They have no corresponding
+live route/handler. They are classified DRAWN-NOT-LIVE and are not wired to a
+production state-forcing control. Reference files remain unchanged; no tab strip was
+removed from the drawings. If parity is blocked by these artboard-only selectors,
+the exact blocker must be recorded rather than masking or deleting them.
