@@ -842,3 +842,118 @@
   .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-hero h1 { font-size: 32px; }
   .r4m-ui[data-r4m-page="staff-auth"] .r4m-agent-staff-auth-right { padding: 36px 20px; }
 }
+
+/* ErrorBoundary fallback — preserve Sentry capture/reload behaviour while
+   matching the Support crash artboard's centred recovery card. */
+.r4m-support-crash {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 24px 32px 80px;
+}
+.r4m-support-crash-card {
+  width: 100%;
+  max-width: 560px;
+  margin: 40px auto;
+  padding: 44px 28px;
+  border: 1px solid #E4DDCC;
+  border-radius: 24px;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 16px 36px rgba(11,59,38,.06);
+}
+.r4m-support-crash-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #FDF1EF;
+  color: #B42318;
+}
+.r4m-support-crash-eyebrow {
+  margin: 14px 0 0;
+  color: #B65410;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+.r4m-support-crash-card h1 {
+  margin: 16px 0 6px;
+  color: #0B3B26;
+  font-family: 'Bricolage Grotesque','Plus Jakarta Sans',sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.r4m-support-crash-copy {
+  max-width: 420px;
+  margin: 0 auto;
+  color: #3D4D44;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.r4m-support-crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+}
+.r4m-support-crash-retry,
+.r4m-support-crash-home {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  font: 700 15px 'Plus Jakarta Sans',sans-serif;
+  text-decoration: none;
+  transition: transform .2s,background .2s,box-shadow .25s,border-color .2s;
+}
+.r4m-support-crash-retry {
+  background: #0B3B26;
+  color: #fff;
+  cursor: pointer;
+}
+.r4m-support-crash-retry:hover {
+  background: #145236;
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -12px rgba(11,59,38,.7);
+}
+.r4m-support-crash-home {
+  border-color: #D9D1BE;
+  background: #fff;
+  color: #0B3B26;
+}
+.r4m-support-crash-home:hover {
+  border-color: #0B3B26;
+  color: #0B3B26;
+}
+.r4m-support-crash-details {
+  margin-top: 18px;
+  color: #56655C;
+  text-align: left;
+  font-size: 12.5px;
+}
+.r4m-support-crash-details summary { cursor: pointer; font-weight: 700; }
+.r4m-support-crash-details pre {
+  max-height: 180px;
+  overflow: auto;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 11px/1.45 'JetBrains Mono',monospace;
+}
+@media (max-width: 760px) {
+  .r4m-support-crash { padding: 24px 16px 80px; }
+  .r4m-support-crash-card { margin: 24px auto; padding: 36px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .r4m-support-crash-retry,
+  .r4m-support-crash-home { transition: none; }
+}
