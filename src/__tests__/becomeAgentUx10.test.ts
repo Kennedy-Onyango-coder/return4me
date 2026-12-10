@@ -76,7 +76,7 @@ const WHY = section('agent-why-heading');
 const RESPONSIBILITIES = section('agent-responsibilities-heading');
 const REQUIREMENTS = section('agent-requirements-heading');
 const APPROVAL = section('agent-approval-heading');
-const CTA = section('agent-cta-heading', '\n    </main>');
+const CTA = sliceBetween(VIEW, 'className="r4m-agent-cta', '\n    </main>');
 
 const SECTION_IDS = [
   'agent-hero-heading',
@@ -206,7 +206,7 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(VIEW).toContain('const responsibilities: Array<{ icon: LucideIcon; title: string; body: string }> = [');
     expect(RESPONSIBILITIES).toContain('From drop-off to handover');
     expect(RESPONSIBILITIES).toContain('Three responsibilities');
-    const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const requirements');
+    const cards = sliceBetween(VIEW_TSX, 'const responsibilities', 'const handoverSteps');
     const titles = [...cards.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
     expect(titles).toEqual([
       'Receive and store items',
@@ -218,6 +218,19 @@ describe('UX-10 explains the role in six ordered sections', () => {
     expect(count(RESPONSIBILITIES, /rounded-panel/g)).toBe(1);
     expect(count(RESPONSIBILITIES, /grid-cols-1 gap-5 md:grid-cols-3/g)).toBe(1);
     expect(RESPONSIBILITIES).toContain('text-body-large font-bold');
+  });
+
+  it('renders the four-step operational rail separately from the three responsibility cards', () => {
+    const steps = sliceBetween(VIEW_TSX, 'const handoverSteps = [', 'const requirements');
+    const titles = [...steps.matchAll(/title: '([^']+)'/g)].map((m) => m[1]);
+    expect(titles).toEqual([
+      "Confirm the finder's drop-off code",
+      'Keep it safe',
+      "Match the owner's national ID",
+      'Hand over and get paid',
+    ]);
+    expect(RESPONSIBILITIES).toContain('handoverSteps.map');
+    expect(count(RESPONSIBILITIES, /handoverSteps.map/g)).toBe(1);
   });
 
   it('lists the requirements on a quiet sunken surface, without a brand fill', () => {
@@ -356,7 +369,7 @@ describe('UX-10 keeps the public agent journey English-only', () => {
     expect(VIEW).not.toMatch(/\blang\s*:/);
     expect(VIEW).not.toMatch(/\b(?:const|let)\s+(?:sw|t)\s*=/);
     for (const copy of [
-      'For shops, restaurants & receptions', 'Become a Return4me agent', 'Why join', 'How it works',
+      'For shops, restaurants &amp; receptions', 'Become a Return4me agent', 'Why join', 'How it works',
       'Three responsibilities', 'Before you apply', 'What you will need', 'Approval',
       'How your application is approved', 'Continue to agent registration',
       'Details & location', 'Identity and premises review', 'Activation notice',
