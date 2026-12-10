@@ -3,7 +3,6 @@
 .r4m-claimant-account-page {
   min-height: 100vh;
   padding-bottom: 80px;
-  overflow-x: clip;
   color: #0f2419;
   background: #f7f4ec;
 }
@@ -22,6 +21,7 @@
   gap: 20px;
   width: min(100%, 1384px);
   min-height: 72px;
+  flex-wrap: wrap;
   margin: 0 auto;
   padding: 10px 32px;
 }
@@ -259,6 +259,7 @@
 @media (max-width: 560px) {
   .r4m-claimant-account-page .r4m-account-topbar-inner {
     min-height: 64px;
+    flex-wrap: wrap;
     gap: 10px;
     padding: 8px 16px;
   }
@@ -270,6 +271,9 @@
     font-size: 13px;
   }
   .r4m-claimant-account-page .r4m-account-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    margin-left: 0;
     gap: 8px;
   }
   .r4m-claimant-account-page .r4m-account-browse-link {
@@ -281,6 +285,7 @@
     gap: 0;
     padding: 3px;
   }
+  .r4m-claimant-account-page .r4m-account-user-copy,
   .r4m-claimant-account-page .r4m-account-user > span:last-child {
     display: none;
   }
