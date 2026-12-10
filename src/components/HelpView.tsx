@@ -50,7 +50,7 @@ interface HelpViewProps {
 export default function HelpView({ setView }: HelpViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const matchesHelpQuery = (terms: string) => {
-    const words = searchQuery.toLowerCase().trim().split(/\\s+/).filter(Boolean);
+    const words = searchQuery.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return words.length === 0 || words.every((word) => terms.toLowerCase().includes(word));
   };
 
