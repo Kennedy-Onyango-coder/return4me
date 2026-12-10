@@ -192,7 +192,7 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
               {responsibilities.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <section key={item.title} className="r4m-agent-responsibility-card rounded-panel">
+                  <section key={item.title} className="r4m-agent-responsibility-card">
                     <span><Icon size={ICON_SIZE.heading} aria-hidden="true" /></span>
                     <div>
                       <h3 className="text-body-large font-bold">{item.title}</h3>
