@@ -43,7 +43,7 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
           <p className="r4m-entry-intro">Return4me has two kinds of account. Choose the one that matches you.</p>
 
           <div className="r4m-entry-choices">
-            <section className="r4m-entry-choice" aria-labelledby="signin-owner-title">
+            <section className="r4m-entry-choice" aria-labelledby="signin-owner-title" aria-describedby="signin-tracking-note">
               <div className="r4m-entry-choice-icon">
                 <User size={ICON_SIZE.heading} aria-hidden="true" />
               </div>
@@ -87,7 +87,7 @@ export default function SignInView({ onOwnerSignIn, onAgentSignIn, onBecomeAgent
             </section>
           </div>
 
-          <p className="r4m-entry-tracking-note">Tracking a claim needs a Return4me account.</p>
+          <p id="signin-tracking-note" className="r4m-entry-tracking-note">Tracking a claim needs a Return4me account.</p>
 
           <div className="r4m-entry-agent-link">
             <div>
