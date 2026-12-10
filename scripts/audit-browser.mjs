@@ -512,7 +512,7 @@ try {
     { path: '/privacy', name: 'support-privacy', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
     { path: '/terms', name: 'support-terms', root: '.r4m-ui[data-r4m-page="support"]', control: '.r4m-legal-toc a', expectedTransition: 'color' },
     { path: '/activate-email?token=group-g-browser-fixture', name: 'support-customer-activation', root: '.r4m-ui[data-r4m-page="support"]', control: '[role="status"] svg', mockActivation: true, spinner: true },
-    { path: '/activate-agent-email?token=group-g-browser-fixture', name: 'support-agent-activation', root: '.r4m-ui[data-r4m-page="support"]', control: 'button', mockActivation: true, spinner: true },
+    { path: '/activate-agent-email?token=group-g-browser-fixture', name: 'support-agent-activation', root: '.r4m-ui[data-r4m-page="support"]', control: '[role="status"] svg', mockActivation: true, spinner: true },
   ];
   results.motion = [];
   for (const route of motionRoutes) {
@@ -564,7 +564,7 @@ try {
     const transitionsDisabled = reduced.transitionProperty === 'none' ||
       (durations.length > 0 && durations.every(value => value <= 0.00001));
     if (route.requiresEntrance && (reduced.animationName !== 'none' || reduced.animationDuration !== '0s') ||
-        !transitionsDisabled || route.spinner && reduced.spinnerAnimationName !== 'none') {
+        !route.spinner && !transitionsDisabled || route.spinner && reduced.spinnerAnimationName !== 'none') {
       throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
     }
     results.motion.push({ route: route.name, normal, reduced });
