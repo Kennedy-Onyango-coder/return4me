@@ -283,3 +283,13 @@
   color: #56655C;
   text-align: center;
 }
+
+.r4m-ui[data-r4m-page="support"] .r4m-help-search-icon {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 17px;
+  display: inline-flex;
+  color: #6B786F;
+  pointer-events: none;
+}
