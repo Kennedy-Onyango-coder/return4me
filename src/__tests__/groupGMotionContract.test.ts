@@ -45,6 +45,9 @@ describe('Group G motion source contract', () => {
     expect(admin).toContain('setAuthExpired(true)');
     expect(admin).toContain('Your session ended');
     expect(admin).toContain('Money actions ask for your password again, even when you are signed in.');
+    expect(admin).toContain('onSessionExpired?.()');
+    expect(read('src/App.tsx')).toContain('sessionExpired={adminSessionExpired}');
+    expect(read('src/App.tsx')).toContain('onDismissSessionExpired={() => setAdminSessionExpired(false)}');
     expect(app).toContain('<div className="rv w-full">');
     expect(overrides).toContain('.r4m-ui[data-r4m-page="staff-auth"] .rv');
     expect(overrides).toContain('animation: r4m-rise .55s');
