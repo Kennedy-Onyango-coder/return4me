@@ -1153,14 +1153,36 @@ export default function App() {
             <R4mPage page={agentToken ? "agent" : "staff-auth"} className={agentToken ? "r4m-agent-portal-page" : "r4m-staff-auth-agent-page"}>
               {/* PHASE 16.1 BATCH 3 (H-1 / M-6) — same App-level category source
                   as the dashboard render site above (both sites must agree). */}
-              <div className={!agentToken ? "rv" : undefined}>
+              {!agentToken ? (
+                <div className="r4m-agent-staff-auth-shell">
+                  <section className="r4m-agent-staff-auth-left" aria-label="Agent sign-in information">
+                    <a href="/" className="r4m-agent-staff-auth-brand" aria-label="Return4me home">
+                      <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" />
+                    </a>
+                    <div className="r4m-agent-staff-auth-hero">
+                      <h1>Agent sign-in</h1>
+                      <p>Hold items safely, confirm drop-offs and handovers, and track what you have earned.</p>
+                    </div>
+                  </section>
+                  <section className="r4m-agent-staff-auth-right" aria-label="Agent account access">
+                    <div className="rv r4m-agent-staff-auth-card">
+                      <AgentView
+                        token={agentToken}
+                        setToken={handleSetAgentToken}
+                        categories={categories}
+                        refreshCategories={fetchCategories}
+                      />
+                    </div>
+                  </section>
+                </div>
+              ) : (
                 <AgentView
                   token={agentToken}
                   setToken={handleSetAgentToken}
                   categories={categories}
                   refreshCategories={fetchCategories}
                 />
-              </div>
+              )}
             </R4mPage>
           )}
 
