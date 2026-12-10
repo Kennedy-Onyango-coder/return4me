@@ -314,8 +314,8 @@ describe('UX-10 keeps the public agent journey honest', () => {
   it('tells the applicant exactly what the application asks for', () => {
     expect(VIEW).toContain('const requirements: Array<{ icon: LucideIcon; text: string }> = [');
     const requirements = sliceBetween(VIEW_TSX, 'const requirements', 'const approvalSteps');
-    expect(count(requirements, /icon: (Store|Smartphone|IdCard|Mail),/g)).toBe(4);
-    for (const icon of ['Store', 'Smartphone', 'IdCard', 'Mail']) {
+    expect(count(requirements, /icon: (Store|Smartphone|IdCard|Mail|Check),/g)).toBe(5);
+    for (const icon of ['Store', 'Smartphone', 'IdCard', 'Mail', 'Check']) {
       expect(requirements, `requirement icon ${icon}`).toContain(`icon: ${icon}`);
     }
     for (const copy of [
@@ -324,6 +324,7 @@ describe('UX-10 keeps the public agent journey honest', () => {
       'An M-Pesa payout number',
       'A national ID for vetting, plus a photo of the ID document itself',
       'A business email address',
+      'I have read and agree to the Terms of Service and Agent Partner Agreement and Agent Code of Conduct. I acknowledge the Privacy Policy and the handling of my application and vetting information.',
     ]) {
       expect(VIEW_TSX, `requirement copy: ${copy}`).toContain(copy);
     }
