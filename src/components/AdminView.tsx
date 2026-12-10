@@ -297,6 +297,10 @@ interface AdminViewProps {
    * fired for an unrelated admin operation.
    */
   onCategoriesChanged?: () => void;
+  /** App-owned session boundary keeps the expired state across shell changes. */
+  sessionExpired?: boolean;
+  onSessionExpired?: () => void;
+  onDismissSessionExpired?: () => void;
 }
 
 // Presentational panel for ONE claimant in a dispute.
@@ -526,7 +530,14 @@ const WIRED_ADMIN_SECTIONS: readonly AdminSectionId[] = [
   'audit',
 ];
 
-export default function AdminView({ token, setToken, onCategoriesChanged }: AdminViewProps) {
+export default function AdminView({
+  token,
+  setToken,
+  onCategoriesChanged,
+  sessionExpired = false,
+  onSessionExpired,
+  onDismissSessionExpired,
+}: AdminViewProps) {
   const t = translations.en;
   // B0 FIX — the console is fixed-English (translations.en above); this is the
   // same literal the bilingual nav label already expected, so the pinned
@@ -551,7 +562,10 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
   const [authLocked, setAuthLocked] = useState(false);
-  const [authExpired, setAuthExpired] = useState(false);
+  const [authExpired, setAuthExpired] = useState(sessionExpired);
+  useEffect(() => {
+    if (sessionExpired) setAuthExpired(true);
+  }, [sessionExpired]);
   const [authLockSeconds, setAuthLockSeconds] = useState<number | null>(null);
 
   // The rate limiter is the source of truth. A countdown is shown only when
@@ -1218,6 +1232,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
         setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
@@ -1382,6 +1397,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
         setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
@@ -1657,6 +1673,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
       });
 
       if (response.status === 401 || response.status === 403) {
+        onSessionExpired?.();
         setToken(null);
         setAuthExpired(true);
         setAuthError('Your administrator session has expired or is invalid. Please log in again.'
@@ -1735,6 +1752,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
     setAuthError('');
     setAuthLocked(false);
     setAuthExpired(false);
+    onDismissSessionExpired?.();
     setAuthLockSeconds(null);
     setAuthLoading(true);
 
@@ -1793,6 +1811,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
           setAuthLockSeconds(readAuthRetrySeconds(response));
         }
         if (response.status === 401 && String(data.error || '').toLowerCase().includes('session expired')) {
+          onSessionExpired?.();
           setAuthExpired(true);
           setPendingTwoFactorToken(null);
           setTwoFactorCode('');
@@ -3684,6 +3703,7 @@ export default function AdminView({ token, setToken, onCategoriesChanged }: Admi
                 variant="primary"
                 onClick={() => {
                   setAuthExpired(false);
+                  onDismissSessionExpired?.();
                   setAuthError('');
                   setPendingTwoFactorToken(null);
                   setTwoFactorCode('');
