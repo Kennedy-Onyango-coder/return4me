@@ -819,7 +819,6 @@ export default function App() {
   // 1280px `.wrap` by its two 1px edges.
   const artboardBleed = !customerMode
     && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || currentView === 'becomeAgent' || route.kind === 'item');
-    && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
