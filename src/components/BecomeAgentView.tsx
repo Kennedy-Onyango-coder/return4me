@@ -73,7 +73,7 @@ const requirements: string[] = [
   'A business or shop name and a fixed location open to the public, with a clear photograph of the shop front (up to 5MB).',
   'A national ID for vetting, plus a clear photograph of the ID document itself (up to 5MB), seen only by authorised reviewers.',
   'A business email address — your activation notice is sent there.',
-  'A Personal M-Pesa number (M-Pesa Send Money). Till numbers, Paybill numbers and Pochi la Biashara are not supported at launch.',
+  'An M-Pesa payout number — a personal M-Pesa phone number (M-Pesa Send Money). Till numbers, Paybill numbers and Pochi la Biashara are not supported at launch.',
   'Agreement to the Terms of Service, the Agent Partner Agreement and the Agent Code of Conduct, and acknowledgement of the Privacy Policy and the handling of your application and vetting information.',
 ];
 
