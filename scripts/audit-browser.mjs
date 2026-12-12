@@ -187,6 +187,17 @@ try {
     if (r.exceptionDetails) throw new Error(JSON.stringify(r.exceptionDetails));
     return r.result.value;
   };
+  // Poll observable browser state rather than relying on fixed delays.
+  const waitFor = async (condition, timeoutMs = 4000) => {
+    const deadline = Date.now() + timeoutMs;
+    let lastValue;
+    while (Date.now() < deadline) {
+      lastValue = await condition();
+      if (lastValue) return lastValue;
+      await sleep(50);
+    }
+    throw new Error('Timed out waiting for browser state after ' + timeoutMs + 'ms; last value: ' + JSON.stringify(lastValue));
+  };
   const screenshotDir = process.env.R4M_SCREENSHOT_DIR
     ? path.resolve(process.env.R4M_SCREENSHOT_DIR)
     : path.join(os.tmpdir(), 'return4me-r0-screenshots');
@@ -568,7 +579,9 @@ try {
     const durations = reduced.transitionDuration.split(',').map(value => Number.parseFloat(value.trim()));
     const transitionsDisabled = reduced.transitionProperty === 'none' ||
       (durations.length > 0 && durations.every(value => value <= 0.00001));
-    if (route.requiresEntrance && (reduced.animationName !== 'none' || reduced.animationDuration !== '0s') ||
+    const animationDisabled = reduced.animationDuration === '0s' ||
+      Number.parseFloat(reduced.animationDuration) <= 0.00001;
+    if (route.requiresEntrance && (reduced.animationName !== 'none' || !animationDisabled) ||
         !route.spinner && !transitionsDisabled || route.spinner && reduced.spinnerAnimationName !== 'none') {
       throw new Error(`Group G reduced-motion override missing on ${route.name}: ${JSON.stringify(reduced)}`);
     }
@@ -590,7 +603,7 @@ try {
   if (noResults.visible !== 0 || !noResults.notice) throw new Error(`Group G Help empty-search state missing: ${JSON.stringify(noResults)}`);
 
   await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('offline'))` });
-  await sleep(120);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card')`), 3000);
   const offlineState = await evaluate(`(()=>{const button=document.querySelector('.r4m-support-offline-card button');const style=button?getComputedStyle(button):null;return {overlay:!!document.querySelector('.r4m-support-offline-overlay .r4m-support-offline-card'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer'),searchValue:document.querySelector('#help-search')?.value??null,transition:style?.transitionProperty??''};})()`);
   if (!offlineState.overlay || !offlineState.nav || offlineState.footer || offlineState.searchValue !== 'zzzznotfound' || !offlineState.transition.includes('transform')) {
     throw new Error(`Group G offline state did not preserve the current page: ${JSON.stringify(offlineState)}`);
@@ -602,7 +615,7 @@ try {
   }
   await call('Emulation.setEmulatedMedia', { features: [] });
   await call('Runtime.evaluate', { expression: `window.dispatchEvent(new Event('online'))` });
-  await sleep(120);
+  await waitFor(async () => evaluate(`!document.querySelector('.r4m-support-offline-overlay')`));
   const onlineState = await evaluate(`(()=>({overlay:!!document.querySelector('.r4m-support-offline-overlay'),searchValue:document.querySelector('#help-search')?.value??null}))()`);
   if (onlineState.overlay || onlineState.searchValue !== 'zzzznotfound') {
     throw new Error(`Group G reconnect did not restore the same page state: ${JSON.stringify(onlineState)}`);
