@@ -653,9 +653,9 @@ try {
   await fillAdminField('admin-username','design.admin');
   await fillAdminField('admin-passcode','wrong-password-fixture');
   await submitAdminForm();
-  await sleep(250);
-  const adminWrong = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
-  if (adminWrong.heading !== 'Sign in' || !adminWrong.error?.includes('Incorrect administrator credentials') || !adminWrong.form) {
+  await waitFor(async () => evaluate(`document.querySelector('[role="alert"]')?.textContent?.includes('Incorrect administrator credentials')`));
+  const adminWrong = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent?.trim(),stage:document.querySelector('.r4m-staff-auth-stage')?.textContent?.trim(),error:document.querySelector('[role="alert"]')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminWrong.heading !== 'Admin Authentication' || adminWrong.stage !== 'Sign in' || !adminWrong.error?.includes('Incorrect administrator credentials') || !adminWrong.form) {
     throw new Error(`Group G admin wrong-credentials state mismatch: ${JSON.stringify(adminWrong)}`);
   }
 
@@ -663,16 +663,16 @@ try {
   await fillAdminField('admin-username','design.admin');
   await fillAdminField('admin-passcode','correct-password-fixture');
   await submitAdminForm();
-  await sleep(250);
-  const adminTwoFactor = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,code:!!document.querySelector('#admin-2fa-code'),pending:!localStorage.getItem('admin_token')}))()`);
-  if (adminTwoFactor.heading !== 'Two-step check' || !adminTwoFactor.code || !adminTwoFactor.pending) {
+  await waitFor(async () => evaluate(`!!document.querySelector('#admin-2fa-code')`));
+  const adminTwoFactor = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent?.trim(),stage:document.querySelector('.r4m-staff-auth-stage')?.textContent?.trim(),code:!!document.querySelector('#admin-2fa-code'),pending:!localStorage.getItem('admin_token')}))()`);
+  if (adminTwoFactor.heading !== 'Admin Authentication' || adminTwoFactor.stage !== 'Two-step check' || !adminTwoFactor.code || !adminTwoFactor.pending) {
     throw new Error(`Group G admin 2FA state mismatch: ${JSON.stringify(adminTwoFactor)}`);
   }
   await fillAdminField('admin-2fa-code','123456');
   await submitAdminForm();
-  await sleep(250);
-  const adminTwoFactorError = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent,error:document.querySelector('[role="alert"]')?.textContent?.trim(),code:!!document.querySelector('#admin-2fa-code')}))()`);
-  if (adminTwoFactorError.heading !== 'Two-step check' || !adminTwoFactorError.error?.includes('Incorrect 2FA code') || !adminTwoFactorError.code) {
+  await waitFor(async () => evaluate(`document.querySelector('[role="alert"]')?.textContent?.includes('Incorrect 2FA code')`));
+  const adminTwoFactorError = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-card h1')?.textContent?.trim(),stage:document.querySelector('.r4m-staff-auth-stage')?.textContent?.trim(),error:document.querySelector('[role="alert"]')?.textContent?.trim(),code:!!document.querySelector('#admin-2fa-code')}))()`);
+  if (adminTwoFactorError.heading !== 'Admin Authentication' || adminTwoFactorError.stage !== 'Two-step check' || !adminTwoFactorError.error?.includes('Incorrect 2FA code') || !adminTwoFactorError.code) {
     throw new Error(`Group G admin 2FA error state mismatch: ${JSON.stringify(adminTwoFactorError)}`);
   }
 
