@@ -146,7 +146,8 @@ describe('agent access is preserved, not removed (Phase 8.1)', () => {
   });
 
   it('the public agent journey does not invent a second registration flow or numbers', () => {
-    expect(becomeAgentCode).toContain('Continue to agent registration');
+    expect(becomeAgentCode).toContain('Agent sign in');
+    expect(becomeAgentCode).toContain('Agent sign-in and registration are handled on the same secure page.');
     expect(becomeAgentCode).not.toMatch(/fetch\(/);
     expect(becomeAgentCode).not.toMatch(/api\//);
     // No invented economics: the only economic claim made is "a share of the
@@ -267,11 +268,14 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
   });
 
   it('primary CTAs meet the 44px touch-target floor (Button size="lg" is 52px)', () => {
-    for (const [name, code] of [['SignInView', signInCode], ['BecomeAgentView', becomeAgentCode]] as const) {
-      expect(code, `${name} must use the shared Button primitive`).toContain("from './ui/Button'");
-      const largeButtons = code.match(/size="lg"/g) || [];
-      expect(largeButtons.length, `${name} primary CTAs must be large`).toBeGreaterThanOrEqual(2);
-    }
+    expect(signInCode).toContain("from './ui/Button'");
+    const signInLargeButtons = signInCode.match(/size="lg"/g) || [];
+    expect(signInLargeButtons.length).toBeGreaterThanOrEqual(2);
+    // BecomeAgent follows its approved standalone artboard: native .btn
+    // controls have a 48px floor and FAQ buttons retain a 44px minimum.
+    const becomeAgentCss = read('src/styles/r4m-ui/pages/become-agent.css');
+    expect(becomeAgentCss).toMatch(/\.btn\{[^}]*min-height:48px/);
+    expect(becomeAgentCss).toMatch(/\.faq button\{[^}]*min-height:44px/);
     // GROUP A — the header's controls now take their height from the artboard's
     // `.btn` (min-height:46px) and `.ib` (44px) instead of a Tailwind class, so
     // the floor is asserted on the artboard rules that own it.
