@@ -61,6 +61,15 @@ const TermsView = lazy(() => import('./components/TermsView'));
 const HelpView = lazy(() => import('./components/HelpView'));
 const NotFoundView = lazy(() => import('./components/NotFoundView'));
 const OfflineView = lazy(() => import('./components/OfflineView'));
+// Warm the offline overlay chunk while the connection is still available.
+// It stays code-split for normal navigation, but is ready when an offline event
+// arrives and the browser can no longer fetch a newly requested chunk.
+const preloadOfflineView = () => {
+  void import('./components/OfflineView').catch(() => {
+    // A failed speculative preload is harmless; the lazy boundary retains its
+    // normal loading/error behaviour if the user later navigates offline.
+  });
+};
 const CustomerAccountView = lazy(() => import('./components/CustomerAccountView'));
 // Phase 7B: the public /item/:id detail page. Lazy like the other non-home
 // screens — a visitor landing on the homepage never downloads it.
@@ -196,6 +205,28 @@ export default function App() {
   const [isOffline, setIsOffline] = useState(
     () => typeof navigator !== 'undefined' && navigator.onLine === false,
   );
+  useEffect(() => {
+    let idleHandle: number | undefined;
+    const idleWindow = window as Window & {
+      requestIdleCallback?: (callback: IdleRequestCallback) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    if (idleWindow.requestIdleCallback) {
+      idleHandle = idleWindow.requestIdleCallback(preloadOfflineView);
+    } else if (document.readyState === 'complete') {
+      idleHandle = window.setTimeout(preloadOfflineView, 0);
+    } else {
+      window.addEventListener('load', preloadOfflineView, { once: true });
+    }
+    return () => {
+      if (idleHandle !== undefined) {
+        if (idleWindow.cancelIdleCallback) idleWindow.cancelIdleCallback(idleHandle);
+        else window.clearTimeout(idleHandle);
+      }
+      window.removeEventListener('load', preloadOfflineView);
+    };
+  }, []);
+
   useEffect(() => {
     const handleOffline = () => setIsOffline(true);
     const handleOnline = () => setIsOffline(false);
