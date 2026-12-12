@@ -267,3 +267,10 @@ bucket that was applied:
 
 
 
+
+
+## Group G browser-audit assertion corrections
+
+- Reduced-motion animation duration is considered disabled when the computed duration parses to at most `0.00001s`, matching the existing transition-duration tolerance. Chromium serializes the design-copy `0.01ms` duration as `1e-05s`; `base.css` remains unchanged because it mirrors the approved design source.
+- The offline overlay retains its lazy component boundary, while `App` preloads the same `OfflineView` module during browser idle time (or after load where idle callbacks are unavailable). This keeps normal code splitting and avoids requiring a network fetch after the browser is offline. The browser audit polls for the actual offline card for up to three seconds rather than relying on a 120ms timer.
+- StaffAuth retains its single visual heading, `Admin Authentication`. The changing stage label is the separate `.r4m-staff-auth-stage` element, so the browser audit asserts `Sign in` and `Two-step check` there for password and 2FA states. The one-heading hierarchy and its guards are not weakened.
