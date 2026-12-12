@@ -1,24 +1,24 @@
-# Motion audit
+﻿# Motion audit
 
 The pixel harness photographs the drawing and the page **at rest**. Every
 entrance, hover, transition and countdown is therefore invisible to it: a page
 that renders the drawn pixels and never moves is a PASS. This document is the
-other half of parity — the trace from what each artboard declares to what the app
+other half of parity â€” the trace from what each artboard declares to what the app
 actually runs.
 
 Method, per drawn token, three questions:
 
-1. **Declared** — the `@keyframes` or `transition` in
+1. **Declared** â€” the `@keyframes` or `transition` in
    `design/return4me-design-handoff/mockup-source/<Board>.dc.html`.
-2. **Ruled** — the implemented counterpart in `src/styles/r4m-ui/**` (page CSS
+2. **Ruled** â€” the implemented counterpart in `src/styles/r4m-ui/**` (page CSS
    loads after `base.css`, so its values win where the drawing's differ).
-3. **Carried** — the element in `src/components/**` that actually has the class.
+3. **Carried** â€” the element in `src/components/**` that actually has the class.
 
 A token is **APPLIED** only when all three exist. A rule with no element is dead
 CSS and is recorded as **NOT APPLIED**; a drawn token with no rule is a gap. Both
 count as missing, which is what "zero missing" means below.
 
-The drawn inventory is reproducible — it prints, per board, every declared
+The drawn inventory is reproducible â€” it prints, per board, every declared
 `@keyframes` and every motion class the markup carries:
 
 ```bash
@@ -26,25 +26,25 @@ node -e "const fs=require('fs'),p=require('path');const d='design/return4me-desi
 ```
 
 All nineteen boards carry their own `@media (prefers-reduced-motion:reduce)`
-block, which is the intent the implementation has to honour — see *One switch*
+block, which is the intent the implementation has to honour â€” see *One switch*
 below.
 
-## Batch 1 — Group D (`/sign-in`, `/become-an-agent`)
+## Batch 1 â€” Group D (`/sign-in`, `/become-an-agent`)
 
-### Auth — 4 of 4 drawn tokens applied, plus the paths a still cannot show
+### Auth â€” 4 of 4 drawn tokens applied, plus the paths a still cannot show
 
 | Drawn token | Drawing | Implemented rule | Carried by | Verdict |
 |---|---|---|---|---|
-| `rise` — 16px up, `.55s` `cubic-bezier(.2,.7,.2,1)` | `Auth.dc.html:31-32` | `pages/auth.css:8-9` (`r4m-auth-rise`) | `SignInView.tsx:314,410,472` — the form (sign-in and register share it), the code step, the pending panel | APPLIED |
-| `kb` — `scale(1.1)` to `1` over 10s on the photo | `Auth.dc.html:33-34` | `pages/auth.css:10-11` (`r4m-auth-kb`) | `SignInView.tsx:236` on the Nairobi photograph | APPLIED |
-| `.thumbk` — `transform .45s` slide | `Auth.dc.html:30` | `pages/auth.css:7` | `SignInView.tsx:281` (`transform: thumbShift`) | APPLIED |
-| Reduced motion — everything off | `Auth.dc.html:35` | `base.css:64` | every `.r4m-ui` node | APPLIED |
+| `rise` â€” 16px up, `.55s` `cubic-bezier(.2,.7,.2,1)` | `Auth.dc.html:31-32` | `pages/auth.css:8-9` (`r4m-auth-rise`) | `SignInView.tsx:314,410,472` â€” the form (sign-in and register share it), the code step, the pending panel | APPLIED |
+| `kb` â€” `scale(1.1)` to `1` over 10s on the photo | `Auth.dc.html:33-34` | `pages/auth.css:10-11` (`r4m-auth-kb`) | `SignInView.tsx:236` on the Nairobi photograph | APPLIED |
+| `.thumbk` â€” `transform .45s` slide | `Auth.dc.html:30` | `pages/auth.css:7` | `SignInView.tsx:281` (`transform: thumbShift`) | APPLIED |
+| Reduced motion â€” everything off | `Auth.dc.html:35` | `base.css:64` | every `.r4m-ui` node | APPLIED |
 
 Two motions are **LIVE-ONLY** and deliberate, because a drawing cannot show them:
 
-- the active tab's `color .3s` change (`pages/auth.css:5-6`) — the drawing only
+- the active tab's `color .3s` change (`pages/auth.css:5-6`) â€” the drawing only
   paints the end state (`button.on`), the page eases into it;
-- the keyboard path — roving `tabIndex`, `ArrowLeft`/`ArrowRight` and focus
+- the keyboard path â€” roving `tabIndex`, `ArrowLeft`/`ArrowRight` and focus
   hand-off (`SignInView.tsx:93-100,280-310`), which is why the thumb's slide is
   state-driven rather than a class toggle.
 
@@ -55,26 +55,21 @@ Auth `.btn` / `.in` transitions (`pages/auth.css:2-3`). All of it is pinned by
 test instead of quietly flattening the board.
 
 
-### BecomeAgent — 0 of 5 drawn tokens applied
+### BecomeAgent — 5 of 5 drawn tokens applied
 
-| Drawn token | Implemented rule | Carried by | Verdict |
-|---|---|---|---|
-| `rise` on the hero, at `.9s` | `pages/become-agent.css:5` | — nothing in `BecomeAgentView.tsx` has `rv` | NOT APPLIED (rule is dead) |
-| `d1`/`d2`/`d3` stagger (.1/.2/.3s) | `pages/become-agent.css:6-8` | — | NOT APPLIED |
-| `lift` on the three "Why join" cards | `pages/become-agent.css:3-4` | — the cards carry `r4m-agent-why-card` only | NOT APPLIED |
-| `slide` on an opened FAQ answer (`.4s ease`) | `pages/become-agent.css:16-17` (selector `.faq p`) | — the view renders `r4m-agent-faq details/summary` | NOT APPLIED (selector mismatch) |
-| `kb` on the handover photo | — no rule exists | — no class | NOT APPLIED (missing rule) |
+| Drawn token | Drawing | Implemented rule | Carried by | Verdict |
+|---|---|---|---|---|
+| `rise` on the hero, at `.9s` | `BecomeAgent.dc.html:38` | `pages/become-agent.css:5` (`r4m-rise`) | `BecomeAgentView.tsx:121-133` — `.rv` on eyebrow, `h1.d.rv.d1`, `p.ba-lead.rv.d2`, `div.ba-actions.rv.d3` | APPLIED |
+| `d1`/`d2`/`d3` stagger (.1/.2/.3s) | `BecomeAgent.dc.html:39` | `pages/become-agent.css:6-8` | `BecomeAgentView.tsx:122,125,129` — `d1` on h1, `d2` on lead, `d3` on CTA row | APPLIED |
+| `lift` on the three "Why join" cards | `BecomeAgent.dc.html:40` | `pages/become-agent.css:3-4` | `BecomeAgentView.tsx:160` — `ba-card lift` ×2, `ba-card ba-card-dark lift` ×1 (middle dark) | APPLIED |
+| `slide` on an opened FAQ answer (`.4s ease`) | `BecomeAgent.dc.html:53-54` | `pages/become-agent.css:16-17` (`.faq p` → `r4m-become-agent-slide`) | `BecomeAgentView.tsx:234` — `.faq open` on first answer, answer `p` carries slide | APPLIED |
+| `kb` on the handover photo | `BecomeAgent.dc.html:40-41` | `base.css:85` (`r4m-kb`, 8s, `scale(1.08)`→`1`) | `BecomeAgentView.tsx:137` — `className="kb"` on the hero photograph | APPLIED |
 
-Four of the five are one class away: the CSS is written and the markup never
-adopted it. The fifth has no rule at all. This is the same board the BecomeAgent
-restyle is still to do (drawn heights 2153px at 1440 and 4077px at 390), so the
-motion goes in with that pass, in the drawn order — hero rise with the 1/2/3
-stagger on the lead and the CTA row, `lift` on the three cards, `slide` on an
-opened answer, and the photograph's slow push-in. Until then
-`/become-an-agent` passes parity at rest and moves less than it is drawn to.
+All five tokens are carried by classes the view already writes, so the CSS that was waiting for them is no longer dead. Reduced motion is covered by the drawing's `@media (prefers-reduced-motion:reduce)` (`BecomeAgent.dc.html:56`), `base.css:64` (everything off under `.r4m-ui`), and `r3-public-overrides.css:12` which names `become-agent` in its collapse block.
 
+`src/__tests__/groupDBecomeAgentMotion.test.ts` pins every class against the drawing, so a restyle that drops one fails a test instead of quietly flattening the board.
 
-## The rest of the boards — inventory extracted, trace outstanding
+## The rest of the boards â€” inventory extracted, trace outstanding
 
 Recorded as drawn tokens so the next batch starts from data. None of these has
 been traced element by element yet, so this table makes **no** claim about them.
@@ -88,7 +83,7 @@ been traced element by element yet, so this table makes **no** claim about them.
 | Browse | rise, pulse | `rv`x5, `d1`, `d2`, `d3`, `dot`x3, `lift` |
 | Claimant | rise, pulse, flip | `rv`x7, `d1`, `d2`, `d3` |
 | ClaimantMore | rise, scan, pop, flip, fade, spin, pulse | `spin` |
-| DarkMode | rise, scan, pop, flip, fade, spin, pulse | — |
+| DarkMode | rise, scan, pop, flip, fade, spin, pulse | â€” |
 | Emails | rise, scan, pop, flip, fade, spin, pulse | `rv` |
 | FinderExtra | rise, scan, pop, flip, fade, spin, pulse | `pulse`x2, `spin` |
 | ItemDetail | rise, pulse, slide | `rv`x2, `d1`, `dot` |
@@ -108,7 +103,7 @@ next batch has to write down.
 
 Reduced motion is three layers and all three are needed:
 
-1. the drawing declares the intent — `@media (prefers-reduced-motion:reduce)` in
+1. the drawing declares the intent â€” `@media (prefers-reduced-motion:reduce)` in
    each `mockup-source/*.dc.html`;
 2. `base.css:64` neutralises everything under `.r4m-ui`
    (`animation:none!important;transition:none!important`);
@@ -119,4 +114,5 @@ Nothing in the Group D boards is driven by a JavaScript timer except the drawn
 resend countdown (`SignInView.tsx:73-80`), which is a real clock rather than
 decoration and stops at zero. `App.tsx:1211` reads the same media query before it
 scrolls, so no motion escapes the preference.
+
 
