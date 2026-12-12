@@ -780,8 +780,14 @@ export default function App() {
   // at 1440 and pushed the mobile card 1px inside the drawing's gutter. This is a
   // FRAME change only: the page still paints its own background, `max-width` and
   // gutters, and nothing about the wizard moves.
+  // GROUP D adds the public agent journey (`/become-an-agent`): the BecomeAgent
+  // artboard is a full-bleed `.wrap` page too. Its own sections own the width and
+  // the gutters, and at <768px the shared frame's `pb-24` sat between the page and
+  // the footer the drawing ends on (measured: +96px at 390 on an otherwise
+  // matching page), while at 1440 the `max-w-7xl` column narrowed the drawn
+  // 1280px `.wrap` by its two 1px edges.
   const artboardBleed = !customerMode
-    && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || route.kind === 'item');
+    && (staffAuthEntry || supportPageActive || currentView === 'home' || currentView === 'owner' || currentView === 'finder' || currentView === 'becomeAgent' || route.kind === 'item');
 
   // A safe, display-only label for the dashboard shell's identity chip.
   //   · admin   — reuses the SAME helper AdminView already uses; it reads only
@@ -1236,7 +1242,12 @@ export default function App() {
               leads to the EXISTING agent sign-in/registration inside
               /agent_portal: no second registration flow, no invented figures. */}
           {currentView === 'becomeAgent' && (
-            <R4mPage page="become-agent" className="r4m-become-agent-page w-full p-4 sm:p-8">
+            <R4mPage page="become-agent" className="w-full">
+              {/* GROUP D — the artboard is the page: its own `.wrap` sections own the
+                  width and the gutters, so the shell adds no padding of its own (the
+                  `p-4 sm:p-8` wrapper this replaced pushed every section 32px in and
+                  made the page taller than the drawing at both widths). The shared
+                  public footer below is the real one the drawing asks for. */}
               <BecomeAgentView
                 onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')}
                 onSignIn={() => goToView('signin')}
