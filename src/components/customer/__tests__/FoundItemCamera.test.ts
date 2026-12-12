@@ -133,6 +133,15 @@ describe('FoundItemCamera lifecycle contract (shipped source)', () => {
     // The unavailable state still offers the single way out.
     expect(SOURCE).toContain('variant="inverse"');
   });
+
+  it('turns browser permission and device failures into actionable states', () => {
+    expect(SOURCE).toContain('function cameraAcquisitionError(error: unknown): string');
+    expect(SOURCE).toContain("name === 'NotAllowedError' || name === 'SecurityError'");
+    expect(SOURCE).toContain('Camera access was blocked. Allow camera access in your browser settings');
+    expect(SOURCE).toContain("name === 'NotFoundError' || name === 'DevicesNotFoundError'");
+    expect(SOURCE).toContain("name === 'NotReadableError' || name === 'TrackStartError'");
+    expect(SOURCE).toContain('setErrorMsg(cameraAcquisitionError(error));');
+  });
 });
 
 describe('FoundItemCamera design-system contract', () => {

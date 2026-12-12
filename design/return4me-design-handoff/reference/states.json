@@ -1036,7 +1036,7 @@
     "id": "FinderExtra--cam-permission",
     "board": "FinderExtra",
     "state": "cam-permission",
-    "route": "/found/track",
+    "route": "/found",
     "props": {},
     "stateOverrides": {
       "v": "cam-permission"
@@ -1046,7 +1046,7 @@
     "id": "FinderExtra--cam-viewfinder",
     "board": "FinderExtra",
     "state": "cam-viewfinder",
-    "route": "/found/track",
+    "route": "/found",
     "props": {},
     "stateOverrides": {
       "v": "cam-viewfinder"
@@ -1056,7 +1056,7 @@
     "id": "FinderExtra--cam-captured",
     "board": "FinderExtra",
     "state": "cam-captured",
-    "route": "/found/track",
+    "route": "/found",
     "props": {},
     "stateOverrides": {
       "v": "cam-captured"
@@ -1066,7 +1066,7 @@
     "id": "FinderExtra--cam-uploading",
     "board": "FinderExtra",
     "state": "cam-uploading",
-    "route": "/found/track",
+    "route": "/found",
     "props": {},
     "stateOverrides": {
       "v": "cam-uploading"
@@ -1076,7 +1076,7 @@
     "id": "FinderExtra--cam-blocked",
     "board": "FinderExtra",
     "state": "cam-blocked",
-    "route": "/found/track",
+    "route": "/found",
     "props": {},
     "stateOverrides": {
       "v": "cam-blocked"

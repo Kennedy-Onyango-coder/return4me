@@ -1412,6 +1412,94 @@ const socialPostsStates = () => ({
   'SocialPosts--feed-x': consoleNotMapped(SOCIAL_POSTS_REASON),
 });
 
+// GROUP J — FinderExtra live-state fixtures. Tracking uses the real public route
+// and the component's bearer-fragment contract; every token here is synthetic.
+const FINDER_PARITY_TOKEN = 'A'.repeat(43);
+const finderTrackingPayload = (statusLabel, completedCount) => ({
+  tracking: {
+    item_reference: 'R4M-717H',
+    item_name: 'Blue paper punch',
+    status_label: statusLabel,
+    expires_at: '2027-01-01T12:00:00.000Z',
+    milestones: [
+      { key: 'received', label: 'Report received', completed: completedCount >= 1, occurred_at: '2026-12-01T09:00:00.000Z' },
+      { key: 'assigned', label: 'Agent assigned', completed: completedCount >= 2, occurred_at: completedCount >= 2 ? '2026-12-01T10:00:00.000Z' : null },
+      { key: 'dropped', label: 'Item dropped off', completed: completedCount >= 3, occurred_at: completedCount >= 3 ? '2026-12-02T09:00:00.000Z' : null },
+      { key: 'collected', label: 'Item collected', completed: completedCount >= 4, occurred_at: completedCount >= 4 ? '2026-12-03T09:00:00.000Z' : null },
+    ],
+  },
+});
+const finderTrackingState = (statusLabel, completedCount, revoke = false) => ({
+  route: `/found/track#${FINDER_PARITY_TOKEN}`,
+  setup: async (page) => {
+    await page.route('**/api/finder/tracking', (route) => route.fulfill({
+      json: finderTrackingPayload(statusLabel, completedCount),
+    }));
+    if (revoke) {
+      await page.route('**/api/finder/tracking/revoke', (route) => route.fulfill({
+        status: 200,
+        json: { success: true },
+      }));
+    }
+  },
+  ...(revoke ? {
+    after: async (page) => {
+      await page.getByRole('button', { name: 'Revoke this private link' }).click();
+      await page.getByRole('button', { name: 'Confirm revocation' }).click();
+      await page.getByRole('heading', { name: 'Tracking link revoked' }).waitFor();
+    },
+  } : {}),
+  mask: [],
+});
+
+const finderCameraSetup = async (page, mode) => {
+  await mockPublicChrome(page);
+  await page.addInitScript((cameraMode) => {
+    const track = { stop() {}, getCapabilities: () => ({}) };
+    const stream = {
+      getTracks: () => [track],
+      getVideoTracks: () => [track],
+    };
+    const mediaDevices = {
+      getUserMedia: async () => {
+        if (cameraMode === 'permission-pending') return new Promise(() => {});
+        if (cameraMode === 'permission-denied') throw new DOMException('Permission denied', 'NotAllowedError');
+        if (cameraMode === 'unavailable') throw new DOMException('No camera', 'NotFoundError');
+        return stream;
+      },
+      enumerateDevices: async () => [{ kind: 'videoinput' }],
+    };
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: mediaDevices });
+    // The fixture stream is intentionally synthetic. Stub only the media
+    // element boundary so the production component still owns acquisition,
+    // capture, preview, accept and teardown.
+    Object.defineProperty(HTMLMediaElement.prototype, 'srcObject', {
+      configurable: true,
+      get() { return this.__parityStream ?? null; },
+      set(value) { this.__parityStream = value; },
+    });
+    HTMLMediaElement.prototype.play = async () => {};
+    if (cameraMode === 'captured') {
+      Object.defineProperty(HTMLVideoElement.prototype, 'videoWidth', { configurable: true, get: () => 640 });
+      Object.defineProperty(HTMLVideoElement.prototype, 'videoHeight', { configurable: true, get: () => 480 });
+      Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+        configurable: true,
+        value: () => ({ drawImage() {} }),
+      });
+      Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
+        configurable: true,
+        value: () => 'data:image/jpeg;base64,ZmFrZQ==',
+      });
+    }
+  }, mode);
+};
+const openFinderCamera = async (page) => {
+  await page.getByRole('button', { name: /take.*photo/i }).click();
+};
+
+const EMAILS_PARITY_REASON = 'transactional emails are rendered and delivered by server-side builders, not as browser routes; comparing the homepage against inbox artboards would be a false parity result. Verify each builder as HTML/plain-text output and the three social preview image outputs in dedicated service tests instead.';
+const emailsNotMapped = () => ({ route: '/', skip: EMAILS_PARITY_REASON, mask: [] });
+
 export default {
   'Main--default': {
     route: '/',
@@ -2259,6 +2347,88 @@ export default {
   ...adminOpsStates(),
   ...adminPublishingStates(),
   ...socialPostsStates(),
+
+  // GROUP J — private tracking states are reachable without an account.
+  'FinderExtra--track-start': finderTrackingState('Report received', 1),
+  'FinderExtra--track-dropped': finderTrackingState('Item dropped off', 3),
+  'FinderExtra--track-done': finderTrackingState('Item collected', 4),
+  'FinderExtra--track-revoked': finderTrackingState('Report received', 1, true),
+  'FinderExtra--track-unavailable': {
+    route: `/found/track#${FINDER_PARITY_TOKEN}`,
+    setup: async (page) => {
+      await page.route('**/api/finder/tracking', (route) => route.fulfill({
+        status: 404,
+        json: { error: 'Tracking link unavailable' },
+      }));
+    },
+    mask: [],
+  },
+
+  // The camera is a modal inside the real /found report wizard, not a separate
+  // page. These fixtures exercise browser permission/device branches and capture
+  // using synthetic MediaStreams; no report submission is made by the harness.
+  'FinderExtra--cam-permission': {
+    route: '/found',
+    setup: async (page) => { await finderCameraSetup(page, 'permission-pending'); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByText('Preparing the camera…').waitFor();
+    },
+    mask: [],
+  },
+  'FinderExtra--cam-viewfinder': {
+    route: '/found',
+    setup: async (page) => { await finderCameraSetup(page, 'viewfinder'); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByRole('button', { name: 'Capture' }).waitFor();
+    },
+    mask: [],
+  },
+  'FinderExtra--cam-captured': {
+    route: '/found',
+    setup: async (page) => { await finderCameraSetup(page, 'captured'); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByRole('button', { name: 'Capture' }).waitFor();
+      await page.getByRole('button', { name: 'Capture' }).click();
+      await page.getByText('Photo captured').waitFor();
+    },
+    mask: [],
+  },
+  'FinderExtra--cam-blocked': {
+    route: '/found',
+    setup: async (page) => { await finderCameraSetup(page, 'permission-denied'); },
+    after: async (page) => {
+      await openFinderCamera(page);
+      await page.getByText(/Camera access was blocked/).waitFor();
+    },
+    mask: [],
+  },
+  'FinderExtra--cam-uploading': {
+    route: '/found',
+    skip: 'The live camera hands one in-memory JPEG to FinderView; image analysis and the single report POST belong to the five-stage form, not a camera upload screen. The artboard uploading state cannot be reached as a standalone live camera state without inventing a second upload path.',
+    mask: [],
+  },
+
+  // Emails are server-rendered output, not a browser page. Keep every artboard
+  // state explicitly accounted for while service-level output tests cover them.
+  'Emails--signin': emailsNotMapped(),
+  'Emails--activate': emailsNotMapped(),
+  'Emails--match': emailsNotMapped(),
+  'Emails--claimcode': emailsNotMapped(),
+  'Emails--pickup': emailsNotMapped(),
+  'Emails--paid': emailsNotMapped(),
+  'Emails--handed': emailsNotMapped(),
+  'Emails--finder': emailsNotMapped(),
+  'Emails--agentpay': emailsNotMapped(),
+  'Emails--phone': emailsNotMapped(),
+  'Emails--email': emailsNotMapped(),
+  'Emails--delete': emailsNotMapped(),
+  'Emails--admin': emailsNotMapped(),
+  'Emails--og-item': emailsNotMapped(),
+  'Emails--og-document': emailsNotMapped(),
+  'Emails--og-default': emailsNotMapped(),
 
   // DARK MODE (/). The drawn pair is the home page under the app's own dark and
   // light themes; the only content the harness stands in for is the same sample
