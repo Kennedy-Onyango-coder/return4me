@@ -77,8 +77,8 @@ describe('Become Agent artboard structure', () => {
     expect(code).toContain('aria-expanded={open}');
     expect(code).toContain('aria-controls={`agent-faq-answer-${index}`}');
     expect(code).toContain('type="button"');
-    expect(pageCss).toContain('.ba-faq button');
-    expect(pageCss).toMatch(/\.ba-faq button\{[^}]*min-height:44px/);
+    expect(pageCss).toContain('.faq button');
+    expect(pageCss).toMatch(/\.faq button\{[^}]*min-height:44px/);
     expect(pageCss).toMatch(/\.btn\{[^}]*min-height:48px/);
     expect(code).not.toMatch(/role="button"|<div[^>]*onClick=/);
   });
