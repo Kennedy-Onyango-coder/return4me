@@ -221,7 +221,7 @@ try {
   stage('Network domain enabled');
   await call('Network.setBlockedURLs', { urls: ['https://*', 'http://*.com/*'] });
   stage('External network blocked');
-  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/` }); await sleep(1800);
+  await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/` }); await waitFor(async () => evaluate(`typeof window.setView === 'function'`));
   stage('Application page loaded');
   stage('Checking application mount');
   if (!await evaluate(`typeof window.setView === 'function'`)) {
@@ -536,7 +536,7 @@ try {
       });
     }
     await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}${route.path}` });
-    await sleep(900);
+    await waitFor(async () => evaluate(`!!document.querySelector(${JSON.stringify(route.root)})`));
     const normal = await evaluate(`(()=>{
       const root=document.querySelector(${JSON.stringify(route.root)});
       const entrance=root?.querySelector('.rv');
@@ -590,15 +590,15 @@ try {
   }
   // Functional Help search and legal responsive layout checks (test-only UI actions).
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/help` });
-  await sleep(700);
+  await waitFor(async () => evaluate(`!!document.querySelector('#help-search')`));
   await evaluate(`(()=>{const input=document.querySelector('#help-search');if(!input)throw new Error('Help search input missing');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'payment fee');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await sleep(120);
+  await waitFor(async () => evaluate(`(()=>{const sections=[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')];return sections.filter(section=>!section.hidden).map(section=>section.getAttribute('aria-labelledby')).join(',') === 'help-fee-title'})()`));
   const filteredHelp = await evaluate(`(()=>{const sections=[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')];return {total:sections.length,visible:sections.filter(section=>!section.hidden).map(section=>section.getAttribute('aria-labelledby'))};})()`);
   if (filteredHelp.total !== 7 || filteredHelp.visible.length !== 1 || filteredHelp.visible[0] !== 'help-fee-title') {
     throw new Error(`Group G Help search did not filter to the fee topic: ${JSON.stringify(filteredHelp)}`);
   }
   await evaluate(`(()=>{const input=document.querySelector('#help-search');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'zzzznotfound');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
-  await sleep(120);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-help-no-results')`));
   const noResults = await evaluate(`(()=>({visible:[...document.querySelectorAll('[data-r4m-page="support"] section[aria-labelledby^="help-"]')].filter(section=>!section.hidden).length,notice:!!document.querySelector('.r4m-help-no-results')}))()`);
   if (noResults.visible !== 0 || !noResults.notice) throw new Error(`Group G Help empty-search state missing: ${JSON.stringify(noResults)}`);
 
@@ -622,7 +622,7 @@ try {
   }
 
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/privacy` });
-  await sleep(650);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-legal-layout .r4m-legal-article')`));
   const legalDesktop = await evaluate(`(()=>{const layout=document.querySelector('.r4m-legal-layout');const toc=document.querySelector('.r4m-legal-toc');const article=document.querySelector('.r4m-legal-article');return {display:layout?getComputedStyle(layout).display:'',columns:layout?getComputedStyle(layout).gridTemplateColumns:'',tocPosition:toc?getComputedStyle(toc).position:'',article:!!article};})()`);
   if (legalDesktop.display !== 'grid' || legalDesktop.tocPosition !== 'sticky' || !legalDesktop.article) {
     throw new Error(`Group G legal desktop layout mismatch: ${JSON.stringify(legalDesktop)}`);
@@ -644,7 +644,7 @@ try {
   const setAdminFixture = async (fixture, token = '') => {
     await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_admin_fixture', '${fixture}');localStorage.removeItem('admin_token');if('${token}')localStorage.setItem('admin_token','${token}');` });
     await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/console` });
-    await sleep(700);
+    await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-card')`));
   };
   const fillAdminField = async (id, value) => evaluate(`(()=>{const input=document.getElementById('${id}');if(!input)throw new Error('Missing admin field ${id}');const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;setter.call(input,'${value}');input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));})()`);
   const submitAdminForm = async () => evaluate(`(()=>{const form=document.querySelector('.r4m-staff-auth-card form');if(!form)throw new Error('Admin auth form missing');form.requestSubmit();})()`);
@@ -680,20 +680,20 @@ try {
   await fillAdminField('admin-username','design.admin');
   await fillAdminField('admin-passcode','wrong-password-fixture');
   await submitAdminForm();
-  await sleep(250);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-lockout')`));
   const adminLocked = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-lockout h2')?.textContent,timer:document.querySelector('.r4m-staff-auth-lockout-timer strong')?.textContent,disabled:!!document.querySelector('.r4m-staff-auth-lockout button:disabled'),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
   if (adminLocked.heading !== 'Sign-in temporarily limited' || adminLocked.timer !== '15:00' || !adminLocked.disabled || adminLocked.form) {
     throw new Error(`Group G admin lockout state mismatch: ${JSON.stringify(adminLocked)}`);
   }
 
   await setAdminFixture('expired','expired-admin-session-fixture');
-  await sleep(450);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-expired')`));
   const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h1')?.textContent,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
   if (adminExpired.heading !== 'Your session ended' || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
     throw new Error(`Group G admin expired-session state mismatch: ${JSON.stringify(adminExpired)}`);
   }
   await evaluate(`document.querySelector('.r4m-staff-auth-expired button')?.click()`);
-  await sleep(120);
+  await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-card form')`));
   if (!await evaluate(`!!document.querySelector('.r4m-staff-auth-card form')`)) {
     throw new Error('Group G expired-session recovery did not return to the password form');
   }
@@ -706,7 +706,7 @@ try {
   const setAgentFixture = async (fixture) => {
     await call('Runtime.evaluate', { expression: `localStorage.setItem('__group_g_agent_fixture','${fixture}');localStorage.removeItem('agent_token');` });
     await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/agent_portal` });
-    await sleep(700);
+    await waitFor(async () => evaluate(`!!document.querySelector('.r4m-agent-staff-auth-card')`));
   };
   await setAgentFixture('phone');
   const agentPhoneState = await evaluate(`(()=>({phone:!!document.querySelector('#agent-phone'),split:!!document.querySelector('.r4m-agent-staff-auth-left'),nav:!!document.querySelector('.links'),footer:!!document.querySelector('footer')}))()`);
@@ -715,7 +715,7 @@ try {
   }
   await fillAdminField('agent-phone','0712345678');
   await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
-  await sleep(220);
+  await waitFor(async () => evaluate(`!!document.querySelector('#agent-otp')`));
   const agentCodeState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),resend:document.body.innerText.includes('Resend'),different:document.body.innerText.toLowerCase().includes('different number')}))()`);
   if (!agentCodeState.code || !agentCodeState.resend || !agentCodeState.different) {
     throw new Error(`Group G agent code state mismatch: ${JSON.stringify(agentCodeState)}`);
@@ -723,10 +723,10 @@ try {
   await setAgentFixture('error');
   await fillAdminField('agent-phone','0712345678');
   await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
-  await sleep(180);
+  await waitFor(async () => evaluate(`!!document.querySelector('#agent-otp')`));
   await fillAdminField('agent-otp','1234');
   await evaluate(`document.querySelector('.r4m-agent-staff-auth-card form')?.requestSubmit()`);
-  await sleep(250);
+  await waitFor(async () => evaluate(`document.querySelector('[role="alert"]')?.textContent?.includes('Invalid or expired verification code')`));
   const agentErrorState = await evaluate(`(()=>({code:!!document.querySelector('#agent-otp'),error:document.querySelector('[role="alert"]')?.textContent?.trim()}))()`);
   if (!agentErrorState.code || !agentErrorState.error?.includes('Invalid or expired verification code')) {
     throw new Error(`Group G agent error state mismatch: ${JSON.stringify(agentErrorState)}`);
