@@ -64,7 +64,7 @@ interface Props {
   /** Opens the artboard-first matches view with a route into full report management. */
   artboardMode?: boolean;
   /** Reports and candidate counts from the section's existing cached reads. */
-  onSummaryChange?: (summary: { activeReportCount: number; possibleMatchCount: number }) => void;
+  onSummaryChange?: (summary: { activeReportCount: number; possibleMatchCount: number; itemName: string | null }) => void;
   /**
    * GROUP C — fired with the new report's reference once a report has been
    * created, AFTER this section has refreshed its own list. The public
@@ -140,7 +140,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
       const state = matchesByReport[report.id];
       return count + (state?.status === 'ready' ? (state.data?.matches || []).length : 0);
     }, 0);
-    onSummaryChange?.({ activeReportCount: active.length, possibleMatchCount });
+    onSummaryChange?.({ activeReportCount: active.length, possibleMatchCount, itemName: active[0]?.item_name || null });
   }, [reports, matchesByReport, onSummaryChange]);
 
   const mountedRef = useRef(true);
@@ -292,7 +292,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
             )}
           </div>
           {artboardMode ? (
-            <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Manage reports'}</Button>
+            <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Edit report'}</Button>
           ) : (
             <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
           )}
