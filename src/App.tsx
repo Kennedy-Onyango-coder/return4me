@@ -1303,7 +1303,9 @@ export default function App() {
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
             <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
-              <HelpView setView={goToView} />
+              <ErrorBoundary fallbackTitle="Support Page Crash">
+                <HelpView setView={goToView} />
+              </ErrorBoundary>
             </R4mPage>
           )}
         </Suspense>
