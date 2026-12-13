@@ -92,10 +92,10 @@ export default function BecomeAgentDefaultReference() {
               01
             </span>
             <h3 className="d" style={{ margin: "14px 0 0", fontSize: "24px", fontWeight: "700" }}>
-              Earn on each handover
+              Receive and store items
             </h3>
             <p style={{ margin: "8px 0 0", color: "#3D4D44", lineHeight: "1.6", fontSize: "15px" }}>
-              A commission share for every completed handover, paid via Personal M-Pesa once the dispute window closes.
+              Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.
             </p>
           </div>
           <div className="lift" style={{ padding: "30px", borderRadius: "24px", background: "#0B3B26", color: "#fff" }}>
@@ -103,10 +103,10 @@ export default function BecomeAgentDefaultReference() {
               02
             </span>
             <h3 className="d" style={{ margin: "14px 0 0", fontSize: "24px", fontWeight: "700" }}>
-              New people through your door
+              Verify owners in person
             </h3>
             <p style={{ margin: "8px 0 0", color: "#CFE3D6", lineHeight: "1.6", fontSize: "15px" }}>
-              Finders and owners visit your shop, and your business is named on every listing you hold.
+              Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.
             </p>
           </div>
           <div className="lift" style={{ padding: "30px", borderRadius: "24px", background: "#fff", border: "1px solid #E4DDCC" }}>
@@ -114,10 +114,10 @@ export default function BecomeAgentDefaultReference() {
               03
             </span>
             <h3 className="d" style={{ margin: "14px 0 0", fontSize: "24px", fontWeight: "700" }}>
-              Simple tools
+              Earn on completed handovers
             </h3>
             <p style={{ margin: "8px 0 0", color: "#3D4D44", lineHeight: "1.6", fontSize: "15px" }}>
-              One dashboard to confirm drop-off codes, see what's in your custody and complete handovers.
+              When an item is collected, the agent receives a share of the recovery fee for that handover, paid to your Personal M-Pesa once the dispute window closes and settlement is approved and initiated.
             </p>
           </div>
         </div>
@@ -180,7 +180,7 @@ export default function BecomeAgentDefaultReference() {
                     Hand over and get paid
                   </div>
                   <div style={{ color: "#56655C", fontSize: "14.5px", lineHeight: "1.55", marginTop: "4px" }}>
-                    Your commission is booked, then paid once the dispute window closes.
+                    This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.
                   </div>
                 </div>
               </li>
@@ -195,45 +195,61 @@ export default function BecomeAgentDefaultReference() {
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                A physical business location with a counter or reception
+                A business or shop name and a fixed location open to the public, with a clear photograph of the shop front (up to 5MB).
               </li>
               <li style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontSize: "15px", lineHeight: "1.5" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                A clear photo of your national ID (seen only by reviewers)
+                A national ID for vetting, plus a clear photograph of the ID document itself (up to 5MB), seen only by authorised reviewers.
               </li>
               <li style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontSize: "15px", lineHeight: "1.5" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                A photo of the outside of your shop
+                A business email address — your activation notice is sent there.
               </li>
               <li style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontSize: "15px", lineHeight: "1.5" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                A Personal M-Pesa number (Till, Paybill and Pochi la Biashara aren't supported)
+                An M-Pesa payout number — a personal M-Pesa phone number (M-Pesa Send Money). Till numbers, Paybill numbers and Pochi la Biashara are not supported at launch.
               </li>
               <li style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontSize: "15px", lineHeight: "1.5" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#145236" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: "none" }}>
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
-                Agreement to the Agent Partner Agreement and Code of Conduct
+                Agreement to the Terms of Service, the Agent Partner Agreement and the Agent Code of Conduct, and acknowledgement of the Privacy Policy and the handling of your application and vetting information.
               </li>
             </ul>
+            <div style={{ marginTop: "22px", paddingTop: "18px", borderTop: "1px solid #E4DDCC" }}>
+              <h4 style={{ margin: "0", color: "#0B3B26", fontSize: "15px", fontWeight: "800" }}>
+                How your application is approved
+              </h4>
+              <ol style={{ display: "flex", flexDirection: "column", gap: "6px", margin: "8px 0 0", paddingLeft: "18px", color: "#3D4D44", fontSize: "14px", lineHeight: "1.55" }}>
+                <li><strong>Details &amp; location</strong> — your business details and location are checked.</li>
+                <li><strong>Identity and premises review</strong> — your national ID document and shop-front photograph are checked securely by an authorised administrator.</li>
+                <li><strong>Activation notice</strong> — you are notified by email once you are activated.</li>
+              </ol>
+              <p style={{ margin: "10px 0 0", color: "#3D4D44", fontSize: "13.5px", lineHeight: "1.55" }}>An administrator approves your application before you can receive any item.</p>
+              <p style={{ margin: "10px 0 0", color: "#3D4D44", fontSize: "13.5px", lineHeight: "1.55" }}>You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.</p>
+            </div>
           </div>
         </div>
       </section>
       <section className="wrap" style={{ paddingTop: "110px", paddingBottom: "110px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "40px" }}>
-          <div style={{ flex: "1 1 300px" }}>
+          <div style={{ flex: "1 1 300px", minWidth: "0" }}>
             <div className="eyebrow">
               Questions
             </div>
-            <h2 className="d" style={{ margin: "12px 0 0", fontSize: "44px", lineHeight: "1.04", fontWeight: "800" }}>
+            <h2 className="d" style={{ margin: "12px 0 0", color: "#0F2419", fontSize: "44px", lineHeight: "1.04", fontWeight: "800" }}>
               Agent FAQ
             </h2>
+            <p style={{ maxWidth: "320px", margin: "18px 0 0", color: "#3D4D44", fontSize: "15px", lineHeight: "1.6" }}>
+              Agent sign-in and registration are handled on the same secure page. Your application is reviewed before an account is activated.
+            </p>
+            <a href="/sign-in" className="btn btn-g" style={{ marginTop: "16px" }}>Back to Sign In</a>
           </div>
           <div style={{ flex: "2 1 560px" }}>
             <div className="faq open">
