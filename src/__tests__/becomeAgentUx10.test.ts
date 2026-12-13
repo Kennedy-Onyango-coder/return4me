@@ -198,4 +198,18 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('keeps the drawn primary button minimum target size', () => {
     expect(styles).toMatch(/\.btn\{[^}]*min-height:48px/);
   });
+  it('keeps the drawn typography ladder instead of introducing arbitrary sizes', () => {
+    const sizes = [...new Set([...drawing.matchAll(/fontSize:\s*"(\d+px)"/g)].map((match) => match[1]))]
+      .sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
+    expect(sizes).toEqual(['15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
+  });
+
+  it('keeps public-facing copy free of demo and placeholder language', () => {
+    expect(live).not.toMatch(/coming soon|under construction|lorem ipsum|placeholder text|this is a demo|fake data|sample data/i);
+  });
+
+  it('keeps the drawn page free of emoji decoration', () => {
+    expect(liveSource).not.toMatch(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u);
+  });
+
 });
