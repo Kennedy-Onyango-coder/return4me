@@ -369,6 +369,9 @@
 .r4m-ui[data-r4m-page="become-agent"] .ba-how {
   padding-top: 110px;
 }
+.r4m-ui[data-r4m-page="become-agent"] .ba-how {
+  margin-top: -1px;
+}
 .r4m-ui[data-r4m-page="become-agent"] .ba-why h2 {
   max-width: 720px;
   margin: 12px 0 0;
@@ -542,6 +545,7 @@
   line-height: 1.55;
 }
 .r4m-ui[data-r4m-page="become-agent"] .ba-faq {
+  margin-top: 2px;
   padding-top: 110px;
   padding-bottom: 110px;
 }
@@ -590,7 +594,11 @@
 .r4m-ui[data-r4m-page="become-agent"] * {
   text-rendering: auto;
 }
-.r4m-ui[data-r4m-page="become-agent"] :is(h1, h2, h3, h4, h5, h6, p, li, dd, dt) {
+.r4m-ui[data-r4m-page="become-agent"] :is(h1, h2, h3, h4, h5, h6) {
+  line-height: normal;
+  text-wrap: wrap;
+}
+.r4m-ui[data-r4m-page="become-agent"] :is(p, li, dd, dt) {
   text-wrap: wrap;
 }
 @media (prefers-reduced-motion: reduce) {
