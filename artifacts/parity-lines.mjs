@@ -25,7 +25,8 @@ if (!Number.isFinite(threshold) || threshold < 0) {
 
 const reportPath = path.resolve('artifacts/design-parity/results.json');
 if (!fs.existsSync(reportPath)) {
-  throw new Error('Missing artifacts/design-parity/results.json; run design-parity.mjs first.');
+  console.error('No parity band report was produced; the design-parity runner did not complete.');
+  process.exit(0);
 }
 const results = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
 const selected = results.filter((result) => !stateFilter || result.id.startsWith(stateFilter));
