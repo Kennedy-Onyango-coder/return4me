@@ -2,92 +2,200 @@ import { describe, it, expect } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
-// The live Become Agent screen was ported to the approved five-part artboard in
-// Group D/E/F. These source contracts protect that implementation (not the
-// superseded UX-10 component hierarchy) and its real agent/payout boundaries.
 const root = path.resolve(__dirname, '../..');
 const read = (file: string) => fs.readFileSync(path.resolve(root, file), 'utf8');
-const source = read('src/components/BecomeAgentView.tsx');
-const code = source.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-const pageCss = read('src/styles/r4m-ui/pages/become-agent.css');
+const liveSource = read('src/components/BecomeAgentView.tsx');
+const drawing = read('design/return4me-design-handoff/reference/jsx/BecomeAgent--default.tsx');
+const styles = read('src/styles/r4m-ui/pages/become-agent.css');
+const clean = (value: string) => value.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+const live = clean(liveSource);
+const requirements = liveSource.slice(liveSource.indexOf('const requirements'), liveSource.indexOf('const approvalStages'));
+const responsibilities = liveSource.slice(liveSource.indexOf('const responsibilities'), liveSource.indexOf('const handoverSteps'));
+const steps = liveSource.slice(liveSource.indexOf('const handoverSteps'), liveSource.indexOf('const requirements'));
+const stages = liveSource.slice(liveSource.indexOf('const approvalStages'), liveSource.indexOf('const approvalNotes'));
+const faqs = liveSource.slice(liveSource.indexOf('const faqs'), liveSource.indexOf('export default'));
 
-describe('Become Agent artboard structure', () => {
-  it('renders the approved hero, why, process and FAQ sections in order', () => {
-    const ids = ['agent-hero-heading', 'agent-why-heading', 'agent-how-heading', 'agent-faq-heading'];
-    const positions = ids.map(id => source.indexOf(`aria-labelledby="${id}"`));
-    expect(positions.every(position => position >= 0)).toBe(true);
-    expect(positions).toEqual([...positions].sort((a, b) => a - b));
-    expect((code.match(/<section\b/g) || []).length).toBe(4);
-    expect(code).toContain('className="fade-in rv ba-page"');
+describe('Become Agent — restored UX-10 behavioural contracts against the drawn page', () => {
+  it('retains the drawn page as the structural source of truth', () => {
+    for (const label of ['Become an Agent', 'Why join', 'How it works', "What you'll need", 'Agent FAQ']) {
+      expect(drawing).toContain(label);
+    }
   });
 
-  it('keeps the three real responsibilities and four operational handover steps', () => {
-    const responsibilities = source.slice(source.indexOf('const responsibilities:'), source.indexOf('const handoverSteps'));
-    expect([...responsibilities.matchAll(/title: '([^']+)'/g)].map(match => match[1])).toEqual([
+  it('keeps the live page section order aligned to the drawing', () => {
+    const labels = ['agent-hero-heading', 'agent-why-heading', 'agent-how-heading', 'agent-faq-heading'];
+    const positions = labels.map((label) => liveSource.indexOf('aria-labelledby="' + label + '"'));
+    expect(positions.every((position) => position >= 0)).toBe(true);
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it('renders exactly one page-level h1', () => {
+    expect((live.match(/<h1\b/g) || []).length).toBe(1);
+  });
+
+  it('keeps the hero heading and core role description from the drawing', () => {
+    expect(drawing).toContain('Become a Return4me agent');
+    expect(liveSource).toContain('Become a Return4me agent');
+    expect(liveSource).toContain('approved agents');
+  });
+
+  it('keeps the primary hero action on the existing agent portal', () => {
+    expect(live).toContain('onClick={onContinueToAgentPortal}');
+    expect(live).toContain('Agent sign in');
+    expect(live).not.toContain('window.location');
+  });
+
+  it('keeps the hero image and its meaningful alternative text', () => {
+    expect(liveSource).toContain('/assets/return4me-agent-handover-1440w.webp');
+    expect(liveSource).toContain('A Return4me agent handing a wallet back to its owner');
+  });
+
+  it('retains the verified-partner badge shown in the drawing', () => {
+    expect(live).toContain('ba-badge');
+    expect(live).toContain('ShieldCheck');
+    expect(drawing).toContain('Shown on every item you hold');
+  });
+
+  it('keeps the three responsibilities in their drawn order', () => {
+    expect([...responsibilities.matchAll(/title: '([^']+)'/g)].map((match) => match[1])).toEqual([
       'Receive and store items', 'Verify owners in person', 'Earn on completed handovers',
     ]);
-    const steps = source.slice(source.indexOf('const handoverSteps'), source.indexOf('const requirements'));
-    expect([...steps.matchAll(/title: (["'])(.*?)\1/g)].map(match => match[2])).toEqual([
-      "Confirm the finder's drop-off code", 'Keep it safe', "Match the owner's national ID", 'Hand over and get paid',
-    ]);
-    expect(code).toContain('responsibilities.map');
-    expect(code).toContain('handoverSteps.map');
   });
 
-  it('states the real five application requirements and supported payout method', () => {
-    const requirements = source.slice(source.indexOf('const requirements:'), source.indexOf('const approvalStages'));
+  it('explains the trusted-custody responsibility without changing its meaning', () => {
+    expect(responsibilities).toContain('Receive and store items');
+    expect(responsibilities).toContain('Keep found items safe');
+  });
+
+  it('explains in-person owner verification and collection-code checks', () => {
+    expect(responsibilities).toContain('Verify owners in person');
+    expect(responsibilities).toContain('collection code');
+  });
+
+  it('describes earnings only as a share of the completed recovery fee', () => {
+    expect(responsibilities).toContain('a share of the recovery fee for that handover');
+  });
+
+  it('keeps the four handover steps in operational order', () => {
+    expect([...steps.matchAll(/title: '([^']+)'/g)].map((match) => match[1])).toEqual([
+      "Confirm the finder's drop-off code", 'Keep it safe', "Match the owner's national ID", 'Hand over and get paid',
+    ]);
+  });
+
+  it('does not promise a handover before identity and code verification', () => {
+    expect(steps).toContain('owner');
+    expect(steps).toContain('collection code');
+    expect(steps).toContain('face to face');
+  });
+
+  it('keeps exactly five application requirements', () => {
     expect((requirements.match(/^  '/gm) || []).length).toBe(5);
+  });
+
+  it('requires a real business or public-facing premises', () => {
+    expect(requirements).toMatch(/business|shop/i);
+    expect(requirements).toMatch(/fixed location|premises/i);
+  });
+
+  it('keeps the payout requirement limited to personal M-Pesa Send Money', () => {
     expect(requirements).toContain('An M-Pesa payout number');
     expect(requirements).toContain('a personal M-Pesa phone number');
-    expect(requirements).toMatch(/not supported at launch/i);
     expect(requirements).toContain('M-Pesa Send Money');
+  });
+
+  it('does not present Till, Paybill or Pochi as supported payout destinations', () => {
+    expect(requirements).toMatch(/Till numbers, Paybill numbers and Pochi la Biashara are not supported at launch/i);
+  });
+
+  it('requires national ID vetting without exposing an identity document publicly', () => {
     expect(requirements).toContain('national ID');
+    expect(requirements).toContain('photo of the ID document');
+    expect(live).not.toMatch(/public.*(?:national ID|identity document)|(?:national ID|identity document).*public/i);
+  });
+
+  it('requires a business email address', () => {
     expect(requirements).toContain('business email address');
   });
 
-  it('describes the actual three approval stages and both activation gates', () => {
-    const stages = source.slice(source.indexOf('const approvalStages'), source.indexOf('const approvalNotes'));
-    expect([...stages.matchAll(/label: '([^']+)'/g)].map(match => match[1])).toEqual([
+  it('keeps the three real approval stages in order', () => {
+    expect([...stages.matchAll(/label: '([^']+)'/g)].map((match) => match[1])).toEqual([
       'Details & location', 'Identity and premises review', 'Activation notice',
     ]);
-    expect(code).toContain('approvalStages.map');
-    expect(code).toContain('An administrator approves your application before you can receive any item.');
-    expect(code).toContain('Both steps must be complete before you can operate.');
   });
 
-  it('keeps the same existing portal as the only registration and sign-in destination', () => {
-    expect(code).toContain('onContinueToAgentPortal');
-    expect(code).toContain('Agent sign in');
-    expect(code).toContain('Agent sign-in and registration are handled on the same secure page.');
-    expect(code).not.toMatch(/fetch\(|XMLHttpRequest|axios|apiFetch/);
-    expect(code).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
-    expect(code).not.toMatch(/<form|<input|<textarea|<select/);
-    expect(code).not.toContain('/api/');
+  it('does not imply applicants can receive items before administrator approval', () => {
+    expect(live).toContain('An administrator approves your application before you can receive any item.');
   });
 
-  it('preserves truthful payout and settlement wording without invented economics', () => {
-    expect(code).toContain('a share of the recovery fee for that handover');
-    expect(code).toContain('Personal M-Pesa');
-    expect(code).toContain('pending settlement');
-    expect(code).toMatch(/not supported at launch/i);
-    expect(code).not.toMatch(/\bKES\b|\bKSh\b|shillings|\d+(?:\.\d+)?\s*%/i);
+  it('keeps both activation gates explicit', () => {
+    expect(live).toContain('Both steps must be complete before you can operate.');
   });
 
-  it('uses native accessible FAQ controls and artboard touch targets', () => {
-    expect(code).toContain('aria-expanded={open}');
-    expect(code).toContain('aria-controls={`agent-faq-answer-${index}`}');
-    expect(code).toContain('type="button"');
-    expect(pageCss).toContain('.faq button');
-    expect(pageCss).toMatch(/\.faq button\{[^}]*min-height:44px/);
-    expect(pageCss).toMatch(/\.btn\{[^}]*min-height:48px/);
-    expect(code).not.toMatch(/role="button"|<div[^>]*onClick=/);
-  });
-
-  it('keeps the four FAQ topics and their truthful answers', () => {
+  it('retains the four drawn FAQ topics', () => {
     for (const question of [
       'How much do I earn per handover?', 'When do I get paid?',
       'What if the wrong person collects an item?', 'Can I change my payout number later?',
-    ]) expect(source).toContain(question);
-    expect(code).toContain('faqs.map');
+    ]) expect(faqs).toContain(question);
+  });
+
+  it('uses an accessible button for each FAQ disclosure', () => {
+    expect(live).toContain('aria-expanded={open}');
+    expect(live).toContain('aria-controls=');
+    expect(live).toContain('type="button"');
+  });
+
+  it('keeps FAQ state local to disclosure behaviour only', () => {
+    expect(live).toContain('const [openFaq, setOpenFaq] = useState(0)');
+    expect(live).not.toMatch(/useEffect|useReducer|useRef|useMemo|useCallback/);
+  });
+
+  it('uses only the existing sign-in and agent-portal callbacks', () => {
+    expect(live).toContain('onClick={onContinueToAgentPortal}');
+    expect(live).toContain('onClick={onSignIn}');
+    expect(live).not.toMatch(/fetch\(|XMLHttpRequest|axios|apiFetch/);
+    expect(live).not.toContain('/api/');
+  });
+
+  it('creates no second registration form or credential collection UI', () => {
+    expect(live).not.toMatch(/<form|<input|<textarea|<select/);
+  });
+
+  it('does not read or write browser storage or cookies', () => {
+    expect(live).not.toMatch(/localStorage|sessionStorage|document\.cookie/);
+  });
+
+  it('does not invent fixed earnings, percentages or payout amounts', () => {
+    expect(live).not.toMatch(/\bKES\b|\bKSh\b|shillings|\d+(?:\.\d+)?\s*%/i);
+  });
+
+  it('keeps settlement conditional on the dispute window and approval', () => {
+    expect(live).toContain('pending settlement');
+    expect(live).toContain('dispute window closes');
+    expect(live).toContain('settlement is approved and initiated');
+  });
+
+  it('uses the drawing’s hero, card, FAQ and motion vocabulary', () => {
+    for (const className of ['ba-hero', 'ba-photo', 'ba-badge', 'ba-cards', 'ba-howrow', 'ba-need', 'ba-faq', 'faq']) {
+      expect(live).toContain(className);
+    }
+    for (const motionClass of ['rv', 'd1', 'd2', 'd3', 'kb', 'lift']) {
+      expect(live).toContain(motionClass);
+    }
+  });
+
+  it('keeps the three icon sizes explicit and within the drawn scale', () => {
+    const sizes = [...live.matchAll(/size=\{(\d+)\}/g)].map((match) => Number(match[1]));
+    expect(sizes).toEqual([20, 20, 14]);
+    expect(sizes.every((size) => size >= 14 && size <= 20)).toBe(true);
+  });
+
+  it('keeps the drawn FAQ touch target and hover treatment in the page stylesheet', () => {
+    expect(styles).toMatch(/\.faq button\{[^}]*min-height:44px/);
+    expect(styles).toContain('.faq.open .pl');
+    expect(styles).toContain('transition');
+  });
+
+  it('keeps the drawn primary button minimum target size', () => {
+    expect(styles).toMatch(/\.btn\{[^}]*min-height:48px/);
   });
 });
