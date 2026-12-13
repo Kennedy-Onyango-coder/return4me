@@ -78,6 +78,7 @@
    chrome landmarks so no other surface's typography moves. */
 .r4m-ui .nav,
 .r4m-ui .foot{line-height:normal}
+.r4m-ui .navin{font-size:16px}
 
 /* The shared artboards use 48px header actions with 22px horizontal padding.
    Navbar buttons sit outside the individual page roots, so match those shared
