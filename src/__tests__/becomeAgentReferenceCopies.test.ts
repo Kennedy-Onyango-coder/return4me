@@ -1,6 +1,6 @@
+import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
 
 const root = join(process.cwd(), 'design/return4me-design-handoff');
 const copies = {
