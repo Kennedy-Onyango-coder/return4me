@@ -1021,6 +1021,7 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
+        showAppearanceControl={currentView !== 'becomeAgent'}
       />)}
 
       {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
@@ -1284,6 +1285,8 @@ export default function App() {
               <BecomeAgentView
                 onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')}
                 onSignIn={() => goToView('signin')}
+                appearance={appearancePreference}
+                onAppearanceChange={setAppearancePreference}
               />
             </R4mPage>
           )}
