@@ -623,3 +623,99 @@
     padding: 22px 18px;
   }
 }
+
+
+/* Possible-match cards use the same compact row treatment as the Claimant board.
+   Full report editing remains one explicit action away in the Lost section. */
+.r4m-claimant-account-page .r4m-claimant-matches-card {
+  padding: 24px;
+  border: 1px solid #e4ddcc;
+  border-radius: 24px;
+  background: #fff;
+}
+.r4m-claimant-account-page .r4m-claimant-matches-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.r4m-claimant-account-page .r4m-claimant-matches-title {
+  margin: 0;
+  color: #0f2419;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.r4m-claimant-account-page .r4m-claimant-matches-caption {
+  margin-top: 4px;
+  color: #56655c;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+.r4m-claimant-account-page .r4m-claimant-match-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+  padding: 0;
+  list-style: none;
+}
+.r4m-claimant-account-page .r4m-claimant-match-item {
+  display: flex;
+  min-width: 0;
+  min-height: 98px;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid #e4ddcc;
+  border-radius: 18px;
+  background: #fff;
+  color: #0f2419;
+}
+.r4m-claimant-account-page .r4m-claimant-match-thumb {
+  display: flex;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 30%, #f4efe3 0%, #e2daca 100%);
+  color: #0b3b26;
+}
+.r4m-claimant-account-page .r4m-claimant-match-name {
+  color: #0f2419;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+.r4m-claimant-account-page .r4m-claimant-match-location {
+  margin: 3px 0 6px;
+  color: #56655c;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.r4m-claimant-account-page .r4m-account-claim-tools {
+  margin-bottom: 8px;
+  color: #56655c;
+  font-size: 12px;
+}
+.r4m-claimant-account-page .r4m-account-claim-tools summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .r4m-claimant-account-page .r4m-claimant-matches-card {
+    padding: 18px 14px;
+  }
+  .r4m-claimant-account-page .r4m-claimant-match-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .r4m-claimant-account-page .r4m-claimant-matches-title {
+    font-size: 21px;
+  }
+}
