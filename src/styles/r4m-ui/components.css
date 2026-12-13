@@ -34,7 +34,7 @@
    lines. The wrapped targets are taller than 44px; do not force a single-line
    max-content width or a fixed 44px row. */
 @media (max-width:760px){
-  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center;min-width:0;height:auto;line-height:normal}
+  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center;height:auto;line-height:normal}
 }
 
 /* ARTBOARD TEXT DEFAULTS FOR THE PORTED PAGES (Group A: Home; Group B: Browse
