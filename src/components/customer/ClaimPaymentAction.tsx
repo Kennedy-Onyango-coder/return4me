@@ -111,7 +111,7 @@ export default function ClaimPaymentAction({
 }: ClaimPaymentActionProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [busy, setBusy] = useState(false);
-  const [payerPhone, setPayerPhone] = useState(phone);
+  const [payerPhone, setPayerPhone] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
   const [sessionId, setSessionId] = useState('');
   const [note, setNote] = useState('');
@@ -382,7 +382,7 @@ export default function ClaimPaymentAction({
         </p>
       ) : (
         <>
-          <p className="text-small text-[var(--appearance-text-secondary)]">
+          <p className="sr-only">
             {'Pay with M-Pesa to keep this claim active. An M-Pesa prompt will be sent to '}
             <span className="font-semibold text-[var(--appearance-text-primary)]">{maskPhone(normalizePayerPhone(payerPhone)) || 'your selected number'}</span>
             {'.'}
@@ -405,7 +405,7 @@ export default function ClaimPaymentAction({
               placeholder="e.g. 0712 345 678"
             />
             <details className="r4m-claim-payment-details">
-              <summary>{'Payment number details'}</summary>
+              <summary className="sr-only">{'Payment number details'}</summary>
               <p className="text-caption text-[var(--appearance-text-muted)]">
                 {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
               </p>
@@ -467,9 +467,10 @@ export default function ClaimPaymentAction({
               </Button>
             )}
           </div>
+          <p className="r4m-claim-payment-hint">{'You’ll get an M-Pesa prompt on your phone. Enter your PIN to confirm.'}</p>
 
           <details className="r4m-claim-payment-details">
-            <summary>{'Payment security and timing'}</summary>
+            <summary className="sr-only">{'Payment security and timing'}</summary>
             <p className="flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
               <Lock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
               {'Your payment is held securely by our payment provider until you collect the item.'}
