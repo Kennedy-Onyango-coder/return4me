@@ -69,6 +69,9 @@ jobs:
       - name: Build (frontend + server bundle)
         run: npm run build
 
+      - name: Install Playwright Chromium for pixel parity
+        run: npx playwright install --with-deps chromium
+
       # Group D parity is a release gate, not a screenshot-only report. Keep
       # the 2% pixel threshold and both required viewports in design-parity.mjs.
       # Print every >2% 60px band even when the parity command fails.
