@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Input } from '../ui';
+import AppearanceControl from '../AppearanceControl';
+import type { AppearancePreference } from '../../utils/appearancePreference';
 
 interface CustomerProfile {
   id: string;
@@ -25,6 +27,8 @@ interface Props {
   customer: CustomerProfile;
   onCustomerUpdated: (customer: CustomerProfile) => void;
   onSessionExpired: () => void;
+  appearance?: AppearancePreference;
+  onAppearanceChange?: (appearance: AppearancePreference) => void;
 }
 
 function formatDate(value: string | null): string {
@@ -38,7 +42,7 @@ function formatDate(value: string | null): string {
 }
 
 export default function CustomerAccountSecurity({
-  customer, onCustomerUpdated, onSessionExpired,
+  customer, onCustomerUpdated, onSessionExpired, appearance, onAppearanceChange,
 }: Props) {
   const [sessions, setSessions] = useState<CustomerSession[] | null>(null);
   const [sessionsLoading, setSessionsLoading] = useState(true);
@@ -239,8 +243,17 @@ export default function CustomerAccountSecurity({
       </section>
 
       <details className="r4m-account-security-more">
-        <summary>{'Security, devices and data'}</summary>
+        <summary>{'Security, devices, data and appearance'}</summary>
         <div className="mt-4 space-y-5">
+          {appearance && onAppearanceChange && (
+            <div className="r4m-account-appearance-control">
+              <AppearanceControl
+                value={appearance}
+                onChange={onAppearanceChange}
+                labels={{ appearance: 'Appearance', light: 'Light', dark: 'Dark', system: 'System' }}
+              />
+            </div>
+          )}
       <section className="space-y-3" aria-labelledby="account-identity-heading">
         <div>
           <h2 id="account-identity-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Change email or phone</h2>
