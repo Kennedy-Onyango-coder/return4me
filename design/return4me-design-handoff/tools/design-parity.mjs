@@ -171,7 +171,7 @@ async function shot(url, width, cfg = {}) {
   await page.waitForTimeout(300);
   const pre = await page.evaluate(PREFLIGHT);
   const elements = await page.evaluate(() => {
-    const selectors = 'header,nav,main,section,footer,h1,h2,h3,p,button,a,img,li';
+    const selectors = 'header,nav,main,section,footer,h1,h2,h3,p,button,a,img,li,.wrap,.lift,.ba-card,.ba-hero,.ba-photo,.ba-badge,.ba-need,.ba-after,.ba-faqhead,.ba-faqbody,.nav,.links,.acts';
     return [...document.querySelectorAll(selectors)].map((el) => {
       const r = el.getBoundingClientRect();
       const s = getComputedStyle(el);
@@ -191,6 +191,12 @@ async function shot(url, width, cfg = {}) {
         margin: s.margin,
         gap: s.gap,
         display: s.display,
+        background: s.backgroundColor,
+        border: s.border,
+        radius: s.borderRadius,
+        shadow: s.boxShadow,
+        fontWeight: s.fontWeight,
+        textAlign: s.textAlign,
         objectFit: s.objectFit,
         objectPosition: s.objectPosition,
       };
