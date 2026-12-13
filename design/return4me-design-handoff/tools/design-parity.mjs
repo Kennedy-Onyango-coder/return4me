@@ -170,9 +170,35 @@ async function shot(url, width, cfg = {}) {
   });
   await page.waitForTimeout(300);
   const pre = await page.evaluate(PREFLIGHT);
+  const elements = await page.evaluate(() => {
+    const selectors = 'header,nav,main,section,footer,h1,h2,h3,p,button,a,img,li';
+    return [...document.querySelectorAll(selectors)].map((el) => {
+      const r = el.getBoundingClientRect();
+      const s = getComputedStyle(el);
+      const text = (el.innerText || el.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim();
+      return {
+        tag: el.tagName.toLowerCase(),
+        className: typeof el.className === 'string' ? el.className : '',
+        id: el.id || '',
+        text: text.slice(0, 100),
+        x: Math.round(r.left + window.scrollX),
+        y: Math.round(r.top + window.scrollY),
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+        fontSize: s.fontSize,
+        lineHeight: s.lineHeight,
+        padding: s.padding,
+        margin: s.margin,
+        gap: s.gap,
+        display: s.display,
+        objectFit: s.objectFit,
+        objectPosition: s.objectPosition,
+      };
+    }).filter((el) => el.width > 0 && el.height > 0);
+  });
   const buf = await page.screenshot({ fullPage: true, mask: (cfg.mask || []).map(s => page.locator(s)), maskColor: '#FF00FF' });
   await ctx.close();
-  return { buf, pre };
+  return { buf, pre, elements };
 }
 
 // Pixel diff inside the browser (no extra npm packages).
@@ -246,7 +272,7 @@ for (const s of states) {
     // A failed state keeps the reason the config recorded for it, and gains the
     // three worst 60px bands, so the report says WHAT is off and WHERE it is.
     const note = status === 'FAIL' ? [preflight, c.note, `worst bands ${d.bands.join(' · ')}`].filter(Boolean).join(' — ') : undefined;
-    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note, bands: d.bandDetails });
+    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note, bands: d.bandDetails, refElements: ref.elements, liveElements: live.elements });
   }
 }
 
