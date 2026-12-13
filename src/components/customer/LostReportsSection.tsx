@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Smartphone } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Search, Smartphone } from 'lucide-react';
 import { Badge, Banner, Button, EmptyState, Skeleton, ICON_SIZE } from '../ui';
 import PossibleMatches, { categoryLabel, type MatchesLoadState } from './PossibleMatches';
 import LostReportWizard from './LostReportWizard';
