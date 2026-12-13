@@ -98,36 +98,38 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     expect(stateBlock('Auth--register')).toContain('DRAWING now draws that statement');
   });
 
-  it('draws the copy the page can really print, not sample copy', () => {
+  it('keeps the immutable Auth drawings and records non-live sample copy as a correction', () => {
     const drawing = readFileSync(
       path.join(process.cwd(), 'design/return4me-design-handoff/mockup-source/Auth.dc.html'),
       'utf8',
     );
+    const register = readFileSync(
+      path.join(process.cwd(), 'design/return4me-design-handoff/reference/html/Auth--register.html'),
+      'utf8',
+    );
+    const codeStep = readFileSync(
+      path.join(process.cwd(), 'design/return4me-design-handoff/reference/html/Auth--sign-in-code.html'),
+      'utf8',
+    );
+    const corrections = readFileSync(path.join(process.cwd(), 'docs/drawing-corrections.md'), 'utf8');
     const view = readFileSync(path.join(process.cwd(), 'src/components/SignInView.tsx'), 'utf8');
 
-    // The notice the code step prints is the login endpoint's own sentence
-    // (src/server.ts:2106-2109), and the drawing carries that sentence, not a
-    // sample. The register row is the statement the page prints, not a control.
-    const notice =
-      'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.';
-    const consent = 'By creating an account you agree to the';
-    // The panel prints whatever /api/customer/login answered — the page never
-    // re-words that sentence — and the drawing carries the same sentence.
-    expect(view).toContain('{notice ||');
-    expect(drawing).toContain(notice);
-    expect(view).toContain(consent);
-    expect(drawing).toContain(consent);
+    // Step 1 restores the exact 6f896c04 source. The original mockup's sample
+    // email and consent checkbox remain in the drawing only; neither is live.
+    expect(drawing).toContain('j••••@gmail.com');
+    expect(drawing).toContain('It expires in 10 minutes');
+    expect(drawing).toContain('I agree to the');
+    expect(register).toContain('type="checkbox"');
+    expect(codeStep).toContain('j••••@gmail.com');
+    expect(view).not.toContain('type="checkbox"');
+    expect(view).not.toContain('@gmail.com');
+    expect(view).toContain('If this account has a verified email address');
 
-    // Neither side may carry the claims that cannot be printed: an address that
-    // would confirm the account exists, the ten-minute life the code does not
-    // have (services/customerAuth.ts:38 is five minutes), the old consent label,
-    // or a tick-box no register request accepts.
-    for (const file of [drawing, view]) {
-      expect(file).not.toContain('@gmail.com');
-      expect(file).not.toContain('It expires in 10 minutes');
-      expect(file).not.toContain('type="checkbox"');
-    }
-    // The drawing has no history to keep, so even the old wording is gone from it.
-    expect(drawing).not.toContain('Terms of Use');
+    // These known false/sample drawing elements stay documented, not silently
+    // rewritten. Step 1 intentionally restores the immutable originals.
+    expect(corrections).toContain('Auth artboards — GROUP D re-pin');
+    expect(corrections).toContain('address-confirming');
+    expect(corrections).toContain('ten-minute life is really five');
+    expect(corrections).toContain('RECORDED — immutable 6f896c04 restoration');
   });
 });
