@@ -80,8 +80,8 @@ No endpoint, route, prop, callback, navigation target, validation, auth, audit, 
 
 The first Group E full-suite run (workflow `48499731182`, commit `b4f2581`) failed five assertions in four test files. The failures exposed real integration drift and one overly broad source-count assertion; they were not waived:
 
-- Restored the reviewed mobile account-section strip as a horizontally scrollable, button-based navigation at widths up to 900px. The existing desktop rail remains vertical. The one-file exception in `responsiveUxBatchC.test.ts` is now satisfied by the actual nav markup, not by changing the guard.
-- Restored the exact 236px desktop rail contract in `claimant-overrides.css` and declared the matching responsive grid utility in the layout markup; the existing 900px breakpoint still stacks the layout.
+- The earlier mobile horizontal strip was not part of the approved Claimant drawing. Step 3 restores the drawn vertical account-navigation card at mobile widths; it remains a vertical rail on desktop as well.
+- Step 3 aligns the desktop rail to the drawn 240px width in `claimant-overrides.css` and the matching grid utility; the 900px breakpoint stacks the same vertical navigation above the content.
 - Kept the live combined claims summary available to assistive technology as a screen-reader summary alongside the visible KPI cards; it continues to derive only from the already-loaded active/history claim arrays.
 - Corrected the two icon accessibility tests to count actual JSX icon elements and assert each one has `aria-hidden="true"`. The avatar remains separately hidden from assistive technology because its initials duplicate the adjacent customer identity. The exact ten-icon expectation in `customerDashboardUx08.test.ts` remains unchanged.
 - No API calls, endpoint paths, callbacks, authentication, payment, report, notification or security behaviour changed.
