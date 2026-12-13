@@ -54,12 +54,6 @@ export default function BecomeAgentDefaultReference() {
             Approved agents receive found items, keep them safe and hand them to verified owners. You earn a commission share on every completed handover, paid to your Personal M-Pesa.
           </p>
           <div className="rv d3" style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-            <a href="#apply" className="btn btn-o">
-              Apply to become an agent
-              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </a>
             <a href="/agent_portal" className="btn btn-g">
               Agent sign in
             </a>
@@ -231,123 +225,6 @@ export default function BecomeAgentDefaultReference() {
           </div>
         </div>
       </section>
-      <section id="apply" className="wrap" style={{ paddingTop: "110px" }}>
-        <div style={{ padding: "44px", borderRadius: "32px", background: "#fff", border: "1px solid #E4DDCC", display: "flex", flexWrap: "wrap", gap: "40px" }}>
-          <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div className="eyebrow">
-              Apply
-            </div>
-            <h2 className="d" style={{ margin: "0", fontSize: "40px", lineHeight: "1.04", fontWeight: "800" }}>
-              Agent application
-            </h2>
-            <p style={{ margin: "0", color: "#3D4D44", lineHeight: "1.6" }}>
-              An administrator reviews every application and confirms your payout number by phone before you go live.
-            </p>
-          </div>
-          <form style={{ flex: "2 1 520px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "18px" }}>
-            <div className="fld">
-              <label className="lbl" htmlFor="a1">
-                Business name
-              </label>
-              <input id="a1" className="in" placeholder="e.g. Furusato Japanese Restaurant" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a2">
-                Contact person
-              </label>
-              <input id="a2" className="in" placeholder="Full name" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a3">
-                County
-              </label>
-              <select id="a3" className="in">
-                <option>
-                  Nairobi City
-                </option>
-                <option>
-                  Kiambu
-                </option>
-                <option>
-                  Mombasa
-                </option>
-                <option>
-                  Kisumu
-                </option>
-                <option>
-                  Nakuru
-                </option>
-              </select>
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a4">
-                Area / landmark
-              </label>
-              <input id="a4" className="in" placeholder="e.g. Off General Mathenge Roundabout" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a5">
-                Personal M-Pesa number
-              </label>
-              <input id="a5" className="in" placeholder="07XX XXX XXX" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a6">
-                Opening hours
-              </label>
-              <input id="a6" className="in" placeholder="Mon–Sat, 8am–8pm" />
-            </div>
-            <label className="up">
-              <span style={{ width: "42px", height: "42px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
-                </svg>
-              </span>
-              <span>
-                <b style={{ display: "block", fontSize: "14px" }}>
-                  National ID photograph
-                </b>
-                <span style={{ fontSize: "12.5px", color: "#56655C" }}>
-                  Max 5MB · reviewers only
-                </span>
-              </span>
-              <input type="file" style={{ position: "absolute", left: "-9999px" }} />
-            </label>
-            <label className="up">
-              <span style={{ width: "42px", height: "42px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
-                </svg>
-              </span>
-              <span>
-                <b style={{ display: "block", fontSize: "14px" }}>
-                  Shop-front photograph
-                </b>
-                <span style={{ fontSize: "12.5px", color: "#56655C" }}>
-                  Max 5MB · outside of your business
-                </span>
-              </span>
-              <input type="file" style={{ position: "absolute", left: "-9999px" }} />
-            </label>
-            <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap", paddingTop: "8px" }}>
-              <label style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "14px", fontWeight: "600" }}>
-                <input type="checkbox" style={{ width: "20px", height: "20px", accentColor: "#0B3B26" }} />
-                {"I agree to the "}
-                <a href="#">
-                  Agent Partner Agreement
-                </a>
-                {" and "}
-                <a href="#">
-                  Code of Conduct
-                </a>
-              </label>
-              <button type="button" className="btn btn-p">
-                Submit application
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
       <section className="wrap" style={{ paddingTop: "110px", paddingBottom: "110px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "40px" }}>
           <div style={{ flex: "1 1 300px" }}>
@@ -369,7 +246,7 @@ export default function BecomeAgentDefaultReference() {
                 </span>
               </button>
               <p>
-                {/* bind: f.a */}Your commission share depends on the item category and is set by Return4me. You see it on each handover in your Earnings tab before it is paid.
+                {/* bind: f.a */}Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.
               </p>
             </div>
             <div className="faq">
@@ -405,34 +282,7 @@ export default function BecomeAgentDefaultReference() {
           </div>
         </div>
       </section>
-      <footer className="foot" style={{ background: "#0B3B26", color: "#fff" }}>
-        <div className="wrap" style={{ paddingTop: "40px", paddingBottom: "40px", display: "flex", justifyContent: "space-between", gap: "24px", flexWrap: "wrap", alignItems: "center" }}>
-          <div style={{ background: "#fff", borderRadius: "12px", padding: "8px 12px" }}>
-            <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style={{ height: "32px", width: "auto" }} />
-          </div>
-          <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-            <a href="#">
-              Agent Partner Agreement
-            </a>
-            <a href="#">
-              Code of Conduct
-            </a>
-            <a href="#">
-              Claims and Handover
-            </a>
-            <a href="#">
-              Fees and Payouts
-            </a>
-            <a href="#">
-              Complaints
-            </a>
-            <a href="#">
-              Contact Support
-            </a>
-          </div>
-        </div>
-      </footer>
-    </div>
+      </div>
     </>
   );
 }
