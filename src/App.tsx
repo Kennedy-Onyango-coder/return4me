@@ -440,6 +440,8 @@ export default function App() {
     // PHASE 11A: /report-lost renders from `route`, not from `currentView`, so
     // it needs its own title branch — otherwise the reported page would
     // announce whichever screen the visitor happened to arrive from.
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robots) robots.content = route.kind === 'notFound' ? 'noindex, nofollow' : 'index, follow';
     if (route.kind === 'notFound') {
       document.title = 'Page not found | Return4me';
       return;
@@ -1303,7 +1305,9 @@ export default function App() {
               and it is routed through goToView so the URL stays on /help. */}
           {currentView === 'help' && (
             <R4mPage page="support" className="r4m-public-legal-page r4m-support-page w-full">
-              <HelpView setView={goToView} />
+              <ErrorBoundary fallbackTitle="Support Page Crash">
+                <HelpView setView={goToView} />
+              </ErrorBoundary>
             </R4mPage>
           )}
         </Suspense>

@@ -720,8 +720,8 @@ try {
 
   await setAdminFixture('expired','expired-admin-session-fixture');
   await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-expired')`));
-  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h1')?.textContent,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
-  if (adminExpired.heading !== 'Your session ended' || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
+  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h2')?.textContent,h1Count:document.querySelectorAll('h1').length,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminExpired.heading !== 'Your session ended' || adminExpired.h1Count !== 1 || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
     throw new Error(`Group G admin expired-session state mismatch: ${JSON.stringify(adminExpired)}`);
   }
   await evaluate(`document.querySelector('.r4m-staff-auth-expired button')?.click()`);
@@ -807,7 +807,7 @@ try {
 
   await call('Page.navigate', { url: `http://127.0.0.1:${HTTP_PORT}/__group_g_unknown_route_fixture__` });
   await sleep(500);
-  const notFoundPage = await evaluate(`(()=>{const button=document.querySelector('.not-found a.btn-p');return {title:document.title,nav:!!document.querySelector('header.nav .links'),code:document.querySelector('.not-found .code')?.textContent?.replace(/\\s+/g,''),heading:document.querySelector('.not-found h1')?.textContent,home:!!document.querySelector('.not-found a[href="/"]'),browse:!!document.querySelector('.not-found a[href="/lost"]'),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__'),transition:button?getComputedStyle(button).transitionProperty:''};})()`);
+  const notFoundPage = await evaluate(`(()=>{const root=document.querySelector('.r4m-support-not-found');const buttons=[...root?.querySelectorAll('button')||[]];return {title:document.title,nav:!!document.querySelector('header.nav .links'),code:root?.querySelector('.r4m-support-not-found-code')?.textContent?.replace(/\\s+/g,''),heading:root?.querySelector('h1')?.textContent,home:buttons.some(button=>button.textContent.includes('Back to home')),browse:buttons.some(button=>button.textContent.includes('Browse found items')),footer:!!document.querySelector('footer'),robots:document.querySelector('meta[name="robots"]')?.content,reflected:document.body.innerText.includes('__group_g_unknown_route_fixture__'),transition:buttons[0]?getComputedStyle(buttons[0]).transitionProperty:''};})()`);
   if (notFoundPage.title !== 'Page not found | Return4me' || !notFoundPage.nav || notFoundPage.code !== '404' ||
       notFoundPage.heading !== 'We could not find that page' || !notFoundPage.home || !notFoundPage.browse ||
       notFoundPage.footer || notFoundPage.robots !== 'noindex, nofollow' || notFoundPage.reflected || !notFoundPage.transition.includes('transform')) {
