@@ -227,8 +227,8 @@ export default function CustomerAccountSecurity({
 
       <section className="space-y-3" aria-labelledby="account-profile-heading">
         <div>
-          <h2 id="account-profile-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Profile details</h2>
-          <p className="mt-1 text-small text-[var(--appearance-text-muted)]">Update your display name. Your email address and phone number require verification before they can change.</p>
+          <h2 id="account-profile-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Profile &amp; alerts</h2>
+          <p className="sr-only">Update your display name. Your email address and phone number require verification before they can change.</p>
         </div>
         <form onSubmit={saveProfile} className="max-w-2xl space-y-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5">
           <Input label="Full name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={120} disabled={profileBusy} autoComplete="name" />
@@ -238,6 +238,9 @@ export default function CustomerAccountSecurity({
         </form>
       </section>
 
+      <details className="r4m-account-security-more">
+        <summary>{'Security, devices and data'}</summary>
+        <div className="mt-4 space-y-5">
       <section className="space-y-3" aria-labelledby="account-identity-heading">
         <div>
           <h2 id="account-identity-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Change email or phone</h2>
@@ -322,6 +325,8 @@ export default function CustomerAccountSecurity({
         </div>
         <Button type="button" variant="outline" size="md" loading={exportBusy} onClick={() => void exportData()}>Download my account data</Button>
       </section>
+        </div>
+      </details>
     </section>
   );
 }
