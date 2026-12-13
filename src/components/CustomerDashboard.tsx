@@ -430,11 +430,11 @@ export default function CustomerDashboard({
         <div className="r4m-claim-card-body">
           <ol className="r4m-claim-timeline" aria-label="Claim progress">
             <li className="r4m-claim-step is-done">
-              <span className="r4m-claim-step-marker" aria-hidden="true">✓</span>
+              <span className="r4m-claim-step-marker" aria-hidden="true"></span>
               <span><strong>{'Claim submitted'}</strong><small>{formatDate(claim.created_at)}</small></span>
             </li>
             <li className="r4m-claim-step is-done">
-              <span className="r4m-claim-step-marker" aria-hidden="true">✓</span>
+              <span className="r4m-claim-step-marker" aria-hidden="true"></span>
               <span><strong>{'Ownership verified'}</strong><small>{'Your answers matched the agent’s record'}</small></span>
             </li>
             <li className={`r4m-claim-step ${isPaid ? 'is-done' : 'is-current'}`}>
