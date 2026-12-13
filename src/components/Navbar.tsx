@@ -109,7 +109,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // test and keeps this exact contiguous shape: publicNavigation.test.ts pins
   // `isAccountView ? (lang === 'en' ? 'My Account'` as the tripwire proving a
   // signed-OUT visitor is never offered "My Account" as a destination.
-  const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : 'Sign in';
+  const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : t.signInBtn;
+  const publicAccountControlLabel = currentView === 'becomeAgent' && accountControlLabel === t.signInBtn
+    ? 'Sign in'
+    : accountControlLabel;
 
   // Check if admin is logged in (to conditionally show admin console link)
   useEffect(() => {
@@ -214,7 +217,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               onClick={() => handleNavClick('signin')}
               aria-current={currentView === 'signin' ? 'page' : undefined}
             >
-              {accountControlLabel}
+              {publicAccountControlLabel}
             </button>
           ))}
           <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
