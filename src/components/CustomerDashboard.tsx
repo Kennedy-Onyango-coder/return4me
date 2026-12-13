@@ -483,7 +483,6 @@ export default function CustomerDashboard({
                   {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
                 </p>
               )}
-            )}
           </aside>
         </div>
       </li>
