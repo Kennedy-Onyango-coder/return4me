@@ -415,9 +415,9 @@ export default function CustomerDashboard({
               <Badge variant={disp.variant}>{disp.label}</Badge>
             </div>
             <h3 className="r4m-claim-card-title">{itemName}</h3>
-            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>
+            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>}
             <p className="r4m-claim-card-description">{disp.description}</p>
-            {itemLocation && <p className="r4m-claim-card-location">{itemLocation}</p>}}
+            {itemLocation && <p className="r4m-claim-card-location">{itemLocation}</p>}
           </div>
           <Button
             variant="ghost"
