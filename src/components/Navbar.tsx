@@ -167,8 +167,8 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
     { id: 'become-agent', label: t.becomeAgentBtn, active: currentView === 'becomeAgent', onClick: () => handleNavClick('becomeAgent') },
   ];
   return (
-    <header className={currentView === 'becomeAgent' ? 'nav nav-become-agent' : 'nav'}>
-      <div className="wrap navin">
+    <header className="nav">
+      <div className="wrap navin" data-page={currentView === 'becomeAgent' ? 'become-agent' : undefined}>
         {/* Brand lockup. Return4me navigates by switching the App-owned
             `currentView` state, not by URL, so the project's own native
             navigation mechanism is a <button>: it carries a real accessible
@@ -205,7 +205,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               onClick={handleAccountClick}
               aria-current={isAccountView || currentView === 'signin' ? 'page' : undefined}
             >
-              {accountControlLabel}
+              {isAccountView || accountSignedIn ? accountControlLabel : t.signInBtn}
             </button>
           ) : (
             <button
