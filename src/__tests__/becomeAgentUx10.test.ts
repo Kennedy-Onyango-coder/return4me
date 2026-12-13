@@ -36,7 +36,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('keeps the hero heading and core role description from the drawing', () => {
     expect(drawing).toContain('Turn your counter into a');
     expect(liveSource).toContain('Turn your counter into a');
-    expect(liveSource).toContain('approved agents');
+    expect(liveSource).toContain('Approved agents');
   });
 
   it('keeps the primary hero action on the existing agent portal', () => {
@@ -77,7 +77,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   });
 
   it('keeps the four handover steps in operational order', () => {
-    expect([...steps.matchAll(/title: '([^']+)'/g)].map((match) => match[1])).toEqual([
+    expect([...steps.matchAll(/title: (["'])(.*?)\1/g)].map((match) => match[2])).toEqual([
       "Confirm the finder's drop-off code", 'Keep it safe', "Match the owner's national ID", 'Hand over and get paid',
     ]);
   });
@@ -109,7 +109,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
 
   it('requires national ID vetting without exposing an identity document publicly', () => {
     expect(requirements).toContain('national ID');
-    expect(requirements).toContain('photo of the ID document');
+    expect(requirements).toContain('photograph of the ID document itself');
     expect(live).not.toMatch(/public.*(?:national ID|identity document)|(?:national ID|identity document).*public/i);
   });
 
