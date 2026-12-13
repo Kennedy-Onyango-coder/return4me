@@ -684,10 +684,10 @@ export default function CustomerDashboard({
           )}
 
           {tab === 'security' && (
-            <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-small text-[var(--appearance-text-muted)]">{'Your profile, verified contact details and account security.'}</p>
-                {appearance && onAppearanceChange && (
+            <section className="r4m-account-profile-page" aria-labelledby="account-section-heading">
+              {appearance && onAppearanceChange && (
+                <details className="r4m-account-appearance-tools">
+                  <summary>{'Appearance'}</summary>
                   <AppearanceControl
                     value={appearance}
                     onChange={onAppearanceChange}
@@ -698,8 +698,8 @@ export default function CustomerDashboard({
                       system: translations.en.appearanceSystem,
                     }}
                   />
-                )}
-              </div>
+                </details>
+              )}
               <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
             </section>
           )}
