@@ -248,6 +248,7 @@ const claimRow = (n, status, overrides = {}) => ({
   item: {
     id: 'R4M-342KID',
     category_id: 'national-id',
+    category_name: 'National ID',
     category_name_en: 'National ID',
     item_name: 'National ID Card',
     recovery_fee: 300,
