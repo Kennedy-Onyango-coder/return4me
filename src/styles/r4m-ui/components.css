@@ -27,14 +27,14 @@
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
 .r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
-.nav.nav-become-agent .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
+.nav .navin[data-page="become-agent"] .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
 
 /* The reference keeps one horizontally scrolling strip below 760px, but each
    destination flexes down to its natural word width and wraps over multiple
    lines. The wrapped targets are taller than 44px; do not force a single-line
    max-content width or a fixed 44px row. */
 @media (max-width:760px){
-  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-width:0;min-height:0;height:auto;text-align:center;line-height:normal}
+  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-width:0;min-height:44px;height:auto;text-align:center;line-height:normal}
 }
 
 /* ARTBOARD TEXT DEFAULTS FOR THE PORTED PAGES (Group A: Home; Group B: Browse
