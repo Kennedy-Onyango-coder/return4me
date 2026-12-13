@@ -36,6 +36,17 @@ describe('BecomeAgent corrected reference copies', () => {
     expect(copies.mockup).toContain('This records your payout as pending settlement');
   });
 
+  it('keeps the appearance preference control available inside the hero action group', () => {
+    const page = readFileSync(join(process.cwd(), 'src/components/BecomeAgentView.tsx'), 'utf8');
+    const nav = readFileSync(join(process.cwd(), 'src/components/Navbar.tsx'), 'utf8');
+    const app = readFileSync(join(process.cwd(), 'src/App.tsx'), 'utf8');
+    expect(page).toContain('<div className="ba-actions rv d3">');
+    expect(page).toContain('<AppearanceControl');
+    expect(nav).toContain('showAppearanceControl = true');
+    expect(app).toContain("showAppearanceControl={currentView !== 'becomeAgent'}");
+    expect(app).toContain('appearance={appearancePreference}');
+  });
+
   it('replaces dead footer placeholders with real public destinations', () => {
     for (const source of [copies.html, copies.mockup]) {
       expect(source).not.toContain('href="#"');
