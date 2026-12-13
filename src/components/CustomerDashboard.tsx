@@ -477,8 +477,9 @@ export default function CustomerDashboard({
                   phone={accountPhone}
                   onConfirmed={loadClaims}
                 />
-              </>}
-              {claim.expires_at && (
+              </>
+            )}
+            {claim.expires_at && (
                 <p className="r4m-claim-payment-deadline">
                   {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
                 </p>
