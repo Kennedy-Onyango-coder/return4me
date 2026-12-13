@@ -57,6 +57,10 @@ interface Props {
    * No state, handler, service call or request is affected by this flag.
    */
   hideHeading?: boolean;
+  /** Compact overview presentation: show real candidate matches without the
+   * report-management list or wizard controls. Data and rate-limit ownership
+   * remain in this component and use the same bounded existing reads. */
+  summaryOnly?: boolean;
   /**
    * GROUP C — fired with the new report's reference once a report has been
    * created, AFTER this section has refreshed its own list. The public
@@ -107,7 +111,7 @@ export function lostReportSummary(report: LostReportView): string {
   return parts.join(' — ');
 }
 
-export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, onReportCreated }: Props) {
+export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, onReportCreated }: Props) {
 
 
 
@@ -243,6 +247,70 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
     // the one the server returned and nothing else moves.
     onReportCreated?.(reference, unclassified);
   };
+
+  // ---------------- OVERVIEW MATCH SUMMARY ----------------
+  // The claimant Overview reuses this component's own bounded report/match
+  // reads. It does not create a second dashboard data source or bypass the
+  // sequential AUTO_LOAD_MATCH_LIMIT enforced by this section.
+  if (summaryOnly) {
+    const activeReports = (reports || [])
+      .filter((report) => isSearchingStatus(report.status))
+      .slice(0, AUTO_LOAD_MATCH_LIMIT);
+    return (
+      <div className="space-y-4">
+        <div>
+          <h2 className="text-lg font-extrabold text-brand-dark-text">{'Possible matches for your lost reports'}</h2>
+          <p className="mt-1 text-sm text-brand-muted-text leading-relaxed">
+            {'These are candidates returned by the matching service. A possible match is not confirmation of ownership.'}
+          </p>
+        </div>
+        {reportsLoading ? (
+          <div className="space-y-3" aria-busy="true">
+            <span className="sr-only">{'Checking your possible matches'}</span>
+            <Skeleton shape="card" className="w-full" />
+          </div>
+        ) : reportsError ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Banner kind="error" className="flex-1">{reportsError}</Banner>
+            <Button variant="secondary" size="md" onClick={() => void loadReports({ isRefresh: true })} loading={refreshing}>
+              {'Try again'}
+            </Button>
+          </div>
+        ) : activeReports.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            title={'No active lost reports to match'}
+            description={'When you report an item lost, eligible found-item records can appear here as possible matches.'}
+          />
+        ) : (
+          <ul className="space-y-4">
+            {activeReports.map((report) => {
+              const place = [report.administrative_unit_name, report.location_area, report.county].filter(Boolean).join(', ');
+              const state = matchesByReport[report.id] || { status: 'idle' as const };
+              return (
+                <li key={report.id} className="space-y-3 rounded-2xl border border-brand-border bg-white p-4 sm:p-5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-extrabold uppercase tracking-widest text-brand-muted-text">{'Your lost report'}</p>
+                    <h3 className="mt-1 text-base font-extrabold text-brand-dark-text break-words">
+                      {report.item_name?.trim() || 'Lost item'}
+                    </h3>
+                    {place && <p className="mt-1 text-xs text-brand-muted-text">{place}</p>}
+                  </div>
+                  <PossibleMatches
+                    categories={categories}
+                    state={state}
+                    onReload={() => loadMatches(report.id)}
+                    onOpenItem={onOpenItem}
+                    onSessionExpired={onSessionExpired}
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
   // ---------------- WIZARD MODE ----------------
   if (wizardOpen) {
