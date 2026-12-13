@@ -582,7 +582,7 @@ export default function CustomerDashboard({
               id="account-section-heading"
               className="text-subsection sm:text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]"
             >
-              {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', welcome back.' : sectionCopy.title}
+              {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', your ID is one step away.' : sectionCopy.title}
             </h1>
             <p className="text-body text-[var(--appearance-text-muted)] leading-relaxed max-w-2xl">{sectionCopy.description}</p>
           </div>
