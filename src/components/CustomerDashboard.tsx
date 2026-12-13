@@ -663,15 +663,23 @@ export default function CustomerDashboard({
                 )}
               </div>
 
+              {activeClaims[0] && (
+                <section className="space-y-3" aria-label="Current claim">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Your current claim'}</h2>
+                    <Badge variant="neutral">{'In progress'}</Badge>
+                  </div>
+                  <ul className="space-y-3">{[activeClaims[0]].map(renderClaimCard)}</ul>
+                </section>
+              )}
             </section>
           )}
 
-          {/* MY LOST REPORTS - reporting, the report list, and possible matches.
-              The section renders the SAME component with the SAME props; it only
-              stops printing its own title, because the page title above is now
-              the section's single heading. UX-08 changed only this wrapper's
-              surface tokens. */}
-          {tab === 'lost' && (
+          {/* One LostReportsSection instance owns the existing report and match
+              reads. In Overview it presents only real possible-match candidates;
+              in Lost it presents the full report-management surface. Keeping one
+              mounted instance avoids duplicate reads when switching those tabs. */}
+          {(tab === 'overview' || tab === 'lost') && (
             <section
               className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
               aria-labelledby="account-section-heading"
@@ -679,7 +687,8 @@ export default function CustomerDashboard({
               <LostReportsSection
                 onOpenItem={onOpenItem}
                 onSessionExpired={onSessionExpired}
-                hideHeading
+                hideHeading={tab === 'lost'}
+                summaryOnly={tab === 'overview'}
               />
             </section>
           )}
