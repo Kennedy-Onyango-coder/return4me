@@ -249,24 +249,28 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   };
 
   // ---------------- OVERVIEW MATCH SUMMARY ----------------
-  // The claimant Overview reuses this component's own bounded report/match
-  // reads. It does not create a second dashboard data source or bypass the
-  // sequential AUTO_LOAD_MATCH_LIMIT enforced by this section.
+  // Reuse this component's existing bounded reads, but keep the Overview
+  // deliberately compact. The full report-management surface remains in Lost.
   if (summaryOnly) {
     const activeReports = (reports || [])
       .filter((report) => isSearchingStatus(report.status))
       .slice(0, AUTO_LOAD_MATCH_LIMIT);
+    const candidates = activeReports.flatMap((report) => {
+      const state = matchesByReport[report.id] || { status: 'idle' as const };
+      return state.status === 'ready'
+        ? (state.data?.matches || []).slice(0, 2).map((match: any) => ({ report, match }))
+        : [];
+    }).slice(0, 2);
+
     return (
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-lg font-extrabold text-brand-dark-text">{'Possible matches for your lost reports'}</h2>
-          <p className="mt-1 text-sm text-brand-muted-text leading-relaxed">
-            {'These are candidates returned by the matching service. A possible match is not confirmation of ownership.'}
-          </p>
+      <div className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-extrabold text-brand-dark-text">{'Possible matches'}</h2>
+          <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
         </div>
         {reportsLoading ? (
           <div className="space-y-3" aria-busy="true">
-            <span className="sr-only">{'Checking your possible matches'}</span>
+            <span className="sr-only">{'Checking possible matches'}</span>
             <Skeleton shape="card" className="w-full" />
           </div>
         ) : reportsError ? (
@@ -279,33 +283,33 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
         ) : activeReports.length === 0 ? (
           <EmptyState
             icon={Search}
-            title={'No active lost reports to match'}
-            description={'When you report an item lost, eligible found-item records can appear here as possible matches.'}
+            title={'No active lost reports'}
+            description={'File a lost report to see possible matches here.'}
           />
+        ) : candidates.length === 0 ? (
+          <p className="rounded-xl border border-brand-border bg-white p-4 text-sm text-brand-muted-text">
+            {'We are checking eligible found items for your active reports.'}
+          </p>
         ) : (
-          <ul className="space-y-4">
-            {activeReports.map((report) => {
-              const place = [report.administrative_unit_name, report.location_area, report.county].filter(Boolean).join(', ');
-              const state = matchesByReport[report.id] || { status: 'idle' as const };
-              return (
-                <li key={report.id} className="space-y-3 rounded-2xl border border-brand-border bg-white p-4 sm:p-5">
-                  <div className="min-w-0">
-                    <p className="text-xs font-extrabold uppercase tracking-widest text-brand-muted-text">{'Your lost report'}</p>
-                    <h3 className="mt-1 text-base font-extrabold text-brand-dark-text break-words">
-                      {report.item_name?.trim() || 'Lost item'}
-                    </h3>
-                    {place && <p className="mt-1 text-xs text-brand-muted-text">{place}</p>}
-                  </div>
-                  <PossibleMatches
-                    categories={categories}
-                    state={state}
-                    onReload={() => loadMatches(report.id)}
-                    onOpenItem={onOpenItem}
-                    onSessionExpired={onSessionExpired}
-                  />
-                </li>
-              );
-            })}
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {candidates.map(({ report, match }) => (
+              <li key={match.id} className="flex min-w-0 flex-col gap-2 rounded-xl border border-brand-border bg-white p-4">
+                <p className="text-xs font-bold uppercase tracking-wide text-brand-muted-text">
+                  {report.item_name?.trim() || 'Possible match'}
+                </p>
+                <h3 className="text-base font-extrabold text-brand-dark-text break-words">
+                  {match.item_name?.trim() || 'Found item'}
+                </h3>
+                {(match.location_description || match.found_county) && (
+                  <p className="text-xs text-brand-muted-text">
+                    {match.location_description || match.found_county}
+                  </p>
+                )}
+                <Button variant="secondary" size="md" onClick={() => onOpenItem(match.id)}>
+                  {'View possible match'}
+                </Button>
+              </li>
+            ))}
           </ul>
         )}
       </div>
