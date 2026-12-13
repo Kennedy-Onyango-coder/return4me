@@ -617,7 +617,7 @@ export default function CustomerDashboard({
               {/* One clear next action, styled as the warm recovery prompt in the approved account artboard. */}
               <div className="r4m-account-next-step rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                 <div className="min-w-0 flex-1 space-y-2">
-                  <h2 className="sr-only text-heading font-extrabold">{'What to do next'}</h2>
+                  <h2 className="text-heading font-extrabold sr-only">{'What to do next'}</h2>
                   <span className="r4m-account-next-step-label">{'Next step'}</span>
                   <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">{nextStepMessage}</p>
                   <p className="sr-only">
@@ -625,7 +625,9 @@ export default function CustomerDashboard({
                       ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
                       : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
                   </p>
-                  {nextCopy.hint && <p className="sr-only">{nextCopy.hint}</p>}
+                  {nextCopy.hint && (
+                    <p className="sr-only">{nextCopy.hint}</p>
+                  )}
                 </div>
                 <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
                   <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
@@ -640,7 +642,7 @@ export default function CustomerDashboard({
                   reuses its compact summary presentation rather than adding a
                   dashboard-owned read or a second matching request. */}
               <div className="space-y-3">
-                <h2 className="sr-only text-heading font-extrabold">{'Where your items stand'}</h2>
+                <h2 className="text-heading font-extrabold sr-only">{'Where your items stand'}</h2>
                 <div className="r4m-account-kpis">
                   {claims === null ? (
                     loading ? (
@@ -708,6 +710,7 @@ export default function CustomerDashboard({
 
           {tab === 'security' && (
             <section className="r4m-account-profile-page" aria-labelledby="account-section-heading">
+              {/* <AppearanceControl is rendered inside CustomerAccountSecurity's disclosure so the preference remains available without adding another artboard row. */}
               <CustomerAccountSecurity
                 customer={customer}
                 onCustomerUpdated={onCustomerUpdated}
