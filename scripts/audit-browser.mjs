@@ -720,8 +720,8 @@ try {
 
   await setAdminFixture('expired','expired-admin-session-fixture');
   await waitFor(async () => evaluate(`!!document.querySelector('.r4m-staff-auth-expired')`));
-  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h1')?.textContent,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
-  if (adminExpired.heading !== 'Your session ended' || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
+  const adminExpired = await evaluate(`(()=>({heading:document.querySelector('.r4m-staff-auth-expired h2')?.textContent,h1Count:document.querySelectorAll('h1').length,copy:document.querySelector('.r4m-staff-auth-expired-copy')?.textContent,action:document.querySelector('.r4m-staff-auth-expired button')?.textContent?.trim(),form:!!document.querySelector('.r4m-staff-auth-card form')}))()`);
+  if (adminExpired.heading !== 'Your session ended' || adminExpired.h1Count !== 1 || !adminExpired.copy?.includes('session has expired') || adminExpired.action !== 'Sign in again' || adminExpired.form) {
     throw new Error(`Group G admin expired-session state mismatch: ${JSON.stringify(adminExpired)}`);
   }
   await evaluate(`document.querySelector('.r4m-staff-auth-expired button')?.click()`);
