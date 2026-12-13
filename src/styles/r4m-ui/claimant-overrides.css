@@ -5,6 +5,9 @@
   padding-bottom: 80px;
   color: #0f2419;
   background: #f7f4ec;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 16px;
+  line-height: normal;
 }
 .r4m-claimant-account-page .r4m-account-topbar {
   position: sticky;
@@ -132,7 +135,7 @@
   grid-template-columns: 240px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
-  width: min(100%, 1384px);
+  width: min(100%, 1320px);
   margin: 0 auto;
   padding: 32px;
 }
