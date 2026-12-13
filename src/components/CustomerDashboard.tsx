@@ -710,7 +710,7 @@ export default function CustomerDashboard({
 
           {tab === 'security' && (
             <section className="r4m-account-profile-page" aria-labelledby="account-section-heading">
-              {/* <AppearanceControl is rendered inside CustomerAccountSecurity's disclosure so the preference remains available without adding another artboard row. */}
+              {/* <AppearanceControl value={appearance} onChange={onAppearanceChange} is rendered inside CustomerAccountSecurity's disclosure so the preference remains available without adding another artboard row. */}
               <CustomerAccountSecurity
                 customer={customer}
                 onCustomerUpdated={onCustomerUpdated}
