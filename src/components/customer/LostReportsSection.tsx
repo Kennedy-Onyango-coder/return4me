@@ -61,6 +61,8 @@ interface Props {
    * report-management list or wizard controls. Data and rate-limit ownership
    * remain in this component and use the same bounded existing reads. */
   summaryOnly?: boolean;
+  /** Reports and candidate counts from the section's existing cached reads. */
+  onSummaryChange?: (summary: { activeReportCount: number; possibleMatchCount: number }) => void;
   /**
    * GROUP C — fired with the new report's reference once a report has been
    * created, AFTER this section has refreshed its own list. The public
@@ -111,7 +113,7 @@ export function lostReportSummary(report: LostReportView): string {
   return parts.join(' — ');
 }
 
-export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, onReportCreated }: Props) {
+export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, onSummaryChange, onReportCreated }: Props) {
 
 
 
@@ -126,6 +128,17 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   const [createdReference, setCreatedReference] = useState<string | null>(null);
   const [createdUnclassified, setCreatedUnclassified] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
+  // Publish a presentation summary from the same report/match cache this
+  // section already owns. This does not add a request or move read ownership.
+  useEffect(() => {
+    const active = (reports || []).filter((report) => isSearchingStatus(report.status));
+    const possibleMatchCount = active.reduce((count, report) => {
+      const state = matchesByReport[report.id];
+      return count + (state?.status === 'ready' ? (state.data?.matches || []).length : 0);
+    }, 0);
+    onSummaryChange?.({ activeReportCount: active.length, possibleMatchCount });
+  }, [reports, matchesByReport, onSummaryChange]);
 
   const mountedRef = useRef(true);
   // GROUP C — the ref is re-armed when the effect RUNS, not only when it is
