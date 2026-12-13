@@ -528,11 +528,8 @@ export default function CustomerDashboard({
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
               <span className="r4m-account-user-copy">
                 <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
-                <small>{maskPhone(customer.phone)}</small>
+                <small className="sr-only">{maskPhone(customer.phone)}</small>
               </span>
-              <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
-                {customer.status === 'active' ? 'Active' : customer.status}
-              </Badge>
             </div>
           </div>
         </div>
