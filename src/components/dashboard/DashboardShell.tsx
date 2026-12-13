@@ -105,6 +105,7 @@ export default function DashboardShell({
   // agent keep the existing full-bleed header untouched; only the console is
   // re-composed, because only the console has a drawing for its band.
   const isAdmin = surface === 'admin';
+  const isAccount = surface === 'account';
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -127,6 +128,7 @@ export default function DashboardShell({
           marketing page — it uses the whole viewport instead of a centred
           1280px column, with gutters that grow with the screen
           (px-4 → sm:px-6 → lg:px-10). */}
+      {!isAccount && (
       <header className="bg-primary-green text-white shadow-sm">
         {isAdmin ? (
           /* The drawn console band: white logo plate, surface name, and the
@@ -241,6 +243,7 @@ export default function DashboardShell({
         </div>
         )}
       </header>
+      )}
 
       {/* Workspace — the surface renders its OWN sections/nav in here. PHASE 16:
           full width, so a dense admin/agent table or a multi-column dashboard
@@ -255,12 +258,18 @@ export default function DashboardShell({
                inside it (its 236px track is the console's own pinned layout
                contract, so the drawing's 260px is not re-keyed here). */
             ? 'mx-auto w-full max-w-[1400px] flex-grow px-4 pb-14 pt-6 text-[var(--appearance-text-primary)] sm:px-7'
-            : 'flex-grow w-full px-4 sm:px-6 lg:px-10 py-6 text-[var(--appearance-text-primary)]'
+            : isAccount
+              /* The Claimant artboard owns its own cream topbar and 32px content
+                 gutters. Do not add the generic dashboard header or shell padding
+                 above it; that creates a second header and shifts every state. */
+              ? 'flex-grow w-full p-0 text-[var(--appearance-text-primary)]'
+              : 'flex-grow w-full px-4 sm:px-6 lg:px-10 py-6 text-[var(--appearance-text-primary)]'
         }
       >
         {children}
       </main>
 
+      {!isAccount && (
       <footer className="border-t border-[var(--appearance-border)] bg-[var(--appearance-surface)]">
         <div className="w-full px-4 sm:px-6 lg:px-10 py-4">
           <p className="text-caption text-[var(--appearance-text-muted)]">
@@ -270,6 +279,7 @@ export default function DashboardShell({
           </p>
         </div>
       </footer>
+      )}
     </div>
   );
 }
