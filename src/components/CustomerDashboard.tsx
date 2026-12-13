@@ -20,9 +20,7 @@ import CustomerAccountSecurity from './customer/CustomerAccountSecurity';
 // status token of its own.
 import ClaimPaymentAction from './customer/ClaimPaymentAction';
 import { isSafeReturnPath } from '../utils/publicRoutes';
-import AppearanceControl from './AppearanceControl';
 import type { AppearancePreference } from '../utils/appearancePreference';
-import { translations } from '../types';
 
 interface Props {
   customer: { id: string; full_name: string; phone: string; email?: string | null; emailVerified?: boolean; status: string };
