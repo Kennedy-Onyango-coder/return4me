@@ -356,3 +356,84 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The overview uses the drawn two-column possible-match composition. Keep the
+   server disclosure, candidate details, match reasons and claim-opening action
+   visible; compact only their layout and thumbnail dimensions. */
+.r4m-claimant-account-page .r4m-account-match-summary > ul > li {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.r4m-claimant-account-page .r4m-account-match-summary > ul > li > div:first-child {
+  margin-bottom: 8px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary > ul > li > div:first-child p {
+  font-size: 11px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary > ul > li > div:first-child h3 {
+  display: inline;
+  margin: 0;
+  font-size: 13px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary > ul > li > div:first-child h3::after {
+  content: " · ";
+  white-space: pre;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li {
+  min-width: 0;
+  border-radius: 14px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li > div {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li > div > div:first-child {
+  width: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  flex: 0 0 64px;
+  border: 0;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li > div > div:first-child > div {
+  width: 64px;
+  height: 64px;
+  min-height: 64px;
+  padding: 4px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li > div > div:last-child {
+  min-width: 0;
+  padding: 10px;
+  gap: 5px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li dl {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li dl > div {
+  min-width: 0;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li p,
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li li {
+  font-size: 11px;
+  line-height: 1.3;
+}
+.r4m-claimant-account-page .r4m-account-match-summary ul ul > li button {
+  min-height: 36px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .r4m-claimant-account-page .r4m-account-match-summary ul ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
