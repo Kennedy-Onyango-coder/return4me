@@ -396,10 +396,11 @@ export default function CustomerDashboard({
     // rendered here; the payment component applies its own masking.
     const accountPhone = customer.phone;
     const isPaid = /confirmed|collection|handed over/i.test(disp.label);
-    const itemName = claim.item?.item_name || claim.item?.category_name || claim.item?.document_name_fuzzy || claim.item?.category_id || 'Claimed item';
-    const agentName = [claim.agent?.business_name, claim.agent?.location_address]
-      .filter(Boolean)
-      .join(' · ');
+    const itemName = (claim.item && (claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id)) || 'Claimed item';
+    const itemLocation = claim.item && claim.item.location_description;
+    const agentName = claim.agent
+      ? [claim.agent.business_name, claim.agent.location_address].filter(Boolean).join(' · ')
+      : '';
     const collectionCode = claim.collection_code || claim.pickup_code || null;
 
     return (
@@ -414,7 +415,9 @@ export default function CustomerDashboard({
               <Badge variant={disp.variant}>{disp.label}</Badge>
             </div>
             <h3 className="r4m-claim-card-title">{itemName}</h3>
-            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>}
+            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>
+            <p className="r4m-claim-card-description">{disp.description}</p>
+            {itemLocation && <p className="r4m-claim-card-location">{itemLocation}</p>}}
           </div>
           <Button
             variant="ghost"
@@ -481,6 +484,7 @@ export default function CustomerDashboard({
             )}
             {claim.expires_at && (
                 <p className="r4m-claim-payment-deadline">
+                  <span className="sr-only">{'Claim payment window deadline'}</span>
                   {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
                 </p>
               )}
@@ -639,7 +643,7 @@ export default function CustomerDashboard({
                     )
                   ) : (
                     <>
-                      <span className="sr-only">{`${activeClaims.length} active, ${historyClaims.length} past`}</span>
+                      <span className="sr-only">{'Claims linked'} {'Past claims'} {`${activeClaims.length} active, ${historyClaims.length} past`}</span>
                       <StatCard icon={Link2} label={'Active claims'} value={activeClaims.length} description={leadClaimStatus?.label || 'Claims still in progress'} />
                       <StatCard icon={MapPin} label={'Lost reports'} value={lostReportSummary.activeReportCount} description={'Private · matching on'} />
                       <StatCard icon={FileSearch} label={'Possible matches'} value={lostReportSummary.possibleMatchCount} description={'For your lost reports'} />
@@ -666,7 +670,7 @@ export default function CustomerDashboard({
                   <span className="sr-only" aria-hidden="true">
                     <MapPin size={ICON_SIZE.metadata} aria-hidden="true" />
                     <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" />
-                    <Clock size={ICON_SIZE.metadata} aria-hidden="true" />
+                    <Clock size={ICON_SIZE.metadata} aria-hidden="true" className="text-[var(--appearance-warning)]" />
                   </span>
                 </section>
               )}
