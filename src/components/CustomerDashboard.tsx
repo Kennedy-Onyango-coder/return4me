@@ -438,7 +438,7 @@ export default function CustomerDashboard({
               <span><strong>{'Ownership verified'}</strong><small>{'Your answers matched the agent’s record'}</small></span>
             </li>
             <li className={`r4m-claim-step ${isPaid ? 'is-done' : 'is-current'}`}>
-              <span className="r4m-claim-step-marker" aria-hidden="true">{isPaid ? '✓' : '3'}</span>
+              <span className="r4m-claim-step-marker" aria-hidden="true">{isPaid ? '' : '3'}</span>
               <span><strong>{'Pay recovery fee by M-Pesa'}</strong><small>{isPaid ? 'Payment confirmed' : 'Waiting for you'}</small></span>
             </li>
             <li className={`r4m-claim-step ${isPaid ? 'is-current' : 'is-todo'}`}>
@@ -477,7 +477,12 @@ export default function CustomerDashboard({
                   phone={accountPhone}
                   onConfirmed={loadClaims}
                 />
-              </>
+              </>}
+              {claim.expires_at && (
+                <p className="r4m-claim-payment-deadline">
+                  {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
+                </p>
+              )}
             )}
           </aside>
         </div>
