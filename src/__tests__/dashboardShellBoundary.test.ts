@@ -52,7 +52,7 @@ describe('dashboard shell boundary: the public Navbar is not mounted on dashboar
     const dashboard = read('src/components/CustomerDashboard.tsx');
     expect(dashboard).toContain('<header className="r4m-account-topbar">');
     expect(dashboard).toContain('<AppearanceControl');
-    expect(dashboard).toContain('appearance={appearance}');
+    expect(dashboard).toContain('value={appearance}');
   });
 
   it('the authenticated branch renders DashboardShell', () => {
