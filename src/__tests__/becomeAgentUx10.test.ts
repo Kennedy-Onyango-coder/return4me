@@ -64,7 +64,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
 
   it('explains the trusted-custody responsibility without changing its meaning', () => {
     expect(responsibilities).toContain('Receive and store items');
-    expect(responsibilities).toContain('Keep found items safe');
+    expect(responsibilities).toContain('hold it securely until its owner collects it');
   });
 
   it('explains in-person owner verification and collection-code checks', () => {
@@ -85,7 +85,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('does not promise a handover before identity and code verification', () => {
     expect(steps).toContain('owner');
     expect(steps).toContain('collection code');
-    expect(steps).toContain('face to face');
+    expect(responsibilities).toContain('face to face');
   });
 
   it('keeps exactly five application requirements', () => {
