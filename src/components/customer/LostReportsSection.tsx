@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Search } from 'lucide-react';
-import { Badge, Banner, Button, EmptyState, Skeleton } from '../ui';
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Smartphone } from 'lucide-react';
+import { Badge, Banner, Button, EmptyState, Skeleton, ICON_SIZE } from '../ui';
 import PossibleMatches, { categoryLabel, type MatchesLoadState } from './PossibleMatches';
 import LostReportWizard from './LostReportWizard';
 import {
@@ -324,17 +324,18 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
             {candidates.map(({ report, match }) => (
               <li key={match.id} className="r4m-claimant-match-item">
                 <div className="r4m-claimant-match-thumb" aria-hidden="true">
-                  <Search size={24} />
+                  <Smartphone size={ICON_SIZE.feature} aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="r4m-claimant-match-name">{match.item_name?.trim() || 'Found item'}</h3>
                   <p className="r4m-claimant-match-location">
                     {match.location_description || match.found_county || report.location_area || ''}
+                    {match.found_at ? ' · Found ' + formatDate(match.found_at) : ''}
                   </p>
-                  <Badge variant="success">{'Possible match'}</Badge>
+                  <Badge variant="success">{(match.match_reasons || []).length >= 3 ? 'Strong match' : 'Possible match'}</Badge>
                 </div>
                 <Button variant="ghost" size="md" onClick={() => onOpenItem(match.id)} aria-label={'View possible match'}>
-                  <MapPin size={18} aria-hidden="true" />
+                  <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
                 </Button>
               </li>
             ))}
