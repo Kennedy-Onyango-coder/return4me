@@ -238,6 +238,12 @@
   line-height: 1.45;
 }
 
+/* The standalone BecomeAgent artboard paints the page canvas in #F7F4EC.
+   The shared application main landmark normally supplies a white appearance
+   surface; make that shell transparent only for this artboard so the page
+   inherits its own canvas rather than a white rectangle behind it. */
+.r4m-ui #main-content.r4m-become-agent-shell{background:transparent}
+
 /* ============================================================================
    BECOME AN AGENT — THE DRAWN PUBLIC PAGE, RESTATED IN THE APP-OWNED LAYER.
 
