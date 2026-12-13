@@ -96,12 +96,12 @@ interface AccountSectionCopy {
 
 type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications' | 'security';
 
-// BATCH 1: 'notifications' joins the existing three. It is ordered last because
-// it is a passive surface - the customer comes to it deliberately, whereas the
-// others carry work in progress.
-const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];
+// The drawing has four primary destinations. Notifications remain a live
+// account capability, reached from Profile & alerts rather than as a fifth
+// peer destination that changes the artboard's navigation structure.
+const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security'];
 
-const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER);
+const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>([...ACCOUNT_SECTION_ORDER, 'notifications']);
 
 function readAccountSectionFromLocation(): AccountSectionKey {
   if (typeof window === 'undefined') return 'overview';
@@ -699,6 +699,12 @@ export default function CustomerDashboard({
 
           {tab === 'security' && (
             <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-small text-[var(--appearance-text-muted)]">{'Your profile, verified contact details and account security.'}</p>
+                <Button variant="secondary" size="md" onClick={() => selectTab('notifications')}>
+                  <Bell size={ICON_SIZE.ui} aria-hidden="true" /> {'Notifications & history'}
+                </Button>
+              </div>
               <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
             </section>
           )}
@@ -711,7 +717,12 @@ export default function CustomerDashboard({
               className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
               aria-labelledby="account-section-heading"
             >
-              <NotificationCentre  />
+              <div className="mb-4">
+                <Button variant="ghost" size="md" onClick={() => selectTab('security')}>
+                  {'Back to Profile & alerts'}
+                </Button>
+              </div>
+              <NotificationCentre />
             </section>
           )}
 
