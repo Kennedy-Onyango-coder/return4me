@@ -372,6 +372,12 @@
 .r4m-ui[data-r4m-page="become-agent"] .ba-how {
   margin-top: -1px;
 }
+@media (max-width: 760px) {
+  .r4m-ui[data-r4m-page="become-agent"] .ba-how {
+    position: relative;
+    top: 1px;
+  }
+}
 .r4m-ui[data-r4m-page="become-agent"] .ba-why h2 {
   max-width: 720px;
   margin: 12px 0 0;
