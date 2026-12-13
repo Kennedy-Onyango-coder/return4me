@@ -347,8 +347,11 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
 
   it('keeps the customer name out of the heading outline', () => {
     expect(DASHBOARD).toContain(
-      '<p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>',
+      '<p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{accountDisplayName}</p>',
     );
+    expect(DASHBOARD).toContain('const accountDisplayName = customerNameParts.length > 1');
+    expect(DASHBOARD).toContain("${customerNameParts[0]} ${customerNameParts[customerNameParts.length - 1][0] || ''}.");
+
     expect(DASHBOARD).not.toMatch(/<h[1-6][^>]*>\s*\{customer\.full_name\}/);
   });
 
