@@ -70,8 +70,9 @@ interface NavbarProps {
 //     control the app actually owns;
 //   · the compact drawer is gone in favour of the artboard's own responsive
 //     behaviour: below 760px `.links` becomes a horizontally scrolling strip
-//     (styles/r4m-ui/base.css), so every destination stays reachable without a
-//     disclosure, and every control keeps its 44px target.
+//     whose flex items shrink and wrap their labels, so every destination stays
+//     reachable without a disclosure and each multi-line target remains larger
+//     than the 44px minimum.
 export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, onBrowseFound, isReportLostView = false, showAppearanceControl = true }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
