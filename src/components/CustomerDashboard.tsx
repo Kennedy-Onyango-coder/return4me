@@ -362,7 +362,11 @@ export default function CustomerDashboard({
   // Presentation only: it drives the navigation and the page heading, never
   // any request or handler.
   const sectionCopy = ACCOUNT_SECTIONS[tab];
-  const customerInitials = customer.full_name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('');
+  const customerNameParts = customer.full_name.trim().split(/\s+/).filter(Boolean);
+  const customerInitials = customerNameParts.slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('');
+  const accountDisplayName = customerNameParts.length > 1
+    ? `${customerNameParts[0]} ${customerNameParts[customerNameParts.length - 1][0] || ''}.`
+    : customer.full_name;
 
   // UX-08: the Overview's single next step. It is DERIVED from the claims this
   // component has already loaded - nothing is fetched to decide it - and all it
@@ -527,7 +531,7 @@ export default function CustomerDashboard({
               <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
               <span className="r4m-account-user-copy">
-                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
+                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{accountDisplayName}</p>
                 <small className="sr-only">{maskPhone(customer.phone)}</small>
               </span>
             </div>
