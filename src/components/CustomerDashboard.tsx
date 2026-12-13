@@ -622,10 +622,10 @@ export default function CustomerDashboard({
 
               {/* WHERE YOUR ITEMS STAND - the account's current state, derived
                   from the claims this component has ALREADY loaded; no request
-                  is made here. The lost-report collection is owned by
-                  LostReportsSection and is loaded only when that section is
-                  opened, so the Overview reports no count it does not have, and
-                  never fetches one twice. */}
+                  is made here. The lost-report collection and its bounded
+                  match lookups remain owned by LostReportsSection; Overview
+                  reuses its compact summary presentation rather than adding a
+                  dashboard-owned read or a second matching request. */}
               <div className="space-y-3">
                 <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Where your items stand'}</h2>
                 <div className="r4m-account-kpis">
