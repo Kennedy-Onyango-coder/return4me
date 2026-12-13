@@ -44,6 +44,17 @@ for (const result of selected) {
   }
   for (const band of bands.sort((a, b) => a.y0 - b.y0)) {
     console.log(`  y=${band.y0}-${band.y1}: ${band.pct.toFixed(2)}% pixels differ`);
+    const describe = (element) => {
+      const label = [element.tag, element.className, element.id && `#${element.id}`].filter(Boolean).join('.');
+      return `${label} @${element.y}+${element.height}px ${element.fontSize}/${element.lineHeight} — ${element.text}`;
+    };
+    for (const [side, key] of [['REF', 'refElements'], ['LIVE', 'liveElements']]) {
+      const overlaps = (result[key] || [])
+        .filter((element) => element.y < band.y1 && element.y + element.height > band.y0)
+        .sort((a, b) => (a.width * a.height) - (b.width * b.height))
+        .slice(0, 4);
+      for (const element of overlaps) console.log(`    ${side}: ${describe(element)}`);
+    }
     count += 1;
   }
 }
