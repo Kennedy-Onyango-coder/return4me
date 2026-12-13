@@ -256,7 +256,7 @@ const claimRow = (n, status, overrides = {}) => ({
 const CUSTOMER_ME = {
   customer: {
     id: 'PARITY-CUSTOMER',
-    full_name: 'Wanjiru Kamau',
+    full_name: 'Jane Wanjiku',
     phone: '+254712345678',
     email: 'claimant@example.test',
     status: 'active',
