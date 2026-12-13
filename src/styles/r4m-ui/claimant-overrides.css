@@ -719,3 +719,83 @@
     font-size: 21px;
   }
 }
+
+
+/* Tighten the Overview's next-action band to the artboard's single orange
+   prompt while keeping the UX-08 heading, action and supporting copy accessible. */
+.r4m-claimant-account-page .r4m-account-next-step {
+  min-height: 58px;
+  padding: 10px 16px;
+  gap: 8px 12px;
+}
+.r4m-claimant-account-page .r4m-account-next-step > div {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 480px;
+  align-items: center;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.r4m-claimant-account-page .r4m-account-next-step h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  color: #8a3e0b;
+  font-size: 12px;
+  line-height: 1.25;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.r4m-claimant-account-page .r4m-account-next-step p {
+  margin: 0;
+  color: #5c2a06;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.r4m-claimant-account-page .r4m-account-next-step button {
+  min-height: 42px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.r4m-claimant-account-page .r4m-account-main > section[aria-labelledby="account-section-heading"] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.r4m-claimant-account-page .r4m-account-kpis > * {
+  min-height: 90px;
+  padding: 14px;
+  border-radius: 16px;
+}
+.r4m-claimant-account-page .r4m-account-kpis > * :is(p, span) {
+  line-height: 1.25;
+}
+.r4m-claimant-account-page .r4m-claim-payment-details {
+  color: #56655c;
+  font-size: 11px;
+  line-height: 1.4;
+}
+.r4m-claimant-account-page .r4m-claim-payment-details summary {
+  width: fit-content;
+  cursor: pointer;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.r4m-claimant-account-page .r4m-claim-payment-details p {
+  margin-top: 6px;
+}
+@media (max-width: 560px) {
+  .r4m-claimant-account-page .r4m-account-next-step {
+    align-items: flex-start;
+    padding: 10px 12px;
+  }
+  .r4m-claimant-account-page .r4m-account-next-step > div {
+    flex-basis: 100%;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .r4m-claimant-account-page .r4m-account-next-step button {
+    width: 100%;
+  }
+}
