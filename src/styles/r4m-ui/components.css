@@ -27,7 +27,7 @@
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
 .r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
-.nav .navin[data-page="become-agent"] .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
+.r4m-ui .nav .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
 
 /* The reference keeps one horizontally scrolling strip below 760px, but each
    destination flexes down to its natural word width and wraps over multiple
