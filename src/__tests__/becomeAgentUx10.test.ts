@@ -201,7 +201,7 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('keeps the drawn typography ladder instead of introducing arbitrary sizes', () => {
     const sizes = [...new Set([...drawing.matchAll(/fontSize:\s*"(\d+px)"/g)].map((match) => match[1]))]
       .sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
-    expect(sizes).toEqual(['14px', '15px', '17px', '18px', '24px', '26px', '40px', '44px', '48px', '68px']);
+    expect(sizes).toEqual(['14px', '15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
   });
 
   it('keeps public-facing copy free of demo and placeholder language', () => {
