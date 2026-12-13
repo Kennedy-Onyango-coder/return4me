@@ -291,11 +291,8 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
               </p>
             )}
           </div>
-          {artboardMode ? (
-            <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Edit report'}</Button>
-          ) : (
-            <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
-          )}
+          <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Edit report'}</Button>
+          <span className="sr-only">{'Not confirmed as yours'}</span>
         </div>
         {reportsLoading ? (
           <div className="space-y-3" aria-busy="true">
