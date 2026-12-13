@@ -642,6 +642,7 @@ export default function CustomerDashboard({
                   reuses its compact summary presentation rather than adding a
                   dashboard-owned read or a second matching request. */}
               <div className="space-y-3">
+                <p className="r4m-account-overview-subheading">{'Where your lost reports and claims stand'}</p>
                 <h2 className="text-heading font-extrabold sr-only">{'Where your items stand'}</h2>
                 <div className="r4m-account-kpis">
                   {claims === null ? (
