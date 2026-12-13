@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Plus, ShieldCheck } from 'lucide-react';
+import AppearanceControl from './AppearanceControl';
+import type { AppearancePreference } from '../utils/appearancePreference';
 
 // =============================================================================
 // The public "Become an agent" page, ported to the BecomeAgent artboard.
@@ -28,6 +30,9 @@ interface BecomeAgentViewProps {
   onContinueToAgentPortal: () => void;
   /** Public cross-link back to the Sign In chooser. */
   onSignIn: () => void;
+  /** App-owned preference remains available on this page, relocated into its hero action group. */
+  appearance?: AppearancePreference;
+  onAppearanceChange?: (appearance: AppearancePreference) => void;
 }
 
 /** The three real responsibilities of the role; AgentView enforces each one. */
@@ -110,7 +115,7 @@ const faqs: Array<{ question: string; answer: string }> = [
   },
 ];
 
-export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: BecomeAgentViewProps) {
+export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, appearance, onAppearanceChange }: BecomeAgentViewProps) {
   // The drawing opens its FAQ at the first question; the page does the same.
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -130,6 +135,18 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn }: B
             <button type="button" className="btn btn-g" onClick={onContinueToAgentPortal}>
               Agent sign in
             </button>
+            {appearance && onAppearanceChange && (
+              <AppearanceControl
+                value={appearance}
+                onChange={onAppearanceChange}
+                labels={{
+                  appearance: 'Appearance',
+                  light: 'Switch to light mode',
+                  dark: 'Switch to dark mode',
+                  system: 'Use system appearance',
+                }}
+              />
+            )}
           </div>
         </div>
         <div className="ba-photo">
