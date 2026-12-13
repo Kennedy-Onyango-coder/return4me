@@ -69,6 +69,21 @@ jobs:
       - name: Build (frontend + server bundle)
         run: npm run build
 
+      - name: Install Playwright Chromium for pixel parity
+        run: npx playwright install --with-deps chromium
+
+      # Group D parity is a release gate, not a screenshot-only report. Keep
+      # the 2% pixel threshold and both required viewports in design-parity.mjs.
+      # Print every >2% 60px band even when the parity command fails.
+      - name: BecomeAgent design parity (1440px and 390px)
+        shell: bash
+        run: |
+          set +e
+          node design/return4me-design-handoff/tools/design-parity.mjs --only BecomeAgent
+          parity_status=$?
+          node artifacts/parity-lines.mjs --state BecomeAgent--default
+          exit "$parity_status"
+
       - name: Locate headless Chromium
         shell: bash
         run: |
@@ -99,6 +114,7 @@ jobs:
           path: |
             ${{ runner.temp }}/return4me-browser-audit.json
             ${{ runner.temp }}/return4me-responsive-audit.json
+            artifacts/design-parity/**
             ${{ runner.temp }}/return4me-r0-screenshots/*.png
           if-no-files-found: warn
           retention-days: 14
