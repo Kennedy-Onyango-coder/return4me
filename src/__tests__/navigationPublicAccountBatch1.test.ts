@@ -26,7 +26,7 @@ describe('public and account navigation batch N-01/N-02', () => {
 
   it('uses a closed account-section allowlist and reflects section state in the URL', () => {
     const dashboard = read('components/CustomerDashboard.tsx');
-    expect(dashboard).toContain("const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER)");
+    expect(dashboard).toContain("const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>([...ACCOUNT_SECTION_ORDER, 'notifications'])");
     expect(dashboard).toContain("new URLSearchParams(window.location.search).get('section')");
     expect(dashboard).toContain("window.history.pushState(window.history.state, '', target)");
     expect(dashboard).toContain("window.addEventListener('popstate', onPopState)");
