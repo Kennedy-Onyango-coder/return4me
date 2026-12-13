@@ -84,6 +84,18 @@ jobs:
           node artifacts/parity-lines.mjs --state BecomeAgent--default
           exit "$parity_status"
 
+      # Group E claimant boards are separate artboards for six real /account
+      # states. Keep all six on the same 2% gate at both required widths; no
+      # section masks are permitted. The diagnostic prints every >2% 60px band.
+      - name: Claimant account design parity (1440px and 390px)
+        shell: bash
+        run: |
+          set +e
+          node design/return4me-design-handoff/tools/design-parity.mjs --only Claimant
+          parity_status=$?
+          node artifacts/parity-lines.mjs --state Claimant--
+          exit "$parity_status"
+
       - name: Locate headless Chromium
         shell: bash
         run: |
