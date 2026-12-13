@@ -1023,3 +1023,126 @@
     padding: 18px 16px;
   }
 }
+
+
+/* Geometry corrections from the measured 1440px/390px artboard overlays. */
+.r4m-claimant-account-page .r4m-claims-workspace {
+  position: relative;
+}
+.r4m-claimant-account-page .r4m-claims-workspace > .r4m-account-claim-tools {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+  clip: rect(0, 0, 0, 0);
+}
+.r4m-claimant-account-page .r4m-claims-workspace > .r4m-account-claim-tools:focus-within,
+.r4m-claimant-account-page .r4m-claims-workspace > .r4m-account-claim-tools[open] {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+}
+.r4m-claimant-account-page .r4m-claims-workspace > .r4m-account-claim-tools ~ * {
+  margin-top: 0 !important;
+}
+.r4m-claimant-account-page .r4m-claim-card-heading {
+  padding: 20px 20px 18px;
+}
+.r4m-claimant-account-page .r4m-claim-step {
+  padding-bottom: 24px;
+}
+.r4m-claimant-account-page .r4m-account-main > section.space-y-6 {
+  gap: 10px;
+}
+.r4m-claimant-account-page .r4m-account-next-step {
+  min-height: 40px;
+}
+.r4m-claimant-account-page .r4m-account-kpis {
+  gap: 12px;
+}
+.r4m-claimant-account-page .r4m-account-kpis > * {
+  min-height: 80px;
+}
+.r4m-claimant-account-page .r4m-claimant-matches-section {
+  padding: 24px;
+}
+.r4m-claimant-account-page .r4m-claimant-matches-card {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.r4m-claimant-account-page .r4m-claimant-match-list {
+  margin-top: 10px;
+  gap: 10px;
+}
+.r4m-claimant-account-page .r4m-claimant-match-item {
+  min-height: 80px;
+  padding: 8px;
+}
+.r4m-claimant-account-page .r4m-account-main > section.space-y-6 + .r4m-claimant-matches-section {
+  margin-top: -25px;
+}
+@media (max-width: 760px) {
+  .r4m-claimant-account-page .r4m-account-sidebar {
+    padding-bottom: 16px;
+  }
+  .r4m-claimant-account-page .r4m-account-main > div:first-child h1 {
+    font-size: 38px;
+    line-height: 1.08;
+  }
+  .r4m-claimant-account-page .r4m-account-overview-subheading {
+    display: block;
+    margin: 0;
+    color: #56655c;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .r4m-claimant-account-page .r4m-account-main > section.space-y-6 {
+    gap: 22px;
+  }
+  .r4m-claimant-account-page .r4m-account-next-step {
+    min-height: 44px;
+  }
+  .r4m-claimant-account-page .r4m-account-kpis {
+    gap: 18px;
+  }
+  .r4m-claimant-account-page .r4m-account-kpis > * {
+    min-height: 90px;
+  }
+  .r4m-claimant-account-page .r4m-claim-card-heading {
+    padding: 24px 14px 14px;
+  }
+  .r4m-claimant-account-page .r4m-claim-step {
+    padding-bottom: 32px;
+  }
+  .r4m-claimant-account-page .r4m-claim-payment-panel {
+    padding-bottom: 24px;
+  }
+  .r4m-claimant-account-page .r4m-claimant-matches-section {
+    padding: 27px 24px;
+  }
+  .r4m-claimant-account-page .r4m-claimant-matches-card {
+    padding: 0;
+  }
+  .r4m-claimant-account-page .r4m-claimant-match-list {
+    margin-top: 10px;
+    gap: 12px;
+  }
+  .r4m-claimant-account-page .r4m-claimant-match-item {
+    min-height: 80px;
+    padding: 12px;
+  }
+  .r4m-claimant-account-page .r4m-account-main > section.space-y-6 + .r4m-claimant-matches-section {
+    margin-top: -34px;
+  }
+}
