@@ -23,7 +23,7 @@ describe('three-dashboard experience foundation', () => {
 
   it('keeps the claimant workspace destinations and responsive desktop navigation', () => {
     expect(claimant).toContain("aria-label={'Account sections'}");
-    expect(claimant).toContain('lg:grid-cols-[236px_minmax(0,1fr)]');
+    expect(claimant).toContain('lg:grid-cols-[240px_minmax(0,1fr)]');
     for (const key of ["'overview'", "'lost'", "'claims'", "'notifications'"]) {
       expect(claimant).toContain(key);
     }
