@@ -694,7 +694,7 @@ export default function CustomerDashboard({
               mounted instance avoids duplicate reads when switching those tabs. */}
           {(tab === 'overview' || tab === 'lost') && (
             <section
-              className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
+              className="r4m-claimant-matches-section rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
               aria-labelledby="account-section-heading"
             >
               <LostReportsSection
