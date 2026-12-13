@@ -281,11 +281,80 @@ const mockPublicChrome = async (page) => {
  * server would for a signed-in browser. No token is written and no auth code is
  * touched: the page cannot tell this apart from a real session.
  */
+const CLAIMANT_LOST_REPORT = {
+  id: 'R4M-L-4790',
+  status: 'active',
+  category_id: 'electronics',
+  item_name: 'Tecno smartphone',
+  photo_url: null,
+  county: 'Nairobi City',
+  administrative_unit_id: null,
+  administrative_unit_name: 'Starehe',
+  location_area: 'Moi Avenue',
+  location_landmark: null,
+  lost_at_from: '2026-11-29T08:00:00.000Z',
+  lost_at_to: null,
+  brand: 'Tecno',
+  model: 'Spark',
+  colour: 'Black',
+  material: null,
+  description: 'Tecno smartphone with a dark case',
+  distinctive_marks: 'Small scratch near the charging port',
+  document_type: null,
+  has_document_number: false,
+  created_at: '2026-11-29T10:00:00.000Z',
+  updated_at: '2026-11-29T10:00:00.000Z',
+};
+const CLAIMANT_MATCHES = {
+  lost_report_id: CLAIMANT_LOST_REPORT.id,
+  ownership_confirmed: false,
+  notice: 'possible_matches_do_not_confirm_ownership',
+  disclosure: {
+    en: 'These are possible matches only. Similar details do not confirm ownership.',
+    sw: 'Hizi ni zinazoweza kufanana pekee. Maelezo yanayofanana hayathibitishi umiliki.',
+  },
+  matches: [
+    {
+      id: 'R4M-717HER',
+      category_id: 'electronics',
+      item_name: 'Tecno Spark smartphone',
+      photo_url: null,
+      is_sensitive_document: false,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Moi Avenue · Starehe',
+      description: 'Dark smartphone with a case',
+      isDescriptionOnly: false,
+      found_at: '2026-11-30T10:00:00.000Z',
+      match_reasons: ['same_category', 'similar_location', 'similar_brand', 'similar_model'],
+    },
+    {
+      id: 'R4M-801YER',
+      category_id: 'electronics',
+      item_name: 'Smartphone, grey',
+      photo_url: null,
+      is_sensitive_document: false,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Kencom · Starehe',
+      description: 'Grey smartphone',
+      isDescriptionOnly: false,
+      found_at: '2026-12-01T10:00:00.000Z',
+      match_reasons: ['same_category', 'similar_location'],
+    },
+  ],
+};
 const mockClaimantSession = async (page, claims = [claimRow(1, 'escrow_held')]) => {
   await page.route('**/api/customer/me', (route) => route.fulfill({ json: CUSTOMER_ME }));
   await page.route('**/api/customer/claims', (route) => route.fulfill({ json: { claims } }));
   await page.route('**/api/customer/notifications', (route) => route.fulfill({ json: { notifications: [] } }));
-  await page.route('**/api/lost-reports*', (route) => route.fulfill({ json: { reports: [], matches: [] } }));
+  await page.route('**/api/lost-reports*', (route) => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname.endsWith('/matches')) {
+      return route.fulfill({ json: CLAIMANT_MATCHES });
+    }
+    return route.fulfill({ json: { lost_reports: [CLAIMANT_LOST_REPORT] } });
+  });
   await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
 };
@@ -2220,7 +2289,10 @@ export default {
   'Claimant--overview': {
     route: '/account',
     setup: async (page) => {
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+      await mockClaimantSession(page, [
+        claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
+        claimRow(2, 'pending_settlement'),
+      ]);
     },
     mask: [],
   },
