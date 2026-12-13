@@ -515,18 +515,14 @@ export default function CustomerDashboard({
           <span className="r4m-account-label">My Account</span>
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
-            {appearance && onAppearanceChange && (
-              <AppearanceControl
-                value={appearance}
-                onChange={onAppearanceChange}
-                labels={{
-                  appearance: translations.en.appearanceLabel,
-                  light: translations.en.appearanceLight,
-                  dark: translations.en.appearanceDark,
-                  system: translations.en.appearanceSystem,
-                }}
-              />
-            )}
+            <button
+              type="button"
+              className="r4m-account-notifications"
+              aria-label="Open notifications"
+              onClick={() => selectTab('notifications')}
+            >
+              <Bell size={19} aria-hidden="true" />
+            </button>
             <div className="r4m-account-user" aria-label="Signed in user">
               <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
@@ -701,9 +697,18 @@ export default function CustomerDashboard({
             <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="text-small text-[var(--appearance-text-muted)]">{'Your profile, verified contact details and account security.'}</p>
-                <Button variant="secondary" size="md" onClick={() => selectTab('notifications')}>
-                  <Bell size={ICON_SIZE.ui} aria-hidden="true" /> {'Notifications & history'}
-                </Button>
+                {appearance && onAppearanceChange && (
+                  <AppearanceControl
+                    value={appearance}
+                    onChange={onAppearanceChange}
+                    labels={{
+                      appearance: translations.en.appearanceLabel,
+                      light: translations.en.appearanceLight,
+                      dark: translations.en.appearanceDark,
+                      system: translations.en.appearanceSystem,
+                    }}
+                  />
+                )}
               </div>
               <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
             </section>
