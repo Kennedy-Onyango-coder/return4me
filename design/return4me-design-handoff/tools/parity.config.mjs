@@ -242,6 +242,9 @@ const claimRow = (n, status, overrides = {}) => ({
   payment_state: status === 'pending_payment' ? 'unpaid' : 'paid',
   financial_state: status === 'pending_payment' ? 'unpaid' : 'escrow_held',
   agent_confirmed_at: '2026-12-03T10:12:00.000Z',
+  // Synthetic parity-only code; the production customer-safe claim projection
+  // intentionally never includes collection credentials.
+  collection_code: '482917',
   item: {
     id: 'R4M-342KID',
     category_id: 'national-id',
