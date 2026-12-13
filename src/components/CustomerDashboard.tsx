@@ -593,33 +593,20 @@ export default function CustomerDashboard({
               request of its own and the sections keep owning their own steps. */}
           {tab === 'overview' && (
             <section className="space-y-6" aria-labelledby="account-section-heading">
-              {/* WHAT TO DO NEXT - ONE primary entry point, and it is the same
-                  local section switch the previous cards used: it opens the
-                  section, and the section stays responsible for its own steps.
-                  The destination follows the state above (something in progress
-                  -> the claims list; nothing in progress -> file a report), so
-                  the workspace always answers "what now" without asking the
-                  customer to work out which section applies. The other
-                  destinations stay one labelled click away in the navigation
-                  beside this workspace. */}
-              <div className="space-y-3">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'What to do next'}</h2>
-                <div className="space-y-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5">
-                  <p className="max-w-2xl text-small leading-relaxed text-[var(--appearance-text-secondary)]">
+              {/* One clear next action, styled as the warm recovery prompt in the approved account artboard. */}
+              <div className="r4m-account-next-step flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-extrabold uppercase tracking-widest">{'NEXT STEP'}</p>
+                  <p className="mt-1 text-sm leading-relaxed">
                     {hasWorkInProgress
-                      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
-                      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
+                      ? 'Your claim is in progress. Check its status and complete any action still waiting for you.'
+                      : 'Tell us what you lost so we can look for possible matches.'}
                   </p>
-                  <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
-                    <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
-                    {hasWorkInProgress
-                      ? 'View my claims'
-                      : 'Report a lost item'}
-                  </Button>
-                  {nextCopy.hint && (
-                    <p className="text-caption leading-snug text-[var(--appearance-text-muted)]">{nextCopy.hint}</p>
-                  )}
                 </div>
+                <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
+                  <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
+                  {hasWorkInProgress ? 'View my claims' : 'Report a lost item'}
+                </Button>
               </div>
 
               {/* WHERE YOUR ITEMS STAND - the account's current state, derived
