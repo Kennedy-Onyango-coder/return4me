@@ -348,13 +348,14 @@ const mockClaimantSession = async (page, claims = [claimRow(1, 'escrow_held')]) 
   await page.route('**/api/customer/me', (route) => route.fulfill({ json: CUSTOMER_ME }));
   await page.route('**/api/customer/claims', (route) => route.fulfill({ json: { claims } }));
   await page.route('**/api/customer/notifications', (route) => route.fulfill({ json: { notifications: [] } }));
-  await page.route('**/api/lost-reports*', (route) => {
-    const pathname = new URL(route.request().url()).pathname;
-    if (pathname.endsWith('/matches')) {
-      return route.fulfill({ json: CLAIMANT_MATCHES });
-    }
-    return route.fulfill({ json: { lost_reports: [CLAIMANT_LOST_REPORT] } });
-  });
+  // Playwright glob `*` does not cross `/`; keep the nested matches endpoint
+  // on its own explicit route so it cannot escape to the real API during parity.
+  await page.route('**/api/lost-reports/*/matches', (route) =>
+    route.fulfill({ json: CLAIMANT_MATCHES }),
+  );
+  await page.route('**/api/lost-reports', (route) =>
+    route.fulfill({ json: { lost_reports: [CLAIMANT_LOST_REPORT] } }),
+  );
   await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
 };
