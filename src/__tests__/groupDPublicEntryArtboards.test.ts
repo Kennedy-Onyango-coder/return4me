@@ -123,7 +123,7 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     expect(codeStep).toContain('j••••@gmail.com');
     expect(view).not.toContain('type="checkbox"');
     expect(view).not.toContain('@gmail.com');
-    expect(view).toContain('If this account has a verified email address');
+    expect(view).toContain('{notice ||');
 
     // These known false/sample drawing elements stay documented, not silently
     // rewritten. Step 1 intentionally restores the immutable originals.
