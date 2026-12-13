@@ -367,7 +367,7 @@ export default function ClaimPaymentAction({
   if (!payable) return null;
 
   return (
-    <div className="space-y-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
+    <div className="r4m-claim-payment-action space-y-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
       <div className="flex items-center gap-2">
         <Smartphone size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 text-[var(--appearance-accent)]" />
         <p className="text-body font-extrabold text-[var(--appearance-text-primary)]">
