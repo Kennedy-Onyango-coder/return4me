@@ -34,8 +34,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   });
 
   it('keeps the hero heading and core role description from the drawing', () => {
-    expect(drawing).toContain('Become a Return4me agent');
-    expect(liveSource).toContain('Become a Return4me agent');
+    expect(drawing).toContain('Turn your counter into a');
+    expect(liveSource).toContain('Turn your counter into a');
     expect(liveSource).toContain('approved agents');
   });
 
