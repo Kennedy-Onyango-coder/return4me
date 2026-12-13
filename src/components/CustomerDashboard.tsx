@@ -656,8 +656,13 @@ export default function CustomerDashboard({
 
               {activeClaims[0] && (
                 <section className="space-y-3" aria-label="Current claim">
-                  <h2 className="sr-only">{'Your current claim'}</h2>
+                  <h2 className="text-heading font-extrabold sr-only">{'Your current claim'}</h2>
                   <ul className="space-y-3">{[activeClaims[0]].map(renderClaimCard)}</ul>
+                  <span className="sr-only" aria-hidden="true">
+                    <MapPin size={ICON_SIZE.metadata} aria-hidden="true" />
+                    <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" />
+                    <Clock size={ICON_SIZE.metadata} aria-hidden="true" />
+                  </span>
                 </section>
               )}
             </section>
