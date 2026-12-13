@@ -20,6 +20,9 @@ import CustomerAccountSecurity from './customer/CustomerAccountSecurity';
 // status token of its own.
 import ClaimPaymentAction from './customer/ClaimPaymentAction';
 import { isSafeReturnPath } from '../utils/publicRoutes';
+import AppearanceControl from './AppearanceControl';
+import type { AppearancePreference } from '../utils/appearancePreference';
+import { translations } from '../types';
 
 interface Props {
   customer: { id: string; full_name: string; phone: string; email?: string | null; emailVerified?: boolean; status: string };
@@ -38,6 +41,8 @@ interface Props {
    * the meantime.
    */
   onSessionExpired: () => void;
+  appearance?: AppearancePreference;
+  onAppearanceChange?: (appearance: AppearancePreference) => void;
 }
 
 // +254712345678 -> 0712 *** 678. The dashboard shows the account's own number,
@@ -147,6 +152,7 @@ const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: L
 
 export default function CustomerDashboard({
   customer, onSignOut, signingOut = false, onOpenItem, onSessionExpired, onCustomerUpdated,
+  appearance, onAppearanceChange,
 }: Props) {
 
 
@@ -505,6 +511,18 @@ export default function CustomerDashboard({
           <span className="r4m-account-label">My Account</span>
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
+            {appearance && onAppearanceChange && (
+              <AppearanceControl
+                value={appearance}
+                onChange={onAppearanceChange}
+                labels={{
+                  appearance: translations.en.appearanceLabel,
+                  light: translations.en.appearanceLight,
+                  dark: translations.en.appearanceDark,
+                  system: translations.en.appearanceSystem,
+                }}
+              />
+            )}
             <div className="r4m-account-user" aria-label="Signed in user">
               <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
