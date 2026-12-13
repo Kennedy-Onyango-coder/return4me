@@ -257,7 +257,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
       .filter((report) => isSearchingStatus(report.status))
       .slice(0, AUTO_LOAD_MATCH_LIMIT);
     return (
-      <div className="space-y-4 r4m-account-match-summary">
+      <div className="space-y-4">
         <div>
           <h2 className="text-lg font-extrabold text-brand-dark-text">{'Possible matches for your lost reports'}</h2>
           <p className="mt-1 text-sm text-brand-muted-text leading-relaxed">
