@@ -2311,7 +2311,7 @@ export default {
   'Claimant--claims': {
     route: '/account?section=claims',
     setup: async (page) => {
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held')]);
+      await mockClaimantSession(page, [claimRow(1, 'pending_payment', { financial_state: 'unpaid' })]);
     },
     mask: [],
   },
