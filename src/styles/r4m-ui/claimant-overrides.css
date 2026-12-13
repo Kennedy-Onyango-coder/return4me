@@ -228,6 +228,14 @@
 .r4m-claimant-account-page .r4m-account-main section[aria-labelledby="account-section-heading"] > .space-y-3:first-child > div p {
   color: #5c2a06;
 }
+.r4m-claimant-account-page .r4m-account-next-step {
+  border-color: #f0c99f;
+  background: #fce9d6;
+  color: #5c2a06;
+}
+.r4m-claimant-account-page .r4m-account-next-step p {
+  color: #5c2a06;
+}
 .r4m-claimant-account-page .r4m-account-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -352,7 +360,7 @@
     padding: 0 14px;
     font-size: 14.5px;
   }
-  .r4m-claimant-account-page .r4m-account-kpis {
-    grid-template-columns: minmax(0, 1fr);
+   .r4m-claimant-account-page .r4m-account-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
