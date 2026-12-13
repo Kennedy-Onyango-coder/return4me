@@ -678,6 +678,7 @@ export default function CustomerDashboard({
                 onSummaryChange={onLostReportSummaryChange}
                 hideHeading={tab === 'lost'}
                 summaryOnly={tab === 'overview'}
+                artboardMode={tab === 'lost'}
               />
             </section>
           )}
