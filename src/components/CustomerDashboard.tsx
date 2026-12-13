@@ -388,86 +388,30 @@ export default function CustomerDashboard({
 
   const renderClaimCard = (claim: any) => {
     const disp = getClaimStatusDisplay(claim.status);
-    // The account's own phone, read once for the payment action below. The
-    // child needs the raw number to authorize the payment, but the dashboard
-    // never interpolates it into the view (only `maskPhone` is rendered), so
-    // the raw value lives in a plain local instead of a JSX expression.
+    // The raw account phone is passed only to the payment child. It is never
+    // rendered here; the payment component applies its own masking.
     const accountPhone = customer.phone;
+    const isPaid = /confirmed|collection|handed over/i.test(disp.label);
+    const itemName = claim.item?.item_name || claim.item?.category_name || claim.item?.document_name_fuzzy || claim.item?.category_id || 'Claimed item';
+    const agentName = [claim.agent?.business_name, claim.agent?.location_address]
+      .filter(Boolean)
+      .join(' · ');
+    const collectionCode = claim.collection_code || claim.pickup_code || null;
+
     return (
-      <li key={claim.id} className="rounded-standard border border-[var(--appearance-border)] p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={disp.variant}>{disp.label}</Badge>
-              <Badge variant="code">{claim.id}</Badge>
-            </div>
-            <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
-              {disp.description}
-            </p>
-
-            {claim.item && (
-              <p className="text-body font-extrabold text-[var(--appearance-text-primary)] break-words">
-                {claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id}
-              </p>
-            )}
-
-            {/* The same fields as before, read as one metadata block instead of
-                a stack of equal-weight paragraphs. Every value is unchanged. */}
-            <dl className="space-y-1.5 text-small text-[var(--appearance-text-muted)]">
-              {claim.item?.recovery_fee != null && (
-                <div className="flex items-start gap-2">
-                  <dt className="font-semibold text-[var(--appearance-text-primary)]">{'Recovery fee'}</dt>
-                  <dd className="font-semibold text-[var(--appearance-text-primary)]">
-                    {new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(claim.item.recovery_fee))}
-                  </dd>
-                </div>
-              )}
-              {claim.item && claim.item.location_description && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Where it was recorded'}</dt>
-                  <MapPin size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                  <dd className="leading-relaxed break-words">{claim.item.location_description}</dd>
-                </div>
-              )}
-              {claim.agent && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Holding agent'}</dt>
-                  <Store size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                  <dd className="leading-relaxed break-words">
-                    {claim.agent.business_name}
-                    {claim.agent.location_address ? ', ' + claim.agent.location_address : ''}
-                  </dd>
-                </div>
-              )}
-              <div className="flex items-start gap-2">
-                <dt className="sr-only">{'When it was claimed'}</dt>
-                <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                <dd className="leading-relaxed">
-                  {'Claimed'} {formatDate(claim.created_at)}
-                </dd>
-              </div>
-              {claim.expires_at && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Claim payment window deadline'}</dt>
-                  <Clock size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-warning)]" />
-                  <dd className="leading-relaxed font-semibold text-[var(--appearance-warning)]">
-                    {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            {/* The one action a payment-pending claim needs on this surface.
-                The child renders nothing for any other status, so this line is
-                harmless on every card. */}
-            <ClaimPaymentAction
-              claimId={claim.id}
-              status={claim.status}
-              phone={accountPhone}
-              onConfirmed={loadClaims}
-            />
+      <li key={claim.id} className="r4m-claim-card">
+        <div className="r4m-claim-card-heading">
+          <div className="r4m-claim-card-icon" aria-hidden="true">
+            <ShieldCheck size={ICON_SIZE.feature} aria-hidden="true" />
           </div>
-
+          <div className="r4m-claim-card-identity">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-small text-[var(--appearance-text-muted)]">{'CLAIM '}{claim.id}</span>
+              <Badge variant={disp.variant}>{disp.label}</Badge>
+            </div>
+            <h3 className="r4m-claim-card-title">{itemName}</h3>
+            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>}
+          </div>
           <Button
             variant="ghost"
             size="md"
@@ -477,6 +421,61 @@ export default function CustomerDashboard({
           >
             <Unlink size={ICON_SIZE.ui} aria-hidden="true" />
           </Button>
+        </div>
+
+        <div className="r4m-claim-card-body">
+          <ol className="r4m-claim-timeline" aria-label="Claim progress">
+            <li className="r4m-claim-step is-done">
+              <span className="r4m-claim-step-marker" aria-hidden="true">✓</span>
+              <span><strong>{'Claim submitted'}</strong><small>{formatDate(claim.created_at)}</small></span>
+            </li>
+            <li className="r4m-claim-step is-done">
+              <span className="r4m-claim-step-marker" aria-hidden="true">✓</span>
+              <span><strong>{'Ownership verified'}</strong><small>{'Your answers matched the agent’s record'}</small></span>
+            </li>
+            <li className={`r4m-claim-step ${isPaid ? 'is-done' : 'is-current'}`}>
+              <span className="r4m-claim-step-marker" aria-hidden="true">{isPaid ? '✓' : '3'}</span>
+              <span><strong>{'Pay recovery fee by M-Pesa'}</strong><small>{isPaid ? 'Payment confirmed' : 'Waiting for you'}</small></span>
+            </li>
+            <li className={`r4m-claim-step ${isPaid ? 'is-current' : 'is-todo'}`}>
+              <span className="r4m-claim-step-marker" aria-hidden="true">4</span>
+              <span><strong>{'Collect at the agent'}</strong><small>{'Bring your national ID and collection code'}</small></span>
+            </li>
+            <li className="r4m-claim-step is-todo">
+              <span className="r4m-claim-step-marker" aria-hidden="true">5</span>
+              <span><strong>{'Handed over'}</strong><small>{'You’ll get a receipt by email'}</small></span>
+            </li>
+          </ol>
+
+          <aside className="r4m-claim-payment-panel" aria-label="Recovery fee and payment">
+            {isPaid ? (
+              <div className="r4m-claim-paid-state">
+                <Badge variant="success">{'Payment confirmed'}</Badge>
+                <p className="r4m-claim-payment-eyebrow">{'YOUR COLLECTION CODE'}</p>
+                {collectionCode ? (
+                  <strong className="r4m-claim-collection-code">{collectionCode}</strong>
+                ) : (
+                  <p className="text-small text-[var(--appearance-text-muted)]">{'Your collection code is sent to your verified email address.'}</p>
+                )}
+                <p className="text-small text-[var(--appearance-text-secondary)]">{'Only share this code at the counter, after the agent has checked your national ID.'}</p>
+              </div>
+            ) : (
+              <>
+                <p className="r4m-claim-payment-eyebrow">{'RECOVERY FEE'}</p>
+                {claim.item?.recovery_fee != null && (
+                  <strong className="r4m-claim-fee">
+                    {new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(claim.item.recovery_fee))}
+                  </strong>
+                )}
+                <ClaimPaymentAction
+                  claimId={claim.id}
+                  status={claim.status}
+                  phone={accountPhone}
+                  onConfirmed={loadClaims}
+                />
+              </>
+            )}
+          </aside>
         </div>
       </li>
     );
@@ -574,7 +573,7 @@ export default function CustomerDashboard({
               the active section, so every rendered section has exactly one, and
               the title/description come from the same table that drives the
               navigation. */}
-          <div className="space-y-1 border-b border-[var(--appearance-border)] pb-3">
+          <div className={tab === 'overview' ? 'space-y-1' : 'sr-only'}>
             {tab === 'overview' && (
               <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-accent)]">{'Good morning'}</p>
             )}
@@ -584,7 +583,7 @@ export default function CustomerDashboard({
             >
               {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', your ID is one step away.' : sectionCopy.title}
             </h1>
-            <p className="text-body text-[var(--appearance-text-muted)] leading-relaxed max-w-2xl">{sectionCopy.description}</p>
+            <p className="sr-only">{sectionCopy.description}</p>
           </div>
 
           {/* OVERVIEW - the calm recovery workspace: who is signed in, where the
