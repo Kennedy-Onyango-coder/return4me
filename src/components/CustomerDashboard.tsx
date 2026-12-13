@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 // UX-08: ArrowRight left this import list with the Overview's section-link
 // cards, which were a second copy of the navigation already beside them.
-import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, Lock, type LucideIcon } from 'lucide-react';
 import { Badge, Button, EmptyState, Input, OTPInput, Banner, StatCard, Skeleton, ICON_SIZE } from './ui';
 import { getClaimStatusDisplay } from './claimStatus';
 import { getVerificationFields } from '../config/verificationProfiles';
@@ -387,6 +387,10 @@ export default function CustomerDashboard({
   const leadClaimStatus = activeClaims.length > 0
     ? getClaimStatusDisplay(activeClaims[0].status)
     : null;
+  const leadClaimCategory = activeClaims[0]?.item?.category_name || activeClaims[0]?.item?.category_name_en || 'item';
+  const nextStepMessage = leadClaimStatus?.label === 'Payment Pending'
+    ? `Pay the recovery fee for your ${leadClaimCategory} so the agent can release it.`
+    : nextCopy.copy;
 
   const renderClaimCard = (claim: any) => {
     const disp = getClaimStatusDisplay(claim.status);
@@ -396,6 +400,11 @@ export default function CustomerDashboard({
     const isPaid = /confirmed|collection|handed over/i.test(disp.label);
     const itemName = (claim.item && (claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id)) || 'Claimed item';
     const itemLocation = claim.item && claim.item.location_description;
+    const statusLabel = disp.label === 'Payment Pending'
+      ? 'Awaiting payment'
+      : disp.label === 'Payment Confirmed'
+        ? 'Ready for collection'
+        : disp.label;
     const agentName = claim.agent
       ? [claim.agent.business_name, claim.agent.location_address].filter(Boolean).join(' · ')
       : '';
@@ -405,17 +414,17 @@ export default function CustomerDashboard({
       <li key={claim.id} className="r4m-claim-card">
         <div className="r4m-claim-card-heading">
           <div className="r4m-claim-card-icon" aria-hidden="true">
-            <ShieldCheck size={ICON_SIZE.feature} aria-hidden="true" />
+            <Lock size={ICON_SIZE.feature} aria-hidden="true" />
           </div>
           <div className="r4m-claim-card-identity">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-small text-[var(--appearance-text-muted)]">{'CLAIM '}{claim.id}</span>
-              <Badge variant={disp.variant}>{disp.label}</Badge>
+              <span className="text-small text-[var(--appearance-text-muted)]">{'CLAIM '}{claim.id}{claim.item?.id ? ' · ' + claim.item.id : ''}</span>
+              <Badge variant={disp.variant}>{statusLabel}</Badge>
             </div>
             <h3 className="r4m-claim-card-title">{itemName}</h3>
             {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>}
-            <p className="r4m-claim-card-description">{disp.description}</p>
-            {itemLocation && <p className="r4m-claim-card-location">{itemLocation}</p>}
+            <p className="sr-only">{disp.description}</p>
+            {itemLocation && <p className="sr-only">{itemLocation}</p>}
           </div>
           <Button
             variant="ghost"
@@ -469,7 +478,7 @@ export default function CustomerDashboard({
                 <p className="r4m-claim-payment-eyebrow">{'RECOVERY FEE'}</p>
                 {claim.item?.recovery_fee != null && (
                   <strong className="r4m-claim-fee">
-                    {new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(claim.item.recovery_fee))}
+                    {'KES '}{Number(claim.item.recovery_fee).toLocaleString('en-KE')}
                   </strong>
                 )}
                 <ClaimPaymentAction
@@ -481,7 +490,7 @@ export default function CustomerDashboard({
               </>
             )}
             {claim.expires_at && (
-                <p className="r4m-claim-payment-deadline">
+                <p className="sr-only r4m-claim-payment-deadline">
                   <span className="sr-only">{'Claim payment window deadline'}</span>
                   {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
                 </p>
@@ -606,15 +615,11 @@ export default function CustomerDashboard({
               {/* One clear next action, styled as the warm recovery prompt in the approved account artboard. */}
               <div className="r4m-account-next-step rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
                 <div className="min-w-0 flex-1 space-y-2">
-                  <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'What to do next'}</h2>
-                  <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">
-                    {hasWorkInProgress
-                      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
-                      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
-                  </p>
-                  {nextCopy.hint && (
-                    <p className="sr-only">{nextCopy.hint}</p>
-                  )}
+                  <h2 className="sr-only text-heading font-extrabold">{'What to do next'}</h2>
+                  <span className="r4m-account-next-step-label">{'Next step'}</span>
+                  <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">{nextStepMessage}</p>
+                  <p className="sr-only">{nextCopy.copy}</p>
+                  {nextCopy.hint && <p className="sr-only">{nextCopy.hint}</p>}
                 </div>
                 <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
                   <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
@@ -629,7 +634,7 @@ export default function CustomerDashboard({
                   reuses its compact summary presentation rather than adding a
                   dashboard-owned read or a second matching request. */}
               <div className="space-y-3">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Where your items stand'}</h2>
+                <h2 className="sr-only text-heading font-extrabold">{'Where your items stand'}</h2>
                 <div className="r4m-account-kpis">
                   {claims === null ? (
                     loading ? (
@@ -642,9 +647,9 @@ export default function CustomerDashboard({
                   ) : (
                     <>
                       <span className="sr-only">{'Claims linked'} {'Past claims'} {`${activeClaims.length} active, ${historyClaims.length} past`}</span>
-                      <StatCard icon={Link2} label={'Active claims'} value={activeClaims.length} description={leadClaimStatus?.label || 'Claims still in progress'} />
-                      <StatCard icon={MapPin} label={'Lost reports'} value={lostReportSummary.activeReportCount} description={'Private · matching on'} />
-                      <StatCard icon={FileSearch} label={'Possible matches'} value={lostReportSummary.possibleMatchCount} description={'For your lost reports'} />
+                      <StatCard icon={Link2} label={'Active claims'} value={activeClaims.length} description={leadClaimStatus?.label === 'Payment Pending' ? 'Awaiting payment' : leadClaimStatus?.description || 'Claims still in progress'} />
+                      <StatCard icon={MapPin} label={'Lost reports'} value={lostReportSummary.activeReportCount} description={lostReportSummary.activeReportCount > 0 ? 'Active' : 'No active reports'} />
+                      <StatCard icon={FileSearch} label={'Possible matches'} value={lostReportSummary.possibleMatchCount} description={lostReportSummary.itemName ? `For “${lostReportSummary.itemName}”` : 'For your lost reports'} />
                       <StatCard icon={Store} label={'Finder rewards'} value={'KES 0'} description={'Pending handover'} />
                     </>
                   )}
@@ -729,7 +734,7 @@ export default function CustomerDashboard({
       {tab === 'claims' && (
       <section className="r4m-claims-workspace space-y-3" aria-labelledby="account-section-heading">
         <details className="r4m-account-claim-tools">
-          <summary>{'Link or refresh a claim'}</summary>
+          <summary className="sr-only">{'Link or refresh a claim'}</summary>
           <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="ghost" size="md" onClick={loadClaims} aria-label={'Refresh'}>
             <RefreshCw size={ICON_SIZE.ui} aria-hidden="true" />
