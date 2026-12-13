@@ -718,6 +718,7 @@ export default function CustomerDashboard({
                 onSessionExpired={onSessionExpired}
                 appearance={appearance}
                 onAppearanceChange={onAppearanceChange}
+                onOpenNotifications={() => selectTab('notifications')}
               />
             </section>
           )}
