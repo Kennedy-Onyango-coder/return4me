@@ -205,7 +205,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               onClick={handleAccountClick}
               aria-current={isAccountView || currentView === 'signin' ? 'page' : undefined}
             >
-              {currentView === 'becomeAgent' && accountControlLabel === 'Sign In' ? 'Sign in' : accountControlLabel}
+              {accountControlLabel}
             </button>
           ) : (
             <button
