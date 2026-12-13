@@ -59,7 +59,7 @@ function sliceBetween(source: string, from: string, to: string): string {
 const OVERVIEW = sliceBetween(
   DASHBOARD_TSX,
   'OVERVIEW - the calm recovery workspace',
-  'MY LOST REPORTS - reporting',
+  'One LostReportsSection instance owns',
 );
 
 /**
@@ -353,9 +353,9 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
   });
 
   it('renders every section sub-heading on the type ladder', () => {
-    // Five sub-headings: two in the Overview, three in My Claims. Each climbs
+    // Six sub-headings: three in the Overview, three in My Claims. Each climbs
     // the same rung (`text-heading`), so no section can drift off-ladder.
-    expect(count(DASHBOARD, /<h2 className="text-heading font-extrabold/g)).toBe(5);
+    expect(count(DASHBOARD, /<h2 className="text-heading font-extrabold/g)).toBe(6);
   });
 
   it('announces loading instead of leaving a silent skeleton', () => {
