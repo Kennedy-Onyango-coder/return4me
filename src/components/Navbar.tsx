@@ -110,10 +110,6 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // `isAccountView ? (lang === 'en' ? 'My Account'` as the tripwire proving a
   // signed-OUT visitor is never offered "My Account" as a destination.
   const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : t.signInBtn;
-  const publicAccountControlLabel = currentView === 'becomeAgent' && accountControlLabel === t.signInBtn
-    ? 'Sign in'
-    : accountControlLabel;
-
   // Check if admin is logged in (to conditionally show admin console link)
   useEffect(() => {
     const adminToken = localStorage.getItem('admin_token');
@@ -171,7 +167,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   ];
   return (
     <header className="nav">
-      <div className="wrap navin" data-page={currentView === 'becomeAgent' ? 'become-agent' : undefined}>
+      <div className="wrap navin">
         {/* Brand lockup. Return4me navigates by switching the App-owned
             `currentView` state, not by URL, so the project's own native
             navigation mechanism is a <button>: it carries a real accessible
@@ -197,7 +193,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           )}
         </nav>
         <div className="acts">
-          {showAppearanceControl && <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />}
+          {showAppearanceControl && <div className="appearance-control"><AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} /></div>}
           {/* Public artboards draw Sign in first (outline) and Register second
               (solid primary). Preserve the existing handlers and session-aware
               account label while matching that shared order and hierarchy. */}
@@ -208,7 +204,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               onClick={handleAccountClick}
               aria-current={isAccountView || currentView === 'signin' ? 'page' : undefined}
             >
-              {isAccountView || accountSignedIn ? accountControlLabel : t.signInBtn}
+              {accountControlLabel}
             </button>
           ) : (
             <button
@@ -217,7 +213,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
               onClick={() => handleNavClick('signin')}
               aria-current={currentView === 'signin' ? 'page' : undefined}
             >
-              {publicAccountControlLabel}
+              {accountControlLabel}
             </button>
           ))}
           <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
