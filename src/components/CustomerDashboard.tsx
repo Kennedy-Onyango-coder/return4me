@@ -573,6 +573,9 @@ export default function CustomerDashboard({
               the title/description come from the same table that drives the
               navigation. */}
           <div className="space-y-1 border-b border-[var(--appearance-border)] pb-3">
+            {tab === 'overview' && (
+              <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-accent)]">{'Good morning'}</p>
+            )}
             <h1
               id="account-section-heading"
               className="text-subsection sm:text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]"
