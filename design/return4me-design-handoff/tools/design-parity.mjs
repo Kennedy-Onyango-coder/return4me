@@ -209,7 +209,7 @@ async function diff(a, b) {
     ox.putImageData(od, 0, 0);
     const blob = await out.convertToBlob({ type: 'image/png' });
     const png = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); });
-    return { ratio: bad / (w * h), heightA: ia.height, heightB: ib.height, bands: bands.slice(0, 3).map(b => `y=${b.y0}-${b.y1} ${b.pct.toFixed(1)}%`), png };
+    return { ratio: bad / (w * h), heightA: ia.height, heightB: ib.height, bands: bands.slice(0, 3).map(b => `y=${b.y0}-${b.y1} ${b.pct.toFixed(1)}%`), bandDetails: bands, png };
   }, ['data:image/png;base64,' + a.toString('base64'), 'data:image/png;base64,' + b.toString('base64')]);
   await page.close();
   return r;
@@ -246,7 +246,7 @@ for (const s of states) {
     // A failed state keeps the reason the config recorded for it, and gains the
     // three worst 60px bands, so the report says WHAT is off and WHERE it is.
     const note = status === 'FAIL' ? [preflight, c.note, `worst bands ${d.bands.join(' · ')}`].filter(Boolean).join(' — ') : undefined;
-    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note });
+    results.push({ id: tag, status, diff: (d.ratio * 100).toFixed(2) + '%', height: `${d.heightA} ref / ${d.heightB} live`, note, bands: d.bandDetails });
   }
 }
 
@@ -257,7 +257,7 @@ refServer.closeAllConnections?.();
 liveServer?.closeAllConnections?.();
 
 const rows = results.map(r => `<tr class="${r.status}"><td>${r.id}</td><td>${r.status}</td><td>${r.diff || ''}</td><td>${r.height || r.note || ''}${r.note && r.height ? `<br><span class="note">${r.note}</span>` : ''}</td><td>${r.diff ? `<a href="${r.id}.ref.png">mockup</a> · <a href="${r.id}.live.png">live</a> · <a href="${r.id}.diff.png">diff</a>` : ''}</td></tr>`).join('');
-fs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html><meta charset=utf-8><title>Design parity</title><style>body{font:14px system-ui;margin:24px}td,th{padding:6px 10px;border-bottom:1px solid #ddd}.FAIL td:nth-child(2){color:#B42318;font-weight:700}.PASS td:nth-child(2){color:#16834A;font-weight:700}.note{color:#56655C;font-size:12.5px}</style><h1>Design parity (max ${(MAX * 100).toFixed(1)}% pixels)</h1><table><tr><th>State</th><th>Result</th><th>Pixels off</th><th>Height / why</th><th>Images</th></tr>${rows}</table>`);
+fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(results, null, 2) + '\\n');\nfs.writeFileSync(path.join(OUT, 'index.html'), `<!doctype html><meta charset=utf-8><title>Design parity</title><style>body{font:14px system-ui;margin:24px}td,th{padding:6px 10px;border-bottom:1px solid #ddd}.FAIL td:nth-child(2){color:#B42318;font-weight:700}.PASS td:nth-child(2){color:#16834A;font-weight:700}.note{color:#56655C;font-size:12.5px}</style><h1>Design parity (max ${(MAX * 100).toFixed(1)}% pixels)</h1><table><tr><th>State</th><th>Result</th><th>Pixels off</th><th>Height / why</th><th>Images</th></tr>${rows}</table>`);
 console.table(results);
 const failed = results.filter(r => r.status === 'FAIL' || r.status === 'NOT MAPPED');
 console.log(`\nReport: artifacts/design-parity/index.html. ${failed.length} state(s) failing or unmapped.`);
