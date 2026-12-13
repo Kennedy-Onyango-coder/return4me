@@ -59,7 +59,7 @@ function sliceBetween(source: string, from: string, to: string): string {
 const OVERVIEW = sliceBetween(
   DASHBOARD_TSX,
   'OVERVIEW - the calm recovery workspace',
-  'MY LOST REPORTS - reporting',
+  'One LostReportsSection instance owns',
 );
 
 /**
@@ -275,10 +275,14 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
     expect(count(DASHBOARD, /ACCOUNT_SECTION_ORDER\.map\(/g)).toBe(1);
     expect(DASHBOARD).not.toMatch(/ArrowRight/);
     expect(DASHBOARD).not.toMatch(/<div[^>]*onClick=/);
-    // All five destinations stay one labelled click away.
+    // All four drawn destinations stay one labelled click away; notifications remain reachable inside Profile & alerts.
     expect(DASHBOARD).toContain(
-      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];",
+      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security'];",
     );
+    expect(DASHBOARD).toContain("new Set<AccountSectionKey>([...ACCOUNT_SECTION_ORDER, 'notifications'])");
+    expect(DASHBOARD).toContain("onClick={() => selectTab('notifications')}");
+    expect(DASHBOARD).toContain("onClick={() => selectTab('security')}");
+
   });
 
   it('takes its heading, its hint and its icon from the same section table', () => {
@@ -347,15 +351,18 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
 
   it('keeps the customer name out of the heading outline', () => {
     expect(DASHBOARD).toContain(
-      '<p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>',
+      '<p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{accountDisplayName}</p>',
     );
+    expect(DASHBOARD).toContain('const accountDisplayName = customerNameParts.length > 1');
+    expect(DASHBOARD).toContain("${customerNameParts[0]} ${customerNameParts[customerNameParts.length - 1][0] || ''}.");
+
     expect(DASHBOARD).not.toMatch(/<h[1-6][^>]*>\s*\{customer\.full_name\}/);
   });
 
   it('renders every section sub-heading on the type ladder', () => {
-    // Five sub-headings: two in the Overview, three in My Claims. Each climbs
+    // Six sub-headings: three in the Overview, three in My Claims. Each climbs
     // the same rung (`text-heading`), so no section can drift off-ladder.
-    expect(count(DASHBOARD, /<h2 className="text-heading font-extrabold/g)).toBe(5);
+    expect(count(DASHBOARD, /<h2 className="text-heading font-extrabold/g)).toBe(6);
   });
 
   it('announces loading instead of leaving a silent skeleton', () => {
@@ -368,7 +375,7 @@ describe('UX-08 keeps the account workspace operable and accessible', () => {
     // Every icon in this surface repeats adjacent text (or its button's label),
     // so each one is hidden — and there is exactly one hide per icon.
     const iconSizes = count(DASHBOARD, /size=\{ICON_SIZE\.[a-z]+\}/g);
-    expect(iconSizes).toBe(10);
+    expect(iconSizes).toBe(11);
     const iconElements = DASHBOARD.match(/<[A-Z][A-Za-z0-9]*\s+size=\{ICON_SIZE\.[a-z]+\}[^>]*>/g) ?? [];
     expect(iconElements).toHaveLength(iconSizes);
     expect(iconElements.every((element) => /aria-hidden="true"/.test(element))).toBe(true);

@@ -63,6 +63,12 @@ describe('15-B2: the Overview adds no data source', () => {
     expect(code).toContain('activeClaims.length');
     expect(code).toContain('historyClaims.length');
   });
+  it('renders the current claim and possible matches inside the overview structure', () => {
+    expect(code).toContain("[activeClaims[0]].map(renderClaimCard)");
+    expect(code).toContain("summaryOnly={tab === 'overview'}");
+    expect(code).toContain("tab === 'overview' || tab === 'lost'");
+    expect(code).toContain("hideHeading={tab === 'lost'}");
+  });
 });
 
 describe('15-B2: the Overview stays customer-scoped and shell-restrained', () => {

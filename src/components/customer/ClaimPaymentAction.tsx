@@ -111,7 +111,7 @@ export default function ClaimPaymentAction({
 }: ClaimPaymentActionProps) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [busy, setBusy] = useState(false);
-  const [payerPhone, setPayerPhone] = useState(phone);
+  const [payerPhone, setPayerPhone] = useState('');
   const [amount, setAmount] = useState<number | null>(null);
   const [sessionId, setSessionId] = useState('');
   const [note, setNote] = useState('');
@@ -367,7 +367,7 @@ export default function ClaimPaymentAction({
   if (!payable) return null;
 
   return (
-    <div className="space-y-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
+    <div className="r4m-claim-payment-action space-y-3 rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] p-4">
       <div className="flex items-center gap-2">
         <Smartphone size={ICON_SIZE.ui} aria-hidden="true" className="shrink-0 text-[var(--appearance-accent)]" />
         <p className="text-body font-extrabold text-[var(--appearance-text-primary)]">
@@ -382,7 +382,7 @@ export default function ClaimPaymentAction({
         </p>
       ) : (
         <>
-          <p className="text-small text-[var(--appearance-text-secondary)]">
+          <p className="sr-only">
             {'Pay with M-Pesa to keep this claim active. An M-Pesa prompt will be sent to '}
             <span className="font-semibold text-[var(--appearance-text-primary)]">{maskPhone(normalizePayerPhone(payerPhone)) || 'your selected number'}</span>
             {'.'}
@@ -404,9 +404,12 @@ export default function ClaimPaymentAction({
               className="min-h-11 w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2 text-body text-[var(--appearance-text-primary)]"
               placeholder="e.g. 0712 345 678"
             />
-            <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
-            </p>
+            <details className="r4m-claim-payment-details">
+              <summary className="sr-only">{'Payment number details'}</summary>
+              <p className="text-caption text-[var(--appearance-text-muted)]">
+                {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
+              </p>
+            </details>
             {payerPhone.trim() !== '' && !normalizePayerPhone(payerPhone) && (
               <p className="text-caption text-[var(--appearance-danger)]" role="alert">
                 {'Enter a valid Kenyan M-Pesa number.'}
@@ -464,17 +467,21 @@ export default function ClaimPaymentAction({
               </Button>
             )}
           </div>
+          <p className="r4m-claim-payment-hint">{'You’ll get an M-Pesa prompt on your phone. Enter your PIN to confirm.'}</p>
 
-          <p className="flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
-            <Lock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
-            {'Your payment is held securely by our payment provider until you collect the item.'}
-          </p>
-          {/* E2-A: the two clocks, named separately and driven by the constants
-              that actually govern them. The claim is what has the 24-hour
-              deadline; one M-Pesa prompt is the thing that expires in minutes. */}
-          <p className="text-caption text-[var(--appearance-text-muted)]">
-            {`Your claim stays open for ${CLAIM_PAYMENT_WINDOW_LABEL} after the agent confirms the item. A single M-Pesa prompt only stays valid for ${PAYMENT_SESSION_WINDOW_LABEL} — if one expires, your claim is still open and you can ask for a new prompt.`}
-          </p>
+          <details className="r4m-claim-payment-details">
+            <summary className="sr-only">{'Payment security and timing'}</summary>
+            <p className="flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
+              <Lock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+              {'Your payment is held securely by our payment provider until you collect the item.'}
+            </p>
+            {/* E2-A: the two clocks, named separately and driven by the constants
+                that actually govern them. The claim is what has the 24-hour
+                deadline; one M-Pesa prompt is the thing that expires in minutes. */}
+            <p className="text-caption text-[var(--appearance-text-muted)]">
+              {`Your claim stays open for ${CLAIM_PAYMENT_WINDOW_LABEL} after the agent confirms the item. A single M-Pesa prompt only stays valid for ${PAYMENT_SESSION_WINDOW_LABEL} — if one expires, your claim is still open and you can ask for a new prompt.`}
+            </p>
+          </details>
         </>
       )}
     </div>

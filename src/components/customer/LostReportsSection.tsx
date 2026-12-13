@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Search } from 'lucide-react';
-import { Badge, Banner, Button, EmptyState, Skeleton } from '../ui';
+import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, Clock, Loader2, MapPin, Plus, RefreshCw, Search, Smartphone } from 'lucide-react';
+import { Badge, Banner, Button, EmptyState, Skeleton, ICON_SIZE } from '../ui';
 import PossibleMatches, { categoryLabel, type MatchesLoadState } from './PossibleMatches';
 import LostReportWizard from './LostReportWizard';
 import {
@@ -57,6 +57,14 @@ interface Props {
    * No state, handler, service call or request is affected by this flag.
    */
   hideHeading?: boolean;
+  /** Compact overview presentation: show real candidate matches without the
+   * report-management list or wizard controls. Data and rate-limit ownership
+   * remain in this component and use the same bounded existing reads. */
+  summaryOnly?: boolean;
+  /** Opens the artboard-first matches view with a route into full report management. */
+  artboardMode?: boolean;
+  /** Reports and candidate counts from the section's existing cached reads. */
+  onSummaryChange?: (summary: { activeReportCount: number; possibleMatchCount: number; itemName: string | null }) => void;
   /**
    * GROUP C — fired with the new report's reference once a report has been
    * created, AFTER this section has refreshed its own list. The public
@@ -107,7 +115,7 @@ export function lostReportSummary(report: LostReportView): string {
   return parts.join(' — ');
 }
 
-export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, onReportCreated }: Props) {
+export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, artboardMode = false, onSummaryChange, onReportCreated }: Props) {
 
 
 
@@ -122,6 +130,18 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   const [createdReference, setCreatedReference] = useState<string | null>(null);
   const [createdUnclassified, setCreatedUnclassified] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [showManageView, setShowManageView] = useState(false);
+
+  // Publish a presentation summary from the same report/match cache this
+  // section already owns. This does not add a request or move read ownership.
+  useEffect(() => {
+    const active = (reports || []).filter((report) => isSearchingStatus(report.status));
+    const possibleMatchCount = active.reduce((count, report) => {
+      const state = matchesByReport[report.id];
+      return count + (state?.status === 'ready' ? (state.data?.matches || []).length : 0);
+    }, 0);
+    onSummaryChange?.({ activeReportCount: active.length, possibleMatchCount, itemName: active[0]?.item_name || null });
+  }, [reports, matchesByReport, onSummaryChange]);
 
   const mountedRef = useRef(true);
   // GROUP C — the ref is re-armed when the effect RUNS, not only when it is
@@ -244,6 +264,87 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
     onReportCreated?.(reference, unclassified);
   };
 
+  // ---------------- OVERVIEW MATCH SUMMARY ----------------
+  // Reuse this component's existing bounded reads, but keep the Overview
+  // deliberately compact. The full report-management surface remains in Lost.
+  if ((summaryOnly || artboardMode) && !showManageView) {
+    const activeReports = (reports || [])
+      .filter((report) => isSearchingStatus(report.status))
+      .slice(0, AUTO_LOAD_MATCH_LIMIT);
+    const candidates = activeReports.flatMap((report) => {
+      const state = matchesByReport[report.id] || { status: 'idle' as const };
+      return state.status === 'ready'
+        ? (state.data?.matches || []).slice(0, 2).map((match: any) => ({ report, match }))
+        : [];
+    }).slice(0, 2);
+
+    return (
+      <div className="r4m-claimant-matches-card">
+        <div className="r4m-claimant-matches-heading">
+          <div>
+            <h2 className="r4m-claimant-matches-title">{'Possible matches for your lost report'}</h2>
+            {activeReports[0] && (
+              <p className="r4m-claimant-matches-caption">
+                {'Lost report '}{activeReports[0].id}{' · '}{activeReports[0].item_name || 'Lost item'}
+                {activeReports[0].location_area ? ' · ' + activeReports[0].location_area : ''}
+                {activeReports[0].lost_at_from ? ' · ' + formatDate(activeReports[0].lost_at_from) : ''}
+              </p>
+            )}
+          </div>
+          {artboardMode ? (
+            <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Edit report'}</Button>
+          ) : (
+            <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
+          )}
+        </div>
+        {reportsLoading ? (
+          <div className="space-y-3" aria-busy="true">
+            <span className="sr-only">{'Checking possible matches'}</span>
+            <Skeleton shape="card" className="w-full" />
+          </div>
+        ) : reportsError ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <Banner kind="error" className="flex-1">{reportsError}</Banner>
+            <Button variant="secondary" size="md" onClick={() => void loadReports({ isRefresh: true })} loading={refreshing}>
+              {'Try again'}
+            </Button>
+          </div>
+        ) : activeReports.length === 0 ? (
+          <EmptyState
+            icon={Search}
+            title={'No active lost reports'}
+            description={'File a lost report to see possible matches here.'}
+          />
+        ) : candidates.length === 0 ? (
+          <p className="rounded-xl border border-brand-border bg-white p-4 text-sm text-brand-muted-text">
+            {'We are checking eligible found items for your active reports.'}
+          </p>
+        ) : (
+          <ul className="r4m-claimant-match-list">
+            {candidates.map(({ report, match }) => (
+              <li key={match.id} className="r4m-claimant-match-item">
+                <div className="r4m-claimant-match-thumb" aria-hidden="true">
+                  <Smartphone size={ICON_SIZE.feature} aria-hidden="true" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="r4m-claimant-match-name">{match.item_name?.trim() || 'Found item'}</h3>
+                  <p className="r4m-claimant-match-location">
+                    {match.location_description || match.found_county || report.location_area || ''}
+                    {match.found_at ? ' · Found ' + formatDate(match.found_at) : ''}
+                  </p>
+                  <Badge variant="success">{(match.match_reasons || []).length >= 3 ? 'Strong match' : 'Possible match'}</Badge>
+                </div>
+                <Button variant="ghost" size="md" onClick={() => onOpenItem(match.id)} aria-label={'View possible match'}>
+                  <ArrowRight size={ICON_SIZE.ui} aria-hidden="true" />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
+
   // ---------------- WIZARD MODE ----------------
   if (wizardOpen) {
     // GROUP C — on the public /report-lost entry point the page itself renders
@@ -279,6 +380,11 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   // ---------------- LIST MODE ----------------
   return (
     <div className="space-y-5">
+      {artboardMode && showManageView && (
+        <Button variant="ghost" size="md" onClick={() => setShowManageView(false)}>
+          {'Back to possible matches'}
+        </Button>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {!hideHeading && (

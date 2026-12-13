@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import CustomerDashboard from './CustomerDashboard';
 import { Banner, Button, ICON_SIZE, Input, Spinner } from './ui';
+import type { AppearancePreference } from '../utils/appearancePreference';
+import AppearanceControl from './AppearanceControl';
+import { translations } from '../types';
 
 interface Props {
   onExit: () => void;
@@ -21,6 +24,8 @@ interface Props {
   /** Phase 9C: opens the public /item/:id page for a possible match, which is
    *  where the existing "It's Mine" ownership journey begins. */
   onOpenItem: (itemId: string) => void;
+  appearance?: AppearancePreference;
+  setAppearance?: (appearance: AppearancePreference) => void;
 }
 
 type Mode = 'register' | 'login';
@@ -67,7 +72,7 @@ function formatPhoneForDisplay(phone: string): string {
   return phone;
 }
 
-export default function CustomerAccountView({ onExit, onAuthenticated, onOpenItem, onSessionEnded }: Props) {
+export default function CustomerAccountView({ onExit, onAuthenticated, onOpenItem, onSessionEnded, appearance, setAppearance }: Props) {
 
 
 
@@ -305,6 +310,8 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
         onOpenItem={onOpenItem}
         onSessionExpired={handleSessionExpired}
         onCustomerUpdated={(updated) => setCustomer((current) => current ? { ...current, ...updated } : current)}
+        appearance={appearance}
+        onAppearanceChange={setAppearance}
       />
     );
   }
@@ -340,6 +347,20 @@ export default function CustomerAccountView({ onExit, onAuthenticated, onOpenIte
 
   return (
     <div className="r4m-public-auth-page w-full flex-grow flex items-start justify-center px-4 py-8 sm:py-12">
+      {appearance && setAppearance && (
+        <div className="fixed right-4 top-4 z-30">
+          <AppearanceControl
+            value={appearance}
+            onChange={setAppearance}
+            labels={{
+              appearance: translations.en.appearanceLabel,
+              light: translations.en.appearanceLight,
+              dark: translations.en.appearanceDark,
+              system: translations.en.appearanceSystem,
+            }}
+          />
+        </div>
+      )}
       <div className="w-full max-w-md space-y-4">
         {/* ACCOUNT ENTRY CARD - eyebrow, one clear heading and the explanation
             of why a session is needed, then the SAME register/sign-in flow this

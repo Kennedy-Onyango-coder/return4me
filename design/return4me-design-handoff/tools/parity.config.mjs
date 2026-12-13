@@ -228,27 +228,40 @@ const ADMIN_JWT = (() => {
 // the designer drew them apart — a claim awaiting payment, a claim held in
 // escrow, a claim settled — and not because the fixture changed shape.
 const claimRow = (n, status, overrides = {}) => ({
-  id: `CLAIM-${n}`,
+  // The six Claimant artboards all depict the same single claim. Keep the
+  // fixture aligned to that drawing instead of adding a second synthetic row.
+  id: 'C-20931',
   status,
   is_active: true,
-  created_at: '2026-02-10T10:00:00.000Z',
-  updated_at: '2026-02-11T10:00:00.000Z',
+  created_at: '2026-12-03T10:12:00.000Z',
+  updated_at: '2026-12-03T10:12:00.000Z',
   claimant_phone: '0712***678',
   verification_tier: 'standard',
   has_paid: status !== 'pending_payment',
-  paid_at: status === 'pending_payment' ? null : '2026-02-10T11:00:00.000Z',
+  paid_at: status === 'pending_payment' ? null : '2026-12-05T11:20:00.000Z',
   payment_state: status === 'pending_payment' ? 'unpaid' : 'paid',
-  financial_state: 'escrow_held',
-  agent_confirmed_at: '2026-02-11T09:00:00.000Z',
+  financial_state: status === 'pending_payment' ? 'unpaid' : 'escrow_held',
+  agent_confirmed_at: '2026-12-03T10:12:00.000Z',
+  // Synthetic parity-only code; the production customer-safe claim projection
+  // intentionally never includes collection credentials.
+  collection_code: '482917',
   item: {
-    id: `ITEM-${n}`,
+    id: 'R4M-342KID',
     category_id: 'national-id',
+    category_name: 'National ID',
     category_name_en: 'National ID',
+    item_name: 'National ID Card',
+    recovery_fee: 300,
+    location_description: 'Off General Mathenge Roundabout',
     status: 'at_agent',
     is_sensitive_document: true,
     flagged_for_review: false,
   },
-  agent: { id: 'AGENT-1', business_name: 'Umoja Handover Hub 1 Ltd' },
+  agent: {
+    id: 'AGENT-1',
+    business_name: 'Furusato Japanese Restaurant',
+    location_address: 'Off General Mathenge Roundabout',
+  },
   dispute: { state: 'none', id: null, role: null, snapshot_incomplete: false },
   ...overrides,
 });
@@ -256,7 +269,7 @@ const claimRow = (n, status, overrides = {}) => ({
 const CUSTOMER_ME = {
   customer: {
     id: 'PARITY-CUSTOMER',
-    full_name: 'Wanjiru Kamau',
+    full_name: 'Jane Wanjiku',
     phone: '+254712345678',
     email: 'claimant@example.test',
     status: 'active',
@@ -281,11 +294,81 @@ const mockPublicChrome = async (page) => {
  * server would for a signed-in browser. No token is written and no auth code is
  * touched: the page cannot tell this apart from a real session.
  */
+const CLAIMANT_LOST_REPORT = {
+  id: 'R4M-L-4790',
+  status: 'active',
+  category_id: 'electronics',
+  item_name: 'Tecno smartphone',
+  photo_url: null,
+  county: 'Nairobi City',
+  administrative_unit_id: null,
+  administrative_unit_name: 'Starehe',
+  location_area: 'Moi Avenue',
+  location_landmark: null,
+  lost_at_from: '2026-11-29T08:00:00.000Z',
+  lost_at_to: null,
+  brand: 'Tecno',
+  model: 'Spark',
+  colour: 'Black',
+  material: null,
+  description: 'Tecno smartphone with a dark case',
+  distinctive_marks: 'Small scratch near the charging port',
+  document_type: null,
+  has_document_number: false,
+  created_at: '2026-11-29T10:00:00.000Z',
+  updated_at: '2026-11-29T10:00:00.000Z',
+};
+const CLAIMANT_MATCHES = {
+  lost_report_id: CLAIMANT_LOST_REPORT.id,
+  ownership_confirmed: false,
+  notice: 'possible_matches_do_not_confirm_ownership',
+  disclosure: {
+    en: 'These are possible matches only. Similar details do not confirm ownership.',
+    sw: 'Hizi ni zinazoweza kufanana pekee. Maelezo yanayofanana hayathibitishi umiliki.',
+  },
+  matches: [
+    {
+      id: 'R4M-717HER',
+      category_id: 'electronics',
+      item_name: 'Tecno Spark smartphone',
+      photo_url: null,
+      is_sensitive_document: false,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Moi Avenue · Starehe',
+      description: 'Dark smartphone with a case',
+      isDescriptionOnly: false,
+      found_at: '2026-11-30T10:00:00.000Z',
+      match_reasons: ['same_category', 'similar_location', 'similar_brand', 'similar_model'],
+    },
+    {
+      id: 'R4M-801YER',
+      category_id: 'electronics',
+      item_name: 'Smartphone, grey',
+      photo_url: null,
+      is_sensitive_document: false,
+      document_name_fuzzy: null,
+      found_county: 'Nairobi City',
+      location_description: 'Kencom · Starehe',
+      description: 'Grey smartphone',
+      isDescriptionOnly: false,
+      found_at: '2026-12-01T10:00:00.000Z',
+      match_reasons: ['same_category', 'similar_location'],
+    },
+  ],
+};
 const mockClaimantSession = async (page, claims = [claimRow(1, 'escrow_held')]) => {
   await page.route('**/api/customer/me', (route) => route.fulfill({ json: CUSTOMER_ME }));
   await page.route('**/api/customer/claims', (route) => route.fulfill({ json: { claims } }));
   await page.route('**/api/customer/notifications', (route) => route.fulfill({ json: { notifications: [] } }));
-  await page.route('**/api/lost-reports*', (route) => route.fulfill({ json: { reports: [], matches: [] } }));
+  // Playwright glob `*` does not cross `/`; keep the nested matches endpoint
+  // on its own explicit route so it cannot escape to the real API during parity.
+  await page.route('**/api/lost-reports/*/matches', (route) =>
+    route.fulfill({ json: CLAIMANT_MATCHES }),
+  );
+  await page.route('**/api/lost-reports', (route) =>
+    route.fulfill({ json: { lost_reports: [CLAIMANT_LOST_REPORT] } }),
+  );
   await page.route('**/api/categories', (route) => route.fulfill({ json: browseCategories }));
   await page.route('**/api/dev/test-mode', (route) => route.fulfill({ json: { testModeEnabled: false } }));
 };
@@ -2220,14 +2303,16 @@ export default {
   'Claimant--overview': {
     route: '/account',
     setup: async (page) => {
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+      await mockClaimantSession(page, [
+        claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
+      ]);
     },
     mask: [],
   },
   'Claimant--claims': {
     route: '/account?section=claims',
     setup: async (page) => {
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+      await mockClaimantSession(page, [claimRow(1, 'pending_payment', { financial_state: 'unpaid' })]);
     },
     mask: [],
   },
@@ -2237,7 +2322,6 @@ export default {
       // The claim the drawing shows awaiting payment: unpaid, no escrow yet.
       await mockClaimantSession(page, [
         claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
-        claimRow(2, 'escrow_held'),
       ]);
     },
     mask: [],
@@ -2247,7 +2331,7 @@ export default {
     setup: async (page) => {
       // Paid, held in escrow, agent confirmed — the state in which the handover
       // code is issued.
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'settled')]);
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held')]);
     },
     mask: [],
   },

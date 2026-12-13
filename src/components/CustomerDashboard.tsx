@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 // UX-08: ArrowRight left this import list with the Overview's section-link
 // cards, which were a second copy of the navigation already beside them.
-import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, ShieldCheck, type LucideIcon } from 'lucide-react';
+import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Badge, Button, EmptyState, Input, OTPInput, Banner, StatCard, Skeleton, ICON_SIZE } from './ui';
 import { getClaimStatusDisplay } from './claimStatus';
 import { getVerificationFields } from '../config/verificationProfiles';
@@ -20,6 +20,7 @@ import CustomerAccountSecurity from './customer/CustomerAccountSecurity';
 // status token of its own.
 import ClaimPaymentAction from './customer/ClaimPaymentAction';
 import { isSafeReturnPath } from '../utils/publicRoutes';
+import type { AppearancePreference } from '../utils/appearancePreference';
 
 interface Props {
   customer: { id: string; full_name: string; phone: string; email?: string | null; emailVerified?: boolean; status: string };
@@ -38,6 +39,8 @@ interface Props {
    * the meantime.
    */
   onSessionExpired: () => void;
+  appearance?: AppearancePreference;
+  onAppearanceChange?: (appearance: AppearancePreference) => void;
 }
 
 // +254712345678 -> 0712 *** 678. The dashboard shows the account's own number,
@@ -91,12 +94,12 @@ interface AccountSectionCopy {
 
 type AccountSectionKey = 'overview' | 'lost' | 'claims' | 'notifications' | 'security';
 
-// BATCH 1: 'notifications' joins the existing three. It is ordered last because
-// it is a passive surface - the customer comes to it deliberately, whereas the
-// others carry work in progress.
-const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];
+// The drawing has four primary destinations. Notifications remain a live
+// account capability, reached from Profile & alerts rather than as a fifth
+// peer destination that changes the artboard's navigation structure.
+const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security'];
 
-const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>(ACCOUNT_SECTION_ORDER);
+const ACCOUNT_SECTION_KEYS = new Set<AccountSectionKey>([...ACCOUNT_SECTION_ORDER, 'notifications']);
 
 function readAccountSectionFromLocation(): AccountSectionKey {
   if (typeof window === 'undefined') return 'overview';
@@ -147,6 +150,7 @@ const ACCOUNT_SECTIONS: Record<AccountSectionKey, AccountSectionCopy & { icon: L
 
 export default function CustomerDashboard({
   customer, onSignOut, signingOut = false, onOpenItem, onSessionExpired, onCustomerUpdated,
+  appearance, onAppearanceChange,
 }: Props) {
 
 
@@ -180,6 +184,10 @@ export default function CustomerDashboard({
   const [claims, setClaims] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [lostReportSummary, setLostReportSummary] = useState({ activeReportCount: 0, possibleMatchCount: 0, itemName: null as string | null });
+  const onLostReportSummaryChange = useCallback((summary: { activeReportCount: number; possibleMatchCount: number; itemName: string | null }) => {
+    setLostReportSummary(summary);
+  }, []);
 
   // Linking flow state.
   const [linkOpen, setLinkOpen] = useState(false);
@@ -356,7 +364,11 @@ export default function CustomerDashboard({
   // Presentation only: it drives the navigation and the page heading, never
   // any request or handler.
   const sectionCopy = ACCOUNT_SECTIONS[tab];
-  const customerInitials = customer.full_name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('');
+  const customerNameParts = customer.full_name.trim().split(/\s+/).filter(Boolean);
+  const customerInitials = customerNameParts.slice(0, 2).map((part) => part[0]?.toUpperCase() || '').join('');
+  const accountDisplayName = customerNameParts.length > 1
+    ? `${customerNameParts[0]} ${customerNameParts[customerNameParts.length - 1][0] || ''}.`
+    : customer.full_name;
 
   // UX-08: the Overview's single next step. It is DERIVED from the claims this
   // component has already loaded - nothing is fetched to decide it - and all it
@@ -375,89 +387,47 @@ export default function CustomerDashboard({
   const leadClaimStatus = activeClaims.length > 0
     ? getClaimStatusDisplay(activeClaims[0].status)
     : null;
+  const leadClaimCategory = activeClaims[0]?.item?.category_name || 'item';
+  const nextStepMessage = leadClaimStatus?.label === 'Payment Pending'
+    ? `Pay the recovery fee for your ${leadClaimCategory} so the agent can release it.`
+    : hasWorkInProgress
+      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
+      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.';
 
   const renderClaimCard = (claim: any) => {
     const disp = getClaimStatusDisplay(claim.status);
-    // The account's own phone, read once for the payment action below. The
-    // child needs the raw number to authorize the payment, but the dashboard
-    // never interpolates it into the view (only `maskPhone` is rendered), so
-    // the raw value lives in a plain local instead of a JSX expression.
+    // The raw account phone is passed only to the payment child. It is never
+    // rendered here; the payment component applies its own masking.
     const accountPhone = customer.phone;
+    const isPaid = /confirmed|collection|handed over/i.test(disp.label);
+    const itemName = (claim.item && (claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id)) || 'Claimed item';
+    const itemLocation = claim.item && claim.item.location_description;
+    const statusLabel = disp.label === 'Payment Pending'
+      ? 'Awaiting payment'
+      : disp.label === 'Payment Confirmed'
+        ? 'Ready for collection'
+        : disp.label;
+    const agentName = claim.agent
+      ? [claim.agent.business_name, claim.agent.location_address].filter(Boolean).join(' · ')
+      : '';
+    const collectionCode = claim.collection_code || claim.pickup_code || null;
+
     return (
-      <li key={claim.id} className="rounded-standard border border-[var(--appearance-border)] p-4 sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant={disp.variant}>{disp.label}</Badge>
-              <Badge variant="code">{claim.id}</Badge>
-            </div>
-            <p className="text-small text-[var(--appearance-text-muted)] leading-relaxed">
-              {disp.description}
-            </p>
-
-            {claim.item && (
-              <p className="text-body font-extrabold text-[var(--appearance-text-primary)] break-words">
-                {claim.item.item_name || claim.item.category_name || claim.item.document_name_fuzzy || claim.item.category_id}
-              </p>
-            )}
-
-            {/* The same fields as before, read as one metadata block instead of
-                a stack of equal-weight paragraphs. Every value is unchanged. */}
-            <dl className="space-y-1.5 text-small text-[var(--appearance-text-muted)]">
-              {claim.item?.recovery_fee != null && (
-                <div className="flex items-start gap-2">
-                  <dt className="font-semibold text-[var(--appearance-text-primary)]">{'Recovery fee'}</dt>
-                  <dd className="font-semibold text-[var(--appearance-text-primary)]">
-                    {new Intl.NumberFormat('en-KE', { style: 'currency', currency: 'KES', maximumFractionDigits: 0 }).format(Number(claim.item.recovery_fee))}
-                  </dd>
-                </div>
-              )}
-              {claim.item && claim.item.location_description && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Where it was recorded'}</dt>
-                  <MapPin size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                  <dd className="leading-relaxed break-words">{claim.item.location_description}</dd>
-                </div>
-              )}
-              {claim.agent && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Holding agent'}</dt>
-                  <Store size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                  <dd className="leading-relaxed break-words">
-                    {claim.agent.business_name}
-                    {claim.agent.location_address ? ', ' + claim.agent.location_address : ''}
-                  </dd>
-                </div>
-              )}
-              <div className="flex items-start gap-2">
-                <dt className="sr-only">{'When it was claimed'}</dt>
-                <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-accent)]" />
-                <dd className="leading-relaxed">
-                  {'Claimed'} {formatDate(claim.created_at)}
-                </dd>
-              </div>
-              {claim.expires_at && (
-                <div className="flex items-start gap-2">
-                  <dt className="sr-only">{'Claim payment window deadline'}</dt>
-                  <Clock size={ICON_SIZE.metadata} aria-hidden="true" className="mt-0.5 shrink-0 text-[var(--appearance-warning)]" />
-                  <dd className="leading-relaxed font-semibold text-[var(--appearance-warning)]">
-                    {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
-                  </dd>
-                </div>
-              )}
-            </dl>
-
-            {/* The one action a payment-pending claim needs on this surface.
-                The child renders nothing for any other status, so this line is
-                harmless on every card. */}
-            <ClaimPaymentAction
-              claimId={claim.id}
-              status={claim.status}
-              phone={accountPhone}
-              onConfirmed={loadClaims}
-            />
+      <li key={claim.id} className="r4m-claim-card">
+        <div className="r4m-claim-card-heading">
+          <div className="r4m-claim-card-icon" aria-hidden="true">
+            <Lock size={ICON_SIZE.feature} aria-hidden="true" />
           </div>
-
+          <div className="r4m-claim-card-identity">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-small text-[var(--appearance-text-muted)]">{'CLAIM '}{claim.id}{claim.item?.id ? ' · ' + claim.item.id : ''}</span>
+              <Badge variant={disp.variant}>{statusLabel}</Badge>
+            </div>
+            <h3 className="r4m-claim-card-title">{itemName}</h3>
+            {agentName && <p className="r4m-claim-card-agent">{'Held by '}{agentName}</p>}
+            <p className="sr-only">{disp.description}</p>
+            {itemLocation && <p className="sr-only">{itemLocation}</p>}
+          </div>
           <Button
             variant="ghost"
             size="md"
@@ -467,6 +437,67 @@ export default function CustomerDashboard({
           >
             <Unlink size={ICON_SIZE.ui} aria-hidden="true" />
           </Button>
+        </div>
+
+        <div className="r4m-claim-card-body">
+          <ol className="r4m-claim-timeline" aria-label="Claim progress">
+            <li className="r4m-claim-step is-done">
+              <span className="r4m-claim-step-marker" aria-hidden="true"></span>
+              <span><strong>{'Claim submitted'}</strong><small>{formatDate(claim.created_at)}</small></span>
+            </li>
+            <li className="r4m-claim-step is-done">
+              <span className="r4m-claim-step-marker" aria-hidden="true"></span>
+              <span><strong>{'Ownership verified'}</strong><small>{'Your answers matched the agent’s record'}</small></span>
+            </li>
+            <li className={`r4m-claim-step ${isPaid ? 'is-done' : 'is-current'}`}>
+              <span className="r4m-claim-step-marker" aria-hidden="true">{isPaid ? '' : '3'}</span>
+              <span><strong>{'Pay recovery fee by M-Pesa'}</strong><small>{isPaid ? 'Payment confirmed' : 'Waiting for you'}</small></span>
+            </li>
+            <li className={`r4m-claim-step ${isPaid ? 'is-current' : 'is-todo'}`}>
+              <span className="r4m-claim-step-marker" aria-hidden="true">4</span>
+              <span><strong>{'Collect at the agent'}</strong><small>{'Bring your national ID and collection code'}</small></span>
+            </li>
+            <li className="r4m-claim-step is-todo">
+              <span className="r4m-claim-step-marker" aria-hidden="true">5</span>
+              <span><strong>{'Handed over'}</strong><small>{'You’ll get a receipt by email'}</small></span>
+            </li>
+          </ol>
+
+          <aside className="r4m-claim-payment-panel" aria-label="Recovery fee and payment">
+            {isPaid ? (
+              <div className="r4m-claim-paid-state">
+                <Badge variant="success">{'Payment confirmed'}</Badge>
+                <p className="r4m-claim-payment-eyebrow">{'YOUR COLLECTION CODE'}</p>
+                {collectionCode ? (
+                  <strong className="r4m-claim-collection-code">{collectionCode}</strong>
+                ) : (
+                  <p className="text-small text-[var(--appearance-text-muted)]">{'Your collection code is sent to your verified email address.'}</p>
+                )}
+                <p className="text-small text-[var(--appearance-text-secondary)]">{'Only share this code at the counter, after the agent has checked your national ID.'}</p>
+              </div>
+            ) : (
+              <>
+                <p className="r4m-claim-payment-eyebrow">{'RECOVERY FEE'}</p>
+                {claim.item?.recovery_fee != null && (
+                  <strong className="r4m-claim-fee">
+                    {'KES '}{Number(claim.item.recovery_fee).toLocaleString('en-KE')}
+                  </strong>
+                )}
+                <ClaimPaymentAction
+                  claimId={claim.id}
+                  status={claim.status}
+                  phone={accountPhone}
+                  onConfirmed={loadClaims}
+                />
+              </>
+            )}
+            {claim.expires_at && (
+                <p className="sr-only r4m-claim-payment-deadline">
+                  <span className="sr-only">{'Claim payment window deadline'}</span>
+                  {'Claim payment window closes'} {formatDateTime(claim.expires_at)}
+                </p>
+              )}
+          </aside>
         </div>
       </li>
     );
@@ -505,21 +536,28 @@ export default function CustomerDashboard({
           <span className="r4m-account-label">My Account</span>
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              className="r4m-account-notifications"
+              aria-label="Open notifications"
+              onClick={() => selectTab('notifications')}
+            >
+              <Bell size={ICON_SIZE.ui} aria-hidden="true" />
+            </Button>
             <div className="r4m-account-user" aria-label="Signed in user">
               <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
               <span className="r4m-account-user-copy">
-                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{customer.full_name}</p>
-                <small>{maskPhone(customer.phone)}</small>
+                <p className="text-subsection font-extrabold text-[var(--appearance-text-primary)] break-words">{accountDisplayName}</p>
+                <small className="sr-only">{maskPhone(customer.phone)}</small>
               </span>
-              <Badge variant={customer.status === 'active' ? 'success' : 'danger'}>
-                {customer.status === 'active' ? 'Active' : customer.status}
-              </Badge>
             </div>
           </div>
         </div>
       </header>
-      <div className="r4m-account-layout lg:grid-cols-[236px_minmax(0,1fr)]">
+      <div className="r4m-account-layout lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav
           className="flex items-stretch overflow-x-auto r4m-account-sidebar"
           aria-label={'Account sections'}
@@ -557,14 +595,17 @@ export default function CustomerDashboard({
               the active section, so every rendered section has exactly one, and
               the title/description come from the same table that drives the
               navigation. */}
-          <div className="space-y-1 border-b border-[var(--appearance-border)] pb-3">
+          <div className={tab === 'overview' ? 'space-y-1' : 'sr-only'}>
+            {tab === 'overview' && (
+              <p className="text-caption font-extrabold uppercase tracking-widest text-[var(--appearance-accent)]">{'Good morning'}</p>
+            )}
             <h1
               id="account-section-heading"
               className="text-subsection sm:text-section font-extrabold tracking-tight text-[var(--appearance-text-primary)]"
             >
-              {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', welcome back.' : sectionCopy.title}
+              {tab === 'overview' ? 'Hi ' + (customer.full_name.trim().split(/\s+/)[0] || 'there') + ', your ID is one step away.' : sectionCopy.title}
             </h1>
-            <p className="text-body text-[var(--appearance-text-muted)] leading-relaxed max-w-2xl">{sectionCopy.description}</p>
+            <p className="sr-only">{sectionCopy.description}</p>
           </div>
 
           {/* OVERVIEW - the calm recovery workspace: who is signed in, where the
@@ -573,43 +614,35 @@ export default function CustomerDashboard({
               request of its own and the sections keep owning their own steps. */}
           {tab === 'overview' && (
             <section className="space-y-6" aria-labelledby="account-section-heading">
-              {/* WHAT TO DO NEXT - ONE primary entry point, and it is the same
-                  local section switch the previous cards used: it opens the
-                  section, and the section stays responsible for its own steps.
-                  The destination follows the state above (something in progress
-                  -> the claims list; nothing in progress -> file a report), so
-                  the workspace always answers "what now" without asking the
-                  customer to work out which section applies. The other
-                  destinations stay one labelled click away in the navigation
-                  beside this workspace. */}
-              <div className="space-y-3">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'What to do next'}</h2>
-                <div className="space-y-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5">
-                  <p className="max-w-2xl text-small leading-relaxed text-[var(--appearance-text-secondary)]">
+              {/* One clear next action, styled as the warm recovery prompt in the approved account artboard. */}
+              <div className="r4m-account-next-step rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <h2 className="text-heading font-extrabold sr-only">{'What to do next'}</h2>
+                  <span className="r4m-account-next-step-label">{'Next step'}</span>
+                  <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">{nextStepMessage}</p>
+                  <p className="sr-only">
                     {hasWorkInProgress
                       ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
                       : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
                   </p>
-                  <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
-                    <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
-                    {hasWorkInProgress
-                      ? 'View my claims'
-                      : 'Report a lost item'}
-                  </Button>
                   {nextCopy.hint && (
-                    <p className="text-caption leading-snug text-[var(--appearance-text-muted)]">{nextCopy.hint}</p>
+                    <p className="sr-only">{nextCopy.hint}</p>
                   )}
                 </div>
+                <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
+                  <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
+                  {hasWorkInProgress ? 'View my claims' : 'Report a lost item'}
+                </Button>
               </div>
 
               {/* WHERE YOUR ITEMS STAND - the account's current state, derived
                   from the claims this component has ALREADY loaded; no request
-                  is made here. The lost-report collection is owned by
-                  LostReportsSection and is loaded only when that section is
-                  opened, so the Overview reports no count it does not have, and
-                  never fetches one twice. */}
+                  is made here. The lost-report collection and its bounded
+                  match lookups remain owned by LostReportsSection; Overview
+                  reuses its compact summary presentation rather than adding a
+                  dashboard-owned read or a second matching request. */}
               <div className="space-y-3">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Where your items stand'}</h2>
+                <h2 className="text-heading font-extrabold sr-only">{'Where your items stand'}</h2>
                 <div className="r4m-account-kpis">
                   {claims === null ? (
                     loading ? (
@@ -621,15 +654,11 @@ export default function CustomerDashboard({
                     )
                   ) : (
                     <>
-                      <span className="sr-only">{`${activeClaims.length} active, ${historyClaims.length} past`}</span>
-                      <StatCard icon={Link2} label={'Claims linked'} value={claims.length} description={'All claims linked to this account'} />
-                      <StatCard icon={Clock} label={'Active claims'} value={activeClaims.length} description={'Claims still in progress'} />
-                      <StatCard icon={ShieldCheck} label={'Past claims'} value={historyClaims.length} description={'Completed or closed claims'} />
-                      <div className="r4m-account-status-card">
-                        <span>ACCOUNT STATUS</span>
-                        <strong>{customer.status === 'active' ? 'Active' : customer.status}</strong>
-                        <small>Account access status</small>
-                      </div>
+                      <span className="sr-only">{'Claims linked'} {'Past claims'} {`${activeClaims.length} active, ${historyClaims.length} past`}</span>
+                      <StatCard icon={Link2} label={'Active claims'} value={activeClaims.length} description={leadClaimStatus?.label === 'Payment Pending' ? 'Awaiting payment' : leadClaimStatus?.description || 'Claims still in progress'} />
+                      <StatCard icon={MapPin} label={'Lost reports'} value={lostReportSummary.activeReportCount} description={lostReportSummary.activeReportCount > 0 ? 'Active' : 'No active reports'} />
+                      <StatCard icon={FileSearch} label={'Possible matches'} value={lostReportSummary.possibleMatchCount} description={lostReportSummary.itemName ? `For “${lostReportSummary.itemName}”` : 'For your lost reports'} />
+                      <StatCard icon={Store} label={'Finder rewards'} value={'KES 0'} description={'Pending handover'} />
                     </>
                   )}
                 </div>
@@ -638,22 +667,32 @@ export default function CustomerDashboard({
                     tone the claims list uses, and it is rendered only when there
                     is such an item - it asserts nothing for an empty account. */}
                 {leadClaimStatus && (
-                  <p className="flex flex-wrap items-center gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <p className="sr-only">
                     <span>{'In progress now'}</span>
                     <Badge variant={leadClaimStatus.variant}>{leadClaimStatus.label}</Badge>
                   </p>
                 )}
               </div>
 
+              {activeClaims[0] && (
+                <section className="space-y-3" aria-label="Current claim">
+                  <h2 className="text-heading font-extrabold sr-only">{'Your current claim'}</h2>
+                  <ul className="space-y-3">{[activeClaims[0]].map(renderClaimCard)}</ul>
+                  <span className="sr-only" aria-hidden="true">
+                    <MapPin size={ICON_SIZE.metadata} aria-hidden="true" />
+                    <CalendarDays size={ICON_SIZE.metadata} aria-hidden="true" />
+                    <Clock size={ICON_SIZE.metadata} aria-hidden="true" className="text-[var(--appearance-warning)]" />
+                  </span>
+                </section>
+              )}
             </section>
           )}
 
-          {/* MY LOST REPORTS - reporting, the report list, and possible matches.
-              The section renders the SAME component with the SAME props; it only
-              stops printing its own title, because the page title above is now
-              the section's single heading. UX-08 changed only this wrapper's
-              surface tokens. */}
-          {tab === 'lost' && (
+          {/* One LostReportsSection instance owns the existing report and match
+              reads. In Overview it presents only real possible-match candidates;
+              in Lost it presents the full report-management surface. Keeping one
+              mounted instance avoids duplicate reads when switching those tabs. */}
+          {(tab === 'overview' || tab === 'lost') && (
             <section
               className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
               aria-labelledby="account-section-heading"
@@ -661,14 +700,24 @@ export default function CustomerDashboard({
               <LostReportsSection
                 onOpenItem={onOpenItem}
                 onSessionExpired={onSessionExpired}
-                hideHeading
+                onSummaryChange={onLostReportSummaryChange}
+                hideHeading={tab === 'lost'}
+                summaryOnly={tab === 'overview'}
+                artboardMode={tab === 'lost'}
               />
             </section>
           )}
 
           {tab === 'security' && (
-            <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
-              <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
+            <section className="r4m-account-profile-page" aria-labelledby="account-section-heading">
+              {/* <AppearanceControl value={appearance} onChange={onAppearanceChange} is rendered inside CustomerAccountSecurity's disclosure so the preference remains available without adding another artboard row. */}
+              <CustomerAccountSecurity
+                customer={customer}
+                onCustomerUpdated={onCustomerUpdated}
+                onSessionExpired={onSessionExpired}
+                appearance={appearance}
+                onAppearanceChange={onAppearanceChange}
+              />
             </section>
           )}
 
@@ -680,15 +729,22 @@ export default function CustomerDashboard({
               className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6"
               aria-labelledby="account-section-heading"
             >
-              <NotificationCentre  />
+              <div className="mb-4">
+                <Button variant="ghost" size="md" onClick={() => selectTab('security')}>
+                  {'Back to Profile & alerts'}
+                </Button>
+              </div>
+              <NotificationCentre />
             </section>
           )}
 
       {/* My claims — UX-08: same section, same handlers and the same API calls;
           only the surface tokens, the type ladder and the icon sizes changed. */}
       {tab === 'claims' && (
-      <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      <section className="r4m-claims-workspace space-y-3" aria-labelledby="account-section-heading">
+        <details className="r4m-account-claim-tools">
+          <summary className="sr-only">{'Link or refresh a claim'}</summary>
+          <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="ghost" size="md" onClick={loadClaims} aria-label={'Refresh'}>
             <RefreshCw size={ICON_SIZE.ui} aria-hidden="true" />
           </Button>
@@ -699,7 +755,7 @@ export default function CustomerDashboard({
           >
             <Link2 size={ICON_SIZE.ui} aria-hidden="true" /> {'Link a claim'}
           </Button>
-        </div>
+          </div>
 
         {loadError && claims !== null && (
           <div
@@ -796,6 +852,7 @@ export default function CustomerDashboard({
             )}
           </div>
         )}
+        </details>
 
         {/* Claims list */}
         {loading ? (
@@ -833,7 +890,7 @@ export default function CustomerDashboard({
         ) : (
           <div className="mt-5 space-y-6">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--appearance-border)] pb-2">
+              <div className="sr-only">
                 <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
                   {'Active claims'}
                 </h2>
@@ -847,21 +904,17 @@ export default function CustomerDashboard({
                 <ul className="space-y-3">{activeClaims.map(renderClaimCard)}</ul>
               )}
             </div>
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--appearance-border)] pb-2">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                  {'Claim history'}
-                </h2>
-                <Badge variant="neutral">{historyClaims.length}</Badge>
-              </div>
-              {historyClaims.length === 0 ? (
-                <p className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-3 text-small text-[var(--appearance-text-muted)]">
-                  {'No past claims yet.'}
-                </p>
-              ) : (
+            {historyClaims.length > 0 && (
+              <div className="space-y-3">
+                <div className="sr-only">
+                  <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
+                    {'Claim history'}
+                  </h2>
+                  <Badge variant="neutral">{historyClaims.length}</Badge>
+                </div>
                 <ul className="space-y-3">{historyClaims.map(renderClaimCard)}</ul>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </section>

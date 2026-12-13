@@ -853,6 +853,8 @@ export default function App() {
   const accountSurface = (
     <ErrorBoundary fallbackTitle="Account Page Crash">
       <CustomerAccountView
+        appearance={appearancePreference}
+        setAppearance={setAppearancePreference}
         onExit={() => {
           navigate('/', 'home');
         }}

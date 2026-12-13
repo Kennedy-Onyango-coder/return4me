@@ -44,6 +44,17 @@ const dashboardBranch = appCode.slice(appCode.indexOf('if (dashboardSurface)'), 
 const publicBranch = appCode.slice(publicReturnStart);
 
 describe('dashboard shell boundary: the public Navbar is not mounted on dashboards', () => {
+  it('the claimant artboard owns its single header and does not inherit generic shell chrome', () => {
+    expect(shellCode).toContain('const isAccount = surface === \'account\';');
+    expect(shellCode).toContain('{!isAccount && (');
+    expect(shellCode).toContain(`? 'flex-grow w-full p-0 text-[var(--appearance-text-primary)]'`);
+    expect(shellCode).toContain('{!isAccount && (');
+    const dashboard = read('src/components/CustomerDashboard.tsx');
+    expect(dashboard).toContain('<header className="r4m-account-topbar">');
+    expect(dashboard).toContain('<AppearanceControl');
+    expect(dashboard).toContain('value={appearance}');
+  });
+
   it('the authenticated branch renders DashboardShell', () => {
     expect(dashboardBranch).toContain('<DashboardShell');
     expect(dashboardBranch).toContain('surface={dashboardSurface}');
