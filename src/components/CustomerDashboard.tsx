@@ -515,14 +515,16 @@ export default function CustomerDashboard({
           <span className="r4m-account-label">My Account</span>
           <div className="r4m-account-topbar-actions">
             <a href="/lost" className="r4m-account-browse-link">Browse found items</a>
-            <button
+            <Button
               type="button"
+              variant="secondary"
+              size="md"
               className="r4m-account-notifications"
               aria-label="Open notifications"
               onClick={() => selectTab('notifications')}
             >
-              <Bell size={19} aria-hidden="true" />
-            </button>
+              <Bell size={ICON_SIZE.ui} aria-hidden="true" />
+            </Button>
             <div className="r4m-account-user" aria-label="Signed in user">
               <span className="sr-only">{'Signed in as'}</span>
               <span className="r4m-account-avatar" aria-hidden="true">{customerInitials}</span>
