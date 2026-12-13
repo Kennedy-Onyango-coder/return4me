@@ -890,7 +890,7 @@ export default function CustomerDashboard({
         ) : (
           <div className="mt-5 space-y-6">
             <div className="space-y-3">
-              <div className="sr-only">
+              <div className="hidden" aria-hidden="true">
                 <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
                   {'Active claims'}
                 </h2>
