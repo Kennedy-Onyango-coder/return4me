@@ -36,6 +36,8 @@ interface NavbarProps {
    *  artboard's second destination; falls back to the owner view. */
   onBrowseFound?: () => void;
   isReportLostView?: boolean;
+  /** Move the live appearance control into the BecomeAgent hero action group. */
+  showAppearanceControl?: boolean;
 }
 
 // PHASE 8.1 — PUBLIC NAVIGATION IA
@@ -68,9 +70,10 @@ interface NavbarProps {
 //     control the app actually owns;
 //   · the compact drawer is gone in favour of the artboard's own responsive
 //     behaviour: below 760px `.links` becomes a horizontally scrolling strip
-//     (styles/r4m-ui/base.css), so every destination stays reachable without a
-//     disclosure, and every control keeps its 44px target.
-export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, onBrowseFound, isReportLostView = false }: NavbarProps) {
+//     whose flex items shrink and wrap their labels, so every destination stays
+//     reachable without a disclosure and each multi-line target remains larger
+//     than the 44px minimum.
+export default function Navbar({ appearance, setAppearance, currentView, setView, token, logout, isAccountView = false, accountSignedIn = false, onOpenAccount, onNavigate, onRegisterAgent, onReportLost, onBrowseFound, isReportLostView = false, showAppearanceControl = true }: NavbarProps) {
   const t = translations.en;
   const appearanceLabels = {
     appearance: t.appearanceLabel,
@@ -107,7 +110,6 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // `isAccountView ? (lang === 'en' ? 'My Account'` as the tripwire proving a
   // signed-OUT visitor is never offered "My Account" as a destination.
   const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : t.signInBtn;
-
   // Check if admin is logged in (to conditionally show admin console link)
   useEffect(() => {
     const adminToken = localStorage.getItem('admin_token');
@@ -191,13 +193,10 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           )}
         </nav>
         <div className="acts">
-          <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />
-          {/* GROUP B — THE ARTBOARDS' ACTION TRAY: outline "Register", then the
-              dark primary "Sign in". The handlers are untouched (Register still
-              opens the agent registration it always opened, Sign in still opens
-              the account chooser); only the order and the two button styles are
-              the drawing's, which is what every public artboard shows. */}
-          <button type="button" className="btn btn-g" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
+          {showAppearanceControl && <div className="appearance-control"><AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} /></div>}
+          {/* Public artboards draw Sign in first (outline) and Register second
+              (solid primary). Preserve the existing handlers and session-aware
+              account label while matching that shared order and hierarchy. */}
           {!isTokenOnlySession && (isAccountView || accountSignedIn ? (
             <button
               type="button"
@@ -210,13 +209,14 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
           ) : (
             <button
               type="button"
-              className="btn btn-p"
+              className="btn btn-g"
               onClick={() => handleNavClick('signin')}
               aria-current={currentView === 'signin' ? 'page' : undefined}
             >
               {accountControlLabel}
             </button>
           ))}
+          <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
           {signedIn && (
             <button type="button" className="btn btn-g" onClick={logout}>
               <LogOut size={ICON_SIZE.ui} aria-hidden="true" />

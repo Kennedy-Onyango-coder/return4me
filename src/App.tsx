@@ -1021,6 +1021,7 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
+        showAppearanceControl={currentView !== 'becomeAgent'}
       />)}
 
       {/* Main Content Area — ARTBOARD PORT (Group A: Home; Group B: Browse and
@@ -1031,7 +1032,7 @@ export default function App() {
           landed yet, so nothing changes for them until their own port does. The
           same switch drops the mobile tab bar's bottom padding on those pages,
           because their own artboard footer already ends the page. */}
-      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${artboardBleed ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${artboardBleed ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
+      <main id="main-content" tabIndex={-1} className={`flex-grow flex flex-col md:flex-row w-full mx-auto bg-[var(--appearance-surface)] text-[var(--appearance-text-primary)] ${artboardBleed ? 'pb-0' : 'pb-24 md:pb-0'} focus:outline-none ${currentView === 'becomeAgent' ? 'r4m-become-agent-shell' : ''} ${artboardBleed ? '' : 'max-w-7xl border-x border-[var(--appearance-border)] shadow-sm'}`}>
         
         {/* FEATURE WORKSPACE ROUTING */}
         {/* Only one of these views ever renders at a time (mutually exclusive
@@ -1284,6 +1285,8 @@ export default function App() {
               <BecomeAgentView
                 onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')}
                 onSignIn={() => goToView('signin')}
+                appearance={appearancePreference}
+                onAppearanceChange={setAppearancePreference}
               />
             </R4mPage>
           )}
