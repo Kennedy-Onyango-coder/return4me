@@ -534,7 +534,7 @@ export default function CustomerDashboard({
           </div>
         </div>
       </header>
-      <div className="r4m-account-layout lg:grid-cols-[236px_minmax(0,1fr)]">
+      <div className="r4m-account-layout lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav
           className="flex items-stretch overflow-x-auto r4m-account-sidebar"
           aria-label={'Account sections'}
