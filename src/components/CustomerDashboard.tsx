@@ -699,22 +699,13 @@ export default function CustomerDashboard({
 
           {tab === 'security' && (
             <section className="r4m-account-profile-page" aria-labelledby="account-section-heading">
-              {appearance && onAppearanceChange && (
-                <details className="r4m-account-appearance-tools">
-                  <summary>{'Appearance'}</summary>
-                  <AppearanceControl
-                    value={appearance}
-                    onChange={onAppearanceChange}
-                    labels={{
-                      appearance: translations.en.appearanceLabel,
-                      light: translations.en.appearanceLight,
-                      dark: translations.en.appearanceDark,
-                      system: translations.en.appearanceSystem,
-                    }}
-                  />
-                </details>
-              )}
-              <CustomerAccountSecurity customer={customer} onCustomerUpdated={onCustomerUpdated} onSessionExpired={onSessionExpired} />
+              <CustomerAccountSecurity
+                customer={customer}
+                onCustomerUpdated={onCustomerUpdated}
+                onSessionExpired={onSessionExpired}
+                appearance={appearance}
+                onAppearanceChange={onAppearanceChange}
+              />
             </section>
           )}
 
