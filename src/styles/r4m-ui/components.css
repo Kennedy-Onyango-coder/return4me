@@ -21,8 +21,8 @@
    artboard's `padding:10px 14px` + `normal` line-height produce, because a
    taller control pushes the whole strip off the drawing's centre (the artboard
    measures 38 against a 44px floor, so the desktop strip uses the artboard's
-   own box; the 44px touch floor is kept on the scrolling strip below 760px,
-   where these links are the only navigation affordance). */
+   own box; below 760px the labels wrap within shrinking flex items and the
+   resulting multi-line targets naturally exceed the 44px minimum). */
 .r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:#3D4D44;font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer}
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
 .r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
