@@ -29,6 +29,7 @@ interface Props {
   onSessionExpired: () => void;
   appearance?: AppearancePreference;
   onAppearanceChange?: (appearance: AppearancePreference) => void;
+  onOpenNotifications?: () => void;
 }
 
 function formatDate(value: string | null): string {
@@ -42,7 +43,7 @@ function formatDate(value: string | null): string {
 }
 
 export default function CustomerAccountSecurity({
-  customer, onCustomerUpdated, onSessionExpired, appearance, onAppearanceChange,
+  customer, onCustomerUpdated, onSessionExpired, appearance, onAppearanceChange, onOpenNotifications,
 }: Props) {
   const [sessions, setSessions] = useState<CustomerSession[] | null>(null);
   const [sessionsLoading, setSessionsLoading] = useState(true);
@@ -240,8 +241,17 @@ export default function CustomerAccountSecurity({
           <p className="text-small text-[var(--appearance-text-muted)]">Current phone: {customer.phone.replace(/^\+254(\d{3})\d{3}(\d{3})$/, '0$1 *** $2')}</p>
           <Button type="submit" variant="primary" size="md" loading={profileBusy} disabled={fullName.trim() === customer.full_name}>Save name</Button>
         </form>
-      </section>
-
+        {onOpenNotifications && (
+          <div className="r4m-account-email-preferences">
+            <div>
+              <h3>{'Email alerts and updates'}</h3>
+              <p>{'Manage optional match alerts and account emails in notification preferences.'}</p>
+            </div>
+            <Button type="button" variant="secondary" size="md" onClick={onOpenNotifications}>
+              {'Manage preferences'}
+            </Button>
+          </div>
+        )}
       <details className="r4m-account-security-more">
         <summary>{'Security, devices, data and appearance'}</summary>
         <div className="mt-4 space-y-5">
@@ -340,6 +350,9 @@ export default function CustomerAccountSecurity({
       </section>
         </div>
       </details>
+      </section>
+
+
     </section>
   );
 }
