@@ -108,7 +108,7 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
   // test and keeps this exact contiguous shape: publicNavigation.test.ts pins
   // `isAccountView ? (lang === 'en' ? 'My Account'` as the tripwire proving a
   // signed-OUT visitor is never offered "My Account" as a destination.
-  const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : t.signInBtn;
+  const accountControlLabel = isAccountView ? ('My Account') : accountSignedIn ? ('My Account') : 'Sign in';
 
   // Check if admin is logged in (to conditionally show admin console link)
   useEffect(() => {
