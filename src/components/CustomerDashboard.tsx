@@ -184,8 +184,8 @@ export default function CustomerDashboard({
   const [claims, setClaims] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [lostReportSummary, setLostReportSummary] = useState({ activeReportCount: 0, possibleMatchCount: 0 });
-  const onLostReportSummaryChange = useCallback((summary: { activeReportCount: number; possibleMatchCount: number }) => {
+  const [lostReportSummary, setLostReportSummary] = useState({ activeReportCount: 0, possibleMatchCount: 0, itemName: null as string | null });
+  const onLostReportSummaryChange = useCallback((summary: { activeReportCount: number; possibleMatchCount: number; itemName: string | null }) => {
     setLostReportSummary(summary);
   }, []);
 
@@ -387,7 +387,7 @@ export default function CustomerDashboard({
   const leadClaimStatus = activeClaims.length > 0
     ? getClaimStatusDisplay(activeClaims[0].status)
     : null;
-  const leadClaimCategory = activeClaims[0]?.item?.category_name || activeClaims[0]?.item?.category_name_en || 'item';
+  const leadClaimCategory = activeClaims[0]?.item?.category_name || 'item';
   const nextStepMessage = leadClaimStatus?.label === 'Payment Pending'
     ? `Pay the recovery fee for your ${leadClaimCategory} so the agent can release it.`
     : nextCopy.copy;
