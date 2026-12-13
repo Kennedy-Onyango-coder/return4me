@@ -61,6 +61,8 @@ interface Props {
    * report-management list or wizard controls. Data and rate-limit ownership
    * remain in this component and use the same bounded existing reads. */
   summaryOnly?: boolean;
+  /** Opens the artboard-first matches view with a route into full report management. */
+  artboardMode?: boolean;
   /** Reports and candidate counts from the section's existing cached reads. */
   onSummaryChange?: (summary: { activeReportCount: number; possibleMatchCount: number }) => void;
   /**
@@ -113,7 +115,7 @@ export function lostReportSummary(report: LostReportView): string {
   return parts.join(' — ');
 }
 
-export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, onSummaryChange, onReportCreated }: Props) {
+export default function LostReportsSection({ onOpenItem, onSessionExpired, startInWizard = false, hideHeading = false, summaryOnly = false, artboardMode = false, onSummaryChange, onReportCreated }: Props) {
 
 
 
@@ -128,6 +130,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   const [createdReference, setCreatedReference] = useState<string | null>(null);
   const [createdUnclassified, setCreatedUnclassified] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [showManageView, setShowManageView] = useState(false);
 
   // Publish a presentation summary from the same report/match cache this
   // section already owns. This does not add a request or move read ownership.
@@ -264,7 +267,7 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   // ---------------- OVERVIEW MATCH SUMMARY ----------------
   // Reuse this component's existing bounded reads, but keep the Overview
   // deliberately compact. The full report-management surface remains in Lost.
-  if (summaryOnly) {
+  if ((summaryOnly || artboardMode) && !showManageView) {
     const activeReports = (reports || [])
       .filter((report) => isSearchingStatus(report.status))
       .slice(0, AUTO_LOAD_MATCH_LIMIT);
@@ -276,10 +279,23 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
     }).slice(0, 2);
 
     return (
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-brand-dark-text">{'Possible matches'}</h2>
-          <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
+      <div className="r4m-claimant-matches-card">
+        <div className="r4m-claimant-matches-heading">
+          <div>
+            <h2 className="r4m-claimant-matches-title">{'Possible matches for your lost report'}</h2>
+            {activeReports[0] && (
+              <p className="r4m-claimant-matches-caption">
+                {'Lost report '}{activeReports[0].id}{' · '}{activeReports[0].item_name || 'Lost item'}
+                {activeReports[0].location_area ? ' · ' + activeReports[0].location_area : ''}
+                {activeReports[0].lost_at_from ? ' · ' + formatDate(activeReports[0].lost_at_from) : ''}
+              </p>
+            )}
+          </div>
+          {artboardMode ? (
+            <Button variant="secondary" size="md" onClick={() => setShowManageView(true)}>{'Manage reports'}</Button>
+          ) : (
+            <span className="text-xs font-semibold text-brand-muted-text">{'Not confirmed as yours'}</span>
+          )}
         </div>
         {reportsLoading ? (
           <div className="space-y-3" aria-busy="true">
@@ -304,22 +320,21 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
             {'We are checking eligible found items for your active reports.'}
           </p>
         ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="r4m-claimant-match-list">
             {candidates.map(({ report, match }) => (
-              <li key={match.id} className="flex min-w-0 flex-col gap-2 rounded-xl border border-brand-border bg-white p-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-brand-muted-text">
-                  {report.item_name?.trim() || 'Possible match'}
-                </p>
-                <h3 className="text-base font-extrabold text-brand-dark-text break-words">
-                  {match.item_name?.trim() || 'Found item'}
-                </h3>
-                {(match.location_description || match.found_county) && (
-                  <p className="text-xs text-brand-muted-text">
-                    {match.location_description || match.found_county}
+              <li key={match.id} className="r4m-claimant-match-item">
+                <div className="r4m-claimant-match-thumb" aria-hidden="true">
+                  <Search size={24} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h3 className="r4m-claimant-match-name">{match.item_name?.trim() || 'Found item'}</h3>
+                  <p className="r4m-claimant-match-location">
+                    {match.location_description || match.found_county || report.location_area || ''}
                   </p>
-                )}
-                <Button variant="secondary" size="md" onClick={() => onOpenItem(match.id)}>
-                  {'View possible match'}
+                  <Badge variant="success">{'Possible match'}</Badge>
+                </div>
+                <Button variant="ghost" size="md" onClick={() => onOpenItem(match.id)} aria-label={'View possible match'}>
+                  <MapPin size={18} aria-hidden="true" />
                 </Button>
               </li>
             ))}
@@ -364,6 +379,11 @@ export default function LostReportsSection({ onOpenItem, onSessionExpired, start
   // ---------------- LIST MODE ----------------
   return (
     <div className="space-y-5">
+      {artboardMode && showManageView && (
+        <Button variant="ghost" size="md" onClick={() => setShowManageView(false)}>
+          {'Back to possible matches'}
+        </Button>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           {!hideHeading && (
