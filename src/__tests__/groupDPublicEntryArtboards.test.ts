@@ -128,7 +128,7 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // These known false/sample drawing elements stay documented, not silently
     // rewritten. Step 1 intentionally restores the immutable originals.
     expect(corrections).toContain('Auth artboards — GROUP D re-pin');
-    expect(corrections).toContain('address-confirming');
+    expect(corrections).toContain('j••••@gmail.com');
     expect(corrections).toContain('ten-minute life is really five');
     expect(corrections).toContain('RECORDED — immutable 6f896c04 restoration');
   });
