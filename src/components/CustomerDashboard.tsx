@@ -594,14 +594,17 @@ export default function CustomerDashboard({
           {tab === 'overview' && (
             <section className="space-y-6" aria-labelledby="account-section-heading">
               {/* One clear next action, styled as the warm recovery prompt in the approved account artboard. */}
-              <div className="r4m-account-next-step flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 sm:p-5">
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-extrabold uppercase tracking-widest">{'NEXT STEP'}</p>
-                  <p className="mt-1 text-sm leading-relaxed">
+              <div className="r4m-account-next-step rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+                <div className="min-w-0 flex-1 space-y-2">
+                  <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'What to do next'}</h2>
+                  <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">
                     {hasWorkInProgress
-                      ? 'Your claim is in progress. Check its status and complete any action still waiting for you.'
-                      : 'Tell us what you lost so we can look for possible matches.'}
+                      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
+                      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
                   </p>
+                  {nextCopy.hint && (
+                    <p className="text-small text-[var(--appearance-text-muted)]">{nextCopy.hint}</p>
+                  )}
                 </div>
                 <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
                   <NextSectionIcon size={ICON_SIZE.ui} aria-hidden="true" />
