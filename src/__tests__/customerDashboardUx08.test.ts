@@ -275,10 +275,14 @@ describe('UX-08 makes the Overview answer where-is-my-item / what-next', () => {
     expect(count(DASHBOARD, /ACCOUNT_SECTION_ORDER\.map\(/g)).toBe(1);
     expect(DASHBOARD).not.toMatch(/ArrowRight/);
     expect(DASHBOARD).not.toMatch(/<div[^>]*onClick=/);
-    // All five destinations stay one labelled click away.
+    // All four drawn destinations stay one labelled click away; notifications remain reachable inside Profile & alerts.
     expect(DASHBOARD).toContain(
-      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security', 'notifications'];",
+      "const ACCOUNT_SECTION_ORDER: AccountSectionKey[] = ['overview', 'claims', 'lost', 'security'];",
     );
+    expect(DASHBOARD).toContain("new Set<AccountSectionKey>([...ACCOUNT_SECTION_ORDER, 'notifications'])");
+    expect(DASHBOARD).toContain("onClick={() => selectTab('notifications')}");
+    expect(DASHBOARD).toContain("onClick={() => selectTab('security')}");
+
   });
 
   it('takes its heading, its hint and its icon from the same section table', () => {
