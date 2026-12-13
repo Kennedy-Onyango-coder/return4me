@@ -194,47 +194,29 @@ export default function Navbar({ appearance, setAppearance, currentView, setView
         </nav>
         <div className="acts">
           {showAppearanceControl && <AppearanceControl value={appearance} onChange={setAppearance} labels={appearanceLabels} />}
-          {/* GROUP B — THE ARTBOARDS' ACTION TRAY: outline "Register", then the
-              dark primary "Sign in". The handlers are untouched (Register still
-              opens the agent registration it always opened, Sign in still opens
-              the account chooser); only the order and the two button styles are
-              the drawing's, which is what every public artboard shows. */}
-          {currentView === 'becomeAgent' && !signedIn ? (
-            <>
-              <button
-                type="button"
-                className="btn btn-g"
-                onClick={() => handleNavClick('signin')}
-                aria-current={currentView === 'signin' ? 'page' : undefined}
-              >
-                Sign in
-              </button>
-              <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
-            </>
+          {/* Public artboards draw Sign in first (outline) and Register second
+              (solid primary). Preserve the existing handlers and session-aware
+              account label while matching that shared order and hierarchy. */}
+          {!isTokenOnlySession && (isAccountView || accountSignedIn ? (
+            <button
+              type="button"
+              className="btn btn-g"
+              onClick={handleAccountClick}
+              aria-current={isAccountView || currentView === 'signin' ? 'page' : undefined}
+            >
+              {accountControlLabel}
+            </button>
           ) : (
-            <>
-              <button type="button" className="btn btn-g" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
-              {!isTokenOnlySession && (isAccountView || accountSignedIn ? (
-                <button
-                  type="button"
-                  className="btn btn-g"
-                  onClick={handleAccountClick}
-                  aria-current={isAccountView || currentView === 'signin' ? 'page' : undefined}
-                >
-                  {accountControlLabel}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="btn btn-p"
-                  onClick={() => handleNavClick('signin')}
-                  aria-current={currentView === 'signin' ? 'page' : undefined}
-                >
-                  {accountControlLabel}
-                </button>
-              ))}
-            </>
-          )}
+            <button
+              type="button"
+              className="btn btn-g"
+              onClick={() => handleNavClick('signin')}
+              aria-current={currentView === 'signin' ? 'page' : undefined}
+            >
+              {accountControlLabel}
+            </button>
+          ))}
+          <button type="button" className="btn btn-p" onClick={handleRegisterClick} aria-label="Register as a Return4me agent">Register</button>
           {signedIn && (
             <button type="button" className="btn btn-g" onClick={logout}>
               <LogOut size={ICON_SIZE.ui} aria-hidden="true" />
