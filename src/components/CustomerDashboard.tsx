@@ -390,7 +390,9 @@ export default function CustomerDashboard({
   const leadClaimCategory = activeClaims[0]?.item?.category_name || 'item';
   const nextStepMessage = leadClaimStatus?.label === 'Payment Pending'
     ? `Pay the recovery fee for your ${leadClaimCategory} so the agent can release it.`
-    : nextCopy.copy;
+    : hasWorkInProgress
+      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
+      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.';
 
   const renderClaimCard = (claim: any) => {
     const disp = getClaimStatusDisplay(claim.status);
