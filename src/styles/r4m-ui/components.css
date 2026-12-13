@@ -28,11 +28,11 @@
 .r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
 
-/* The reference keeps the five destinations on one horizontally scrollable
-   row below 760px. Preserve the 44px touch target, but never shrink or wrap
-   labels: the shared base layer owns the row and its horizontal overflow. */
+/* The reference keeps a horizontally scrolling strip below 760px. Its
+   links may wrap within their flex items as the available width contracts;
+   retain the 44px touch floor while matching that two-line mobile treatment. */
 @media (max-width:760px){
-  .r4m-ui .links button{white-space:nowrap;flex-shrink:0;min-height:44px}
+  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center}
 }
 
 /* ARTBOARD TEXT DEFAULTS FOR THE PORTED PAGES (Group A: Home; Group B: Browse
@@ -76,6 +76,17 @@
    chrome landmarks so no other surface's typography moves. */
 .r4m-ui .nav,
 .r4m-ui .foot{line-height:normal}
+
+/* The shared artboards use 48px header actions with 22px horizontal padding.
+   Navbar buttons sit outside the individual page roots, so match those shared
+   header metrics here without changing page-owned CTA controls. */
+.r4m-ui .nav .btn{min-height:48px;padding:0 22px}
+
+/* The footer inherits the standalone artboard's 16px body size; its link
+   labels are explicitly 14.5px in the reference, including app-owned buttons. */
+.r4m-ui .foot{font-size:16px}
+.r4m-ui .foot a,
+.r4m-ui .foot button{font-size:14.5px}
 
 /* HEADER HEIGHT — no override.
    The earlier `min-height:94px` here was treating a symptom. Measured cause:
