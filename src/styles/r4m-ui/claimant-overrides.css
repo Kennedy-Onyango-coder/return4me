@@ -129,7 +129,7 @@
 }
 .r4m-claimant-account-page .r4m-account-layout {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
   gap: 28px;
   align-items: start;
   width: min(100%, 1384px);
@@ -258,23 +258,25 @@
 @media (max-width: 900px) {
   .r4m-claimant-account-page .r4m-account-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-    padding-top: 22px;
+    gap: 28px;
+    padding-top: 32px;
   }
+  /* The approved Claimant board keeps its account destinations in a vertical
+     card at mobile widths; the live horizontal tab strip was a different IA. */
   .r4m-claimant-account-page .r4m-account-sidebar {
     position: static;
     display: flex;
-    flex-direction: row;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
+    flex-direction: column;
+    overflow: visible;
+    overscroll-behavior: auto;
   }
   .r4m-claimant-account-page .r4m-account-sidebar button,
   .r4m-claimant-account-page .r4m-account-sidebar a {
-    width: auto;
+    width: 100%;
     flex: 0 0 auto;
   }
   .r4m-claimant-account-page .r4m-account-sidebar-divider {
-    display: none;
+    display: block;
   }
   .r4m-claimant-account-page .r4m-account-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -282,13 +284,14 @@
 }
 @media (max-width: 560px) {
   .r4m-claimant-account-page .r4m-account-topbar-inner {
-    min-height: 64px;
+    min-height: 72px;
     flex-wrap: wrap;
-    gap: 10px;
-    padding: 8px 16px;
+    row-gap: 22px;
+    column-gap: 10px;
+    padding: 0 16px;
   }
   .r4m-claimant-account-page .r4m-account-brand img {
-    height: 30px;
+    height: 38px;
   }
   .r4m-claimant-account-page .r4m-account-label {
     padding-left: 10px;
@@ -296,22 +299,27 @@
   }
   .r4m-claimant-account-page .r4m-account-topbar-actions {
     width: 100%;
-    justify-content: space-between;
+    justify-content: flex-start;
     margin-left: 0;
-    gap: 8px;
+    gap: 10px;
   }
   .r4m-claimant-account-page .r4m-account-browse-link {
-    min-height: 38px;
-    padding: 0 10px;
-    font-size: 12px;
+    width: 183px;
+    min-height: 46px;
+    padding: 0 20px;
+    font-size: 14.5px;
   }
   .r4m-claimant-account-page .r4m-account-user {
-    gap: 0;
-    padding: 3px;
+    gap: 7px;
+    margin-left: auto;
+    padding: 4px 8px 4px 4px;
   }
   .r4m-claimant-account-page .r4m-account-user-copy,
   .r4m-claimant-account-page .r4m-account-user > span:last-child {
-    display: none;
+    display: flex;
+  }
+  .r4m-claimant-account-page .r4m-account-user-copy p {
+    font-size: 12px;
   }
   .r4m-claimant-account-page .r4m-account-avatar {
     width: 32px;
@@ -319,17 +327,17 @@
     flex-basis: 32px;
   }
   .r4m-claimant-account-page .r4m-account-layout {
-    padding: 18px 16px 48px;
+    padding: 32px 16px 48px;
   }
   .r4m-claimant-account-page .r4m-account-sidebar {
-    padding: 8px;
+    padding: 12px;
   }
   .r4m-claimant-account-page .r4m-account-sidebar button,
   .r4m-claimant-account-page .r4m-account-sidebar a {
-    min-height: 46px;
-    gap: 8px;
-    padding: 0 9px;
-    font-size: 12px;
+    min-height: 48px;
+    gap: 12px;
+    padding: 0 14px;
+    font-size: 14.5px;
   }
   .r4m-claimant-account-page .r4m-account-kpis {
     grid-template-columns: minmax(0, 1fr);
