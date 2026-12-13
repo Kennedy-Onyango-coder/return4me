@@ -880,3 +880,10 @@
 .r4m-claimant-account-page .r4m-claim-step.is-done .r4m-claim-step-marker::before {
   content: '✓';
 }
+
+.r4m-claimant-account-page .r4m-claim-payment-deadline {
+  color: #8a3e0b;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
