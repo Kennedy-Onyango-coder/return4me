@@ -186,6 +186,10 @@ export default function CustomerDashboard({
   const [claims, setClaims] = useState<any[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [lostReportSummary, setLostReportSummary] = useState({ activeReportCount: 0, possibleMatchCount: 0 });
+  const onLostReportSummaryChange = useCallback((summary: { activeReportCount: number; possibleMatchCount: number }) => {
+    setLostReportSummary(summary);
+  }, []);
 
   // Linking flow state.
   const [linkOpen, setLinkOpen] = useState(false);
@@ -602,7 +606,7 @@ export default function CustomerDashboard({
                       : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
                   </p>
                   {nextCopy.hint && (
-                    <p className="text-small text-[var(--appearance-text-muted)]">{nextCopy.hint}</p>
+                    <p className="sr-only">{nextCopy.hint}</p>
                   )}
                 </div>
                 <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
@@ -631,14 +635,10 @@ export default function CustomerDashboard({
                   ) : (
                     <>
                       <span className="sr-only">{`${activeClaims.length} active, ${historyClaims.length} past`}</span>
-                      <StatCard icon={Link2} label={'Claims linked'} value={claims.length} description={'All claims linked to this account'} />
-                      <StatCard icon={Clock} label={'Active claims'} value={activeClaims.length} description={'Claims still in progress'} />
-                      <StatCard icon={ShieldCheck} label={'Past claims'} value={historyClaims.length} description={'Completed or closed claims'} />
-                      <div className="r4m-account-status-card">
-                        <span>ACCOUNT STATUS</span>
-                        <strong>{customer.status === 'active' ? 'Active' : customer.status}</strong>
-                        <small>Account access status</small>
-                      </div>
+                      <StatCard icon={Link2} label={'Active claims'} value={activeClaims.length} description={leadClaimStatus?.label || 'Claims still in progress'} />
+                      <StatCard icon={MapPin} label={'Lost reports'} value={lostReportSummary.activeReportCount} description={'Private · matching on'} />
+                      <StatCard icon={FileSearch} label={'Possible matches'} value={lostReportSummary.possibleMatchCount} description={'For your lost reports'} />
+                      <StatCard icon={Store} label={'Finder rewards'} value={'KES 0'} description={'Pending handover'} />
                     </>
                   )}
                 </div>
@@ -647,7 +647,7 @@ export default function CustomerDashboard({
                     tone the claims list uses, and it is rendered only when there
                     is such an item - it asserts nothing for an empty account. */}
                 {leadClaimStatus && (
-                  <p className="flex flex-wrap items-center gap-2 text-small text-[var(--appearance-text-secondary)]">
+                  <p className="sr-only">
                     <span>{'In progress now'}</span>
                     <Badge variant={leadClaimStatus.variant}>{leadClaimStatus.label}</Badge>
                   </p>
@@ -656,10 +656,7 @@ export default function CustomerDashboard({
 
               {activeClaims[0] && (
                 <section className="space-y-3" aria-label="Current claim">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">{'Your current claim'}</h2>
-                    <Badge variant="neutral">{'In progress'}</Badge>
-                  </div>
+                  <h2 className="sr-only">{'Your current claim'}</h2>
                   <ul className="space-y-3">{[activeClaims[0]].map(renderClaimCard)}</ul>
                 </section>
               )}
@@ -678,6 +675,7 @@ export default function CustomerDashboard({
               <LostReportsSection
                 onOpenItem={onOpenItem}
                 onSessionExpired={onSessionExpired}
+                onSummaryChange={onLostReportSummaryChange}
                 hideHeading={tab === 'lost'}
                 summaryOnly={tab === 'overview'}
               />
