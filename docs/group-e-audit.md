@@ -87,3 +87,15 @@ The first Group E full-suite run (workflow `48499731182`, commit `b4f2581`) fail
 - No API calls, endpoint paths, callbacks, authentication, payment, report, notification or security behaviour changed.
 
 Re-run is in progress on the latest branch head. No merge is authorized until the complete workflow and the Group E parity gate pass.
+
+## Step 3 claimant parity work — current implementation
+
+- The account artboard owns the only visible account header. `DashboardShell` no longer adds its generic dark header, main padding or generic footer around `/account`; agent and admin shell variants are unchanged.
+- The existing appearance preference control remains available in the claimant header and on the signed-out account gate. Its state and persistence remain App-owned.
+- The Overview now renders the first active claim through the existing `renderClaimCard` and `ClaimPaymentAction`, so its payment state/action remains server-authoritative.
+- The Overview reuses the single `LostReportsSection` instance in compact `summaryOnly` mode for real possible-match candidates. The component still owns `listMyLostReports`, its bounded sequential match lookups and the existing candidate DTO. Switching Overview ↔ Lost changes presentation only; it does not mount a second component or introduce an endpoint.
+- `dashboardShellBoundary.test.ts` now pins the claimant-only shell chrome exception. `customerDashboardOverview.test.ts` pins the claim card and summary-mode match surface while retaining the original one-heading, masked-identity, fixed-navigation and no-dashboard-owned-lost-report-read assertions.
+- The two account artboard stylesheets were checked byte-for-byte before this work and remain untouched. All new live styling stays in `src/styles/r4m-ui/claimant-overrides.css`.
+- The six-state parity command is now part of CI: `node design/return4me-design-handoff/tools/design-parity.mjs --only Claimant`, followed by a report of every >2% 60px band. The threshold remains 2%; no masks are configured.
+
+Parity status is pending the full CI run on the current Step 3 PR head. No measurement is claimed PASS until that run reports it at both 1440px and 390px.
