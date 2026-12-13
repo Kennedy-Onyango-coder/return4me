@@ -723,8 +723,10 @@ export default function CustomerDashboard({
       {/* My claims — UX-08: same section, same handlers and the same API calls;
           only the surface tokens, the type ladder and the icon sizes changed. */}
       {tab === 'claims' && (
-      <section className="rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-6" aria-labelledby="account-section-heading">
-        <div className="flex flex-wrap items-center justify-end gap-2">
+      <section className="r4m-claims-workspace space-y-3" aria-labelledby="account-section-heading">
+        <details className="r4m-account-claim-tools">
+          <summary>{'Link or refresh a claim'}</summary>
+          <div className="flex flex-wrap items-center justify-end gap-2">
           <Button variant="ghost" size="md" onClick={loadClaims} aria-label={'Refresh'}>
             <RefreshCw size={ICON_SIZE.ui} aria-hidden="true" />
           </Button>
@@ -735,7 +737,7 @@ export default function CustomerDashboard({
           >
             <Link2 size={ICON_SIZE.ui} aria-hidden="true" /> {'Link a claim'}
           </Button>
-        </div>
+          </div>
 
         {loadError && claims !== null && (
           <div
@@ -832,6 +834,7 @@ export default function CustomerDashboard({
             )}
           </div>
         )}
+        </details>
 
         {/* Claims list */}
         {loading ? (
@@ -869,7 +872,7 @@ export default function CustomerDashboard({
         ) : (
           <div className="mt-5 space-y-6">
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--appearance-border)] pb-2">
+              <div className="sr-only">
                 <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
                   {'Active claims'}
                 </h2>
@@ -883,21 +886,17 @@ export default function CustomerDashboard({
                 <ul className="space-y-3">{activeClaims.map(renderClaimCard)}</ul>
               )}
             </div>
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2 border-b border-[var(--appearance-border)] pb-2">
-                <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
-                  {'Claim history'}
-                </h2>
-                <Badge variant="neutral">{historyClaims.length}</Badge>
-              </div>
-              {historyClaims.length === 0 ? (
-                <p className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-3 text-small text-[var(--appearance-text-muted)]">
-                  {'No past claims yet.'}
-                </p>
-              ) : (
+            {historyClaims.length > 0 && (
+              <div className="space-y-3">
+                <div className="sr-only">
+                  <h2 className="text-heading font-extrabold text-[var(--appearance-text-primary)]">
+                    {'Claim history'}
+                  </h2>
+                  <Badge variant="neutral">{historyClaims.length}</Badge>
+                </div>
                 <ul className="space-y-3">{historyClaims.map(renderClaimCard)}</ul>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         )}
       </section>
