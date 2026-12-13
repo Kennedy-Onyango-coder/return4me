@@ -228,27 +228,36 @@ const ADMIN_JWT = (() => {
 // the designer drew them apart — a claim awaiting payment, a claim held in
 // escrow, a claim settled — and not because the fixture changed shape.
 const claimRow = (n, status, overrides = {}) => ({
-  id: `CLAIM-${n}`,
+  // The six Claimant artboards all depict the same single claim. Keep the
+  // fixture aligned to that drawing instead of adding a second synthetic row.
+  id: 'C-20931',
   status,
   is_active: true,
-  created_at: '2026-02-10T10:00:00.000Z',
-  updated_at: '2026-02-11T10:00:00.000Z',
+  created_at: '2026-12-03T10:12:00.000Z',
+  updated_at: '2026-12-03T10:12:00.000Z',
   claimant_phone: '0712***678',
   verification_tier: 'standard',
   has_paid: status !== 'pending_payment',
-  paid_at: status === 'pending_payment' ? null : '2026-02-10T11:00:00.000Z',
+  paid_at: status === 'pending_payment' ? null : '2026-12-05T11:20:00.000Z',
   payment_state: status === 'pending_payment' ? 'unpaid' : 'paid',
-  financial_state: 'escrow_held',
-  agent_confirmed_at: '2026-02-11T09:00:00.000Z',
+  financial_state: status === 'pending_payment' ? 'unpaid' : 'escrow_held',
+  agent_confirmed_at: '2026-12-03T10:12:00.000Z',
   item: {
-    id: `ITEM-${n}`,
+    id: 'R4M-342KID',
     category_id: 'national-id',
     category_name_en: 'National ID',
+    item_name: 'National ID Card',
+    recovery_fee: 300,
+    location_description: 'Off General Mathenge Roundabout',
     status: 'at_agent',
     is_sensitive_document: true,
     flagged_for_review: false,
   },
-  agent: { id: 'AGENT-1', business_name: 'Umoja Handover Hub 1 Ltd' },
+  agent: {
+    id: 'AGENT-1',
+    business_name: 'Furusato Japanese Restaurant',
+    location_address: 'Off General Mathenge Roundabout',
+  },
   dispute: { state: 'none', id: null, role: null, snapshot_incomplete: false },
   ...overrides,
 });
@@ -2292,7 +2301,6 @@ export default {
     setup: async (page) => {
       await mockClaimantSession(page, [
         claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
-        claimRow(2, 'pending_settlement'),
       ]);
     },
     mask: [],
@@ -2300,7 +2308,7 @@ export default {
   'Claimant--claims': {
     route: '/account?section=claims',
     setup: async (page) => {
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'pending_settlement')]);
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held')]);
     },
     mask: [],
   },
@@ -2310,7 +2318,6 @@ export default {
       // The claim the drawing shows awaiting payment: unpaid, no escrow yet.
       await mockClaimantSession(page, [
         claimRow(1, 'pending_payment', { financial_state: 'unpaid' }),
-        claimRow(2, 'escrow_held'),
       ]);
     },
     mask: [],
@@ -2320,7 +2327,7 @@ export default {
     setup: async (page) => {
       // Paid, held in escrow, agent confirmed — the state in which the handover
       // code is issued.
-      await mockClaimantSession(page, [claimRow(1, 'escrow_held'), claimRow(2, 'settled')]);
+      await mockClaimantSession(page, [claimRow(1, 'escrow_held')]);
     },
     mask: [],
   },
