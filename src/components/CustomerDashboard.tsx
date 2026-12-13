@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 // UX-08: ArrowRight left this import list with the Overview's section-link
 // cards, which were a second copy of the navigation already beside them.
-import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, Lock, type LucideIcon } from 'lucide-react';
+import { Link2, Unlink, RefreshCw, LayoutDashboard, FileSearch, MapPin, Store, CalendarDays, Clock, Bell, Lock, ShieldCheck, type LucideIcon } from 'lucide-react';
 import { Badge, Button, EmptyState, Input, OTPInput, Banner, StatCard, Skeleton, ICON_SIZE } from './ui';
 import { getClaimStatusDisplay } from './claimStatus';
 import { getVerificationFields } from '../config/verificationProfiles';
@@ -618,7 +618,11 @@ export default function CustomerDashboard({
                   <h2 className="sr-only text-heading font-extrabold">{'What to do next'}</h2>
                   <span className="r4m-account-next-step-label">{'Next step'}</span>
                   <p className="text-body text-[var(--appearance-text-secondary)] leading-relaxed">{nextStepMessage}</p>
-                  <p className="sr-only">{nextCopy.copy}</p>
+                  <p className="sr-only">
+                    {hasWorkInProgress
+                      ? 'Something of yours is already with us. Open your claims to see where it stands and what we need from you.'
+                      : 'Nothing of yours is in progress yet. File a lost report and we will watch the found-item records for anything that looks like it.'}
+                  </p>
                   {nextCopy.hint && <p className="sr-only">{nextCopy.hint}</p>}
                 </div>
                 <Button variant="primary" size="md" onClick={() => selectTab(nextSection)}>
