@@ -70,11 +70,21 @@
 .r4m-claimant-account-page .r4m-account-browse-link:hover {
   background: #e3efe6;
 }
-.r4m-claimant-account-page .r4m-account-topbar-actions [data-appearance-toggle] {
+.r4m-claimant-account-page .r4m-account-notifications {
+  display: inline-flex;
   width: 46px;
   height: 46px;
+  flex: 0 0 46px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d9d1be;
   border-radius: 12px;
-  box-shadow: none;
+  background: #fff;
+  color: #0b3b26;
+  cursor: pointer;
+}
+.r4m-claimant-account-page .r4m-account-notifications:hover {
+  background: #eee8da;
 }
 
 .r4m-claimant-account-page .r4m-account-user {
