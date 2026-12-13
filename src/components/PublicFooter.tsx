@@ -32,7 +32,7 @@ function FooterLink({ children, onClick, href }: FooterLinkProps) {
     <button
       type="button"
       onClick={onClick}
-      style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', textAlign: 'left' }}
+      style={{ background: 'none', border: 0, padding: 0, cursor: 'pointer', font: 'inherit', fontSize: '14.5px', textAlign: 'left' }}
     >
       {children}
     </button>
