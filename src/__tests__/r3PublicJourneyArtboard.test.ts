@@ -13,7 +13,7 @@ describe('R3 public onboarding, authentication and account artboard roots', () =
     expect(app).toContain('<R4mPage page="auth" className="r4m-public-signin-page');
     expect(app).toContain('<R4mPage page="support" className="r4m-customer-activation-page r4m-support-page">');
     expect(app).toContain('<R4mPage page="support" className="r4m-agent-activation-page r4m-support-page">');
-    expect(app).toContain('<R4mPage page="account" className="r4m-customer-account-page">');
+    expect(app).toContain('<R4mPage page="account" className="r4m-customer-account-page r4m-claimant-account-page">');
     expect(app).toContain('r4m-public-legal-page');
   });
 
