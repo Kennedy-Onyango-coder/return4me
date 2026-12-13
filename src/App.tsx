@@ -440,6 +440,8 @@ export default function App() {
     // PHASE 11A: /report-lost renders from `route`, not from `currentView`, so
     // it needs its own title branch — otherwise the reported page would
     // announce whichever screen the visitor happened to arrive from.
+    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robots) robots.content = route.kind === 'notFound' ? 'noindex, nofollow' : 'index, follow';
     if (route.kind === 'notFound') {
       document.title = 'Page not found | Return4me';
       return;
