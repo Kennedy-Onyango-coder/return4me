@@ -404,9 +404,12 @@ export default function ClaimPaymentAction({
               className="min-h-11 w-full rounded-lg border border-[var(--appearance-border)] bg-[var(--appearance-surface)] px-3 py-2 text-body text-[var(--appearance-text-primary)]"
               placeholder="e.g. 0712 345 678"
             />
-            <p className="text-caption text-[var(--appearance-text-muted)]">
-              {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
-            </p>
+            <details className="r4m-claim-payment-details">
+              <summary>{'Payment number details'}</summary>
+              <p className="text-caption text-[var(--appearance-text-muted)]">
+                {'You may use a different Kenyan M-Pesa number from the phone registered to your claim. The claim owner phone is still used to verify your account.'}
+              </p>
+            </details>
             {payerPhone.trim() !== '' && !normalizePayerPhone(payerPhone) && (
               <p className="text-caption text-[var(--appearance-danger)]" role="alert">
                 {'Enter a valid Kenyan M-Pesa number.'}
@@ -465,16 +468,19 @@ export default function ClaimPaymentAction({
             )}
           </div>
 
-          <p className="flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
-            <Lock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
-            {'Your payment is held securely by our payment provider until you collect the item.'}
-          </p>
-          {/* E2-A: the two clocks, named separately and driven by the constants
-              that actually govern them. The claim is what has the 24-hour
-              deadline; one M-Pesa prompt is the thing that expires in minutes. */}
-          <p className="text-caption text-[var(--appearance-text-muted)]">
-            {`Your claim stays open for ${CLAIM_PAYMENT_WINDOW_LABEL} after the agent confirms the item. A single M-Pesa prompt only stays valid for ${PAYMENT_SESSION_WINDOW_LABEL} — if one expires, your claim is still open and you can ask for a new prompt.`}
-          </p>
+          <details className="r4m-claim-payment-details">
+            <summary>{'Payment security and timing'}</summary>
+            <p className="flex items-center gap-1.5 text-caption text-[var(--appearance-text-muted)]">
+              <Lock size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
+              {'Your payment is held securely by our payment provider until you collect the item.'}
+            </p>
+            {/* E2-A: the two clocks, named separately and driven by the constants
+                that actually govern them. The claim is what has the 24-hour
+                deadline; one M-Pesa prompt is the thing that expires in minutes. */}
+            <p className="text-caption text-[var(--appearance-text-muted)]">
+              {`Your claim stays open for ${CLAIM_PAYMENT_WINDOW_LABEL} after the agent confirms the item. A single M-Pesa prompt only stays valid for ${PAYMENT_SESSION_WINDOW_LABEL} — if one expires, your claim is still open and you can ask for a new prompt.`}
+            </p>
+          </details>
         </>
       )}
     </div>
