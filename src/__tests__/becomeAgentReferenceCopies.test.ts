@@ -53,15 +53,15 @@ describe('BecomeAgent original drawing with narrowly documented corrections', ()
     expect(app).toContain('appearance={appearancePreference}');
   });
 
-  it('corrects inert footer placeholders to the real public destinations', () => {
-    for (const source of [copies.html, copies.mockup]) {
+  it('corrects inert footer placeholders without inventing unsupported destinations', () => {
+    for (const source of Object.values(copies)) {
       expect(source).not.toContain('href="#"');
-      expect(source).toContain('href="/terms"');
-      expect(source).toContain('href="/privacy"');
+      expect(source).toContain('Agent Partner Agreement');
+      expect(source).toContain('Code of Conduct');
       expect(source).toContain('href="/legal/index.html#claims"');
+      expect(source).toContain('href="/terms#fee-schedule"');
+      expect(source).toContain('href="/legal/index.html#complaints"');
       expect(source).toContain('href="/help"');
-      expect(source).toContain('Elligrace Technologies Ltd');
-      expect(source).toContain('support@return4me.co.ke');
     }
   });
 });
