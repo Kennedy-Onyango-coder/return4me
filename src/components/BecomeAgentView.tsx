@@ -115,7 +115,7 @@ const faqs: Array<{ question: string; answer: string }> = [
   },
 ];
 
-export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, appearance, onAppearanceChange }: BecomeAgentViewProps) {
+export default function BecomeAgentView({ onContinueToAgentPortal, appearance, onAppearanceChange }: BecomeAgentViewProps) {
   // The drawing opens its FAQ at the first question; the page does the same.
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -218,19 +218,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
                 </li>
               ))}
             </ul>
-            <div className="ba-after">
-              <h4>How your application is approved</h4>
-              <ol>
-                {approvalStages.map((stage) => (
-                  <li key={stage.label}>
-                    <strong>{stage.label}</strong> — {stage.description}
-                  </li>
-                ))}
-              </ol>
-              {approvalNotes.map((note) => (
-                <p key={note}>{note}</p>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -242,13 +229,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
             <h2 id="agent-faq-heading" className="d">
               Agent FAQ
             </h2>
-            <p>
-              Agent sign-in and registration are handled on the same secure page. Your application is reviewed
-              before an account is activated.
-            </p>
-            <button type="button" className="btn btn-g" onClick={onSignIn}>
-              Back to Sign In
-            </button>
           </div>
           <div className="ba-faqbody">
             {faqs.map((faq, index) => {
