@@ -153,9 +153,10 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
     expect(live).not.toMatch(/useEffect|useReducer|useRef|useMemo|useCallback/);
   });
 
-  it('uses only the existing sign-in and agent-portal callbacks', () => {
+  it('routes both drawn agent actions through the existing agent portal callback', () => {
     expect(live).toContain('onClick={onContinueToAgentPortal}');
-    expect(live).toContain('onClick={onSignIn}');
+    expect(live).toContain('Agent sign in');
+    expect(live).not.toContain('onClick={onSignIn}');
     expect(live).not.toMatch(/fetch\(|XMLHttpRequest|axios|apiFetch/);
     expect(live).not.toContain('/api/');
   });
