@@ -39,7 +39,7 @@ interface BecomeAgentViewProps {
 const responsibilities: Array<{ title: string; body: string }> = [
   {
     title: 'Earn on each handover',
-    body: 'A commission share for every completed handover, paid via Personal M-Pesa once the dispute window closes. Settlement is released after the dispute window closes and settlement is approved and initiated.',
+    body: 'A commission share for every completed handover, paid via Personal M-Pesa after the dispute window closes and settlement is approved and initiated.',
   },
   {
     title: 'New people through your door',
@@ -134,7 +134,9 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
           <div className="ba-actions rv d3">
             <button type="button" className="btn btn-o" onClick={onContinueToAgentPortal}>
               Apply to become an agent
-              <span className="arr" aria-hidden="true">→</span>
+              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
             </button>
             <button type="button" className="btn btn-g" onClick={onContinueToAgentPortal}>
               Agent sign in
