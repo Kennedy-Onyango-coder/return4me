@@ -107,7 +107,7 @@ const faqs: Array<{ question: string; answer: string }> = [
   },
   {
     question: 'What if the wrong person collects an item?',
-    answer: 'Always match the name on the owner’s national ID with the document name on the system before typing the collection code. Incorrect handovers result in permanent agent suspension.',
+    answer: 'Always match the name on the owner’s national ID with the document name on the system before typing the collection code. Incorrect handovers result in permanent agent suspension. The handover is a guarded moment between two people in one place — never an arrangement between strangers.',
   },
   {
     question: 'Can I change my payout number later?',
