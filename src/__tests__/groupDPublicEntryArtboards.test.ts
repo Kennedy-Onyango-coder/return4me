@@ -114,13 +114,16 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     const corrections = readFileSync(path.join(process.cwd(), 'docs/drawing-corrections.md'), 'utf8');
     const view = readFileSync(path.join(process.cwd(), 'src/components/SignInView.tsx'), 'utf8');
 
-    // Step 1 restores the exact 6f896c04 source. The original mockup's sample
-    // email and consent checkbox remain in the drawing only; neither is live.
-    expect(drawing).toContain('j••••@gmail.com');
-    expect(drawing).toContain('It expires in 10 minutes');
+    // The original false email/expiry sample is a documented drawing correction:
+    // the artboard now prints the exact anti-enumeration response from the endpoint.
+    const genericLoginResponse = 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.';
+    expect(drawing).toContain(genericLoginResponse);
+    expect(drawing).not.toContain('j••••@gmail.com');
+    expect(drawing).not.toContain('It expires in 10 minutes');
     expect(drawing).toContain('I agree to the');
     expect(register).toContain('type="checkbox"');
-    expect(codeStep).toContain('j••••@gmail.com');
+    expect(codeStep).toContain(genericLoginResponse);
+    expect(codeStep).not.toContain('j••••@gmail.com');
     expect(view).not.toContain('type="checkbox"');
     expect(view).not.toContain('@gmail.com');
     expect(view).toContain('{notice ||');
