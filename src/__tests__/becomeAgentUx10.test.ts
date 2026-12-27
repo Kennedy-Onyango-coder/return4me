@@ -88,7 +88,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('does not promise a handover before identity and code verification', () => {
     expect(steps).toContain('owner');
     expect(steps).toContain('collection code');
-    expect(responsibilities).toContain('face to face');
+    expect(faqs).toContain('face to face');
+    expect(faqs).toContain('guarded moment between two people in one place');
   });
 
   it('keeps exactly five application requirements', () => {
@@ -204,7 +205,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('keeps the drawn typography ladder instead of introducing arbitrary sizes', () => {
     const sizes = [...new Set([...drawing.matchAll(/fontSize:\s*"(\d+px)"/g)].map((match) => match[1]))]
       .sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
-    expect(sizes).toEqual(['14px', '15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
+    // The 14px sample existed only inside the inert application form, which is a documented drawing correction.
+    expect(sizes).toEqual(['15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
   });
 
   it('keeps public-facing copy free of demo and placeholder language', () => {
