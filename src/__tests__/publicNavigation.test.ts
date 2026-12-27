@@ -147,7 +147,9 @@ describe('agent access is preserved, not removed (Phase 8.1)', () => {
 
   it('the public agent journey does not invent a second registration flow or numbers', () => {
     expect(becomeAgentCode).toContain('Agent sign in');
-    expect(becomeAgentCode).toContain('Agent sign-in and registration are handled on the same secure page.');
+    // The approved artboard has no separate sign-in explainer; both visible agent actions delegate to the existing portal callback.
+    expect(becomeAgentCode).toContain('onClick={onContinueToAgentPortal}');
+    expect(becomeAgentCode).not.toContain('Agent sign-in and registration are handled on the same secure page.');
     expect(becomeAgentCode).not.toMatch(/fetch\(/);
     expect(becomeAgentCode).not.toMatch(/api\//);
     // No invented economics: the only economic claim made is "a share of the
