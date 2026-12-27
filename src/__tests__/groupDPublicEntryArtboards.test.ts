@@ -132,7 +132,8 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // rewritten. Step 1 intentionally restores the immutable originals.
     expect(corrections).toContain('Auth artboards — GROUP D re-pin');
     expect(corrections).toContain('j••••@gmail.com');
-    expect(corrections).toContain('ten-minute life is really five');
-    expect(corrections).toContain('RECORDED — immutable 6f896c04 restoration');
+    expect(corrections).toContain('FALSE SAMPLE / PRIVACY CORRECTION — APPLIED');
+    expect(corrections).toContain('actual OTP TTL is five minutes');
+    expect(corrections).toContain('612ccb6fc9682d6e2a9054765de99773331cd928');
   });
 });
