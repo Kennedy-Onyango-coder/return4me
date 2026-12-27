@@ -54,7 +54,7 @@ export default function BecomeAgentDefaultReference() {
             Approved agents receive found items, keep them safe and hand them to verified owners. You earn a commission share on every completed handover, paid to your Personal M-Pesa.
           </p>
           <div className="rv d3" style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-            <a href="#apply" className="btn btn-o">
+            <a href="/agent_portal" className="btn btn-o">
               Apply to become an agent
               <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 12h14M13 6l6 6-6 6" />
