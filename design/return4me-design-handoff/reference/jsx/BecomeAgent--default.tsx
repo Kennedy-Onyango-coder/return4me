@@ -295,24 +295,12 @@ export default function BecomeAgentDefaultReference() {
             <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style={{ height: "32px", width: "auto" }} />
           </div>
           <div style={{ display: "flex", gap: "24px", flexWrap: "wrap" }}>
-            <a href="#">
-              Agent Partner Agreement
-            </a>
-            <a href="#">
-              Code of Conduct
-            </a>
-            <a href="#">
-              Claims and Handover
-            </a>
-            <a href="#">
-              Fees and Payouts
-            </a>
-            <a href="#">
-              Complaints
-            </a>
-            <a href="#">
-              Contact Support
-            </a>
+            <span>Agent Partner Agreement</span>
+            <span>Code of Conduct</span>
+            <a href="/legal/index.html#claims">Claims and Handover</a>
+            <a href="/terms#fee-schedule">Fees and Payouts</a>
+            <a href="/legal/index.html#complaints">Complaints</a>
+            <a href="/help">Contact Support</a>
           </div>
         </div>
       </footer>
