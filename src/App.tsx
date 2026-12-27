@@ -1349,8 +1349,10 @@ export default function App() {
         && route.kind !== 'notFound'
         && !(route.kind === 'view' && route.view === 'finder') && (
         <PublicFooter
-          /* GROUP B — the browse page draws its own compact artboard footer. */
+          /* GROUP B — Browse and BecomeAgent each draw a compact footer.
+             BecomeAgent has its own six-label row and no extra top margin. */
           compact={currentView === 'owner'}
+          agentCompact={currentView === 'becomeAgent'}
         onNavigate={goToView}
         onPrivacy={() => setView('privacy')}
         onTerms={() => setView('terms')}
