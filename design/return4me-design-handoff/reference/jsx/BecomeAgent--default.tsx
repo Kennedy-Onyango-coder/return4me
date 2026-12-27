@@ -101,7 +101,7 @@ export default function BecomeAgentDefaultReference() {
               Earn on each handover
             </h3>
             <p style={{ margin: "8px 0 0", color: "#3D4D44", lineHeight: "1.6", fontSize: "15px" }}>
-              A commission share for every completed handover, paid via Personal M-Pesa once the dispute window closes.
+              A commission share for every completed handover, paid via Personal M-Pesa after the dispute window closes and settlement is approved and initiated.
             </p>
           </div>
           <div className="lift" style={{ padding: "30px", borderRadius: "24px", background: "#0B3B26", color: "#fff" }}>
@@ -231,123 +231,7 @@ export default function BecomeAgentDefaultReference() {
           </div>
         </div>
       </section>
-      <section id="apply" className="wrap" style={{ paddingTop: "110px" }}>
-        <div style={{ padding: "44px", borderRadius: "32px", background: "#fff", border: "1px solid #E4DDCC", display: "flex", flexWrap: "wrap", gap: "40px" }}>
-          <div style={{ flex: "1 1 300px", display: "flex", flexDirection: "column", gap: "14px" }}>
-            <div className="eyebrow">
-              Apply
-            </div>
-            <h2 className="d" style={{ margin: "0", fontSize: "40px", lineHeight: "1.04", fontWeight: "800" }}>
-              Agent application
-            </h2>
-            <p style={{ margin: "0", color: "#3D4D44", lineHeight: "1.6" }}>
-              An administrator reviews every application and confirms your payout number by phone before you go live.
-            </p>
-          </div>
-          <form style={{ flex: "2 1 520px", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "18px" }}>
-            <div className="fld">
-              <label className="lbl" htmlFor="a1">
-                Business name
-              </label>
-              <input id="a1" className="in" placeholder="e.g. Furusato Japanese Restaurant" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a2">
-                Contact person
-              </label>
-              <input id="a2" className="in" placeholder="Full name" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a3">
-                County
-              </label>
-              <select id="a3" className="in">
-                <option>
-                  Nairobi City
-                </option>
-                <option>
-                  Kiambu
-                </option>
-                <option>
-                  Mombasa
-                </option>
-                <option>
-                  Kisumu
-                </option>
-                <option>
-                  Nakuru
-                </option>
-              </select>
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a4">
-                Area / landmark
-              </label>
-              <input id="a4" className="in" placeholder="e.g. Off General Mathenge Roundabout" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a5">
-                Personal M-Pesa number
-              </label>
-              <input id="a5" className="in" placeholder="07XX XXX XXX" />
-            </div>
-            <div className="fld">
-              <label className="lbl" htmlFor="a6">
-                Opening hours
-              </label>
-              <input id="a6" className="in" placeholder="Mon–Sat, 8am–8pm" />
-            </div>
-            <label className="up">
-              <span style={{ width: "42px", height: "42px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
-                </svg>
-              </span>
-              <span>
-                <b style={{ display: "block", fontSize: "14px" }}>
-                  National ID photograph
-                </b>
-                <span style={{ fontSize: "12.5px", color: "#56655C" }}>
-                  Max 5MB · reviewers only
-                </span>
-              </span>
-              <input type="file" style={{ position: "absolute", left: "-9999px" }} />
-            </label>
-            <label className="up">
-              <span style={{ width: "42px", height: "42px", borderRadius: "12px", background: "#E3EFE6", color: "#0B3B26", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M12 16V4M6 10l6-6 6 6M4 20h16" />
-                </svg>
-              </span>
-              <span>
-                <b style={{ display: "block", fontSize: "14px" }}>
-                  Shop-front photograph
-                </b>
-                <span style={{ fontSize: "12.5px", color: "#56655C" }}>
-                  Max 5MB · outside of your business
-                </span>
-              </span>
-              <input type="file" style={{ position: "absolute", left: "-9999px" }} />
-            </label>
-            <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px", flexWrap: "wrap", paddingTop: "8px" }}>
-              <label style={{ display: "flex", gap: "10px", alignItems: "center", fontSize: "14px", fontWeight: "600" }}>
-                <input type="checkbox" style={{ width: "20px", height: "20px", accentColor: "#0B3B26" }} />
-                {"I agree to the "}
-                <a href="#">
-                  Agent Partner Agreement
-                </a>
-                {" and "}
-                <a href="#">
-                  Code of Conduct
-                </a>
-              </label>
-              <button type="button" className="btn btn-p">
-                Submit application
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
+      
       <section className="wrap" style={{ paddingTop: "110px", paddingBottom: "110px" }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "40px" }}>
           <div style={{ flex: "1 1 300px" }}>
