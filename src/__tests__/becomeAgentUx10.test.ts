@@ -58,22 +58,25 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
 
   it('keeps the three responsibilities in their drawn order', () => {
     expect([...responsibilities.matchAll(/title: '([^']+)'/g)].map((match) => match[1])).toEqual([
-      'Receive and store items', 'Verify owners in person', 'Earn on completed handovers',
+      'Earn on each handover', 'New people through your door', 'Simple tools',
     ]);
   });
 
-  it('explains the trusted-custody responsibility without changing its meaning', () => {
-    expect(responsibilities).toContain('Receive and store items');
-    expect(responsibilities).toContain('hold it securely until its owner collects it');
+  it('preserves the original community-footfall responsibility copy', () => {
+    expect(responsibilities).toContain('New people through your door');
+    expect(responsibilities).toContain('your business is named on every listing you hold');
   });
 
-  it('explains in-person owner verification and collection-code checks', () => {
-    expect(responsibilities).toContain('Verify owners in person');
-    expect(responsibilities).toContain('collection code');
+  it('preserves the original simple-tools responsibility copy', () => {
+    expect(responsibilities).toContain('Simple tools');
+    expect(responsibilities).toContain('confirm drop-off codes');
+    expect(responsibilities).toContain('complete handovers');
   });
 
-  it('describes earnings only as a share of the completed recovery fee', () => {
-    expect(responsibilities).toContain('a share of the recovery fee for that handover');
+  it('preserves the original earnings responsibility with the approved settlement qualification', () => {
+    expect(responsibilities).toContain('Earn on each handover');
+    expect(responsibilities).toContain('A commission share for every completed handover');
+    expect(responsibilities).toContain('settlement is approved and initiated');
   });
 
   it('keeps the four handover steps in operational order', () => {
