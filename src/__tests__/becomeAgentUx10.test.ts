@@ -58,22 +58,25 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
 
   it('keeps the three responsibilities in their drawn order', () => {
     expect([...responsibilities.matchAll(/title: '([^']+)'/g)].map((match) => match[1])).toEqual([
-      'Receive and store items', 'Verify owners in person', 'Earn on completed handovers',
+      'Earn on each handover', 'New people through your door', 'Simple tools',
     ]);
   });
 
-  it('explains the trusted-custody responsibility without changing its meaning', () => {
-    expect(responsibilities).toContain('Receive and store items');
-    expect(responsibilities).toContain('hold it securely until its owner collects it');
+  it('preserves the original community-footfall responsibility copy', () => {
+    expect(responsibilities).toContain('New people through your door');
+    expect(responsibilities).toContain('your business is named on every listing you hold');
   });
 
-  it('explains in-person owner verification and collection-code checks', () => {
-    expect(responsibilities).toContain('Verify owners in person');
-    expect(responsibilities).toContain('collection code');
+  it('preserves the original simple-tools responsibility copy', () => {
+    expect(responsibilities).toContain('Simple tools');
+    expect(responsibilities).toContain('confirm drop-off codes');
+    expect(responsibilities).toContain('complete handovers');
   });
 
-  it('describes earnings only as a share of the completed recovery fee', () => {
-    expect(responsibilities).toContain('a share of the recovery fee for that handover');
+  it('preserves the original earnings responsibility with the approved settlement qualification', () => {
+    expect(responsibilities).toContain('Earn on each handover');
+    expect(responsibilities).toContain('A commission share for every completed handover');
+    expect(responsibilities).toContain('settlement is approved and initiated');
   });
 
   it('keeps the four handover steps in operational order', () => {
@@ -85,7 +88,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('does not promise a handover before identity and code verification', () => {
     expect(steps).toContain('owner');
     expect(steps).toContain('collection code');
-    expect(responsibilities).toContain('face to face');
+    expect(faqs).toContain('guarded moment between two people in one place');
+    expect(faqs).toContain('never an arrangement between strangers');
   });
 
   it('keeps exactly five application requirements', () => {
@@ -149,9 +153,10 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
     expect(live).not.toMatch(/useEffect|useReducer|useRef|useMemo|useCallback/);
   });
 
-  it('uses only the existing sign-in and agent-portal callbacks', () => {
+  it('routes both drawn agent actions through the existing agent portal callback', () => {
     expect(live).toContain('onClick={onContinueToAgentPortal}');
-    expect(live).toContain('onClick={onSignIn}');
+    expect(live).toContain('Agent sign in');
+    expect(live).not.toContain('onClick={onSignIn}');
     expect(live).not.toMatch(/fetch\(|XMLHttpRequest|axios|apiFetch/);
     expect(live).not.toContain('/api/');
   });
@@ -201,7 +206,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('keeps the drawn typography ladder instead of introducing arbitrary sizes', () => {
     const sizes = [...new Set([...drawing.matchAll(/fontSize:\s*"(\d+px)"/g)].map((match) => match[1]))]
       .sort((a, b) => Number.parseInt(a, 10) - Number.parseInt(b, 10));
-    expect(sizes).toEqual(['14px', '15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
+    // The 14px sample existed only inside the inert application form, which is a documented drawing correction.
+    expect(sizes).toEqual(['15px', '17px', '18px', '24px', '26px', '44px', '48px', '68px']);
   });
 
   it('keeps public-facing copy free of demo and placeholder language', () => {

@@ -114,13 +114,16 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     const corrections = readFileSync(path.join(process.cwd(), 'docs/drawing-corrections.md'), 'utf8');
     const view = readFileSync(path.join(process.cwd(), 'src/components/SignInView.tsx'), 'utf8');
 
-    // Step 1 restores the exact 6f896c04 source. The original mockup's sample
-    // email and consent checkbox remain in the drawing only; neither is live.
-    expect(drawing).toContain('j••••@gmail.com');
-    expect(drawing).toContain('It expires in 10 minutes');
+    // The original false email/expiry sample is a documented drawing correction:
+    // the artboard now prints the exact anti-enumeration response from the endpoint.
+    const genericLoginResponse = 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.';
+    expect(drawing).toContain(genericLoginResponse);
+    expect(drawing).not.toContain('j••••@gmail.com');
+    expect(drawing).not.toContain('It expires in 10 minutes');
     expect(drawing).toContain('I agree to the');
     expect(register).toContain('type="checkbox"');
-    expect(codeStep).toContain('j••••@gmail.com');
+    expect(codeStep).toContain(genericLoginResponse);
+    expect(codeStep).not.toContain('j••••@gmail.com');
     expect(view).not.toContain('type="checkbox"');
     expect(view).not.toContain('@gmail.com');
     expect(view).toContain('{notice ||');
@@ -129,7 +132,8 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // rewritten. Step 1 intentionally restores the immutable originals.
     expect(corrections).toContain('Auth artboards — GROUP D re-pin');
     expect(corrections).toContain('j••••@gmail.com');
-    expect(corrections).toContain('ten-minute life is really five');
-    expect(corrections).toContain('RECORDED — immutable 6f896c04 restoration');
+    expect(corrections).toContain('FALSE SAMPLE / PRIVACY CORRECTION — APPLIED');
+    expect(corrections).toContain('actual OTP TTL is five minutes');
+    expect(corrections).toContain('612ccb6fc9682d6e2a9054765de99773331cd928');
   });
 });

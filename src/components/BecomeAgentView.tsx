@@ -38,16 +38,16 @@ interface BecomeAgentViewProps {
 /** The three real responsibilities of the role; AgentView enforces each one. */
 const responsibilities: Array<{ title: string; body: string }> = [
   {
-    title: 'Receive and store items',
-    body: 'Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.',
+    title: 'Earn on each handover',
+    body: 'A commission share for every completed handover, paid via Personal M-Pesa after the dispute window closes and settlement is approved and initiated.',
   },
   {
-    title: 'Verify owners in person',
-    body: 'Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.',
+    title: 'New people through your door',
+    body: 'Finders and owners visit your shop, and your business is named on every listing you hold.',
   },
   {
-    title: 'Earn on completed handovers',
-    body: 'When an item is collected, the agent receives a share of the recovery fee for that handover, paid to your Personal M-Pesa once the dispute window closes and settlement is approved and initiated.',
+    title: 'Simple tools',
+    body: "One dashboard to confirm drop-off codes, see what's in your custody and complete handovers.",
   },
 ];
 /**
@@ -99,23 +99,23 @@ const approvalNotes: string[] = [
 const faqs: Array<{ question: string; answer: string }> = [
   {
     question: 'How much do I earn per handover?',
-    answer: 'Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.',
+    answer: 'Your commission share depends on the item category and is set by Return4me. You see it on each handover in your Earnings tab before it is paid.',
   },
   {
     question: 'When do I get paid?',
-    answer: 'Commission is booked when a handover completes and paid to your Personal M-Pesa once the dispute window closes. Pending amounts stay separate from paid amounts.',
+    answer: 'Commission is booked when a handover completes and paid to your Personal M-Pesa after the dispute window closes and settlement is approved and initiated. Pending amounts stay separate from paid amounts.',
   },
   {
     question: 'What if the wrong person collects an item?',
-    answer: 'Before an item leaves your premises you confirm the owner’s identity and their collection code. The handover is a guarded moment between two people in one place — never an arrangement between strangers.',
+    answer: 'Always match the name on the owner’s national ID with the document name on the system before typing the collection code. Incorrect handovers result in permanent agent suspension. The handover is a guarded moment between two people in one place — never an arrangement between strangers.',
   },
   {
     question: 'Can I change my payout number later?',
-    answer: 'Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.',
+    answer: 'Yes. A new number is never used until an administrator has called to confirm you control it and a second, different administrator has approved the change.',
   },
 ];
 
-export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, appearance, onAppearanceChange }: BecomeAgentViewProps) {
+export default function BecomeAgentView({ onContinueToAgentPortal, appearance, onAppearanceChange }: BecomeAgentViewProps) {
   // The drawing opens its FAQ at the first question; the page does the same.
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -132,6 +132,12 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
             commission share on every completed handover, paid to your Personal M-Pesa.
           </p>
           <div className="ba-actions rv d3">
+            <button type="button" className="btn btn-o" onClick={onContinueToAgentPortal}>
+              Apply to become an agent
+              <svg className="arr" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
             <button type="button" className="btn btn-g" onClick={onContinueToAgentPortal}>
               Agent sign in
             </button>
@@ -212,19 +218,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
                 </li>
               ))}
             </ul>
-            <div className="ba-after">
-              <h4>How your application is approved</h4>
-              <ol>
-                {approvalStages.map((stage) => (
-                  <li key={stage.label}>
-                    <strong>{stage.label}</strong> — {stage.description}
-                  </li>
-                ))}
-              </ol>
-              {approvalNotes.map((note) => (
-                <p key={note}>{note}</p>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -236,13 +229,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
             <h2 id="agent-faq-heading" className="d">
               Agent FAQ
             </h2>
-            <p>
-              Agent sign-in and registration are handled on the same secure page. Your application is reviewed
-              before an account is activated.
-            </p>
-            <button type="button" className="btn btn-g" onClick={onSignIn}>
-              Back to Sign In
-            </button>
           </div>
           <div className="ba-faqbody">
             {faqs.map((faq, index) => {
