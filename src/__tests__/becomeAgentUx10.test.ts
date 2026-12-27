@@ -88,8 +88,8 @@ describe('Become Agent — restored UX-10 behavioural contracts against the draw
   it('does not promise a handover before identity and code verification', () => {
     expect(steps).toContain('owner');
     expect(steps).toContain('collection code');
-    expect(faqs).toContain('face to face');
     expect(faqs).toContain('guarded moment between two people in one place');
+    expect(faqs).toContain('never an arrangement between strangers');
   });
 
   it('keeps exactly five application requirements', () => {
