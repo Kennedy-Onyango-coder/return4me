@@ -57,6 +57,24 @@
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
 .r4m-ui .nav .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
 
+/* The public drawings do not agree on the nav's two closing buttons, and the
+   page must follow the board it is on. `BecomeAgent--default.html` (and the
+   ReportLost / ReportFound / Support boards, which draw the same header) draw
+   `.btn{min-height:48px;padding:0 22px}`; `Main--default.html`,
+   `Browse--default.html` and `ItemDetail--ordinary.html` draw
+   `.btn{min-height:46px;padding:0 20px}`. The rule above follows the partner
+   board, which is why these three pages measured 2px taller than their own
+   drawing at 390 (drawing `div.acts 256x46`, `Sign in 90x46`; live `264x48`,
+   `94x48` — the whole header grew, so every row below it moved down 2px) and
+   8px narrower links at 1440 (`.links` 734 against the drawing's 742, centred
+   so it also sat 4px left). The header is rendered by the shell, above the
+   page root, so the page is recognised through the `R4mPage` it renders:
+   `HomeView` → `page="home"`, `OwnerView` → `page="browse"`, `PublicItemView` →
+   `page="item"`. No threshold, mask, reference or markup changes with it. */
+.r4m-ui[data-r4m-page="shell"]:has(.r4m-ui[data-r4m-page="home"]) .nav .acts .btn,
+.r4m-ui[data-r4m-page="shell"]:has(.r4m-ui[data-r4m-page="browse"]) .nav .acts .btn,
+.r4m-ui[data-r4m-page="shell"]:has(.r4m-ui[data-r4m-page="item"]) .nav .acts .btn{min-height:46px;padding:0 20px}
+
 /* The reference keeps one horizontally scrolling strip below 760px, but each
    destination flexes down to its natural word width and wraps over multiple
    lines. The wrapped targets are taller than 44px; do not force a single-line

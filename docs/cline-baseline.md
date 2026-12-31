@@ -307,10 +307,38 @@ widths. Nothing is masked in the harness and the threshold is untouched.
 `reference/html/Main--default.html`, `Browse--default.html` and
 `ItemDetail--ordinary.html` draw `.btn{min-height:46px;padding:0 20px}`;
 `BecomeAgent--default.html` draws `.btn{min-height:48px;padding:0 22px}`. The
-one live rule, `src/styles/r4m-ui/components.css:58`
-(`.r4m-ui .nav .acts .btn{min-height:48px;padding:0 22px;font-size:15px}`),
-follows BecomeAgent. Measured on `Main--default@390` with the harness element
-dump: drawing `div.acts 256x46` with `Sign in 90x46` / `Register 103x46` against
-live `div.acts 264x48` with `94x48` / `107x48` — a 2px taller header that pushes
+one live rule, `src/styles/r4m-ui/components.css` `.r4m-ui .nav .acts .btn`
+(`min-height:48px;padding:0 22px;font-size:15px`), follows BecomeAgent.
+Measured on `Main--default@390` with the harness element dump: drawing
+`div.acts 256x46` with `Sign in 90x46` / `Register 103x46` against live
+`div.acts 264x48` with `94x48` / `107x48` — a 2px taller header that pushes
 every row below it down 2px, which is the whole of the 390 gap; at 1440 the same
 8px makes `.links` 734px against the drawing's 742px and shifts it 4px left.
+
+## Step 2c — `step-2c-nav-acts-metrics`: the nav buttons follow the page's drawing
+
+One rule, `src/styles/r4m-ui/components.css`. The default stays the partner
+board's 48/22; Home, Browse and the item page — recognised through the `R4mPage`
+the shell renders (`:has(.r4m-ui[data-r4m-page="home"|"browse"|"item"])`) — get
+their own drawn 46/20. No threshold, mask, reference, markup or endpoint
+changed. `--only` per board, one at a time, same harness:
+
+| Board | 1440 before → after | 390 before → after |
+|---|---|---|
+| `Main--default` | 0.35% → **0.26%** | 7.45% → **0.08%** |
+| `Browse--default` | 0.59% → **0.47%** | 8.67% → **0.66%** |
+| `Browse--documents-chip` | 0.68% → **0.53%** | 9.52% → **0.83%** |
+| `Browse--no-results-report-lost` | 0.47% → **0.26%** | 8.65% → **0.42%** |
+| `ItemDetail--ordinary` | 0.57% → **0.51%** | 7.77% → **0.91%** |
+| `ItemDetail--sensitive` | 0.61% → **0.54%** | 8.99% → **0.92%** |
+| `BecomeAgent--default` | 1.45% → 1.45% | 2.45% → 2.45% |
+| `ReportLost--step-1…success` (5) | unchanged, 0.00–1.14% all PASS | unchanged, 0.00–1.76% all PASS |
+| `ReportFound--step-1…success` (8) | unchanged, 0.02–0.64% all PASS | unchanged, 0.07–1.63% all PASS |
+
+Every page that shares the public nav now passes at both widths except
+BecomeAgent@390, which
+stays above the gate only through its DRAWN-NOT-LIVE `#apply` card band (0.03%
+of the page outside it). One `Main--default@1440` run in the middle of this
+sweep reported 2.32% with the whole difference in y=3180-3720 and y=4500-4560,
+not in the header; the same board re-run alone immediately after measured
+**0.26%**, so that reading was a scroll-reveal capture, not a layout result.
