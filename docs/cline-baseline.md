@@ -390,3 +390,35 @@ sentence are re-pinned to the corrected wording.
 | `Claimant--claims-paid-code` | 5.21% | 12.35% | 900/900 · 1413/1371 |
 | `Claimant--lost` | 4.57% | 10.92% | 900/900 · 1083/1137 |
 | `Claimant--profile` | 3.17% | 10.00% | 900/900 · 1071/991 |
+
+### WIP — what the six boards are made of (measured, not yet fixed)
+
+`node artifacts/parity-lines.mjs --state Claimant--profile` and
+`--state Claimant--overview` on that run. Every board shares the same three
+top-of-page causes, and they are the cheapest points on the page:
+
+1. **The topbar prints a block the drawing does not carry.** `Claimant--profile`
+   and `--overview` at 1440, band y=0-60 (2.95%): the drawing's `header.top` is
+   `wrap` + "Browse found items" + avatar `JW` + name "Jane W." + the 46px
+   notification button labelled "Notifications, 2 new"; the live
+   `header.r4m-account-topbar` additionally prints "Signed in as" and the masked
+   number (`p` at x=1283) and labels the button "Open notifications". The
+   drawing has no "Signed in as 0712 *** 678" line in the topbar.
+2. **The sidebar labels are 14px live against the drawing's 14.5px**, and the
+   live buttons carry `text-caption font-bold … font-extrabold`
+   (`Claimant--profile`, y=120-180: 6.20%), which changes the label advance in a
+   214px-wide item.
+3. **The page's main column is a different height.** `Claimant--profile@1440`:
+   drawing `main 988x311`, live `section 988x231`; `Claimant--overview@1440`:
+   drawing `main 988x1022`, live `main 988x1107` (+85px, and the drawn `h1` is
+   44px/normal against the live 44px/47.52px). A 2–4px line-height difference on
+   an `h1` restates every row under it, which is why the 390 boards (where every
+   card stacks) sit two to three times higher than the 1440 ones.
+
+The 390 heights confirm it: `Claimant--overview` 2827 ref / 2720 live,
+`--lost` 1083 / 1137, `--profile` 1071 / 991 — the live column is both taller in
+places and shorter in others, so this is per-section work (topbar → sidebar →
+each card), not one global offset like Step 2c.
+
+No source file has been changed for Step 3 yet; this branch holds the
+measurement and the diagnosis only.
