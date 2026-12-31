@@ -113,7 +113,12 @@ describe('public navigation IA (Phase 8.1)', () => {
       expect(typesTs.match(new RegExp(`${key}:`, 'g'))?.length ?? 0).toBe(1);
     }
     expect(typesTs).toContain("becomeAgentBtn: 'Become an Agent'");
-    expect(typesTs).toContain("signInBtn: 'Sign In'");
+    // Restored to the drawing's sentence case. The drawn public nav writes
+    // "Sign in" (`reference/jsx/BecomeAgent--default.tsx:33-35`); the live
+    // dictionary carried "Sign In", which also changed the outline button's
+    // advance width enough to shift the whole drawn link row 1px at 1440.
+    // See docs/drawing-corrections.md (Step 2b, nav label).
+    expect(typesTs).toContain("signInBtn: 'Sign in'");
     expect(typesTs).not.toMatch(/\\bsw\\s*:/);
   });
 });
@@ -147,7 +152,12 @@ describe('agent access is preserved, not removed (Phase 8.1)', () => {
 
   it('the public agent journey does not invent a second registration flow or numbers', () => {
     expect(becomeAgentCode).toContain('Agent sign in');
-    expect(becomeAgentCode).toContain('Agent sign-in and registration are handled on the same secure page.');
+    // GROUP D restored the drawing, so the port's own sentence ("Agent sign-in
+    // and registration are handled on the same secure page.") is gone. What it
+    // protected is unchanged and is now stated where the drawn page states it:
+    // registration is not a second flow on this page, it is the portal's.
+    // See docs/drawing-corrections.md GROUP D.
+    expect(becomeAgentCode).toContain('Applications are completed inside the agent portal');
     expect(becomeAgentCode).not.toMatch(/fetch\(/);
     expect(becomeAgentCode).not.toMatch(/api\//);
     // No invented economics: the only economic claim made is "a share of the
@@ -244,7 +254,9 @@ describe('accessibility + addressability of the new public screens (Phase 8.1)',
     const base = read('src/styles/r4m-ui/base.css');
     expect(base).toContain('.r4m-ui .links{display:flex;gap:2px;flex-wrap:wrap;flex:1;justify-content:center}');
     expect(base).toContain('@media (max-width:760px){.r4m-ui .wrap{padding:0 16px}.r4m-ui .links{order:3;flex-basis:100%;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto}}');
-    expect(components).toContain('.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px');
+    // The label sits at the padding edge, like the drawing's `.links a` — a
+    // centred <button> label fell 18px below the drawn row at 390px.
+    expect(components).toContain('.r4m-ui .links button{position:relative;display:inline-flex;align-items:flex-start;padding:10px 14px');
     expect(components).toContain('white-space:nowrap');
   });
 

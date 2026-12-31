@@ -135,16 +135,24 @@ describe('design-token contrast (recomputed from src/index.css)', () => {
     // GROUP A — this now asserts artboard markup. The hero has no slide
     // indicators left (one panel, no carousel), so the "orange never carries
     // state alone" rule is asserted where the brand orange still marks state: the
-    // active destination's underline is a 2px rule combined with a weight and
+    // active destination's underline is a 2px rule combined with a brand-ink
     // colour change, and it sits on the link's own box, not on colour alone.
+    //
+    // Step 2b — the weight signal is gone because the drawing has none. The
+    // drawn nav is `mockup-source/BecomeAgent.dc.html:26-27`:
+    // `.links a.on{color:#0B3B26}` plus the 2px `::after` rule. A bolder
+    // `aria-current` label measured 1px wider ("Become an Agent" 153 against the
+    // drawing's 152 at 1440) and pushed the whole centred link row 1px left.
+    // The state still carries two signals — brand ink and the rule — never
+    // colour alone. See docs/drawing-corrections.md (Step 2b, nav label).
     const navbar = fs.readFileSync(path.resolve(repoRoot, 'src/components/Navbar.tsx'), 'utf8');
-    expect(navbar, 'the active destination must differ in weight, not only in colour')
+    expect(navbar, 'the active destination must be marked for assistive tech, not only painted')
       .toContain('aria-current={destination.active ? \'page\' : undefined}');
     const components = fs.readFileSync(path.resolve(repoRoot, 'src/styles/r4m-ui/components.css'), 'utf8');
     expect(components, 'the active destination adds a 2px rule under the label')
       .toContain('.r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}');
-    expect(components, 'the active destination also changes weight')
-      .toContain('.r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}');
+    expect(components, 'the active destination carries the brand ink plus the rule, never colour alone')
+      .toContain('.r4m-ui .links button[aria-current="page"]{color:#0B3B26}');
   });
 });
 

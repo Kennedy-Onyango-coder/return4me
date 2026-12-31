@@ -153,17 +153,23 @@ describe('UX-02 active route (never colour alone, never stale)', () => {
     expect(navbar).not.toMatch(/aria-current="page"/);
   });
 
-  it('carries the active state with weight + rule + colour, not colour alone', () => {
-    // The artboard's active destination: stronger weight, brand ink and a 2px
-    // rule under the label — three signals, none of them colour-only.
-    expect(componentsCss).toContain('.r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}');
+  it('carries the active state with a rule + colour, not colour alone', () => {
+    // The artboard's active destination: brand ink and a 2px rule under the
+    // label. The drawn rule is `mockup-source/BecomeAgent.dc.html:26`
+    // `.links a.on{color:#0B3B26}` — no extra weight; a bolder `aria-current`
+    // label measured 1px wider and pushed the centred `.links` row 1px left.
+    // The state is still two signals, never colour alone.
+    expect(componentsCss).toContain('.r4m-ui .links button[aria-current="page"]{color:#0B3B26}');
     expect(componentsCss).toContain('.r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}');
     expect(componentsCss).toContain('.r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}');
   });
 
   it('uses the artboard palette, never an off-brand nav state', () => {
     expect(navbar).not.toMatch(/primary-green/);
-    expect(componentsCss).toContain('.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px');
+    // `align-items:flex-start` is the drawing's own behaviour for `.links a`
+    // (label at the padding edge of a stretched flex item); a centred <button>
+    // label sat 18px low on the 390px stacked row. See docs/drawing-corrections.md.
+    expect(componentsCss).toContain('.r4m-ui .links button{position:relative;display:inline-flex;align-items:flex-start;padding:10px 14px');
     expect(indexCss).toMatch(/--appearance-primary:/);
     expect(indexCss).toMatch(/--appearance-primary-foreground:/);
   });
