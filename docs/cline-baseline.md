@@ -215,3 +215,14 @@ finding on this branch, and neither failure touches a line this branch changed.
 
 The three files together, alone: `npx vitest run <the three files>` →
 **3 files / 37 tests passed**, 69s, exit 0.
+
+A second full run after the two re-pins (14:16-14:47, 1882s, alone):
+
+```
+ Test Files  1 failed | 468 passed (469)
+      Tests  1 failed | 7836 passed (7837)
+```
+
+The one failure is `serverBootGuardP2A4.test.ts` again, the 60s timeout above —
+an import-time margin, not an assertion, and green when the file runs alone.
+Nothing else in 7836 tests failed.
