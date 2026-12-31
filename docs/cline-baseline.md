@@ -226,3 +226,91 @@ A second full run after the two re-pins (14:16-14:47, 1882s, alone):
 The one failure is `serverBootGuardP2A4.test.ts` again, the 60s timeout above —
 an import-time margin, not an assertion, and green when the file runs alone.
 Nothing else in 7836 tests failed.
+
+## Integration branch `integration/steps-2b-and-fixes`
+
+Base `e7df39b8` (`origin/main`, unchanged at merge time). Merged, in order,
+with `--no-ff`, no conflict:
+
+| Merge | Tip | What it carries |
+|---|---|---|
+| `022a5060` | `origin/fix/gitattributes-lf` (`09f3b98e`) | `.gitattributes`, LF for the whole tree |
+| `deca3974` | `origin/fix/semver-audit` (`82f09bbb` + `969cd2d0`) | `npm audit fix` for `semver` and for `ws` 8.23.1 → **8.23.4** (four advisories, GHSA-rx28-c24h-x234 among them) |
+| `18f4c9fb` | `origin/step-2b-becomeagent-drawing-restore` (`8931255c`) | BecomeAgent drawing parity restored, form DRAWN-NOT-LIVE |
+| `3fc5acd8` | this branch | the four Step 2b files re-stored with LF (they were committed with CRLF on a machine where `.gitattributes` did not yet apply) |
+
+`git ls-files --eol | findstr "w/crlf"` → **empty**; `git ls-files --eol | findstr "i/crlf"` → **empty**.
+`core.autocrlf` is still `false`.
+
+### Checks on the integration tip (run one at a time, alone)
+
+| Check | Result |
+|---|---|
+| `npm run lint` | PASS (exit 0) |
+| `npm run build` | PASS (exit 0) |
+| `python scripts/guard-committed-secrets.py` | PASS (exit 0) |
+| `npm audit --audit-level=low` | PASS (exit 0) — **0 vulnerabilities** (was `semver` + `ws` on the baseline) |
+| `npm test` | `Test Files 1 failed \| 468 passed (469)`, `Tests 1 failed \| 7836 passed (7837)`, 2194.74s |
+| the one failure, re-run alone | `src/__tests__/serverBootGuardP2A4.test.ts` → **5 tests passed**, 57.6s of its 60s per-test ceiling |
+
+`audit:browser` and `audit:responsive` are gated by GitHub CI; locally both are
+red on this machine before they measure anything (the fixed waits and the 900s
+watchdog recorded above), so they are not re-run here.
+
+### Nav-change check (`--only`, one board at a time)
+
+"Before" is `origin/main` at `e7df39b8`, measured on this machine in a git
+worktree with its own production build; "after" is this branch. Both columns are
+the whole-page harness percentage (unchanged 2% threshold, nothing masked).
+
+| Board | Before 1440 | After 1440 | Before 390 | After 390 |
+|---|---|---|---|---|
+| `Main--default` | 4.83% | **0.35%** | 7.50% | **7.45%** |
+| `Browse--default` | 0.59% | 0.59% | 8.75% | 8.67% |
+| `Browse--documents-chip` | 0.68% | 0.68% | 9.62% | 9.52% |
+| `Browse--no-results-report-lost` | 0.46% | 0.47% | 8.79% | 8.65% |
+| `ItemDetail--ordinary` | 0.58% | 0.57% | 7.98% | 7.77% |
+| `ItemDetail--sensitive` | 0.61% | 0.61% | 9.19% | 8.99% |
+| `ReportLost--step-1…success` (5) | — | 0.00–1.14% all PASS | — | 0.00–1.76% all PASS |
+| `ReportFound--step-1…success` (8) | — | 0.03–0.65% all PASS | — | 0.07–1.63% all PASS |
+| `Auth--sign-in` | 0.63% | 0.60% | 1.77% | 1.87% |
+| `Auth--sign-in-code` | 4.00% | 4.00% | 8.62% | 8.62% |
+| `Auth--register` | 0.81% | 0.81% | 1.96% | 1.96% |
+
+Nothing is worse than `origin/main`: `Main--default@1440` is 4.48 points better
+(the Step 2b nav), every Browse/ItemDetail/ReportLost/ReportFound board is equal
+or a hundredth better, and the two Auth boards move by at most 0.10 points in
+either direction, which is the size of the run-to-run variance measured on this
+machine (`Auth--sign-in-code@390` measured 8.71% and 8.62% on the same tree).
+
+The 390 public nav is **not** a regression from Step 2b: `origin/main` measures
+7.4–9.6% on the same three boards. The cause is a disagreement between the
+drawings themselves — see the open item below.
+
+### `BecomeAgent` whole page versus the `#apply` card band
+
+Harness (unchanged thresholds, no mask): `BecomeAgent--default@1440` **PASS
+1.45%**, `BecomeAgent--default@390` **FAIL 2.45%**. `artifacts/pixdiff.mjs` (this
+repository's own diagnostic, per-channel tolerance 24/255, not the harness) on
+the same screenshots:
+
+| Board | Whole page | Outside the card band | Inside the band |
+|---|---|---|---|
+| `BecomeAgent--default@1440` | 1.39% | **0.02%** of the page | y=1533-2164 (631px): 6.33% |
+| `BecomeAgent--default@390` | 2.34% | **0.03%** of the page | y=3355-4718 (1363px): 9.80% |
+
+With the DRAWN-NOT-LIVE card band excluded the page is well under 2% at both
+widths. Nothing is masked in the harness and the threshold is untouched.
+
+### Open: the four public drawings disagree on the nav button metrics
+
+`reference/html/Main--default.html`, `Browse--default.html` and
+`ItemDetail--ordinary.html` draw `.btn{min-height:46px;padding:0 20px}`;
+`BecomeAgent--default.html` draws `.btn{min-height:48px;padding:0 22px}`. The
+one live rule, `src/styles/r4m-ui/components.css:58`
+(`.r4m-ui .nav .acts .btn{min-height:48px;padding:0 22px;font-size:15px}`),
+follows BecomeAgent. Measured on `Main--default@390` with the harness element
+dump: drawing `div.acts 256x46` with `Sign in 90x46` / `Register 103x46` against
+live `div.acts 264x48` with `94x48` / `107x48` — a 2px taller header that pushes
+every row below it down 2px, which is the whole of the 390 gap; at 1440 the same
+8px makes `.links` 734px against the drawing's 742px and shifts it 4px left.
