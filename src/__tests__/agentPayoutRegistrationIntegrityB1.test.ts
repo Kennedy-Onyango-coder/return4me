@@ -300,11 +300,16 @@ describe('A. the registration form offers ONE supported method and one phone fie
 
   it('keeps the PUBLIC become-an-agent page honest about the same contract', () => {
     // The page states what the application asks for. B1 changed that, so it must
-    // not still advertise the refused methods as accepted. The pinned prefix is
-    // preserved, so the existing public-page suite is unaffected.
-    expect(BECOME_AGENT).toContain('An M-Pesa payout number');
-    expect(BECOME_AGENT).toContain('a personal M-Pesa phone number');
-    expect(BECOME_AGENT).toMatch(/not supported at launch/i);
+    // not still advertise the refused methods as accepted. Step 2b restored the
+    // drawing, and the drawing makes the same statement in its own words
+    // (`reference/jsx/BecomeAgent--default.tsx:222`): "A Personal M-Pesa number
+    // (Till, Paybill and Pochi la Biashara aren't supported)". The intent is
+    // unchanged and still pinned here — the one supported destination is named,
+    // and the refused methods are named as refused.
+    expect(BECOME_AGENT).toContain(
+      "A Personal M-Pesa number (Till, Paybill and Pochi la Biashara aren't supported)",
+    );
+    expect(BECOME_AGENT).toMatch(/aren't supported/i);
   });
 });
 

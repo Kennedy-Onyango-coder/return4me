@@ -64,7 +64,7 @@ const handoverSteps: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Keep it safe',
-    body: 'The item shows as \u201Cin your custody\u201D until the owner claims and pays.',
+    body: 'The item shows as "in your custody" until the owner claims and pays.',
   },
   {
     title: "Match the owner's national ID",

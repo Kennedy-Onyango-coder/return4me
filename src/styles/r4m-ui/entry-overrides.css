@@ -369,15 +369,13 @@
 .r4m-ui[data-r4m-page="become-agent"] .ba-how {
   padding-top: 110px;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-how {
-  margin-top: -1px;
-}
-@media (max-width: 760px) {
-  .r4m-ui[data-r4m-page="become-agent"] .ba-how {
-    position: relative;
-    top: 1px;
-  }
-}
+/* The drawing stacks these sections with no vertical margin: every drawn
+   `section.wrap` is `paddingTop:110px` and nothing else
+   (`reference/jsx/BecomeAgent--default.tsx:88,131`). A -1px `.ba-how` margin
+   (and its +1px phone counter-shift) used to sit here as a patch for a 1px
+   offset that no longer exists; it pulled the whole #apply card, the FAQ and
+   the footer 1px off the drawing. Removed so each section starts where the
+   drawing starts it. */
 .r4m-ui[data-r4m-page="become-agent"] .ba-why h2 {
   max-width: 720px;
   margin: 12px 0 0;
@@ -547,8 +545,10 @@
 }
 @media (max-width: 960px) {
   .r4m-ui[data-r4m-page="become-agent"] .ba-applycard {
-    /* Same rule at the drawn phone height. */
-    min-height: 1253px;
+    /* Same rule at the drawn phone box: the drawn card runs 3465.4 → 4717.9 at
+       390, i.e. 1252.5px. Whole pixels were tried first: 1253 put the FAQ 1px
+       low, 1252 put it 1px high and shortened the page. */
+    min-height: 1252.5px;
   }
 }
 .r4m-ui[data-r4m-page="become-agent"] .ba-applycopy {
@@ -621,7 +621,11 @@
   align-self: flex-start;
 }
 .r4m-ui[data-r4m-page="become-agent"] .ba-faq {
-  margin-top: 2px;
+  /* No drawn margin between the #apply card and the FAQ: the drawing's FAQ
+     section is the same `section.wrap` + `paddingTop:110px`
+     (`reference/jsx/BecomeAgent--default.tsx:352`). A 2px `margin-top` here
+     was a patch, not a drawn value, and moved the FAQ and footer off the
+     drawing. */
   padding-top: 110px;
   padding-bottom: 110px;
 }

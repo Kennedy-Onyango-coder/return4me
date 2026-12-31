@@ -95,11 +95,20 @@ export const translations = {
     adminBtn: 'Admin Console',
     // Phase 8.1 — public navigation labels. "Become an Agent" is the public
     // entry to the agent journey (it leads to the marketing surface, which in
-    // turn opens /agent_portal); "Sign In" is the single public authentication
+    // turn opens /agent_portal); "Sign in" is the single public authentication
     // entry that offers the Owner/Claimant and Agent paths. The internal label
     // above ('Agent Portal') is retained for non-navigation use only.
+    //
+    // The drawn public nav writes "Sign in" (sentence case), not "Sign In":
+    // reference/jsx/BecomeAgent--default.tsx:33-35 and the second drawn board
+    // that shows the signed-out pair both draw `btn btn-g` + "Sign in". The
+    // capitalised form was live-only copy, and the lowercase "i" is also what
+    // sets the outline button's drawn width (the "Sign in"/"Sign In" advance
+    // differs by a fraction of a pixel, which pushed the whole drawn link row
+    // 1px left and broke the BecomeAgent nav band at 1440). Restored to the
+    // drawing; docs/drawing-corrections.md records the change.
     becomeAgentBtn: 'Become an Agent',
-    signInBtn: 'Sign In',
+    signInBtn: 'Sign in',
     appearanceLabel: 'Appearance',
     appearanceLight: 'Light',
     appearanceDark: 'Dark',

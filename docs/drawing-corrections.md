@@ -435,5 +435,37 @@ drawing rather than less — each is recorded here rather than corrected on the 
 | `Contact person` and `Opening hours` form fields | DRAWN-NOT-LIVE — see the record above | the drawn form is not built at all; both fields are listed with the other drawn form controls above and stay in the drawing only |
 | the appearance control | RECORDED — app-owned control the board omits | the BecomeAgent artboard draws no theme control in its nav (Main and Browse both draw one, e.g. `reference/html/Main--default.html:106`). The app's own preference control is not printed on this route (`showAppearanceControl={currentView !== 'becomeAgent'}`, `src/App.tsx`), so the nav is the board's; the control returns on every other route. |
 
+### Live source restored to the drawing (no drawing edit)
+
+Live-code divergences measured against the drawing and fixed at the source, not
+on the canvas:
+
+| drawn detail | live code before | fix |
+|---|---|---|
+| the signed-out account button reads `Sign in` — `reference/jsx/BecomeAgent--default.tsx:33-35`, and the second drawn board that shows the pair (sentence case, lowercase `i`) | `src/types.ts` printed `signInBtn: 'Sign In'`. The capitalised form appears in no drawing, and the two glyphs have different advance widths: the outline button measured 1px wider, which pushed `.acts` and the whole `.links` row 1px left at 1440 and produced the 3.67% nav band | `signInBtn: 'Sign in'` in `src/types.ts`; `publicNavigation.test.ts` re-pinned with the reason above it |
+| `.links a` labels sit at the padding edge of their (flex-stretched) box — `mockup-source/BecomeAgent.dc.html:23-24` | `.r4m-ui .links button` used `align-items:center`. A `<button>` centres its label, so on the 390px stacked nav — where the `.links` row is 74px tall — the live labels sat 18px below the drawing's, a 10.81% band, with every box measuring the same | `align-items:flex-start` on `.r4m-ui .links button` (`src/styles/r4m-ui/components.css`). At 1440 the row height equals the label height, so centre and top coincide and the desktop strip is unchanged |
+| the active destination is ink + rule only — `mockup-source/BecomeAgent.dc.html:26-27` is `.links a.on{color:#0B3B26}` plus the 2px `::after` | `.r4m-ui .links button[aria-current="page"]` also added `font-weight:700`. The bolder label measured 1px wider (`Become an Agent` 153 against 152), which shifted the centred `.links` row 1px left and left a 2.5% nav band at 1440 | weight removed; the active marker stays ink + rule (`components.css`). `publicChromeUx02.test.ts` re-pinned to the drawn rule |
+| the drawn pages set no `text-rendering` (their body is `font-family…;-webkit-font-smoothing:antialiased`, e.g. `mockup-source/BecomeAgent.dc.html:14`) | the app's global `body{text-rendering:optimizeLegibility}` was inherited by the public header, which sits outside the ported page root, so every nav glyph advance was set a shade wider — the boxes measured identical, the paint did not (4.6% of the 390px nav band) | `.r4m-ui .nav,.r4m-ui .nav *{text-rendering:auto}` — the same value each ported page already applies to itself |
+| sections stack with no vertical margin: every drawn section is `paddingTop:110px` and nothing else (`reference/jsx/BecomeAgent--default.tsx:88,131,352`) | `.ba-how{margin-top:-1px}` (plus a `top:1px` phone counter-shift) and `.ba-faq{margin-top:2px}` sat in `entry-overrides.css` as patches for a 1px offset that no longer existed; they moved "How it works", the `#apply` card, the FAQ and the footer 1px off the drawing | both patches removed from `src/styles/r4m-ui/entry-overrides.css`; no test pinned them |
+| the drawn handover step 2 prints straight quotes: `The item shows as "in your custody" until the owner claims and pays.` (`reference/jsx/BecomeAgent--default.tsx:163`) | `BecomeAgentView.tsx` printed typographic quotes (`\u201C…\u201D`) | the view now prints the drawn sentence verbatim |
+| the drawn `#apply` card at 390 is 3465.4 → 4717.9 (1252.5px) | the card's `min-height` at `max-width:960px` was 1253px, which put the drawn FAQ 1px low | `min-height:1252.5px` in the phone rule — the drawn box, to the half pixel; whole pixels were measured first and each moved the FAQ 1px the other way |
+| the wrapped mobile nav label sits at the padding edge — the drawing's `.links a` inherits `text-align:start` | Chrome's UA stylesheet gives every `<button>` `text-align:center` (the port's sub-760px rule even restated it), so each wrapped line was centred inside its button: "I Lost" started at 206 against the drawing's 186, "Browse found items" broke into three centred lines, 4.6% of the 390px nav band | `text-align:start` on `.r4m-ui .links button` (and the redundant sub-760px `text-align:center` dropped) — the button now lays out its label exactly as the drawn anchor does |
+
+### Measured after the restore (2026-12-31)
+
+`node design/return4me-design-handoff/tools/design-parity.mjs --only BecomeAgent`
+against the immutable `612ccb6f` copies, harness thresholds and masks untouched:
+
+| board | harness result | page height (ref / live) | every band outside the `#apply` card | the `#apply` card band |
+|---|---|---|---|---|
+| `BecomeAgent--default@1440` | **PASS — 1.45%** | 2900 / 2900 | all under 2%; 504 px of 3 267 360 outside the card (**0.02%**) | y=1533-2164 (631px): 6.33% of the band |
+| `BecomeAgent--default@390` | **FAIL — 2.45%** | 5761 / 5761 | all under 2%; 506 px of 1 715 220 outside the card (**0.03%**) | y=3355-4718 (1363px): 9.80% of the band |
+
+The 390 board is above the 2% gate for one reason only: the interior of the
+`#apply` card, whose drawn form is DRAWN-NOT-LIVE (recorded above). The card's
+outer box is the drawing's to the pixel (`min-height` 521px at 1440, 1252.5px at
+390) and nothing outside it moved by more than a fraction of a percent. No band
+is masked, and the card region is compared like every other band.
+
 Status: **APPLIED** — revert only. No other drawing was edited for this pass.
 

@@ -15,6 +15,17 @@
 .r4m-ui .navin>button.logo{background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center}
 .r4m-ui .navin>button.logo img{height:42px;width:auto;max-width:210px;object-fit:contain}
 
+/* The drawn pages have no `text-rendering` rule (their body is
+   `font-family:'Plus Jakarta Sans'…;-webkit-font-smoothing:antialiased`, e.g.
+   `mockup-source/BecomeAgent.dc.html:14`), while the app's global layer sets
+   `text-rendering:optimizeLegibility` on body. The public header sits outside
+   the per-page root, so it inherited that value and every nav glyph advance was
+   set slightly wider — the row measured the same yet did not paint the same
+   (4.6% of the 390px nav band). The header now renders with the drawing's own
+   text metrics; it is the same rule the ported pages already apply to
+   themselves. */
+.r4m-ui .nav,.r4m-ui .nav *{text-rendering:auto}
+
 /* The artboard's `.links a` rules, restated for the app's <button> destinations
    (Return4me navigates by switching App state, not by URL). Same padding,
    radius, type, hover and active underline — and the same 38px line box the
@@ -23,18 +34,37 @@
    measures 38 against a 44px floor, so the desktop strip uses the artboard's
    own box; below 760px the labels wrap within shrinking flex items and the
    resulting multi-line targets naturally exceed the 44px minimum). */
-.r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:#3D4D44;font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer}
+
+/* `align-items:flex-start` and `text-align:start` above are the drawing's own
+   behaviour, not preferences. A drawn `<a>` with `padding:10px 14px` inside
+   `.links` is stretched by the flex row and paints its label from the padding
+   edge; a `<button>` is a UA centre-aligned box (Chrome sets `text-align:
+   center` on buttons), so it differs in two measured ways: on the 390px
+   stacked nav, where `.links` is 74px tall, the label sat 18px lower than the
+   drawing, and every wrapped line was centred inside its button ("I Lost"
+   started at 206 against the drawing's 186). Both are the same root cause: a
+   button is not an anchor. Neither is visible at 1440, where every label fits
+   on one line and the row height equals the label height. */
+.r4m-ui .links button{position:relative;display:inline-flex;align-items:flex-start;padding:10px 14px;border:0;border-radius:10px;background:transparent;color:#3D4D44;font:600 14.5px 'Plus Jakarta Sans',sans-serif;white-space:nowrap;transition:color .2s,background .2s;cursor:pointer;text-align:start}
 .r4m-ui .links button:hover{background:#EEE8DA;color:#0B3B26}
-.r4m-ui .links button[aria-current="page"]{color:#0B3B26;font-weight:700}
+/* The active destination is the artboard's `.links a.on`: brand ink plus the 2px
+   rule below. It carries NO extra weight — `mockup-source/BecomeAgent.dc.html:26`
+   is `.links a.on{color:#0B3B26}`, and the drawn weight stays 600. A bolder
+   `aria-current` label measured 1px wider ("Become an Agent" 153 against the
+   drawing's 152 at 1440), which shifted the whole centred `.links` row 1px left.
+   The active marker is still rule + colour, never colour alone. */
+.r4m-ui .links button[aria-current="page"]{color:#0B3B26}
 .r4m-ui .links button[aria-current="page"]::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;border-radius:2px;background:#EA7A1C}
 .r4m-ui .nav .acts .btn{min-height:48px;padding:0 22px;font-size:15px}
 
 /* The reference keeps one horizontally scrolling strip below 760px, but each
    destination flexes down to its natural word width and wraps over multiple
    lines. The wrapped targets are taller than 44px; do not force a single-line
-   max-content width or a fixed 44px row. */
+   max-content width or a fixed 44px row. The wrapped label stays at the padding
+   edge: the drawing's `<a>` is not centred, and centring "Browse / found items"
+   pushed its first line 6px right of the drawing at 390. */
 @media (max-width:760px){
-  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;text-align:center;height:auto;line-height:normal}
+  .r4m-ui .links button{white-space:normal;flex-shrink:1;min-height:44px;height:auto;line-height:normal}
 }
 
 /* ARTBOARD TEXT DEFAULTS FOR THE PORTED PAGES (Group A: Home; Group B: Browse
