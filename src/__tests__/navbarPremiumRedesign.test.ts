@@ -32,7 +32,7 @@ describe('premium global navigation redesign', () => {
     expect(navbar).toContain("active: currentView === 'becomeAgent'");
     // The strip's own look is the artboard's, declared once in the app layer.
     const components = read('styles/r4m-ui/components.css');
-    expect(components).toContain(".r4m-ui .links button{position:relative;display:inline-flex;align-items:center;padding:10px 14px");
+    expect(components).toContain(".r4m-ui .links button{position:relative;display:inline-flex;align-items:flex-start;padding:10px 14px");
   });
 
   it('exercises the artboard header in the browser audit without a disclosure control', () => {

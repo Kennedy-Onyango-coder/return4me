@@ -369,15 +369,13 @@
 .r4m-ui[data-r4m-page="become-agent"] .ba-how {
   padding-top: 110px;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-how {
-  margin-top: -1px;
-}
-@media (max-width: 760px) {
-  .r4m-ui[data-r4m-page="become-agent"] .ba-how {
-    position: relative;
-    top: 1px;
-  }
-}
+/* The drawing stacks these sections with no vertical margin: every drawn
+   `section.wrap` is `paddingTop:110px` and nothing else
+   (`reference/jsx/BecomeAgent--default.tsx:88,131`). A -1px `.ba-how` margin
+   (and its +1px phone counter-shift) used to sit here as a patch for a 1px
+   offset that no longer exists; it pulled the whole #apply card, the FAQ and
+   the footer 1px off the drawing. Removed so each section starts where the
+   drawing starts it. */
 .r4m-ui[data-r4m-page="become-agent"] .ba-why h2 {
   max-width: 720px;
   margin: 12px 0 0;
@@ -523,35 +521,111 @@
   flex: none;
   color: #145236;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-after {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid #E4DDCC;
+/* The drawn `#apply` card: the white application surface between the cream
+   "What you'll need" panel and the FAQ. Its frame, padding, radius, border and
+   type are the artboard's. The form the board draws inside it is not built: see
+   the DRAWN-NOT-LIVE record in docs/drawing-corrections.md (GROUP D). */
+.r4m-ui[data-r4m-page="become-agent"] .ba-apply {
+  padding-top: 110px;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-after h4 {
+.r4m-ui[data-r4m-page="become-agent"] .ba-applycard {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  padding: 44px;
+  border: 1px solid #E4DDCC;
+  border-radius: 32px;
+  background: #fff;
+  /* The drawn card is 521px tall at 1440 because its form column fills it. The
+     live column is the registration steps (DRAWN-NOT-LIVE above), which is
+     shorter, so the card holds the drawing's height and the FAQ and footer
+     below it keep the drawing's rhythm. The card band is the one band of this
+     board allowed to differ; the bands under it must not move. */
+  min-height: 521px;
+}
+@media (max-width: 960px) {
+  .r4m-ui[data-r4m-page="become-agent"] .ba-applycard {
+    /* Same rule at the drawn phone box: the drawn card runs 3465.4 → 4717.9 at
+       390, i.e. 1252.5px. Whole pixels were tried first: 1253 put the FAQ 1px
+       low, 1252 put it 1px high and shortened the page. */
+    min-height: 1252.5px;
+  }
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applycopy {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applycopy h2 {
   margin: 0;
-  color: #0B3B26;
-  font-size: 15px;
+  color: #0F2419;
+  font-size: 40px;
   font-weight: 800;
+  line-height: 1.04;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-after ol {
+.r4m-ui[data-r4m-page="become-agent"] .ba-applycopy p {
+  margin: 0;
+  color: #3D4D44;
+  line-height: 1.6;
+}
+/* The drawn application form is NOT built (DRAWN-NOT-LIVE, docs/
+   drawing-corrections.md GROUP D). The card keeps the drawing's frame, eyebrow,
+   heading and paragraph, and its right-hand column carries the three things
+   registration at /agent_portal really is, then one primary real link to it. */
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps {
+  display: flex;
+  flex: 2 1 520px;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps p {
+  margin: 0;
+  color: #3D4D44;
+  line-height: 1.6;
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps ol {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 8px 0 0;
-  padding-left: 18px;
-  color: #3D4D44;
-  font-size: 14px;
-  line-height: 1.55;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ba-applystep;
 }
-.r4m-ui[data-r4m-page="become-agent"] .ba-after p {
-  margin: 10px 0 0;
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
   color: #3D4D44;
-  font-size: 13.5px;
   line-height: 1.55;
+  counter-increment: ba-applystep;
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps li::before {
+  content: counter(ba-applystep);
+  display: flex;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: #E3EFE6;
+  color: #0B3B26;
+  font-size: 13px;
+  font-weight: 800;
+}
+.r4m-ui[data-r4m-page="become-agent"] .ba-applysteps .btn {
+  align-self: flex-start;
 }
 .r4m-ui[data-r4m-page="become-agent"] .ba-faq {
-  margin-top: 2px;
+  /* No drawn margin between the #apply card and the FAQ: the drawing's FAQ
+     section is the same `section.wrap` + `paddingTop:110px`
+     (`reference/jsx/BecomeAgent--default.tsx:352`). A 2px `margin-top` here
+     was a patch, not a drawn value, and moved the FAQ and footer off the
+     drawing. */
   padding-top: 110px;
   padding-bottom: 110px;
 }
@@ -577,9 +651,6 @@
   color: #3D4D44;
   font-size: 15px;
   line-height: 1.6;
-}
-.r4m-ui[data-r4m-page="become-agent"] .ba-faqhead .btn {
-  margin-top: 16px;
 }
 .r4m-ui[data-r4m-page="become-agent"] .ba-faqbody {
   flex: 2 1 560px;
