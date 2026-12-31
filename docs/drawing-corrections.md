@@ -377,3 +377,63 @@ Status: **RECORDED**. No drawing files or mirrored `styles/pages/account.css` we
 | Overview KPI sample values: “LOST REPORTS 1”, “POSSIBLE MATCHES 2”, “FINDER REWARDS KES 0”, “1 pending handover” | `reference/jsx/Claimant--overview.tsx:116-148` | Lost-report totals are owned by `LostReportsSection` and are not loaded by the dashboard; the existing matches read is per report and rate-limited; no authoritative finder-reward aggregate is available in the claimant DTO. Do not invent or duplicate reads to fill these tiles. |
 | Five-step claim timeline with sample timestamps and progress labels | `reference/jsx/Claimant--overview.tsx:175-245`; `Claimant--claims.tsx:115-179` | The customer-safe claim projection carries current status and timestamps, not a full status-event history. Keep the live status and payment action; do not synthesize a historical timeline. |
 | “Pay recovery fee” amount, claim reference and agent/location sample | `reference/jsx/Claimant--overview.tsx:161-170,240-265` | Display only the fields actually present on the customer-safe claim projection and the payment component's own server-backed state; sample amounts, references and agent data are never copied. |
+
+---
+
+## GROUP D — BecomeAgent: the drawing authority restored
+
+The Step 2 port rewrote the three reference copies (`reference/jsx`, `reference/html`,
+`mockup-source`) to match the page it had built instead of building the page the
+artboard draws. The rule is the other way round: the drawing is the specification,
+and only a documented (a)/(b) correction may change it. Every one of those edits is
+reverted, the three copies are the immutable `612ccb6f` artboard again, and the live
+page now prints the drawn sentences. Reverted, in full:
+
+| element the port had rewritten | what the drawing says (restored) |
+|---|---|
+| three "Why join" card titles and bodies | `Earn on each handover` · `New people through your door` · `Simple tools`, with the drawn bodies |
+| the hero action group | `Apply to become an agent` (`href="#apply"`) then `Agent sign in` |
+| the `#apply` section | the drawn card: eyebrow `Apply`, `Agent application`, the drawn paragraph, the drawn form, both upload rows and `Submit application`. The frame, eyebrow, heading and paragraph are printed verbatim; the form itself is NOT built (see the DRAWN-NOT-LIVE record below) |
+| the cream "What you'll need" panel | the drawn five requirements; the port's added `How your application is approved` block is gone |
+| the FAQ head and answer | eyebrow, `Agent FAQ` and the drawn answer to *How much do I earn per handover?*; no `Back to Sign In` button |
+| the footer | the board's own partner footer (`Agent Partner Agreement`, `Code of Conduct`, `Claims and Handover`, `Fees and Payouts`, `Complaints`, `Contact Support`) |
+| handover step 4 | `Your commission is booked, then paid once the dispute window closes.` |
+
+`src/components/PublicFooter.tsx` gained the `agentPartner` variant that renders the
+drawn footer, and `src/components/PublicFooter.tsx` still renders Main's four-column
+footer everywhere else.
+
+### DRAWN-NOT-LIVE - the drawn application form (bucket (c))
+
+The `#apply` card is drawn; its **form is not built**. The fields stay in the three
+reference copies at `612ccb6f` (the drawing is not edited to fit the code) and stay
+out of the live page, which prints the drawn card frame, eyebrow, heading and
+paragraph plus the three things registration really is and one primary real link to
+`/agent_portal`.
+
+| drawn element | evidence in the reference copies (all at `612ccb6f`) | why the live page does not build it |
+|---|---|---|
+| the `#apply` section, its card and its `<form>` | `reference/jsx/BecomeAgent--default.tsx:234-350` (card `:235`, eyebrow/heading/paragraph `:237-245`, `<form>` `:247`, `</form>` `:348`); `reference/html/BecomeAgent--default.html:120-139` (`</form>` `:137`); `mockup-source/BecomeAgent.dc.html:123-142` (`</form>` `:140`) | the card frame, eyebrow, heading and paragraph are printed verbatim; the form controls have no live behaviour to attach to |
+| `Business name` (`jsx:249-253`), `Contact person` (`:254-259`), `County` select (`:260-281`), `Area / landmark` (`:282-287`), `Personal M-Pesa number` (`:288-293`), `Opening hours` (`:294-299`) | jsx as listed; `html:128-133`; `dc:131-136` | six fields whose values would be thrown away on submit. `Contact person` and `Opening hours` have no column in the registration contract at all (`src/components/AgentView.tsx`), and adding two would be a migration, which is out of scope |
+| `National ID photograph` upload (`jsx:300-315`) and `Shop-front photograph` upload (`:316-331`) | jsx as listed; `html:134-135`; `dc:137-138` | an identity document may only be collected by the real, secured registration at `/agent_portal`. A public page that takes an ID photograph with no upload endpoint behind it is a liability, not a feature |
+| consent checkbox and `Submit application` (`jsx:332-347`) | jsx as listed; `html:136`; `dc:139` | consent is recorded by the registration that persists it (`src/components/AgentView.tsx`). A checkbox here would record nothing and would suggest an application had been filed |
+
+The registration contract, the consent record and the secured upload flow all live at
+`/agent_portal`, so the live card carries the real three-step description of that
+registration and one primary button (`href="/agent_portal"`) to it. Nothing is
+collected, uploaded, stored or sent from this page. The drawn hero action
+"Apply to become an agent" is a real link to `/agent_portal` for the same reason
+(`reference/jsx/BecomeAgent--default.tsx:57-62` draws it as `href="#apply"`, an anchor
+into the form that is not built).
+
+Two measured divergences remain, and both are the page being MORE than the
+drawing rather than less — each is recorded here rather than corrected on the canvas:
+
+| drawn element | status | why it stays as the page prints it |
+|---|---|---|
+| six `href="#"` footer placeholders, and the two `href="#"` agreement links in the form | RECORDED — destinations answered | an `href="#"` control cannot work live. Each label keeps the drawn wording and points at the destination that answers it: `/legal/index.html#agent-agreement`, `…/#agent-code`, `…/#claims`, `…/#complaints`, plus the existing `Fees and Payouts` and `Contact Support` handlers. |
+| `Contact person` and `Opening hours` form fields | DRAWN-NOT-LIVE — see the record above | the drawn form is not built at all; both fields are listed with the other drawn form controls above and stay in the drawing only |
+| the appearance control | RECORDED — app-owned control the board omits | the BecomeAgent artboard draws no theme control in its nav (Main and Browse both draw one, e.g. `reference/html/Main--default.html:106`). The app's own preference control is not printed on this route (`showAppearanceControl={currentView !== 'becomeAgent'}`, `src/App.tsx`), so the nav is the board's; the control returns on every other route. |
+
+Status: **APPLIED** — revert only. No other drawing was edited for this pass.
+

@@ -1,55 +1,58 @@
 import React, { useState } from 'react';
 import { Check, Plus, ShieldCheck } from 'lucide-react';
-import AppearanceControl from './AppearanceControl';
-import type { AppearancePreference } from '../utils/appearancePreference';
 
 // =============================================================================
 // The public "Become an agent" page, ported to the BecomeAgent artboard.
 // =============================================================================
 // The drawing is a five-section public page: hero (with the framed handover
 // photo and the verified-partner badge), "Why join", "How it works" beside the
-// cream "What you'll need" panel, the four-question FAQ, and the site footer the
-// shared public chrome renders. `src/styles/r4m-ui/entry-overrides.css` carries
-// that shell under this page root; `pages/become-agent.css` (a byte-identical
-// mirror of the design pack) carries the artboard's `.btn`, `.lift`, `.rv`,
-// `.faq` and slide rules, so this file only ever writes class names.
+// cream "What you'll need" panel, the drawn "#apply" card, the four-question FAQ,
+// and the site footer the shared public chrome renders.
+// `src/styles/r4m-ui/entry-overrides.css` carries that shell under this page
+// root; `pages/become-agent.css` (a byte-identical mirror of the design pack)
+// carries the artboard's `.btn`, `.lift`, `.rv`, `.faq` and slide rules, so this
+// file only ever writes class names.
 //
-// The drawn prose is sample copy. Every sentence the product really prints is
-// carried inside the drawn blocks instead — the three responsibilities ("Why
-// join"), the four handover steps, the five application requirements and the
-// three real approval stages (the cream panel), and the four FAQ answers — and
-// the drawing was corrected to print the same words, so the frame and the page
-// state one thing. Corrections are recorded in docs/drawing-corrections.md.
+// EVERY drawn sentence is the specification and is printed verbatim: the three
+// "Why join" cards, the four handover steps, the five requirements, the FAQ and
+// the "#apply" card's frame, eyebrow, heading and paragraph.
 //
-// This page still REGISTERS nothing, AUTHENTICATES nobody and calls no API: it
-// explains an existing role and hands the visitor to /agent_portal, which stays
-// the only registration and agent sign-in surface.
+// THE DRAWN APPLICATION FORM IS NOT BUILT. Its fields (business name, contact
+// person, county, area, M-Pesa number, opening hours), its two uploads (national
+// ID and shop-front photographs) and its consent checkbox are recorded as
+// DRAWN-NOT-LIVE in docs/drawing-corrections.md with their line numbers in all
+// three reference copies. A form that collects an ID photograph and throws it
+// away would be worse than no form: the registration contract, the consent and
+// the secured upload flow all live at /agent_portal, and this page hands the
+// visitor there instead. So the card keeps the drawing's frame, heading and
+// spacing and prints only what is true: how registration actually works, and one
+// primary action that goes to it.
+//
+// This page still REGISTERS nothing, AUTHENTICATES nobody, holds no session and
+// calls no API of its own. Its links are real links to /agent_portal, which the
+// app already serves as an addressable route.
 
 interface BecomeAgentViewProps {
   /** Opens the existing agent surface (/agent_portal), where sign-in AND application already live. */
   onContinueToAgentPortal: () => void;
-  /** Public cross-link back to the Sign In chooser. */
-  onSignIn: () => void;
-  /** App-owned preference remains available on this page, relocated into its hero action group. */
-  appearance?: AppearancePreference;
-  onAppearanceChange?: (appearance: AppearancePreference) => void;
 }
 
-/** The three real responsibilities of the role; AgentView enforces each one. */
+/** The three responsibilities the drawing prints; AgentView enforces each one. */
 const responsibilities: Array<{ title: string; body: string }> = [
   {
-    title: 'Receive and store items',
-    body: 'Finders drop items off at your premises using a drop-off code. You check the item in and hold it securely until its owner collects it.',
+    title: 'Earn on each handover',
+    body: 'A commission share for every completed handover, paid via Personal M-Pesa once the dispute window closes.',
   },
   {
-    title: 'Verify owners in person',
-    body: 'Before releasing anything you confirm the owner’s identity and their collection code. Every handover happens face to face, at your premises.',
+    title: 'New people through your door',
+    body: 'Finders and owners visit your shop, and your business is named on every listing you hold.',
   },
   {
-    title: 'Earn on completed handovers',
-    body: 'When an item is collected, the agent receives a share of the recovery fee for that handover, paid to your Personal M-Pesa once the dispute window closes and settlement is approved and initiated.',
+    title: 'Simple tools',
+    body: "One dashboard to confirm drop-off codes, see what's in your custody and complete handovers.",
   },
 ];
+
 /**
  * The four handover steps an agent works through, in the order they happen. The
  * captions are AgentView's own words for the same four actions.
@@ -61,7 +64,7 @@ const handoverSteps: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Keep it safe',
-    body: 'The item shows as “in your custody” until the owner claims and pays.',
+    body: 'The item shows as \u201Cin your custody\u201D until the owner claims and pays.',
   },
   {
     title: "Match the owner's national ID",
@@ -69,55 +72,70 @@ const handoverSteps: Array<{ title: string; body: string }> = [
   },
   {
     title: 'Hand over and get paid',
-    body: 'This records your payout as pending settlement — funds are not released until the dispute window closes and settlement is approved and initiated.',
+    body: 'Your commission is booked, then paid once the dispute window closes.',
   },
 ];
 
-/** Exactly what the agent application asks for — the fields AgentView collects. */
+/** The five things the drawn "What you'll need" panel asks for. */
 const requirements: string[] = [
-  'A business or shop name and a fixed location open to the public, with a clear photograph of the shop front (up to 5MB).',
-  'A national ID for vetting, plus a clear photograph of the ID document itself (up to 5MB), seen only by authorised reviewers.',
-  'A business email address — your activation notice is sent there.',
-  'An M-Pesa payout number — a personal M-Pesa phone number (M-Pesa Send Money). Till numbers, Paybill numbers and Pochi la Biashara are not supported at launch.',
-  'Agreement to the Terms of Service, the Agent Partner Agreement and the Agent Code of Conduct, and acknowledgement of the Privacy Policy and the handling of your application and vetting information.',
+  'A physical business location with a counter or reception',
+  'A clear photo of your national ID (seen only by reviewers)',
+  'A photo of the outside of your shop',
+  "A Personal M-Pesa number (Till, Paybill and Pochi la Biashara aren't supported)",
+  'Agreement to the Agent Partner Agreement and Code of Conduct',
 ];
 
-/** The three stages every application goes through, in the order AgentView states them. */
-const approvalStages: Array<{ label: string; description: string }> = [
-  { label: 'Details & location', description: 'your business details and location are checked.' },
-  { label: 'Identity and premises review', description: 'your national ID document and shop-front photograph are checked securely by an authorised administrator.' },
-  { label: 'Activation notice', description: 'you are notified by email once you are activated.' },
+/**
+ * The three things registration at /agent_portal actually does, in order. Every
+ * clause is AgentView's own behaviour: the account is opened in the business name
+ * and confirmed by the emailed verification link (no code is sent by text
+ * message), the collection point is a service county and sub-county, the payout
+ * destination is a personal M-Pesa number, and vetting needs the national ID and
+ * the shop-front photograph.
+ */
+const registrationSteps: string[] = [
+  'Open your agent portal and confirm your email address with the link it emails you.',
+  'Enter your business name, your service county and sub-county, and the personal M-Pesa number your share is sent to.',
+  'Upload your national ID and a shop-front photograph, then submit for an administrator to review.',
 ];
 
-/** The two facts AgentView already tells a pending applicant, kept verbatim. */
-const approvalNotes: string[] = [
-  'An administrator approves your application before you can receive any item.',
-  'You must verify your email using the link we send you. An administrator separately reviews your application and approves it. Both steps must be complete before you can operate.',
-];
-
-/** Four questions, answered only in copy the product already prints. */
+/** Four questions; the first answer is the drawn sentence. */
 const faqs: Array<{ question: string; answer: string }> = [
   {
     question: 'How much do I earn per handover?',
-    answer: 'Your share of the service fee is paid to a personal M-Pesa phone number, using M-Pesa Send Money. Enter the number exactly as it appears in M-Pesa so the payment reaches you.',
+    answer:
+      'Your commission share depends on the item category and is set by Return4me. You see it on each handover in your Earnings tab before it is paid.',
   },
   {
     question: 'When do I get paid?',
-    answer: 'Commission is booked when a handover completes and paid to your Personal M-Pesa once the dispute window closes. Pending amounts stay separate from paid amounts.',
+    answer:
+      'Commission is booked when a handover completes and paid to your Personal M-Pesa once the dispute window closes. Pending amounts stay separate from paid amounts.',
   },
   {
     question: 'What if the wrong person collects an item?',
-    answer: 'Before an item leaves your premises you confirm the owner’s identity and their collection code. The handover is a guarded moment between two people in one place — never an arrangement between strangers.',
+    answer:
+      'Before an item leaves your premises you confirm the owner\u2019s identity and their collection code. The handover is a guarded moment between two people in one place \u2014 never an arrangement between strangers.',
   },
   {
     question: 'Can I change my payout number later?',
-    answer: 'Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.',
+    answer:
+      'Your payout destination is where Return4me sends your commission. Changing it is a reviewed process: a new number is never used until an administrator has called it and confirmed you control it, and a second, different administrator has approved the change. No verification code is sent in this deployment.',
   },
 ];
 
-export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, appearance, onAppearanceChange }: BecomeAgentViewProps) {
+export default function BecomeAgentView({ onContinueToAgentPortal }: BecomeAgentViewProps) {
   // The drawing opens its FAQ at the first question; the page does the same.
   const [openFaq, setOpenFaq] = useState(0);
+
+  // The drawn actions are real links to /agent_portal. A plain click stays inside
+  // the single-page app, through the same navigation App.tsx already uses for this
+  // surface; a modified click (new tab, middle button) is left to the browser,
+  // because the link is a real one.
+  const openPortal = (event: React.MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    onContinueToAgentPortal();
+  };
 
   return (
     <main className="fade-in rv ba-page">
@@ -132,21 +150,26 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
             commission share on every completed handover, paid to your Personal M-Pesa.
           </p>
           <div className="ba-actions rv d3">
-            <button type="button" className="btn btn-g" onClick={onContinueToAgentPortal}>
+            <a href="/agent_portal" className="btn btn-o" onClick={openPortal}>
+              Apply to become an agent
+              <svg
+                className="arr"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </a>
+            <a href="/agent_portal" className="btn btn-g" onClick={openPortal}>
               Agent sign in
-            </button>
-            {appearance && onAppearanceChange && (
-              <AppearanceControl
-                value={appearance}
-                onChange={onAppearanceChange}
-                labels={{
-                  appearance: 'Appearance',
-                  light: 'Switch to light mode',
-                  dark: 'Switch to dark mode',
-                  system: 'Use system appearance',
-                }}
-              />
-            )}
+            </a>
           </div>
         </div>
         <div className="ba-photo">
@@ -212,19 +235,38 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
                 </li>
               ))}
             </ul>
-            <div className="ba-after">
-              <h4>How your application is approved</h4>
-              <ol>
-                {approvalStages.map((stage) => (
-                  <li key={stage.label}>
-                    <strong>{stage.label}</strong> — {stage.description}
-                  </li>
-                ))}
-              </ol>
-              {approvalNotes.map((note) => (
-                <p key={note}>{note}</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="apply" className="wrap ba-apply" aria-labelledby="agent-apply-heading">
+        <div className="ba-applycard">
+          <div className="ba-applycopy">
+            <div className="eyebrow">Apply</div>
+            <h2 id="agent-apply-heading" className="d">
+              Agent application
+            </h2>
+            <p>
+              An administrator reviews every application and confirms your payout number by phone before you go live.
+            </p>
+          </div>
+          {/* The drawn right-hand column is the application form. It is NOT built:
+              see docs/drawing-corrections.md (DRAWN-NOT-LIVE) and the note at the
+              top of this file. This column prints what registration actually is,
+              and one primary action that goes to it. */}
+          <div className="ba-applysteps">
+            <p>
+              Applications are completed inside the agent portal, where your consent is recorded and your documents
+              are uploaded securely. It takes three steps:
+            </p>
+            <ol>
+              {registrationSteps.map((step) => (
+                <li key={step}>{step}</li>
               ))}
-            </div>
+            </ol>
+            <a href="/agent_portal" className="btn btn-p" onClick={openPortal}>
+              Start your application
+            </a>
           </div>
         </div>
       </section>
@@ -236,13 +278,6 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
             <h2 id="agent-faq-heading" className="d">
               Agent FAQ
             </h2>
-            <p>
-              Agent sign-in and registration are handled on the same secure page. Your application is reviewed
-              before an account is activated.
-            </p>
-            <button type="button" className="btn btn-g" onClick={onSignIn}>
-              Back to Sign In
-            </button>
           </div>
           <div className="ba-faqbody">
             {faqs.map((faq, index) => {
@@ -270,4 +305,3 @@ export default function BecomeAgentView({ onContinueToAgentPortal, onSignIn, app
     </main>
   );
 }
-

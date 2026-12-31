@@ -2004,12 +2004,20 @@ export default {
   // GROUP D audit and correction record. The drawing is a public marketing
   // shell, not a second authentication or registration surface:
   //
-  //   BecomeAgent--default — retain the hero/photo/partner panel, three "Why
-  //   join" cards, four-step operational rail, requirements checklist and FAQ.
-  //   Remove only the inert #apply application form and placeholder footer
-  //   anchors from the reference; /agent_portal remains the only registration
-  //   flow. The live page keeps its additional three-stage application review,
-  //   email-verification notes and three agent responsibilities.
+  //   BecomeAgent--default — the drawing is the specification and the page now
+  //   prints it: the hero with its "Apply to become an agent" action, the three
+  //   "Why join" cards, the four-step rail, the five requirements, the drawn
+  //   #apply card (frame, eyebrow, heading, paragraph) and the FAQ head/answer,
+  //   plus the board's own partner footer. The three reference copies are the
+  //   immutable 612ccb6f artboard.
+  //
+  //   The drawn application FORM is not built (DRAWN-NOT-LIVE, bucket (c)):
+  //   its six fields, its two uploads and its consent checkbox are recorded in
+  //   docs/drawing-corrections.md with their line numbers in all three copies,
+  //   and the live card replaces them with the three real registration steps and
+  //   one primary real link to /agent_portal — the only registration, sign-in,
+  //   consent and document-upload surface. That is the one band of this board
+  //   allowed to differ; every other band is the drawing.
   //
   //   Auth--sign-in / Auth--sign-in-code / Auth--register — three states of the
   //   SAME live page (/sign-in), reached by the drawn controls: the phone field
@@ -2029,7 +2037,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'the inert drawn application form and placeholder footer links are removed; the live page hands registration to /agent_portal, which remains the only registration surface, while keeping the three real approval stages and live-only responsibility copy',
+    note: 'the drawing is the specification again: the page prints the drawn hero Apply action, the three drawn responsibility cards, the drawn five requirements, the drawn #apply card (frame, heading, paragraph) and the drawn FAQ answer; the drawn application FORM is NOT built (DRAWN-NOT-LIVE, documented) so the page hands registration to /agent_portal and the card carries the three real registration steps plus one real link to that surface, the only registration, sign-in, consent and document-upload surface',
   },
   'Auth--sign-in': {
     route: '/sign-in',

@@ -13,6 +13,9 @@ interface PublicFooterProps {
    *  Main's four-column one. Both are artboard-accurate; the browse page gets the
    *  one its own board draws. */
   compact?: boolean;
+  /** GROUP D — the BecomeAgent artboard draws its own one-row footer: the
+   *  wordmark plate and six partner-policy links, and no bottom bar. */
+  agentPartner?: boolean;
 }
 
 /** One artboard footer link row. `onClick` entries are the destinations the app
@@ -74,8 +77,37 @@ export default function PublicFooter({
   onFeeSchedule,
   onReportLost,
   compact = false,
+  agentPartner = false,
 }: PublicFooterProps) {
   const columnStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '12px' };
+
+  // GROUP D — the BecomeAgent artboard's own footer. The six labels are the
+  // drawing's; each one points at the real destination that answers it, so no
+  // empty-hash placeholder anchor ships: the partner agreement and the code of
+  // conduct are anchors on the published legal page, as are claims, fees and
+  // complaints, and Contact Support opens the help surface.
+  if (agentPartner) {
+    return (
+      <footer className="foot" style={{ background: '#0B3B26', color: '#fff' }}>
+        <div
+          className="wrap"
+          style={{ paddingTop: '40px', paddingBottom: '40px', display: 'flex', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap', alignItems: 'center' }}
+        >
+          <div style={{ background: '#fff', borderRadius: '12px', padding: '8px 12px' }}>
+            <img src="/assets/logo_wordmark_transparent.png" alt="Return4me" style={{ height: '32px', width: 'auto' }} />
+          </div>
+          <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap' }}>
+            <FooterLink href="/legal/index.html#agent-agreement">Agent Partner Agreement</FooterLink>
+            <FooterLink href="/legal/index.html#agent-code">Code of Conduct</FooterLink>
+            <FooterLink href="/legal/index.html#claims">Claims and Handover</FooterLink>
+            <FooterLink onClick={onFeeSchedule}>Fees and Payouts</FooterLink>
+            <FooterLink href="/legal/index.html#complaints">Complaints</FooterLink>
+            <FooterLink onClick={() => onNavigate('help')}>Contact Support</FooterLink>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   // GROUP B — the COMPACT footer the Browse artboard draws: one row holding the
   // wordmark, the four policy destinations and the copyright line. The four

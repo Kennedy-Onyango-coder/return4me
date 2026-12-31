@@ -1023,6 +1023,9 @@ export default function App() {
            journey, addressable at /lost exactly like every other nav target. */
         onBrowseFound={() => navigate('/lost', 'owner')}
         isReportLostView={route.kind === 'reportLost'}
+        /* GROUP D — the BecomeAgent artboard draws no appearance control in its
+           nav, so this route is the one place the app's own control is not
+           printed. Everything else about the nav is the board's. */
         showAppearanceControl={currentView !== 'becomeAgent'}
       />)}
 
@@ -1284,12 +1287,7 @@ export default function App() {
                   `p-4 sm:p-8` wrapper this replaced pushed every section 32px in and
                   made the page taller than the drawing at both widths). The shared
                   public footer below is the real one the drawing asks for. */}
-              <BecomeAgentView
-                onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')}
-                onSignIn={() => goToView('signin')}
-                appearance={appearancePreference}
-                onAppearanceChange={setAppearancePreference}
-              />
+              <BecomeAgentView onContinueToAgentPortal={() => navigate('/agent_portal', 'agent')} />
             </R4mPage>
           )}
 
@@ -1351,6 +1349,8 @@ export default function App() {
         <PublicFooter
           /* GROUP B — the browse page draws its own compact artboard footer. */
           compact={currentView === 'owner'}
+          /* GROUP D — the BecomeAgent artboard draws its own partner footer. */
+          agentPartner={currentView === 'becomeAgent'}
         onNavigate={goToView}
         onPrivacy={() => setView('privacy')}
         onTerms={() => setView('terms')}
