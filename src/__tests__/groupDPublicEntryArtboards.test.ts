@@ -93,9 +93,11 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // The one element removed from the drawing is recorded, with its reason.
     expect(stateBlock('Auth--register')).toContain('docs/drawing-corrections.md');
     // Both closing rows are copy corrections, and both say so: the page never
-    // moved, the drawing did.
-    expect(stateBlock('Auth--sign-in-code')).toContain('DRAWING now draws that same sentence');
-    expect(stateBlock('Auth--register')).toContain('DRAWING now draws that statement');
+    // moved, the drawing did — and Step 1 then restored the drawings, so the
+    // notes have to say the correction is recorded and unapplied again, not
+    // that the artboard now prints the page's sentence.
+    expect(stateBlock('Auth--sign-in-code')).toContain('the restored drawing does not draw that sentence');
+    expect(stateBlock('Auth--register')).toContain('the restored drawing still draws that control');
   });
 
   it('keeps the immutable Auth drawings and records non-live sample copy as a correction', () => {

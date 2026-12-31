@@ -2062,9 +2062,15 @@ export default {
       // designed guidance to the account itself (src/server.ts:2069-2071), so
       // re-wording it in the page would drop the "otherwise verify your email
       // address first" branch for exactly the visitors who need it.
-      // The drawing has since been corrected to draw that same sentence, in the
-      // panel div it already had (mockup-source/Auth.dc.html:62), so the endpoint,
-      // the page and the artboard now print one string.
+      // The drawing was corrected once to draw that same sentence inside the panel
+      // div it already had (mockup-source/Auth.dc.html:62) and measured 0.66% at
+      // 1440 and 1.83% at 390; Step 1 then put the approved artboards back
+      // byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the panel this
+      // board compares against draws the sample again
+      // ("Code sent to j••••@gmail.com. It expires in 10 minutes.") and the board
+      // measures the gap between a one-line sample and the two-line endpoint
+      // sentence: 4.00% at 1440, 8.62% at 390. The correction stays recorded and
+      // unapplied; nothing here masks it.
       await page.route('**/api/customer/login', (route) => route.fulfill({
         json: { message: 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.' },
       }));
@@ -2075,7 +2081,7 @@ export default {
       await page.waitForSelector('#auth-code');
     },
     mask: [],
-    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim, and the DRAWING now draws that same sentence: the artboard used to draw a sample ("Code sent to j****@gmail.com. It expires in 10 minutes.") that no page may print — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so the sample copy was replaced in the drawing, inside the panel div it already had, and neither the client nor this mock re-words the endpoint sentence (src/server.ts:2069-2071, docs/drawing-corrections.md). The statement is two lines at 440px and three at 310px, so the drawn panel, the centred column above and below it and the resend line under it are the drawing own geometry at both widths: measured 0.66% at 900/900 and 1.83% at 1143/1143',
+    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim (src/server.ts:2069-2071), and the restored drawing does not draw that sentence: Step 1 put the approved artboards back byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the panel under this board still draws the sample "Code sent to j****@gmail.com. It expires in 10 minutes." Two of its claims cannot be printed — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so neither the client nor this mock re-words the endpoint sentence, and the earlier correction that drew the endpoint sentence inside the panel div it already had (0.66% at 1440, 1.83% at 390) stays recorded and unapplied. The statement is two lines at 440px and three at 310px where the sample is one line, so the live panel is 21px taller than the drawn one: the centred column sits 10px higher and the field, the button and the resend line 11px lower, which is the whole of this gap together with the live-only left-panel paragraph the drawing does not carry (recorded DRAWN-NOT-LIVE). Measured 4.00% at 1440 (900/900) and 8.62% at 390 (1122 ref / 1143 live), nothing masked, threshold untouched',
   },
   'Auth--register': {
     route: '/sign-in',
@@ -2087,7 +2093,7 @@ export default {
       await page.waitForSelector('#auth-first');
     },
     mask: [],
-    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the DRAWING now draws that statement: the artboard used to draw a 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." and now carries the sentence the page prints, in the same 26px row (mockup-source/Auth.dc.html:74, docs/drawing-corrections.md). The sentence measures 411.5px in the drawing own 440px column where the old label makes it 454.5px, so the link reads "Terms"; measured 0.64% at 900/900 and 1.51% at 1331/1331',
+    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the restored drawing still draws that control: Step 1 put the approved artboards back byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the artboard carries the 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." while the page keeps the truthful statement, which measures 411.5px in the drawing own 440px column against the old label 454.5px. The earlier edit that drew the statement in the same 26px row (0.64% at 1440, 1.51% at 390) stays recorded and unapplied. Measured 0.81% at 1440 (900/900) and 1.96% at 390 (1331/1331), nothing masked, threshold untouched',
   },
   // ---------------------------------------------------------------------------
   // GROUP G — StaffAuth and Support. Each state uses the existing route and

@@ -342,3 +342,51 @@ of the page outside it). One `Main--default@1440` run in the middle of this
 sweep reported 2.32% with the whole difference in y=3180-3720 and y=4500-4560,
 not in the header; the same board re-run alone immediately after measured
 **0.26%**, so that reading was a scroll-reveal capture, not a layout result.
+
+## Step 2d — `step-2d-auth-board-record`: the Auth boards, re-measured and re-recorded
+
+Stacked on Step 2c. `--only Auth`, one run, nothing masked:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Auth--sign-in` | PASS 0.60% | PASS 1.87% | 900/900 · 1061/1061 |
+| `Auth--sign-in-code` | **FAIL 4.00%** | **FAIL 8.62%** | 900/900 · 1122/1143 |
+| `Auth--register` | PASS 0.81% | PASS 1.96% | 900/900 · 1331/1331 |
+
+`Auth--sign-in-code` cannot be brought under the gate without breaking a rule,
+and the measurement is one difference, not several:
+
+- the panel prints what `POST /api/customer/login` answers, verbatim
+  (`src/server.ts:2069-2071`); the restored artboard draws the sample the Step 1
+  trial had it draw — `Code sent to j••••@gmail.com. It expires in 10 minutes.`
+  Naming the address would confirm the account exists and the drawn ten minutes
+  are really five (`src/services/customerAuth.ts:38`), so the page does not
+  print it;
+- the endpoint sentence is two lines at 440px and three at 310px where the
+  sample is one, so the live panel is 21px taller, the centred column 10px
+  higher and everything below it 11px lower. That offset is the board;
+- the drawing is pinned by `groupDPublicEntryArtboards.test.ts` (`j••••@gmail.com`,
+  `It expires in 10 minutes`, `type="checkbox"` must stay in the artboards), so
+  editing it is out; the earlier correction that drew the endpoint sentence is
+  recorded in `docs/drawing-corrections.md` and stays unapplied.
+
+What this branch does change is only the record: the harness note for
+`Auth--sign-in-code` and `Auth--register` still claimed the *drawing* had been
+edited to draw the page's sentence and quoted the 0.66%/1.83% measurement of
+that edited drawing, which is not what the restored artboards draw. Both notes
+now say the restoration put the sample/checkbox back, quote the numbers above,
+and keep the correction recorded; the two assertions that pinned the old
+sentence are re-pinned to the corrected wording.
+
+## Step 3 — claimant boards: the starting line on the integration base
+
+`--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Claimant--overview` | 11.05% | 21.12% | 1207/1324 · 2827/2720 |
+| `Claimant--claims` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paying` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paid-code` | 5.21% | 12.35% | 900/900 · 1413/1371 |
+| `Claimant--lost` | 4.57% | 10.92% | 900/900 · 1083/1137 |
+| `Claimant--profile` | 3.17% | 10.00% | 900/900 · 1071/991 |
