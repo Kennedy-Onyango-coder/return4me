@@ -383,6 +383,30 @@ Status: **RECORDED**. No drawing files or mirrored `styles/pages/account.css` we
 
 ---
 
+### Step 3b — `Claimant--profile`: the card built to the drawing, three controls not built
+
+The Profile & alerts card is now drawn: `section.card` padding 28, the
+`repeat(auto-fit, minmax(240px, 1fr))` grid with gap 18, the `h2` at 26px/700
+across the whole first row, the Full name field and the button row spanning the
+card (`src/components/customer/CustomerAccountSecurity.tsx:232-258`;
+`src/styles/r4m-ui/claimant-overrides.css`, `r4m-account-profile-card` block).
+The drawing itself is **not** edited for this board. What the drawing draws and
+the page does not build:
+
+| drawn element | evidence in the drawing | why the live page does not build it | status |
+|---|---|---|---|
+| editable `Phone` input | `reference/jsx/Claimant--profile.tsx:95-98`; `reference/html/Claimant--profile.html:85` | a phone number is not a plain profile field: the page's own rule is "Update your display name. Your email address and phone number require verification before they can change." (`src/components/customer/CustomerAccountSecurity.tsx:235`), and a change runs `POST /api/customer/profile/identity` with an email code and `POST …/identity/verify` (`:262-287`). A free input could not persist anything, and wiring it to the change flow would skip the verification gate. The drawn input slot therefore prints the live masked number as a read-only box of the drawn 50px/12px/`1px #D9D1BE` size, with no input appearance and no editing. | DRAWN-NOT-LIVE |
+| `Email match alerts` checkbox | `reference/jsx/Claimant--profile.tsx:99-102` | there is no two-boolean notification contract: the live preferences are category/channel pairs in `src/components/customer/NotificationCentre.tsx:228-407` ("Choose which optional email updates you receive…"). Persisting one aggregate boolean would invent a setting the notifier does not read. The drawn slot carries the live **email** line instead (label + address + verified state), at the drawn row height. | DRAWN-NOT-LIVE |
+| `Email updates` checkbox | `reference/jsx/Claimant--profile.tsx:103-106` | same as above. The row is not built and no control replaces it; its drawn 48px row is kept as an empty grid cell (`div.r4m-account-profile-slot`, `aria-hidden`) so the card keeps the artboard height at both widths. | DRAWN-NOT-LIVE |
+| `Save changes` label | `reference/jsx/Claimant--profile.tsx:107-111` | the only write this form performs is the display name (`POST /api/customer/profile`, `saveProfile`), so the button prints the live `Save name` in the drawn button position and drawn metrics (46px, `0 20px`, 700 14.5px). Labelling it `Save changes` would promise the phone and the two toggles it cannot save. | DRAWN-NOT-LIVE — live label kept |
+
+Still live-only on this board, unchanged and recorded above: the
+"Security, devices, data and appearance" disclosure (identity change, signed-in
+devices, data export, appearance) under the drawn card, inside the drawn page
+width.
+
+---
+
 ## GROUP D — BecomeAgent: the drawing authority restored
 
 The Step 2 port rewrote the three reference copies (`reference/jsx`, `reference/html`,

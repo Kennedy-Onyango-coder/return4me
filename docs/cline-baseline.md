@@ -603,3 +603,65 @@ tiles and the two cards have to be rebuilt one at a time.
 No source file was changed for Step 3 before this slice; this branch carries the
 two merges (`origin/main` `d3600954`, Step 2e `0bda40d7`), the measurement, the
 diagnosis and the slice above.
+
+## Step 3b — `Claimant--profile`: the drawn card, the sidebar count badges
+
+`--only Claimant--profile`, nothing masked, threshold untouched:
+
+| Board | before Step 3a | after Step 3a | **after Step 3b** | height (ref / live) |
+|---|---|---|---|---|
+| `Claimant--profile@1440` | 3.17% | 2.86% | **1.58% PASS** | 900 / 900 |
+| `Claimant--profile@390` | 10.00% | 9.71% | **4.74% FAIL** | 1071 / 1071 |
+
+What changed:
+
+1. **The Profile & alerts card is the drawn card**
+   (`src/components/customer/CustomerAccountSecurity.tsx:232-258`,
+   `src/styles/r4m-ui/claimant-overrides.css`): `section.card` padding 28, the
+   `repeat(auto-fit, minmax(240px, 1fr))` grid with gap 18, the `h2` at 26px/700
+   across the whole first row, the drawn 50px `1px #D9D1BE` 12px box for the
+   phone, the live `Save name` in the drawn button position at the drawn
+   `139x46` / `0 20px` / 700 14.5px metrics. Measured after the edit: the live
+   card is `@16,522 358x469` at 390 against the drawn `@16,522 358x469`, and
+   `@360,105` at 1440 against the drawn `@360,105 988x311`.
+2. **Sidebar count badges** (item 3b of the decision): the drawn `.cnt` pills
+   print the REAL counts this component already loads — `activeClaims.length`
+   on "My claims" and `lostReportSummary.possibleMatchCount` on "Lost reports &
+   matches" — and render nothing at all when the count is zero
+   (`CustomerDashboard.tsx:569-600`). No new read, no hard-coded figure.
+3. **Sidebar rows are 4px apart** as drawn: the shared Button's `-mb-px` pulled
+   them 1px closer each, making the nav 351 against the drawn 355 and shifting
+   everything below it 4px. `margin-bottom: 0` on the scoped sidebar button
+   restores `nav 358x355`, rows at 152 / 204 / 256 / 308 and links at 381 / 433,
+   which is the drawing exactly.
+4. **The profile page starts at the drawn pixel** (`padding-top: 0` instead of
+   24) and the drawn page's own 80px bottom margin now holds the live-only
+   "Security, devices, data and appearance" disclosure, so the page ends at the
+   drawn 1071px at 390 instead of 1129px. Nothing is hidden: the disclosure is
+   still in the flow and open-able.
+
+DRAWN-NOT-LIVE records added to `docs/drawing-corrections.md` (new "Step 3b"
+section): the editable Phone input (`reference/jsx/Claimant--profile.tsx:95-98`,
+live reason `CustomerAccountSecurity.tsx:235` and the `…/profile/identity` +
+`…/identity/verify` email-code flow at `:262-287`), the `Email match alerts`
+(`:99-102`) and `Email updates` (`:103-106`) toggles, and the `Save changes`
+label (`:107-111`) — the live form saves the display name only, so the button
+keeps its truthful label in the drawn position. The drawn `Email updates` row
+keeps its 48px as an empty cell so the card height stays the drawing's.
+
+### What is left on `Claimant--profile@390` (4.74%, height now exact)
+
+Bands from `artifacts/bandscan.mjs Claimant--profile@390 60`:
+
+| band | % of band | cause | drawn element |
+|---|---|---|---|
+| y=900-960 | 25.05% | the button prints the live `Save name` (118px wide) where the drawing prints `Save changes` (139px) — same position, same 46px height | `reference/jsx/Claimant--profile.tsx:107-111` |
+| y=60-120 | 14.00% | the 390 topbar row: drawn `Browse found items` 182x46 at y=59 and the bell 44x46 (flex-shrunk), live 183x46 at y=60 and a 46x46 bell | `reference/html/Claimant--profile.html`, `header.top` |
+| y=780-840 | 9.40% | the drawn `Email match alerts` row prints a checkbox and its label; the live row prints the email address (recorded DRAWN-NOT-LIVE) | `reference/jsx/Claimant--profile.tsx:99-102` |
+| y=1020-1071 | 9.24% | the live-only "Security, devices, data and appearance" disclosure sitting in the drawn bottom margin (recorded LIVE-ONLY, kept) | — (live-only) |
+| y=360-420 | 5.07% | the sidebar's drawn icons (plus, log-out) against the live lucide set at the drawn size | `reference/html/Claimant--profile.html:66-70` |
+| y=0-60 | 4.66% | the 390 topbar first row: drawn logo 154x38 and the `My Account` label metrics | `header.top` |
+
+The next slice on this board is the drawn icon set in the sidebar and the 390
+topbar row metrics; the remaining bands above are the DRAWN-NOT-LIVE controls
+the decision says not to build.

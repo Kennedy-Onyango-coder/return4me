@@ -229,16 +229,36 @@ export default function CustomerAccountSecurity({
       {error && <p role="alert" className="rounded-standard border border-[var(--appearance-danger)] bg-[var(--appearance-surface-muted)] px-4 py-3 text-small text-[var(--appearance-danger)]">{error}</p>}
       {notice && <p role="status" className="rounded-standard border border-[var(--appearance-border)] bg-[var(--appearance-surface-muted)] px-4 py-3 text-small text-[var(--appearance-text-primary)]">{notice}</p>}
 
-      <section className="space-y-3" aria-labelledby="account-profile-heading">
-        <div>
-          <h2 id="account-profile-heading" className="text-heading font-extrabold text-[var(--appearance-text-primary)]">Profile &amp; alerts</h2>
-          <p className="sr-only">Update your display name. Your email address and phone number require verification before they can change.</p>
-        </div>
-        <form onSubmit={saveProfile} className="max-w-2xl space-y-3 rounded-panel border border-[var(--appearance-border)] bg-[var(--appearance-surface)] p-4 sm:p-5">
+      {/* PROFILE — the drawn card (reference/html/Claimant--profile.html:83-88):
+          `section.card` padding 28, a `minmax(240px,1fr)` auto-fit grid, the h2
+          at 26px/700 across the whole row, the Full name field, then the phone and
+          email lines. The drawn Phone input, the two email toggle checkboxes and
+          the drawn `Save changes` label are recorded DRAWN-NOT-LIVE in
+          docs/drawing-corrections.md (no endpoint behind any of them), so the two
+          read-only lines print the live values in the drawn boxes and the live
+          `Save name` action keeps the drawn button position. The grid is exactly
+          the drawing's, so the card keeps the drawn height at both widths. */}
+      <section className="r4m-account-profile-card" aria-labelledby="account-profile-heading">
+        <h2 id="account-profile-heading" className="d r4m-account-profile-title">Profile &amp; alerts</h2>
+        <p className="sr-only">Update your display name. Your email address and phone number require verification before they can change.</p>
+        <form onSubmit={saveProfile} className="r4m-account-profile-form">
           <Input label="Full name" value={fullName} onChange={(event) => setFullName(event.target.value)} maxLength={120} disabled={profileBusy} autoComplete="name" />
-          <p className="text-small text-[var(--appearance-text-muted)]">Current email: {customer.email || 'Not provided'} {customer.emailVerified ? '(verified)' : '(not verified)'}</p>
-          <p className="text-small text-[var(--appearance-text-muted)]">Current phone: {customer.phone.replace(/^\+254(\d{3})\d{3}(\d{3})$/, '0$1 *** $2')}</p>
-          <Button type="submit" variant="primary" size="md" loading={profileBusy} disabled={fullName.trim() === customer.full_name}>Save name</Button>
+          <div className="r4m-account-profile-field">
+            <span className="r4m-account-profile-label">{'Phone'}</span>
+            <p className="r4m-account-profile-readonly">{customer.phone.replace(/^\+254(\d{3})\d{3}(\d{3})$/, '0$1 *** $2')}</p>
+          </div>
+          <div className="r4m-account-profile-note">
+            <span className="r4m-account-profile-note-label">{'Email'}</span>
+            <span className="r4m-account-profile-note-value">
+              {customer.email || 'Not provided'}{customer.emailVerified ? ' (verified)' : ' (not verified)'}
+            </span>
+          </div>
+          {/* The drawn second toggle row (Email updates) is DRAWN-NOT-LIVE; this
+              cell holds its drawn 48px row so the card keeps the artboard height. */}
+          <div className="r4m-account-profile-slot" aria-hidden="true" />
+          <div className="r4m-account-profile-actions">
+            <Button type="submit" variant="primary" size="md" loading={profileBusy} disabled={fullName.trim() === customer.full_name}>Save name</Button>
+          </div>
         </form>
       </section>
 

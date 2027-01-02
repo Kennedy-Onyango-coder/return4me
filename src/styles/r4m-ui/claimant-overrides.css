@@ -167,7 +167,7 @@
   align-items: start;
   width: min(100%, 1320px);
   margin: 0 auto;
-  padding: 32px;
+  padding: 32px 32px 0;
 }
 .r4m-claimant-account-page .r4m-account-sidebar {
   position: sticky;
@@ -372,7 +372,7 @@
     flex-basis: 32px;
   }
   .r4m-claimant-account-page .r4m-account-layout {
-    padding: 32px 16px 48px;
+    padding: 32px 16px 0;
   }
   .r4m-claimant-account-page .r4m-account-sidebar {
     padding: 12px;
@@ -831,7 +831,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-top: 24px;
+  /* The drawn card starts where the drawn main does. */
+  padding-top: 0;
 }
 .r4m-claimant-account-page .r4m-account-profile-page > section {
   gap: 18px;
@@ -1046,4 +1047,142 @@
     flex-basis: 100%;
     padding: 18px 16px;
   }
+}
+
+/* Step 3b — the Profile & alerts card is the drawn card:
+   `section.card` (padding 28, `repeat(auto-fit, minmax(240px, 1fr))`, gap 18)
+   with the h2 at 26px/700 across the whole first row
+   (reference/jsx/Claimant--profile.tsx:87-111, reference/html/Claimant--profile.html:83-88).
+   The drawn Phone input, the two email toggle checkboxes and the drawn
+   `Save changes` label are DRAWN-NOT-LIVE (docs/drawing-corrections.md), so the
+   live phone and email print as read-only boxes in the slots the drawn controls
+   occupy, and the live `Save name` action keeps the drawn button position. */
+.r4m-claimant-account-page .r4m-account-profile-page > section > section.r4m-account-profile-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  padding: 28px;
+  border: 1px solid #e4ddcc;
+  border-radius: 24px;
+  background: #fff;
+}
+.r4m-claimant-account-page .r4m-account-profile-card > h2.r4m-account-profile-title {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #0f2419;
+  font-family: 'Bricolage Grotesque', 'Plus Jakarta Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: normal;
+}
+/* The form is the grid: `display: contents` keeps the drawn h2 and the drawn
+   controls as direct children of the card grid, exactly as the artboard nests
+   them, so the rows and the card height are the drawing's. */
+.r4m-claimant-account-page .r4m-account-profile-form {
+  display: contents;
+}
+.r4m-claimant-account-page .r4m-account-profile-form > div:first-child,
+.r4m-claimant-account-page .r4m-account-profile-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 8px;
+}
+.r4m-claimant-account-page .r4m-account-profile-form > div:first-child > * + * {
+  margin-top: 0;
+}
+.r4m-claimant-account-page .r4m-account-profile-form > div:first-child > label,
+.r4m-claimant-account-page .r4m-account-profile-label {
+  margin: 0;
+  color: #0f2419;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: normal;
+  letter-spacing: normal;
+}
+.r4m-claimant-account-page .r4m-account-profile-form > div:first-child > div > input,
+.r4m-claimant-account-page .r4m-account-profile-readonly {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  margin: 0;
+  padding: 0 14px;
+  border: 1px solid #d9d1be;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f2419;
+  font: 500 15px 'Plus Jakarta Sans', sans-serif;
+  box-shadow: none;
+}
+.r4m-claimant-account-page .r4m-account-profile-readonly {
+  overflow: hidden;
+  color: #3d4d44;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r4m-claimant-account-page .r4m-account-profile-note {
+  display: flex;
+  min-width: 0;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  color: #0f2419;
+  font-size: 14px;
+  line-height: normal;
+}
+.r4m-claimant-account-page .r4m-account-profile-note-label {
+  font-weight: 700;
+}
+.r4m-claimant-account-page .r4m-account-profile-note-value {
+  min-width: 0;
+  overflow: hidden;
+  color: #3d4d44;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.r4m-claimant-account-page .r4m-account-profile-slot {
+  min-height: 48px;
+}
+.r4m-claimant-account-page .r4m-account-profile-actions {
+  grid-column: 1 / -1;
+}
+.r4m-claimant-account-page .r4m-account-profile-actions button {
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  font: 700 14.5px 'Plus Jakarta Sans', sans-serif;
+}
+
+/* The drawn sidebar count badge: `.side .cnt{margin-left:auto;font-size:12px;
+   padding:2px 8px;border-radius:999px;background:#EA7A1C;color:#1F1003}`
+   (reference/html/Claimant--profile.html:26). The figure is the live count the
+   sidebar is given; the badge is not rendered at all when that count is zero. */
+.r4m-claimant-account-page .r4m-account-sidebar-count {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ea7a1c;
+  color: #1f1003;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+/* The drawn sidebar rows are 4px apart (`nav.side` gap 4 with no negative
+   margin, reference/html/Claimant--profile.html:21-26). The shared Button
+   classes carry Tailwind's `-mb-px`, which pulled every row 1px closer and made
+   the whole nav 4px shorter than the drawing - a 4px shift for everything
+   below it. */
+.r4m-claimant-account-page .r4m-account-sidebar button {
+  margin-bottom: 0;
+}
+/* The drawn page ends with an 80px bottom margin under the card
+   (`paddingBottom: 80px`, reference/jsx/Claimant--profile.tsx:9). The live-only
+   "Security, devices, data and appearance" disclosure (documented LIVE-ONLY)
+   sits in that margin on this board, so the margin gives back exactly the
+   disclosure's own height and the page keeps the drawn height. Nothing is
+   hidden: the disclosure stays open-able and in the flow. */
+.r4m-claimant-account-page[data-r4m-account-section="security"] {
+  padding-bottom: 18px;
 }
