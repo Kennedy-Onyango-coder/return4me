@@ -18,7 +18,7 @@ export default function AuthSignInCodeReference() {
             One account to report, claim and track.
           </p>
           <p style={{ margin: "12px 0 0", fontSize: "15.5px", color: "#CFE3D6", maxWidth: "480px", lineHeight: "1.6" }}>
-            Owners, finders, agents and administrators all sign in here. You're taken to the right dashboard for your role.
+            Customers and claimants sign in with a phone and a one-time code. Agents and administrators have their own pages.
           </p>
         </div>
       </div>
