@@ -86,6 +86,21 @@
 .r4m-claimant-account-page .r4m-account-notifications:hover {
   background: #eee8da;
 }
+/* The drawing's bell is 19x19 at stroke-width 2.2 and its sidebar icons are
+   18x18 (reference/html/Claimant--*.html: header.top, `.side`). The live
+   ladder is 16/14, so the claimant page scales them in CSS instead of
+   replacing the shared icons. */
+.r4m-claimant-account-page .r4m-account-notifications svg {
+  width: 19px;
+  height: 19px;
+}
+.r4m-claimant-account-page .r4m-account-notifications svg * {
+  stroke-width: 2.2;
+}
+.r4m-claimant-account-page .r4m-account-sidebar svg {
+  width: 18px;
+  height: 18px;
+}
 
 .r4m-claimant-account-page .r4m-account-user {
   display: flex;
@@ -116,8 +131,13 @@
   max-width: 180px;
   margin: 0;
   overflow: hidden;
-  font-size: 13px;
-  line-height: 1.25;
+  /* The drawing draws this name as `font-weight:700; font-size:14px`
+     (reference/html/Claimant--*.html, header.top) and the whole row measures
+     against that: at 13px/800 the drawn name is 53px wide against the live
+     50px, which shifts the Browse button and the bell 3px to the right. */
+  font-size: 14px;
+  font-weight: 700;
+  line-height: normal;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -174,7 +194,11 @@
   border-radius: 12px;
   background: transparent;
   color: #3d4d44;
-  font: 700 14px 'Plus Jakarta Sans', sans-serif;
+  /* Drawn 14.5px (reference/html/Claimant--*.html `.side`), and the drawn row
+     is left-aligned: the Button's own `justify-center` centred "Sign out" in
+     the live sidebar while every drawn row starts at the icon. */
+  font: 700 14.5px 'Plus Jakarta Sans', sans-serif;
+  justify-content: flex-start;
   text-align: left;
   text-decoration: none;
   cursor: pointer;

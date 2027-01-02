@@ -465,5 +465,98 @@ The 390 heights confirm it: `Claimant--overview` 2827 ref / 2720 live,
 places and shorter in others, so this is per-section work (topbar → sidebar →
 each card), not one global offset like Step 2c.
 
-No source file has been changed for Step 3 yet; this branch holds the
-measurement and the diagnosis only.
+### Correction to the diagnosis above: the topbar's "Signed in as" is sr-only
+
+The element dump (`artifacts/navdump.mjs Claimant--profile@1440 470`) settles it:
+the live topbar's visible `p` is the NAME —
+`p.text-subsection @1283,28 50x16 fs=13px/16.25 fw=800 "Jane W."` — while
+`Signed in as` and the masked number are `sr-only` (`small.sr-only`), so they add
+no height and no visible text. The drawn name is `font-weight:700;font-size:14px`
+(`reference/html/Claimant--*.html` header.top) and measures 53px, so the 13px/800
+live name was 3px narrower than the drawing and pulled the whole right cluster
+3px right: drawn `a.btn.btn-g @980,13` + `button @1172,13`, live `@983,13` +
+`@1175,13`. The bell is drawn 19x19 at stroke 2.2 and the sidebar icons 18x18;
+the live ladder is 16/14.
+
+## Step 3a — the shared topbar and sidebar metrics (first slice)
+
+One file, `src/styles/r4m-ui/claimant-overrides.css`, three scoped blocks. No
+markup, no icon component, no mask, no threshold, no endpoint:
+
+1. `.r4m-account-user-copy p` — 13px/800 → **14px/700, line-height normal**, the
+   drawn name metrics. Restores the 3px the whole right cluster was off by.
+2. `.r4m-account-sidebar button, a` — **14.5px** (was 14px) and
+   `justify-content: flex-start`: the Button's own `justify-center` centred
+   "Sign out" while every drawn row starts at its icon.
+3. bells and sidebar icons sized to the drawing in CSS (bell 19x19/stroke 2.2,
+   sidebar 18x18) instead of replacing the shared `ICON_SIZE` ladder.
+
+`--only Claimant--profile`, nothing masked, threshold untouched:
+
+| Board | before | after | height (ref / live) |
+|---|---|---|---|
+| `Claimant--profile@1440` | 3.17% | **2.86%** | 900/900 |
+| `Claimant--profile@390` | 10.00% | **9.71%** | 1071/991 |
+| `Claimant--overview@1440` | 11.05% | **10.84%** | 1207/1324 |
+| `Claimant--overview@390` | 21.12% | **21.01%** | 2827/2720 |
+
+Worst bands unchanged (y=300-360 10.4%, y=360-420 9.4%, y=240-300 8.0%), which
+is the honest shape of the rest of this board — see below.
+
+### What is left on `Claimant--profile`, with element evidence
+
+- **Sidebar content the live data does not have.** The drawing draws
+  `<span class="cnt">1</span>` on "My claims" and `<span class="cnt">2</span>`
+  on "Lost reports & matches" (`reference/html/Claimant--profile.html:66`) and
+  the icons home / check-circle / search / user / plus / logout
+  (`:66-70`); live draws no badges (`nav.r4m-account-sidebar @92,105 240x355`,
+  same box) and a different icon set. A badge needs a real count — the sidebar
+  has the claims list but not a matches count — so it is not a CSS change.
+- **The drawn card is a different form from the live one.**
+  `reference/html/Claimant--profile.html:83-88` is
+  `section.card` (padding 28, grid `minmax(240px,1fr)`, gap 18) with an `h2`
+  26px/700, a **Full name** label, a **Phone** label with an editable input, two
+  checkboxes (**Email match alerts**, **Email updates**) and a
+  **Save changes** button. Live is `section.r4m-account-profile-page @360,105
+  988x317` with `h2 26px/31.2px` (drawing 26px/normal, same 31px box), then only
+  Full name + `Save name` (`@862,291 124x44`) plus the read-only
+  "Current email: claimant@example.test (not verified)" and
+  "Current phone: 0712 *** 678" lines, followed by a live-only
+  "Security, devices, data and appearance" disclosure the drawing does not draw
+  (`div` + `button` "Dark" `@377,425 44x44`).
+- **Neither the drawn Phone input nor the two alert checkboxes has an endpoint.**
+  `CustomerAccountSecurity.tsx:239-241` states the live rule on the page itself
+  ("Update your display name. Your email address and phone number require
+  verification") and a phone change goes through the email-code flow
+  (the `ClaimantMore--phone-change` board), not a plain input. Decision needed:
+  record those three drawn controls as DRAWN-NOT-LIVE corrections (bucket b),
+  or build them — the engine for either is not in this slice.
+
+390 is 9.71% because every card stacks and the live column is 80px shorter than
+the drawn one (991 vs 1071), the same card/form difference plus the missing
+badge rows.
+
+`Claimant--overview` shows the shared slice helps but does not touch the card
+work: 11.05% → 10.84% at 1440 and 21.12% → 21.01% at 390, with the worst bands
+where the drawn cards are (`y=780-840` 29.5% at 1440; `y=1140-1200` **89.1%** at
+390). The drawn overview is a next-step banner, four KPI tiles (the third,
+POSSIBLE MATCHES, on a dark `#0B3B26` card), a claim card and the possible-
+matches list (`reference/html/Claimant--overview.html:78-90`); live measures
+1324px against the drawn 1207 at 1440 and 2720 against 2827 at 390, so the
+tiles and the two cards have to be rebuilt one at a time.
+
+### Next session, in the order the work has to happen
+
+1. Decide the three drawn-only profile controls (Phone input, Email match
+   alerts, Email updates) — record as DRAWN-NOT-LIVE corrections or build — and
+   rebuild `Claimant--profile`'s card to the drawing (padding 28, the
+   `minmax(240px,1fr)` grid, `Save changes` label) with the live-only disclosure
+   recorded.
+2. Sidebar: drawn badges (needs a real matches count) and the drawn icon set.
+3. `Claimant--overview` cards: banner, the four KPI tiles, the claim card, the
+   possible matches; then the same for `--claims`, `--claims-paying`,
+   `--claims-paid-code`, `--lost`.
+
+No source file was changed for Step 3 before this slice; this branch carries the
+two merges (`origin/main` `d3600954`, Step 2e `0bda40d7`), the measurement, the
+diagnosis and the slice above.
