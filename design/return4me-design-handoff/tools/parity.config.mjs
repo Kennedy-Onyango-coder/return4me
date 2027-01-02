@@ -2062,15 +2062,14 @@ export default {
       // designed guidance to the account itself (src/server.ts:2069-2071), so
       // re-wording it in the page would drop the "otherwise verify your email
       // address first" branch for exactly the visitors who need it.
-      // The drawing was corrected once to draw that same sentence inside the panel
-      // div it already had (mockup-source/Auth.dc.html:62) and measured 0.66% at
-      // 1440 and 1.83% at 390; Step 1 then put the approved artboards back
-      // byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the panel this
-      // board compares against draws the sample again
-      // ("Code sent to j••••@gmail.com. It expires in 10 minutes.") and the board
-      // measures the gap between a one-line sample and the two-line endpoint
-      // sentence: 4.00% at 1440, 8.62% at 390. The correction stays recorded and
-      // unapplied; nothing here masks it.
+      // The drawing is corrected to draw that same sentence, inside the panel div
+      // it already had (bucket b, docs/drawing-corrections.md): Step 2e changed
+      // mockup-source/Auth.dc.html:62, reference/html/Auth--sign-in-code.html:53
+      // and reference/jsx/Auth--sign-in-code.tsx:45-47 from the false one-line
+      // sample ("Code sent to j••••@gmail.com. It expires in 10 minutes.") to the
+      // endpoint sentence, so the artboard no longer promises an address the
+      // endpoint never names or a ten-minute life that is really five. Nothing
+      // here masks anything.
       await page.route('**/api/customer/login', (route) => route.fulfill({
         json: { message: 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.' },
       }));
@@ -2081,7 +2080,7 @@ export default {
       await page.waitForSelector('#auth-code');
     },
     mask: [],
-    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim (src/server.ts:2069-2071), and the restored drawing does not draw that sentence: Step 1 put the approved artboards back byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the panel under this board still draws the sample "Code sent to j****@gmail.com. It expires in 10 minutes." Two of its claims cannot be printed — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so neither the client nor this mock re-words the endpoint sentence, and the earlier correction that drew the endpoint sentence inside the panel div it already had (0.66% at 1440, 1.83% at 390) stays recorded and unapplied. The statement is two lines at 440px and three at 310px where the sample is one line, so the live panel is 21px taller than the drawn one: the centred column sits 10px higher and the field, the button and the resend line 11px lower, which is the whole of this gap together with the live-only left-panel paragraph the drawing does not carry (recorded DRAWN-NOT-LIVE). Measured 4.00% at 1440 (900/900) and 8.62% at 390 (1122 ref / 1143 live), nothing masked, threshold untouched',
+    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim (src/server.ts:2069-2071), and the drawing now draws the endpoint sentence: Step 2e applied that bucket-b correction to the three drawing files (docs/drawing-corrections.md), so the artboard no longer claims an address the endpoint never names or a ten-minute life that is really five. The sample it replaced, kept in the record so the change is reversible, was "Code sent to j****@gmail.com. It expires in 10 minutes." Two of its claims cannot be printed — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five (src/services/customerAuth.ts:38) — which is why the correction is applied to the drawing and never to the visitor's own page. The statement is two lines at 440px and three at 310px where the sample is one line, so the drawn and live panels are now the same height at both widths: the 390 artboard grew 21px to 1143px, the height the live page already had. The live-only left-panel paragraph the drawing does not carry stays recorded DRAWN-NOT-LIVE. Measured 0.63% at 1440 (900 ref / 900 live) and 1.74% at 390 (1143 ref / 1143 live), nothing masked, threshold untouched',
   },
   'Auth--register': {
     route: '/sign-in',

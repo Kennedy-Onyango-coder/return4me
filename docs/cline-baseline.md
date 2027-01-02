@@ -353,6 +353,10 @@ Stacked on Step 2c. `--only Auth`, one run, nothing masked:
 | `Auth--sign-in-code` | **FAIL 4.00%** | **FAIL 8.62%** | 900/900 · 1122/1143 |
 | `Auth--register` | PASS 0.81% | PASS 1.96% | 900/900 · 1331/1331 |
 
+**Superseded for `Auth--sign-in-code` by Step 2e below** — the drawing itself was
+then corrected to the endpoint sentence and the board now passes at 0.63% / 1.74%.
+The FAIL row above is kept as the record of the restored 6f896c04 artboards.
+
 `Auth--sign-in-code` cannot be brought under the gate without breaking a rule,
 and the measurement is one difference, not several:
 
@@ -377,6 +381,40 @@ that edited drawing, which is not what the restored artboards draw. Both notes
 now say the restoration put the sample/checkbox back, quote the numbers above,
 and keep the correction recorded; the two assertions that pinned the old
 sentence are re-pinned to the corrected wording.
+
+## Step 2e — `step-2e-auth-signin-code-correction`: the drawn sentence, corrected
+
+Branch based on `integration/steps-2b-and-fixes` (main still had no
+`.gitattributes`), `origin/main` merged in (`d3600954`, #143 + #144). One bucket-b
+correction (a drawn sentence that is false), applied to the DRAWING only:
+
+- the sent panel's sample `Code sent to **j••••@gmail.com**. It expires in
+  10 minutes.` became the `/api/customer/login` answer verbatim —
+  `If this account has a verified email address, a sign-in code has been sent to
+  it. Otherwise, verify your email address first.` (`src/server.ts:2108`) — in
+  `mockup-source/Auth.dc.html:62`, `reference/html/Auth--sign-in-code.html:53`
+  and `reference/jsx/Auth--sign-in-code.tsx:45-47`; nothing else in those files
+  moved. `git diff --stat 612ccb6f` over the three files: one sentence each, and
+  the panel's own height;
+- `docs/drawing-corrections.md` row for that panel went from RECORDED to APPLIED
+  and keeps the original drawn sentence so the change is reversible;
+- `groupDPublicEntryArtboards.test.ts` re-pinned for exactly that sentence
+  (`SENT_PANEL_SENTENCE`, plus `not.toContain('It expires in 10 minutes')`) and
+  for the harness note's new wording. No other assertion changed.
+
+`node design/return4me-design-handoff/tools/design-parity.mjs --only Auth`,
+nothing masked, threshold untouched:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Auth--sign-in` | PASS 0.60% | PASS 1.87% | 900/900 · 1061/1061 |
+| `Auth--sign-in-code` | **PASS 0.63%** | **PASS 1.74%** | 900/900 · 1143/1143 |
+| `Auth--register` | PASS 0.85% | PASS 1.96% | 900/900 · 1331/1331 |
+
+The 390 artboard grew 21px to the live page's own 1143px, so the two sides now
+read the same height at both widths. `Auth--register@1440` reads 0.85% against
+0.81% in Step 2d on the same tree — run-to-run variance, no register file was
+touched.
 
 ## Step 3 — claimant boards: the starting line on the integration base
 
