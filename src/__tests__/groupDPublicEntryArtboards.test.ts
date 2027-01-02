@@ -20,18 +20,25 @@ import { describe, expect, it } from 'vitest';
 //      that state's own note, not hidden behind a mask or a skipped state.
 //
 // GROUP D RE-PIN result, for the record: the Auth page is the drawn split
-// artboard, and all six of its measurements pass after Step 2e — Auth--sign-in at
-// 0.60% (1440) and 1.87% (390), Auth--sign-in-code at 0.63% and 1.74% (heights
-// 900/900 and 1143/1143), Auth--register at 0.85% and 1.96%, each one reading the
+// artboard, and all six of its measurements pass after Step 2f — Auth--sign-in at
+// 0.09% (1440) and 0.30-0.39% (390), Auth--sign-in-code at 0.13-0.16% and
+// 0.37-0.46% (heights 900/900 and 1143/1143), Auth--register at 0.31% and
+// 0.86/0.78/0.86% on three consecutive runs (1331/1331), each one reading the
 // same page height on both sides. Step 2e closed the code step by correcting the
 // DRAWING, not the page (bucket b, docs/drawing-corrections.md): the drawn sample
 // "Code sent to j••••@gmail.com. It expires in 10 minutes." names an address the
 // endpoint never names and a life that is really five, so the artboard now draws
 // the sentence /api/customer/login answers with (src/server.ts:2108) at
 // mockup-source/Auth.dc.html:62, reference/html/Auth--sign-in-code.html:53 and
-// reference/jsx/Auth--sign-in-code.tsx:45-47. The register consent tick-box is
-// still drawing-only copy no contract can produce. The BecomeAgent board is
-// unchanged by this slice.
+// reference/jsx/Auth--sign-in-code.tsx:45-47. Step 2f applied the other recorded
+// bucket-b correction — the left photo panel's caption — to all seven Auth
+// drawing copies: the artboard had said "Owners, finders, agents and
+// administrators all sign in here. You're taken to the right dashboard for your
+// role.", which is false (administrators use /console, agents /agent_portal), and
+// at 390 it was 6 350 of the register board's differing pixels (1.22% of the
+// page). The page never changed. The register consent tick-box is still
+// drawing-only copy no contract can produce. The BecomeAgent board is unchanged
+// by this slice.
 
 const parityConfig = readFileSync(
   path.join(process.cwd(), 'design/return4me-design-handoff/tools/parity.config.mjs'),
@@ -43,6 +50,16 @@ const parityConfig = readFileSync(
 // docs/drawing-corrections.md so the correction stays reversible.
 const SENT_PANEL_SENTENCE =
   'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.';
+
+// The one sentence the left photo panel may draw: the page's own caption
+// (src/components/SignInView.tsx:260). The artboard's old sentence — "Owners,
+// finders, agents and administrators all sign in here. You're taken to the right
+// dashboard for your role." — is false: administrators sign in at /console and
+// agents at /agent_portal (src/App.tsx:266-271). Step 2f applied that recorded
+// bucket-b correction to all seven Auth drawing copies; the old sentence stays
+// in docs/drawing-corrections.md so the change is reversible.
+const LEFT_PANEL_SENTENCE =
+  'Customers and claimants sign in with a phone and a one-time code. Agents and administrators have their own pages.';
 
 const GROUP_D_STATES = [
   'BecomeAgent--default',
@@ -134,6 +151,16 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     expect(drawing).toContain('I agree to the');
     expect(register).toContain('type="checkbox"');
     expect(codeStep).toContain(SENT_PANEL_SENTENCE);
+
+    // Step 2f, bucket b: the left-panel caption is the page's own sentence in
+    // every drawn copy, and the false "administrators all sign in here" wording
+    // is gone from the drawing (it is kept in the corrections record).
+    expect(drawing).toContain(LEFT_PANEL_SENTENCE);
+    expect(drawing).not.toContain('administrators all sign in here');
+    expect(register).toContain(LEFT_PANEL_SENTENCE);
+    expect(codeStep).toContain(LEFT_PANEL_SENTENCE);
+    expect(view).toContain(LEFT_PANEL_SENTENCE);
+    expect(corrections).toContain('APPLIED in Step 2f');
     expect(view).not.toContain('type="checkbox"');
     expect(view).not.toContain('@gmail.com');
     expect(view).toContain('{notice ||');

@@ -423,6 +423,49 @@ worst bands y=300-360 17.9%) and can flip by itself. Nothing in the register
 files changed in this branch: that is the recorded, unapplied consent-checkbox
 correction (row above), and it needs its own decision.
 
+## Step 2f — `Auth--register@390` back under the gate (the drawn caption)
+
+Decision: `Auth--register@390` sat on the gate (1.96 / 1.96 / 2.03%). The cause
+was **not** the consent row. The drawn left-panel paragraph was **6 350 px of the
+board's differing pixels at 390 — 1.22% of the 519 090 px page**: the same three
+lines (`p @40,302 310x74`, 15.5px/24.8px) with different words. The artboard drew
+"Owners, finders, agents and administrators all sign in here. You're taken to the
+right dashboard for your role." while the page prints "Customers and claimants
+sign in with a phone and a one-time code. Agents and administrators have their
+own pages." (`src/components/SignInView.tsx:254-261`).
+
+That drawn sentence was already recorded DRAWN-NOT-LIVE (administrators sign in
+at `/console`, agents at `/agent_portal`, `src/App.tsx:266-271`), so it was
+applied to the drawing under bucket (b): seven drawn copies —
+`mockup-source/Auth.dc.html:45`, `reference/jsx/Auth--sign-in.tsx:21`,
+`Auth--sign-in-code.tsx:21`, `Auth--register.tsx:21`, `reference/html/
+Auth--sign-in.html:42`, `Auth--sign-in-code.html:42`, `Auth--register.html:42`.
+No source file changed except the test pin; the live page already printed this
+sentence and its paragraph box is the drawing's own.
+
+The register consent row stays RECORDED and unapplied: it is 2 154 px (0.42%) of
+the 390 board and does not decide the gate. The live-only "Agent or
+administrator?" disclosure at the foot of the form half is 1 215 px (0.23%) and
+stays as recorded LIVE-ONLY.
+
+Three consecutive `--only Auth` runs after the edit, nothing masked, threshold
+untouched:
+
+| Board | run 1 | run 2 | run 3 | height (ref / live) |
+|---|---|---|---|---|
+| `Auth--sign-in@1440` | 0.09% | 0.09% | 0.09% | 900 / 900 |
+| `Auth--sign-in@390` | 0.39% | 0.30% | 0.30% | 1061 / 1061 |
+| `Auth--sign-in-code@1440` | 0.13% | 0.13% | 0.16% | 900 / 900 |
+| `Auth--sign-in-code@390` | 0.46% | 0.37% | 0.46% | 1143 / 1143 |
+| `Auth--register@1440` | 0.31% | 0.31% | 0.31% | 900 / 900 |
+| `Auth--register@390` | **0.86%** | **0.78%** | **0.86%** | 1331 / 1331 |
+
+`Auth--register@390`: 2.03% → 0.86 / 0.78 / 0.86% (target ≤ 1.7%). 1440 improved
+0.81% → 0.31%, so "1440 unchanged" holds a fortiori. The correction is recorded
+in `docs/drawing-corrections.md` (new row marked APPLIED in Step 2f) and pinned
+in `src/__tests__/groupDPublicEntryArtboards.test.ts` (drawing and page now
+print the same sentence; the false wording is absent from the drawing).
+
 ## Step 3 — claimant boards: the starting line on the integration base
 
 `--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
