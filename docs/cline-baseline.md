@@ -665,3 +665,63 @@ Bands from `artifacts/bandscan.mjs Claimant--profile@390 60`:
 The next slice on this board is the drawn icon set in the sidebar and the 390
 topbar row metrics; the remaining bands above are the DRAWN-NOT-LIVE controls
 the decision says not to build.
+
+## Merge record — integration base, Step 2c and Step 2e into `main` (2027-01-02)
+
+`main` started at `d3600954` (PR #144, `origin/main`, after `git pull --ff-only`).
+Three `--no-ff` merges, in stack order, each followed by `npm run lint` and
+`npm run build` on the merged result:
+
+| # | branch merged | merge commit | files | lint | build |
+|---|---|---|---|---|---|
+| 1 | `integration/steps-2b-and-fixes` (`.gitattributes` `* text=auto eol=lf`, LF store of the four Step 2b files, integration checks) | `c7d6a001` | 11 | exit 0 | exit 0 (2m12s) |
+| 2 | `step-2c-nav-acts-metrics` | `cb1141e5` | 4 | exit 0 | exit 0 (41s) |
+| 3 | `step-2e-auth-signin-code-correction` (contains Step 2d's record, the Step 2e sent-panel sentence and the Step 2f caption correction) | `fcf82cb7` | 11 | exit 0 | exit 0 (37s) |
+
+Skipped, as agreed: `step-2b-becomeagent-drawing-restore` (already in `main` as
+PR #143), `fix/gitattributes-lf` and `fix/semver-audit` (already inside the
+integration base and PR #144), `step-2d-auth-board-record` (its record is in 2e),
+`step-3-claimant-parity` (WIP, Claimant not PASS).
+
+Notes on content:
+
+- `step-2e` was cut from `step-3-claimant-parity`, so the merge also carries
+  `22353ea8` "WIP: Step 3 claimant boards measured and diagnosed (no source
+  change yet)" — 32 lines of `docs/cline-baseline.md` only, no source file.
+- Reference drawings: compared with the immutable `612ccb6f` baseline, the only
+  edits on `main` after these merges are the two documented bucket-b corrections
+  (`Auth--sign-in-code` sent-panel sentence, Step 2e; the Auth left-panel caption,
+  Step 2f). `reference/states.json` differs only by Step 1's FinderExtra route
+  restore (`96b572a4`, already on `main`).
+- Gate untouched: `design-parity.mjs` still defaults to `MAX = 0.02`; every
+  merged `mask:` array stays `[]`.
+
+Checks on the merged `main` (`fcf82cb7`, built):
+
+- `npx vitest run`: 7838 passed, 2 failed — `serverBootGuardP2A4.test.ts` and
+  `services/__tests__/smsDelivery.test.ts`, each a 60s timeout under load. Both
+  pass on re-run (`npx vitest run` those two: 2 files, 12 tests passed).
+- Parity on the merged tree: `Auth--sign-in` 0.09 / 0.30, `Auth--sign-in-code`
+  0.15 / 0.37, `Auth--register` 0.31 / 0.86 (1440 / 390); `Main--default`
+  0.27 / 0.08; `Browse--*` 0.34-0.59 / 0.51-0.96 — all PASS.
+
+`git push origin main` → `origin/main` at `fcf82cb7`.
+
+### The six Claimant boards after Step 3b (`--only Claimant`, nothing masked)
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Claimant--overview` | 11.11% FAIL | 20.68% FAIL | 1207/1292 · 2827/2676 |
+| `Claimant--claims` | 6.68% FAIL | 14.00% FAIL | 900/900 · 1452/1430 |
+| `Claimant--claims-paying` | 6.68% FAIL | 14.00% FAIL | 900/900 · 1452/1430 |
+| `Claimant--claims-paid-code` | 4.88% FAIL | 11.04% FAIL | 900/900 · 1413/1327 |
+| `Claimant--lost` | 4.27% FAIL | 9.84% FAIL | 900/900 · 1083/1093 |
+| `Claimant--profile` | **1.58% PASS** | 4.74% FAIL | 900/900 · 1071/1071 |
+
+Against the Step 3 starting line (`docs/cline-baseline.md`, "Step 3 — claimant
+boards"): overview 11.05 → 11.11 (1440, run variance on the same tree plus the
+card work still to come), claims 7.01 → 6.68, claims-paying 7.01 → 6.68,
+claims-paid-code 5.21 → 4.88, lost 4.57 → 4.27, profile 3.17 → **1.58 PASS**.
+Next slice: overview (banner, the four KPI tiles, the claim card, the possible
+matches) and then the same card/structure pass on claims, claims-paying,
+claims-paid-code and lost.
