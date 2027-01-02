@@ -416,6 +416,13 @@ read the same height at both widths. `Auth--register@1440` reads 0.85% against
 0.81% in Step 2d on the same tree — run-to-run variance, no register file was
 touched.
 
+A second `--only Auth` run of the same tree gave 0.60% / 1.87% (`sign-in`),
+0.65% / 1.74% (`sign-in-code`) and 0.81% / **2.03%** (`register`) — so
+`Auth--register@390` sits ON the gate (1.96%, 1.96%, 2.03% across three runs,
+worst bands y=300-360 17.9%) and can flip by itself. Nothing in the register
+files changed in this branch: that is the recorded, unapplied consent-checkbox
+correction (row above), and it needs its own decision.
+
 ## Step 3 — claimant boards: the starting line on the integration base
 
 `--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
