@@ -20,20 +20,46 @@ import { describe, expect, it } from 'vitest';
 //      that state's own note, not hidden behind a mask or a skipped state.
 //
 // GROUP D RE-PIN result, for the record: the Auth page is the drawn split
-// artboard now, and all six of its measurements pass — Auth--sign-in at 0.63%
-// (1440) and 1.87% (390), Auth--sign-in-code at 0.66% and 1.83%, Auth--register
-// at 0.64% and 1.51%, each one reading the same page height on both sides. The
-// three code-step and Register states were closed by correcting the DRAWING, not
-// the page: its sample "Code sent to j••••@gmail.com. It expires in 10 minutes."
-// and its consent tick-box are copy no contract can produce, so the artboard now
-// draws the sentence the endpoint answers with and the statement the register row
-// really prints (mockup-source/Auth.dc.html:62 and :74). The BecomeAgent board is
-// unchanged by this slice.
+// artboard, and all six of its measurements pass after Step 2f — Auth--sign-in at
+// 0.09% (1440) and 0.30-0.39% (390), Auth--sign-in-code at 0.13-0.16% and
+// 0.37-0.46% (heights 900/900 and 1143/1143), Auth--register at 0.31% and
+// 0.86/0.78/0.86% on three consecutive runs (1331/1331), each one reading the
+// same page height on both sides. Step 2e closed the code step by correcting the
+// DRAWING, not the page (bucket b, docs/drawing-corrections.md): the drawn sample
+// "Code sent to j••••@gmail.com. It expires in 10 minutes." names an address the
+// endpoint never names and a life that is really five, so the artboard now draws
+// the sentence /api/customer/login answers with (src/server.ts:2108) at
+// mockup-source/Auth.dc.html:62, reference/html/Auth--sign-in-code.html:53 and
+// reference/jsx/Auth--sign-in-code.tsx:45-47. Step 2f applied the other recorded
+// bucket-b correction — the left photo panel's caption — to all seven Auth
+// drawing copies: the artboard had said "Owners, finders, agents and
+// administrators all sign in here. You're taken to the right dashboard for your
+// role.", which is false (administrators use /console, agents /agent_portal), and
+// at 390 it was 6 350 of the register board's differing pixels (1.22% of the
+// page). The page never changed. The register consent tick-box is still
+// drawing-only copy no contract can produce. The BecomeAgent board is unchanged
+// by this slice.
 
 const parityConfig = readFileSync(
   path.join(process.cwd(), 'design/return4me-design-handoff/tools/parity.config.mjs'),
   'utf8',
 );
+
+// The one sentence the sent panel may draw: the /api/customer/login answer,
+// verbatim (src/server.ts:2108). The drawn sample it replaces is recorded in
+// docs/drawing-corrections.md so the correction stays reversible.
+const SENT_PANEL_SENTENCE =
+  'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.';
+
+// The one sentence the left photo panel may draw: the page's own caption
+// (src/components/SignInView.tsx:260). The artboard's old sentence — "Owners,
+// finders, agents and administrators all sign in here. You're taken to the right
+// dashboard for your role." — is false: administrators sign in at /console and
+// agents at /agent_portal (src/App.tsx:266-271). Step 2f applied that recorded
+// bucket-b correction to all seven Auth drawing copies; the old sentence stays
+// in docs/drawing-corrections.md so the change is reversible.
+const LEFT_PANEL_SENTENCE =
+  'Customers and claimants sign in with a phone and a one-time code. Agents and administrators have their own pages.';
 
 const GROUP_D_STATES = [
   'BecomeAgent--default',
@@ -93,9 +119,11 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     // The one element removed from the drawing is recorded, with its reason.
     expect(stateBlock('Auth--register')).toContain('docs/drawing-corrections.md');
     // Both closing rows are copy corrections, and both say so: the page never
-    // moved, the drawing did.
-    expect(stateBlock('Auth--sign-in-code')).toContain('DRAWING now draws that same sentence');
-    expect(stateBlock('Auth--register')).toContain('DRAWING now draws that statement');
+    // moved, the drawing did — and Step 1 then restored the drawings, so the
+    // notes have to say the correction is recorded and unapplied again, not
+    // that the artboard now prints the page's sentence.
+    expect(stateBlock('Auth--sign-in-code')).toContain('the drawing now draws the endpoint sentence');
+    expect(stateBlock('Auth--register')).toContain('the restored drawing still draws that control');
   });
 
   it('keeps the immutable Auth drawings and records non-live sample copy as a correction', () => {
@@ -114,13 +142,25 @@ describe('GROUP D — every drawn public entry state is mapped and measurable', 
     const corrections = readFileSync(path.join(process.cwd(), 'docs/drawing-corrections.md'), 'utf8');
     const view = readFileSync(path.join(process.cwd(), 'src/components/SignInView.tsx'), 'utf8');
 
-    // Step 1 restores the exact 6f896c04 source. The original mockup's sample
-    // email and consent checkbox remain in the drawing only; neither is live.
-    expect(drawing).toContain('j••••@gmail.com');
-    expect(drawing).toContain('It expires in 10 minutes');
+    // The sent-panel sample is now corrected IN the drawing (bucket b, docs/
+    // drawing-corrections.md): the panel draws the endpoint's own sentence
+    // (src/server.ts:2108), because naming the address and a ten-minute life
+    // cannot be printed. The register consent checkbox is still drawing-only.
+    expect(drawing).toContain(SENT_PANEL_SENTENCE);
+    expect(drawing).not.toContain('It expires in 10 minutes');
     expect(drawing).toContain('I agree to the');
     expect(register).toContain('type="checkbox"');
-    expect(codeStep).toContain('j••••@gmail.com');
+    expect(codeStep).toContain(SENT_PANEL_SENTENCE);
+
+    // Step 2f, bucket b: the left-panel caption is the page's own sentence in
+    // every drawn copy, and the false "administrators all sign in here" wording
+    // is gone from the drawing (it is kept in the corrections record).
+    expect(drawing).toContain(LEFT_PANEL_SENTENCE);
+    expect(drawing).not.toContain('administrators all sign in here');
+    expect(register).toContain(LEFT_PANEL_SENTENCE);
+    expect(codeStep).toContain(LEFT_PANEL_SENTENCE);
+    expect(view).toContain(LEFT_PANEL_SENTENCE);
+    expect(corrections).toContain('APPLIED in Step 2f');
     expect(view).not.toContain('type="checkbox"');
     expect(view).not.toContain('@gmail.com');
     expect(view).toContain('{notice ||');

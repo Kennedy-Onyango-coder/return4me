@@ -342,3 +342,172 @@ of the page outside it). One `Main--default@1440` run in the middle of this
 sweep reported 2.32% with the whole difference in y=3180-3720 and y=4500-4560,
 not in the header; the same board re-run alone immediately after measured
 **0.26%**, so that reading was a scroll-reveal capture, not a layout result.
+
+## Step 2d — `step-2d-auth-board-record`: the Auth boards, re-measured and re-recorded
+
+Stacked on Step 2c. `--only Auth`, one run, nothing masked:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Auth--sign-in` | PASS 0.60% | PASS 1.87% | 900/900 · 1061/1061 |
+| `Auth--sign-in-code` | **FAIL 4.00%** | **FAIL 8.62%** | 900/900 · 1122/1143 |
+| `Auth--register` | PASS 0.81% | PASS 1.96% | 900/900 · 1331/1331 |
+
+**Superseded for `Auth--sign-in-code` by Step 2e below** — the drawing itself was
+then corrected to the endpoint sentence and the board now passes at 0.63% / 1.74%.
+The FAIL row above is kept as the record of the restored 6f896c04 artboards.
+
+`Auth--sign-in-code` cannot be brought under the gate without breaking a rule,
+and the measurement is one difference, not several:
+
+- the panel prints what `POST /api/customer/login` answers, verbatim
+  (`src/server.ts:2069-2071`); the restored artboard draws the sample the Step 1
+  trial had it draw — `Code sent to j••••@gmail.com. It expires in 10 minutes.`
+  Naming the address would confirm the account exists and the drawn ten minutes
+  are really five (`src/services/customerAuth.ts:38`), so the page does not
+  print it;
+- the endpoint sentence is two lines at 440px and three at 310px where the
+  sample is one, so the live panel is 21px taller, the centred column 10px
+  higher and everything below it 11px lower. That offset is the board;
+- the drawing is pinned by `groupDPublicEntryArtboards.test.ts` (`j••••@gmail.com`,
+  `It expires in 10 minutes`, `type="checkbox"` must stay in the artboards), so
+  editing it is out; the earlier correction that drew the endpoint sentence is
+  recorded in `docs/drawing-corrections.md` and stays unapplied.
+
+What this branch does change is only the record: the harness note for
+`Auth--sign-in-code` and `Auth--register` still claimed the *drawing* had been
+edited to draw the page's sentence and quoted the 0.66%/1.83% measurement of
+that edited drawing, which is not what the restored artboards draw. Both notes
+now say the restoration put the sample/checkbox back, quote the numbers above,
+and keep the correction recorded; the two assertions that pinned the old
+sentence are re-pinned to the corrected wording.
+
+## Step 2e — `step-2e-auth-signin-code-correction`: the drawn sentence, corrected
+
+Branch based on `integration/steps-2b-and-fixes` (main still had no
+`.gitattributes`), `origin/main` merged in (`d3600954`, #143 + #144). One bucket-b
+correction (a drawn sentence that is false), applied to the DRAWING only:
+
+- the sent panel's sample `Code sent to **j••••@gmail.com**. It expires in
+  10 minutes.` became the `/api/customer/login` answer verbatim —
+  `If this account has a verified email address, a sign-in code has been sent to
+  it. Otherwise, verify your email address first.` (`src/server.ts:2108`) — in
+  `mockup-source/Auth.dc.html:62`, `reference/html/Auth--sign-in-code.html:53`
+  and `reference/jsx/Auth--sign-in-code.tsx:45-47`; nothing else in those files
+  moved. `git diff --stat 612ccb6f` over the three files: one sentence each, and
+  the panel's own height;
+- `docs/drawing-corrections.md` row for that panel went from RECORDED to APPLIED
+  and keeps the original drawn sentence so the change is reversible;
+- `groupDPublicEntryArtboards.test.ts` re-pinned for exactly that sentence
+  (`SENT_PANEL_SENTENCE`, plus `not.toContain('It expires in 10 minutes')`) and
+  for the harness note's new wording. No other assertion changed.
+
+`node design/return4me-design-handoff/tools/design-parity.mjs --only Auth`,
+nothing masked, threshold untouched:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Auth--sign-in` | PASS 0.60% | PASS 1.87% | 900/900 · 1061/1061 |
+| `Auth--sign-in-code` | **PASS 0.63%** | **PASS 1.74%** | 900/900 · 1143/1143 |
+| `Auth--register` | PASS 0.85% | PASS 1.96% | 900/900 · 1331/1331 |
+
+The 390 artboard grew 21px to the live page's own 1143px, so the two sides now
+read the same height at both widths. `Auth--register@1440` reads 0.85% against
+0.81% in Step 2d on the same tree — run-to-run variance, no register file was
+touched.
+
+A second `--only Auth` run of the same tree gave 0.60% / 1.87% (`sign-in`),
+0.65% / 1.74% (`sign-in-code`) and 0.81% / **2.03%** (`register`) — so
+`Auth--register@390` sits ON the gate (1.96%, 1.96%, 2.03% across three runs,
+worst bands y=300-360 17.9%) and can flip by itself. Nothing in the register
+files changed in this branch: that is the recorded, unapplied consent-checkbox
+correction (row above), and it needs its own decision.
+
+## Step 3 — claimant boards: the starting line on the integration base
+
+`--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Claimant--overview` | 11.05% | 21.12% | 1207/1324 · 2827/2720 |
+| `Claimant--claims` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paying` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paid-code` | 5.21% | 12.35% | 900/900 · 1413/1371 |
+| `Claimant--lost` | 4.57% | 10.92% | 900/900 · 1083/1137 |
+| `Claimant--profile` | 3.17% | 10.00% | 900/900 · 1071/991 |
+
+### WIP — what the six boards are made of (measured, not yet fixed)
+
+`node artifacts/parity-lines.mjs --state Claimant--profile` and
+`--state Claimant--overview` on that run. Every board shares the same three
+top-of-page causes, and they are the cheapest points on the page:
+
+1. **The topbar prints a block the drawing does not carry.** `Claimant--profile`
+   and `--overview` at 1440, band y=0-60 (2.95%): the drawing's `header.top` is
+   `wrap` + "Browse found items" + avatar `JW` + name "Jane W." + the 46px
+   notification button labelled "Notifications, 2 new"; the live
+   `header.r4m-account-topbar` additionally prints "Signed in as" and the masked
+   number (`p` at x=1283) and labels the button "Open notifications". The
+   drawing has no "Signed in as 0712 *** 678" line in the topbar.
+2. **The sidebar labels are 14px live against the drawing's 14.5px**, and the
+   live buttons carry `text-caption font-bold … font-extrabold`
+   (`Claimant--profile`, y=120-180: 6.20%), which changes the label advance in a
+   214px-wide item.
+3. **The page's main column is a different height.** `Claimant--profile@1440`:
+   drawing `main 988x311`, live `section 988x231`; `Claimant--overview@1440`:
+   drawing `main 988x1022`, live `main 988x1107` (+85px, and the drawn `h1` is
+   44px/normal against the live 44px/47.52px). A 2–4px line-height difference on
+   an `h1` restates every row under it, which is why the 390 boards (where every
+   card stacks) sit two to three times higher than the 1440 ones.
+
+The 390 heights confirm it: `Claimant--overview` 2827 ref / 2720 live,
+`--lost` 1083 / 1137, `--profile` 1071 / 991 — the live column is both taller in
+places and shorter in others, so this is per-section work (topbar → sidebar →
+each card), not one global offset like Step 2c.
+
+No source file has been changed for Step 3 yet; this branch holds the
+measurement and the diagnosis only.
+
+## Step 2f — `Auth--register@390` back under the gate (the drawn caption)
+
+Decision: `Auth--register@390` sat on the gate (1.96 / 1.96 / 2.03%). The cause
+was **not** the consent row. The drawn left-panel paragraph was **6 350 px of the
+board's differing pixels at 390 — 1.22% of the 519 090 px page**: the same three
+lines (`p @40,302 310x74`, 15.5px/24.8px) with different words. The artboard drew
+"Owners, finders, agents and administrators all sign in here. You're taken to the
+right dashboard for your role." while the page prints "Customers and claimants
+sign in with a phone and a one-time code. Agents and administrators have their
+own pages." (`src/components/SignInView.tsx:254-261`).
+
+That drawn sentence was already recorded DRAWN-NOT-LIVE (administrators sign in
+at `/console`, agents at `/agent_portal`, `src/App.tsx:266-271`), so it was
+applied to the drawing under bucket (b): seven drawn copies —
+`mockup-source/Auth.dc.html:45`, `reference/jsx/Auth--sign-in.tsx:21`,
+`Auth--sign-in-code.tsx:21`, `Auth--register.tsx:21`, `reference/html/
+Auth--sign-in.html:42`, `Auth--sign-in-code.html:42`, `Auth--register.html:42`.
+No source file changed except the test pin; the live page already printed this
+sentence and its paragraph box is the drawing's own.
+
+The register consent row stays RECORDED and unapplied: it is 2 154 px (0.42%) of
+the 390 board and does not decide the gate. The live-only "Agent or
+administrator?" disclosure at the foot of the form half is 1 215 px (0.23%) and
+stays as recorded LIVE-ONLY.
+
+Three consecutive `--only Auth` runs after the edit, nothing masked, threshold
+untouched:
+
+| Board | run 1 | run 2 | run 3 | height (ref / live) |
+|---|---|---|---|---|
+| `Auth--sign-in@1440` | 0.09% | 0.09% | 0.09% | 900 / 900 |
+| `Auth--sign-in@390` | 0.39% | 0.30% | 0.30% | 1061 / 1061 |
+| `Auth--sign-in-code@1440` | 0.13% | 0.13% | 0.16% | 900 / 900 |
+| `Auth--sign-in-code@390` | 0.46% | 0.37% | 0.46% | 1143 / 1143 |
+| `Auth--register@1440` | 0.31% | 0.31% | 0.31% | 900 / 900 |
+| `Auth--register@390` | **0.86%** | **0.78%** | **0.86%** | 1331 / 1331 |
+
+`Auth--register@390`: 2.03% → 0.86 / 0.78 / 0.86% (target ≤ 1.7%). 1440 improved
+0.81% → 0.31%, so "1440 unchanged" holds a fortiori. The correction is recorded
+in `docs/drawing-corrections.md` (new row marked APPLIED in Step 2f) and pinned
+in `src/__tests__/groupDPublicEntryArtboards.test.ts` (drawing and page now
+print the same sentence; the false wording is absent from the drawing).
+

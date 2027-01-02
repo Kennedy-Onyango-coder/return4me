@@ -2045,7 +2045,7 @@ export default {
       await mockPublicChrome(page);
     },
     mask: [],
-    note: 'the drawn split artboard as a whole page: the photo half with the logo on it, and the form half carrying the heading, the sub line, the Sign in / Register tabs, the phone field, the Send button, its helper and the drawn account note. The live-only account copy the drawing does not carry sits in the collapsed "Agent or administrator?" disclosure at the foot of the form half',
+    note: 'the drawn split artboard as a whole page: the photo half with the logo on it, and the form half carrying the heading, the sub line, the Sign in / Register tabs, the phone field, the Send button, its helper and the drawn account note. The live-only account copy the drawing does not carry sits in the collapsed "Agent or administrator?" disclosure at the foot of the form half. Step 2f applied the recorded bucket-b correction to the LEFT-PANEL PARAGRAPH on all three Auth boards (docs/drawing-corrections.md): the artboard used to draw "Owners, finders, agents and administrators all sign in here. You are taken to the right dashboard for your role.", which is false of this page — administrators sign in at /console, agents at /agent_portal (src/App.tsx:266-271), and /sign-in signs customers in with a phone and a one-time code — so the seven drawn copies now print the sentence the page really prints (src/components/SignInView.tsx:254-261) inside the same paragraph box. Nothing on the page changed. Measured 0.09% at 1440 (900 ref / 900 live) and 0.30-0.39% at 390 (1061 ref / 1061 live) on three consecutive runs, nothing masked, threshold untouched',
   },
   'Auth--sign-in-code': {
     route: '/sign-in',
@@ -2062,9 +2062,14 @@ export default {
       // designed guidance to the account itself (src/server.ts:2069-2071), so
       // re-wording it in the page would drop the "otherwise verify your email
       // address first" branch for exactly the visitors who need it.
-      // The drawing has since been corrected to draw that same sentence, in the
-      // panel div it already had (mockup-source/Auth.dc.html:62), so the endpoint,
-      // the page and the artboard now print one string.
+      // The drawing is corrected to draw that same sentence, inside the panel div
+      // it already had (bucket b, docs/drawing-corrections.md): Step 2e changed
+      // mockup-source/Auth.dc.html:62, reference/html/Auth--sign-in-code.html:53
+      // and reference/jsx/Auth--sign-in-code.tsx:45-47 from the false one-line
+      // sample ("Code sent to j••••@gmail.com. It expires in 10 minutes.") to the
+      // endpoint sentence, so the artboard no longer promises an address the
+      // endpoint never names or a ten-minute life that is really five. Nothing
+      // here masks anything.
       await page.route('**/api/customer/login', (route) => route.fulfill({
         json: { message: 'If this account has a verified email address, a sign-in code has been sent to it. Otherwise, verify your email address first.' },
       }));
@@ -2075,7 +2080,7 @@ export default {
       await page.waitForSelector('#auth-code');
     },
     mask: [],
-    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim, and the DRAWING now draws that same sentence: the artboard used to draw a sample ("Code sent to j****@gmail.com. It expires in 10 minutes.") that no page may print — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five — so the sample copy was replaced in the drawing, inside the panel div it already had, and neither the client nor this mock re-words the endpoint sentence (src/server.ts:2069-2071, docs/drawing-corrections.md). The statement is two lines at 440px and three at 310px, so the drawn panel, the centred column above and below it and the resend line under it are the drawing own geometry at both widths: measured 0.66% at 900/900 and 1.83% at 1143/1143',
+    note: 'the same drawn page on its code step, reached by the drawn phone field and Send button: the sent panel, the "6-digit code" field with Change number, Verify and sign in, and the drawn resend line with its countdown. The panel prints what /api/customer/login answers, verbatim (src/server.ts:2069-2071), and the drawing now draws the endpoint sentence: Step 2e applied that bucket-b correction to the three drawing files (docs/drawing-corrections.md), so the artboard no longer claims an address the endpoint never names or a ten-minute life that is really five. The sample it replaced, kept in the record so the change is reversible, was "Code sent to j****@gmail.com. It expires in 10 minutes." Two of its claims cannot be printed — the endpoint deliberately does not name the address a code went to, because that would confirm the account exists, and the drawn ten-minute life is really five (src/services/customerAuth.ts:38) — which is why the correction is applied to the drawing and never to the page. The statement is two lines at 440px and three at 310px where the sample is one line, so the drawn and live panels are now the same height at both widths: the 390 artboard grew 21px to 1143px, the height the live page already had. The live-only account copy the drawing does not carry stays recorded LIVE-ONLY. Step 2f also applied the recorded bucket-b left-panel caption correction (docs/drawing-corrections.md), the same edit on all three Auth boards. Measured 0.13-0.16% at 1440 (900 ref / 900 live) and 0.37-0.46% at 390 (1143 ref / 1143 live) on three consecutive runs, nothing masked, threshold untouched',
   },
   'Auth--register': {
     route: '/sign-in',
@@ -2087,7 +2092,7 @@ export default {
       await page.waitForSelector('#auth-first');
     },
     mask: [],
-    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the DRAWING now draws that statement: the artboard used to draw a 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." and now carries the sentence the page prints, in the same 26px row (mockup-source/Auth.dc.html:74, docs/drawing-corrections.md). The sentence measures 411.5px in the drawing own 440px column where the old label makes it 454.5px, so the link reads "Terms"; measured 0.64% at 900/900 and 1.51% at 1331/1331',
+    note: 'the same drawn page on its Register tab: First / Last name, phone, email with its helper, the Terms / Privacy line and Create account. The register row is a statement, not a control — no register contract accepts a consent field, so a tick could do nothing or add a refusal the server does not have — and the restored drawing still draws that control: Step 1 put the approved artboards back byte-for-byte (612ccb6f, docs/drawing-corrections.md), so the artboard carries the 20px consent checkbox labelled "I agree to the Terms of Use and Privacy Policy." while the page keeps the truthful statement, which measures 411.5px in the drawing own 440px column against the old label 454.5px. The earlier edit that drew the statement in the same 26px row (0.64% at 1440, 1.51% at 390) stays recorded and unapplied. Step 2f applied the OTHER recorded bucket-b correction on this board — the left-panel paragraph — to all seven Auth drawing copies (docs/drawing-corrections.md): at 390 the drawn caption was 6 350 of this board differing pixels (1.22% of the page), the same three lines with different words, and it was the one band that held the register above the gate. Nothing on the page changed. Measured 0.31% at 1440 (900/900) and 0.86 / 0.78 / 0.86% on three consecutive runs at 390 (1331/1331), nothing masked, threshold untouched',
   },
   // ---------------------------------------------------------------------------
   // GROUP G — StaffAuth and Support. Each state uses the existing route and
