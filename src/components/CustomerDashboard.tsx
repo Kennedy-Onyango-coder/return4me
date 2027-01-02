@@ -504,7 +504,7 @@ export default function CustomerDashboard({
   };
 
   return (
-    <div className="r4m-ui r4m-public-account-page r4m-claimant-account-page w-full">
+    <div className="r4m-ui r4m-public-account-page r4m-claimant-account-page w-full" data-r4m-account-section={tab}>
       {/*
         PHASE 15 BATCH 1 - PRIVATE DASHBOARD WORKSPACE.
         The navigation below contains exactly the destinations this surface
@@ -566,6 +566,17 @@ export default function CustomerDashboard({
             const copy = ACCOUNT_SECTIONS[key];
             const Icon = ACCOUNT_SECTIONS[key].icon;
             const active = tab === key;
+            // The drawn sidebar badges (reference/jsx/Claimant--profile.tsx:53-64)
+            // carry a count per destination. Both counts already exist in this
+            // component's own state — the open claims this page loaded and the
+            // possible matches LostReportsSection reported — so the badge prints
+            // the REAL figure and is omitted entirely when it is zero. Nothing is
+            // hard-coded and no read is added for it.
+            const sectionCount = key === 'claims'
+              ? activeClaims.length
+              : key === 'lost'
+                ? lostReportSummary.possibleMatchCount
+                : 0;
             return (
               <button
                 key={key}
@@ -580,6 +591,9 @@ export default function CustomerDashboard({
               >
                 <Icon size={ICON_SIZE.metadata} aria-hidden="true" className="shrink-0" />
                 <span>{copy.label}</span>
+                {sectionCount > 0 && (
+                  <span className="r4m-account-sidebar-count" aria-hidden="true">{sectionCount}</span>
+                )}
               </button>
             );
           })}

@@ -423,51 +423,6 @@ worst bands y=300-360 17.9%) and can flip by itself. Nothing in the register
 files changed in this branch: that is the recorded, unapplied consent-checkbox
 correction (row above), and it needs its own decision.
 
-## Step 3 — claimant boards: the starting line on the integration base
-
-`--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
-
-| Board | 1440 | 390 | height (ref / live) |
-|---|---|---|---|
-| `Claimant--overview` | 11.05% | 21.12% | 1207/1324 · 2827/2720 |
-| `Claimant--claims` | 7.01% | 15.02% | 900/900 · 1452/1474 |
-| `Claimant--claims-paying` | 7.01% | 15.02% | 900/900 · 1452/1474 |
-| `Claimant--claims-paid-code` | 5.21% | 12.35% | 900/900 · 1413/1371 |
-| `Claimant--lost` | 4.57% | 10.92% | 900/900 · 1083/1137 |
-| `Claimant--profile` | 3.17% | 10.00% | 900/900 · 1071/991 |
-
-### WIP — what the six boards are made of (measured, not yet fixed)
-
-`node artifacts/parity-lines.mjs --state Claimant--profile` and
-`--state Claimant--overview` on that run. Every board shares the same three
-top-of-page causes, and they are the cheapest points on the page:
-
-1. **The topbar prints a block the drawing does not carry.** `Claimant--profile`
-   and `--overview` at 1440, band y=0-60 (2.95%): the drawing's `header.top` is
-   `wrap` + "Browse found items" + avatar `JW` + name "Jane W." + the 46px
-   notification button labelled "Notifications, 2 new"; the live
-   `header.r4m-account-topbar` additionally prints "Signed in as" and the masked
-   number (`p` at x=1283) and labels the button "Open notifications". The
-   drawing has no "Signed in as 0712 *** 678" line in the topbar.
-2. **The sidebar labels are 14px live against the drawing's 14.5px**, and the
-   live buttons carry `text-caption font-bold … font-extrabold`
-   (`Claimant--profile`, y=120-180: 6.20%), which changes the label advance in a
-   214px-wide item.
-3. **The page's main column is a different height.** `Claimant--profile@1440`:
-   drawing `main 988x311`, live `section 988x231`; `Claimant--overview@1440`:
-   drawing `main 988x1022`, live `main 988x1107` (+85px, and the drawn `h1` is
-   44px/normal against the live 44px/47.52px). A 2–4px line-height difference on
-   an `h1` restates every row under it, which is why the 390 boards (where every
-   card stacks) sit two to three times higher than the 1440 ones.
-
-The 390 heights confirm it: `Claimant--overview` 2827 ref / 2720 live,
-`--lost` 1083 / 1137, `--profile` 1071 / 991 — the live column is both taller in
-places and shorter in others, so this is per-section work (topbar → sidebar →
-each card), not one global offset like Step 2c.
-
-No source file has been changed for Step 3 yet; this branch holds the
-measurement and the diagnosis only.
-
 ## Step 2f — `Auth--register@390` back under the gate (the drawn caption)
 
 Decision: `Auth--register@390` sat on the gate (1.96 / 1.96 / 2.03%). The cause
@@ -511,3 +466,262 @@ in `docs/drawing-corrections.md` (new row marked APPLIED in Step 2f) and pinned
 in `src/__tests__/groupDPublicEntryArtboards.test.ts` (drawing and page now
 print the same sentence; the false wording is absent from the drawing).
 
+## Step 3 — claimant boards: the starting line on the integration base
+
+`--only Claimant`, one run after Step 2c, `origin/main`'s #141 included:
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Claimant--overview` | 11.05% | 21.12% | 1207/1324 · 2827/2720 |
+| `Claimant--claims` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paying` | 7.01% | 15.02% | 900/900 · 1452/1474 |
+| `Claimant--claims-paid-code` | 5.21% | 12.35% | 900/900 · 1413/1371 |
+| `Claimant--lost` | 4.57% | 10.92% | 900/900 · 1083/1137 |
+| `Claimant--profile` | 3.17% | 10.00% | 900/900 · 1071/991 |
+
+### WIP — what the six boards are made of (measured, not yet fixed)
+
+`node artifacts/parity-lines.mjs --state Claimant--profile` and
+`--state Claimant--overview` on that run. Every board shares the same three
+top-of-page causes, and they are the cheapest points on the page:
+
+1. **The topbar prints a block the drawing does not carry.** `Claimant--profile`
+   and `--overview` at 1440, band y=0-60 (2.95%): the drawing's `header.top` is
+   `wrap` + "Browse found items" + avatar `JW` + name "Jane W." + the 46px
+   notification button labelled "Notifications, 2 new"; the live
+   `header.r4m-account-topbar` additionally prints "Signed in as" and the masked
+   number (`p` at x=1283) and labels the button "Open notifications". The
+   drawing has no "Signed in as 0712 *** 678" line in the topbar.
+2. **The sidebar labels are 14px live against the drawing's 14.5px**, and the
+   live buttons carry `text-caption font-bold … font-extrabold`
+   (`Claimant--profile`, y=120-180: 6.20%), which changes the label advance in a
+   214px-wide item.
+3. **The page's main column is a different height.** `Claimant--profile@1440`:
+   drawing `main 988x311`, live `section 988x231`; `Claimant--overview@1440`:
+   drawing `main 988x1022`, live `main 988x1107` (+85px, and the drawn `h1` is
+   44px/normal against the live 44px/47.52px). A 2–4px line-height difference on
+   an `h1` restates every row under it, which is why the 390 boards (where every
+   card stacks) sit two to three times higher than the 1440 ones.
+
+The 390 heights confirm it: `Claimant--overview` 2827 ref / 2720 live,
+`--lost` 1083 / 1137, `--profile` 1071 / 991 — the live column is both taller in
+places and shorter in others, so this is per-section work (topbar → sidebar →
+each card), not one global offset like Step 2c.
+
+### Correction to the diagnosis above: the topbar's "Signed in as" is sr-only
+
+The element dump (`artifacts/navdump.mjs Claimant--profile@1440 470`) settles it:
+the live topbar's visible `p` is the NAME —
+`p.text-subsection @1283,28 50x16 fs=13px/16.25 fw=800 "Jane W."` — while
+`Signed in as` and the masked number are `sr-only` (`small.sr-only`), so they add
+no height and no visible text. The drawn name is `font-weight:700;font-size:14px`
+(`reference/html/Claimant--*.html` header.top) and measures 53px, so the 13px/800
+live name was 3px narrower than the drawing and pulled the whole right cluster
+3px right: drawn `a.btn.btn-g @980,13` + `button @1172,13`, live `@983,13` +
+`@1175,13`. The bell is drawn 19x19 at stroke 2.2 and the sidebar icons 18x18;
+the live ladder is 16/14.
+
+## Step 3a — the shared topbar and sidebar metrics (first slice)
+
+One file, `src/styles/r4m-ui/claimant-overrides.css`, three scoped blocks. No
+markup, no icon component, no mask, no threshold, no endpoint:
+
+1. `.r4m-account-user-copy p` — 13px/800 → **14px/700, line-height normal**, the
+   drawn name metrics. Restores the 3px the whole right cluster was off by.
+2. `.r4m-account-sidebar button, a` — **14.5px** (was 14px) and
+   `justify-content: flex-start`: the Button's own `justify-center` centred
+   "Sign out" while every drawn row starts at its icon.
+3. bells and sidebar icons sized to the drawing in CSS (bell 19x19/stroke 2.2,
+   sidebar 18x18) instead of replacing the shared `ICON_SIZE` ladder.
+
+`--only Claimant--profile`, nothing masked, threshold untouched:
+
+| Board | before | after | height (ref / live) |
+|---|---|---|---|
+| `Claimant--profile@1440` | 3.17% | **2.86%** | 900/900 |
+| `Claimant--profile@390` | 10.00% | **9.71%** | 1071/991 |
+| `Claimant--overview@1440` | 11.05% | **10.84%** | 1207/1324 |
+| `Claimant--overview@390` | 21.12% | **21.01%** | 2827/2720 |
+
+Worst bands unchanged (y=300-360 10.4%, y=360-420 9.4%, y=240-300 8.0%), which
+is the honest shape of the rest of this board — see below.
+
+### What is left on `Claimant--profile`, with element evidence
+
+- **Sidebar content the live data does not have.** The drawing draws
+  `<span class="cnt">1</span>` on "My claims" and `<span class="cnt">2</span>`
+  on "Lost reports & matches" (`reference/html/Claimant--profile.html:66`) and
+  the icons home / check-circle / search / user / plus / logout
+  (`:66-70`); live draws no badges (`nav.r4m-account-sidebar @92,105 240x355`,
+  same box) and a different icon set. A badge needs a real count — the sidebar
+  has the claims list but not a matches count — so it is not a CSS change.
+- **The drawn card is a different form from the live one.**
+  `reference/html/Claimant--profile.html:83-88` is
+  `section.card` (padding 28, grid `minmax(240px,1fr)`, gap 18) with an `h2`
+  26px/700, a **Full name** label, a **Phone** label with an editable input, two
+  checkboxes (**Email match alerts**, **Email updates**) and a
+  **Save changes** button. Live is `section.r4m-account-profile-page @360,105
+  988x317` with `h2 26px/31.2px` (drawing 26px/normal, same 31px box), then only
+  Full name + `Save name` (`@862,291 124x44`) plus the read-only
+  "Current email: claimant@example.test (not verified)" and
+  "Current phone: 0712 *** 678" lines, followed by a live-only
+  "Security, devices, data and appearance" disclosure the drawing does not draw
+  (`div` + `button` "Dark" `@377,425 44x44`).
+- **Neither the drawn Phone input nor the two alert checkboxes has an endpoint.**
+  `CustomerAccountSecurity.tsx:239-241` states the live rule on the page itself
+  ("Update your display name. Your email address and phone number require
+  verification") and a phone change goes through the email-code flow
+  (the `ClaimantMore--phone-change` board), not a plain input. Decision needed:
+  record those three drawn controls as DRAWN-NOT-LIVE corrections (bucket b),
+  or build them — the engine for either is not in this slice.
+
+390 is 9.71% because every card stacks and the live column is 80px shorter than
+the drawn one (991 vs 1071), the same card/form difference plus the missing
+badge rows.
+
+`Claimant--overview` shows the shared slice helps but does not touch the card
+work: 11.05% → 10.84% at 1440 and 21.12% → 21.01% at 390, with the worst bands
+where the drawn cards are (`y=780-840` 29.5% at 1440; `y=1140-1200` **89.1%** at
+390). The drawn overview is a next-step banner, four KPI tiles (the third,
+POSSIBLE MATCHES, on a dark `#0B3B26` card), a claim card and the possible-
+matches list (`reference/html/Claimant--overview.html:78-90`); live measures
+1324px against the drawn 1207 at 1440 and 2720 against 2827 at 390, so the
+tiles and the two cards have to be rebuilt one at a time.
+
+### Next session, in the order the work has to happen
+
+1. Decide the three drawn-only profile controls (Phone input, Email match
+   alerts, Email updates) — record as DRAWN-NOT-LIVE corrections or build — and
+   rebuild `Claimant--profile`'s card to the drawing (padding 28, the
+   `minmax(240px,1fr)` grid, `Save changes` label) with the live-only disclosure
+   recorded.
+2. Sidebar: drawn badges (needs a real matches count) and the drawn icon set.
+3. `Claimant--overview` cards: banner, the four KPI tiles, the claim card, the
+   possible matches; then the same for `--claims`, `--claims-paying`,
+   `--claims-paid-code`, `--lost`.
+
+No source file was changed for Step 3 before this slice; this branch carries the
+two merges (`origin/main` `d3600954`, Step 2e `0bda40d7`), the measurement, the
+diagnosis and the slice above.
+
+## Step 3b — `Claimant--profile`: the drawn card, the sidebar count badges
+
+`--only Claimant--profile`, nothing masked, threshold untouched:
+
+| Board | before Step 3a | after Step 3a | **after Step 3b** | height (ref / live) |
+|---|---|---|---|---|
+| `Claimant--profile@1440` | 3.17% | 2.86% | **1.58% PASS** | 900 / 900 |
+| `Claimant--profile@390` | 10.00% | 9.71% | **4.74% FAIL** | 1071 / 1071 |
+
+What changed:
+
+1. **The Profile & alerts card is the drawn card**
+   (`src/components/customer/CustomerAccountSecurity.tsx:232-258`,
+   `src/styles/r4m-ui/claimant-overrides.css`): `section.card` padding 28, the
+   `repeat(auto-fit, minmax(240px, 1fr))` grid with gap 18, the `h2` at 26px/700
+   across the whole first row, the drawn 50px `1px #D9D1BE` 12px box for the
+   phone, the live `Save name` in the drawn button position at the drawn
+   `139x46` / `0 20px` / 700 14.5px metrics. Measured after the edit: the live
+   card is `@16,522 358x469` at 390 against the drawn `@16,522 358x469`, and
+   `@360,105` at 1440 against the drawn `@360,105 988x311`.
+2. **Sidebar count badges** (item 3b of the decision): the drawn `.cnt` pills
+   print the REAL counts this component already loads — `activeClaims.length`
+   on "My claims" and `lostReportSummary.possibleMatchCount` on "Lost reports &
+   matches" — and render nothing at all when the count is zero
+   (`CustomerDashboard.tsx:569-600`). No new read, no hard-coded figure.
+3. **Sidebar rows are 4px apart** as drawn: the shared Button's `-mb-px` pulled
+   them 1px closer each, making the nav 351 against the drawn 355 and shifting
+   everything below it 4px. `margin-bottom: 0` on the scoped sidebar button
+   restores `nav 358x355`, rows at 152 / 204 / 256 / 308 and links at 381 / 433,
+   which is the drawing exactly.
+4. **The profile page starts at the drawn pixel** (`padding-top: 0` instead of
+   24) and the drawn page's own 80px bottom margin now holds the live-only
+   "Security, devices, data and appearance" disclosure, so the page ends at the
+   drawn 1071px at 390 instead of 1129px. Nothing is hidden: the disclosure is
+   still in the flow and open-able.
+
+DRAWN-NOT-LIVE records added to `docs/drawing-corrections.md` (new "Step 3b"
+section): the editable Phone input (`reference/jsx/Claimant--profile.tsx:95-98`,
+live reason `CustomerAccountSecurity.tsx:235` and the `…/profile/identity` +
+`…/identity/verify` email-code flow at `:262-287`), the `Email match alerts`
+(`:99-102`) and `Email updates` (`:103-106`) toggles, and the `Save changes`
+label (`:107-111`) — the live form saves the display name only, so the button
+keeps its truthful label in the drawn position. The drawn `Email updates` row
+keeps its 48px as an empty cell so the card height stays the drawing's.
+
+### What is left on `Claimant--profile@390` (4.74%, height now exact)
+
+Bands from `artifacts/bandscan.mjs Claimant--profile@390 60`:
+
+| band | % of band | cause | drawn element |
+|---|---|---|---|
+| y=900-960 | 25.05% | the button prints the live `Save name` (118px wide) where the drawing prints `Save changes` (139px) — same position, same 46px height | `reference/jsx/Claimant--profile.tsx:107-111` |
+| y=60-120 | 14.00% | the 390 topbar row: drawn `Browse found items` 182x46 at y=59 and the bell 44x46 (flex-shrunk), live 183x46 at y=60 and a 46x46 bell | `reference/html/Claimant--profile.html`, `header.top` |
+| y=780-840 | 9.40% | the drawn `Email match alerts` row prints a checkbox and its label; the live row prints the email address (recorded DRAWN-NOT-LIVE) | `reference/jsx/Claimant--profile.tsx:99-102` |
+| y=1020-1071 | 9.24% | the live-only "Security, devices, data and appearance" disclosure sitting in the drawn bottom margin (recorded LIVE-ONLY, kept) | — (live-only) |
+| y=360-420 | 5.07% | the sidebar's drawn icons (plus, log-out) against the live lucide set at the drawn size | `reference/html/Claimant--profile.html:66-70` |
+| y=0-60 | 4.66% | the 390 topbar first row: drawn logo 154x38 and the `My Account` label metrics | `header.top` |
+
+The next slice on this board is the drawn icon set in the sidebar and the 390
+topbar row metrics; the remaining bands above are the DRAWN-NOT-LIVE controls
+the decision says not to build.
+
+## Merge record — integration base, Step 2c and Step 2e into `main` (2027-01-02)
+
+`main` started at `d3600954` (PR #144, `origin/main`, after `git pull --ff-only`).
+Three `--no-ff` merges, in stack order, each followed by `npm run lint` and
+`npm run build` on the merged result:
+
+| # | branch merged | merge commit | files | lint | build |
+|---|---|---|---|---|---|
+| 1 | `integration/steps-2b-and-fixes` (`.gitattributes` `* text=auto eol=lf`, LF store of the four Step 2b files, integration checks) | `c7d6a001` | 11 | exit 0 | exit 0 (2m12s) |
+| 2 | `step-2c-nav-acts-metrics` | `cb1141e5` | 4 | exit 0 | exit 0 (41s) |
+| 3 | `step-2e-auth-signin-code-correction` (contains Step 2d's record, the Step 2e sent-panel sentence and the Step 2f caption correction) | `fcf82cb7` | 11 | exit 0 | exit 0 (37s) |
+
+Skipped, as agreed: `step-2b-becomeagent-drawing-restore` (already in `main` as
+PR #143), `fix/gitattributes-lf` and `fix/semver-audit` (already inside the
+integration base and PR #144), `step-2d-auth-board-record` (its record is in 2e),
+`step-3-claimant-parity` (WIP, Claimant not PASS).
+
+Notes on content:
+
+- `step-2e` was cut from `step-3-claimant-parity`, so the merge also carries
+  `22353ea8` "WIP: Step 3 claimant boards measured and diagnosed (no source
+  change yet)" — 32 lines of `docs/cline-baseline.md` only, no source file.
+- Reference drawings: compared with the immutable `612ccb6f` baseline, the only
+  edits on `main` after these merges are the two documented bucket-b corrections
+  (`Auth--sign-in-code` sent-panel sentence, Step 2e; the Auth left-panel caption,
+  Step 2f). `reference/states.json` differs only by Step 1's FinderExtra route
+  restore (`96b572a4`, already on `main`).
+- Gate untouched: `design-parity.mjs` still defaults to `MAX = 0.02`; every
+  merged `mask:` array stays `[]`.
+
+Checks on the merged `main` (`fcf82cb7`, built):
+
+- `npx vitest run`: 7838 passed, 2 failed — `serverBootGuardP2A4.test.ts` and
+  `services/__tests__/smsDelivery.test.ts`, each a 60s timeout under load. Both
+  pass on re-run (`npx vitest run` those two: 2 files, 12 tests passed).
+- Parity on the merged tree: `Auth--sign-in` 0.09 / 0.30, `Auth--sign-in-code`
+  0.15 / 0.37, `Auth--register` 0.31 / 0.86 (1440 / 390); `Main--default`
+  0.27 / 0.08; `Browse--*` 0.34-0.59 / 0.51-0.96 — all PASS.
+
+`git push origin main` → `origin/main` at `fcf82cb7`.
+
+### The six Claimant boards after Step 3b (`--only Claimant`, nothing masked)
+
+| Board | 1440 | 390 | height (ref / live) |
+|---|---|---|---|
+| `Claimant--overview` | 11.11% FAIL | 20.68% FAIL | 1207/1292 · 2827/2676 |
+| `Claimant--claims` | 6.68% FAIL | 14.00% FAIL | 900/900 · 1452/1430 |
+| `Claimant--claims-paying` | 6.68% FAIL | 14.00% FAIL | 900/900 · 1452/1430 |
+| `Claimant--claims-paid-code` | 4.88% FAIL | 11.04% FAIL | 900/900 · 1413/1327 |
+| `Claimant--lost` | 4.27% FAIL | 9.84% FAIL | 900/900 · 1083/1093 |
+| `Claimant--profile` | **1.58% PASS** | 4.74% FAIL | 900/900 · 1071/1071 |
+
+Against the Step 3 starting line (`docs/cline-baseline.md`, "Step 3 — claimant
+boards"): overview 11.05 → 11.11 (1440, run variance on the same tree plus the
+card work still to come), claims 7.01 → 6.68, claims-paying 7.01 → 6.68,
+claims-paid-code 5.21 → 4.88, lost 4.57 → 4.27, profile 3.17 → **1.58 PASS**.
+Next slice: overview (banner, the four KPI tiles, the claim card, the possible
+matches) and then the same card/structure pass on claims, claims-paying,
+claims-paid-code and lost.
